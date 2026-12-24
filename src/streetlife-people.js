@@ -1,24 +1,27 @@
 import {shadows} from './human-occlusion.js'
 import * as T from 'three'
-import {HumanMesh,tailoredMaterial,mix,smooth,sat,PI,TAU,cos,sin} from './human-geometry.js'
+import {HumanMesh,outfitControl,tailoredMaterial,mix,smooth,sat,PI,cos,sin} from './human-geometry.js'
+import {rigFace,skinFace,relaxFace,speak} from './human-expression.js'
+import {gaitClock,gaitFeet,guardFeet,dismount} from './locomotion.js'
 import {addHead} from './human-head.js'
+import {dress} from './human-uniforms.js'
 import {addClothes} from './human-wardrobe.js'
 
 const shirts=[0x302c2a,0xdbc9aa,0x1b4033,0xe1b171,0x275871,0xebe1c6,0xb35636,0x15665f,0xd69835,0x46517c,0x207452,0x893963,0xede5cd,0x39738e]
 const skinTones=[0xa76849,0xb77b58,0x9d6241,0xa5633d,0x945435,0x75412a,0x995336,0xab654a,0xb87752,0x834c32,0x965437,0x8a5239,0x76462e,0xb4724e]
 const cache=new Map()
-function appearance(id){
-  const hero=id<3,woman=[1,4,7,8,11].includes(id),large=[2,5,9].includes(id)
-  return {id,hero,woman,large,form:woman?1:large?2:0,tone:skinTones[id],shirt:shirts[id],
+function appearance(id,portrait){
+  const hero=id<3,woman=[1,4,7,8,11].includes(id)||(id===6&&portrait),large=[2,5,9].includes(id)
+  return {id,hero,portrait,detail:hero||portrait,woman,large,form:woman?1:large?2:0,tone:skinTones[id],shirt:shirts[id],
     pants:id===0?0x314150:woman?0x29232c:id===2?0x363030:[0x423c36,0x273b4b,0x655544][id%3],
     scarf:[0xf7b337,0x9c141a,0xa84b2b,0xbd4730,0xddbc72,0xc6c998][id%6],
-    hairColor:id===12?0x544b44:0x211916,
+    hairColor:id===12?0x544b44:id===13?0x45382f:id===4?0x171111:id===11?0x30211e:0x211916,
     w:large?1.145:woman?.912:1,
     scale:woman?.953:large?1.031:1.003}
 }
 
-function body(id) {
-  const look=appearance(id),b=new HumanMesh(look.hero)
+function body(id,portrait) {
+  const look=dress(appearance(id,portrait)),b=new HumanMesh(look.detail)
   const bones=[]
   function joint(parent,name,x,y,z=0){
     return bones.push({parent,name,x,y,z})-1
@@ -40,19 +43,12 @@ function body(id) {
     side.ankle=joint(side.knee,side.key+'Foot',side.x,.084)
     side.wrist=joint(side.elbow,side.key+'Hand',side.u+side.s*.049,.8,-.06)
   }
-  if(look.hero)for(const s of [-1,1]){
-    const eyeX=(look.woman?28.46:29.56)*(look.woman?1.092:look.large?1.169:1.103)
-    joint(2,s<0?'leftLid':'rightLid',s*eyeX*.001,look.woman?1.60948:1.61547,look.woman?-.083:-.091)
-  }
+  rigFace(look,joint)
   for(const side of sides){
     const {u,s,key,wrist}=side
     side.thumb=joint(wrist,key+'Thumb',u+s*.024,.76,-.089)
     side.knuckle=joint(wrist,key+'Knuckles',u+s*.044,.722,-.053)
     side.tips=joint(side.knuckle,key+'Fingers',u+s*.026,.688,-.053)
-  }
-  if(look.hero){
-    const eyeX=(look.woman?28.46:29.56)*(look.woman?1.092:look.large?1.169:1.103)
-    look.gaze=[-1,1].map(s=>joint(2,s<0?'leftEye':'rightEye',-s*eyeX*.001,look.woman?1.60948:1.61547,look.woman?-.083:-.091))
   }
   if(look.hero&&look.woman)look.clothRig=[.074,-.079].map((x,i)=>{
     const upper=joint(1,'scarf'+i,x,1.401,.112)
@@ -61,9 +57,11 @@ function body(id) {
   })
   addClothes(b,look,sides)
   b.joint=2;b.blend=null
+  const faceStart=b.p.length/3
   addHead(b,look)
   const geo=b.geometry()
   fingers(geo,sides)
+  skinFace(geo,look,faceStart)
   const baked=shadows[id]
   if(baked){
     const ao=atob(baked),rgb=geo.attributes.color
@@ -75,72 +73,67 @@ function body(id) {
   return {geo,bones,sides,look}
 }
 
-function pose(joints,sides,look,phase,weight,time){
-  const drive=sat(weight),travel=smooth(.06,.59,drive)
-  const sprint=smooth(.583,.975,drive),rest=1-travel
-  const cycle=sin(phase),cross=cos(phase)
-  const breath=sin(time*1.89+look.id*.7)*.0038
-  const shift=sin(time*.853+look.id)*.013
-  const bodyLanguage=[-.56,.24,.51,.72,-.08,.56,-.41,-.17,.57,-.82,.31,-.18,.67,.12][look.id]
-  const stance=mix(.316,.456,sprint)*travel
-  const low=mix(.049,.106,sprint)*travel*cycle*cycle
-  // Solve each knee around the planted foot. In the support half of the
-  // gait, the shoe travels linearly back as the character advances.
-  const hips=joints[0]
-  hips.position.set(rest*shift+.014*sin(phase*2)*travel+bodyLanguage*.011*rest,.91-low-.016*travel+.043*sprint*cross*cross,0)
-  hips.rotation.set(0,.105*cycle*travel+.052*bodyLanguage*rest,.03*cycle*travel+.017*rest*cos(time*.9))
-  const chest=joints[1]
-  chest.position.y=.09+breath*rest
-  chest.rotation.set(-.023-.068*travel-.147*sprint+breath,
-    -.239*cycle*travel+rest*(.034*sin(time*.81)-.096*bodyLanguage),.039*travel*cross+rest*(-.029*cos(time*.908)+.037*bodyLanguage))
-  joints[2].rotation.set(.027+.057*travel+.138*sprint+.017*rest*cos(time*1.386),
-    .119*cycle*travel+rest*(.067*sin(time*.657+look.id)+.022*sin(time*1.74)),
-    .013*rest*sin(time*.849)-.032*travel*cross)
-  if(look.hero){
-    const blink=(time+look.id*.762)%(4.163+look.id*.673)
-    const close=smooth(1.77,1.862,blink)*smooth(1.997,1.889,blink)
-    joints[15].rotation.x=joints[16].rotation.x=-.832*close
-    const saccade=smooth(.84,.963,sin(time*1.66+look.id*.68))
-    for(const eye of look.gaze)joints[eye].rotation.set(-.014+.021*cos(time*1.3)-.034*saccade,-.064*saccade+.033*sin(time*1.71),0)
-    if(look.clothRig)for(const [k,{upper,end}] of look.clothRig.entries()){
-      // Angular transport is delayed down each loose end. The shoulder leans
-      // into the gait, while the scarf lifts behind it at running speed.
-      const breeze=.017*sin(time*2.775+k)+.022*sin(time*1.839+k*.63)
-      joints[upper].rotation.set(-.027-.059*travel-.127*sprint+.025*breeze,
-        .025*cycle*travel,.012*breeze+.046*travel*sin(phase-.34+k*.23))
-      joints[end].rotation.set(-.045-.156*travel-.223*sprint+breeze+.094*travel*sin(2*phase-k*.82),
-        -.092*travel*cross+breeze,breeze+.138*travel*sin(phase-1.26+k*.65))
-    }
+const stance=[-.56,.24,.51,.72,-.08,.56,-.41,-.17,.57,-.82,.31,-.18,.67,.12]
+function pose(joints,sides,look,phase,speed,travel,time,turn=0,feet=null){
+  const run=smooth(2.55,3.93,speed),sprint=run*travel,rest=1-travel
+  const pace=sat(speed/2.55),effort=smooth(3.4,7.2,speed)
+  const clock=time+look.id*.781
+  const cycle=cos(phase),cross=sin(phase)
+  const breath=sin(clock*(1.68+look.id*.038))+.22*sin(clock*3.6-.4)
+  const shift=sin(clock*.823)+.33*sin(clock*1.713+.4)
+  const bodyLanguage=stance[look.id]
+  // The hips settle after landing and rise as the stance leg straightens.
+  // A sprint carries this rise through a short flight between footfalls.
+  const load=.5+.5*cos(2*phase-(.61+.677*run))
+  const height=mix(.892-.041*load,.947-.121*load,run)
+  const balance=sin(phase-.094)
+  const hips=joints[0],chest=joints[1],head=joints[2]
+  const pivot=feet?(feet.lift[0]-feet.lift[1])*.34:0
+  const sway=rest*(.018*shift+.018*bodyLanguage+pivot)+travel*balance*(.026-.015*run)
+  const weight=rest*(.021*shift+.015*bodyLanguage)
+  const roll=travel*(.028+.011*Number(look.woman))*balance-weight
+  const twist=(.11+.019*pace+.043*run)*cos(phase-.075+.42*run)*travel
+  hips.position.set(sway,.899+rest*.003*breath+travel*(height-.899),rest*.009*shift)
+  hips.rotation.set(0,twist+.066*bodyLanguage*rest,roll)
+  gaitFeet(joints,sides,look,phase,speed,travel,run,feet)
+  // The thorax counter-rotates the pelvis while the eyes stay on course.
+  const lean=turn*(.049+.104*travel+.053*sprint)
+  const pitch=.032+travel*(.014+.038*pace+.078*run+.066*effort)
+  const twistChest=-1.92*twist+rest*(.032*sin(clock*.86)-.117*bodyLanguage)
+  chest.position.y=.09+rest*breath*.0046+.003*travel*load
+  chest.rotation.set(-pitch+.008*breath-travel*(.016+run*.017)*sin(2*phase-.64),
+    twistChest+.108*turn,lean+weight*1.82-travel*.061*sin(phase-.38))
+  // Occasional short looks are separated by longer rests, with each actor
+  // on a different clock. Keep a vendor's gaze near the player.
+  const glance=(smooth(.7,.963,sin(clock*1.317))-.78*smooth(.59,.94,cos(clock*.78)))*(look.portrait?.041:.177)
+  head.rotation.set(pitch*.78-.013+.012*rest*cos(clock*1.38)+.017*travel*sin(2*phase-1.15),
+    .86*twist+.168*turn+rest*(glance+.045*sin(clock*.657)+.022*bodyLanguage),
+    -lean*.82-weight*.67+.018*rest*sin(clock*.849)+.022*travel*sin(phase-.72))
+  relaxFace(joints,look,time)
+  if(look.clothRig)for(const {upper,end} of look.clothRig){
+    const k=upper%5
+    // Cloth movement lags the shoulder and changes direction along the hem.
+    const breeze=.026*sin(clock*2.775+k)+.022*sin(clock*1.839+k*.63)
+    joints[upper].rotation.set(-.027-.059*travel-.178*sprint+.25*breeze,
+      .036*cycle*travel,.012*breeze+.059*travel*sin(phase-.34+k*.23))
+    joints[end].rotation.set(-.045-.159*travel-.284*sprint+breeze+.102*travel*sin(2*phase-k*.82),
+      -.092*travel*cross+breeze,breeze+.158*travel*sin(phase-1.26+k*.65))
   }
-  for(const {s,leg,knee,ankle,arm,elbow,wrist,knuckle,tips,thumb} of sides){
-    // Relaxed fingers curl inward. A sprinter closes the hand more tightly.
-    joints[thumb].rotation.x=-.113-.219*sprint
-    joints[knuckle].rotation.z=-s*(.176+.263*sprint)
-    joints[tips].rotation.z=-s*(.318+.405*sprint)
-    const u=phase+(s<0?PI:0)
-    const swing=smooth(-.132,.366,cos(u))
-    const direction=sin(u)
-    const lift=Math.max(0,cos(u))**1.5*travel
-    const toeOff=Math.max(0,-sin(u))
-    const forward=stance*mix(Math.asin(direction)*2/PI,direction,swing)-lift*toeOff*.077
-    const pitch=travel*(.142*direction-.171*toeOff-.616*lift*(1+sprint*.24))
-    // Roll from the heel onto the toe without pushing the sole into the road.
-    const sole=Math.max(.081*cos(pitch)+(pitch<0?-.181:.075)*sin(pitch),.072*cos(pitch)+(pitch<0?-.194:.088)*sin(pitch))
-    const rise=lift*(.122+sprint*.237)+sole-.081
-    const down=Math.max(.186,hips.position.y-.134-rise)
-    const dist2=down*down+forward*forward
-    const thigh=.404,shin=.372
-    const kneeAngle=Math.acos(T.MathUtils.clamp((dist2-thigh**2-shin**2)/(2*thigh*shin),-.999,.99996))
-    const angle=Math.atan2(forward,down)+Math.atan2(shin*sin(kneeAngle),thigh+shin*cos(kneeAngle))
-    joints[leg].rotation.set(angle,0,s*(.033*rest+.013*travel))
-    joints[knee].rotation.x=-kneeAngle
-    joints[ankle].rotation.set(pitch-angle+kneeAngle,-s*.079*rest,s*.017*rest)
-    const swingAngle=-s*cycle*travel
-    const flex=travel*(.23+.697*sprint)+swingAngle*.147
-    joints[arm].rotation.set(-.087+rest*(.046*sin(time*1.57+s)+.039*s*bodyLanguage)+swingAngle*(.476+.234*sprint)-flex*.318,
-      s*(.081+travel*.117),s*(.035+(look.large?.031:0)+travel*.046))
-    joints[elbow].rotation.set(.146+.026*s*bodyLanguage*rest+flex,0,0)
-    joints[wrist].rotation.set(-.051+travel*.065*s*cross,-s*(.073+.11*travel),s*(.029-.084*travel))
+  for(const {s,arm,elbow,wrist,knuckle,tips,thumb} of sides){
+    const relax=rest*(.016*sin(clock*1.72+s)+.042*s*bodyLanguage)
+    const swing=-s*cos(phase-.163+1.01*run)*travel
+    const arc=(.293+.13*pace+.173*run+.136*effort)*(look.large?.93:1)
+    const lift=.5+.5*swing
+    const flex=.173+.126*pace*travel+.878*sprint+lift*travel*(.149+.23*run)
+    const rear=Math.max(-swing,0)
+    joints[arm].rotation.set(-.095+relax+arc*swing-.116*travel-.139*sprint,
+      s*(.079+travel*.084+lift*.14*sprint),s*(.061+(look.large?.037:0)+travel*.048+.076*rear*sprint))
+    joints[elbow].rotation.set(flex+relax+.075*s*travel*sin(phase-.21),0,0)
+    joints[wrist].rotation.set(-.051+.106*travel*s*sin(phase-.32)-.062*sprint,
+      -s*(.093+.11*travel),s*(.021-.084*travel))
+    joints[thumb].rotation.x=-.16-.316*sprint
+    joints[knuckle].rotation.z=-s*(.205+.57*sprint+relax)
+    joints[tips].rotation.z=-s*(.338+.642*sprint+relax)
   }
 }
 
@@ -153,8 +146,10 @@ function fingers(geo,sides) {
     const side=joint===sides[0].wrist?sides[0]:joint===sides[1].wrist?sides[1]:null
     if(!side)continue
     const y=position.getY(i),z=position.getZ(i)
-    if(z<-.077){
-      const weight=smooth(-.077,-.096,z)*smooth(.784,.756,y)
+    // The first finger and thumb overlap in depth near their bases. Keep
+    // the long part of the index finger on the knuckle chain when curling.
+    if(z<-.087&&y>.678){
+      const weight=smooth(-.087,-.095,z)*smooth(.775,.741,y)
       skinIndex.setXY(i,side.wrist,side.thumb)
       skinWeight.setXY(i,1-weight,weight)
       continue
@@ -183,7 +178,7 @@ function reach(upper,elbow,hand,s,x,y,z,strength,flared){
   v1.normalize()
   const along=(len1*len1-len2*len2+d*d)/(2*d)
   const out=Math.sqrt(Math.max(0,len1*len1-along*along))
-  v2.set(s*(.38+flared*.9),-.84+.68*flared,.55)
+  v2.set(s*(.172+flared*.9),-.97+.87*flared,-.158+.6*flared)
   v2.addScaledVector(v1,-v2.dot(v1)).normalize()
   v3.copy(v1).multiplyScalar(along).addScaledVector(v2,out)
   v4.copy(v1).multiplyScalar(d).sub(v3).normalize()
@@ -197,54 +192,58 @@ function reach(upper,elbow,hand,s,x,y,z,strength,flared){
 
 // This upper-body layer is applied after the gait pose. A jab or guard may
 // run while moving. Staggering and falling take control of the entire rig.
+const wristTarget=new T.Vector3(),spine=new T.Quaternion()
 function fightPose(joints,sides,look,{
-  guard=0,block=0,wind=0,strike=0,hook=0,side=-1,hit=0,fall=0,walk=0,step=0,lunge=.20
+  guard=0,block=0,wind=0,strike=0,hook=0,side=-1,hit=0,fall=0,walk=0,step=0,lunge=.20,
+  time=0,parry=0,rising=false
 }={}){
   const weight=Math.max(guard,hit,fall)
   if(!weight)return
   const hips=joints[0],chest=joints[1],head=joints[2]
-  const base=guard*(1-hit)*(1-fall),twist=side*(strike*.449-wind*.43)+.18*guard
-  const planted=weight*(1-walk*(1-fall))
-  const rest=.91-.066*base-.045*hit
-  const rock=fall*1.47
-  hips.position.y=mix(hips.position.y,mix(rest,.163,fall),planted)
-  hips.position.z+=fall*.14-step*lunge
-  hips.rotation.y=mix(hips.rotation.y,twist*.36,weight)
+  const base=guard*(1-hit)*(1-fall),planted=weight*(1-walk*(1-fall))
+  const rock=fall*1.526,sitUp=(rising?.7:.24)*sin(PI*fall)
+  const bob=sin(time*6.02+look.id*.83)*base
+  const pivot=side*(strike*(side<0?.366:.671)-wind*.282+hook*strike*.212)
+  const twist=pivot-.172*guard+.033*bob
+  const rest=.885-.054*base-.048*hit-.021*wind-.028*block+.009*bob
+  hips.position.y=mix(hips.position.y,mix(rest,.172,fall),planted)
+  hips.position.z+=.311*fall-step*lunge+.038*wind+.047*parry
+  hips.position.x+=planted*(.016*bob-.034*step+.041*wind)
+  hips.rotation.y=mix(hips.rotation.y,twist*.395,weight)*(1-fall)
   hips.rotation.x=rock
   hips.rotation.z*=1-weight
-  chest.rotation.set(mix(chest.rotation.x,-.135-.117*strike-.084*block+.53*hit,weight)*(1-fall),
-    mix(chest.rotation.y,twist*.64+.32*hit,weight)*(1-fall),
-    mix(chest.rotation.z,-.083*side*strike+.185*hit,weight)*(1-fall))
-  head.rotation.set(mix(head.rotation.x,-.016+.14*strike-.265*block+.305*hit,weight)-fall*.33,
-    mix(head.rotation.y,-twist*.84+.32*hit,weight),head.rotation.z*(1-weight))
-  for(const {s,leg,knee,ankle,arm,elbow,wrist,knuckle,tips,thumb} of sides){
+  chest.rotation.set(mix(chest.rotation.x,-.135-.111*strike-.136*block+.446*hit+.087*parry,weight)*(1-fall)-sitUp,
+    mix(chest.rotation.y,twist*.605+.38*side*hit,weight)*(1-fall),
+    mix(chest.rotation.z,-.095*side*strike+.16*side*hit+.031*bob,weight)*(1-fall))
+  head.rotation.set(mix(head.rotation.x,.058+.119*strike-.084*block+.345*hit,weight)-fall*.252,
+    mix(head.rotation.y,-twist*.85+.366*side*hit,weight),head.rotation.z*(1-weight))
+  if(planted>.001)guardFeet(joints,sides,look,planted,step,block,lunge,fall)
+  const w=look.w
+  for(const {s,arm,elbow,wrist,knuckle,tips,thumb} of sides){
     const lead=side===s,go=lead?strike:0,pull=lead?wind:0
     const tuck=block*(1-go)
-    const startWidth=(.146-.05*tuck)*look.w
-    const x=s*(mix(startWidth,.198+.092*hook,go)+.123*pull+.15*hit+.26*fall)
-    const y=1.451+.138*tuck+.227*go-.126*pull-.23*hit-.39*fall
-    const z=-.267-.043*tuck-.335*go+.115*pull+.137*fall
-    reach(joints[arm],joints[elbow],joints[wrist],s,x,y,z,weight,hook*go+.4*pull)
+    const arc=hook*sin(PI*go)
+    // Aim at a common target in front of the character. The shoulder pivots
+    // into a cross, while the hook travels around the opponent's guard.
+    const x=s*(mix((.166-.068*tuck)*w,.039-.096*hook,go)+.127*pull+.219*arc+.161*hit)
+    const y=1.401+.017*tuck+.077*go-.108*pull-.179*hit-.063*parry+.007*bob
+    const z=-.349+(s===1?.067:0)-.045*tuck-.473*go+.102*pull-step*lunge+.029*parry
+    wristTarget.set(x,y,z).sub(hips.position).applyQuaternion(spine.copy(hips.quaternion).invert())
+      .sub(chest.position).applyQuaternion(spine.copy(chest.quaternion).invert())
+    const brace=smooth(.04,.72,fall)
+    reach(joints[arm],joints[elbow],joints[wrist],s,mix(wristTarget.x,s*.476,brace),
+      1+mix(wristTarget.y,.023+s*.056,brace),mix(wristTarget.z,-.126,brace),weight,hook*go+.48*pull+.48*arc)
     joints[wrist].rotation.set(.07*weight,s*(.42+.61*go)*weight,-s*.049*weight)
-    joints[thumb].rotation.x=mix(joints[thumb].rotation.x,-.81,base)
-    joints[knuckle].rotation.z=mix(joints[knuckle].rotation.z,-s*1.14,base)
-    joints[tips].rotation.z=mix(joints[tips].rotation.z,-s*1.37,base)
-    if(planted<=.001)continue
-    const foot=mix(-s*.16+(s<0?.1:-.08)*step-step*Math.max(0,lunge-.23),.625+.067*s,fall)
-    const down=Math.max(.078,hips.position.y-.05*cos(rock)-.087)
-    const bend=Math.acos(T.MathUtils.clamp((down*down+foot*foot-.404**2-.372**2)/(2*.404*.372),-.999,.999))
-    const pitch=Math.atan2(foot,down)+Math.atan2(.372*sin(bend),.404+.372*cos(bend))
-    const legs=joints[leg].rotation
-    legs.x=mix(legs.x,pitch-rock,planted)
-    legs.z=mix(legs.z,s*(.134-.05*fall),planted)
-    joints[knee].rotation.x=mix(joints[knee].rotation.x,-bend,planted)
-    joints[ankle].rotation.x=mix(joints[ankle].rotation.x,bend-pitch,planted)
+    joints[thumb].rotation.x=mix(joints[thumb].rotation.x,-.912,base)
+    joints[knuckle].rotation.z=mix(joints[knuckle].rotation.z,-s*1.33,base)
+    joints[tips].rotation.z=mix(joints[tips].rotation.z,-s*1.76,base)
   }
 }
 
-export function createWalker(index=0) {
-  if(!cache.has(index))cache.set(index,body(index))
-  const {geo,bones,sides,look}=cache.get(index)
+export function createWalker(index=0,{portrait=false}={}) {
+  const key=portrait&&index>=3?index+14:index
+  if(!cache.has(key))cache.set(key,body(index,portrait))
+  const {geo,bones,sides,look}=cache.get(key)
   const group=new T.Group()
   const mesh=new T.SkinnedMesh(geo,tailoredMaterial())
   const joints=bones.map(()=>new T.Bone())
@@ -261,10 +260,17 @@ export function createWalker(index=0) {
   mesh.boundingSphere=new T.Sphere(new T.Vector3(0,.9,0),1.3)
   group.add(mesh)
   group.userData.eyeHeight=(look.woman?1.61:1.617)*look.scale
+  if(look.hero)group.userData.setOutfit=outfitControl(mesh)
+  group.userData.talk=(amplitude,seconds)=>speak(joints,look,amplitude,seconds)
   group.userData.fight=motion=>fightPose(joints,sides,look,motion)
-  group.userData.idle=(seconds=performance.now()*.001)=>pose(joints,sides,look,0,0,seconds)
-  group.userData.walk=(phase,weight=1,seconds=performance.now()*.001)=>pose(joints,sides,look,phase,weight,seconds)
-  group.userData.run=(phase,seconds=phase*.06)=>pose(joints,sides,look,phase,1,seconds)
+  group.userData.travel=gaitClock(group,look.scale,pose.bind(null,joints,sides,look))
+  group.userData.dismount=dismount.bind(null,joints,sides,look)
+  group.userData.idle=(seconds=performance.now()*.001)=>pose(joints,sides,look,0,0,0,seconds)
+  group.userData.walk=(phase,weight=1,seconds=performance.now()*.001)=>{
+    const speed=weight<.58?weight*4.396:2.55+(weight-.58)*10.12
+    pose(joints,sides,look,phase,speed,smooth(.07,.51,weight),seconds)
+  }
+  group.userData.run=(phase,seconds=phase*.06)=>pose(joints,sides,look,phase,6.8,1,seconds)
   group.userData.idle(0)
   return group
 }

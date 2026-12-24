@@ -1,3 +1,4 @@
+import {headwear} from './human-uniforms.js'
 import {anatomy} from './human-anatomy.js'
 import {PI,TAU,sin,cos,mix,sat,smooth,rng,shade,skin,hair,glass,metal,groom,cloth} from './human-geometry.js'
 
@@ -51,7 +52,7 @@ function beard(x,y,z,style) {
 }
 
 export function addHead(b,look) {
-  const {id,hero,woman,large,tone,form,hairColor}=look
+  const {id,detail:hero,woman,large,tone,form,hairColor}=look
   const rand=rng(id*782+2781)
   const n=form+(hero?0:3)
   const geometry=anatomy(n)
@@ -59,8 +60,8 @@ export function addHead(b,look) {
   const sx=woman?1.092:large?1.169:1.103,sy=woman?1.076:1.064,sz=woman?1.052:1.044
   const y0=woman?1.61:1.617,z0=woman?-.083:-.091
   const {p,line,stroke,oval}=local(b,sx,sy,sz,y0,z0)
-  const depth=hero?depthField(v,f):()=>22
-  const style=woman||id===3||id===13?0:large||id===12?2:1
+  const depth=depthField(v,f)
+  const style=woman||id===3||id===13||id===6?0:id===2||id===12||id===5?2:1
   const eyeX=woman?28.46:29.56
   const lipsY=woman?-61.46:-71.34
   const k=b.p.length/3
@@ -76,7 +77,10 @@ export function addHead(b,look) {
     const fold=gauss(a-14+.37*(y+44),y+46,2,16)*smooth(7,23,z)
     const crease=Math.min(.94,gauss(a,y-lipsY,24,1.58))*smooth(15,24,z)
     const nasal=gauss(a-9,y+(woman?38:46),6,4)*smooth(11,31,z)
-    const cl=shade(tone,1)
+    const ageMask=id===12?.98:id===13?.73:id===9?.43:.14
+    const wrinkle=gauss(a-41,y+12-.28*(a-41),14,1.46)+gauss(a-36,y+10,14,1.13)
+    const laugh=gauss(a-15+.346*(y+44),y+49,3.32,21)
+    const cl=shade(tone,(1-.23*ageMask*wrinkle-.135*ageMask*laugh)*(1+.015*sin(.292*y+.532*x)))
     const beardWeight=beard(x,y,z,style)
     const shadeBase=(1+.032*(rand()-.5))*(.44+.56*occlusion)*(1-.14*eye-.086*occlude-.061*orbital-.054*fold)*(1-.6*crease)*(1-.53*nasal)
     const shadow=1-beardWeight*(.79+rand()*.21)
@@ -91,9 +95,16 @@ export function addHead(b,look) {
     // Resting lips sit together. Lift the commissure slightly, soften the
     // upper lip projection and differentiate the jaw silhouettes.
     const lipBand=smooth(33,19,a)*smooth(9,22,z)
-    const dy=(.86*Math.tanh((lipsY-y)*.51)+(woman?1.96:1.1)*smooth(9,26,a))*lipBand*smooth(16,6,Math.abs(y-lipsY))
+    const part=woman?1.14:1.32
+    const smile=look.portrait?4.79:woman?2.64:id===2?2.12:1.72
+    const dy=(part*Math.tanh((lipsY-y)*.67)+smile*smooth(7,26,a)+.47*x/20)*lipBand*smooth(19,5,Math.abs(y-lipsY))
     const jaw=smooth(-24,-78,y)*smooth(-120,-81,y)*smooth(29,50,a)
-    const point=p([x*(1+(large?.051:woman?-.017:-.014)*jaw),y+dy,z-(woman?2.01:.91)*lips*sat((y-lipsY)*.21)])
+    const age=id===12?.88:id===13?.65:id===7?.22:0
+    const bridge=gauss(x,y+27,14,24)*smooth(13,31,z)
+    const width=1+((large?.051:woman?-.017:-.014)+.047*sin(id*1.38))*jaw
+    const point=p([x*(width+bridge*(id===4?-.059:id===12?.088:.009)),
+      y+dy-2*age*cheek,
+      z-(woman?2.01:.91)*lips*sat((y-lipsY)*.21)+bridge*2.5*sin(id*3.48)])
     point[0]*=1-seam*.32
     point[2]=mix(point[2],-.016,.43*seam)
     if(seam>.22&&style===0){
@@ -115,26 +126,26 @@ export function addHead(b,look) {
       const at=(x,y)=>Math.sqrt(Math.max(0,radius**2-x*x-y*y))
       b.grid(28,14,(u,t)=>{
         const a=TAU*u,h=(t-.5)*PI,ix=radius*cos(a)*cos(h),iy=radius*sin(h),iz=radius*sin(a)*cos(h)
-        const q=(.687+.052*rand())*(1-.33*smooth(2,8,Math.abs(iy))-.32*smooth(4,13,Math.abs(ix)))
+        const q=(.676+.052*rand())*(1-.33*smooth(2,8,Math.abs(iy))-.32*smooth(4,13,Math.abs(ix)))
         b.point(...p([ex+ix,ey+iy,iz]),shade(0xe9ddcd,q))
       },true,true)
-      b.joint=look.gaze[s<0?0:1]
+      b.joint=look.gaze[s<0?1:0]
       const irisRadius=woman?6.251:6.179
       b.grid(30,6,(u,t,i,j)=>{
         const a=TAU*u,x=irisRadius*t*cos(a),y=irisRadius*t*sin(a)+.367
-        const c=j<3?0x130e0a:j===6?0x25140c:shade(0x75451d,.69+rand()*.52)
+        const c=j<4?0x130e0a:j===6?0x25140c:shade(0x5d371a,.76+rand()*.5)
         b.point(...p([ex+x,ey+y,at(x,y)+.383]),c)
       },true,true)
       oval(ex-1.752,ey+1.573,radius+.395,.894,.723,.417,0xffefce,7)
       oval(ex+.75,ey+.824,radius+.495,.23,.24,.173,0xefceae,6)
       // Eyelids rotate around the eyeball centres independently of the head.
       b.kind=skin
-      b.joint=s===-1?15:16
-      b.grid(21,9,(u,t)=>{
+      b.joint=look.lids[s<0?1:0]
+      b.grid(21,13,(u,t)=>{
         const lon=(u-.5)*2.322,lat=.421+t*1.072
-        const r=radius+.631
+        const r=radius+1.069
         const x=ex+sin(lon)*r*cos(lat),y=ey+r*sin(lat),z=r*cos(lat)*cos(lon)
-        b.point(...p([x,y,z]),shade(tone,.677+.14*t))
+        b.point(...p([x,y,z]),shade(tone,(.677+.14*t)*(.36+.64*smooth(0,.084,t))))
       })
       b.joint=2
       b.kind=hair
@@ -145,14 +156,16 @@ export function addHead(b,look) {
         [woman?35.4:37.7,woman?3.12:1.4,woman?13:12.8],
         [woman?40.83:43.1,woman?.076:-2.22,9.12]]
       const lash=upper.map(([x,y,z])=>[x*s,y,z+.709])
-      stroke(lash,t=>(woman?.819:.459)*(.3+.7*sin(PI*t*.9)),0x2a160f,5,14)
+      b.joint=look.lids[s<0?1:0]
+      stroke(lash,t=>(woman?.732:.481)*(.3+.7*sin(PI*t*.9)),0x2a160f,5,14)
       for(let j=1;j<24;j++){
         const u=j/6,l=Math.floor(u),f=u-l
         const [x,y,z]=lash[l].map((a,j)=>mix(a,lash[l+1][j],f))
         line([x,y,z],[x+s*(.6+rand()*1.5),y+rand()*(woman?2.12:.98),z+(woman?3.2:1.63)*rand()],.204,0x2b1710,.036,3)
       }
+      b.joint=look.brows[s<0?1:0]
       // Tapered brow with individually swept fibres.
-      const curve=u=>[8+u*47,(woman?10.22:8.52)+Math.sin(Math.PI*u*.917)*(woman?7.18:6.61)-3.9*u**4+1.38*s*u]
+      const curve=u=>[9+u*46,(look.portrait?12.96:woman?11.24:10.02)+Math.sin(Math.PI*u*.918)*(woman?6.81:5.72)-4.3*u**4+1.21*s*u+sin(id*3.13+s)*1.37]
       b.grid(35,5,(u,t)=>{
         const [q,r]=curve(u),x=q*s,y=r+(t-.5)*(woman?4.31:6.32)*(.16+Math.max(0,sin(PI*u))**.58)*(1-u*.417)
         b.point(...p([x,y,depth(x,y)+.586]),shade(hairColor,.93+rand()*.61+.71*Math.abs(2*t-1)))
@@ -164,15 +177,50 @@ export function addHead(b,look) {
         line([x,y,depth(x,y)+.73],[x2,y2,depth(x2,y2)+.917],.202,rand()>.5?0x201710:0x392a21,.032,3)
       }
     }else{
-      oval(ex,ey,0,14.3,13.12,14.896,0xd1bca5,7)
-      oval(ex,ey,13.4,5.5,5.2,1.6,0x261711,6)
-      line([s*13,11,23],[s*35,16,21],2.93,hairColor,3.47)
-      line([s*35,16,21],[s*52,11,9],3.47,hairColor,.633)
+      b.joint=2
+      b.kind=glass
+      oval(ex,ey,0,14.3,13.12,14.896,0x92816c,8)
+      b.joint=look.gaze[s<0?1:0]
+      oval(ex,ey,13.6,6.02,5.7,1.8,0x241811,7)
+      oval(ex-1.85,ey+1.5,15.5,.83,.68,.31,0xfef7e4,4)
+      b.joint=look.lids[s<0?1:0]
+      b.kind=skin
+      b.grid(8,4,(u,t)=>{
+        const lon=(u-.5)*2.3,lat=.411+t*1.1,r=15.76
+        b.point(...p([ex+sin(lon)*r*cos(lat),ey+r*sin(lat),r*cos(lat)*cos(lon)]),shade(tone,.76))
+      })
+      b.kind=hair
+      b.joint=look.brows[s<0?1:0]
+      b.grid(9,2,(u,t)=>{
+        const x=s*(10+44*u),y=10+6*sin(PI*u)-u+(2*t-1)*(3.5-2*u)
+        b.point(...p([x,y,depth(x,y)+.91]),hairColor)
+      })
     }
+    b.joint=2
   }
-  // Occlude the mouth opening from grazing viewpoints.
+  look.oralStart=b.p.length/3
+  // Dark oral cavity behind the lips, upper incisors attached to the skull
+  // and tongue bound to the jaw. Shallow relief keeps the enamel in shade.
   b.kind=skin
-  oval(0,lipsY,20.17,23.1,2.33,3.7,0x381b18,12)
+  oval(0,lipsY-4,12.46,21.5,12.5,6.69,0x331517,hero?18:7)
+  if(hero){
+    for(const sign of [-1,1]){
+      for(let i=0;i<2;i++){
+        const x=(i?10.95:3.98)*sign,ts=i?3.01:4.04
+        const z=25.24-.03*x*x+(woman?.73:0)
+        const y=lipsY+2.17+.34*i
+        b.grid(6,4,(u,v)=>{
+          const X=x+ts*(u*2-1),edge=1-Math.cos(PI*(u-.5))
+          b.point(...p([X,y-5.45+8*v+.76*edge,z-.5*edge-.044*(X-x)*x]),
+            shade(0xe0c6a6,(.62-.091*i)*(.92+.17*sin(v*PI))))
+        })
+      }
+    }
+    b.joint=look.jaw
+    oval(0,lipsY-4.4,17,13.5,4.4,4.3,0x834440,13)
+    b.joint=2
+  }
+  look.oralEnd=b.p.length/3
   if(hero&&style){
     b.kind=hair
     // Whiskers emerge directly from the skin surface, with longer hairs at
@@ -180,29 +228,29 @@ export function addHead(b,look) {
     for(let j=0;j<9200;j++){
       const x=rand()*135-67.5,y=rand()*110-118,z=depth(x,y)
       const density=beard(x,y,z,style)
-      if(z<-57||density<rand()*.978||density<.14||(y< -76&&z< -4))continue
+      if((Math.abs(x)<24&&y< -61&&y> -83)||z<-57||density<rand()*.978||density<.14||(y< -76&&z< -4))continue
       const side=Math.sign(x),len=(.81+rand()*(style===2?6.79:3.26))*(.81+.45*smooth(-61,-91,y))
       const dx=side*(rand()-.33)*len*(Math.abs(x)>26?.45:.87)
       const tip=[x+dx,y-len,z+rand()*1.13]
       const base=[x,y,z+.122]
-      const color=rand()>.94?0x47382c:rand()<.46?0x2d2018:0x181411
+      const color=id===12?(rand()<.5?0x8e8882:0x504641):rand()>.94?0x47382c:rand()<.46?0x2d2018:0x181411
       b.quad(p([x-.255,y,z+.147]),p([x+.251,y,z+.226]),p(tip),p(tip),color)
     }
     for(const side of [-1,1])for(let k=0;k<135;k++){
       const t=rand(),x=(.41+t*22)*side,y=-54.9-6.21*t-rand()*3.94,z=depth(x,y)
-      const q=(Math.abs(x)+1.14+2.65*t)*side,v=y-(1-t)*3.91-3.75
+      const q=(Math.abs(x)+1.14+2.65*t)*side,v=Math.max(-68.1,y-(1-t)*3.91-3.75)
       const tip=[q,v,Math.max(z,depth(q,v))+.617]
       if(z>12)b.quad(p([x-.272,y,z+.3]),p([x+.26,y,z+.381]),p(tip),p(tip),hairColor)
     }
   }
-  if(id===2){
+  if(id===2||id===12){
     b.kind=hair
     // The fuller beard follows the jaw and fills out at the chin.
     for(let k=0;k<930;k++){
       const x=(rand()-.5)*101,y=-89-rand()*15,z=depth(x,y)
       if(z<0||beard(x,y,z,style)<.45)continue
-      const tip=[x+(rand()-.53)*3,y-3-rand()*5,z+rand()*.8]
-      b.quad(p([x-.23,y,z+.16]),p([x+.23,y,z+.14]),p(tip),p(tip),rand()>.32?0x211713:0x372821)
+      const tip=[x+(rand()-.53)*3,y-3-rand()*(id===12?14:5),z+rand()*.8]
+      b.quad(p([x-.23,y,z+.16]),p([x+.23,y,z+.14]),p(tip),p(tip),id===12?(rand()<.7?0x7f7468:0xc0b7a4):rand()>.32?0x211713:0x372821)
     }
   }
   if(id===0) {
@@ -264,9 +312,10 @@ export function addHead(b,look) {
   }
   b.kind=hair
   hairstyle(b,look,rand,p,oval)
+  if(look.uniform)headwear(b,id)
 }
 
-function hairstyle(b,{id,hero,woman,large,hairColor},rand,p,oval){
+function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor},rand,p,oval){
   const loose=id===0,bun=woman&&id!==7&&id!==11,short=large||id===12||id===13
   const base=woman?-64.43:-73.4
   // A fitted underlayer, with the temple set away from the ears and the
@@ -274,7 +323,7 @@ function hairstyle(b,{id,hero,woman,large,hairColor},rand,p,oval){
   function scalp(u,t,r=0){
     const a=u*TAU,d=cos(a),w=sin(a)
     const ridge=4.11*cos(a*5)+1.09*sin(a*13)
-    const edge=(woman?59:loose?52:61)-18*Math.abs(w)**2-28*smooth(.76,.44,d)-18*smooth(.38,.01,d)-(short?68:81)*smooth(.04,-.849,d)+ridge
+    const edge=(woman?56:loose?52:61)+(id===4?-10*w:id===11?15*w:id===7?12*w:id===13?5*w:0)-18*Math.abs(w)**2-28*smooth(.76,.44,d)-18*smooth(.38,.01,d)-(short?68:81)*smooth(.04,-.849,d)+ridge
     const y=mix(edge,117.43,t)
     const q=Math.sqrt(Math.max(.002,1-(Math.max(0,y)/117.5)**2.579))
     const taper=1-.22*smooth(-12,-85,y)
@@ -300,6 +349,7 @@ function hairstyle(b,{id,hero,woman,large,hairColor},rand,p,oval){
     b.loft(0,0,-.022,[[1.692,.092,.115],[1.704,.092,.115]],0xbfa977)
     return
   }
+  if(uniform&&(id===6||id===9))return
   if(bun){
     if(hero){
       b.grid(25,14,(u,v)=>{
@@ -314,21 +364,25 @@ function hairstyle(b,{id,hero,woman,large,hairColor},rand,p,oval){
     if(id===7)b.loft(0,0,.094,[[1.21,.012,.016,.09],[1.309,.046,.058,.084],[1.479,.034,.06,.061],[1.58,.048,.052,.016],[1.622,.038,.046]],hairColor,10)
     else b.loft(0,0,.06,[[1.385,.087,.056,.042],[1.456,.116,.074,.027],[1.58,.088,.062],[1.65,.077,.063]],hairColor,12)
   }
-  if(!hero){
-    if(!woman&&[5,6,9,10].includes(id)){
+  if(!hero||id===4||id===13){
+    if(!hero&&!woman&&[5,6,9,10].includes(id)){
       oval(0,91,-55,61,30,63,hairColor,9)
       oval(15,76,-23,48,32,38,hairColor,8)
     }
     if(id===13||id===4){
       b.kind=metal
       for(const s of [-1,1]){
-        const lens=Array.from({length:13},(_,i)=>[s*(30+20*cos(i*TAU/12)),13.2*sin(i*TAU/12),28-6*cos(i*TAU/12)])
-        b.path(lens.map(p),.0019,0x2c2520,4)
+        const count=hero?34:12
+        const lens=Array.from({length:count+1},(_,i)=>{
+          const q=i*TAU/count,shape=x=>Math.sign(x)*Math.pow(Math.abs(x),id===13?.66:.94)
+          return [s*(31+22*shape(cos(q))),14*shape(sin(q))-2,30-6*cos(q)]
+        })
+        b.path(lens.map(p),id===13?.0012:.00173,id===13?0x887054:0x2c2520,6)
         b.tube(p([s*50,4,22]),p([s*75,6,-63]),.0017,0x342825,4)
       }
       b.tube(p([-10,1,32]),p([10,1,32]),.0016,0x382a20,4)
     }
-    return
+    if(!hero)return
   }
   b.kind=groom
   // Narrow ribbons share the strand texture, oriented along each length.
@@ -379,7 +433,39 @@ function hairstyle(b,{id,hero,woman,large,hairColor},rand,p,oval){
     }
     bundle(pts,width,tint(),1)
   }
-  if(woman){
+  if(id===11||id===7||id===1||id===13){
+    // A loose lock leaves the hairline and runs down one side of the face.
+    // The dark inner mass is wrapped in fine flyaways at the silhouette.
+    const s=id===13||id===7?-1:1
+    const long=id===11
+    for(let j=0;j<(long?121:57);j++){
+      const strand=rand(),phase=rand()*TAU,points=[]
+      const length=long?136+strand*56:38+strand*34
+      for(let i=0;i<=19;i++){
+        const t=i/19,bend=sin(t*PI)
+        const x=s*(48+27*sin(Math.min(1,t*2)*PI*.5)+6*bend+3.71*sin(phase+t*6))
+        const y=64+strand*8-t*length
+        const z=-21+21*(1-t)-24*t+7*sin(phase+t*7)+11*strand
+        points.push([x,y,z])
+      }
+      bundle(points,j%4?.75+3.04*strand:.32,tint())
+    }
+  }
+  if(id===0||id===7||id===4||id===13){
+    // Layer hair over the forehead asymmetrically. Separate waves keep
+    // the silhouette broken underneath the side part.
+    for(let j=0;j<113;j++){
+      const r=rand(),v=rand(),points=[],curl=id===0,side=id===7?1:-1
+      for(let i=0;i<17;i++){
+        const t=i/16,fall=(curl?28:17)*sin(PI*t)**1.17
+        const [x,y,z]=scalp((side*(.12+t*1.042)+.1*r)/TAU,.28*r+.143,3.3+4*sin(PI*t))
+        points.push([x+2.45*sin(6*t+v*3.59),y-fall*(1-r)+4*cos(7*t+v*2),z+8.7*sin(PI*t)+3*cos(v*4)])
+      }
+      const tone=id===13&&v>.75?0x7b7060:tint()
+      bundle(points,.219+v**2*(curl?3.38:2.05),tone,2)
+    }
+  }
+  if(bun){
     for(let j=0;j<111;j++){
       const a=TAU*rand(),pts=[],r=35+rand()*14
       for(let i=0;i<=13;i++){

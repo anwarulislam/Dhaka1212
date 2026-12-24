@@ -1,3 +1,4 @@
+import {uniform} from './human-uniforms.js'
 import {courier,streetwear} from './human-gear.js'
 import { anatomy } from './human-anatomy.js'
 import { PI,TAU,sin,cos,sat,smooth,mix,shade,skin,metal,glass,cloth,print,leather,jamdani,khadi,check,denim } from './human-geometry.js'
@@ -46,35 +47,36 @@ function photoGear(b){
   b.oval(-.021,1.136,-.302,.006,.003,.001,0x9abac1,6)
 }
 
-function dupatta(b,{hero,scarf,id,clothRig}) {
+function dupatta(b,{hero,detail,scarf,id,clothRig}) {
   // A continuous raised collar with a soft diagonal gather. The scarf ends
   // have two weight zones each, letting them follow the motion of the torso.
-  const ornate=hero
   const colour=hero?0xf6eadd:scarf
-  const swatch=ornate?jamdani:cloth
+  const swatch=hero?jamdani:cloth
   const base=hero?0x8b1b23:scarf
   b.kind=swatch
-  for(let k=0;k<(hero?2:1);k++){
+  for(let k=0;k<(detail?2:1);k++){
     const collar=(u,v)=>{
       const a=u*TAU,d=cos(a),s=sin(a)
       const front=sat(d),back=sat(-d),h=(v+.67*k)/(hero?1.67:1)
       const gather=.007*cos(v*14+3.4*s+k)+.0035*cos(7*a+v*2)
-      const width=.092+h*.107+gather+.012*sin(PI*v)
-      const y=1.511-.082*h-.006*s*s-.154*front*h-.017*front+.012*sin(2*a+1.3*k)*sin(PI*v)
+      const width=.092+h*.051+gather+.012*sin(PI*v)
+      const y=1.495-.063*h-.006*s*s-.123*front*h-.017*front+.012*sin(2*a+1.3*k)*sin(PI*v)
       const depth=.097+.109*h+gather+.019*sin(PI*v)-.041*back
       return [s*width,y,-d*depth-.011]
     }
-    b.grid(hero?64:18,hero?18:5,(u,v)=>{
+    b.dye=hero
+    b.grid(detail?64:18,detail?18:5,(u,v)=>{
       const q=.86+.113*sin(PI*v)+.081*cos(v*14+3*sin(TAU*u)+k)
       b.point(...collar(u,v),shade(colour,q),u*3+.31+.036*sin(u*TAU)+.068*v,v*.73)
     })
-    if(hero){
+    b.dye=false
+    if(detail){
       b.kind=cloth
       path(b,52,t=>collar(t,.97),.0023,0xb7894d)
       b.kind=swatch
     }
   }
-  const count=hero?2:1
+  const count=detail?2:1
   for(let k=0;k<count;k++){
     const anchor=k?-.079:.074
     const tail=(u,v)=>{
@@ -91,10 +93,12 @@ function dupatta(b,{hero,scarf,id,clothRig}) {
       b.joint=rig.upper
       b.blend=(x,y)=>y>1.23?[1,smooth(1.232,1.43,y)]:[rig.end,smooth(1.223,1.018,y)]
     }
+    b.dye=hero
     b.grid(hero?21:7,hero?25:7,(u,v)=>{
       const q=.88+.14*sin(16*u-3*v)+.119*sin(14*u+3.7*v)
       b.point(...tail(u,v),shade(colour,q),u,v*(k?3.8:2.93))
     })
+    b.dye=false
     if(hero){
       b.kind=cloth
       for(const h of [.93,.953,.99])path(b,25,t=>tail(t,h),.002,h===.953?base:0xc5985a)
@@ -243,12 +247,13 @@ function torso(b,look) {
   }
   const legFollow=(x,y)=>[x<0?3:7,smooth(.921,.811,y)]
   const drape=x=>[7,smooth(-.133,.133,x)]
-  const patterned=id===3||id===9
-  const printed=id===1||id===4||id===7||id===11||id===12
+  const patterned=id===3||id===9&&!look.uniform||id===13&&look.uniform
+  const printed=id===1||id===4||id===7&&!look.uniform||id===11||id===12
   const garment=printed?khadi:patterned?check:cloth
   b.kind=resort?print:rider?leather:garment
   b.blend=blendTo(0,1.07,.918)
-  b.grid(hero?66:16,hero?46:12,(u,v)=>{
+  b.dye=hero
+  b.grid(look.detail?66:18,look.detail?46:17,(u,v)=>{
     const y=mix(base,1.468,v)
     const a=mix(opening(y),TAU-opening(y),u)
     const pos=at(a,y)
@@ -262,6 +267,7 @@ function torso(b,look) {
     const color=resort?0xf0eadb:hero&&woman?0xfdf4e6:shirt
     b.point(...pos,shade(color,q),u*(resort?3:patterned?2:4),y*(resort?2.9:patterned?1.54:3.1))
   })
+  b.dye=false
   b.blend=null;b.joint=1
   if(rider)jacketDetails(b,edge,at)
   if(resort)resortDetails(b,at)
@@ -276,8 +282,9 @@ function torso(b,look) {
     })
   }
   b.blend=null;b.joint=1
-  if(!hero)streetwear(b,look,at)
-  if(woman)dupatta(b,look)
+  if(!hero&&!look.uniform)streetwear(b,look,at)
+  if(woman&&!look.uniform)dupatta(b,look)
+  if(look.uniform)uniform(b,look,at)
 }
 
 function gaussian(x,m,s){return Math.exp(-(((Math.abs(x)-m)/s)**2))}
@@ -286,9 +293,13 @@ function hand(b,look,s,x) {
   const {hero,tone,woman,large}=look
   const wrist=.8,h=x+s*.049
   b.kind=skin
-  if(!hero){
-    b.loft(h,0,0,[[.633,.016,.031,-.068,-s*.017],[.667,.025,.04,-.064,-s*.008],
-      [.731,.032,.047,-.071],[.783,.025,.031,-.059],[.831,.022,.026,-.052]],tone,7)
+  if(!look.detail){
+    b.loft(h,0,0,[[.709,.021,.037,-.06],[.736,.026,.046,-.06],[.783,.024,.031,-.055],[.831,.022,.026,-.052]],tone,7)
+    for(let f=0;f<4;f++){
+      const z=-.092+.0214*f,tip=.636+(f-1.17)**2*.0065
+      b.loft(h,0,z,[[tip,.005,.006,0,-s*.008],[tip+.005,.01,.009,0,-s*.006],
+        [.69,.012,.01,0,0],[.727,.014,.011,0,0]],tone,5)
+    }
     b.tube([h,.756,-.09],[h-s*.018,.686,-.122],.012,tone,5,.01,true)
     return
   }
@@ -296,7 +307,7 @@ function hand(b,look,s,x) {
   const first=b.p.length/3,q=woman?.868:large?1.043:.953
   for(let i=0;i<v.length;i+=4){
     const rx=v[i]*.00001*q,ry=v[i+1]*.00001*q,rz=v[i+2]*.00001*q
-    const col=shade(tone,.49+.51*v[i+3]/255)
+    const col=shade(tone,.61+.39*v[i+3]/255)
     b.point(h+s*(rx+.003-ry*.042),wrist+ry,-.057+rz*.737,col)
   }
   for(let i=0;i<f.length;i+=3) {
@@ -326,18 +337,22 @@ function arm(b,look,s,armBone,elbow,wrist) {
   b.joint=armBone
   b.blend=blendTo(elbow,1.134,1.019)
   b.kind=skin
-  b.grid(hero?16:7,hero?17:5,(u,v)=>{
+  b.grid(look.detail?16:7,look.detail?17:5,(u,v)=>{
     const y=mix(.769,lower+.098,v)
     b.point(...cross(u*TAU,y,0),shade(tone,.83+.15*v))
   },true,true)
-  b.kind=id===2?print:rolled?leather:id===3||id===9?check:woman||id===12?khadi:cloth
-  b.grid(hero?28:10,hero?37:8,(u,v)=>{
+  b.kind=id===2?print:rolled?leather:id===3||id===9&&!look.uniform||id===13&&look.uniform?check:woman&&!(look.uniform&&id===7)||id===12?khadi:cloth
+  b.dye=hero
+  b.grid(look.detail?28:10,look.detail?37:12,(u,v)=>{
     const y=mix(lower,1.432,v)
     const weight=(rolled?.015:short?.013:.008)*smooth(1.438,1.24,y)
     const q=.952+.077*cos(5*TAU*u)+.062*cos(131*y+4*u)
-    b.point(...cross(u*TAU,y,weight),shade(id===2?0xffefda:woman&&hero?0xfaf2ea:shirt,q),u*1.17,y*2.86)
+    const cuff=cross(u*TAU,y,weight)
+    if(v===1){cuff[0]=x;cuff[2]=0}
+    b.point(...cuff,shade(id===2?0xffefda:woman&&hero?0xfaf2ea:shirt,q),u*1.17,y*2.86)
   },false,true)
-  if(hero){
+  b.dye=false
+  if(look.detail){
     b.kind=rolled?leather:cloth
     b.grid(24,5,(u,v)=>{
       const y=lower-.012+v*.038

@@ -81,7 +81,12 @@ function bridgeLamp(column,light){
 
 export function createStreetProps(scene,city,graph){
   const rand=seeded(1212),map=atlas(rand)
-  const stores=shopSites(city)
+  const doorsByEdge=new Map()
+  for(const s of shopSites(city)){
+    const e=city.nearest(s.stop.x,s.stop.z).edge
+    if(!doorsByEdge.has(e))doorsByEdge.set(e,[])
+    doorsByEdge.get(e).push(s.door)
+  }
   paintDistrictProps(map,seeded(7273))
   const solid=new T.MeshLambertMaterial({map,side:T.DoubleSide,vertexColors:true})
   const leaves=new T.MeshLambertMaterial({map,side:T.DoubleSide,vertexColors:true,alphaTest:.37})
@@ -159,6 +164,8 @@ export function createStreetProps(scene,city,graph){
     if(cache.size>1400)cache.clear()
     cache.set(e,out)
     const random=seeded(e.id+1)
+    const doors=doorsByEdge.get(e)
+    const doorway=(p,r)=>doors?.some(d=>(d.x-p.x)**2+(d.z-p.z)**2<r*r)
     const gap=node=>graph.links(node).length>2?Math.max(6,...graph.links(node).map(s=>s.width*.5+1.2)):1.55
     const a=gap(e.start),b=e.length-gap(e.end),length=b-a
     if(length<0)return out
@@ -176,7 +183,7 @@ export function createStreetProps(scene,city,graph){
       const isOpen=p=>!city.surface(p.x,p.z,.14)&&!closestPier(p.x,p.z,4.6)
       for(let i=0;i<count;i++){
         const t=along(i),p=point(t,.53)
-        if(isOpen(p)){
+        if(isOpen(p)&&!doorway(p,1.98)){
           const post={...p,type:'pole',dx:dx*side,dz:dz*side,width:e.width,edge:e,side,bridge,area,
             flag:side===1&&step>10&&e.rank<5&&!garden&&!sports&&random()<(market?.75:.105)&&isOpen(point(t,-e.width-.53)),
             plate:e.name&&i%3===0&&side===1}
@@ -195,12 +202,12 @@ export function createStreetProps(scene,city,graph){
             const type=f===.534?((i+(side===1?1:0))%3===1?'tree':'palm'):'bed'
             // A flower bed extends 2.1 m each side of its centre. Keep a
             // walking lane between the curb and a playable doorway.
-            if(type==='bed'&&stores.some(({door})=>(door.x-q.x)**2+(door.z-q.z)**2<3.6**2))continue
+            if(doorway(q,type==='bed'?3.6:2.3))continue
             out.push({...q,type,dx:dx*side,dz:dz*side,style:(i+1)%3})
           }
         }else{
           const q=point(t+.48*step,.63)
-          if(isOpen(q)){
+          if(isOpen(q)&&!doorway(q,3)){
             const type=market?['spice','cart','tea','spice','tea','tree'][(i+(side===1?0:2)+e.id)%6]
               :sports?(random()<.24?'tree':random()<.57?'cart':'tea')
               :random()<.18&&e.kind!=='motorway'?'cart':'tree'

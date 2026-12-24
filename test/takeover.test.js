@@ -103,6 +103,29 @@ test('interrupting an extraction clears the unlocked rider and scene',()=>{
   assert.equal(g.traffic.parked[0].rider,false)
 })
 
+test('drivers clear both sides of a vehicle without stepping under the road',()=>{
+  for(const type of Object.keys(types))for(const side of [-1,1]){
+    const {g,advance}=setup(type,.45,side)
+    assert.ok(g.takeover.start())
+    const actor=g.traffic.walkers[0]
+    let planted=0
+    for(let i=0;i<90;i++){
+      advance(1,1/60)
+      if(!actor.visible)continue
+      actor.updateMatrixWorld(true)
+      for(const limb of ['left','right']){
+        const foot=actor.children[0].skeleton.getBoneByName(limb+'Foot')
+        const heel=new T.Vector3(0,-.081,.075).applyMatrix4(foot.matrixWorld)
+        const toe=new T.Vector3(0,-.081,-.181).applyMatrix4(foot.matrixWorld)
+        const height=Math.min(heel.y,toe.y)
+        assert.ok(height>=-.001,type+' must stay above the ground')
+        if(height<.004)planted++
+      }
+    }
+    assert.ok(planted>30,type+' must return to a grounded stance')
+  }
+})
+
 test('sedan door pivots independently and restores the exact shared mesh',()=>{
   const obj=new T.Group(),sprung=new T.Group()
   obj.add(sprung)

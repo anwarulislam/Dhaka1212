@@ -56,3 +56,22 @@ test('low frame rates retain the full three-hit combo',()=>{
   reset()
   g.keys.add('KeyJ');ticks(18,.075);assert.equal(g.hits,3)
 })
+
+test('a lined jacket cushions counters and gym wraps make a three-hit driver knockout possible',()=>{
+  for(const equipped of [false,true]){
+    reset()
+    g.perks=equipped?['lining','wraps']:[]
+    combat.confront(person)
+    ticks(84)
+    assert.equal(g.health,equipped?82:76)
+    reset()
+    combat.confront(person)
+    g.keys.add('KeyJ')
+    ticks(74);g.keys.clear()
+    assert.equal(g.hits,3)
+    ticks(15)
+    const pelvis=person.children[0].skeleton.getBoneByName('pelvis')
+    assert.equal(pelvis.position.y<.35,equipped)
+  }
+  delete g.perks
+})

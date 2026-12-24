@@ -25,7 +25,7 @@ export class HumanMesh extends Batch {
     this.p.push(x,y,z)
     if(typeof col==='number')this.c.push(table[(col>>16)&255],table[(col>>8)&255],table[col&255])
     else this.c.push(linear(col[0]),linear(col[1]),linear(col[2]))
-    this.uv.push(u,v);this.surface.push(this.kind)
+    this.uv.push(u,v);this.surface.push(this.kind+(this.dye?16:0))
     if(this.blend) {
       const [other,t]=this.blend(x,y,z)
       this.bones.push(this.joint,other,0,0);this.weights.push(1-t,t,0,0)
@@ -183,27 +183,37 @@ export function tailoredMaterial(){
   grain.wrapS=grain.wrapT=T.RepeatWrapping
   grain.magFilter=T.LinearFilter;grain.minFilter=T.LinearMipmapLinearFilter;grain.generateMipmaps=true;grain.needsUpdate=true
   material.onBeforeCompile=shader=>{
-    shader.uniforms.printAtlas={value:pattern};shader.uniforms.tailoringGrain={value:grain}
+    shader.uniforms.outfitDye={value:new T.Color(0)};shader.uniforms.printAtlas={value:pattern};shader.uniforms.tailoringGrain={value:grain}
     shader.vertexShader='attribute float surface; varying float surfaceId; varying vec3 textile; varying vec2 textileUV;\n'+shader.vertexShader
       .replace('#include <begin_vertex>','#include <begin_vertex>\n surfaceId=surface; textile=position; textileUV=uv;')
-    shader.fragmentShader='uniform sampler2D printAtlas; uniform sampler2D tailoringGrain; varying float surfaceId; varying vec3 textile; varying vec2 textileUV;\n'+shader.fragmentShader
+    shader.fragmentShader='uniform vec3 outfitDye; uniform sampler2D printAtlas; uniform sampler2D tailoringGrain; varying float surfaceId; varying vec3 textile; varying vec2 textileUV;\n'+shader.fragmentShader
       .replace('#include <color_fragment>',`
         #include <color_fragment>
         vec2 grainCoord=vec2(textile.x + textile.z*.62, textile.y-textile.z*.69);
         vec4 coarse=texture2D(tailoringGrain,grainCoord*.67)-.5;
         vec4 fine=texture2D(tailoringGrain,grainCoord*5.8)-.5;
         float grain=fine.r;
-        float leatherMask=1.-step(.45,abs(surfaceId-3.));
-        float skinMask=1.-step(.45,abs(surfaceId-1.));
-        float metalMask=1.-step(.45,abs(surfaceId-2.));
-        float glassMask=1.-step(.45,abs(surfaceId-5.));
-        float groomMask=1.-step(.45,abs(surfaceId-9.));
-        float hairMask=1.-step(.45,abs(surfaceId-4.))+groomMask;
-        float denimMask=1.-step(.45,abs(surfaceId-12.));
-        if(surfaceId>5.5 && surfaceId<11.5 && groomMask<.5){
-          float tile=floor(surfaceId+.5)-6.;
+        float fabric=mod(surfaceId,16.);
+        float leatherMask=1.-step(.45,abs(fabric-3.));
+        float skinMask=1.-step(.45,abs(fabric-1.));
+        float metalMask=1.-step(.45,abs(fabric-2.));
+        float glassMask=1.-step(.45,abs(fabric-5.));
+        float groomMask=1.-step(.45,abs(fabric-9.));
+        float hairMask=1.-step(.45,abs(fabric-4.))+groomMask;
+        float denimMask=1.-step(.45,abs(fabric-12.));
+        if(fabric>5.5 && fabric<11.5 && groomMask<.5){
+          float tile=floor(fabric+.5)-6.;
           vec2 uv=(fract(textileUV)*.986+.007+vec2(mod(tile,3.),2.-floor(tile/3.)))/3.;
           diffuseColor.rgb*=textureGrad(printAtlas,uv,dFdx(textileUV)/3.,dFdy(textileUV)/3.).rgb;
+        }
+        // The tagged panels alone accept pigment. Use luminance to retain
+        // the original leather wear, shadowing and woven print beneath it.
+        if(surfaceId>=16. && dot(outfitDye,vec3(1.))>0.){
+          float value=dot(diffuseColor.rgb,vec3(.24,.61,.15));
+          float clothShade=fabric==3.?min(.91,value*18.):fabric==6.?min(1.35,value*5.6):
+            fabric==7.?min(1.18,value*3.72):value;
+          vec3 color=outfitDye*clothShade;
+          diffuseColor.rgb=mix(color,diffuseColor.rgb,smoothstep(.11,.46,value)*(1.-step(7.5,fabric))*.85);
         }
         float strands=0.;
         if(groomMask>.5){
@@ -223,8 +233,36 @@ export function tailoredMaterial(){
         #include <normal_fragment_maps>
         vec3 fibre=vec3(fine.rg+coarse.rg*.49,0.);
         normal=normalize(normal+(fibre-normal*dot(fibre,normal))*(.088+.109*leatherMask+.08*denimMask+.047*skinMask));
+      `).replace('#include <opaque_fragment>',`
+        // A soft warm bounce in the skin's grazing angles keeps lower lids,
+        // ears and fingers readable under the cool light of shop windows.
+        float contour=1.-abs(dot(normal,normalize(vViewPosition)));
+        float wrap=contour*contour;
+        outgoingLight.rgb+=skinMask*diffuseColor.rgb*(.086+vec3(.24,.106,.064)*wrap);
+        #include <opaque_fragment>
       `)
   }
-  material.customProgramCacheKey=()=> 'human-tailoring-v4'
+  material.customProgramCacheKey=()=> 'human-tailoring-v5'
   return material
+}
+
+// Each wearer owns at most one dye uniform. All poses share the geometry,
+// atlas textures and shader program, including undyed copies in the garage.
+export function outfitControl(mesh) {
+  const base=mesh.material
+  let dyed
+  const pigment=new T.Color()
+  return value=>{
+    if(value==null){mesh.material=base;return}
+    if(!dyed){
+      dyed=base.clone()
+      dyed.onBeforeCompile=shader=>{
+        base.onBeforeCompile(shader)
+        shader.uniforms.outfitDye={value:pigment}
+      }
+      dyed.customProgramCacheKey=base.customProgramCacheKey
+    }
+    pigment.setHex(value||0x010101)
+    mesh.material=dyed
+  }
 }

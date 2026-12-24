@@ -55,7 +55,7 @@ try{
   assert.equal((await wallet()).cash,1215)
   await p.click('[data-tip]')
   await p.click('[data-question=local]')
-  assert.match(await p.innerText('.clerk-line'),/Mirpur/)
+  await p.locator('.live-caption').filter({hasText:/Mirpur/}).waitFor()
   await back()
   await go('tech')
   const pay=async()=>Number((await p.innerText('[data-job]')).split('৳').at(-1))

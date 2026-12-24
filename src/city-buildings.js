@@ -30,7 +30,14 @@ function blockDistance(x,z,ix,iz){
 export function createBuildings(scene,city){
   painted??=districtAtlas(makeAtlas(random(27512719)))
   const {map,tiles}=painted
-  const stores=shopSites(city)
+  const stores=new Map()
+  for(const site of shopSites(city)){
+    const key=Math.round(site.wall.x)
+    for(let i=key-1;i<=key+1;i++){
+      if(!stores.has(i))stores.set(i,[])
+      stores.get(i).push(site)
+    }
+  }
   const material=streetMaterial(scene,map)
   const active=new Map(),shopLights=doorstepLights(scene)
   function bake(ix,iz){
@@ -40,7 +47,7 @@ export function createBuildings(scene,city){
     for(const lot of lots){
       // Playable stores are centred on their host parcel. Split the existing
       // shop bays around that entrance before baking signs, stalls and lights.
-      if(stores.some(({wall})=>Math.abs(wall.x-lot.x)<.1&&Math.abs(wall.z-lot.z)<.1)){
+      if(stores.get(Math.round(lot.x))?.some(({wall})=>Math.abs(wall.x-lot.x)<.1&&Math.abs(wall.z-lot.z)<.1)){
         lot.storeWidth=4.9
         if(!lot.upscale)for(const bay of lot.shops){
           bay.sw=(lot.w-lot.storeWidth)/2

@@ -24,7 +24,7 @@ function board(k,d,kind,words){
   }
 }
 
-function clock(k,x,y,z){
+export function clock(k,x,y,z,offset=0){
   const img=k.texture(256,256,(c,w,h)=>{
     c.fillStyle='#ece0c2';c.fillRect(0,0,w,h)
     c.translate(128,128)
@@ -34,8 +34,8 @@ function clock(k,x,y,z){
       else c.fillRect(-1,-116,2,11)
       c.rotate(PI/30)
     }
-    c.rotate(-.81);c.fillRect(-4,-71,8,81)
-    c.rotate(1.92);c.fillRect(-3,-92,6,103)
+    c.rotate(-.81+offset);c.fillRect(-4,-71,8,81)
+    c.rotate(1.92-offset);c.fillRect(-3,-92,6,103)
     c.rotate(2.61);c.fillStyle='#b31b1b';c.fillRect(-2,-100,4,115)
   })
   k.cyl(x,y,z,.225,.09,ink,k.metal,PI/2)
@@ -43,7 +43,7 @@ function clock(k,x,y,z){
   face.rotation.z=.032
 }
 
-function fan(k,x,z){
+export function fan(k,x,z){
   k.cyl(x,3.23,z,.015,.55,ink)
   k.cyl(x,2.95,z,.125,.112,0x655842,k.metal)
   k.cyl(x,2.89,z,.065,.03,0xd2b466)

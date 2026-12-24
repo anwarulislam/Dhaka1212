@@ -28,17 +28,31 @@ Each standalone build includes the engine, city, fonts and audio and works offli
 
 [Compare the streets, crew and garage locally](preview/Street-Comparison.html) · [View the road network](preview/Network.jpg)
 
-## Street life in version 0.5
+## Free roam in version 0.6
 
-In **Explore Dhaka**, open **M → Walk-in shops**, choose a business and set a route or use **Fast travel**. Press **F** to park, walk toward the glass doors and press **E** to enter. Walk around with **WASD** and drag to look around. Press **E** again to approach the shopkeeper. Select an item or choose **Talk** to ask about local news, work or a discount. **Esc** steps back from the counter and a second press takes you outside.
+The city has **270 walk-in locations across 30 districts**. The nine business types each have a distinct room, shopkeeper and product list. Each district has one branch of every business. Shops of the same type share their interior and cast.
 
-| Business | What you can do |
+Choose **Explore Dhaka**, press **M** and use the area filter to pick a district. The destination list shows its shops. The citywide view offers nine flagships and the map marks visited branches. Try Rafi at the tea house in Old Dhaka, Babu bargaining at the tailor in Lalbagh, and Nila asking the sweet maker in Sadarghat about the menu.
+
+Shop conversations have recorded Bangla speech on both sides. Change **Settings → Subtitles** to **বাংলা** for Bangla captions and dialogue choices. Use **Voice volume** to adjust speech. The camera follows the speaker and sampled voice levels drive facial and hand gestures. Asking a new question interrupts the current exchange. Shop visits, training and outfit colours persist in the free-roam wallet.
+
+## Walk-in shops
+
+Choose a business and set a route or use **Fast travel**. Press **F** to park, walk toward the glass doors and press **E** to enter. Walk around with **WASD** and drag to look around. Press **E** again to approach the shopkeeper. Select an item or choose **Talk** to ask about local news, work or a discount. **Esc** steps back from the counter and a second press takes you outside.
+
+| Business and flagship district | What you can do |
 | --- | --- |
 | Haji Tea House · Old Dhaka | Buy milk tea to heal, eat singara or tehari for a sprint boost, or meet a fixer for an extra police connection. |
 | Byte Bazaar · Gulshan | Install the police scanner, earn followers on close passes with the dash camera, or get 25% more per delivery with the courier app. |
 | Mirpur Motors · Mirpur | Park the ride you want to work on outside. Repair crash damage, tune the engine, fit monsoon tyres or choose a paint finish. |
+| Shapla Pharmacy · Dhanmondi | Get first aid or carry a one-use emergency kit that triggers below 35 HP. |
+| Boi Ghor · Shahbag | Add 30 seconds to delivery jobs with an atlas or unlock discounts with the market handbook. |
+| Rong Tailors · Lalbagh | Choose an outfit colour for your active character or buy protective lining for street fights. |
+| Misti Bari · Sadarghat | Buy sweets and yogurt, or take a gift box for an extra ৳200 tip on your next delivery. |
+| Iron Club · Banani | Purchase boxing wraps for harder punches or train to sprint faster. |
+| Hotel Padma · Kamalapur | Rest until morning, sunset or night. This sets the weather preset. Press V outdoors to return to Dynamic. |
 
-At the counter, click or tap any choice, or use the **arrow keys** and **Enter**. Choose **Deliver** for a timed courier run. Follow the amber route, stop by the customer and press **E** to hand over the parcel on foot or from a vehicle. Fast travel is unavailable during a delivery. Use **P** to cancel. Make two drops or switch to Babu before entering and ask for a better price to get 10% off until you leave.
+At the counter, click or tap any choice, or use the **arrow keys** and **Enter**. Choose **Deliver** for a timed courier run. Follow the amber route, stop by the customer and press **E** to hand over the parcel on foot or from a vehicle. Fast travel is unavailable during a delivery. Use **P** to cancel. Make two drops, buy the market handbook or switch to Babu before entering and ask for a better price to get 10% off until you leave.
 
 Your free-roam wallet saves cash, connections, followers, completed deliveries and installed electronics on this device. Vehicle changes last for the current session. Story saves, desktop saves and browser profiles are separate.
 
@@ -123,7 +137,7 @@ The free-roam map uses [OpenStreetMap contributor data](https://www.openstreetma
 
 The offline map database is distributed under ODbL 1.0. See the [notice and data files](public/dhaka/NOTICE.txt). To rebuild the database, run `node scripts/compile-dhaka.mjs` followed by `node src/city-build-compile.mjs`. This requires the source vector tiles. Rebuilding the database is optional for both development and play.
 
-This build is a playable vertical slice with stylized 3D models, procedural scenery, arcade handling and simplified traffic. The story, races and heist remain in the separate story district. Much of the waterfront, forest and factory scenery is decorative. The rail chase and speedboat run have dedicated courses. The three playable characters have higher-detail faces, hands, wardrobes and rigs than the background crowds. Hair, hands and clothing can clip in some poses, particularly during a sprint or when gripping handlebars. Distant traffic uses simplified geometry. The switch to detailed models can be visible. Bus passengers are illustrated on the side windows. Shop and vehicle reflections are approximate. Combat covers basic unarmed street fights. The three marked businesses open into separate walkable rooms with a static view outside. Other buildings have decorative storefronts. The shopkeepers use gestures and text replies. The Bangla story dialogue uses generated voices. Some words, especially in Nila’s photography and police lines, have uneven pronunciation. Settings include separate voice volume and Bangla or English dialogue subtitles. The main interface is English.
+This build is a playable vertical slice with stylized 3D models, procedural scenery, arcade handling and simplified traffic. The story, races and heist remain in the separate story district. Much of the waterfront, forest and factory scenery is decorative. The rail chase and speedboat run have dedicated courses. The three playable characters have higher-detail faces, hands, wardrobes and rigs than the background crowds. Hair, hands and clothing can clip in some poses, particularly during a sprint or when gripping handlebars. Distant traffic uses simplified geometry. The switch to detailed models can be visible. Bus passengers are illustrated on the side windows. Shop and vehicle reflections are approximate. Combat covers basic unarmed street fights. Marked businesses open into walkable rooms with a static view outside. Other buildings have decorative storefronts. Hotel visits cover reception and a time change. Gym training applies upgrades at the counter. Recorded dialogue uses synthetic voices. Some Bangla words have uneven pronunciation and mouth movements follow volume rather than individual speech sounds. Fast pivots can cause brief foot sliding. Settings include separate voice volume and Bangla or English dialogue subtitles. The main interface is English.
 
 ## Graphics
 
@@ -152,9 +166,11 @@ The Apple silicon job normally builds on an Intel Mac and verifies the ARM64 exe
 | `node scripts/district-reel.mjs` | Record the district tour. It steps the game at 24 frames per second, captures actual rendered frames and mixes in the existing game theme using FFmpeg. |
 | `node scripts/human-occlusion.mjs` | Optionally regenerate the character shadow data with Blender on the system path. The build includes the baked results. |
 | `node scripts/dhaka.mjs` | Check the expanded map, travel, braking to exit, walking, re-entry and switching worlds in Chrome. |
+| `node scripts/branches.mjs` | Tour all nine flagships and an additional branch, checking conversation turns, purchases and visits. Pass the game URL or `mac` for the packaged Apple silicon app. |
+| `node scripts/compile-branches.mjs` | Rebuild storefront positions on suitable parcels after changing the map. |
 | `node scripts/shops.mjs` | Test shopping, conversation, courier pay, job cancellation and saving. Pass a public game URL or `mac` to test the packaged Apple silicon build. |
 | `node scripts/takeover.mjs` | Approach a driver, pull them out, punch and steal the sedan. Accepts a game URL or `mac` for the packaged Apple silicon game. |
-| `node scripts/bake-storefronts.mjs` | Render the three shop window textures from their interiors on the local development server. |
+| `node scripts/bake-storefronts.mjs` | Render the nine shop window textures from their interiors on the local development server. |
 | `node scripts/melee.mjs` | Walk up to a pedestrian, punch, follow with a combo and block in Chrome. |
 | `node scripts/city-reel.mjs` | Record the walking and combat demo with the included theme. Requires FFmpeg. |
 | `node scripts/playthrough.mjs` | Test the running development game in Chrome. The script drives to the first stop, runs the rooftop sequence, and jumps between distant objective locations to verify interactions, the ending and free-roam activities. |

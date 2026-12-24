@@ -1,8 +1,10 @@
 import {Vector3} from 'three'
 import {createWalker} from './streetlife.js'
-import {shopSites,purchase,finishes,deliveryOffer,unavailable,loadWallet,saveWallet} from './shop-stock.js'
+import {shopSites,purchase,finishes,swatches,deliveryOffer,unavailable,loadWallet,saveWallet} from './shop-stock.js'
 import {storefront} from './shopfront.js'
 import {createShopInterior} from './shop-interior.js'
+import {lines} from './shop-lines.js'
+import {shopVoices} from './shop-voices.js'
 import './shops.css'
 import './shop-mobile.css'
 
@@ -23,16 +25,19 @@ export function createShops(g,scene,actors,renderer,cam){
       <button class="clerk"></button>
       <div class="shop-pad"><button data-walk="KeyW">▲</button><button data-walk="KeyA">◀</button><button data-walk="KeyS">▼</button><button data-walk="KeyD">▶</button></div>
       <div class="counter" hidden></div>
+      <div class="live-caption" hidden><b></b><span></span></div>
     </div>`
   hud.appendChild(business)
   const find=key=>business.querySelector('.'+key)
   const marker=find('store-marker'),tag=find('nameplate'),visit=find('visit'),counter=find('counter'),talk=find('clerk'),gear=find('equipment')
+  const voices=shopVoices(g,find('live-caption'))
   const sites=shopSites(g.city)
-  const fronts=sites.map(s=>storefront(scene,s))
+  // One reusable facade per chain. Every district has its own real parcel.
+  const fronts=new Map(),visible=new Map()
   const point=new Vector3()
   let buyer,walking=false,chat=false,barter=false
   let current=null,shop=null,room,nearest,ride,lastSave='',lastTick,notice,job,selected=0
-  let body,phase,yaw,localTime,talking=false
+  let body,yaw,localTime,talking=false
   const text=(el,value)=>{if(el.innerHTML!==value)el.innerHTML=value}
   function transition(){
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -51,7 +56,8 @@ export function createShops(g,scene,actors,renderer,cam){
     let data
     try{data=localStorage.getItem(wallet)}catch{}
     if(buyer)buyer.visible=false
-    Object.assign(g,loadWallet(data),{lastRide:null,delivery:null,energyUntil:0})
+    Object.assign(g,{visited:[],outfits:[null,null,null]},loadWallet(data),{lastRide:null,delivery:null,energyUntil:0})
+    actors.forEach((a,i)=>a.userData.setOutfit(g.outfits[i]))
     marker.hidden=gear.hidden=visit.hidden=true
     nearest=null;lastTick=-1;lastSave='';lastPass=-10
   }
@@ -74,6 +80,7 @@ export function createShops(g,scene,actors,renderer,cam){
       if(Math.abs(g.speed)>2)return g.alert('Slow down before handing it over')
       const d=g.delivery
       g.cash+=d.pay;g.drops++;g.rep+=25
+      g.perks=g.perks.filter(p=>p!=='gift')
       g.banner('Parcel delivered',money(d.pay)+' earned  ·  +25 followers')
       g.post('City Courier • Another order from '+d.shop+' arrived on time.')
       cancel();save();return
@@ -85,10 +92,12 @@ export function createShops(g,scene,actors,renderer,cam){
   }
   function enter(site){
     g.mixer.effect('shop')
+    voices.warm(site.kind)
+    if(!g.visited.includes(site.id)){g.visited.push(site.id);save()}
     if(shop!==site){
       shop=site
       room?.dispose()
-      room=createShopInterior(shop.kind)
+      room=createShopInterior(shop.kind,shop)
     }
     walking=chat=barter=false
     current=shop
@@ -97,20 +106,21 @@ export function createShops(g,scene,actors,renderer,cam){
     body=actors[g.persona]
     room.scene.add(body);body.visible=true
     body.position.set(0,0,2.35);body.rotation.y=0
-    yaw=phase=localTime=0;selected=0;talking=false
+    yaw=localTime=0;selected=0;talking=false
     notice=greeting();job=deliveryOffer(g,shop)
     business.style.setProperty('--store',shop.color)
     tag.innerHTML='<small>'+shop.area+'  /  '+shop.bn+'</small><strong>'+shop.name+'</strong>'
     visit.hidden=false;marker.hidden=counter.hidden=gear.hidden=true
     hud.classList.add('indoors')
     g.alertTime=0;g.bannerTime=0
-    if(g.waypoint?.shop===shop.kind)g.waypoint=null
+    if(g.waypoint?.shop===shop.id)g.waypoint=null
     frame(0)
     transition()
   }
   function leave(silent=false){
     if(!current)return
     g.clearKeys()
+    voices.stop()
     scene.add(body);body.position.copy(g.pos);body.rotation.y=g.yaw
     current=null;talking=false;visit.hidden=counter.hidden=true
     hud.classList.remove('indoors','browsing')
@@ -121,10 +131,8 @@ export function createShops(g,scene,actors,renderer,cam){
     }
     save()
   }
-  function greeting(){
-    const bn={tea:'চা খাবেন? কেতলি নামালাম মাত্র। কী দেব?',tech:'কী লাগবে? দেখে নিন। সবকিছুর গ্যারান্টি আমি দিচ্ছি।',garage:'কী খবর? দোকান খোলা আছে। বাইরে রাখা গাড়িটা ঠিক করে দেব?'}
-    return g.settings.subtitle==='বাংলা'?bn[shop.kind]:shop.intro
-  }
+  function line(index){return lines[shop.kind][index][g.settings.subtitle==='বাংলা'?2:3]}
+  function greeting(){return line(0)}
   function menuStock(){
     if(!barter)return shop
     return {...shop,stock:shop.stock.map(([id,name,price,desc])=>[id,name,Math.round(price*.9),desc])}
@@ -132,18 +140,23 @@ export function createShops(g,scene,actors,renderer,cam){
   function purchaseMenu(){
     if(!talking)return
     const oldScroll=counter.scrollTop
+    const bn=g.settings.subtitle==='বাংলা'
+    counter.classList.toggle('receipt',notice.includes('Paid ')||notice.includes('Short by')||notice.includes('Already wearing'))
     const itemButtons=menuStock().stock.map(([id,name,price,description])=>{
       const lock=unavailable(g,shop.kind,id,ride)
       return `<button class="stock" data-buy="${id}" ${lock?'disabled':''}><span><strong>${name}</strong><small>${description}</small></span><b>${lock||money(price)}</b></button>`
     }).join('')
-    const paint=shop.kind==='garage'&&ride?.obj.userData.setPaint?`<div class="colors">${finishes.map(([name,color],i)=>`<button style="--paint:#${color.toString(16).padStart(6,'0')}" data-paint="${i}" aria-label="${name}" aria-pressed="${selected===i}"></button>`).join('')}${finishes[selected][0]}</div>`:''
+    const palette=shop.kind==='tailor'?swatches:finishes
+    const paint=shop.kind==='tailor'||shop.kind==='garage'&&ride?.obj.userData.setPaint?`<div class="colors">${palette.map(([name,color],i)=>`<button style="--paint:#${color.toString(16).padStart(6,'0')}" data-paint="${i}" aria-label="${name}" aria-pressed="${selected===i}"></button>`).join('')}${palette[selected][0]}</div>`:''
     counter.innerHTML=`<div class="check-head"><div><small>${shop.bn}</small><strong>${shop.name}</strong></div><b>${money(g.cash)}</b></div>
-      <div class="clerk-line" aria-live="polite"><b>${shop.keeper}</b> ${notice}</div>
+      <div class="clerk-line" data-store="${shop.area}" aria-live="polite"><b>${shop.keeper}</b> <span>${notice}</span></div>
       <div class="balance">${shop.kind==='garage'?(ride?ride.type+'  •  Condition '+Math.round(100-100*(ride.damage||0))+'%':'Park your ride by the door'):'Health '+Math.ceil(g.health)+' / 100  •  Connections '+g.contacts}</div>
       ${chat?`<div class="conversation">
-        <button data-question="local">What’s happening nearby?</button>
-        <button data-question="discount">Can you do a better price?</button>
-        <button data-question="work">How do the deliveries work?</button>
+        <button data-question="local">${bn?'এলাকার খবর কী?':'What’s happening nearby?'}</button>
+        <button data-question="discount">${bn?'দামটা একটু কমাবেন?':'Can you do a better price?'}</button>
+        <button data-question="work">${bn?'কিছু পাঠাবেন?':'Anything to deliver?'}</button>
+        ${shop.kind==='hotel'?'':'<button data-question="special">'+(bn?'ভালো কী আছে?':'What do you recommend?')+'</button>'}
+        <button data-question="hello">${bn?'কেমন আছেন?':'Say hello'}</button>
       </div>`:itemButtons+paint}
       <div class="shop-actions"><button data-tip>${chat?'Shop':'Talk'}</button>${job?`<button data-job>Deliver ${job.metres} m · +${money(job.pay)}</button>`:''}<button data-back>Done</button></div>`
     counter.scrollTop=oldScroll
@@ -151,7 +164,11 @@ export function createShops(g,scene,actors,renderer,cam){
   function browse(open){
     g.clearKeys();walking=false;chat=false;talking=open;counter.hidden=!open
     hud.classList.toggle('browsing',open)
-    if(open){notice=greeting();purchaseMenu();counter.scrollTop=0}
+    if(open){
+      notice=greeting();purchaseMenu();counter.scrollTop=0
+      body.rotation.y=0
+      voices.exchange(shop,0,0)
+    }else voices.stop()
   }
   counter.onclick=e=>{
     const button=e.target.closest('button')
@@ -170,25 +187,23 @@ export function createShops(g,scene,actors,renderer,cam){
       g.post('City Courier • Take the parcel to '+job.name+' for '+money(job.pay)+'.')
       leave();return
     }
-    if('tip' in data){chat=!chat;notice=chat?'What would you like to know?':greeting()}
+    if('tip' in data){chat=!chat;notice=chat?(g.settings.subtitle==='বাংলা'?'কী জানতে চান?':'What would you like to know?'):greeting()}
     if(data.question){
-      const bn=g.settings.subtitle==='বাংলা'
-      if(data.question==='local'){
-        const tips={tea:'মিরপুর মোটরসে আমার ভাগ্নে আছে। ওকে বললে গাড়ি টিউন করে দেবে।',tech:'কুরিয়ার অ্যাপ নিলে প্রতি ডেলিভারিতে বেশি পাবেন।',garage:'বৃষ্টিতে রাস্তা পিছল হয়। বর্ষার টায়ার লাগিয়ে নিন।'}
-        notice=bn?tips[shop.kind]:shop.reply
-      }else if(data.question==='discount'){
-        if(g.persona===2||g.drops>=2){
-          barter=true;chat=false
-          notice=bn?'আপনার জন্য দশ শতাংশ কম রাখলাম।':'For you? Ten percent off until you head out.'
-        }else notice=bn?'বাবুকে চেনেন? নইলে আগে দুটো ডেলিভারি করে আসুন।':'Bring Babu along, or make two deliveries for us. I’ll give you my regulars’ rate.'
-      }else notice=bn?'নিচের বোতামে অর্ডার নিন। চিহ্নের কাছে থামিয়ে E চাপুন।':'Take the order below. Follow the amber route, stop at the customer, then press E.'
+      const regular=g.persona===2||g.drops>=2||g.perks.includes('guide')
+      const [q,a]={local:[1,1],discount:[2,regular?2:3],work:[3,4],special:[4,5],hello:[0,0]}[data.question]
+      notice=line(a)
+      if(data.question==='discount'&&regular){barter=true;chat=false}
+      voices.exchange(shop,q,a)
     }
     if('paint' in data)selected=Number(data.paint)
     if(data.buy){
       const result=purchase(g,menuStock(),data.buy,ride,selected)
       notice=result.error||'ধন্যবাদ! '+result.name+'  ·  Paid '+money(result.cost)
       if(!result.error){
-        if(data.buy==='dispatch')job=deliveryOffer(g,shop)
+        if(data.buy==='dye'||data.buy==='original')body.userData.setOutfit(g.outfits[g.persona])
+        if(shop.kind==='hotel')g.applySettings()
+        if(['dispatch','atlas','gift'].includes(data.buy))job=deliveryOffer(g,shop)
+        voices.exchange(shop,5,6)
         g.post(shop.name+' • '+result.name+'  −'+money(result.cost))
         save()
       }
@@ -225,7 +240,7 @@ export function createShops(g,scene,actors,renderer,cam){
   }
   function frame(dt){
     localTime+=dt
-    const p=body.position
+    const p=body.position,x=p.x,z=p.z
     const key=code=>Number(g.keys.has(code))
     const h=key('KeyA')-key('KeyD'),v=key('KeyW')+key('ArrowUp')-key('KeyS')-key('ArrowDown')
     yaw+=(key('ArrowLeft')-key('ArrowRight'))*dt*2.4
@@ -235,10 +250,19 @@ export function createShops(g,scene,actors,renderer,cam){
       body.rotation.y+=Math.atan2(Math.sin(a-body.rotation.y),Math.cos(a-body.rotation.y))*(1-Math.exp(-dt*17))
       p.x=clamp(p.x-Math.sin(a)*dt*1.85,-2.54,2.54)
       p.z=clamp(p.z-Math.cos(a)*dt*1.85,-.85,2.6)
-      body.userData.walk(phase+=dt*9,.55,localTime)
-    }else body.userData.idle(localTime)
+    }
+    body.userData.travel(Math.hypot(p.x-x,p.z-z),dt,localTime)
     text(talk,'<kbd>E</kbd> '+(close()?'Talk to '+shop.keeper:p.z>2.5&&Math.abs(p.x)<1.2?'Leave shop':'Approach counter'))
-    room.update(dt,{x:p.x,z:p.z,yaw,talking},cam.aspect)
+    const speaking=voices.update(dt)
+    room.update(dt,{x:p.x,z:p.z,yaw,talking,speech:speaking&&!speaking.player?speaking.level:0},cam.aspect)
+    if(speaking?.player){
+      body.userData.talk(speaking.level,localTime)
+      // Reverse shot from the counter. Leave room on the right for stock.
+      const c=room.camera,portrait=cam.aspect<.9
+      c.position.set(p.x+.16,1.61,p.z-1.39)
+      c.lookAt(p.x-(portrait?0:.3*cam.aspect),portrait?.98:1.41,p.z)
+      c.updateMatrixWorld()
+    }
     renderer.setRenderTarget(null);renderer.render(room.scene,room.camera)
     g.mixer.update(g.settings,g,true)
   }
@@ -246,13 +270,28 @@ export function createShops(g,scene,actors,renderer,cam){
   const recorded=new WeakMap()
   function street(dt,driven){
     nearest=null
-    sites.forEach((s,i)=>{
-      const d=distance(s.door,g.pos)
-      fronts[i].group.visible=d<120
-      if(d<120)fronts[i].update(!driven&&d<3.25,dt)
-      if(d<45)nearest=s
-      fronts[i].mat.opacity=g.photo.active?0:.63+Math.sin(g.time*3)*.22
-    })
+    if(g.health>0&&g.health<35&&g.perks.includes('kit')){
+      g.health+=45;g.perks=g.perks.filter(p=>p!=='kit')
+      g.alert('Emergency kit  ·  +45 HP');save()
+    }
+    visible.clear()
+    let best=45*45
+    for(const s of sites){
+      const d2=(s.door.x-g.pos.x)**2+(s.door.z-g.pos.z)**2
+      if(d2>110*110)continue
+      if(d2<best){nearest=s;best=d2}
+      if(d2<(visible.get(s.kind)?.d2??Infinity))visible.set(s.kind,{s,d2})
+    }
+    for(const [kind,f] of fronts)f.group.visible=visible.has(kind)
+    for(const [kind,{s,d2}] of visible){
+      if(!fronts.has(kind))fronts.set(kind,storefront(scene,s))
+      const f=fronts.get(kind)
+      if(f.branch!==s){
+        f.group.position.set(s.wall.x,.13,s.wall.z);f.group.rotation.y=s.yaw;f.branch=s
+      }
+      f.update(!driven&&d2<3.25**2,dt)
+      f.mat.opacity=g.photo.active?0:.63+Math.sin(g.time*3)*.22
+    }
     marker.hidden=true
     if(nearest&&!g.knockedOut&&!g.takeover.busy){
       const s=nearest,d=distance(s.door,g.pos)
@@ -285,6 +324,7 @@ export function createShops(g,scene,actors,renderer,cam){
     if(lastTick!==Math.floor(g.time*3)){
       lastTick=Math.floor(g.time*3)
       const stats=[]
+      if(g.perks.includes('kit'))stats.push('First aid ready')
       if(g.delivery)stats.push('Parcel  ·  '+Math.ceil(g.delivery.until-g.time)+' s  ·  '+money(g.delivery.pay))
       if(driven?.damage)stats.push('Engine '+Math.round((1-driven.damage)*100)+'%')
       if(g.energyUntil>g.time)stats.push('Sprint +  ·  '+Math.ceil(g.energyUntil-g.time)+' s')

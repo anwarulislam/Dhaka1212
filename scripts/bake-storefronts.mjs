@@ -17,7 +17,7 @@ try{
     renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25
     renderer.setSize(1152,720)
     const frames={}
-    for(const kind of ['tea','tech','garage']){
+    for(const kind of ['tea','tech','garage','pharmacy','books','tailor','bakery','gym','hotel']){
       const room=createShopInterior(kind),cam=room.camera
       room.update(0,{x:0,z:6},1.6)
       cam.position.set(0,1.52,3.95)

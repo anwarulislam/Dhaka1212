@@ -2,9 +2,11 @@ import * as T from 'three'
 import {createWalker} from './streetlife-people.js'
 import {roomKit,text,speckle,tile} from './shop-interior-kit.js'
 import {teaHouse,byteBazaar,mirpurMotors} from './shop-interior-stock.js'
+import {venues,shopSign} from './shop-interior-venues.js'
 
 const PI=Math.PI
 const designs={
+  ...venues,
   tea:{name:'হাজী চা ঘর',english:'HAJI TEA HOUSE',keeper:12,base:0x653820,trim:0xe2ac55,case:0x244a3b,wall:0x24231a,bg:'#0e473a',fg:'#ffe095',strip:0xffb351},
   tech:{name:'বাইট বাজার',english:'BYTE BAZAAR',keeper:4,base:0x172032,trim:0xe1e6f4,case:0xe0e6ef,wall:0x111721,bg:'#0b1930',fg:'#9cfaff',strip:0x9ffaff},
   garage:{name:'মিরপুর মোটরস',english:'MIRPUR MOTORS',keeper:9,base:0x3d4548,trim:0x1c2021,case:0xc03620,wall:0x171d20,bg:'#d44022',fg:'#ffebc8',strip:0xffd161}
@@ -14,6 +16,7 @@ function sign(k,cfg,kind){
   return k.texture(1024,256,(ctx,w,h)=>{
     const tea=kind==='tea',garage=kind==='garage'
     ctx.fillStyle=cfg.bg;ctx.fillRect(0,0,w,h)
+    if(cfg.furnish)return shopSign(ctx,cfg,kind)
     if(garage){
       for(const side of [0,1])for(let i=0;i<4;i++){
         ctx.fillStyle=i%2?'#ffb730':'#202728'
@@ -48,8 +51,8 @@ function sign(k,cfg,kind){
 
 function shell(k,d,kind) {
   const {box,cyl,shadow,metal,glow,panel}=k
-  const wall=tile(k,kind,true)
-  panel(0,0,.5,8.2,8.2,tile(k,kind),0,-PI/2)
+  const wall=tile(k,kind,true,d.shades)
+  panel(0,0,.5,8.2,8.2,tile(k,kind,false,d.shades),0,-PI/2)
   panel(0,1.85,-3.58,8.2,3.7,wall)
   for(const s of [-1,1]){
     panel(s*4.03,1.85,.5,8.2,3.7,wall,-s*PI/2)
@@ -108,6 +111,8 @@ function shell(k,d,kind) {
   box(0,2.047,-3.27,3.82,.019,.06,d.strip,glow)
   // Four open bays and rear cabinet.
   for(const side of [-1,1]){
+    shadow(side*3.54,.009,.56,1.74,7.41)
+    if(kind==='hotel'||kind==='gym')continue
     for(const x of [2.07,3.79])box(x*side,1.68,-3.31,.061,3.3,.46,d.base)
     box(side*2.93,1.78,-3.54,1.72,2.84,.06,d.wall)
     for(let j=0;j<6;j++){
@@ -116,7 +121,7 @@ function shell(k,d,kind) {
       box(side*2.93,y,-3.009,1.73,.03,.019,d.trim,metal)
       if(j>0&&j%2)box(side*2.93,y-.036,-3.06,1.63,.019,.043,d.strip,glow)
     }
-    shadow(side*3.54,.009,.56,1.74,7.41)
+    if(kind==='tailor')continue
     box(side*3.67,.35,.65,.67,.7,5.97,d.base)
     box(side*3.64,.731,.65,.78,.062,6.01,d.trim,metal)
     for(let j=0;j<10;j++){
@@ -134,7 +139,7 @@ function shell(k,d,kind) {
   box(0,.1,-1.453,6.7,.17,.078,d.wall)
   shadow(0,.012,-1.44,10.3,.93)
   for(const s of [-1,1])shadow(2.22*s,.011,-1.47,3.2,.88)
-  for(let i=-20;i<=20;i++)box(i*.159,.54,-1.453,.023,.686,.033,d.base)
+  if(!d.furnish)for(let i=-20;i<=20;i++)box(i*.159,.54,-1.453,.023,.686,.033,d.base)
   // A till, drawer, card reader and receipt printer.
   box(.82,1.062,-1.87,.399,.075,.32,0x1a1919)
   box(.82,1.16,-1.87,.058,.18,.071,0x303337,metal)
@@ -149,7 +154,7 @@ function shell(k,d,kind) {
 
 function lamps(k,d,kind){
   const {box,cyl,glow,light,sprite}=k
-  if(kind==='tea')for(const x of [-1.8,1.8]){
+  if(kind==='tea'||kind==='books'||kind==='bakery')for(const x of [-1.8,1.8]){
     cyl(x,3.24,-1.72,.013,.69,0x161916)
     cyl(x,2.915,-1.72,.059,.135,0xd1953f)
     k.oval(x,2.84,-1.72,.258,.114,.258,0x704d29,k.metal)
@@ -163,12 +168,12 @@ function lamps(k,d,kind){
     box(s*3.16,2.92,-3.11,.066,.106,.081,d.trim)
   }
   const warm=kind==='tea',cool=kind==='tech'
-  light(.18,2.64,-1.57,warm?0xffdc9d:cool?0xdff9ff:0xffecce,5.65,6.4)
-  light(-2.42,2.43,.47,warm?0xfdb57d:cool?0x3aceff:0xffac57,4.86,5.85)
-  light(2.3,2.65,-1.2,warm?0xffad61:cool?0xb49dff:0xe6efe7,5.2,6)
+  light(.18,2.64,-1.57,d.lights?.[0]??(warm?0xffdc9d:cool?0xdff9ff:0xffecce),5.65,6.4)
+  light(-2.42,2.43,.47,d.lights?.[1]??(warm?0xfdb57d:cool?0x3aceff:0xffac57),4.86,5.85)
+  light(2.3,2.65,-1.2,d.lights?.[2]??(warm?0xffad61:cool?0xb49dff:0xe6efe7),5.2,6)
 }
 
-export function createShopInterior(kind) {
+export function createShopInterior(kind,site) {
   const d=designs[kind]
   if(!d)throw new TypeError('Unknown shop '+kind)
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(60,1,.027,22)
@@ -178,35 +183,56 @@ export function createShopInterior(kind) {
   key.position.set(-3,6,4);scene.add(key)
   const k=roomKit(scene)
   shell(k,d,kind);lamps(k,d,kind)
-  const animate=({tea:teaHouse,tech:byteBazaar,garage:mirpurMotors})[kind](k,d,scene)
+  const furnish=d.furnish||({tea:teaHouse,tech:byteBazaar,garage:mirpurMotors})[kind]
+  const animate=furnish(k,d,scene)
   k.finish()
-  const keeper=createWalker(d.keeper)
+  const keeper=createWalker(site?.keeperId??d.keeper,{portrait:true})
   keeper.position.set(0,.04,-2.545)
   scene.add(keeper)
   const skeleton=keeper.children[0].skeleton
   const head=skeleton.getBoneByName('head')
-  const upper=skeleton.getBoneByName('rightUpperArm')
-  const lower=skeleton.getBoneByName('rightForearm')
+  const chest=skeleton.getBoneByName('chest')
+  const arms=[['left',-1],['right',1]].map(([side,s])=>({
+    s,upper:skeleton.getBoneByName(side+'UpperArm'),elbow:skeleton.getBoneByName(side+'Forearm'),
+    hand:skeleton.getBoneByName(side+'Hand'),tips:skeleton.getBoneByName(side+'Fingers')
+  }))
   const eye=new T.Vector3(), focus=new T.Vector3()
-  let seconds=0,gesture=0
-  function update(dt,{x,z,yaw=0,talking=false},aspect=1.77778){
+  let seconds=0,gesture=0,pulse=0
+  function update(dt,{x,z,yaw=0,talking=false,speech=0},aspect=1.77778){
     seconds+=dt
     gesture=T.MathUtils.damp(gesture,talking?1:0,9,dt)
     k.feet.position.set(x,.006,z)
-    keeper.rotation.y=Math.PI+Math.atan2(x,z-keeper.position.z)*.76
+    const face=Math.atan2(talking?.09+x*.052:x,z-keeper.position.z)
+    keeper.rotation.y=Math.PI+face*.76
     keeper.userData.idle(seconds)
-    head.rotation.y+=Math.atan2(x,z-keeper.position.z)*.22
-    head.rotation.x+=gesture*Math.sin(seconds*6.84)*.066
-    upper.rotation.x+=gesture*.23
-    lower.rotation.x+=gesture*(1.11+.181*Math.cos(seconds*3.5))
-    lower.rotation.z+=gesture*.29
+    const voice=T.MathUtils.clamp(speech,0,1)
+    keeper.userData.talk?.(voice,seconds)
+    // A nod and alternating open palms follow the slower part of the
+    // speech envelope. The jaw above reacts to individual syllables.
+    pulse=T.MathUtils.damp(pulse,voice,voice>pulse?11:3.9,dt)
+    const shift=Math.sin(seconds*1.82+d.keeper)*gesture
+    chest.rotation.y+=shift*(.047+pulse*.045)
+    chest.rotation.x-=gesture*.033+pulse*.048
+    head.rotation.y+=face*.22-shift*.038
+    head.rotation.x+=gesture*Math.sin(seconds*3.1)*.02+pulse*(.07*Math.sin(seconds*6.81)-.04)
+    for(const {s,upper,elbow,hand,tips} of arms){
+      const emphasis=(1+s*shift)*pulse*.5
+      // Keep the clerk's forearms above the counter between phrases.
+      upper.rotation.x+=.263+gesture*.028+emphasis*.184
+      upper.rotation.z+=s*(.015*gesture+emphasis*.033)
+      elbow.rotation.x+=1.348+(s>0?.069:.032)*gesture+emphasis*.402
+      elbow.rotation.z-=s*(.153-emphasis*.085)
+      hand.rotation.y+=s*(.654-gesture*.812-emphasis*1.11)
+      hand.rotation.x+=.213+emphasis*.064
+      tips.rotation.z+=s*(.067+emphasis*.13)
+    }
     animate?.(seconds)
     const portrait=aspect<=.90
     let fov=portrait?76:58
     if(talking){
       // Stage the conversation away from the right-hand purchase panel.
-      eye.set(.19+x*.09,1.62,-1.03)
-      focus.set(portrait?0:Math.min(1.36,.39*aspect),portrait?.96:1.43,-2.64)
+      eye.set(.09+x*.052,1.62,-1.03)
+      focus.set(portrait?0:Math.min(1.36,.321*aspect),portrait?.96:1.43,-2.64)
       fov=portrait?70:48
     }else{
       const sin=Math.sin(yaw),cos=Math.cos(yaw)

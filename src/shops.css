@@ -7,7 +7,7 @@
 #business .store-marker.enter,#business .clerk{background:var(--store);color:#07151b;text-shadow:none;font-size:1.15em;box-shadow:0 5px 18px #0006}
 #business kbd{font:700 .86em var(--head);border:1px solid currentColor;text-shadow:none;background:transparent;color:inherit}
 #business .equipment{position:absolute;right:var(--edge);top:calc(5% + 7em);text-align:right;font:600 1.1em var(--head);background:var(--glass);color:#ffd57b;padding:.46em .85em;border-right:3px solid currentColor}
-#hud.indoors>:not(#business),#hud.browsing .visit>:not(.counter){display:none!important}
+#hud.indoors>:not(#business),#hud.browsing .visit>:not(.counter):not(.live-caption){display:none!important}
 .visit .door{top:5%;right:var(--edge)}
 .visit .clerk{bottom:8%;left:50%;transform:translateX(-50%)}
 .visit .nameplate{position:absolute;left:var(--edge);top:5%;background:linear-gradient(90deg,var(--glass),#05151895);padding:.68em 1.25em;border-left:.25em solid var(--store)}
@@ -58,3 +58,11 @@
 .conversation{display:grid;gap:.46em}
 .conversation button{min-height:2.52em;padding:.63em .8em;border:1px solid #ffffff25;background:#ffffff08}
 .conversation button:hover{border-color:var(--store);color:var(--store)}
+
+.live-caption{position:absolute;bottom:7%;left:4%;max-width:44%;padding:.62em 1em;background:#051416ed;color:#fff9eb;border-left:3px solid var(--store);font-size:clamp(15px,1.22vw,24px);font-weight:600;text-shadow:none;line-height:1.55;pointer-events:none}
+.live-caption b{margin-right:.65em;color:var(--store);font-family:var(--head);text-transform:uppercase;letter-spacing:.05em}
+@media(max-aspect-ratio:9/10){.live-caption{top:1.4%;left:5%;max-width:90%;bottom:auto;font-size:13px;line-height:1.35}}
+@media(max-height:500px) and (orientation:landscape){.live-caption{max-width:39%;font-size:12px;left:2%;bottom:4%}}
+/* During a line keep the counter clear of the reply until it has been spoken. */
+.counter:not(.receipt):has(+ .live-caption:not([hidden])) .clerk-line span{display:none}
+.counter:not(.receipt):has(+ .live-caption:not([hidden])) .clerk-line:after{content:'বাংলা   •   ' attr(data-store);color:#bdd9d3}

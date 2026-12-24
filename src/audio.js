@@ -53,11 +53,11 @@ export class Mixer {
     if(!inGame){
       this.voice.pause();this.ad.pause()
     }else if(this.voice.src&&this.voice.paused&&!this.voice.ended)this.voice.play().catch(()=>{})
-    const voice=!this.voice.paused&&opts.voices>0
-    if(inGame&&game.radio&&!voice&&game.time>=this.nextAd&&!game.onTrain&&opts.music>0){
+    const voice=(!this.voice.paused||this.chatting)&&opts.voices>0
+    if(inGame&&game.radio&&!game.shops?.inside&&!voice&&game.time>=this.nextAd&&!game.onTrain&&opts.music>0){
       this.ad.play().catch(()=>{});this.nextAd=game.time+117
     }
-    if(voice||!game?.radio||opts.music===0)this.ad.pause()
+    if(voice||game?.shops?.inside||!game?.radio||opts.music===0)this.ad.pause()
     this.ad.volume=opts.music/100
     this.voice.volume=opts.voices/100
     const duck=voice||!this.ad.paused?.37:1

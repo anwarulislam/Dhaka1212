@@ -91,16 +91,36 @@ export function speckle(ctx,w,h,count){
   }
 }
 
-export function tile(kit,kind,wall=false){
+export function tile(kit,kind,wall=false,shades){
   const tea=kind==='tea',tech=kind==='tech'
   return kit.texture(1024,1024,(c,w,h)=>{
-    const step=tea?(wall?64:85.33):tech?256:128
+    const step=tea?(wall?64:85.33):tech?256:kind==='books'?64:kind==='gym'?102.4:128
+    const board=kind==='books'||kind==='hotel'&&wall
+    const pitch=board?step*4:step
     c.fillStyle=tech?'#899098':'#413a32';c.fillRect(0,0,w,h)
-    for(let i=0;i<w/step;i++)for(let j=0;j<h/step;j++){
-      const x=i*step,y=j*step,alt=(i+j)%2
+    for(let i=0;i<w/step;i++)for(let j=0;j<=h/pitch;j++){
+      const x=i*step,y=j*pitch-(board&&!wall?i%3*pitch/3:0),alt=(i+j)%2
       c.fillStyle=tea?(wall?(j<8?'#e2c490':'#29665b'):(alt?'#b74c2d':'#d6b27d')):tech?(wall?'#263343':'#b2bcc8'):(wall?(j<9?'#81796a':'#334747'):'#6e6a62')
-      c.fillRect(x,y,step-1.5,step-1.5)
-      c.fillStyle='#ffffff1e';c.fillRect(x,y,step-2,2);c.fillRect(x,y,1.5,step-2)
+      if(shades)c.fillStyle=shades[wall?(y<h*.52?2:3):alt]
+      c.fillRect(x,y,step-1.5,pitch-1.5)
+      c.fillStyle='#ffffff1e';c.fillRect(x,y,step-2,2);c.fillRect(x,y,1.5,pitch-2)
+      if(board){
+        for(let v=1;v<step;v+=3){
+          c.fillStyle=v%2?'#ffffff0a':'#17070025'
+          c.fillRect(x+v,y,1,pitch*.67+Math.sin(i+j+v)*42)
+        }
+      }else if(shades&&['hotel','bakery','tailor'].includes(kind)){
+        c.save();c.translate(x+64,y+64)
+        c.strokeStyle=kind==='hotel'?'#9a632e8f':'#fff2cb88';c.lineWidth=3
+        c.strokeRect(-57,-57,114,114)
+        if(kind!=='hotel'){
+          for(let n=0;n<8;n++){
+            c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-25,-27,0,-48)
+            c.quadraticCurveTo(25,-27,0,0);c.stroke();c.rotate(Math.PI/4)
+          }
+        }
+        c.restore()
+      }
       if(tea&&!wall){
         c.save();c.translate(x+step/2,y+step/2);c.rotate(Math.PI/4)
         c.fillStyle=alt?'#d29756':'#b7834b';c.fillRect(-10,-10,20,20)

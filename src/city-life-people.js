@@ -36,7 +36,7 @@ export function createCrowd(scene,city,graph,random){
     const shade=new T.Mesh(foot,shadow);shade.position.y=.019
     body.add(shade);scene.add(body)
     body.visible=false
-    return {i,body,goal:new T.Vector3(),path:null,phase:i*.99,speed:1,dir:1,wait:0,t:0,engaged:false,returning:false}
+    return {i,body,goal:new T.Vector3(),path:null,speed:1,dir:1,wait:0,t:0,engaged:false,returning:false}
   })
   const walkers=people.map(p=>p.body)
   let tick=0
@@ -135,7 +135,7 @@ export function createCrowd(scene,city,graph,random){
     return g.traffic.drivers.some(conflict)||g.traffic.parked.some(conflict)
   }
   function advance(w,dt,g){
-    const b=w.body,p=w.path
+    const b=w.body,p=w.path,x=b.position.x,z=b.position.z
     if(b.userData.engaged){w.engaged=true;return}
     if(w.engaged){w.engaged=false;w.returning=true}
     if(!w.returning){
@@ -172,10 +172,8 @@ export function createCrowd(scene,city,graph,random){
     }
     if(!speed&&d2(g.pos,b.position)<3.1**2)yaw=Math.atan2(b.position.x-g.pos.x,b.position.z-g.pos.z)
     b.rotation.y+=delta(b.rotation.y,yaw)*(1-Math.exp(-dt*7.2))
-    w.phase+=speed*dt*4.74
     b.children[0].castShadow=d2(g.pos,b.position)<28**2
-    if(speed)b.userData.walk(w.phase,.535,g.time)
-    else b.userData.idle(g.time+w.i)
+    b.userData.travel(Math.hypot(b.position.x-x,b.position.z-z),dt,g.time+w.i,w.i*.149)
   }
   function update(dt,g,edges,jump){
     if(jump){reset();onArrival(g)}

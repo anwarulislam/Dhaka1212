@@ -100,12 +100,79 @@ function badge(c,x,y,color,r){
   c.beginPath();c.arc(x,y,r,0,Math.PI*2)
   c.fillStyle=color;c.fill()
 }
-function shopIcon(c,x,y,shop,size){
+const glyphs={
+  tea:'M-9 -4H5V1Q5 7 0 7H-4Q-9 7 -9 1ZM5 -3H7Q13 0 7 3H5M-9 10H7M-5 -8V-10M1 -8V-10',
+  tech:'M-6 -10H6V10H-6ZM-1 6H1',
+  garage:'M-10 6L-2 -2Q-4 -10 5 -10L1 -6L6 -1L10 -5Q10 4 2 2L-6 10Z',
+  pharmacy:'M-3 -10H3V-3H10V3H3V10H-3V3H-10V-3H-3Z',
+  books:'M0 8Q-4 5 -10 6V-9Q-3 -9 0 -6Q3 -9 10 -9V6Q4 5 0 8V-6',
+  tailor:'M-4 4L9 -9M4 4L-9 -9M-3 7A3 3 0 1 1 -9 7A3 3 0 1 1 -3 7M9 7A3 3 0 1 1 3 7A3 3 0 1 1 9 7',
+  bakery:'M-10 8V-3H10V8ZM-10 1Q-8 -1 -5 1T0 1T5 1T10 1M-5 -7V-9M0 -7V-9M5 -7V-9',
+  gym:'M-10 -4V4M-6 -8V8M-6 0H6M6 -8V8M10 -4V4',
+  hotel:'M-10 -8V7M-10 3H10V7M-10 -2H-4V3M-1 3V-5H9V3'
+}
+const symbols=new Map()
+function shopIcon(c,x,y,shop,size,selected=false){
   c.save();c.translate(x,y);c.scale(size,size)
+  if(selected){badge(c,0,0,INK,27);badge(c,0,0,OFFWHITE,24)}
   badge(c,0,0,INK,20);badge(c,0,0,shop.color,17)
-  c.fillStyle=INK;c.fillRect(-9,-2,18,12)
-  c.beginPath();c.moveTo(-8,-10);c.lineTo(8,-10);c.lineTo(12,-3);c.lineTo(-12,-3);c.fill()
-  c.fillStyle=shop.color;c.fillRect(-3,3,6,7);c.fillRect(-11,-3,22,1)
+  if(!symbols.has(shop.kind))symbols.set(shop.kind,new Path2D(glyphs[shop.kind]))
+  c.lineJoin=c.lineCap='round'
+  stroke(c,symbols.get(shop.kind),INK,2.65)
+  c.restore()
+}
+
+// The overview shows the nine flagships. Close to the ground, groups of
+// neighbouring stores open up. Each pin keeps its own clickable screen area.
+function shopPins(shops,project,hero,scale,selected,area,size,w,h){
+  const pins=[],r=20*size
+  const [hx,hy]=hero
+  const placed=[{x:hx,y:hy,r:36},{x:60,y:75,r:36}]
+  for(const shop of shops){
+    const active=shop.id===selected
+    if(!active&&(area==='primary'?(!shop.primary&&scale<.78): String(shop.district)!==area))continue
+    const [u,v]=project(shop.door)
+    if(u<0||v<0||u>w||v>h)continue
+    const radius=active?1.35*r:r
+    let x,y
+    // Slide overlapping symbols one ring at a time. Leaders point back
+    // to their true street positions. Screen coordinates also drive hits.
+    for(let i=0;i<80;i++){
+      const a=2.4*i,d=i===0?0:(1.9+(i-1)*.072)*r
+      x=clamp(u+Math.cos(a)*d,radius,w-radius)
+      y=clamp(v+Math.sin(a)*d,radius,h-radius)
+      if(!placed.some(p=>Math.hypot(x-p.x,y-p.y)<p.r+radius+5))break
+    }
+    const pin={shop,x,y,u,v,active,r:radius}
+    placed.push(pin);pins.push(pin)
+  }
+  return pins
+}
+
+function drawPins(c,pins,size,scale,w,h,hero){
+  const avoid=pins.map(p=>({x:p.x,y:p.y,dx:p.r+6,dy:p.r+5}))
+  avoid.push({x:hero[0],y:hero[1],dx:24,dy:28})
+  for(const {x,y,u,v} of pins)if(Math.hypot(x-u,y-v)>size*20){
+    const p=new Path2D()
+    p.moveTo(x,y);p.lineTo(u,v);stroke(c,p,INK,5);stroke(c,p,OFFWHITE,2)
+    badge(c,u,v,OFFWHITE,3.8)
+  }
+  c.save()
+  for(const pin of pins){
+    const {x,y,shop,active,r}=pin
+    shopIcon(c,x,y,shop,size,active)
+    if(scale<.75&&!active)continue
+    c.font=font(Math.round(size*21))
+    const dx=c.measureText(shop.name).width/2+10,dy=size*14
+    for(const side of [1,-1]){
+      const cy=y+side*(r+dy+6)
+      if(x<dx||x>w-dx||cy<dy||cy>h-dy||avoid.some(p=>Math.abs(x-p.x)<dx+p.dx&&Math.abs(cy-p.y)<dy+p.dy))continue
+      avoid.push(pin.label={x,y:cy,dx,dy})
+      c.fillStyle='#06181cef';c.fillRect(x-dx,cy-dy,dx*2,dy*2)
+      c.textAlign='center';c.textBaseline='middle';c.fillStyle=shop.color
+      c.fillText(shop.name,x,cy);break
+    }
+  }
   c.restore()
 }
 export function cityMini(canvas,g){
@@ -137,6 +204,7 @@ export function cityMini(canvas,g){
     symbol(c,'target',220+(x-220)/d,220+(y-220)/d,1.4)
   }
   for(const shop of g.shops?.sites||[]){
+    if(Math.abs(shop.door.x-g.pos.x)*scale>211||Math.abs(shop.door.z-g.pos.z)*scale>211)continue
     const [x,y]=project(shop.door),d=Math.hypot(x-220,y-220)
     if(d<211){
       const k=52/Math.max(.01,Math.min(d,52))
@@ -149,8 +217,8 @@ export function cityMini(canvas,g){
   c.translate(220,220);c.rotate(angle-g.yaw)
   symbol(c,'hero',0,0,1.65);c.restore()
 }
-function drawNames(c,city,project,scale,x,z,w,h,g){
-  const occupied=[]
+function drawNames(c,city,project,scale,x,z,w,h,g,pins){
+  const occupied=pins.map(p=>({x:p.x,y:p.y,dx:p.r,dy:p.r}))
   function label(name,u,v,size,color,rotation=0,padding=14){
     if(u<15||v<18||u>w-15||v>h-18)return
     c.font=font(size)
@@ -196,12 +264,20 @@ export function cityMap(canvas,info,g){
   let x=clamp(g.pos.x,-1300,500),z=clamp(g.pos.z,north+4140,south-4310),scale=.144
   let drag,click,needDraw=false,route=g.waypoint?city.route(g.pos,g.waypoint):[]
   const $=id=>view.querySelector('#'+id)
+  const shops=g.shops?.sites||[],flagships=shops.filter(s=>s.primary)
+  const byId=new Map(shops.map(s=>[s.id,s]))
+  const visited=new Set(g.visited)
+  const here=city.district(g.pos)
+  const areas=places.slice().sort((a,b)=>Number(b.name===here)-Number(a.name===here)||a.name.localeCompare(b.name))
+  let pins=[]
   const control=document.createElement('div')
   control.className='mapSide'
   control.innerHTML=`
     <small>Current location</small><h3 id="here"></h3><div id="hereRoad"></div>
     <div class="mapRule"></div><small>Shops &amp; districts</small>
-    <select id="destination" aria-label="Select district"><option value="">Choose a destination</option><optgroup label="Walk-in shops">${(g.shops?.sites||[]).map(s=>'<option value="'+s.kind+'">'+s.name+'</option>').join('')}</optgroup><optgroup label="Districts">${places.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('')}</optgroup></select>
+    <select id="shopArea" aria-label="Filter shops by district"><option value="primary">Citywide · Flagships</option>${areas.map(p=>'<option value="'+p.id+'">'+p.name+(p.name===here?' · Here':'')+'</option>').join('')}</select>
+    <select id="destination" aria-label="Choose a destination"></select>
+    <div id="visitedCount"></div>
     <small>Waypoint</small><h3 id="toPlace"></h3><div id="toRoad"></div>
     <button id="travel" class="primary">Fast travel <span>→</span></button>
     <button id="clearRoute">Clear route</button>
@@ -209,16 +285,34 @@ export function cityMap(canvas,info,g){
     <div class="mapKeys"><button id="zoomIn">+</button><button id="zoomOut">−</button><button id="centre">My location</button><button id="allRoads">All</button></div>
     <div class="mapLegal">OpenFreeMap · © OpenMapTiles<br>© OpenStreetMap contributors · ODbL 1.0</div>`
   view.appendChild(control)
-  $('here').textContent=city.district(g.pos)
+  $('here').textContent=here
   $('hereRoad').textContent=city.nearest(g.pos.x,g.pos.z).edge.name||'Dhaka'
-  info.textContent='Click a road to set a waypoint   ·   Drag to pan   ·   Scroll to zoom   ·   M to resume'
+  const area=$('shopArea'),destination=$('destination')
+  info.textContent='Choose a district to see its shops   ·   Drag to pan   ·   Scroll to zoom   ·   M to resume'
+  function menu(filter,selected=''){
+    area.value=filter
+    const primary=filter==='primary'
+    const kinds=primary?flagships:shops.filter(s=>String(s.district)===filter)
+    const labels=(list,showArea)=>list.map(s=>'<option value="'+s.id+'">'+s.name+(showArea?' · '+places[s.district].name:'')+(visited.has(s.id)?' ✓':'')+'</option>').join('')
+    const districts=places.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('')
+    const others=primary?'':'<optgroup label="Other flagships">'+labels(flagships.filter(s=>!kinds.includes(s)),true)+'</optgroup>'
+    destination.innerHTML='<option value="">Choose a destination</option><optgroup label="Walk-in shops">'+labels(kinds,primary)+'</optgroup>'+others+'<optgroup label="Districts">'+districts+'</optgroup>'
+    destination.value=selected
+    const seen=(primary?shops:kinds).filter(s=>visited.has(s.id)).length
+    $('visitedCount').textContent=seen+' / '+(primary?shops.length:kinds.length)+' shops visited'+(primary?' in Dhaka':' here')
+  }
+  const start=byId.get(g.waypoint?.shop)
+  menu(start&&!start.primary?String(start.district):'primary',start?.id)
+  area.disabled=destination.disabled=!!g.delivery
   function update(){
     const point=g.waypoint
     const d=route.reduce((sum,p,i)=>sum+(i?dist(p,route[i-1]):0),0)
     $('toPlace').textContent=point?point.name||city.district(point):'No route'
-    $('toRoad').textContent=point?metrics(d)+'   ·   '+(city.nearest(point.x,point.z).edge.name||'Dhaka'):'Click anywhere on the map'
+    const shop=byId.get(point?.shop)
+    const road=point&&city.nearest(point.x,point.z).edge.name
+    $('toRoad').textContent=point?[metrics(d),shop?places[shop.district].name:'',road].filter(Boolean).join(' · '):'Choose a destination or tap the map'
     $('travel').disabled=!point||g.heat>0||g.knockedOut||!!g.delivery
-    $('clearRoute').disabled=!point
+    $('clearRoute').disabled=!point||!!g.delivery
     if(g.delivery)$('travel').textContent='Delivery in progress'
     else if(g.heat>0)$('travel').textContent='Lose police first'
   }
@@ -227,19 +321,14 @@ export function cityMap(canvas,info,g){
     if(!canvas.isConnected)return
     x=clamp(x,west,east);z=clamp(z,north,south)
     const project=mapBase(c,g,x,z,scale,0,w,h)
-    drawNames(c,city,project,scale,x,z,w,h,g)
+    const size=clamp(830/(canvas.clientWidth||800),1.15,2.3)
+    pins=shopPins(shops,project,project(g.pos),scale,g.waypoint?.shop,area.value,size,w,h)
+    drawNames(c,city,project,scale,x,z,w,h,g,pins)
     for(const car of g.traffic.parked)if(scale>.6&&dist(car.pos,g.pos)*scale>36)symbol(c,'parked',...project(car.pos),1.22)
     routeLine(c,route.map(project),false)
     if(g.waypoint)symbol(c,'target',...project(g.waypoint),1.63)
     for(const cop of g.traffic.cops)if(cop.active)symbol(c,'police',...project(cop.pos),1.3)
-    for(const shop of g.shops?.sites||[]){
-      const [a,b]=project(shop.door)
-      shopIcon(c,a,b,shop,1.15)
-      if(scale>.22){
-        c.save();c.font=font(23);c.fillStyle=shop.color;c.textAlign='center'
-        c.lineWidth=6;c.strokeStyle=INK;c.strokeText(shop.name,a,b+47);c.fillText(shop.name,a,b+47);c.restore()
-      }
-    }
+    drawPins(c,pins,size,scale,w,h,project(g.pos))
     const [px,py]=project(g.pos)
     c.save();c.translate(px,py);c.rotate(-g.yaw);badge(c,0,0,'#71eadc45',37);symbol(c,'hero',0,0,1.29);c.restore()
     const northGradient=c.createLinearGradient(0,h,0,h-141)
@@ -269,17 +358,32 @@ export function cityMap(canvas,info,g){
     x+=(u-w/2)*(1/scale-1/next);z+=(v-h/2)*(1/scale-1/next)
     scale=next;redraw()
   }
-  $('destination').onchange=e=>{
+  area.onchange=()=>{
+    menu(area.value)
+    if(area.value==='primary'){
+      x=(west+east)/2;z=(north+south)/2;scale=scaleMin
+    }else{
+      const district=shops.filter(s=>String(s.district)===area.value)
+      const xs=district.map(s=>s.door.x),zs=district.map(s=>s.door.z)
+      const X=Math.min(...xs),Z=Math.min(...zs),dx=Math.max(...xs)-X,dz=Math.max(...zs)-Z
+      x=X+dx/2;z=Z+dz/2
+      scale=clamp(Math.min(w/(dx+100),h/(dz+100))*.81,.8,5)
+    }
+    redraw()
+  }
+  destination.onchange=e=>{
     if(!e.target.value)return
-    const p=g.shops?.sites.find(s=>s.kind===e.target.value)?.stop||city.spawn(+e.target.value)
+    const shop=byId.get(e.target.value)
+    const p=shop?.stop||city.spawn(+e.target.value)
+    if(shop?.primary&&String(shop.district)!==area.value)menu('primary',shop.id)
     x=(g.pos.x+p.x)/2;z=(g.pos.z+p.z)/2
     scale=clamp(Math.min(w/(Math.abs(g.pos.x-p.x)+700),h/(Math.abs(g.pos.z-p.z)+700))*.77,scaleMin,.9)
     set(p)
   }
   $('zoomIn').onclick=()=>zoom(1.78);$('zoomOut').onclick=()=>zoom(.563)
   $('clearRoute').onclick=()=>{$('destination').value='';set(null)}
-  $('centre').onclick=()=>{x=g.pos.x;z=g.pos.z;scale=1.36;redraw()}
-  $('allRoads').onclick=()=>{x=(west+east)/2;z=(north+south)/2;scale=scaleMin;redraw()}
+  $('centre').onclick=()=>{menu('primary');x=g.pos.x;z=g.pos.z;scale=1.36;redraw()}
+  $('allRoads').onclick=()=>{menu('primary');x=(west+east)/2;z=(north+south)/2;scale=scaleMin;redraw()}
   $('travel').onclick=()=>{if(g.waypoint)g.fastTravel(g.waypoint)}
   canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.002),...pixel(e))}
   canvas.onpointerdown=e=>{
@@ -298,10 +402,18 @@ export function cityMap(canvas,info,g){
     drag=null
     if(!click)return
     const [u,v]=pixel(e)
+    if(g.delivery){info.textContent='Finish the delivery first, or cancel it on your phone.';return}
     $('destination').value=''
     const location={x:x+(u-w/2)/scale,z:z+(v-h/2)/scale}
-    const shop=g.shops?.sites.find(s=>dist(s.door,location)*scale<28)
-    if(shop){$('destination').value=shop.kind;set(shop.stop);return}
+    const closest=(a,b)=>Math.hypot(a.x-u,a.y-v)-Math.hypot(b.x-u,b.y-v)
+    const pin=pins.slice().sort(closest).find(p=>Math.hypot(p.x-u,p.y-v)<=p.r*1.28)
+      ||pins.find(p=>p.label&&Math.abs(u-p.label.x)<=p.label.dx&&Math.abs(v-p.label.y)<=p.label.dy)
+      ||pins.find(p=>Math.hypot(p.u-u,p.v-v)<13)
+    if(pin){
+      const {shop}=pin
+      menu(shop.primary&&area.value==='primary'?'primary':String(shop.district),shop.id)
+      set(shop.stop);return
+    }
     const point=city.nearest(location.x,location.z)
     if(point.distance>Math.max(500,26/scale)){
       info.textContent='Outside the playable area. Choose a highlighted road or a district.'

@@ -56,18 +56,21 @@ function poseDriver(actor,stage,t){
   const {car,side,driver,seatPos}=stage
   const release=smooth(.39,.96,t),rise=smooth(.56,1.07,t),sprawl=smooth(.84,1.02,t)*(1-smooth(1.02,1.4,t))
   actor.position.lerpVectors(seatPos,driver,release)
-  actor.position.y=mix(seatPos.y,driver.y,rise)
+  actor.position.y=driver.y
   actor.rotation.y=car.yaw+side*mix(-Math.PI*.45,-Math.PI,smooth(.53,1.2,t))*smooth(.25,.52,t)
+  actor.rotation.y+=turn(actor.rotation.y,face(driver,stage.end))*smooth(1.08,1.39,t)
   actor.userData.idle(t)
-  actor.userData.fight({guard:.71*smooth(.6,1.22,t),hit:sprawl*.78})
+  actor.userData.fight({guard:smooth(.625,1.36,t),hit:sprawl*.78,side})
+  actor.userData.dismount(side,seatPos.y-driver.y,t)
   const rig=actor.children[0].skeleton,bone=name=>rig.getBoneByName(name)
   const bent=1-rise
-  bone('chest').rotation.x-=bent*mix(.18,.56,smooth(.25,.47,t))
+  bone('chest').rotation.x-=bent*mix(.18,.485,smooth(.25,.57,t))
+  bone('chest').rotation.z+=side*.146*Math.sin(Math.PI*release)
   bone('head').rotation.x+=bent*.27
   for(const limb of ['left','right']){
-    bone(limb+'Thigh').rotation.x+=bent*(limb==='left'?1.2:.8)
-    bone(limb+'Shin').rotation.x-=bent*1.21
-    bone(limb+'UpperArm').rotation.x+=bent*.68
+    const hold=1-smooth(.39,.785,t)
+    bone(limb+'UpperArm').rotation.x+=hold*.97
+    bone(limb+'Forearm').rotation.x+=hold*.48
   }
 }
 function poseHero(hero,t,side){

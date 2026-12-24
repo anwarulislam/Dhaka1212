@@ -5,9 +5,9 @@ const box = new T.BoxGeometry()
 const pane = new T.PlaneGeometry()
 function poster(group,w,h,x,y,z,angle,paint){
   const source=document.createElement('canvas')
-  source.width=1024;source.height=Math.round(1024*h/w)
+  source.width=angle?384:1024;source.height=Math.round(source.width*h/w)
   const c=source.getContext('2d')
-  paint(c,source.width,source.height)
+  c.scale(source.width/1024,source.width/1024);paint(c,1024,1024*h/w)
   const map=new T.CanvasTexture(source)
   map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
   const mat=new T.MeshBasicMaterial({map,toneMapped:false})
@@ -63,7 +63,7 @@ export function storefront(scene,shop){
   put(frame,0,2.86,1.04,4.72,.13,1.32)
   put(stripe,0,2.81,1.69,4.72,.068,.08)
   poster(group,4.56,.88,0,3.36,1.03,0,(c,w,h)=>{
-    c.fillStyle=({tea:'#103c32',tech:'#0b1a36',garage:'#291d20'})[shop.kind];c.fillRect(0,0,w,h)
+    c.fillStyle=({tea:'#103c32',tech:'#0b1a36',garage:'#291d20',pharmacy:'#0b3727',books:'#3c2618',tailor:'#421f35',bakery:'#502019',gym:'#232721',hotel:'#291933'})[shop.kind];c.fillRect(0,0,w,h)
     c.textAlign='center';c.fillStyle=shop.color
     c.font='bold 91px "Noto Sans Bengali"';c.fillText(shop.bn,w/2,100,w-22)
     c.font='bold 59px "Barlow Condensed"';c.fillStyle='#fff2cf'
@@ -73,7 +73,7 @@ export function storefront(scene,shop){
   for(const i of [-1,1])poster(group,1,1.34,1.96+.07*i,3.4,1.86,i*Math.PI/2,(c,w,h)=>{
     c.fillStyle=shop.color;c.fillRect(0,0,w,h)
     c.fillStyle='#102021';c.textAlign='center'
-    c.font='400 415px Anton';c.fillText(({tea:'CHA',tech:'TECH',garage:'AUTO'})[shop.kind],w/2,655,860)
+    c.font='400 415px Anton';c.fillText(({tea:'CHA',tech:'TECH',garage:'AUTO',pharmacy:'RX',books:'BOOKS',tailor:'STYLE',bakery:'SWEETS',gym:'GYM',hotel:'HOTEL'})[shop.kind],w/2,655,860)
     c.font='700 302px "Barlow Condensed"';c.fillText('OPEN',w/2,1075)
   })
   const mat=new T.MeshBasicMaterial({color:shop.color,transparent:true,side:T.DoubleSide,depthWrite:false})

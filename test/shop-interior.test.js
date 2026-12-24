@@ -6,17 +6,17 @@ import {createShopInterior} from '../src/shop-interior.js'
 
 // Geometry, layout and camera tests run in Node without a WebGL renderer.
 // Only the lettering and procedural surface textures need a canvas.
-function makeRoom(kind){
+function makeRoom(kind,site){
   const gradient={addColorStop(){}}
   const ctx=new Proxy({createRadialGradient:()=>gradient,createLinearGradient:()=>gradient},{
     get(target,name){return target[name]??(()=>{})}
   })
   globalThis.document={createElement:()=>({getContext:()=>ctx})}
-  try{return createShopInterior(kind)}
+  try{return createShopInterior(kind,site)}
   finally{delete globalThis.document}
 }
 
-for(const kind of ['tea','tech','garage']){
+for(const kind of ['tea','tech','garage','pharmacy','books','tailor','bakery','gym','hotel']){
   test(kind+' has an interactive counter, batched stock and clean teardown',()=>{
     const visitor=createWalker(0)
     const room=makeRoom(kind)
@@ -44,9 +44,30 @@ for(const kind of ['tea','tech','garage']){
       if(aspect>=1)assert.ok(eye.x<0,'keep clerk left of the purchase panel')
       else assert.ok(eye.y>.25,'keep clerk above the purchase panel')
     }
+    // In a conversation the clerk's face follows the voice level and the
+    // open hands remain clear of the top of the sales counter.
+    const rig=keeper.children[0].skeleton
+    for(const speech of [0,.75,.45,1,0]){
+      room.update(.12,{x:0,z:-.34,talking:true,speech})
+      keeper.updateMatrixWorld()
+      assert.equal(Math.abs(rig.getBoneByName('jaw').rotation.x)>.01,speech>0)
+      for(const side of ['left','right']){
+        const hand=rig.getBoneByName(side+'Fingers').getWorldPosition(new Vector3())
+        assert.ok(hand.y>1.03,'keep the hands above the counter')
+      }
+    }
     room.dispose()
     assert.equal(released,meshes.length)
     assert.equal(visitorReleased,false)
     assert.equal(scene.children.length,0)
   })
 }
+
+test('a branch can override the default shopkeeper with a detailed portrait',()=>{
+  const room=makeRoom('tea',{keeperId:7})
+  const keeper=room.scene.children.find(item=>item.userData.idle)
+  const model=createWalker(7,{portrait:true})
+  assert.equal(keeper.children[0].geometry,model.children[0].geometry)
+  model.children[0].skeleton.dispose()
+  room.dispose()
+})

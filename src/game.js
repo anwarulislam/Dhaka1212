@@ -80,7 +80,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   }
   const hud=createHud(g,scene,cam,panel)
   const foot={...stats('foot'),type:'foot',pos:g.pos,yaw:0}
-  let driven,train,look=0,lookTime=0,drag=false,phase=0,tilt=0
+  let driven,train,look=0,lookTime=0,drag=false,walkDistance=0,tilt=0
   const pressed=(a,b)=>g.keys.has(a)||g.keys.has(b)
   const clear=()=>{g.keys.clear();drag=false}
   g.clearKeys=clear
@@ -177,7 +177,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       if(driven){driven.pos.copy(g.pos);driven.yaw=driven.rig.rotation.y=g.yaw}
     }
     if(point.shop&&!driven){
-      const s=g.shops.sites.find(a=>a.kind===point.shop)
+      const s=g.shops.sites.find(a=>a.id===point.shop)
       g.pos.set(s.door.x+Math.sin(s.yaw)*.9,.13,s.door.z+Math.cos(s.yaw)*.9)
       g.camYaw=g.yaw=s.yaw
     }
@@ -223,7 +223,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   }
   g.reset=(story,choice)=>{
     if(g.onBoat)disembark()
-    g.takeover.reset();g.shops?.leave(true);g.heist.reset();g.combat.reset();mixer.reset();clear();train?.dispose();train=null;look=0;tilt=0;lookTime=0;phase=0
+    g.takeover.reset();g.shops?.leave(true);g.heist.reset();g.combat.reset();mixer.reset();clear();train?.dispose();train=null;look=0;tilt=0;lookTime=0;walkDistance=0
     if(driven){scene.remove(driven.rig);driven.rig.children[1].geometry.dispose()}
     traffic.reset()
     const saved=story?JSON.parse(localStorage.getItem('dhaka-story')||'null'):null
@@ -319,10 +319,9 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
         heading=g.camYaw+Math.atan2(horizontal,vertical)
         g.yaw+=delta(g.yaw,heading)*(1-Math.exp(-dt*23))
       }else if(rot){g.yaw=g.camYaw;heading=g.yaw}
-      const target=moving?(boost?(g.energyUntil>g.time?8.3:6.8):2.55)*(g.blocking?.58:1):0
+      const target=moving?(boost?((g.energyUntil>g.time?8.3:6.8)*(g.perks?.includes('roadwork')?1.1:1)):2.55)*(g.blocking?.58:1):0
       g.speed=lerp(Math.abs(g.speed),target,1-Math.exp(-dt*(moving?16:32)))
       if(g.speed<.01)g.speed=0
-      phase+=g.speed*dt*lerp(4.8,3.1,clamp((g.speed-2.35)/4.45,0,1))
     }
     if(driven)heading=g.yaw-g.motion.slip
     const sin=Math.sin(heading),cos=Math.cos(heading)
@@ -346,6 +345,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       if(obstructed(nextX,nextZ,g.closed,radius)&&g.alertTime<0)g.alert('Road closed  ·  Follow the detour')
     }
     if(driven)driven.pos.copy(g.pos)
+    else walkDistance+=Math.hypot(g.pos.x-x,g.pos.z-z)
     body.yaw=g.yaw
     if(driven&&g.immunity<=0){
       for(const c of [...traffic.parked,...traffic.lake,...traffic.drivers]){
@@ -367,17 +367,13 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       g.pos.y=Math.max(Math.abs(near.x-g.pos.x),Math.abs(near.z-g.pos.z))>8?.133:0
     }
   }
-  function people(){
+  function people(dt){
     for(let i=0;i<3;i++){
       const a=actors[i]
       a.visible=!driven&&i===g.persona
       if(a.visible){
         a.position.copy(g.pos);a.rotation.y=g.yaw
-        if(Math.abs(g.speed)<.08&&a.userData.idle)a.userData.idle(g.time)
-        else {
-          const speed=Math.abs(g.speed)
-          a.userData.walk(phase,.58*Math.min(1,speed/2.35)+.42*Math.max(0,(speed-2.35)/4.45),g.time)
-        }
+        a.userData.travel(walkDistance,dt,g.time)
       }
       const npc=friends[i]
       npc.visible=g.beat?.npc===i&&dist(g.pos,g.beat)<65
@@ -388,6 +384,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
         npc.userData.walk(g.time,.06)
       }
     }
+    walkDistance=0
     wedding.forEach((a,i)=>{
       a.visible=g.beat?.chapter===3
       a.position.set(-88.5,.14,-57+(i?.69:-.69));a.rotation.y=i?.32:Math.PI-.32
@@ -519,7 +516,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(g.arrest>=3)g.fail('Busted  ·  −৳150')
     if(g.heat&&Math.floor(g.time*1.6)>Math.floor((g.time-dt)*1.6))mixer.effect('siren')
     g.progress(dt)
-    people();camera(dt);g.takeover.camera(cam)
+    people(dt);camera(dt);g.takeover.camera(cam)
     effects(dt,g,driven);updateWorld(dt,g);g.combat.update(dt);g.takeover.update(dt)
     g.shops?.street(dt,driven);hud(dt)
     mixer.update(settings,g,true)

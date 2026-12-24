@@ -27,7 +27,7 @@ const fall=t=>ease(t/.327)*(1-ease((t-1.02)/.63))
 
 export function createCombat(g,scene,actors,isWalkable=()=>true){
   const crowd=[],active=new Map()
-  let refresh,queued,player,lastMove,guard,lastDamage,down,aim,previousHit
+  let refresh,queued,player,lastMove,guard,lastDamage,down,aim,previousHit,cover,parry
   function reset(health=100){
     for(const actor of active.keys()){
       actor.userData.engaged=false
@@ -36,7 +36,7 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
     }
     active.clear();crowd.length=0
     refresh=0;queued=-Infinity;player=null;lastMove=-Infinity
-    guard=0;lastDamage=previousHit=-Infinity;down=null;aim=0
+    cover=guard=0;parry=lastDamage=previousHit=-Infinity;down=null;aim=0
     Object.assign(g,{health,hits:0,canHit:false,hitFlash:0,fighting:false,
       blocking:false,combo:0,knockedOut:false})
   }
@@ -82,7 +82,7 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
     return best
   }
   function engage(obj,kind){
-    const state={kind,health:100,phase:0,hit:-Infinity,knockdown:null,
+    const state={kind,health:100,hit:-Infinity,knockdown:null,
       next:0,attack:null,shove:0,until:g.time+2.54}
     obj.userData.engaged=true
     active.set(obj,state)
@@ -92,6 +92,7 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
     // A displaced driver confronts the player, but pulling someone out is
     // not itself a completed punch or an automatic knockout.
     const s=engage(obj,'fight')
+    s.health=135
     s.next=g.time+.89
     s.until=g.time+7
     findPeople()
@@ -119,8 +120,9 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
   function impact(obj,damage,vehicle=false){
     const s=active.get(obj)||engage(obj,'fight')
     if(s.knockdown!=null)return
-    const first=s.health===100
+    const first=s.hit===-Infinity
     s.kind='fight';s.health-=damage;s.hit=g.time
+    s.side=player?.move.side??1
     s.next=g.time+.655;s.attack=null;s.until=g.time+8.6
     s.shove=vehicle?Math.min(10,2.6+Math.abs(g.speed)*.29):s.health>0?1.04:3.16
     s.yaw=vehicle?g.yaw+(g.speed<0?Math.PI:0):toward(g.pos,obj.position)
@@ -179,9 +181,10 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
   function hurt(){
     const blocked=g.blocking
     g.shake=Math.max(g.shake||0,blocked?.043:.136)
-    if(blocked){g.alert?.('Blocked',.52);return}
+    if(blocked){parry=g.time;g.alert?.('Blocked',.52);return}
     if(g.time-lastDamage<.4||g.knockedOut)return
-    g.health=Math.max(0,Math.ceil(g.health)-counter.damage)
+    const damage=g.perks?.includes('lining')?18:counter.damage
+    g.health=Math.max(0,Math.ceil(g.health)-damage)
     lastDamage=g.time;g.hitFlash=1
     player=null;queued=-Infinity;g.combo=0
     if(g.health===0){
@@ -213,7 +216,7 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
     if(s.knockdown!=null){
       const elapsed=t-s.knockdown
       obj.userData.idle(t)
-      obj.userData.fight({hit:stagger(age),fall:fall(elapsed)})
+      obj.userData.fight({hit:stagger(age),side:s.side,fall:fall(elapsed),rising:elapsed>1.02})
       if(elapsed>1.65){
         s.knockdown=null;s.kind='flee';s.until=t+2.46;s.health=100
         s.attack=null
@@ -228,22 +231,20 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
       const away=face+Math.PI
       obj.rotation.y+=angle(away-obj.rotation.y)*Math.min(1,dt*12)
       const moving=step(p,away,dt*3.85,true)
-      if(moving)s.phase+=dt*14.2
-      obj.userData.walk(s.phase,moving?.81:.016,t)
+      obj.userData.travel(moving?dt*3.85:0,dt,t)
       return
     }
     const hit=stagger(age)
     obj.rotation.y+=angle(face-obj.rotation.y)*Math.min(1,dt*17)
-    let moving=false
+    let distanceMoved=0
     if(d<.68)step(p,face+Math.PI,Math.min(.68-d,dt*4.6),true)
     if(age>.25&&s.attack==null){
       const speed=d>1.012?Math.min(2.7,(d-1.01)*5):d<.78?-1.15:0
-      moving=step(p,face+(speed<0?Math.PI:0),Math.abs(speed)*dt,true)
-      if(moving)s.phase+=dt*4.3*speed
+      if(step(p,face+(speed<0?Math.PI:0),Math.abs(speed)*dt,true))distanceMoved=dt*speed
       if(d<1.19&&t>=s.next)s.attack={start:t,contact:false}
     }
-    obj.userData.walk(s.phase,moving?.42:0,t)
-    const pose={guard:ease(age/.32),walk:moving?.71:0,hit}
+    obj.userData.travel(distanceMoved,dt,t)
+    const pose={guard:ease(age/.32),walk:clamp(Math.abs(distanceMoved)/Math.max(.001,dt*2.8),0,1),hit,side:s.side,time:t}
     if(s.attack){
       const elapsed=t-s.attack.start
       punch(pose,s.attack.start,counter,t)
@@ -264,7 +265,7 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
     g.hitFlash=Math.max(0,g.hitFlash-dt*3.3)
     if(!g.knockedOut&&t-lastDamage>7.4)g.health=Math.min(100,g.health+dt*6.5)
     if(!foot&&!g.onBoat&&!g.onTrain)driveBy(dt)
-    if(!ready){player=null;queued=-Infinity;guard=0;g.combo=0}
+    if(!ready){player=null;queued=-Infinity;cover=guard=0;g.combo=0}
     if(player&&t-player.start>=player.move.duration)player=null
     const target=ready?pick(g.yaw,reach,1.91):null
     g.canHit=!!target
@@ -287,7 +288,11 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
       if(t-player.start>=player.move.contact){
         player.contact=true
         const hit=pick(aim,reach,.9)
-        if(hit){g.combo=player.index+1;impact(hit,player.move.damage)}
+        if(hit){
+          const damage=player.move.damage
+          g.combo=player.index+1
+          impact(hit,g.perks?.includes('wraps')?Math.round(damage*1.2):damage)
+        }
         else g.combo=0
       }
     }
@@ -296,6 +301,7 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
     for(const [obj,state] of active)enemy(obj,state,dt,ready)
     const hold=ready&&(player||g.blocking||t-lastMove<1.68||t-lastDamage<1.8)
     guard+=(Number(!!hold)-guard)*(1-Math.exp(-dt*(hold?33:10)))
+    cover+=(Number(g.blocking)-cover)*(1-Math.exp(-dt*23))
     g.fighting=guard>.03||g.knockedOut
     if(!foot)return
     if(g.knockedOut&&t-down>1.65){
@@ -306,7 +312,7 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
     if(!g.fighting&&!player)return
     const actor=actors[g.persona]
     const pose={guard,walk:clamp(Math.abs(g.speed)/2.35,0,1),hit:stagger(t-lastDamage),
-      block:g.blocking?1:0,fall:g.knockedOut?fall(t-down):0}
+      time:t,block:cover,parry:stagger(t-parry),fall:g.knockedOut?fall(t-down):0,rising:g.knockedOut&&t-down>1.02}
     if(player){
       punch(pose,player.start,player.move,t)
       pose.lunge=player.lunge
