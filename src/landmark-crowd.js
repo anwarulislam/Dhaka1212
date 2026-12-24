@@ -32,6 +32,7 @@ export function campusIdentity(site,person){
     role='medic'
     body=host?7:[3,4,7,8,10][seed%5]
   }
+  if(id==='banani'&&(host||person.y>20&&site.local(person.x,person.z)[1]<-8))role='staff'
   if(id==='alia'&&!host&&seed%3===1)body=12
   if(['minar','library','sadar','lalbagh','gulshan'].includes(id)&&host)role='staff'
   const female=[4,7,8,11].includes(body)
@@ -47,6 +48,7 @@ const damp=(n,m,k,dt)=>n+(m-n)*(1-Math.exp(-k*dt))
 // Test a pavement or gallery for a clear out-and-back walk. Reuse the same
 // height and wall checks as the player so a stroll cannot cut through a bay.
 function pathFor(g,person,seed){
+  if(person.a.id==='banani'&&person.y>20)return null
   const {x,z,y=0,a}=person
   if(!g.landmarks?.height||!a.contains)return null
   const start=(seed%17)*twoPi/17
@@ -85,6 +87,7 @@ function newActor(g,person,identity){
     elapsed:0,moved:0,pace:0,rest:(seed%28)*.1,talk:0,wet:0,read:0}
 }
 function visible(g,person,seed){
+  if(person.a.id==='banani'&&person.y>20)return true
   if(person.host||person.d<8||g.speakingSite===person.a.id)return true
   const clock=g.clock
   if(!clock)return true

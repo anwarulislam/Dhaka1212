@@ -1,4 +1,5 @@
 import {compileSite,updateLandmarkLight} from './landmark-kit.js'
+import {banani} from './banani.js'
 import {createCampusCrowd} from './landmark-crowd.js'
 import {sites as residences} from './residences.js'
 import {sites as du} from './landmark-du.js'
@@ -7,7 +8,7 @@ import {sites as universities} from './landmark-uni.js'
 import {sites as districts} from './landmark-districts.js'
 
 export function sitesFor(city){
-  return [...du,...old,...universities,...districts,...residences].map(source=>{
+  return [...du,...old,...universities,...districts,banani,...residences].map(source=>{
     const site={yaw:0,...source}
     const {x,z,yaw,w,d}=site,s=Math.sin(yaw),c=Math.cos(yaw)
     site.world=([u,v])=>({x:x+c*u+s*v,z:z-s*u+c*v})

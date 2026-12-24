@@ -66,7 +66,7 @@ export class Mixer {
     const s=Math.abs(game?.speed||0)
     const rpm=game?.motion?.rpm??0
     this.clips.engine.playbackRate=game?.onBoat?.6+Math.min(s,32)*.029:game?.type==='bike'?.69+rpm*1.14:game?.type==='bus'?.52+rpm*.53:.6+rpm*.76
-    set(this.gains.engine,inGame&&game.type!=='foot'&&game.type!=='rickshaw'&&!game.onTrain?(.72+Math.min(1.4,s*.09))*duck:0)
+    set(this.gains.engine,inGame&&game.type!=='foot'&&game.type!=='rickshaw'&&!game.onTrain&&!game.transit?.riding?(.72+Math.min(1.4,s*.09))*duck:0)
     const inside=game?.shops?.inside
     set(this.gains.rain,inGame&&game.rain?(inside?.35:3.8):0)
     const vol=opts.music/100*duck*(inside?.3:1)

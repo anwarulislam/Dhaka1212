@@ -93,6 +93,7 @@ export function createHud(g,scene,camera,panel){
         if(site)title=site.name
         objective=site?site.bn:'M for landmarks, universities & shops'
       }
+      if(g.waypoint?.guide)objective='Ask for a passport stamp · E to talk'
       if(g.delivery)objective='Stop in the ring and press E  ·  '+g.cityLength
     }
     if(g.outings?.objective){
@@ -119,7 +120,8 @@ export function createHud(g,scene,camera,panel){
     $('mountButton').onclick=()=>{
       if(g.type==='foot'&&!g.nearCar()){
         const a=g.traffic.parked.slice().sort((a,b)=>dist(a.pos,g.pos)-dist(b.pos,g.pos))[0]
-        if(g.delivery)g.alert('A parcel is in transit  ·  P to cancel the delivery')
+        if(g.outings?.busy)g.alert('Your active route stays marked · Look for a parked vehicle')
+        else if(g.delivery)g.alert('A parcel is in transit  ·  P to cancel the delivery')
         else if(a&&g.city){g.waypoint={x:a.pos.x,z:a.pos.z};g.pathTime=0;g.alert('Walk to the amber parking marker')}
         else g.alert('Walk up to a parked vehicle marked P')
       }else{g.input('KeyF',true);g.input('KeyF',false)}
@@ -128,11 +130,22 @@ export function createHud(g,scene,camera,panel){
   $('touch').innerHTML=controlGroups.map(group=>'<div>'+Object.entries(group).map(([key,label])=>'<button data-code="'+key+'">'+label+'</button>').join('')+'</div>').join('')
   for(const el of $('touch').querySelectorAll('button')){
     const k=el.dataset.code
+    // Opening panels on pointerdown lets the synthetic click fall through
+    // to whatever button appeared under the player's thumb on release.
+    if(!['KeyW','KeyS','KeyA','KeyD','KeyK','Space'].includes(k)){
+      el.onclick=()=>{
+        if(g.takeover.busy)return
+        if(k==='Pause'||k==='Map'){panel(k.toLowerCase());return}
+        const action=k==='Change'?'Digit'+((g.persona+1)%3+1):k
+        g.input(action,true);g.input(action,false)
+      }
+      continue
+    }
     el.onpointerdown=e=>{
+      e.preventDefault()
       el.setPointerCapture(e.pointerId)
       if(g.takeover.busy)return
-      if(k==='Pause'||k==='Map')panel(k.toLowerCase())
-      else g.input(k==='Change'?'Digit'+((g.persona+1)%3+1):k,true)
+      g.input(k,true)
     }
     el.onlostpointercapture=()=>g.input(k,false)
   }

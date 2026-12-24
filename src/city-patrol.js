@@ -47,12 +47,14 @@ export function witnesses(g,walkers){
 const remember=p=>({x:p.x,z:p.z})
 export function createPatrol({city,cops,walkers,parked,drivers,overlap,discard,routine}){
   const driver=roadDriver(city,cops,parked,drivers,walkers,overlap)
+  let records=new WeakMap()
   let incident,siren=false,elapsed=0,low=0
   function release(c){
     c.path=null;c.lastAim=null;c.sees=false;c.repath=0;c.nextCall=0
     c.obj.userData.routine=true
   }
   function reset(){
+    records=new WeakMap()
     incident=null;siren=false;elapsed=0;low=0
     for(const c of cops)release(c)
     for(const w of walkers)w.userData.witness=null
@@ -69,7 +71,13 @@ export function createPatrol({city,cops,walkers,parked,drivers,overlap,discard,r
   }
   function report(g){
     const witness=witnesses(g,walkers)
-    const pending=incident?.pending??(witness?.85:2.2)
+    const vehicle=g.type!=='foot'&&g.body
+    const flagged=vehicle&&records.get(vehicle)>elapsed
+    const area=city.district(g.pos)
+    const delay=area==='Gulshan'||area==='Banani'?1.45:area==='Keraniganj'||area==='Uttara'?3.2:2.2
+    const pending=incident?.pending??(flagged?.34:witness?.85:delay)
+    if(flagged&&!incident)g.post?.('Patrol • This '+g.type+' matches an earlier report. Officers are already on the way.')
+    if(vehicle&&witness)records.set(vehicle,elapsed+180)
     const previous=incident
     incident={known:remember(g.pos),heat:g.heat,witness,pending,age:0,enRoute:previous?.enRoute||0,
       hits:g.hits,check:0,lost:0,tracked:false,cool:0,quiet:false,
@@ -104,7 +112,10 @@ export function createPatrol({city,cops,walkers,parked,drivers,overlap,discard,r
       r.check=.145
       for(const c of cops)c.sees=c.active&&seesPlayer(g,c)
       r.tracked=cops.some(c=>c.sees)
-      if(r.tracked)r.pending=0
+      if(r.tracked){
+        r.pending=0
+        if(g.type!=='foot'&&g.body)records.set(g.body,elapsed+180)
+      }
     }
     if(r.tracked){
       r.lost=0;r.known=remember(g.pos);r.quiet=false;g.pursuit=0

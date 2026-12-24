@@ -1,0 +1,187 @@
+// node scripts/explore.mjs [http://127.0.0.1:1212/ | mac] [mobile]
+// End-to-end free roam in a fresh profile. Drive the public controls and
+// check the HUD, dialogue, fares and journal through the rendered interface.
+import {chromium,_electron} from 'playwright-core'
+import assert from 'node:assert/strict'
+import {mkdir,mkdtemp,rm} from 'node:fs/promises'
+import {resolve} from 'node:path'
+
+const url=process.argv[2]||'http://127.0.0.1:1212/'
+const mac=url==='mac',mobile=process.argv[3]==='mobile'
+assert.ok(!(mac&&mobile),'Use a browser URL for the touch screen test')
+const mode=mac?'mac':mobile?'mobile':'chrome'
+await mkdir('tmp',{recursive:true})
+const profile=mac?await mkdtemp(resolve('tmp/explore-profile-')):null
+const errors=[],recordings=new Set()
+let browser,p
+const click=el=>mobile?el.tap():el.click()
+const hit=s=>click(p.locator(s))
+const tab=id=>hit('[data-tab="'+id+'"]')
+const option=id=>hit('[data-out="'+id+'"]')
+const control=key=>mobile?hit('#touch [data-code="'+({g:'KeyG',e:'KeyE',m:'Map'})[key]+'"]'):p.keyboard.press(key)
+const visible=(s,text)=>p.locator(s).filter({hasText:text}).waitFor()
+const shot=id=>p.screenshot({path:'tmp/explore-'+mode+'-'+id+'.jpg',quality:88})
+const taka=text=>Number(text.match(/৳\s*([\d,]+)/)[1].replaceAll(',',''))
+const cash=async()=>taka(await p.innerText('#cash'))
+async function checkCash(expected){
+  await visible('#cash','৳ '+expected.toLocaleString('en-US'))
+  assert.equal(await cash(),expected)
+}
+async function jobs(section){
+  await control('g')
+  await p.waitForSelector('.outing')
+  if(section)await tab(section)
+}
+async function cancel(){
+  await jobs()
+  await hit('[data-cancel]')
+  await visible('#alert','Activity cancelled')
+  await p.locator('#mission small').filter({hasText:'Activity'}).waitFor({state:'hidden'})
+}
+async function walkToSakib(){
+  // Stop on the actual proximity cue rather than walking for a fixed time.
+  // The touch controls use pointer capture for held buttons.
+  if(mobile){
+    const forward=p.locator('#touch [data-code=KeyW]')
+    await forward.hover()
+    await p.mouse.down()
+  }else await p.keyboard.down('w')
+  try{
+    await p.locator('#prompt').filter({hasText:'Talk to Sakib'}).waitFor({timeout:5000})
+  }finally{
+    if(mobile)await p.mouse.up()
+    else await p.keyboard.up('w')
+  }
+}
+async function conversation(){
+  await control('m')
+  await p.selectOption('#destination','visit-tsc')
+  await hit('#travel')
+  await visible('#mission strong','TSC')
+  const before=await cash()
+  await walkToSakib()
+  await control('e')
+  await visible('.conversation h2','Sakib')
+  await visible('.voice-cue','কী খবর?')
+  await p.locator('.voice-cue').waitFor({state:'hidden'})
+  await option('tea')
+  await visible('.voice-cue','চলুন!')
+  await visible('.conversation output','চা')
+  assert.equal(taka(await p.innerText('.conversation .date b')),before-15)
+  await shot('tea')
+  await p.locator('.voice-cue').waitFor({state:'hidden'})
+  if(!mac)for(const name of ['student-0','student-2']){
+    assert.ok(recordings.has(name),'Expected a successful audio response for '+name)
+  }
+  await hit('.conversation header [data-resume]')
+  await p.waitForSelector('#mountButton')
+  await checkCash(before-15)
+  console.log('Passed map travel to TSC, Bangla conversation and tea purchase')
+}
+async function photo(){
+  await jobs('work')
+  await option('run-postcards')
+  await visible('#mission p','1/3')
+  await visible('#prompt','Frame the building')
+  await control('e')
+  await p.waitForSelector('#photo')
+  await shot('camera')
+  if(mobile)await hit('#photo button.primary')
+  else await p.keyboard.press('Enter')
+  await p.locator('#photo').waitFor({state:'hidden'})
+  await visible('#mission p','2/3')
+  await cancel()
+  console.log('Passed Curzon Hall photograph, objective progress and cancellation')
+}
+async function metro(){
+  const before=await cash()
+  await jobs('transit')
+  await option('metro')
+  await visible('#prompt','Buy metro ticket')
+  await control('e')
+  const ticket=p.locator('[data-out^="rail-"]').first()
+  const label=await ticket.locator('strong').innerText()
+  const station=label.split('·')[0].trim()
+  await click(ticket)
+  await visible('#mission p','MRT 6')
+  await visible('#mission p',station)
+  await shot('metro')
+  await control('e')
+  await visible('#prompt',station+' · Buy metro ticket')
+  await checkCash(before-taka(label))
+  console.log('Passed metro boarding, fare and early arrival at '+station)
+}
+async function ferry(){
+  const before=await cash()
+  await jobs('transit')
+  await option('ferry-visit')
+  await visible('#mission strong','Sadarghat')
+  await jobs('transit')
+  const label=await p.innerText('[data-out=ferry-cross] strong')
+  await option('ferry-cross')
+  await visible('#mission p','Keraniganj')
+  await shot('launch')
+  await control('e')
+  await visible('#prompt','Keraniganj · Launch to Sadarghat')
+  await checkCash(before-taka(label))
+  console.log('Passed launch boarding, fare and early arrival in Keraniganj')
+}
+async function ambulance(){
+  await jobs('work')
+  await option('run-ambulance')
+  await visible('#mission strong','Ambulance dispatch')
+  await visible('#mission p','Pick up patient')
+  await p.waitForSelector('#speed strong')
+  await shot('ambulance')
+  await cancel()
+  await jobs('work')
+  assert.ok(await p.isEnabled('[data-out=run-ambulance]'),'Dispatch available after cancellation')
+  assert.equal(await p.locator('[data-cancel]').count(),0)
+  await hit('.outing header [data-resume]')
+  console.log('Passed ambulance dispatch and cancellation')
+}
+
+try{
+  browser=mac?await _electron.launch({
+    executablePath:resolve('release/DHAKA 1212-darwin-arm64/DHAKA 1212.app/Contents/MacOS/DHAKA 1212'),
+    args:['--user-data-dir='+profile,'--mute-audio']
+  }):await chromium.launch({channel:'chrome',args:['--enable-gpu','--mute-audio',...(process.platform==='darwin'?['--use-angle=metal']:[])]})
+  p=mac?await browser.firstWindow():await browser.newPage(mobile?
+    {isMobile:true,hasTouch:true,viewport:{width:844,height:390}}:{viewport:{width:1440,height:850}})
+  p.setDefaultTimeout(18000)
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+  p.on('response',r=>{
+    const clip=new URL(r.url()).pathname.match(/\/audio\/places\/([\w-]+)\.mp3$/)
+    if(clip&&r.ok())recordings.add(clip[1])
+  })
+  if(!mac)await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000})
+  await hit('#settings')
+  await p.selectOption('#subtitle','বাংলা')
+  await hit('[data-id=back]')
+  await hit('#free')
+  await p.waitForSelector('#hud #speed strong',{timeout:90000})
+  await jobs('work')
+  for(const id of ['postcards','book','rush','roof','ambulance','tour','shift','heron','porter','sprint']){
+    await p.locator('[data-out="run-'+id+'"]').waitFor()
+  }
+  console.log('Found',await p.locator('[data-out^=run-]').count(),'free-roam jobs')
+  await shot('activities')
+  await tab('street')
+  assert.ok(await p.locator('[data-out^=event-]').count()>0,'Street events are available')
+  await tab('stats')
+  for(const id of ['nsu','brac','seu','buft'])await p.locator('[data-out="visit-'+id+'"]').waitFor()
+  await hit('.outing header [data-resume]')
+  await conversation()
+  await photo()
+  await metro()
+  await ferry()
+  await ambulance()
+  assert.deepEqual(errors,[])
+  console.log('Free-roam smoke test passed on '+mode)
+}catch(error){
+  if(p&&!p.isClosed())await shot('failure').catch(()=>{})
+  throw error
+}finally{
+  await browser?.close()
+  if(profile)await rm(profile,{recursive:true,force:true,maxRetries:4})
+}

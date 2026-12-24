@@ -1,3 +1,5 @@
+import {createRoofHop} from './roof-hop.js'
+import {createAmbulanceRun} from './ambulance-run.js'
 import {createIftar} from './chawk-iftar.js'
 import {wireSpeech,speakers} from './place-voices.js'
 import {createHomes} from './residences.js'
@@ -5,7 +7,7 @@ import {createEvents} from './street-events.js'
 import {createFerry} from './river-service.js'
 import {createTransit} from './transit.js'
 import {campusIdentity} from './landmark-crowd.js'
-import {tours,itinerary,bookChoices,homes,produce,price,fleet,readLife} from './city-errands.js'
+import {tours,itinerary,snacks,bookChoices,homes,produce,price,fleet,readLife} from './city-errands.js'
 import {startGame} from './courtyard-games.js'
 import './outings.css'
 const money=n=>'৳'+n.toLocaleString('en-US')
@@ -29,6 +31,8 @@ export function createOutings(g,scene,cam,panel){
   const sites=g.landmarks.byId
   const quiet=wireSpeech(g)
   const iftar=createIftar(g,scene)
+  const hop=g.roofHop=createRoofHop(g)
+  const ambulance=createAmbulanceRun(g,scene)
   const apartments=createHomes(g,scene)
   const events=g.events=createEvents(g,scene)
   const ferry=g.ferry=createFerry(g,scene,cam)
@@ -40,14 +44,14 @@ export function createOutings(g,scene,cam,panel){
     try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}
   }
   function reset(){
-    quiet();transit.reset();ferry.reset();events.reset()
+    quiet();hop.reset();ambulance.reset();transit.reset();ferry.reset();events.reset()
     let raw
     try{raw=localStorage.getItem(storageKey)}catch{}
     state=readLife(raw);active=person=lastPlace=task=null
     notice='';page='near';since=seen=0
   }
   function open(section){
-    if(g.shops?.inside||g.takeover.busy||g.knockedOut)return
+    if(g.shops?.inside||g.takeover.busy||g.knockedOut||hop.active)return
     page=section||((transit.active||ferry.active)?'transit':events.active?'street':active?'work':'near')
     panel('activities')
   }
@@ -65,15 +69,21 @@ export function createOutings(g,scene,cam,panel){
     }
     if(best)return identify(best)
   }
+  function markGuide(site){
+    g.waypoint=g.target={...site.host,guide:site.id,name:site.name+' · Campus guide',activity:true}
+    g.pathTime=0
+    g.alert('Walk to the campus guide · E for a stamp')
+  }
   function here(){return g.landmarks.current}
   function residencePrompt(){
     const s=here()
-    if(!s?.home||g.type!=='foot')return null
+    if(!(s?.home||s?.lift)||g.type!=='foot')return null
     const [x,z]=s.local(g.pos.x,g.pos.z)
     const near=([a,b,y])=>Math.abs(g.pos.y-y)<1.2&&Math.hypot(x-a,z-b)<2.4
     if(s.lift&&Math.hypot(x-s.lift[0],z-s.lift[1])<2.18){
-      return ['E',g.pos.y>1?'Lift to the street':'Lift to the apartment']
+      return ['E',g.pos.y>1?'Lift to the street':s.home?'Lift to the apartment':'Lift to the rooftop café']
     }
+    if(!s.home)return null
     if(near(s.bed))return ['E',state.homes.includes(s.home)?'Rest until morning':'View property']
     if(state.guest===s.home&&near(s.guest))return ['E','Chat with your guest']
     return null
@@ -83,9 +93,9 @@ export function createOutings(g,scene,cam,panel){
     if(!msg)return
     if(msg.startsWith('Lift')){
       const p=s.world(s.lift)
-      g.pos.set(p.x,g.pos.y>1?0:s.lift[2],p.z);g.camYaw=g.yaw=s.yaw
+      g.pos.set(p.x,g.pos.y>1?0:s.lift[2],p.z);g.camYaw=g.yaw=s.yaw+(s.home?0:Math.PI)
       g.clearKeys();g.speed=0
-      g.alert(g.pos.y>1?'Apartment · '+g.pos.y.toFixed(1)+' m':'Street level')
+      g.alert(g.pos.y>1?(s.home?'Apartment · ':'Roof · ')+g.pos.y.toFixed(1)+' m':'Street level')
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches)g.canvas.animate([{opacity:0},{opacity:1}],{duration:380})
     }else if(msg.startsWith('Rest')){
       g.health=100;g.calendar.skip(g.time,8);g.settings.weather='Dynamic';g.applySettings()
@@ -100,10 +110,12 @@ export function createOutings(g,scene,cam,panel){
     if(ferry.active)return null
     if(transit.active)return transit.prompt()
     if(active){
+      if(active.id==='ambulance')return ambulance.prompt(task)
       if(!task||distance(g.pos,task)>3.3||Math.abs(g.pos.y-task.y)>1.2)return null
       if(g.type!=='foot')return ['F','Park and continue on foot']
       return ['E',task.label]
     }
+    if(hop.prompt())return hop.prompt()
     if(residencePrompt())return residencePrompt()
     if(events.active)return events.prompt()
     if(g.delivery||g.shops?.prompt())return null
@@ -116,6 +128,7 @@ export function createOutings(g,scene,cam,panel){
   }
   function interact(){
     if(active)return perform()
+    if(hop.prompt())return hop.interact()
     if(residencePrompt())return enterHome()
     if(events.prompt())return events.interact()
     if(ferry.prompt())return ferry.interact()
@@ -134,11 +147,17 @@ export function createOutings(g,scene,cam,panel){
     ferry.update(dt)
     transit.update(dt)
     const site=here()
+    if(g.waypoint?.guide&&(g.type!=='foot'||distance(g.pos,g.waypoint)<3.3)){
+      g.waypoint=g.target=null;g.pathTime=0
+    }
     if(site&&site.id!==lastPlace){
       state.visits[site.id]=(state.visits[site.id]||0)+1
       save()
     }
     lastPlace=site?.id
+    if(active?.id==='ambulance'&&!ambulance.update(dt,step,active)){
+      cancel();g.banner('Dispatch recalled','A second team is taking over');return
+    }
     if(active?.limit&&g.time-active.began>active.limit){
       cancel();g.banner('Time ran out','Try again in Activities');return
     }
@@ -151,6 +170,7 @@ export function createOutings(g,scene,cam,panel){
     if(state.staff&&(since+=dt)>120){since=0;g.cash+=75;save();g.post('Chawk Bazar • Your stall earned ৳75')}
   }
   function cancel(){
+    ambulance.reset()
     if(events.active)events.cancel()
     if(ferry.active)ferry.cancel()
     if(transit.active)transit.cancel()
@@ -176,12 +196,15 @@ export function createOutings(g,scene,cam,panel){
       note='E to meet a local  ·  M for the full map'
       const npc=nearby()
       if(npc)rows.push(option('talk','Talk to '+npc.name,npc.role+' · '+npc.site.name,'E'))
+      if(here()?.university&&g.type==='foot'&&!state.stamps.includes(here().id))
+        rows.push(option('guide','Find campus guide','Follow the marker for a passport stamp.','Route',blocked()))
       const offers=tours.filter(t=>t.start===here()?.id)
       for(const t of offers)rows.push(option('run-'+t.id,t.name,t.info,'+'+money(t.pay),blocked()))
       if(here()?.id==='dmc')rows.push(option('treat','Visit reception','Restore health and clear injuries.','৳80',g.health>=100||g.cash<80))
       if(here()?.id==='alia')rows.push(option('archive','Archive desk','Study three manuscript leaves and match their shelf numbers.'))
       rows.push(option('play-carrom','Carrom at TSC','Pocket two coins in six shots.','৳275',blocked()))
       rows.push(option('play-cricket','Mirpur · Last over','Six balls. Can you chase 12 runs?','৳360',blocked()))
+      if(here()?.id==='banani')rows.push(option('snack','Chondro Café · Fuchka','Order a plate of fuchka at the café. Adds 25 health.','৳55',g.cash<55||g.health>=100))
       if(g.heat)rows.push(option('fine','Surrender','Pay a fine to settle the current pursuit.',money(120*g.heat),g.cash<120*g.heat))
       const closeSites=g.landmarks.sites.slice().sort((a,b)=>distance(a.entry,g.pos)-distance(b.entry,g.pos))
       const featured=['tsc','curzon','dmc','alia','chawk','nsu','brac','sadar']
@@ -229,7 +252,7 @@ export function createOutings(g,scene,cam,panel){
       const tags=Object.keys(state.friends)
       rows.push(option('memory','Local ties',tags.length+' people know you by name · '+g.contacts+' connections','',true))
       for(const [key,n] of Object.entries(state.wins))rows.push(option('stat',tours.find(a=>a.id===key)?.name||fun[key]?.[0]||key,'Completed visits and games','× '+n,true))
-      for(const s of g.landmarks.sites.filter(a=>a.university)){
+      for(const s of g.landmarks.sites.filter(a=>a.university).sort((a,b)=>a.name.localeCompare(b.name))){
         rows.push(option('visit-'+s.id,s.name,state.stamps.includes(s.id)?'Signed by the campus guide.':'Meet the guide for a stamp and ৳75.',state.stamps.includes(s.id)?'✓':'Visit',blocked()))
       }
     }else if(page==='person'&&person){
@@ -246,6 +269,10 @@ export function createOutings(g,scene,cam,panel){
       if(site.id==='alia')rows.push(option('archive','Visit the archive','Try the library memory game.'))
       for(const t of tours.filter(t=>t.start===site.id))rows.push(option('run-'+t.id,t.name,t.info,'+'+money(t.pay),blocked()))
       if(siteMarket(site.id))rows.push(option('trade','Visit the wholesalers','Compare quotes at five markets.'))
+    }else if(page==='tray'&&task?.kind==='tray'){
+      title='Chondro Café';caption='Banani Road 11';note='Which dish did your guest order?'
+      for(const [i,[bn,item]] of snacks.entries())rows.push(option('plate-'+i,item,bn,'Serve'))
+      rows.push(option('remind','Ask for a reminder','The host will check the table for you.','−৳25'))
     }else if(page==='edition'){
       title='Nilkhet';caption='Secondhand books'
       const {book,choices}=bookChoices(active.round)
@@ -302,7 +329,7 @@ export function createOutings(g,scene,cam,panel){
     if(blocked()||state.cargo)return false
     const site=sites.get(id)
     if(!site)return false
-    if(!at(id))g.fastTravel(site.target)
+    if(!at(id)||g.type!=='foot'||g.pos.y>1)g.fastTravel(site.target)
     return true
   }
   function reward(id,amount,title){
@@ -328,9 +355,11 @@ export function createOutings(g,scene,cam,panel){
     if(!tour||!go(tour.start))return
     const round=state.wins[id]||0
     step=0;active={...tour,began:g.time,round,stops:itinerary(id,sites,round),penalty:0}
+    if(id==='ambulance'&&!ambulance.start(active.stops)){cancel();return}
     if(active.stops[0].kind==='photo'){g.persona=1;g.playLine('nila',tour.start==='curzon'?1:0)}
     if(id==='shift'){g.calendar.skip(g.time,21);g.playLine?.('farah',0)}
     if(id==='rush'){g.calendar.skip(g.time,(g.clock.sunset-tour.limit*.5)/60);g.playLine?.('babu',0)}
+    if(id==='party'){g.calendar.skip(g.time,19.5);g.playLine('babu',3)}
     if(id==='courier')g.calendar.skip(g.time,5.75)
     if(id==='book')g.playLine?.('nila',2)
     setStop()
@@ -340,7 +369,21 @@ export function createOutings(g,scene,cam,panel){
     setStop()
   }
   function perform(){
+    if(task?.kind==='medical'){
+      if(ambulance.interact(task,step,active))next()
+      return
+    }
     if(!task||g.type!=='foot'||distance(g.pos,task)>3.3||Math.abs(g.pos.y-task.y)>1.2)return
+    if(task.kind==='lift'){
+      if(distance(g.pos,task)>2.18)return g.alert('Step inside the lift')
+      enterHome()
+      if(g.pos.y<1)return
+    }
+    if(task.kind==='order'){
+      const [bn,item]=snacks[task.dish]
+      g.banner(bn+' দিন, প্লিজ!',item+' please · Remember the order',4)
+    }
+    if(task.kind==='tray')return open('tray')
     if(task.kind==='book')return open('edition')
     if(task.kind==='list'){
       const {book}=bookChoices(active.round)
@@ -353,7 +396,6 @@ export function createOutings(g,scene,cam,panel){
     }
     if(task.kind==='roof'&&active.id==='roof')return open('kite')
     if(active.id==='shift')g.playLine?.('farah',step+1)
-    if(active.id==='shift'&&step===1&&g.persona===0)g.playLine('rafi',2)
     if(active.id==='rush')g.playLine('merchant',task.label.includes('jilapi')?3:step%2?2:4)
     next()
   }
@@ -374,6 +416,8 @@ export function createOutings(g,scene,cam,panel){
       return
     }
     if(id==='talk'){person=nearby();if(person)meet();return}
+    if(id==='guide'){close();markGuide(here());return}
+    if(id==='snack'){g.cash-=55;g.health=Math.min(100,g.health+25);save();close();g.alert('Chondro Café · ফুচকা · +25 HP');return}
     if(id==='trade')return open('business')
     if(id==='fine'){g.cash-=g.heat*120;g.heat=g.arrest=g.pursuit=0;save();close();g.alert('Fine paid');return}
     if(id==='treat'){g.playLine('attendant',4);g.cash-=80;g.health=100;save();close();g.alert('Treated at Dhaka Medical');return}
@@ -392,6 +436,15 @@ export function createOutings(g,scene,cam,panel){
       }
       return open('archive')
     }
+    if(task?.kind==='tray'&&(id==='remind'||id.startsWith('plate-'))){
+      if(id==='remind'){
+        active.penalty+=25;notice='Host · '+snacks[task.dish][1]+' please!';return open('tray')
+      }
+      if(Number(id.slice(6))!==task.dish){
+        active.penalty+=45;notice='Try again · −৳45 from the tip';return open('tray')
+      }
+      close();next();return
+    }
     if(id.startsWith('copy-')){
       const {book,choices}=bookChoices(active.round)
       const [year,cost]=choices[Number(id.slice(5))]
@@ -407,7 +460,12 @@ export function createOutings(g,scene,cam,panel){
       return
     }
     if(id.startsWith('run-')){close();start(id.slice(4));return}
-    if(id.startsWith('visit-')){close();go(id.slice(6));return}
+    if(id.startsWith('visit-')){
+      const dest=sites.get(id.slice(6))
+      close()
+      if(go(dest.id)&&page==='stats'&&dest.university&&!state.stamps.includes(dest.id))markGuide(dest)
+      return
+    }
     if(id.startsWith('furnish-')||id.startsWith('guest-')){
       const [action,key]=id.split('-'),furnish=action==='furnish'
       const cost=furnish?360:90
@@ -461,12 +519,21 @@ export function createOutings(g,scene,cam,panel){
       const tips=tours.filter(t=>t.start===site.id)
       if(id==='stamp'&&site.university&&!state.stamps.includes(site.id)){
         state.stamps.push(site.id);g.cash+=75;notice=site.name+' · Stamp collected · +৳75'
+        const total=g.landmarks.sites.filter(s=>s.university).length
+        if(state.stamps.length===total){g.cash+=2500;g.contacts+=3;notice='Passport complete · Bonus ৳2,500 and 3 connections'}
       }else if(id==='tea'){
         g.cash-=15;g.health=Math.min(100,g.health+12)
         notice=name+' · চা খেয়ে খুব ভালো লাগল!'
       }else if(id==='tip')notice=tips[0]?.info||'Meet the guide at each private university to collect a campus stamp.'
       else notice=contact?name+' · আরে, আবার দেখা! কেমন আছেন?':name+' · স্বাগতম! Welcome to '+site.name+'.'
       if(contact===2){g.contacts++;notice+='  ·  +1 connection'}
+      if(id==='tip'&&contact>=3){
+        const clue=site.university?'I can introduce you to the campus guide. Check your journal.':
+          site.id==='tsc'?'Try a soft break on the carrom board. You have six shots.':
+          site.id==='chawk'?'Textile rolls sell for more in Gulshan when it rains.':
+          'The Friday lunch break ends at 14:00. Flagships stay open.'
+        notice=name+' · '+clue
+      }
       g.speakingSite=site.id
       setTimeout(()=>{if(g.speakingSite===site.id)g.speakingSite=null},2800)
       if(person.voice){
@@ -494,6 +561,7 @@ export function createOutings(g,scene,cam,panel){
     if(transit.objective)return transit.objective
     if(active&&task){
       const n=active.limit?' · '+Math.max(0,Math.ceil(active.limit+active.began-g.time))+'s':''
+      if(active.id==='ambulance')return ambulance.status(task,step)+n
       const condition=active.id==='shift'&&step>0?' · Supplies '+fragile()+'%':''
       return (step+1)+'/'+active.stops.length+' · '+task.label+' · '+Math.round(distance(g.pos,task))+' m'+condition+n
     }

@@ -36,7 +36,7 @@ export function createShops(g,scene,actors,renderer,cam){
   // One reusable facade per chain. Every district has its own real parcel.
   const fronts=new Map(),visible=new Map()
   const point=new Vector3()
-  let buyer,walking=false,chat=false,barter=false
+  let repeat=false,buyer,walking=false,chat=false,barter=false
   let current=null,shop=null,room,nearest,ride,lastSave='',lastTick,notice,job,selected=0
   let body,yaw,localTime,talking=false
   const text=(el,value)=>{if(el.innerHTML!==value)el.innerHTML=value}
@@ -106,7 +106,8 @@ export function createShops(g,scene,actors,renderer,cam){
   function enter(site){
     g.mixer.effect('shop')
     voices.warm(site.kind)
-    if(!g.visited.includes(site.id)){g.visited.push(site.id);save()}
+    repeat=g.visited.includes(site.id)
+    if(!repeat){g.visited.push(site.id);save()}
     if(shop!==site){
       shop=site
       room?.dispose()
@@ -145,7 +146,13 @@ export function createShops(g,scene,actors,renderer,cam){
     save()
   }
   function line(index){return lines[shop.kind][index][g.settings.subtitle==='বাংলা'?2:3]}
-  function greeting(){return line(0)}
+  function greeting(){
+    if(!repeat)return line(0)
+    const bn=g.settings.subtitle==='বাংলা'
+    if(g.rep>=600)return bn?'আপনাকে তো খবরে দেখেছি!':'I’ve seen you in the news!'
+    const regular=bn?'আবার এলেন! ':'Welcome back! '
+    return regular+(shop.kind==='garage'&&ride&&!bn?'How is the '+ride.type+' running?':line(0))
+  }
   function menuStock(){
     if(!barter)return shop
     return {...shop,stock:shop.stock.map(([id,name,price,desc])=>[id,name,Math.round(price*.9),desc])}
@@ -203,7 +210,7 @@ export function createShops(g,scene,actors,renderer,cam){
     }
     if('tip' in data){chat=!chat;notice=chat?(g.settings.subtitle==='বাংলা'?'কী জানতে চান?':'What would you like to know?'):greeting()}
     if(data.question){
-      const regular=g.persona===2||g.drops>=2||g.perks.includes('guide')
+      const regular=repeat||g.persona===2||g.drops>=2||g.perks.includes('guide')
       const [q,a]={local:[1,1],discount:[2,regular?2:3],work:[3,4],special:[4,5],hello:[0,0]}[data.question]
       notice=line(a)
       if(data.question==='discount'&&regular){barter=true;chat=false}

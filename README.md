@@ -2,7 +2,7 @@
 
 *Everybody has a price. Even the city.*
 
-[**Play DHAKA 1212 in your browser**](https://games.anwar.bd/dhaka-1212/) · [Watch gameplay](https://games.anwar.bd/gameplay.mp4) · [Browse games](https://games.anwar.bd/)
+[**Play DHAKA 1212 in your browser**](https://games.anwar.bd/dhaka-1212/) · [Watch the new free roam preview](https://games.anwar.bd/explore.mp4) · [Watch shop gameplay](https://games.anwar.bd/gameplay.mp4) · [Browse games](https://games.anwar.bd/)
 
 An original single-player crime game with an open map of Dhaka and a separate fictional story district. A three-way robbery has gone wrong. Rafi has a passenger’s phone, Nila has a lead, and Babu has disappeared.
 
@@ -28,9 +28,23 @@ Each standalone build includes the engine, city, fonts and audio and works offli
 
 [Compare the streets, crew and garage locally](preview/Street-Comparison.html) · [View the road network](preview/Network.jpg)
 
-## Free roam in version 0.6
+## Free roam in version 0.7
 
-The city has **270 walk-in locations across 30 districts**. The nine business types each have a distinct room, shopkeeper and product list. Each district has one branch of every business. Shops of the same type share their interior and cast.
+![Curzon Hall in free roam](arcade/shots/curzon.jpg)
+
+Choose **Explore Dhaka** and press **G** or tap **Jobs**. Try **Postcards from DU** for a walking tour as Nila. Press **E** at the marker and **Enter** to take each photo. For a shorter game, try TSC carrom, or start **Iftar rush** to find five dishes before sunset.
+
+- **M** opens the city map with 60 destinations in addition to the shops and districts. **G → Journal** has 38 private university stops. Pick one and follow the marker to a guide. Ask for a passport stamp.
+- **G → Activities** has 17 repeatable jobs. **Street events** offers six more encounters. Finish a job or cancel it from the activities panel before using fast travel. Abandoning a crate forfeits its cost.
+- **G → Transport** offers four paid driving shifts, an elevated train, a passenger launch and speedboat trips. On board, use **C** for a different view and **E** to arrive or dock.
+- **G → Trade** lists five markets and hourly quotes. **Home & garage** sells three properties and five vehicle types. Your journal, home purchases, personal connections and wallet stay in this browser or desktop profile.
+- **Dynamic** weather uses the Dhaka date and starts each session at 14:30. A day takes 48 real minutes. Weather varies by date and season. Under **Settings**, choose **Monsoon** to test wet roads or change **Festival** to Ramadan or Eid. The game calendar approximates lunar dates.
+
+[Read the guide to all 60 destinations](docs/landmarks.md) · [See the 36-feature checklist and limitations](docs/free-roam.md)
+
+### Shops and conversations
+
+The city has **270 walk-in shops across 30 districts**. The nine business types each have a distinct room, shopkeeper and product list. Each district has one branch of every business. Shops of the same type share their interior and cast.
 
 Choose **Explore Dhaka**, press **M** and use the area filter to pick a district. The destination list shows its shops. The citywide view offers nine flagships and the map marks visited branches. Try Rafi at the tea house in Old Dhaka, Babu bargaining at the tailor in Lalbagh, and Nila asking the sweet maker in Sadarghat about the menu.
 
@@ -100,6 +114,7 @@ Story progress saves at each objective. **Continue story** loads the most recent
 | J / left-click | Punch on foot. Hold J for a combo. |
 | K | Hold to block on foot |
 | 1 / 2 / 3 | Switch to Rafi, Nila or Babu |
+| G | Activities, street events, transport, trade, property and journal |
 | M | City map. Scroll to zoom, drag to pan when zoomed in, click to set a waypoint in free roam, and right-click to clear it. |
 | P | View the local feed, review Nila’s photograph or cancel a delivery |
 | B | Spend one connection to clear police heat |
@@ -133,11 +148,11 @@ Story progress saves at each objective. **Continue story** loads the most recent
 
 ## City data and scope
 
-The free-roam map uses [OpenStreetMap contributor data](https://www.openstreetmap.org/copyright) via [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/). The included street graph has 60,371 linked nodes and 64,684 road segments totaling about 3,566 km. That figure sums the lengths of the roads. The playable area spans roughly 13 by 25 km. Roads, waterways, parks and building footprints provide the layout. Buildings near the player have generated facades and shops. Street widths, intersections, road levels, traffic directions and neighborhood boundaries are approximate. Walking covers streets, bridges, pavements and the Mirpur cricket ground. The metro alignment, stations and cricket club are fictionalized. The trains and practice players are scenery. Boarding and cricket matches are unavailable.
+The free-roam map uses [OpenStreetMap contributor data](https://www.openstreetmap.org/copyright) via [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/). The included street graph has 60,371 linked nodes and 64,684 road segments totaling about 3,566 km. That figure sums the lengths of the roads. The playable area spans roughly 13 by 25 km. Roads, waterways, parks and building footprints provide the layout. Buildings near the player have generated facades and shops. Street widths, intersections, road levels, traffic directions and neighborhood boundaries are approximate. Walking covers streets, bridges, parks, gaps between buildings and selected interiors and roofs. The Metro alignment, stations and cricket club are fictionalized. Tickets are available at five stations. Last Over is a batting mini-game.
 
 The offline map database is distributed under ODbL 1.0. See the [notice and data files](public/dhaka/NOTICE.txt). To rebuild the database, run `node scripts/compile-dhaka.mjs` followed by `node src/city-build-compile.mjs`. This requires the source vector tiles. Rebuilding the database is optional for both development and play.
 
-This build is a playable vertical slice with stylized 3D models, procedural scenery, arcade handling and simplified traffic. The story, races and heist remain in the separate story district. Much of the waterfront, forest and factory scenery is decorative. The rail chase and speedboat run have dedicated courses. The three playable characters have higher-detail faces, hands, wardrobes and rigs than the background crowds. Hair, hands and clothing can clip in some poses, particularly during a sprint or when gripping handlebars. Distant traffic uses simplified geometry. The switch to detailed models can be visible. Bus passengers are illustrated on the side windows. Shop and vehicle reflections are approximate. Combat covers basic unarmed street fights. Marked businesses open into walkable rooms with a static view outside. Other buildings have decorative storefronts. Hotel visits cover reception and a time change. Gym training applies upgrades at the counter. Recorded dialogue uses synthetic voices. Some Bangla words have uneven pronunciation and mouth movements follow volume rather than individual speech sounds. Fast pivots can cause brief foot sliding. Settings include separate voice volume and Bangla or English dialogue subtitles. The main interface is English.
+This build is a playable vertical slice with stylized 3D models, procedural scenery, arcade handling and simplified traffic. The story, Hatirjheel sprint and heist remain in the separate story district. Much of the waterfront, forest and factory scenery is decorative. The rail chase and speedboat run have dedicated courses. The three playable characters have higher-detail faces, hands, wardrobes and rigs than the background crowds. Hair, hands and clothing can clip in some poses, particularly during a sprint or when gripping handlebars. Distant traffic uses simplified geometry. The switch to detailed models can be visible. Bus passengers are illustrated on the side windows. Shop and vehicle reflections are approximate. Combat covers basic unarmed street fights. Marked businesses open into walkable rooms with a static view outside. Most unmarked buildings have decorative storefronts. Hotel visits cover reception and a time change. Gym training applies upgrades at the counter. Recorded dialogue uses synthetic voices. Some Bangla words have uneven pronunciation and mouth movements follow volume rather than individual speech sounds. Fast pivots can cause brief foot sliding. Settings include separate voice volume and Bangla or English dialogue subtitles. The main interface is English.
 
 ## Graphics
 
@@ -160,6 +175,7 @@ The Apple silicon job normally builds on an Intel Mac and verifies the ARM64 exe
 | `npm run mac:intel` | Build the Intel Mac app on macOS. |
 | `npm run windows` | Build the Windows x64 app on Windows. |
 | `npm test` | Run district, metro, map connectivity, combat, handling, route, checkpoint and progression tests |
+| `node scripts/explore.mjs http://127.0.0.1:1212/` | Test the new activities, TSC dialogue, photos, metro, ferry and ambulance with regular controls. Add `mobile` for touch or use `mac` instead of the URL for the packaged Apple silicon app. |
 | `node scripts/free-roam.mjs` | Verify all three crew portraits and the five garage vehicles. Enter the Mirpur cricket ground on foot and test weather and photography. |
 | `node scripts/districts.mjs` | Capture all three free-roam district starts. |
 | `node scripts/city-mac.mjs` | Run the packaged game with an isolated profile. Check each district, take a screenshot and time 80 animation frames. |

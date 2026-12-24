@@ -128,3 +128,16 @@ test('book editions rotate, each has one affordable match and trade has a margin
   assert.equal(v.cash,undefined)
   assert.deepEqual(readLife('broken').stamps,[])
 })
+test('all ambulance pickups and returns are on connected roads wide enough for the van',()=>{
+  const calls=new Set()
+  for(let i=0;i<4;i++){
+    const [to,home]=itinerary('ambulance',index,i)
+    calls.add(to.site)
+    for(const p of [to,home])assert.ok(city.surface(p.x,p.z,-1.23))
+    for(const path of [city.route(home,to),city.route(to,home)]){
+      assert.ok(path.length>=3)
+      for(const p of path)assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.z))
+    }
+  }
+  assert.equal(calls.size,4)
+})

@@ -1,15 +1,26 @@
 import {assetUrl} from './assets.js'
 export function ambience(site){
   if(!site)return
+  if(site.id==='mirpur')return 'stadium'
+  if(site.id==='gulshan'||site.id==='banani'||site.home==='gulshan')return 'gulshan'
+  if(site.home)return
   if(site.id==='dmc')return 'wards'
   if(['sadar','ahsan'].includes(site.id))return 'ghat'
-  if(['chawk','nilkhet','newmarket','kawran','farmgate','gulshan'].includes(site.id))return 'bazar'
+  if(['chawk','nilkhet','newmarket','kawran','farmgate'].includes(site.id))return 'bazar'
   return 'campus'
 }
 // Media is loaded only when first entering the neighbourhood. A shared gain
 // is attached to the normal master bus and obeys mute, pausing and tab focus.
 export function soundscape(mixer,game,enabled){
-  const next=enabled&&!game?.shops?.inside&&(game?.onFerry?'ghat':ambience(game?.landmarks?.current))
+  const next=enabled&&!game?.shops?.inside&&(game?.responding?'ambulance':game?.transit?.riding?'metro':
+    game?.onFerry?'ghat':ambience(game?.landmarks?.current))
+  const inside=game?.type==='sedan'||game?.type==='bus'
+  const volume=next==='ambulance'?.22:inside?.23:.61
+  const level=volume*(mixer.areaSpeaking?.33:1)
+  if(mixer.layer&&mixer.layer.level!==level){
+    mixer.layer.gain.gain.setTargetAtTime(level,mixer.ctx.currentTime,.18)
+    mixer.layer.level=level
+  }
   if(mixer.zone===next)return
   mixer.zone=next
   const ctx=mixer.ctx
@@ -31,5 +42,6 @@ export function soundscape(mixer,game,enabled){
   }
   const pair=mixer.layer=bank[next]
   pair.media.play().catch(()=>{})
-  pair.gain.gain.setTargetAtTime(.61,ctx.currentTime,.27)
+  pair.level=level
+  pair.gain.gain.setTargetAtTime(level,ctx.currentTime,.27)
 }

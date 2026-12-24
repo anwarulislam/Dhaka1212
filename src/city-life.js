@@ -308,6 +308,14 @@ export function createCityLife(scene,city){
       shift=filterShift(c,e.edge,left,g.time<c.filterUntil)
       if(shift)target=Math.min(target,4.8)
     }
+    // Make room for an approaching ambulance without entering the footpath.
+    if(g.responding&&distance<38**2&&left>6&&c.station>5&&e.edge.width>=9){
+      const ahead=(g.pos.x-c.pos.x)*e.dx+(g.pos.z-c.pos.z)*e.dz
+      if(ahead<5||Math.cos(c.yaw-g.yaw)<-.6){
+        shift=e.edge.width*.5-c.w*.5-.36-laneOffset(c,e.edge)
+        target=Math.min(target,3.5)
+      }
+    }
     const sideRate=c.type==='bus'?1.48:1.95
     c.shift=oldShift+clamp(shift-oldShift,-dt*sideRate,dt*sideRate)
     c.braked=Math.max(0,c.braked-dt)

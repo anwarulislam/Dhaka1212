@@ -45,7 +45,7 @@ try{
   await page.locator('#speed').filter({hasText:/sedan/i}).waitFor()
   await forward(()=>page.waitForFunction(()=>Number(document.querySelector('#speed strong')?.textContent)>=14))
   await snap('escape')
-  assert.match(await page.innerText('#heat'),/WANTED/i)
+  assert.match(await page.innerText('#heat'),/^(?:WANTED|SPOTTED|REPORTED|DISPATCHED|SEARCH \d+s)\s+◆/i)
   assert.deepEqual(errors,[])
   console.log('Passed on foot approach, driver extraction, melee hit, police response and escape in the sedan')
 }finally{

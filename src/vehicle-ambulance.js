@@ -34,14 +34,14 @@ export function vanMarkings(){
     face(1,0,.991,-2.544,1.359,.146,Math.PI)
     for(const s of sides){
       face(0,s*.989,1.034,.76,2.416,.211,s*Math.PI*.5)
-      face(2,s*.96,1.55,.897,1.742,.217,s*Math.PI*.5)
+      face(2,s*.978,1.55,.897,1.742,.217,s*Math.PI*.5)
       face(3,s*.99,.764,-1.444,.765,.133,s*Math.PI*.5)
     }
     const geometry=new T.BufferGeometry()
     geometry.setAttribute('position',new T.Float32BufferAttribute(pos,3))
     geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geometry.setIndex(idx)
     const map=new T.CanvasTexture(paper);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
-    marking={geometry,material:new T.MeshStandardMaterial({map,roughness:.35,side:T.DoubleSide})}
+    marking={geometry,material:new T.MeshBasicMaterial({map,toneMapped:false,side:T.DoubleSide})}
   }
   return new T.Mesh(marking.geometry,marking.material)
 }
@@ -160,7 +160,14 @@ export function ambulance(g,lights,brake,paint,flash,wheel){
     for(const y of [1.09,1.24,1.687])brake.box(s*.836,y,2.577,.096,.113,.019,white)
     for(const y of [.792,1.892])g.box(s*.768,y,2.548,.071,.068,.065,nickel)
     g.bar([[s*.731,1.193,2.58],[s*.66,1.275,2.586],[s*.248,1.29,2.586]],.011,black)
-    for(let k=0;k<4;k++)g.box(s*.351,.74,2.539,.083,.048,.016,k%2?steel:chrome)
+    // Reflective tailgate chevrons, with a pulse motif over the frosted band.
+    for(let k=0;k<4;k++){
+      const x=.193+k*.141,y=.684,z=2.546
+      const points=mirrored([[x,y,z],[x+.13,y,z],[x+.043,y+.171,z],[x-.087,y+.171,z]],s)
+      g.quad(...points,k%2?0xf2bb36:stripe)
+    }
+    const pulse=[[.078,1.394],[.237,1.394],[.267,1.424],[.294,1.379],[.341,1.481],[.392,1.336],[.44,1.421],[.473,1.394],[.682,1.394]]
+    g.bar(pulse.map(([x,y])=>[x*s,y,2.58]),.012,blue,6)
     for(const z of [-.744,.934])g.box(s*.397,2.369,z,.1,.053,.259,black)
   }
   g.box(0,1.426,2.554,.017,1.584,.018,steel)
@@ -174,7 +181,7 @@ export function ambulance(g,lights,brake,paint,flash,wheel){
     g.box(0,2.479,z,.419,.109,.198,chrome)
     for(const [i,s] of sides.entries()){
       flash[i].box(s*.409,2.486,z,.412,.116,.218,white)
-      flash[i].box(s*.614,2.166,2.513,.284,.071,.036,white)
+      if(z>0)flash[i].box(s*.614,2.166,2.513,.284,.071,.036,white)
     }
   }
   rounded(g,'y',[[0,2.374,.49,.513,.521],[0,2.488,.49,.476,.504],[0,2.516,.493,.396,.421]],paint,24,.37,2)

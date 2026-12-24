@@ -3,7 +3,9 @@
 export const tours=[
   ['postcards','Postcards from DU','curzon',680,0,'Photograph three public landmarks as Nila.'],
   ['rush','ইফতার বাজার · Iftar rush','chawk',510,108,'Pick up five dishes and get back before sunset.'],
+  ['ambulance','Ambulance dispatch','dmc',1250,300,'Pick up a patient in a hospital van. Brake gently and return to Dhaka Medical.'],
   ['shift','Dhaka Medical night shift','dmc',725,320,'Collect a sealed package, drive carefully and hand it to a waiting family.'],
+  ['party','Banani rooftop social','banani',720,0,'Take the café lift, learn the guests’ orders and serve the right snacks for a tip.'],
   ['book','The missing edition','alia',940,0,'Follow a reading list to Nilkhet. Find the right edition within budget.'],
   ['roof','Sakrain on the roof','chawk',385,0,'Climb the warehouse stairs to fly a kite.'],
   ['tour','Bashundhara campus relay','nsu',650,245,'Take a debate invitation to IUB and AIUB before registration closes.'],
@@ -17,6 +19,9 @@ export const tours=[
   ['sprint','Crosstown express','farmgate',1650,475,'A timed document drop at Gulshan 2. Watch the clock.'],
   ['final','Match day','mirpur',880,0,'Collect team passes at BUBT and check in at Mirpur stadium.']
 ].map(([id,name,start,pay,limit,info])=>({id,name,start,pay,limit,info}))
+export const snacks=[
+  ['লেবু চা','Lemon tea'],['ফুচকা','Fuchka'],['ঝালমুড়ি','Jhalmuri'],['লাচ্ছি','Lassi'],['সিঙ্গারা','Singara']
+]
 export const editions=[
   ['নকশী কাঁথার মাঠ','Nakshi Kanthar Math',1987],
   ['সোনার তরী','Sonar Tori',1974],
@@ -39,6 +44,23 @@ export function itinerary(id,sites,round=0){
   const booth=(x,z,label)=>visit('chawk',label,'stand',[x,z])
   const roof=label=>visit('chawk',label,'roof',[10.52,6],4.8)
   switch(id){
+    case 'party':{
+      const {lift,service,guests}=sites.get('banani'),y=lift[2]
+      const stops=[visit('banani','Take the lift to the roof','lift',lift)]
+      for(let n=0;n<3;n++){
+        const table=(n+round)%3,dish=(n*3+round)%snacks.length
+        const name='Table '+(table+1)
+        stops.push({...visit('banani',name+' · Take order','order',guests[table],y),dish})
+        stops.push({...visit('banani','Pick up the order','tray',service,y),dish})
+        stops.push({...visit('banani',name+' · Serve '+snacks[dish][1],'serve',guests[table],y),dish})
+      }
+      return stops
+    }
+    case 'ambulance':{
+      const pickup=['minar','tsc','arts','nilkhet'][round%4]
+      const curb=(id,label)=>({...sites.get(id).road,site:id,label,activity:true,kind:'medical',y:0,name:sites.get(id).name})
+      return [curb(pickup,'Pick up patient'),curb('dmc','Hand over to the medical team')]
+    }
     case 'rush':{
       const sellers=[booth(-17,31,'Pick up shahi jilapi'),booth(-7,30.9,'Collect the kebab'),booth(3.55,35.45,'Pack the haleem'),booth(-13.4,35.6,'Collect the dates'),booth(-13,31,'Fill the sherbet bottle')]
       return sellers.map((_,i)=>sellers[(i+round)%sellers.length]).concat(visit('chawk','Hand over the iftar bag'))

@@ -540,6 +540,68 @@ function merchantHouse(b,x,z,rot,i,count=3){
     b.cyl(-1.8,3.6*count+.29,-3.46,1.2,2.07,iron,1.2,12)
   })
 }
+function kiteWorkshop(b){
+  // A 2.25 m alley separates this workshop from the warehouse. Low sills
+  // mark both landing strips. Their edges stay guarded against walking off.
+  b.solid(13.91,0,-28.83,16.76,4.89,5.09,0xc88b5f,'brick')
+  b.box(13.91,4.89,-28.83,16.94,.19,5.21,stone,'stone')
+  b.floor(13.91,5.08,-28.83,16.94,5.21)
+  for(const s of sides){
+    b.solid(13.91+8.31*s,5.08,-28.83,.155,.87,5.12,cream)
+    windows(b,13.87+4.48*s,1.108,-26.223,4.16,2.376)
+  }
+  b.solid(13.91,5.08,-31.281,16.763,.824,.19,cream)
+  b.solid(7.041,5.08,-26.358,3.15,.824,.174,cream)
+  b.solid(17.378,5.08,-26.358,9.838,.824,.174,cream)
+  b.solid(8.004,4.8,-23.81,1.232,.77,.19,cream)
+  b.solid(17.546,4.8,-23.81,10.027,.77,.19,cream)
+  // Chevrons, painted guides and reversible signs face the approach.
+  for(const [y,z,rot,label] of [[4.8,-23.765,0,'লাফ  /  JUMP'],[5.08,-26.409,pi,'ফিরুন  /  BACK']]){
+    b.with(10.52,y,z,rot,()=>{
+      b.box(0,0,0,3.94,.116,.204,ochre,'metal')
+      b.block(0,0,0,3.91,.64,.215)
+      for(const s of sides){
+        b.box(1.412*s,.016,1.491,.094,.016,2.714,ochre)
+        b.box(1.975*s,0,0,.153,1.32,.142,ink)
+        b.box(1.975*s,1.234,0,.171,.166,.165,lightGold,'light')
+        for(let i=0;i<3;i++)b.box(.414*s,.052,.68+.739*i,.986,.028,.145,ochre,'metal',-s*.453)
+      }
+      b.box(2.912,.795,0,2.057,.559,.115,green)
+      b.sign(2.912,.836,.072,1.997,.486,label,green,white)
+      b.sign(2.912,.836,-.072,1.997,.486,rot?'ঘুড়িঘর':'সিঁড়ি',green,white,pi)
+    })
+  }
+  b.box(18.331,6.178,-10.967,5.225,1.042,.095,green)
+  b.sign(18.331,6.21,-10.908,5.18,.976,'ঘুড়ির ছাদ  ↖  JUMP',green,cream)
+  b.box(17.67,5.389,-10.891,2.47,.284,.279,ink,'metal')
+  b.box(17.67,5.631,-10.733,2.43,.084,.046,ochre,'light')
+  b.sign(11.116,6.18,-31.111,4.634,.907,'পুরান ঢাকা  •  ঘুড়িঘর',ruby,cream)
+  b.box(11.116,6.148,-31.198,4.781,.976,.14,ruby)
+  for(const x of [8.77,13.465])b.box(x,5.08,-31.097,.081,2.22,.076,iron)
+  // Bales, spools and diamond kites in the drying yard.
+  b.solid(19.733,5.08,-29.559,4.7,2.768,3.283,0x946543,'brick')
+  b.box(19.71,7.833,-29.267,5.014,.159,4.036,0x548478,'metal')
+  b.box(18.48,5.095,-27.9,1.28,2.25,.11,green,'wood')
+  b.cyl(19.923,8,-29.5,.982,1.668,iron,.982,12)
+  b.solid(6.756,5.089,-29.647,1.875,.877,1.439,brown,'wood')
+  for(let j=0;j<3;j++){
+    const x=6.222+j*.52
+    b.cyl(x,5.899,-29.647,.073,.75,brass,.073,8)
+    b.cyl(x,6.093,-29.647,.175,.327,cloth[j],.175,8)
+    for(const y of [6.062,6.408])b.cyl(x,y,-29.647,.22,.039,cream,.22,8)
+  }
+  for(const x of [6.016,17.234])b.cyl(x,5.08,-30.818,.048,3.929,brown,.048,8,'wood')
+  b.beam(6.016,8.881,-30.818,17.234,8.881,-30.818,.026,iron)
+  for(let j=0;j<7;j++){
+    const x=6.746+1.55*j,y=8.105+.057*(j%3),z=-30.844+.038*j
+    for(const s of sides){
+      b.tri([x,y+.681,z],[x+.549*s,y+.048,z],[x,y-.617,z+.127],cloth[(j+(s>0?2:0))%6])
+      b.tri([x,y-.617,z+.127],[x+.224*s,y-.941,z],[x,y-.845,z],ochre)
+    }
+    b.beam(x,y+.786,z,x,y-.617,z+.141,.016,brown)
+  }
+}
+const lightGold=0xffcf72
 function chawk(b){
   b.box(0,-.07,0,46.9,.15,81.8,0x807164,'plaster')
   masjid(b)
@@ -557,7 +619,7 @@ function chawk(b){
     for(let j=0;j<=7;j++)b.cyl(x,4.8-j*4.8/7,10.1+j*8.42/7,.053,.91,iron,.053,8)
     b.solid(15+7.51*s,4.8,-6.9,.19,.78,34,cream)
   }
-  b.solid(15,4.8,-23.81,15.26,.77,.19,cream)
+  kiteWorkshop(b)
   b.solid(17.52,4.8,9.96,9.75,.77,.19,cream)
   b.solid(8.03,4.8,9.96,1.13,.77,.19,cream)
   b.solid(18.5,4.8,-16,5.6,3.48,10,0xb47e5c,'brick')
@@ -573,7 +635,7 @@ function chawk(b){
   stand(b,-3.5,-29.6,9)
   for(let j=0;j<7;j++){
     wire(b,-21,6.9+j*.32,30,18.5,9.67-j*.28,38.4,2.1+j*.126)
-    wire(b,-14,8.9+j*.34,-24+j*2,17,8.58-j*.34,-18+j*2,1.15+.22*j)
+    wire(b,-14,9.5+j*.32,-24+j*2,17,10.05-j*.16,-18+j*2,1.15+.22*j)
   }
   for(const x of [-21,14.72])b.cyl(x,0,x<0?30:37.66,.15,10.22,iron,.15,8)
   crowd(b,[[-13,30.8,pi],[-17.6,31.03,-1.3],[1,35,2.2],[2,32,.5],[9,27,-1.34],[-2,-4,1.8]])

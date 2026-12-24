@@ -52,7 +52,7 @@ export const sites=[
   hall('prime','Prime University','প্রাইম ইউনিভার্সিটি',-4710,-3993,-1.465,43,37,9,'brick',0x284375),
   hall('miu','Manarat International University','মানারাত ইন্টারন্যাশনাল ইউনিভার্সিটি',2131,-3379,-1.436,49,48,6,'veranda',0x23645b),
   hall('uoda','University of Development Alternative','ইউনিভার্সিটি অব ডেভেলপমেন্ট অল্টারনেটিভ',-3357,912,2.31,23,20,7,'brick',0x2e6153),
-  hall('ius','International University of Scholars','ইন্টারন্যাশনাল ইউনিভার্সিটি অব স্কলার্স',2591,-1889,1.68,34,26,10,'glass',0x652d38),
+  hall('ius','University of Scholars','ইউনিভার্সিটি অব স্কলার্স',289,-3747,1.4136,34,26,10,'glass',0x652d38),
   hall('pub','People’s University of Bangladesh','দ্য পিপলস ইউনিভার্সিটি অব বাংলাদেশ',-3020,-33,.036,38,25,6,'veranda',0x27566c),
   hall('rabindra','Rabindra Srijonkola University','রবীন্দ্র সৃজনকলা বিশ্ববিদ্যালয়',-1673,-12690,3.13,23,21,5,'timber',0x883e26)
 ]

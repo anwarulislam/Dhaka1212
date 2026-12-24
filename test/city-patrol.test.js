@@ -105,3 +105,16 @@ test('local dispatch route follows the mapped network and stops at the embankmen
   assert.ok(distance(road.at(-1),q)<.01)
   assert.deepEqual(approach(map,{x:931,z:6009},{x:720,z:6215}),[])
 })
+test('a seen vehicle draws a faster dispatch on the next incident and a different car does not',()=>{
+  const {g,run,patrol,posts}=setup()
+  g.type='sedan';g.body={...g.body,l:4.55,w:1.84}
+  run(7)
+  assert.equal(patrol.status,'SPOTTED')
+  g.heat=0;run(.1)
+  // Leave the patrol behind so the next report occurs without line of sight.
+  g.pos.y=5;g.heat=1;run(.6)
+  assert.equal(patrol.status,'DISPATCHED')
+  assert.ok(posts.some(line=>line.includes('earlier report')))
+  g.heat=0;run(.1);g.body={...g.body};g.heat=1;run(.6)
+  assert.equal(patrol.status,'REPORTED')
+})

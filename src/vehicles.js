@@ -3,6 +3,7 @@ import {cabinGlass} from './vehicle-finish.js'
 import {autoDetails,busDetails,carvedCab,busCab,threeWheelerCab} from './vehicle-public.js'
 import {createWalker} from './streetlife-people.js'
 import {sportsSedan,cabinDriver} from './vehicle-sedan.js'
+import {ambulance,vanMarkings} from './vehicle-ambulance.js'
 import * as THREE from 'three';
 import {heroMaterial,body as BODY} from './vehicle-detail.js';
 import {sportBike,alloy} from './vehicle-streetbike.js';
@@ -862,7 +863,7 @@ export function createVehicle(type,color,hero=false) {
   color??=type==='cng'?0x07814c:type==='rickshaw'?0xc8233f:0xc92327;
   const group=new THREE.Group();
   group.name='Dhaka '+type;
-  const bike=type==='bike',police=type==='police';
+  const bike=type==='bike',police=type==='police',van=type==='ambulance';
   const body=police?0x20556e:hero?BODY:color;
   const key=type+'-'+(bike||type==='sedan'||type==='bus'?body:0)+'-'+hero;
   if(!library.has(key)) {
@@ -873,12 +874,17 @@ export function createVehicle(type,color,hero=false) {
     else if(bike) motorcycle(g,headlights,brake,body,wheels);
     else if(type==='cng') auto(g,headlights,brake);
     else if(type==='bus') localBus(g,headlights,brake,body);
+    else if(van){
+      flash.push(new Parts(),new Parts());
+      if(hero)g.panes=new Parts();
+      ambulance(g,headlights,brake,body,flash,wheel)
+    }
     else if(type==='rickshaw') pedalCab(g,brake);
     else {
       if(police) flash.push(new Parts(),new Parts());
       if(hero){g.panes=new Parts();sportsSedan(g,headlights,brake,body,police,flash,wheel)}else saloon(g,headlights,brake,body,police,flash);
     }
-    const shape=shadeModel(type+'-'+hero,g.finish(),type==='bus'?11:type==='sedan'||police?5.4:3.6);
+    const shape=shadeModel(type+'-'+hero,g.finish(),type==='bus'?11:van?6.3:type==='sedan'||police?5.4:3.6);
     library.set(key,{
       body:g.pedals?crank(shape,g.pedals):shape,lights:headlights.pos.length?headlights.finish():null,
       rear:brake.finish(),windows:g.panes?.finish(),wheels,fork,flash:flash.map(f=>f.finish())
@@ -912,6 +918,10 @@ export function createVehicle(type,color,hero=false) {
   if(geo.windows)mesh(geo.windows,cabinGlass(vehicleMaterial()))
   const wheelman=geo.windows&&type!=='cng'?mesh(personAtWheel(0),surface):null
   if(wheelman&&type==='bus'){wheelman.scale.setScalar(1.18);wheelman.position.set(.107,.397,-3.702)}
+  if(van){
+    sprung.add(vanMarkings())
+    if(wheelman){wheelman.scale.setScalar(1.15);wheelman.position.set(.026,.214,-1.134)}
+  }
   const passenger=bike?mesh(pilot('rafi',hero),surface,true):null;
   let lastTime=null,phase=0,travel=0,turn=0,dip=0;
   group.userData.setRider=shown=>{if(wheelman)wheelman.visible=!!shown;if(passenger)passenger.visible=!!shown;driver?.show(!!shown);};
@@ -923,7 +933,7 @@ export function createVehicle(type,color,hero=false) {
   };
   group.userData.animate=(speed=0,time=0,brake=false,steer=0,compression=0)=>{
     stop.material=brake?brakeLamp:redLamp;
-    if(police) for(let i=0;i<2;i++)beacons[i].material=(!group.parent?.userData.routine&&(Math.floor(time*7)&1)===i)?flashLamp[i]:surface;
+    if(police||van) for(let i=0;i<2;i++)beacons[i].material=(!group.parent?.userData.routine&&(!van||wheelman?.visible)&&(Math.floor(time*7)&1)===i)?flashLamp[i]:surface;
     const dt=lastTime==null?0:Math.max(0,Math.min(.1,time-lastTime));lastTime=time;
     if(hero){
       travel+=speed*dt;

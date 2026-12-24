@@ -209,7 +209,7 @@ window.addEventListener('keydown',e=>{
     e.preventDefault()
     if(e.repeat)return
     if(game.shops?.inside){game.input(code,true);return}
-    if(game.takeover.busy&&code!=='Escape')return
+    if((game.takeover.busy||game.roofHop?.active)&&code!=='Escape')return
     if(game.ferry?.active&&code!=='Escape'){game.input(code,true);return}
     if(game.transit?.riding&&code!=='Escape'){if(['KeyC','KeyE'].includes(code))game.input(code,true);return}
     if(code==='KeyL')game.photo.start()

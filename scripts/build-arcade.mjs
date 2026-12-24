@@ -6,7 +6,15 @@ import {games} from '../arcade/games.mjs'
 const root = resolve('arcade')
 const out = join(root, 'build')
 const shots = [
+  ['curzon', 'Curzon Hall', 'Nila walking towards the red arches of Curzon Hall'],
   ['old', 'Old Dhaka', 'Rafi riding past the shops of Tatibazar'],
+  ['iftar', 'Chawk Bazar', 'Babu collecting food beneath the Ramadan lanterns'],
+  ['metro', 'Metro Rail', 'View from above the elevated railway in Mirpur'],
+  ['tsc', 'TSC', 'Talking with Sakib outside the student centre'],
+  ['medical', 'Dhaka Medical', 'The ambulances in the hospital forecourt'],
+  ['alia', 'Dhaka Alia', 'The gateway and reading room at the madrasa'],
+  ['nsu', 'North South University', 'The courtyard at North South University'],
+  ['brac', 'BRAC University', 'Walking towards the shaded BRAC University entrance'],
   ['gulshan', 'Gulshan', 'A white sedan on Gulshan Avenue at sunset'],
   ['night', 'Old Dhaka at night', 'A painted cycle rickshaw in the market after dark'],
   ['mirpur', 'Mirpur', 'A bus on Begum Rokeya Sharani beside the elevated railway'],
@@ -28,7 +36,7 @@ for (const game of games) {
   await access(join(dir, 'index.html'))
   await access(join(dir, game.cover))
 }
-for (const file of ['mark.svg','arcade.css','arcade.js','_headers','404.html','gameplay.mp4']) {
+for (const file of ['mark.svg','arcade.css','arcade.js','_headers','404.html','gameplay.mp4','explore.mp4']) {
   await cp(join(root, file), join(out, file))
 }
 for (const [name] of shots) {
