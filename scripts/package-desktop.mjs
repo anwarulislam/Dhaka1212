@@ -52,7 +52,7 @@ if (mac) {
   // Ad-hoc local signing. No developer identity or signing keys in CI.
   run('codesign', ['--force', '--deep', '--sign', '-', app])
   run('codesign', ['--verify', '--deep', '--strict', app])
-  run('lipo', ['-verify_arch', arch === 'x64' ? 'x86_64' : 'arm64', exe])
+  run('lipo', [exe, '-verify_arch', arch === 'x64' ? 'x86_64' : 'arm64'])
 }
 
 if (check === '--smoke') {
