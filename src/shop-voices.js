@@ -1,4 +1,5 @@
 import {assetUrl} from './assets.js'
+import {expressionMeter} from './viseme.js'
 import {lines} from './shop-lines.js'
 
 const players=['rafi','nila','babu']
@@ -7,7 +8,8 @@ const names=['Rafi','Nila','Babu']
 // one speaker. Fetch just the pair in the room and cap decoded PCM in memory.
 export function shopVoices(g,caption){
   const mixer=g.mixer,tracks=new Map()
-  let generation=0,sources=[],turns=[],level=0,previous=null,output
+  const meter=expressionMeter()
+  let generation=0,sources=[],turns=[],previous=null,output
   function track(key){
     if(!mixer.ctx)return Promise.resolve(null)
     if(!tracks.has(key)){
@@ -24,7 +26,7 @@ export function shopVoices(g,caption){
   function stop(){
     generation++
     for(const node of sources){node.stop();node.disconnect()}
-    sources=[];turns=[];previous=null;level=0
+    sources=[];turns=[];previous=null;meter.reset()
     mixer.chatting=false
     caption.hidden=true
   }
@@ -67,16 +69,8 @@ export function shopVoices(g,caption){
       caption.querySelector('span').textContent=turn.words
       caption.hidden=false;previous=turn
     }
-    let energy=0
-    if(turn.buffer&&now>=turn.when&&now<turn.end){
-      const samples=turn.buffer.getChannelData(0)
-      const first=Math.floor((now-turn.when+turn.offset)*turn.buffer.sampleRate)
-      const last=Math.min(first+1152,samples.length)
-      for(let i=first;i<last;i+=4)energy+=samples[i]**2
-    }
-    const target=Math.min(1,Math.sqrt(energy/288)*6)
-    level+=(target-level)*(1-Math.exp(-dt*(target>level?47:20)))
-    return {player:turn.player,level}
+    const shape=meter.sample(dt,turn.buffer,now-turn.when+turn.offset,turn.offset,turn.offset+turn.end-turn.when)
+    return {player:turn.player,level:shape.level,shape}
   }
   return {exchange,stop,warm,update}
 }

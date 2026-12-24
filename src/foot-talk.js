@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {answer,distance,findBag,greeting,suggestions} from './foot-talk-life.js'
 import {clamp,delta} from './routes.js'
+import {streetCast,streetCue} from './people-voices.js'
 import './foot-talk.css'
 
 const offer=['আমার লাল ব্যাগটা এই ফুটপাতেই ফেলেছি। একটু খুঁজে দেবেন?','I left a red bag somewhere on this pavement. Could you look for it?']
@@ -80,6 +81,7 @@ export function createFootTalk(g,cam,actors){
     const walker=neighbour(g)
     if(!walker)return null
     const m=walker.userData.local
+    g.peopleVoices?.warm?.(streetCast[m.id])
     return ['E',(m.offence?'Make peace with ':'Talk to ')+m.name]
   }
   function endErrand(){
@@ -103,6 +105,7 @@ export function createFootTalk(g,cam,actors){
   }
   function close(){
     if(!chat)return
+    g.peopleVoices?.stop()
     const {m,walker,hero,wasVisible,fov,obstructions}=chat
     if(hero)hero.visible=wasVisible
     for(const body of obstructions)body.visible=true
@@ -116,7 +119,8 @@ export function createFootTalk(g,cam,actors){
     g.clearKeys?.()
   }
   function show(line,actions,gesture='talk'){
-    Object.assign(chat,{actions,lineTime:0,gesture,duration:clamp(line[1].length*.047,1.1,4)})
+    Object.assign(chat,{actions,lineTime:0,gesture})
+    g.peopleVoices?.speak(streetCast[chat.m.id],streetCue(chat.m,line[0]))
     find('.ft-line b').textContent=line[0]
     find('.ft-line span').textContent=line[1]
     const bn=g.settings.subtitle==='বাংলা'
@@ -155,6 +159,7 @@ export function createFootTalk(g,cam,actors){
     const walker=errand?.walker||neighbour(g)
     if(!walker)return false
     const m=walker.userData.local,hero=actors?.[g.persona]
+    g.stopPlaceVoice?.()
     g.clearKeys?.();g.hideMarkers?.();g.speed=0
     const spot=!errand&&g.time>=cooldown&&!m.helped&&findBag(g,walker)
     const bones=walker.children[0].skeleton
@@ -254,10 +259,10 @@ export function createFootTalk(g,cam,actors){
     const p=b.position,yaw=Math.atan2(p.x-g.pos.x,p.z-g.pos.z)
     b.rotation.y+=delta(b.rotation.y,yaw)*(1-Math.exp(-dt*9.3))
     const time=g.time+t+m.seed
-    const speech=clamp(Math.min(a,chat.duration-a)*6,0,1)
-    const accent=speech*(.48+.28*Math.sin(15.76*t)+.2*Math.sin(9.12*t))
+    const speech=g.peopleVoices?.sample(dt)
+    const accent=speech?.accent||0
     b.userData.idle(time)
-    b.userData.social({time,accent,attention:1,focus:Math.sin(delta(b.rotation.y,yaw)),cover:m.umbrella?1:0})
+    b.userData.social({time,accent,attention:1,gesture,elapsed:a,speech,focus:Math.sin(delta(b.rotation.y,yaw)),cover:m.umbrella?1:0})
     // Punctuation has a different rhythm from the jaw and syllable gestures.
     const beat=Math.sin(Math.min(a*3.8,Math.PI))
     if(gesture==='upset'){

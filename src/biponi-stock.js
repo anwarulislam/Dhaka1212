@@ -1,3 +1,4 @@
+import {panjabi,velvet,spinePrint,jarLabels,deviceScreen,shopFront} from './biponi-merchandise.js'
 import {makePlatter} from './biponi-snacks.js'
 import {text,speckle} from './shop-interior-kit.js'
 import {nameplate} from './biponi-art.js'
@@ -39,7 +40,7 @@ export function furnishStall(kit,c) {
   const [sub,bg,fg,front,back]=designs[c.id]
   box(0,1.61,-2.53,6.25,3.24,.14,back)
   box(0,.443,0,5.94,.89,.65,front)
-  box(0,.94,0,6,.094,.73,back)
+  box(0,.94,0,6,.094,.73,back,k.wood)
   box(0,.091,.32,5.95,.16,.065,back)
   box(0,.84,.33,5.95,.028,.064,brass,metal)
   box(0,2.938,.01,6.19,1.13,.29,brass,metal)
@@ -53,6 +54,7 @@ export function furnishStall(kit,c) {
     shadow(sign*1.43,.32,4.81,1.67)
   }
   k.light(0,2.19,-.12,c.id==='phone'?0xd5f3ff:0xffe9c8,3.6,4.7)
+  shopFront(k,c.id)
   return decorate[c.id](k)
 }
 const decorate={fabric,phone,books,fuchka,salon,cinema}
@@ -60,7 +62,7 @@ const colors=[0x216662,0x9a2928,0xf7d293,0x214475,0x9c2261,0xefa620,0x14758e,0xc
 function shelves(k,rows,first,dy,col,z=-2.17) {
   for(let i=0;i<=rows;i++) {
     const y=first+dy*i
-    k.box(0,y,z,5.85,.039,.49,col)
+    k.box(0,y,z,5.85,.039,.49,col,k.wood)
     k.box(0,y,z+.249,5.85,.014,.014,brass,k.metal)
   }
 }
@@ -87,18 +89,8 @@ function fabric(k) {
     for(let j=0;j<3;j++) {
       const x=(1.12+.71*j)*s,z=-1.135,col=colors[(j+(s<0?3:6))%9]
       ring(x,2.213,z,.058,brass,metal)
-      box(x,1.583,z,.476,.968,.085,col)
-      box(x,2.064,z,.168,.092,.096,brass)
-      box(x,1.952,z+.047,.051,.254,.015,brass)
-      for(const a of [-1,1]){
-        box(x+a*.263,1.792,z,.122,.539,.096,col,undefined,0,0,a*.176)
-        box(x+a*.307,1.544,z,.124,.04,.102,brass,undefined,0,0,a*.176)
-        box(x+a*.029,2.119,z,.039,.103,.045,brass,metal,0,0,a*.604)
-        box(x+a*.18,1.562,z+.042,.016,.926,.007,brass)
-      }
-      for(let i=0;i<3;i++)box(x,1.142+i*.03,z+.045,.476,.012,.007,brass)
-      for(let i=0;i<6;i++)box(x,2.048-i*.04,z+.06,.014,.014,.006,ink,k.metal)
-      for(let i=0;i<5;i++)for(const a of [-1,1])box(x+a*.114,1.32+i*.14,z+.045,.019,.019,.006,paper,undefined,0,0,pi/4)
+      for(const a of [-1,1])box(x+a*.029,2.119,z,.039,.103,.045,brass,metal,0,0,a*.604)
+      panjabi(k,x,z,col,j+(s<0?3:0))
     }
   }
   // A length of kantha laid out over the lip for inspection.
@@ -115,6 +107,7 @@ function fabric(k) {
 }
 function phone(k) {
   const {box,ring,glow,metal,glass}=k
+  const wallpaper=deviceScreen(k)
   shelves(k,3,.966,.449,0x292f3f)
   for(let i=0;i<22;i++)for(let j=0;j<3;j++){
     const x=-2.634+i*.25,y=1.185+.449*j,c=colors[(i*2+j)%9]
@@ -137,8 +130,11 @@ function phone(k) {
       const dx=x+i*.236
       box(dx,1.06,-.052,.079,.143,.054,ink)
       box(dx,1.178,.018,.177,.347,.029,ink,metal,0,-.364)
-      box(dx,1.178,.039,.164,.325,.006,colors[(i+5)%9],glow,0,-.364)
-      for(let j=-1;j<=1;j++)box(dx+.039*j,1.085,.08,.021,.02,.006,paper,glow,0,-.364)
+      if(i%2===0)k.panel(dx,1.178,.046,.164,.325,wallpaper,0,-.364,true)
+      else{
+        box(dx,1.178,.039,.164,.325,.006,colors[(i+5)%9],glow,0,-.364)
+        for(let j=-1;j<=1;j++)box(dx+.039*j,1.085,.08,.021,.02,.006,paper,glow,0,-.364)
+      }
       box(dx,1.302,-.002,.041,.009,.007,ink)
       box(dx,1.031,.2,.145,.068,.011,paper,undefined,0,-pi*.2)
     }
@@ -153,7 +149,7 @@ function phone(k) {
 }
 function books(k) {
   const {box}=k
-  const walnut=0x5d321a
+  const walnut=0x5d321a,spines=[]
   shelves(k,4,.673,.401,walnut)
   for(let i=-3;i<=3;i++){
     box(i*.962,1.445,-2.132,.032,1.66,.49,walnut)
@@ -165,11 +161,12 @@ function books(k) {
         if(x+w>(i+1)*.962-.025)break
         const y=.699+j*.401
         box(x+w*.5,y+h*.5,-2.067,w-.003,h,.232,colors[(20*i+72+j*5+n)%9])
-        box(x+w*.5,y+h-.065,-1.946,w*.8,.014,.009,paper)
+        spines.push([x+w*.5,y,w-.003,h])
         x+=w
       }
     }
   }
+  spinePrint(k,spines)
   const titles=['শহর','নদী','স্মৃতিকথা','নকশা','কবিতা','বৃষ্টি']
   const palette=['#6a2423','#214145','#133463','#c85f27','#455e42','#753c6a']
   for(let i=0;i<6;i++){
@@ -227,6 +224,7 @@ function fuchka(k) {
     box(x+.137,1.197,.089,.032,.243,.018,steel,metal,0,0,-.54)
   }
   shelves(k,2,1.104,.476,steel)
+  jarLabels(k)
   for(let i=0;i<19;i++){
     const x=-2.666+i*.294
     for(let j=0;j<2;j++){
@@ -328,7 +326,7 @@ function cinema(k) {
   const {box,oval,panel,metal,glow}=k
   const poster=racingPoster(k)
   box(0,1.49,-1.98,5.96,2.1,.12,0x380f19)
-  for(let i=-21;i<=21;i++)box(i*.138,1.668,-1.83,.081,1.586,.16,i%2?0x6d1624:0x8a1d25)
+  velvet(k)
   for(const s of [-1,1]){
     const x=s*2.079
     box(x,1.653,.004,1.242,1.444,.22,0x381a18)

@@ -20,7 +20,9 @@ export function visitors(k,scene){
     scene.add(body,floor)
     const p=body.position,first=path[start]
     p.set(side*first[0],y,first[1])
+    const pace=.84+.053*id
     let next=(start+1)%path.length,wait=first[2]||0,portrait=false
+    let speed=wait?0:pace,dwell=0,attention=0,glance=0
     body.rotation.y=wait?-side*Math.PI/2:Math.atan2(p.x-side*path[next][0],p.z-path[next][1])
     function step(dt,t,g) {
       const browsing=!!body.userData.browsing
@@ -29,6 +31,7 @@ export function visitors(k,scene){
         body.userData.detail(portrait)
       }
       if(browsing){
+        speed=attention=glance=0
         body.visible=floor.visible=true
         body.userData.idle(t+id)
         return
@@ -41,22 +44,36 @@ export function visitors(k,scene){
       // If the visitor occupies the player's destination, yield and give
       // them the counter. The party rejoins its route as they move away.
       if(range<.94 && wait>0)wait=0
-      if(wait>0)wait=Math.max(0,wait-dt)
+      if(wait>0){wait=Math.max(0,wait-dt);dwell+=dt}
       const distance=Math.hypot(dx,dz)
-      const yieldSpace=near&&range<1.18&&(targetX*dx+targetZ*dz)>0
-      const step=yieldSpace||wait>0?0:Math.min(distance,dt*(.84+.053*id))
-      const heading=wait?-side*Math.PI/2:Math.atan2(-dx,-dz)
+      const ahead=near&&(targetX*dx+targetZ*dz)>0
+      const yieldSpace=ahead&&range<1.18
+      // Look away from a display before setting off. Turn the shoulders
+      // first, so a shopper leaving a shelf doesn't walk backwards.
+      const heading=wait>.175?-side*Math.PI/2:Math.atan2(-dx,-dz)
       const difference=heading-body.rotation.y
-      body.rotation.y+=Math.atan2(Math.sin(difference),Math.cos(difference))*(1-Math.exp(-dt*6))
-      if(step>0) {
-        p.x+=dx*step/distance;p.z+=dz*step/distance
+      const turn=Math.atan2(Math.sin(difference),Math.cos(difference))
+      body.rotation.y+=turn*(1-Math.exp(-dt*6))
+      const room=ahead?T.MathUtils.smoothstep(range,.97,2.05):1
+      const brake=pause?Math.sqrt(Math.max(0,3.56*distance)):pace
+      const goal=Math.min(brake,pace*room)*T.MathUtils.smoothstep(Math.cos(turn),.16,.98)
+      speed=wait||yieldSpace?0:T.MathUtils.damp(speed,goal,speed>goal?13:5.9,dt)
+      const stride=Math.min(distance,speed*dt)
+      if(stride>0){
+        p.x+=dx*stride/distance;p.z+=dz*stride/distance
       }
-      if(distance<.055){
-        wait=pause||0
+      if(distance-stride<.028){
+        wait=pause||0;dwell=0
         next=(next+1)%path.length
       }
-      body.userData.travel(step,dt,t,.42*id)
-      body.userData.social({time:t,focus:wait?.14*Math.sin(t):side*.28,accent:wait?.64:0})
+      const target=wait?.32*Math.sin(t*1.65+id):
+        yieldSpace?Math.sin(Math.atan2(-targetX,-targetZ)-body.rotation.y):
+        pause&&distance<1.34?Math.sin(-side*Math.PI/2-body.rotation.y):turn*.39
+      glance=T.MathUtils.damp(glance,T.MathUtils.clamp(target,-.96,.96),8,dt)
+      attention=T.MathUtils.damp(attention,wait>.32?1:0,7,dt)
+      body.userData.travel(stride,dt,t,.42*id)
+      body.userData.social({time:t,gesture:'shop',focus:glance,elapsed:dwell,
+        attention,accent:attention,pace:speed/pace})
       floor.position.set(p.x,y+.008,p.z)
       // Hide visitors at arm's length rather than obscure a first-person view.
       body.visible=floor.visible=range>.58

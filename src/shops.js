@@ -311,6 +311,7 @@ export function createShops(g,scene,actors,renderer,cam){
     btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);input(btn.dataset.walk)}
     btn.onlostpointercapture=()=>g.keys.delete(btn.dataset.walk)
   }
+  let questionAge=0
   function frame(dt){
     localTime+=dt
     const p=body.position,x=p.x,z=p.z
@@ -329,9 +330,12 @@ export function createShops(g,scene,actors,renderer,cam){
     sides.hidden=!room.displays.length||!!walking||!!shelf||Math.abs(Math.sin(yaw*.5))>.42
     text(talk,'<kbd>E</kbd> '+(walking?'Stop':shelf?'Inspect · '+shelf.bn:close()?'Talk to '+shop.keeper:p.z>2.5&&Math.abs(p.x)<1.2?'Leave shop':'Approach counter'))
     const speaking=voices.update(dt)
-    room.update(dt,{x:p.x,z:p.z,yaw,talking,display,speech:speaking&&!speaking.player?speaking.level:0},cam.aspect)
+    questionAge=speaking?.player?questionAge+dt:0
+    room.update(dt,{x:p.x,z:p.z,yaw,talking,display,speech:speaking&&!speaking.player?speaking.level:0,shape:speaking&&!speaking.player?speaking.shape:undefined},cam.aspect)
     if(speaking?.player){
-      body.userData.talk(speaking.level,localTime)
+      body.userData.social({time:localTime,gesture:'ask',elapsed:questionAge,
+        attention:1,accent:speaking.shape?.accent??speaking.level})
+      body.userData.talk(speaking.level,localTime,speaking.shape)
       // Reverse shot from the counter. Leave room on the right for stock.
       const c=room.camera,portrait=cam.aspect<.9
       c.position.set(p.x+.16,1.61,p.z-1.39)

@@ -38,7 +38,10 @@ function pivot(feet,delta,dt,moving){
 }
 export function gaitClock(group,scale,pose){
   let last=-Infinity,yaw=0,speed=0,turn=0,phase=0,amount=0
-  const feet={angle:[0,0],lift:[0,0],swing:-1}
+  // Two different responses to a change of pace create a short, signed
+  // impulse for the shoulders without disturbing planted shoe positions.
+  const feet={angle:[0,0],lift:[0,0],swing:-1,drive:0}
+  let intent=0,momentum=0
   return (distance,dt,time,seed=0)=>{
     const heading=group.rotation.y
     const travel=distance/(scale*group.scale.x)
@@ -47,10 +50,14 @@ export function gaitClock(group,scale,pose){
     if(reset){
       phase=.238+seed
       speed=velocity
+      intent=momentum=velocity
       amount=velocity>.01?1:0
       yaw=heading;turn=0
     }
     const moving=velocity>.01
+    intent=MathUtils.damp(intent,velocity,24,dt)
+    momentum=MathUtils.damp(momentum,velocity,5.4,dt)
+    feet.drive=Math.tanh((intent-momentum)*.69)
     const delta=Math.atan2(sin(heading-yaw),cos(heading-yaw))
     pivot(feet,delta,dt,moving||reset)
     turn=MathUtils.damp(turn,MathUtils.clamp(delta/Math.max(.001,dt*3),-1,1),12,dt)

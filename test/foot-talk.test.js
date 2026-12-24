@@ -83,7 +83,16 @@ test('E opens only for approachable walkers, animates a portrait, and releases t
   g.traffic.walkers.push(bystander)
   assert.deepEqual(talk.prompt(),['E','Talk to '+m.name])
   const jaw=walker.children[0].skeleton.getBoneByName('jaw')
+  let speaking=false,stops=0
+  g.peopleVoices={
+    speak(key,index){assert.ok(key&&index>=0)},
+    sample:()=>speaking?{level:.65,round:.24,wide:0,closed:0,accent:.45}:null,
+    stop(){stops++}
+  }
   assert.ok(talk.interact())
+  talk.frame(.1)
+  assert.equal(jaw.rotation.x,0)
+  speaking=true
   talk.frame(.22)
   assert.ok(jaw.rotation.x<0)
   assert.equal(hero.visible,false)
@@ -91,6 +100,7 @@ test('E opens only for approachable walkers, animates a portrait, and releases t
   assert.equal(g.time,5)
   talk.input('Digit4')
   talk.input('Escape')
+  assert.equal(stops,1)
   assert.equal(talk.active,false)
   assert.equal(hero.visible,true)
   assert.equal(bystander.visible,true)

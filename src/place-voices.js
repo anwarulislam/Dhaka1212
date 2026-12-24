@@ -1,5 +1,7 @@
 import {spaceAudio} from './place-audio.js'
 import {assetUrl} from './assets.js'
+import {expressionMeter} from './viseme.js'
+import {cues,replies} from './people-lines.js'
 export const speakers={student:'Sakib',guide:'Nishat',attendant:'Runa',merchant:'Kamal'}
 export const dialogue={
   "student": [
@@ -112,25 +114,76 @@ const english={
   iqbal:['Check the year it was printed.','Try Nilkhet. You should find it there.','They won’t take the wrong copy back.','That’s exactly the book I wanted!','Thanks. Come again!'],
   farah:['Could you take a package of medicine?','Someone is waiting outside Dhaka Medical.','Take care. Don’t rush.',null,'You’ve been a great help. Thank you.']
 }
+const guestLines={
+  student:['Hey, how’s it going?','All good. How about you?','Nice to see you again!','Let’s chat over tea.','Thanks! I was getting hungry.','Oh, my favourite!','I’ll have a word with someone.','Here, I’ve stamped your card.','Come in the afternoon. That’s when everyone hangs out.','I’ll introduce you to the campus guide.','Go up one flight and you’ll see it.'],
+  guide:['Welcome! How can I help?','Fine, how are you?','Nice to see you back!','A cup of tea sounds good.','Thank you. I’ll eat it in a minute.','How did you know? I love this!','I’ll put in a word for you.','Here you go. Your card is stamped.','Take your time exploring in the afternoon.','Just ask the campus guide.','Take those stairs up one floor.'],
+  merchant:['Come in. What brings you here?','All good. How are things?','I know you! How’s it going?','Tea without sugar, thanks.','You didn’t have to. Thank you!','I really like this!','I’ll remember you.','There’s your stamp.','Come early. It gets crowded after noon.','Meet the guide first.','Go up a floor. There are stairs on both sides.','Take some dates for the road.','You’re fine. Rest once in a while.'],
+  attendant:['Yes, tell me.','I’m well. And you?','How are you? It’s been a while.','Thanks, that tea was lovely.','Thank you. I’ll eat it in a bit.','Ah, my favourite!','I’ll have a word with them.','Here, I’ve stamped your card.','Come early, it’s less crowded then.','Meet the campus guide.','Take the stairs up one floor and you’ll find it.','Here, keep some dates.','All good. Get some regular rest.']
+}
+export function localVoice(person){
+  if(person.voice)return person.voice
+  const young=person.role==='student'||(person.role==='visitor'&&person.seed%2===0)
+  return person.female?(young?'guide':'attendant'):(young?'student':'merchant')
+}
+export function localCue(person,id,contact,gift){
+  if(gift)return gift==='favourite'?5:4
+  switch(id){
+    case 'hello':return contact?2:1
+    case 'tea':return 3
+    case 'stamp':return 7
+    case 'tip':return person.site.university&&contact>=3?9:8
+    case 'exhibit':return 10
+    case 'favour':return person.role==='seller'?11:person.role==='medic'?12:6
+    default:return 0
+  }
+}
 export function wireSpeech(g){
   const voice=new Audio()
+  const meter=expressionMeter()
   const caption=document.createElement('div')
   caption.className='voice-cue';caption.hidden=true
   document.body.appendChild(caption)
-  let output,timeout
+  let output,timeout,analyser,window,pcm,local=false,serial=0
   function end(){
+    serial++
+    if(local)g.peopleVoices?.stop()
+    local=false
     clearTimeout(timeout);g.speakingSite=null
     g.mixer.areaSpeaking=false
-    caption.hidden=true;voice.pause()
+    caption.hidden=true;voice.onended=null;voice.pause();meter.reset()
+  }
+  g.stopPlaceVoice=end
+  g.placeSpeech=dt=>{
+    if(local)return g.peopleVoices?.sample(dt)
+    if(!analyser||voice.paused||voice.ended)return meter.reset()
+    analyser.getFloatTimeDomainData(window)
+    return meter.sample(dt,pcm,pcm.duration-.014,0,pcm.duration)
+  }
+  g.playLocal=async(person,index)=>{
+    end()
+    const key=localVoice(person),token=serial
+    local=true
+    g.speakingSite=person.site.id
+    caption.textContent=person.name+'  ·  '+(g.settings.subtitle==='বাংলা'?replies:guestLines)[key][index]
+    caption.hidden=false
+    const playing=await g.peopleVoices?.speak(key,index)
+    if(token===serial)timeout=setTimeout(end,playing?Math.max(1800,cues[key][index][1]*1000+250):2700)
   }
   g.playLine=(key,i=0)=>{
     if(!dialogue[key]?.[i]||!g.mixer.ctx)return
     end()
     if(!output){
-      output=spaceAudio(g.mixer.ctx,g.mixer.ctx.createMediaElementSource(voice),g.mixer.bus)
+      const ctx=g.mixer.ctx,source=ctx.createMediaElementSource(voice)
+      analyser=ctx.createAnalyser()
+      analyser.fftSize=ctx.sampleRate>64000?4096:2048
+      source.connect(analyser)
+      window=new Float32Array(analyser.fftSize)
+      pcm={sampleRate:ctx.sampleRate,duration:window.length/ctx.sampleRate,getChannelData:()=>window}
+      output=spaceAudio(ctx,source,g.mixer.bus)
     }
     output(g,true)
-    g.speakingSite=g.landmarks.current?.id
+    // Off-screen radio, player and transit lines never animate a bystander.
+    g.speakingSite=speakers[key]||key==='iqbal'?g.landmarks.current?.id:null
     g.mixer.areaSpeaking=true
     const label=speakers[key]||key[0].toUpperCase()+key.slice(1)
     caption.textContent=label+'  ·  '+(g.settings.subtitle==='বাংলা'?dialogue:english)[key][i]

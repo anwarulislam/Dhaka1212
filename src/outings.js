@@ -7,7 +7,7 @@ import {offer,debit,savePrint,places,capacity,goods,snackOffer,shareSnack} from 
 import {createRoofHop} from './roof-hop.js'
 import {createAmbulanceRun} from './ambulance-run.js'
 import {createIftar} from './chawk-iftar.js'
-import {wireSpeech,speakers} from './place-voices.js'
+import {wireSpeech,speakers,localCue} from './place-voices.js'
 import {createHomes} from './residences.js'
 import {createEvents} from './street-events.js'
 import {createFerry} from './river-service.js'
@@ -70,6 +70,7 @@ export function createOutings(g,scene,cam,panel){
   }
   function open(section){
     if(g.shops?.inside||g.takeover.busy||g.knockedOut||hop.active)return
+    if(page==='person'&&section!=='person'&&g.speakingSite)quiet()
     if(g.seat)guide.stand()
     page=section||(g.landmarks.remote?'stats':rally.active?'rally':null)||((transit.active||ferry.active)?'transit':events.active?'street':active?'work':'near')
     panel('activities')
@@ -192,6 +193,7 @@ export function createOutings(g,scene,cam,panel){
   }
   function meet(){
     if(person.voice)g.playLine(person.voice,0)
+    else g.playLocal(person,state.friends[person.key]?2:0)
     open('person')
   }
   function update(dt){
@@ -718,23 +720,9 @@ export function createOutings(g,scene,cam,panel){
           'The Friday lunch break ends at 14:00. Flagships stay open.'
         notice=name+' · '+clue
       }
-      g.speakingSite=site.id
-      setTimeout(()=>{if(g.speakingSite===site.id)g.speakingSite=null},2800)
-      if(gift){
-        if(person.voice==='attendant')g.playLine('attendant',4)
-      }else if(person.voice){
-        const response={
-          student:{tip:contact%2?3:1,tea:2,hello:contact?4:0},
-          guide:{tip:1,tea:4,stamp:2,hello:contact?4:0},
-          merchant:{tip:1,tea:3,hello:contact?4:0},
-          attendant:{tip:1,tea:4,hello:contact?3:0}
-        }
-        g.playLine(person.voice,response[person.voice][id]??0)
-      }else if(person.role==='medic')g.playLine?.('farah',2)
-      else if(site.id==='nilkhet')g.playLine?.('iqbal',0)
-      else if(g.persona===2)g.playLine('babu',2)
-      else if(g.persona===1&&id==='tip')g.playLine('nila',3)
-      else if(site.id==='alia')g.playLine('iqbal',contact?4:0)
+      if(person.voice&&id==='tip'&&contact<3)g.playLine(person.voice,person.voice==='student'&&contact?3:1)
+      else if(person.voice==='guide'&&id==='stamp')g.playLine('guide',2)
+      else g.playLocal(person,localCue(person,id,contact,gift))
     }
     save();open(page)
   }

@@ -1,8 +1,10 @@
 import * as T from 'three'
+import {shadowKey} from './shop-interior-light.js'
 import {createWalker} from './streetlife-people.js'
 import {roomKit} from './shop-interior-kit.js'
+import {fairPrint} from './shop-interior-details.js'
 import {BIPONI_COUNTERS, BIPONI_SPAWN, biponiHeight, GALLERY, STAIR_HALF, STAIR_RUN, WELL_HALF, WELL_END} from './biponi-layout.js'
-import {mosaic, nameplate, marketMural, lattice, pennants} from './biponi-art.js'
+import {mosaic, nameplate, marketMural, lattice, jaali, pennants} from './biponi-art.js'
 import {furnishStall} from './biponi-stock.js'
 import {visitors} from './biponi-visitors.js'
 
@@ -19,7 +21,12 @@ function flight(k) {
     box(0,h-.017,z+run*.46,STAIR_HALF*2,.036,.035,0x4a3630)
     box(0,h-.007,z,1.96,.037,run,red)
     box(0,h-rise*.48,z+run*.503,1.96,rise,.01,0x741f23)
-    for(const s of sides)box(.873*s,h+.014,z,.063,.007,run,brass)
+    for(const s of sides){
+      box(.873*s,h+.014,z,.063,.007,run,brass)
+      box(.811*s,h+.014,z,.016,.007,run,cream)
+      box(.873*s,h-rise*.48,z+run*.523,.063,rise,.004,0xb77535)
+      box(.811*s,h-rise*.48,z+run*.523,.016,rise,.004,cream)
+    }
     if(j%3===0)box(0,h-.084,z+run*.524,2.1,.023,.024,brass,metal)
   }
   // Each rail segment shares a centreline with the walkability boundaries.
@@ -41,8 +48,18 @@ function flight(k) {
       box((x1+x2)/2,(y1+y2)/2+h,(z1+z2)/2,grip?.11:.052,grip?.074:.047,long+.066,grip?brass:iron,metal,yaw,pitch)
     }
   }
+  const arch=jaali(k)
   for(const s of sides){
     const x=s*STAIR_HALF
+    // Brass-framed jaali between the stair supports and the stringer.
+    for(let i=0;i<5;i++){
+      const z=-6.74+i*1.12,h=(6.08-i*1.12)*GALLERY/STAIR_RUN-.214
+      box(x+s*.028,h*.5+.115,z,.065,h,1.072,iron)
+      box(x+s*.061,h*.5+.124,z,.041,h-.094,.999,brass,metal)
+      k.panel(x+s*.086,h*.5+.124,z,.946,h-.152,arch,s*pi/2)
+    }
+    box(x+s*.038,.077,-3.718,.11,.151,7.38,iron)
+    box(x+s*.062,.142,-3.718,.084,.02,7.38,brass,metal)
     rail(x,0,0,x,GALLERY,-STAIR_RUN)
     rail(x,GALLERY,-STAIR_RUN,s*WELL_HALF,GALLERY,-STAIR_RUN)
     rail(s*WELL_HALF,GALLERY,-STAIR_RUN,s*WELL_HALF,GALLERY,WELL_END)
@@ -133,6 +150,14 @@ function dressHall(k){
   const guide=nameplate(k,'বই    •    সেলুন    •    সিনেমা','01    /    UPSTAIRS','#125043')
   const cinema=nameplate(k,'রূপালী সিনেমা','TICKETS    •    SOUTH GALLERY','#761928')
   const exit=nameplate(k,'নিচে নামার সিঁড়ি','G    /    EXIT VIA STAIRS','#1b5043')
+  const fair=fairPrint(k),books=fairPrint(k,true)
+  for(const [s,y,z,print] of [[1,0,-3.88,fair],[-1,GALLERY,-7.8,books],[1,GALLERY,3.7,fair],[-1,0,8.38,books]]){
+    for(const a of sides){
+      const poster=panel(s*7.96,y+1.643+a*.05,z+.597*a,.82,1.094,a===1?print:fair,-s*pi/2)
+      poster.rotation.z=.057*a
+      box(s*7.951,y+2.182+a*.05,z+.597*a,.026,.058,.214,cream)
+    }
+  }
   for(const s of sides){
     for(const z of [-11.57,11.57]){
       for(let i=0;i<2;i++){
@@ -155,6 +180,15 @@ function dressHall(k){
         const a=i*2.4,r=.141+.057*Math.cos(i)
         box(x+r*Math.sin(a),4.506+.054*Math.sin(i),z+r*Math.cos(a),
           .078,.475,.037,[0x416e35,0x818536,0x2e5632][i%3],undefined,a,.63+.57*Math.cos(i))
+      }
+      for(let i=0;i<4;i++){
+        const a=i*1.67
+        for(let j=0;j<7-i;j++){
+          const side=j%2?1:-1
+          const ax=x-.176-.059*Math.sin(a+j*.62)
+          const az=z+.186*Math.cos(a)+side*.027
+          box(ax,4.374-j*.091,az,.074,.148,.029,side>0?0x2e5c32:0x668737,undefined,a,.23,side*.69)
+        }
       }
     }
     panel(s*7.767,2.77,-8.85,2.87,.552,guide,-s*pi/2,0,true)
@@ -189,7 +223,16 @@ function fittings(k,scene){
     const x=s*3.21,z=-6.38+j*2.62,y=6.55-.52*(j%2)
     cyl(x,(y+roof)/2,z,.017,roof-y,iron)
     oval(x,y,z,.205,.276,.205,0xffdf92,glow)
-    for(const d of sides)cyl(x,y+d*.226,z,.138,.085,brass,metal)
+    for(const d of sides){
+      cyl(x,y+d*.226,z,.138,.085,brass,metal)
+      cyl(x,y+d*.171,z,.181,.021,iron,metal)
+      for(let i=0;i<8;i++){
+        const a=i*pi/4
+        box(x+.188*Math.sin(a),y+d*.09,z+.188*Math.cos(a),
+          .016,.206,.016,0xb1783d,metal,a,.214*d)
+      }
+    }
+    cyl(x,y-.3,z,.039,.104,brass,metal)
     k.sprite(x,y,z,1.19,1.19,0xffc172,.29)
   }
   // The six ceiling fans share one dynamic draw.
@@ -214,9 +257,6 @@ function fittings(k,scene){
 }
 
 function clerk(host,c,keeper) {
-  const bones=host.children[0].skeleton
-  const head=bones.getBoneByName('head'),chest=bones.getBoneByName('chest')
-  const arms=['left','right'].map(s=>['UpperArm','Forearm','Hand'].map(part=>bones.getBoneByName(s+part)))
   let talk=0,turn=0
   return (dt,t,g,active)=>{
     const dx=g.x-host.position.x,dz=g.z-host.position.z
@@ -227,31 +267,33 @@ function clerk(host,c,keeper) {
     talk=T.MathUtils.damp(talk,active?1:0,6,dt)
     host.rotation.y=c.yaw+pi+turn*.45
     host.userData.idle(t+keeper)
-    host.userData.talk(active?(g.speech??Math.abs(Math.sin(t*11)*Math.cos(t*8))*.65):0,t)
-    head.rotation.y+=turn*.42
-    chest.rotation.y+=turn*.13
-    head.rotation.x+=talk*.058*Math.sin(t*5.4)
-    arms.forEach(([upper,fore,hand],i)=>{
-      const s=i?1:-1,offer=talk*(.5+.5*s*Math.sin(t*2.41))
-      upper.rotation.x+=.27+.11*offer
-      fore.rotation.x+=1.34+.53*offer
-      fore.rotation.z-=s*.127
-      hand.rotation.y+=s*(.58-1.24*offer)
-      hand.rotation.x+=.22
-    })
+    const level=active?g.speech??0:0
+    host.userData.serve({time:t,dt,attention:talk,level,focus:turn*.55})
+    host.userData.talk(level,t,active?g.shape:undefined)
   }
 }
 
+// Keep moving shadows local. An upper-level shopper must not cast
+// across the lower mosaic through a solid concrete slab.
+function casting(body,g){
+  const {x,y,z}=body.position
+  body.children[0].castShadow=Math.abs(y-(g.y||0))<1.78&&(x-g.x)**2+(z-g.z)**2<100
+}
+
 export function createBiponi(){
-  const scene=new T.Scene(), k=roomKit(scene)
+  const scene=new T.Scene(), k=roomKit(scene,true)
   scene.background=new T.Color(0xffebc9)
-  scene.add(new T.HemisphereLight(0xfff6e3,0xcba990,1.64))
-  const sun=new T.DirectionalLight(0xffedce,1.37)
-  sun.position.set(2,9,3);scene.add(sun)
+  scene.add(new T.HemisphereLight(0xe7f1ff,0xd9ab7a,1.26))
+  const sun=new T.DirectionalLight(0xffebce,1.68)
+  sun.position.set(11,26,9);scene.add(sun)
+  shadowKey(k,scene,sun,true)
   k.light(0,5.9,.4,0xffe9b8,30,11)
+  // Soft reflected light from the arcade aisle for backlit faces.
+  const fill=new T.PointLight(0xffecd6,0,3.1,2)
+  scene.add(fill)
   shell(k);flight(k);dressHall(k)
   const spin=fittings(k,scene)
-  const vendors=[],keepers={fabric:11,phone:3,fuchka:12,salon:10,books:13,cinema:8}
+  const vendors=[],keepers={fabric:11,phone:4,fuchka:12,salon:10,books:13,cinema:8}
   let platter
   const counters=BIPONI_COUNTERS.map(c=>{
     if(c.id==='fuchka'){
@@ -271,7 +313,15 @@ export function createBiponi(){
   let time=0
   function update(dt,g,activeId){
     time+=dt;spin(dt)
+    const shopper=g.shopper
+    fill.intensity=shopper?2.25:0
+    if(shopper){
+      const {x,y,z}=shopper.position
+      fill.position.set(x-Math.sin(shopper.rotation.y)*1.28,y+shopper.userData.eyeHeight+.38,z-.48)
+    }
     crowd.update(dt,time,g)
+    for(const body of crowd.shoppers)casting(body,g)
+    for(const c of counters)casting(c.host,g)
     vendors.forEach((pose,i)=>pose(dt,time,g,counters[i].id===activeId))
   }
   update(0,BIPONI_SPAWN)

@@ -52,13 +52,13 @@ function dupatta(b,{hero,detail,scarf,id,clothRig,cut,trim,formal}) {
   // A continuous raised collar with a soft diagonal gather. The scarf ends
   // have two weight zones each, letting them follow the motion of the torso.
   const colour=formal?0xf7bf71:hero?0xf6eadd:scarf
-  const swatch=cut?scarf:hero?jamdani:cloth
+  const swatch=cut?scarf:hero||detail&&id===4?jamdani:detail?khadi:cloth
   const base=cut?trim:hero?0x8b1b23:scarf
   b.kind=swatch
   for(let k=0;k<(detail?2:1);k++){
     const collar=(u,v)=>{
       const a=u*TAU,d=cos(a),s=sin(a)
-      const front=sat(d),back=sat(-d),h=(v+.67*k)/(hero?1.67:1)
+      const front=sat(d),back=sat(-d),h=(v+.67*k)/(detail?1.67:1)
       const gather=.007*cos(v*14+3.4*s+k)+.0035*cos(7*a+v*2)
       const width=.092+h*.051+gather+.012*sin(PI*v)
       const y=1.495-.063*h-.006*s*s-.123*front*h-.017*front+.012*sin(2*a+1.3*k)*sin(PI*v)
@@ -74,6 +74,10 @@ function dupatta(b,{hero,detail,scarf,id,clothRig,cut,trim,formal}) {
     if(detail){
       b.kind=cloth
       path(b,52,t=>collar(t,.97),.0023,0xb7894d)
+      if(!hero&&k){
+        path(b,52,t=>collar(t,.82),.0014,0xefcb85)
+        path(b,72,t=>collar(t,.895+.034*cos(t*TAU*26)),.00106,0xd7b677)
+      }
       b.kind=swatch
     }
   }
@@ -95,12 +99,12 @@ function dupatta(b,{hero,detail,scarf,id,clothRig,cut,trim,formal}) {
       b.blend=(x,y)=>y>1.23?[1,smooth(1.232,1.43,y)]:[rig.end,smooth(1.223,1.018,y)]
     }
     b.dye=hero&&!cut
-    b.grid(hero?21:7,hero?25:7,(u,v)=>{
+    b.grid(detail?21:7,detail?25:7,(u,v)=>{
       const q=.88+.14*sin(16*u-3*v)+.119*sin(14*u+3.7*v)
       b.point(...tail(u,v),shade(colour,q),u,v*(k?3.8:2.93))
     })
     b.dye=false
-    if(hero){
+    if(detail){
       b.kind=cloth
       for(const h of [.93,.953,.99])path(b,25,t=>tail(t,h),.002,h===.953?base:0xc5985a)
       for(let j=0;j<21;j++){
@@ -217,13 +221,16 @@ function torso(b,look) {
   ]
   function at(a,y,lift=0){
     const [width,d,oz]=sections(profile,y)
-    const t=(y-base)/(1.472-base),folds=hero?.0039:.0016
+    const t=(y-base)/(1.472-base),folds=look.detail?.0039:.0016
     const f=(sin(y*65+a*3.5)+sin(y*86+8*cos(a))*.59)*smooth(.5,.107,t)
     const h=(sin(a*13+t*3)*.63+cos(a*19-t*6)*.33)
     const rumple=sin(118*y+3*cos(2*a)+3*sin(a))*smooth(1.23,.96,y)
     const pleat=(cut&&!woman?.005:.014)*sin(15*a+1.89*y)*smooth(1.122,.572,y)
     const blades=gaussian(sin(a),.61,.38)*gaussian(y,1.303,.113)*sat(-cos(a))
-    const puff=lift+folds*(f+h+.96*rumple)+(long?pleat:0)+blades*.012
+    // The armholes pull the fabric diagonally away from the sternum,
+    // while material around the waist buckles into shorter folds.
+    const tension=look.detail?.0052*sin(86*y-7.4*cos(2*a)+.58*sin(a))*gaussian(y,1.237,.097)*gaussian(sin(a),.76,.33):0
+    const puff=lift+folds*(f+h+.96*rumple)+(long?pleat:0)+blades*.012+tension
     const extra=woman?.025*gaussian(sin(a),.4,.34)*smooth(1.127,1.282,y)*smooth(1.399,1.296,y)*sat(cos(a)):0
     const taper=cut&&!woman?.051*smooth(.899,.53,y):0
     return [((width-taper)*w+puff)*sin(a),y,oz-(d+puff+extra)*cos(a)]
@@ -341,15 +348,24 @@ function arm(b,look,s,armBone,elbow,wrist) {
     const stack=gaussian(y,1.085,.083)
     const compress=stack*sin(132*y+2*cos(a)+sin(a*4))
     const wave=thick*(1+.132*cos(7*a+4*y)+.171*sin(78*y+1.8*cos(a*3))+.412*compress)
-    return [x+dx+cos(a)*(u*wide+wave),y,z+sin(a)*(v*wide+wave)]
+    // Slope the sleeve cap inwards at the shoulder seam.
+    const cap=smooth(1.36,1.432,y)
+    return [x+dx+cos(a)*(u*wide+wave)-s*.033*cap,y+.005*cap,z+sin(a)*(v*wide+wave)]
   }
-  b.joint=armBone
-  b.blend=blendTo(elbow,1.134,1.019)
+  // Blend both sides of the wrist seam across the same 6 cm of skin.
+  // This keeps the palm joined to the forearm during a wave or a reach.
   b.kind=skin
+  b.joint=elbow
+  b.blend=(_,py)=>py<.9?[wrist,smooth(.826,.766,py)]:[armBone,smooth(1.019,1.134,py)]
   b.grid(look.detail?16:7,look.detail?17:5,(u,v)=>{
     const y=mix(.769,lower+.098,v)
     b.point(...cross(u*TAU,y,0),shade(tone,.83+.15*v))
   },true,true)
+  b.joint=armBone
+  // Blend the inside of the sleeve into the chest at the armhole. The
+  // outside follows the deltoid as the arm swings or lifts at the counter.
+  b.blend=(px,py)=>py<1.2?[elbow,smooth(1.134,1.019,py)]:
+    [1,smooth(1.287,1.437,py)*smooth(.271,.153,s*px)]
   b.kind=cut?look.sleeve:id===2?print:rolled?leather:id===3||id===9&&!look.uniform||id===13&&look.uniform?check:woman&&!(look.uniform&&id===7)||id===12?khadi:cloth
   b.dye=look.campus?2:hero&&(!cut||look.sleeve!==cloth)
   b.grid(look.detail?28:10,look.detail?37:12,(u,v)=>{
@@ -357,7 +373,7 @@ function arm(b,look,s,armBone,elbow,wrist) {
     const weight=(rolled?.015:short?.013:.008)*smooth(1.438,1.24,y)
     const q=.952+.077*cos(5*TAU*u)+.062*cos(131*y+4*u)
     const cuff=cross(u*TAU,y,weight)
-    if(v===1){cuff[0]=x;cuff[2]=0}
+    if(v===1){cuff[0]=x-s*.033;cuff[2]=0}
     b.point(...cuff,shade(cut?look.sleeve!==cloth?0xf8f9f8:0xffefda:id===2?0xffefda:woman&&hero?0xfaf2ea:shirt,q),u*1.17,y*2.86)
   },false,true)
   b.dye=false
@@ -391,8 +407,9 @@ function arm(b,look,s,armBone,elbow,wrist) {
       }
     }
   }
-  b.blend=null;b.joint=wrist
+  b.blend=blendTo(elbow,.766,.826);b.joint=wrist
   hand(b,look,s,x)
+  b.blend=null
 }
 
 function trousers(b,look,s,hip,knee,ankle){

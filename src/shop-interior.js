@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {vestibule} from './shop-interior-details.js'
+import {shadowKey} from './shop-interior-light.js'
 import {createWalker} from './streetlife-people.js'
 import {roomKit,text,speckle,tile} from './shop-interior-kit.js'
 import {teaHouse,byteBazaar,mirpurMotors} from './shop-interior-stock.js'
@@ -132,9 +134,9 @@ function shell(k,d,kind) {
     }
   }
   box(0,.42,-3.18,3.98,.84,.72,d.base)
-  box(0,.856,-3.18,4.01,.05,.75,d.trim,metal)
+  box(0,.856,-3.18,4.01,.05,.75,d.trim,k.wood)
   box(0,.47,-1.889,6.66,.918,.84,d.case)
-  box(0,.975,-1.889,6.78,.088,.99,d.base)
+  box(0,.975,-1.889,6.78,.088,.99,d.base,k.wood)
   box(0,1.018,-1.889,6.76,.017,.982,d.trim,metal)
   box(0,.92,-1.451,6.64,.034,.052,d.strip,glow)
   box(0,.1,-1.453,6.7,.17,.078,d.wall)
@@ -179,11 +181,12 @@ export function createShopInterior(kind,site) {
   if(!d)throw new TypeError('Unknown shop '+kind)
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(60,1,.027,22)
   scene.background=new T.Color(0x242321)
-  scene.add(new T.HemisphereLight(0xfff8ed,kind==='tea'?0xbe9273:0x75685e,1.18))
+  scene.add(new T.HemisphereLight(0xfff8ed,kind==='tea'?0xbe9273:0x75685e,.99))
   const key=new T.DirectionalLight(kind==='tea'?0xffebcb:0xe5f1ff,1.25)
-  key.position.set(-3,6,4);scene.add(key)
+  key.position.set(-5.4,9,6.6);scene.add(key)
   const k=roomKit(scene)
-  shell(k,d,kind);lamps(k,d,kind)
+  shadowKey(k,scene,key)
+  shell(k,d,kind);lamps(k,d,kind);vestibule(k,d,kind)
   const furnish=d.furnish||({tea:teaHouse,tech:byteBazaar,garage:mirpurMotors})[kind]
   const animate=furnish(k,d,scene)
   const displays=shopDisplays(kind)
@@ -193,15 +196,9 @@ export function createShopInterior(kind,site) {
   keeper.position.set(0,.04,-2.545)
   scene.add(keeper)
   const skeleton=keeper.children[0].skeleton
-  const head=skeleton.getBoneByName('head')
-  const chest=skeleton.getBoneByName('chest')
-  const arms=[['left',-1],['right',1]].map(([side,s])=>({
-    s,upper:skeleton.getBoneByName(side+'UpperArm'),elbow:skeleton.getBoneByName(side+'Forearm'),
-    hand:skeleton.getBoneByName(side+'Hand'),tips:skeleton.getBoneByName(side+'Fingers')
-  }))
   const eye=new T.Vector3(), focus=new T.Vector3()
-  let seconds=0,gesture=0,pulse=0
-  function update(dt,{x,z,yaw=0,talking=false,speech=0,display},aspect=1.77778){
+  let seconds=0,gesture=0
+  function update(dt,{x,z,yaw=0,talking=false,speech=0,shape,display},aspect=1.77778){
     seconds+=dt
     gesture=T.MathUtils.damp(gesture,talking?1:0,9,dt)
     k.feet.position.set(x,.006,z)
@@ -209,26 +206,8 @@ export function createShopInterior(kind,site) {
     keeper.rotation.y=Math.PI+face*.76
     keeper.userData.idle(seconds)
     const voice=T.MathUtils.clamp(speech,0,1)
-    keeper.userData.talk?.(voice,seconds)
-    // A nod and alternating open palms follow the slower part of the
-    // speech envelope. The jaw above reacts to individual syllables.
-    pulse=T.MathUtils.damp(pulse,voice,voice>pulse?11:3.9,dt)
-    const shift=Math.sin(seconds*1.82+d.keeper)*gesture
-    chest.rotation.y+=shift*(.047+pulse*.045)
-    chest.rotation.x-=gesture*.033+pulse*.048
-    head.rotation.y+=face*.22-shift*.038
-    head.rotation.x+=gesture*Math.sin(seconds*3.1)*.02+pulse*(.07*Math.sin(seconds*6.81)-.04)
-    for(const {s,upper,elbow,hand,tips} of arms){
-      const emphasis=(1+s*shift)*pulse*.5
-      // Keep the clerk's forearms above the counter between phrases.
-      upper.rotation.x+=.263+gesture*.028+emphasis*.184
-      upper.rotation.z+=s*(.015*gesture+emphasis*.033)
-      elbow.rotation.x+=1.348+(s>0?.069:.032)*gesture+emphasis*.402
-      elbow.rotation.z-=s*(.153-emphasis*.085)
-      hand.rotation.y+=s*(.654-gesture*.812-emphasis*1.11)
-      hand.rotation.x+=.213+emphasis*.064
-      tips.rotation.z+=s*(.067+emphasis*.13)
-    }
+    keeper.userData.serve({time:seconds,dt,attention:gesture,level:voice,focus:face*.24})
+    keeper.userData.talk(voice,seconds,shape)
     animate?.(seconds)
     const portrait=aspect<=.90
     k.feet.visible=!display

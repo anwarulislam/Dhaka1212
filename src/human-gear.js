@@ -89,12 +89,61 @@ export function courier(b){
   }
 }
 
+// The shirt collar stands just clear of the neck, then folds down over
+// the shoulders. Trace the button placket, pockets and topstitching along
+// the actual shirt surface, including its creases and chest profile.
+function dressShirt(b,{shirt,id,w,campus},at){
+  const seam=(fn,r,c,n=15)=>b.path(Array.from({length:n+1},(_,i)=>fn(i/n)),r,c,4)
+  const band=(u,v)=>{
+    const a=.31+(TAU-.62)*u
+    const lower=at(a,1.451,.004)
+    const upper=[.078*w*sin(a),1.488-.009*cos(a),-.009-.076*cos(a)]
+    return lower.map((p,i)=>mix(p,upper[i],v))
+  }
+  b.dye=campus?2:0
+  b.grid(46,8,(u,v)=>b.point(...band(u,v),shade(shirt,.78+.12*v)))
+  seam(t=>band(t,1),.002,shade(shirt,.84),46)
+  for(const s of [-1,1]){
+    const flap=(u,v)=>{
+      const edge=band(s===1?u*.213:1-u*.213,1)
+      const fold=at(s*(.222+u*.823),1.369+.086*Math.sqrt(u),.012)
+      return [mix(edge[0],fold[0],v)+s*.008*sin(v*PI),mix(edge[1],fold[1],v),
+        mix(edge[2],fold[2],v)-.017*sin(v*PI)]
+    }
+    b.grid(20,9,(u,v)=>b.point(...flap(u,v),shade(shirt,.982+.083*v+.056*sin(u*PI))),false,s<0)
+    seam(t=>flap(.009,t),.0016,shade(shirt,.78))
+    seam(t=>flap(t,.99),.0017,shade(shirt,.72),20)
+    seam(t=>flap(t,.951),.00085,shade(shirt,1.24),20)
+    seam(t=>at(.068*s,.933+t*.497,.007),.00114,shade(shirt,.87),24)
+  }
+  const pocket=(u,v)=>at(.298+u*.511,1.191+.108*v-.014*(1-v)*sin(u*PI),.008+.004*sin(u*PI))
+  b.grid(10,12,(u,v)=>b.point(...pocket(u,v),shade(shirt,.78+.186*v+.053*sin(u*PI))))
+  seam(t=>pocket(t,1),.0026,shade(shirt,.85))
+  seam(t=>pocket(t,.921),.00081,shade(shirt,1.1))
+  for(const v of [0,1])seam(t=>pocket(v,t),.0014,shade(shirt,.73))
+  b.dye=false
+  b.kind=metal
+  if(id===5||id===13){
+    const [x,y,z]=pocket(.376,1)
+    b.tube([x,y,z],[x+.002,y+.044,z],.004,0x253853,7)
+    b.tube([x,y+.032,z],[x,y+.037,z],.0049,0xc7b16f,7)
+  }
+  for(let j=0;j<7;j++){
+    const [x,y,z]=at(0,.984+j*.066,.011)
+    b.oval(x,y,z,.0054,.0054,.0034,0xefe2ca,8)
+    b.tube([x-.002,y,z-.003],[x+.002,y,z-.003],.0008,0x967955,4)
+  }
+  b.kind=cloth
+}
+
 // Small details make a repeated passer-by read as a different profession.
 export function streetwear(b,look,at){
   const {id,woman,tone,shirt}=look
   b.kind=cloth
   if(!woman){
-    if([3,5,9,13].includes(id)){
+    const buttonUp=[3,5,9,13].includes(id)
+    if(buttonUp&&look.detail)dressShirt(b,look,at)
+    else if(buttonUp){
       for(const s of [-1,1]){
         b.grid(4,3,(u,v)=>{
           const x=s*mix(.04+.073*u,.018+.094*u,v)
@@ -118,7 +167,19 @@ export function streetwear(b,look,at){
       [-.061*s,1.166,-.181,.961,-.341*s,0],[-.16*s,1.018,-.142,.9,-.294*s,.052],
       [-.182*s,.941,.011,1,0,-.12],[-.087*s,1.122,.159,1,0,0],[.091*s,1.372,.133,1,0,0],[.126*s,1.468,.006,1,0,0]
     ]
-    b.grid(1,8,(u,t,i,j)=>{
+    if(look.detail){
+      // Tuck the upper webbing under the orna. The strap becomes visible
+      // again below its hem, where the clasp sits against the rib cage.
+      if(woman){
+        line[1][2]=-.082
+        line[2][2]=-.192
+        line[3][2]=-.15
+      }
+      const strap=sling(b,line,id===4?0x592f1e:0x2e231d,.032)
+      b.kind=metal
+      for(const v of [.388,.408,.432])b.tube(strap(-.046,v,.003),strap(1.046,v,.003),.0029,0x907654,6)
+      for(const u of [-.046,1.046])b.tube(strap(u,.388,.003),strap(u,.432,.003),.0029,0x907654,6)
+    }else b.grid(1,8,(u,t,i,j)=>{
       const [x,y,z]=line[j]
       b.point(x+.033*(u-.5),y-.027*s*(u-.5),z,0x2e231d)
     })

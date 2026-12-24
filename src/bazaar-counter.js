@@ -1,4 +1,5 @@
-import {shopVoices} from './shop-voices.js'
+import {marketCast} from './people-voices.js'
+import {replies} from './people-lines.js'
 import {regulars,tip,supplier,handover} from './bazaar-favours.js'
 import {assetUrl} from './assets.js'
 import {counters,order,phoneBoard,readPass,riddles,solved,toggle} from './bazaar-stock.js'
@@ -10,13 +11,36 @@ const get=key=>{try{return localStorage.getItem(key)}catch{}}
 const put=(key,data)=>{try{localStorage.setItem(key,data);return true}catch{return false}}
 const button=(action,label,price='',off=false)=>`<button data-deal="${action}" ${off?'disabled':''}><span>${label}</span>${price?`<b>${price}</b>`:''}</button>`
 const stampsText=pass=>Object.keys(pass.stamps).length+' / 6'
+// Match the spoken cue order. Reuse the same greetings and daily riddles
+// as the menu so a replay always shows the question that was read aloud.
+const english={
+  fabric:[counters.fabric[2],'That fits you perfectly!','Take a look in the mirror.','Thanks! Come again.'],
+  salon:[counters.salon[2],'Do both sides look right?','Looks great!','All right, see you later.'],
+  phone:[counters.phone[2],'It works! Here’s your money.','Watch the lights around it. They’ll change too.','Nice work! Come back another day.'],
+  fuchka:[counters.fuchka[2],'I kept the tamarind and chilli separate.','Eat your fuchka while it’s crunchy!',
+    'Careful, the chotpoti is hot.','Cold rose sherbet! How do you like it?','Here you go, all packed.'],
+  cinema:[counters.cinema[2],'Eyes on the screen! The film is starting.','Keep your ticket.','How was the film? Come again!'],
+  books:[counters.books[2],'You got it!','Have another guess.','I put the book in your bag.',...riddles.map(r=>r[1])]
+}
 export function createCounters(g,root,back,shutter,request){
   const el=root.querySelector('.bz-counter'), film=root.querySelector('.bz-film')
   const finder=root.querySelector('.bz-view')
-  const voices=shopVoices(g,root.querySelector('.bz-caption'))
-  const kind={fabric:'tailor',phone:'tech',books:'books'}
-  function speak(q,a){
-    if(kind[shop.id])voices.exchange({kind:kind[shop.id],keeper:counters[shop.id][0]},q,a)
+  const voices=g.peopleVoices,caption=root.querySelector('.bz-caption')
+  let lineIndex=0
+  function speak(index){
+    lineIndex=index
+    const voice=shop.person?marketCast[shop.index]:shop.id
+    voices.speak(voice,index)
+    if(shop.person)return // Shoppers have their own bilingual dialogue panel.
+    const bn=g.settings.subtitle==='বাংলা'
+    caption.querySelector('b').textContent=counters[voice][bn?1:0]
+    caption.querySelector('span').textContent=(bn?replies:english)[voice][index]
+  }
+  function update(dt){
+    // A packing request can replace the greeting in the order panel.
+    const inPanel=shop?.person||lineIndex===0&&!notice
+    caption.hidden=!shop||!voices.playing||!!inPanel||g.fitting.active
+    return voices.sample(dt)
   }
   let pass=readPass(get(stampKey)), shop, mode, notice, bits, moves, seat, snack
   const day=()=>g.clock.ordinal
@@ -42,7 +66,8 @@ export function createCounters(g,root,back,shutter,request){
       if(shop.id==='fuchka')snack=key
       notice='Pack '+goods[key][1]+' for '+regulars[request()][0]+'.'
     }
-    if(!shop.person)speak(0,0)
+    const waiting=shop.person&&request()===shop.index&&!g.outings.bag[regulars[shop.index][2]]
+    speak(shop.person&&pass.gifts[shop.index]===day()?3:waiting?2:0)
     show()
   }
   function stopVideo(){
@@ -51,10 +76,13 @@ export function createCounters(g,root,back,shutter,request){
     film.replaceChildren();film.hidden=true
   }
   function clear(){
-    voices.stop();stopVideo();el.hidden=finder.hidden=true;shop=null;mode=''
+    caption.hidden=true;voices.stop();stopVideo();el.hidden=finder.hidden=true;shop=null;mode=''
   }
   function close(){
     if(mode==='film'||mode==='camera'||mode==='album'||mode==='repair'){
+      if(mode==='film')speak(3)
+      if(mode==='album'&&shop.id==='salon')speak(1)
+      if(mode==='album'&&shop.id==='fabric')speak(3)
       stopVideo()
       mode='shop';show();return
     }
@@ -83,7 +111,7 @@ export function createCounters(g,root,back,shutter,request){
           button('repair','Reset board',moves+' taps')+button('back','Stop repair')
       case 'books':{
         const [bn,en,answers]=quiz()
-        return (pass.riddle!==day()?'<p>'+bn+'<br>'+en+' · +40 followers</p><div class="bz-tabs">'+answers.map((a,i)=>button('guess-'+i,a)).join('')+'</div>':'<p>Come back tomorrow for another riddle.</p>')+product('design')+product('memoir')
+        return (pass.riddle!==day()?'<p>'+bn+'<br>'+en+' · +40 followers</p>'+button('read','ধাঁধা শুনুন · Hear riddle')+'<div class="bz-tabs">'+answers.map((a,i)=>button('guess-'+i,a)).join('')+'</div>':'<p>Come back tomorrow for another riddle.</p>')+product('design')+product('memoir')
       }
       case 'cinema':
         return '<p>গলি কাপ · Goli Cup<br>Silent short · 22 seconds · Choose a seat</p><div class="bz-seats">'+
@@ -91,15 +119,19 @@ export function createCounters(g,root,back,shutter,request){
           button('play','Admit one','৳40',seat===null||g.cash<40)
     }
   }
+  const replay='<button class="bz-listen" data-deal="replay" aria-label="Replay Bangla dialogue" title="Replay Bangla dialogue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>'
   function shopper(){
     const i=shop.index
     const [en,bn,key,ask,local,reply,thanks]=regulars[i]
     const bengali=g.settings.subtitle==='বাংলা'
     const done=pass.gifts[i]===day(),packed=g.outings.bag[key]>0
+    const words=lineIndex>1?(bengali?replies[marketCast[i]][lineIndex]:
+      lineIndex===2?'All right, I’ll wait right here.':'Good to see you again! How are you?'):
+      done?(bengali?thanks:reply):(bengali?local:ask)
     const [name,item]=goods[key],store=supplier(key)==='books'?'Puthighar · Upstairs':'Mamar Fuchka · Ground'
     el.hidden=false
     el.innerHTML=`<header><div><small>বাজারের আড্ডা</small><strong>${bengali?bn:en}</strong></div><b>৳${g.cash}</b></header>
-      <div class="bz-keeper">${done?(bengali?thanks:reply):(bengali?local:ask)}</div>
+      <div class="bz-keeper">${replay}${words}</div>
       ${done?'<p>'+notice+'</p>':'<p>'+name+' · '+item+'<br>'+store+'</p>'+
         (packed?button('give','Hand over '+item,'+৳'+tip(key)):button('fetch','I’ll bring it · Walk to stall','→'))}
       ${button('back',done?'See you tomorrow':'Maybe later')}`
@@ -113,7 +145,7 @@ export function createCounters(g,root,back,shutter,request){
     if(el.hidden)return
     const image=saved.get(shop.id)||get(photoKey(shop.id))
     el.innerHTML=`<header><div><small>${shop.bn} · ${stampsText(pass)}</small><strong>${shop.name}</strong></div><b>৳${g.cash}</b></header>
-      <div class="bz-keeper"><b>${bn?native:name}</b> <span aria-live="polite">${notice||(bn?local:hello)}</span></div>
+      <div class="bz-keeper">${replay}<b>${bn?native:name}</b> <span aria-live="polite">${notice||(bn?local:hello)}</span></div>
       ${details()}
       ${mode==='shop'?'<footer>'+button('camera','Portrait')+(image?button('album','View print'):'')+button('back','Done')+'</footer>':''}`
     if(mode==='album'&&image?.startsWith('data:image/jpeg;base64,'))el.querySelector('img').src=image
@@ -122,7 +154,7 @@ export function createCounters(g,root,back,shutter,request){
   function screen(){
     if(seat===null||g.cash<40||mode!=='shop')return
     const seatName='ABC'[seat>>2]+(seat%4+1)
-    mode='film';show();film.hidden=false
+    voices.stop();mode='film';show();film.hidden=false
     film.innerHTML=`<video muted playsinline preload="auto"></video><div>রূপালী সিনেমা · ${seatName}</div>${button('back','Exit film')}`
     const video=film.querySelector('video')
     // Commit the ticket only once a frame is playing. A failed or
@@ -146,10 +178,12 @@ export function createCounters(g,root,back,shutter,request){
     if(type==='give'&&shop.person){
       if(handover(g,pass,shop.index)){
         notice='+৳'+tip(regulars[shop.index][2])+' · +12 followers'
-        put(stampKey,JSON.stringify(pass));g.outings.save()
+        put(stampKey,JSON.stringify(pass));g.outings.save();speak(1)
       }
       return shopper()
     }
+    if(type==='replay')return speak(lineIndex)
+    if(type==='read')return speak(4+day()%riddles.length)
     if(type==='camera'){voices.stop();mode='camera';notice=''}
     else if(type==='snap'&&portrait()){
       const photo=shutter()
@@ -160,34 +194,39 @@ export function createCounters(g,root,back,shutter,request){
     else if(type==='fit'){
       voices.stop()
       return g.fitting.open(shop.id==='salon'?'salon':'cloth',changed=>{
-        if(changed){notice='বাহ্! · That suits you.';save();speak(5,6)}
+        if(changed){notice='বাহ্! · That suits you.';save();speak(shop.id==='salon'?2:1)}
+        else speak(shop.id==='salon'?3:2)
         show()
       })
-    }else if(type==='pick')snack=key
+    }else if(type==='pick'){snack=key;speak({fuchka:2,chotpoti:3,sherbet:4}[key])}
     else if(type==='eat'||type==='pack'){
       const result=order(g,g.outings.bag,key,type==='pack')
       if(!result)return
       notice=result.receipt||result.error
-      if(result.receipt){save();speak(5,6)}
+      if(result.receipt){save();speak(shop.id==='books'?3:type==='pack'?5:1)}
     }else if(type==='repair'){
-      voices.stop()
+      speak(2)
       bits=phoneBoard(day());moves=0;mode='repair';notice=''
     }else if(type==='pad'&&mode==='repair'){
       bits=toggle(bits,+key);moves++
       if(bits===solved){
         mode='shop';notice='চালু হয়েছে! · All lit in '+moves+' taps.'
+        speak(pass.repair!==day()?1:3)
         if(pass.repair!==day()){pass.repair=day();g.cash+=125;notice+=' +৳125';save()}
       }
     }else if(type==='guess'&&pass.riddle!==day()){
       if(+key===quiz()[3]){
-        pass.riddle=day();g.rep+=40;notice='ঠিক ধরেছেন! · +40 followers';save()
-      }else notice='আরেকবার ভাবুন। · Have another guess.'
-    }else if(type==='seat')seat=+key
+        speak(1);pass.riddle=day();g.rep+=40;notice='ঠিক ধরেছেন! · +40 followers';save()
+      }else {notice='আরেকবার ভাবুন। · Have another guess.';speak(2)}
+    }else if(type==='seat'){
+      speak(seat===null?2:1)
+      seat=+key
+    }
     else if(type==='play')return screen()
     show()
     if(type==='pad'||type==='seat'||type==='pick')el.querySelector('[data-deal="'+action+'"]')?.focus({preventScroll:true})
   }
   finder.innerHTML=button('snap','Take portrait · E')+button('back','Back')
-  return {visit,close,clear,select,update:voices.update,served:i=>pass.gifts[i]===day(),get mode(){return mode},get snack(){return snack},
+  return {visit,close,clear,select,update,get speaking(){return voices.playing},get line(){return lineIndex},served:i=>pass.gifts[i]===day(),get mode(){return mode},get snack(){return snack},
     get stamps(){return pass.stamps},get count(){return stampsText(pass)}}
 }

@@ -34,7 +34,7 @@ export function createBazaar(g,renderer,street,actors){
   const hint=root.querySelector('.bz-hint'),level=root.querySelector('.bz-tag span')
   const counter=createCounters(g,root,back,shutter,()=>errand)
   let hall,body,active,target,route=[],yaw=0,time=0,drag,zoom=1
-  let errand
+  let talkTime=0,errand
   const delivery=root.querySelector('.bz-deliver')
   function neighbour(){
     let n=-1,d=2.16
@@ -104,7 +104,7 @@ export function createBazaar(g,renderer,street,actors){
     back();active=c;floor.hidden=true;body.visible=false
     if(c.person)c.person.userData.browsing=true
     yaw=body.rotation.y=c.yaw
-    counter.visit(c)
+    talkTime=0;counter.visit(c)
   }
   function walkTo(c){
     back()
@@ -145,7 +145,7 @@ export function createBazaar(g,renderer,street,actors){
       const i=all.indexOf(document.activeElement)
       if(prev||['ArrowDown','ArrowRight','KeyS','KeyD','Tab'].includes(code))
         all[i===-1?(prev?all.length-1:0):(i+(prev?-1:1)+all.length)%all.length]?.focus()
-      if(code==='Enter'||code==='Space')(all[i]||all[0])?.click()
+      if(code==='Enter'||code==='Space')(all[i]||all.find(b=>b.dataset.deal!=='replay'))?.click()
       if(/^Digit[1-9]$/.test(code)){
         if(counter.mode==='repair')root.querySelector('[data-deal="pad-'+(Number(code[5])-1)+'"]')?.click()
         else if(!index.hidden)index.querySelectorAll('button[data-go]')[Number(code[5])-1]?.click()
@@ -227,7 +227,7 @@ export function createBazaar(g,renderer,street,actors){
   function pose(){
     const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight),tall=aspect<.95
     const p=body.position,s=Math.sin(yaw),c=Math.cos(yaw),pos=camera.position
-    const plate=active?.id==='fuchka'&&counter.mode==='shop'
+    const plate=active?.id==='fuchka'&&counter.mode==='shop'&&!(counter.speaking&&counter.line===0)
     if(plate)hall.setSnack(counter.snack)
     if(hall.platter)hall.platter.visible=plate
     let fov=tall?75:61
@@ -245,7 +245,7 @@ export function createBazaar(g,renderer,street,actors){
         const eye=y+active.person.userData.eyeHeight
         const f=x*side<5.6&&y>1?-side:side
         active.person.rotation.y=Math.PI/2*f
-        pos.set(x-f*1.43,eye+.02,z)
+        pos.set(x-f*(tall?1.43:1.22),eye+.02,z)
         camera.lookAt(x,eye-(tall?.42:.18),z+f*shift)
         fov=tall?66:43
       }
@@ -297,8 +297,12 @@ export function createBazaar(g,renderer,street,actors){
     }
     const speaking=counter.update(dt)
     const {x,y,z}=body.position
-    hall.update(dt,{x,y,z,speech:speaking?(speaking.player?0:speaking.level):undefined},active?.id)
-    if(active?.person)active.person.userData.talk(Math.abs(Math.sin(time*13))*(.46-.39*Math.sin(time*3)),time)
+    hall.update(dt,{x,y,z,speech:speaking.level,shape:speaking,shopper:active?.person},active?.id)
+    if(active?.person){
+      talkTime+=dt
+      active.person.userData.social({time,accent:speaking.accent,attention:1,elapsed:talkTime,
+        gesture:counter.served(active.index)?'happy':'ask',speech:speaking})
+    }
     if(errand!=null){
       const [name,,key]=regulars[errand]
       delivery.hidden=!!target

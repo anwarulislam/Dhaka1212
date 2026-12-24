@@ -65,12 +65,12 @@ async function conversation(){
   await visible('.voice-cue','কী খবর?')
   await p.locator('.voice-cue').waitFor({state:'hidden'})
   await option('tea')
-  await visible('.voice-cue','চলুন!')
+  await visible('.voice-cue','চলুন, চা খেতে খেতে গল্প করি।')
   await visible('.conversation output','চা')
   assert.equal(taka(await p.innerText('.conversation .date b')),before-15)
   await shot('tea')
   await p.locator('.voice-cue').waitFor({state:'hidden'})
-  if(!mac)for(const name of ['student-0','student-2']){
+  if(!mac)for(const name of ['student-0','student']){
     assert.ok(recordings.has(name),'Expected a successful audio response for '+name)
   }
   await hit('.conversation header [data-resume]')
@@ -194,6 +194,7 @@ async function market(){
   await visible('.bz-keeper','Seat B1')
   await deal('back');await hit('[data-bz=exit]')
   await checkCash(before-80)
+  if(!mac)for(const id of ['fabric','fuchka','cinema'])assert.ok(recordings.has(id),'No recording for '+id)
   await visible('#speed','On foot')
   console.log('Passed New Market fitting preview, food, saved portrait, staircase, film and payment')
 }
@@ -208,7 +209,7 @@ try{
   p.setDefaultTimeout(18000)
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
   p.on('response',r=>{
-    const clip=new URL(r.url()).pathname.match(/\/audio\/places\/([\w-]+)\.mp3$/)
+    const clip=new URL(r.url()).pathname.match(/\/audio\/(?:places|people)\/([\w-]+)\.mp3$/)
     if(clip&&r.ok())recordings.add(clip[1])
   })
   if(!mac)await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000})

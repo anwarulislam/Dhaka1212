@@ -1,3 +1,4 @@
+import {counterGesture,socialGesture} from './human-gesture.js'
 import {teaBreak} from './human-tea.js'
 import {shadows} from './human-occlusion.js'
 import * as T from 'three'
@@ -66,18 +67,26 @@ function body(id,portrait,campus=false,close=false,style=0) {
     const tie=joint(2,'hairTie',0,1.58,.088)
     look.tail=[tie,joint(tie,'ponytail',.008,1.474,.133)]
   }
+  // The index follows the shared curl by default. Extra controls at the
+  // same pivots let it straighten separately when someone gives directions.
+  for(const side of sides){
+    const {knuckle,tips,key}=side
+    const at=(i,name)=>joint(i,key+name,bones[i].x,bones[i].y,bones[i].z)
+    side.index=at(knuckle,'Index')
+    side.indexTip=at(tips,'IndexTip')
+  }
+  if(close){look.detail=true;look.passer=!campus;look.closeClothes=true;b.hero=true}
   addClothes(b,look,sides)
   b.joint=2;b.blend=null
   const faceStart=b.p.length/3,faceIndex=b.i.length
-  if(close){look.detail=true;look.passer=!campus}
   addHead(b,look)
   const geo=b.geometry()
-  fingers(geo,sides)
+  fingers(geo,sides,look)
   skinFace(geo,look,faceStart)
   const baked=shadows[id]
   if(baked){
     const ao=atob(baked),rgb=geo.attributes.color
-    const count=style?Math.min(look.hairStart,ao.length):close?Math.min(faceStart,ao.length):ao.length===rgb.count?rgb.count:0
+    const count=style?Math.min(look.hairStart,ao.length):close?0:ao.length===rgb.count?rgb.count:0
     for(let i=0;i<count;i++){
       const q=ao.charCodeAt(i)/255
       rgb.setXYZ(i,rgb.getX(i)*q,rgb.getY(i)*q,rgb.getZ(i)*q)
@@ -94,7 +103,7 @@ function refit({geo,look,sides,faceStart,faceIndex},cut){
   const cloth=new HumanMesh(true)
   addClothes(cloth,{...look,cut},sides)
   const next=cloth.geometry()
-  fingers(next,sides)
+  fingers(next,sides,look)
   const offset=next.attributes.position.count-faceStart
   for(const [name,attr] of Object.entries(next.attributes)){
     const head=geo.attributes[name].array.subarray(faceStart*attr.itemSize)
@@ -120,6 +129,7 @@ function pose(joints,sides,look,phase,speed,travel,time,turn=0,feet=null){
   const breath=sin(clock*(1.68+look.id*.038))+.22*sin(clock*3.6-.4)
   const shift=sin(clock*.823)+.33*sin(clock*1.713+.4)
   const bodyLanguage=stance[look.id]
+  const drive=feet?.drive??0
   const shoulderDrop=sin(phase-.42)*travel*(.007+.005*bodyLanguage)
   const gait=(look.woman?.91:look.large?.86:1)+.057*bodyLanguage
   // The hips settle after landing and rise as the stance leg straightens.
@@ -138,8 +148,8 @@ function pose(joints,sides,look,phase,speed,travel,time,turn=0,feet=null){
   gaitFeet(joints,sides,look,phase,speed,travel,run,feet)
   // The thorax counter-rotates the pelvis while the eyes stay on course.
   const lean=turn*(.049+.104*travel+.053*sprint)
-  const pitch=.032+rest*(.017*bodyLanguage+.008*shift)+travel*(.014+.038*pace+.078*run+.066*effort)
-  const twistChest=-1.92*twist+rest*(.032*sin(clock*.86)-.117*bodyLanguage)
+  const pitch=.032+rest*(.017*bodyLanguage+.008*shift)+travel*(.014+.038*pace+.078*run+.066*effort)+drive*.092
+  const twistChest=-1.92*twist+rest*(.032*sin(clock*.86)-.117*bodyLanguage)+.023*travel*sin(phase-.46)
   chest.position.y=.09+rest*breath*.0046+.003*travel*load
   chest.rotation.set(-pitch+.008*breath-travel*(.016+run*.017)*sin(2*phase-.64),
     twistChest+.108*turn,lean+weight*1.82-travel*.061*sin(phase-.38))
@@ -147,7 +157,7 @@ function pose(joints,sides,look,phase,speed,travel,time,turn=0,feet=null){
   // on a different clock. Keep a vendor's gaze near the player.
   const glance=(smooth(.7,.963,sin(clock*1.317))-.78*smooth(.59,.94,cos(clock*.78)))*(look.portrait?.041:.177)
   head.rotation.set(pitch*.78-.013+.012*rest*cos(clock*1.38)+.017*travel*sin(2*phase-1.15),
-    .86*twist+.168*turn+rest*(glance+.045*sin(clock*.657)+.022*bodyLanguage),
+    .86*twist+.168*turn+rest*(glance+.045*sin(clock*.657)+.022*bodyLanguage)+.62*travel*(1-run)*glance,
     -lean*.82-weight*.67+.018*rest*sin(clock*.849)+.022*travel*sin(phase-.72))
   relaxFace(joints,look,time)
   if(look.tail){
@@ -167,33 +177,41 @@ function pose(joints,sides,look,phase,speed,travel,time,turn=0,feet=null){
     joints[end].rotation.set(-.045-.159*travel-.284*sprint+breeze+.102*travel*sin(2*phase-k*.82),
       -.092*travel*cross+breeze,breeze+.158*travel*sin(phase-1.26+k*.65))
   }
-  for(const {s,arm,elbow,wrist,knuckle,tips,thumb} of sides){
+  for(const {s,arm,elbow,wrist,knuckle,tips,thumb,index,indexTip} of sides){
     const relax=rest*(.016*sin(clock*1.72+s)+.042*s*bodyLanguage)
-    joints[arm].position.y=.369+s*shoulderDrop
-    const swing=-s*cos(phase-.163+1.01*run-.074*bodyLanguage)*travel
-    const arc=(.293+.13*pace+.173*run+.136*effort)*gait
+    // The shoulder leads the arm slightly. Rounding the shoulder forward
+    // on the reach and carrying it back on the return avoids a rigid hinge.
+    const lead=phase+.109+1.01*run-.074*bodyLanguage
+    const shoulder=-s*cos(lead)*travel
+    const swing=-s*cos(lead-.272)*travel
+    joints[arm].position.y=.369+s*shoulderDrop+.007*shoulder*shoulder+.004*rest*(breath+s*bodyLanguage)
+    joints[arm].position.z=-shoulder*(.014+.009*run)-drive*.009-.0037*rest*cos(clock*1.41+s)
+    const arc=(.247+.19*pace+.174*run+.135*effort)*gait*(1+.075*s*bodyLanguage)
     const lift=.5+.5*swing
     const flex=.173+.126*pace*travel+.878*sprint+lift*travel*(.149+.23*run)
     const rear=Math.max(-swing,0)
-    joints[arm].rotation.set(-.095+relax+arc*swing-.116*travel-.139*sprint,
-      s*(.079+travel*.084+lift*.14*sprint),s*(.061+(look.large?.037:0)+travel*.048+.076*rear*sprint))
-    joints[elbow].rotation.set(flex+relax+.075*s*travel*sin(phase-.21),0,0)
+    joints[arm].rotation.set(-.095+relax+arc*swing-.116*travel-.139*sprint-.084*drive,
+      s*(.079+travel*.084+lift*.14*sprint),s*(.061+(look.large?.037:0)+travel*.044+.076*rear*sprint+.067*Math.abs(drive))+.039*turn)
+    const trail=travel*s*sin(lead-.67)
+    joints[elbow].rotation.set(flex+relax+.103*trail+.071*Math.abs(drive),-s*.057*lift*travel,0)
     joints[wrist].rotation.set(-.051+.106*travel*s*sin(phase-.32)-.062*sprint,
       -s*(.093+.11*travel),s*(.021-.084*travel))
     // A loose hand lags the arm; the thumb and fingertips close on
     // slightly different beats as the wrist comes forward.
-    const trail=travel*sin(phase+.48+s*.81)
     joints[wrist].rotation.x+=.084*trail
     joints[thumb].rotation.x=-.16-.316*sprint+.082*trail
     joints[knuckle].rotation.z=-s*(.205+.57*sprint+relax)
     joints[tips].rotation.z=-s*(.338+.642*sprint+relax+.131*trail)
+    joints[index].rotation.z=joints[indexTip].rotation.z=0
+    joints[indexTip].position.set(0,0,0)
   }
 }
 
 // Keep the wrist stable and curl the fingers around two joints. Only the
 // vertices belonging to each hand get these weights, preserving the cuffs.
-function fingers(geo,sides) {
+function fingers(geo,sides,look) {
   const {position,skinIndex,skinWeight}=geo.attributes
+  const split=look.detail?-.057-.011*(look.woman?.868:look.large?1.043:.953):-.081
   for(let i=0;i<position.count;i++){
     const joint=skinIndex.getX(i)
     const side=joint===sides[0].wrist?sides[0]:joint===sides[1].wrist?sides[1]:null
@@ -208,13 +226,15 @@ function fingers(geo,sides) {
       continue
     }
     if(y>.737)continue
+    const base=z<split?side.index:side.knuckle
+    const end=z<split?side.indexTip:side.tips
     if(y>.694){
       const amount=smooth(.737,.706,y)
-      skinIndex.setXY(i,side.wrist,side.knuckle)
+      skinIndex.setXY(i,side.wrist,base)
       skinWeight.setXY(i,1-amount,amount)
     }else{
       const amount=smooth(.694,.676,y)
-      skinIndex.setXY(i,side.knuckle,side.tips)
+      skinIndex.setXY(i,base,end)
       skinWeight.setXY(i,1-amount,amount)
     }
   }
@@ -302,33 +322,25 @@ function fightPose(joints,sides,look,{
 
 // Overlay on a distance-driven gait. Props are authored against the chest
 // joint, so reaching them stays stable during a step, a turn or a nod.
-function converse(joints,sides,look,{time,accent=0,focus=0,cover=0,reading=0,pace=0,attention=0}){
-  const head=joints[2],chest=joints[1]
-  const nod=sin(time*6.84+.31*look.id)
-  head.rotation.y+=focus*.31
-  head.rotation.x-=reading*.43+accent*(.021+.062*nod)+cover*.047
-  head.rotation.z+=accent*.052*cos(time*3.4)
-  chest.rotation.x-=cover*.03+reading*.044
-  chest.rotation.y+=focus*.18+accent*.045*sin(time*5)
+function converse(joints,sides,look,state){
+  const {time,focus=0,cover=0,reading=0,speech}=state
+  socialGesture(joints,sides,look,reach,state)
+  joints[2].rotation.x-=reading*.43+cover*.047
+  joints[1].rotation.x-=cover*.03+reading*.044
   for(const eye of look.gaze){
     joints[eye].rotation.y+=focus*.15
     joints[eye].rotation.x-=reading*.17
   }
-  for(const {s,arm,elbow,wrist,knuckle,tips} of sides){
+  if(cover||reading)for(const {s,arm,elbow,wrist,knuckle,tips} of sides){
     const umbrella=s>0?cover:0,book=reading*(1-umbrella)
-    const beat=.5+.5*sin(time*4.5+.69*s+.56*look.id)
-    const talk=Math.min(1,accent*.9+.23*attention)*(.36+.64*beat)*(1-.57*pace)
-    const free=1-Math.max(book,umbrella)
-    const t=talk*free
-    if(t>0)reach(joints[arm],joints[elbow],joints[wrist],s,s*(.205+.092*beat),1.079+.274*beat,-.363-.063*beat,t,.12)
     if(book>0)reach(joints[arm],joints[elbow],joints[wrist],s,.16*s,1.108,-.347,book,.02)
     if(umbrella>0)reach(joints[arm],joints[elbow],joints[wrist],s,.228,1.249,-.234,umbrella,.01)
-    joints[wrist].rotation.y+=s*(.54*t+.24*book+.71*umbrella)
-    joints[wrist].rotation.x+=.46*t+.29*book
-    joints[knuckle].rotation.z+=s*(.16*t-.64*book-1.01*umbrella)
-    joints[tips].rotation.z+=s*(.21*t-.46*book-.98*umbrella)
+    joints[wrist].rotation.y+=s*(.24*book+.71*umbrella)
+    joints[wrist].rotation.x+=.29*book
+    joints[knuckle].rotation.z-=s*(.64*book+1.01*umbrella)
+    joints[tips].rotation.z-=s*(.46*book+.98*umbrella)
   }
-  if(accent>0)speak(joints,look,accent,time)
+  if(speech)speak(joints,look,speech.level,time,speech)
 }
 
 // Rain, injuries and attention are layered after foot planting. Contact
@@ -417,7 +429,8 @@ export function createWalker(index=0,{portrait=false,campus=false}={}) {
       user.hair=style
     }
   }
-  if(campus||(!look.hero&&!portrait))group.userData.social=state=>converse(joints,sides,look,state)
+  if(portrait)group.userData.serve=counterGesture(joints,sides,look,reach)
+  if(campus||!portrait)group.userData.social=state=>converse(joints,sides,look,state)
   if(!look.hero&&!portrait){
     group.userData.streetPose=streetPose.bind(null,joints,sides,look)
     group.userData.detail=close=>{
@@ -426,7 +439,7 @@ export function createWalker(index=0,{portrait=false,campus=false}={}) {
       mesh.geometry=close?cache.get(high).geo:geo
     }
   }
-  group.userData.talk=(amplitude,seconds)=>speak(joints,look,amplitude,seconds)
+  group.userData.talk=(amplitude,seconds,shape)=>speak(joints,look,amplitude,seconds,shape)
   group.userData.fight=motion=>{
     group.userData.impact?.(motion)
     fightPose(joints,sides,look,motion)

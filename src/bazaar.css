@@ -71,3 +71,6 @@ body.in-bazaar #hud,body.fitting-open .bazaar{display:none}
 .bz-caption{position:absolute;bottom:var(--pad);left:30%;translate:-50% 0;max-width:52%;display:flex;gap:.75em;align-items:baseline;padding:.7em 1.2em;border-radius:.42em;background:#0a1414e0;font-weight:600}
 .bz-caption b{color:var(--lime);white-space:nowrap}
 @media(max-aspect-ratio:19/20){.bz-caption{top:1em;left:50%;bottom:auto;width:max-content;max-width:94vw}}
+.bazaar .bz-listen{display:inline-flex;float:right;margin:0 0 .3em .5em;color:var(--lime);width:2.3rem;height:2.3rem;min-height:0;padding:.43rem;justify-content:center}
+.bz-caption{max-width:48vw}
+@media(max-aspect-ratio:19/20){.bz-caption{max-width:94vw}}

@@ -7,6 +7,8 @@ const root = resolve('arcade')
 const out = join(root, 'build')
 const shots = [
   ['biponi', 'বিপণি বিতান · New Market', 'The market atrium with a red staircase, Jamdani Ghar and Mamar Fuchka'],
+  ['jamdani', 'জামদানি ঘর · Shirin apa', 'Shirin apa at her counter between embroidered panjabis and stacks of fabric'],
+  ['haji', 'হাজী চা ঘর · Haji Tea House', 'Nila approaching a tea counter with glass jars, an illuminated Bangla menu and a kettle'],
   ['goli', 'গলি কাপ · Hatirjheel', 'Two riders on the starting line under a hand-painted Goli Cup banner'],
   ['boishakhi', 'Jamdani Ghar', 'Rafi trying a red and white Boishakhi panjabi'],
   ['curzon', 'Curzon Hall', 'Nila walking towards the red arches of Curzon Hall'],

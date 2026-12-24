@@ -1,12 +1,18 @@
 import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {roomVolume,surfaceGrain,finishSurface} from './shop-interior-light.js'
 
 // Repeated objects (tiles, stock, hardware) share geometry and one draw per finish.
 // A room owns its resources but never the visitor's or the shopkeeper's rig.
-export function roomKit(scene) {
-  const garbage = new Set(), batches = new Map()
+export function roomKit(scene,market=false) {
+  const garbage = new Set(), batches = new Map(), prints=[]
   const own = o => {garbage.add(o); return o}
-  const solid=own(new T.MeshStandardMaterial({roughness:.71}))
-  const metal=own(new T.MeshStandardMaterial({roughness:.27,metalness:.37}))
+  const volume=roomVolume(market),grain=own(surfaceGrain())
+  own(volume.map)
+  const finishMaterial=(args,style)=>own(finishSurface(new T.MeshStandardMaterial(args),volume,grain,style,market))
+  const wood=finishMaterial({roughness:.47},'wood')
+  const solid=finishMaterial({roughness:.73})
+  const metal=finishMaterial({roughness:.26,metalness:.32})
   const glow=own(new T.MeshBasicMaterial({toneMapped:false}))
   const glass=own(new T.MeshStandardMaterial({transparent:true,opacity:.15,depthWrite:false,roughness:.12}))
   const cube=own(new T.BoxGeometry()), plane=own(new T.PlaneGeometry())
@@ -20,6 +26,7 @@ export function roomKit(scene) {
     dummy.position.set(x,y,z);dummy.scale.set(w,h,d)
     dummy.rotation.set(rx||0,ry||0,rz||0,'YXZ')
     dummy.updateMatrix()
+    if(material===solid||material===wood||material===metal)volume.block(dummy.matrix,shape===globe?2:shape===cylinder?1:0)
     batches.get(key).parts.push([dummy.matrix.clone(),new T.Color(color)])
   }
   function box(x,y,z,w,h,d,c,m=solid,ry=0,rx=0,rz=0){piece(cube,m,c,x,y,z,w,h,d,ry,rx,rz)}
@@ -40,9 +47,12 @@ export function roomKit(scene) {
     return map
   }
   function panel(x,y,z,w,h,map,ry=0,rx=0,lit=false){
-    const mat=own(lit?new T.MeshBasicMaterial({map,toneMapped:false}):new T.MeshStandardMaterial({map,roughness:.79}))
+    const floor=rx===-Math.PI/2&&w>7
+    const mat=lit?own(new T.MeshBasicMaterial({map,toneMapped:false})):finishMaterial({map,roughness:floor?.41:.79},floor?'floor':'plain')
     const o=mesh(plane,mat,x,y,z)
+    o.receiveShadow=!lit
     o.scale.set(w,h,1);o.rotation.set(rx,ry,0,'YXZ')
+    if(market)prints.push(o)
     return o
   }
   function light(x,y,z,tint,intensity,distance){
@@ -65,15 +75,37 @@ export function roomKit(scene) {
     return o
   }
   function finish(){
+    // Arcade posters never move after furnishing. Each quad is only four
+    // vertices, so bake those directly rather than allocating an extra
+    // per-instance buffer. Draped clothing has its own geometry.
+    const groups=new Map()
+    for(const o of prints){
+      if(o.geometry!==plane||o.parent!==scene)continue
+      const m=o.material,key=[m.type,m.map.id,m.side,m.alphaTest].join('/')
+      if(!groups.has(key))groups.set(key,[])
+      groups.get(key).push(o)
+    }
+    for(const group of groups.values()){
+      if(group.length<2)continue
+      const first=group[0]
+      const parts=group.map(o=>{
+        o.updateMatrix();scene.remove(o)
+        return plane.clone().applyMatrix4(o.matrix)
+      })
+      mesh(own(mergeGeometries(parts)),first.material,0,0,0).receiveShadow=first.receiveShadow
+      for(const part of parts)part.dispose()
+    }
+    prints.length=0
     for(const {shape,material,parts} of batches.values()){
       const o=own(new T.InstancedMesh(shape,material,parts.length))
       parts.forEach(([matrix,col],i)=>{o.setMatrixAt(i,matrix);o.setColorAt(i,col)})
+      o.receiveShadow=material.isMeshStandardMaterial===true
       scene.add(o)
     }
     batches.clear()
   }
   function dispose(){for(const item of garbage)item.dispose(); garbage.clear()}
-  return {own,solid,metal,glow,glass,box,cyl,oval,ring,mesh,texture,panel,light,shadow,sprite,feet,finish,dispose}
+  return {own,solid,wood,metal,glow,glass,box,cyl,oval,ring,mesh,texture,panel,light,shadow,sprite,feet,finish,dispose}
 }
 
 export function text(ctx,words,x,y,size,color,width,font='Anton',align='center'){

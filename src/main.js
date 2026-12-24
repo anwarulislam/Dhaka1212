@@ -148,6 +148,7 @@ function panel(name){
   if(name&&game?.footTalk?.active)game.footTalk.close()
   if(game?.traffic?.patrol?.detained&&['phone','activities','map'].includes(name))return
   if(game?.takeover.busy&&['phone','map'].includes(name))return
+  if(dialog==='activities'&&name!=='activities'&&game?.outings?.companion)game.stopPlaceVoice?.()
   game?.clearKeys()
   dialog=name
   const sheet=$('panel')

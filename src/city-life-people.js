@@ -3,7 +3,7 @@ import {districtStyle} from './district.js'
 import {campusGear} from './human-campus.js'
 import {awning,toAwning,injury} from './human-street.js'
 import {createWalker} from './streetlife-people.js'
-import {passerby} from './foot-talk-life.js'
+import {passerby,residentSlot} from './foot-talk-life.js'
 import {decalTexture} from './world.js'
 import {clamp,delta} from './routes.js'
 
@@ -33,7 +33,9 @@ export function createCrowd(scene,city,graph,random){
   const shadow=new T.MeshBasicMaterial({map:decalTexture('#141108',.37),transparent:true,depthWrite:false,opacity:.79})
   const foot=new T.PlaneGeometry(.95,.61).rotateX(-Math.PI/2)
   const people=Array.from({length:40},(_,i)=>{
-    const body=createWalker(3+((i*7+2)%11))
+    const slot=residentSlot(i)
+    const body=slot===7?createWalker(4,{campus:true}):createWalker(3+slot)
+    if(slot===7)body.userData.setOutfit(0x168176)
     body.userData.street=true
     body.children[0].layers.set(1)
     const gear=campusGear(body,{role:'visitor',seed:i*7})
@@ -79,6 +81,7 @@ export function createCrowd(scene,city,graph,random){
     w.shelter=null;w.seek=w.cover=w.shield=0;w.hurt.clear()
     w.gear(false,false,false)
     w.speed=.87+random()*.68
+    w.pace=wait?0:1
     w.engaged=w.returning=false
     w.body.scale.setScalar(.963+random()*.094)
     w.body.userData.engaged=false;w.body.userData.witness=null
@@ -175,7 +178,7 @@ export function createCrowd(scene,city,graph,random){
   function advance(w,dt,g){
     const b=w.body,p=w.path,x=b.position.x,z=b.position.z
     if(b.userData.engaged){
-      w.engaged=true;w.gear(false,false,false)
+      w.engaged=true;w.pace=0;w.gear(false,false,false)
       w.shelter=null;w.cover=w.shield=0
       return
     }
@@ -183,6 +186,7 @@ export function createCrowd(scene,city,graph,random){
     const pain=w.hurt.advance(dt)
     const local=b.userData.local
     if(!p.half&&!w.returning&&(local.waiting||local.pauseUntil>g.time)&&!(b.userData.witness?.until>g.time)){
+      w.pace=0
       const yaw=Math.atan2(x-g.pos.x,z-g.pos.z)
       b.rotation.y+=delta(b.rotation.y,yaw)*(1-Math.exp(-dt*7.2))
       b.userData.travel(0,dt,g.time+w.i,w.i*.149)
@@ -230,7 +234,15 @@ export function createCrowd(scene,city,graph,random){
           w.wait=.35
         }else{
           const hurry=rain?(w.i%3===0?1.65:1.15):1
-          w.t+=w.speed*w.dir*dt*(reacting&&!call?2.52:react?1.63:hurry)*(1-.32*pain)
+          // Accelerate after a pause and shorten the last steps before
+          // a turn. Cross the road at speed until reaching the kerb.
+          const left=w.dir===1?p.length-w.t:w.t
+          const clearance=left<.48?.21+.79*T.MathUtils.smoothstep(left,0,.48):1
+          const heading=Math.atan2(-w.dir*p.dx,-w.dir*p.dz)
+          const facing=T.MathUtils.smoothstep(Math.cos(b.rotation.y-heading),-.05,.93)
+          const target=clearance*facing*(reacting&&!call?2.52:react?1.63:hurry)
+          w.pace=T.MathUtils.damp(w.pace,target,reacting||wary?12:7.3,dt)
+          w.t+=w.speed*w.dir*dt*w.pace*(1-.32*pain)
         }
         if(w.t<0||w.t>p.length){
           w.dir*=-1
@@ -241,6 +253,7 @@ export function createCrowd(scene,city,graph,random){
       at(w)
     }
     const back=w.returning
+    if(w.wait>0)w.pace=0
     let speed=w.wait<=0?w.speed:0
     let yaw=Math.atan2(-w.dir*p.dx,-w.dir*p.dz)
     if(back){
@@ -259,7 +272,7 @@ export function createCrowd(scene,city,graph,random){
     }
     if(shelterYaw!==undefined)yaw=shelterYaw
     else if(call)yaw=Math.atan2(x-incident.x,z-incident.z)
-    else if(!speed&&d2(g.pos,b.position)<3.1**2)yaw=Math.atan2(b.position.x-g.pos.x,b.position.z-g.pos.z)
+    else if(!speed&&w.wait>.23&&d2(g.pos,b.position)<3.1**2)yaw=Math.atan2(b.position.x-g.pos.x,b.position.z-g.pos.z)
     const focus=delta(b.rotation.y,Math.atan2(b.position.x-g.pos.x,b.position.z-g.pos.z))
     b.rotation.y+=delta(b.rotation.y,yaw)*(1-Math.exp(-dt*7.2))
     b.children[0].castShadow=d2(g.pos,b.position)<28**2

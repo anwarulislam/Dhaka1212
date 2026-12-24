@@ -11,7 +11,7 @@ const profiles=[
   ['Jui','জুঁই','Florist','রজনীগন্ধার দাম বাড়ছে, বিয়ার সিজন তো।','Tuberoses cost more these days. Wedding season.'],
   ['Mita','মিতা','Tailor','ব্লাউজ লাগবে কালকে, মাপ দেবে আজকে। বলেন তো কী করি?','They want a blouse tomorrow and gave me the measurements today!'],
   ['Hannan','হান্নান','Bus conductor','সারাদিন খালি খুচরা খুঁজি। ছুটির দিনও অভ্যাস যায় না!','I’m always hunting for change, even on my day off the bus.'],
-  ['Shakil','শাকিল','Club cricketer','আজকে বলটা ছাদে উঠছে। এখন বাড়িওয়ালারে কে ডাকে?','We hit the ball onto the roof. Who’s going to tell the landlord?'],
+  ['Shakila','শাকিলা','Club cricketer','আজকে বলটা ছাদে উঠছে। এখন বাড়িওয়ালারে কে ডাকে?','We hit the ball onto the roof. Who’s going to tell the landlord?'],
   ['Raka','রাকা','Nurse','ডিউটি শেষ। এখন এক কাপ কড়া চা হলেই হয়।','Shift’s over. Now all I need is a strong cup of tea.'],
   ['Aziz','আজিজ','Watch repairer','ঢাকার বাসের সময় আমার ঘড়িতে মেলে না।','My watches never seem to agree with the bus timetable.'],
   ['Kamal','কামাল','Bookbinder','বই বাঁধাই করি। পড়ার ফুরসত কই?','I bind books for a living. Who has time to read them?']
@@ -30,10 +30,11 @@ const work=[
   ['পুরোনো বই থেকে মাঝেমধ্যে চিঠি বের হয়। আলাদা করে ফেরত দিই।','I find letters tucked into old books. I always hand them back separately.']
 ]
 export const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
+export const residentSlot=i=>(i*7+2)%profiles.length
 export function passerby(i,path){
-  const id=(i*7+2)%11
+  const id=residentSlot(i)
   const [name,bn,job,...hello]=profiles[id]
-  return {name,bn,job,hello,path,seed:i,offence:null,greeted:false,gossip:0,waiting:false,helped:false,pauseUntil:0}
+  return {id,name,bn,job,hello,work:work[id],path,seed:i,offence:null,greeted:false,gossip:0,waiting:false,helped:false,pauseUntil:0}
 }
 
 const streets={
@@ -90,7 +91,7 @@ export function answer(m,action,g){
       ['আমারে দৌড়াইতে হইব কেন? বাস তো আপনি ছাড়ছেন না!','Why should I run? You’re not driving the bus!']
   }
   if(action==='news')return localNews(g,m)
-  if(m.greeted)return work[(m.seed*7+2)%11]
+  if(m.greeted)return m.work
   m.greeted=true
   return m.hello
 }

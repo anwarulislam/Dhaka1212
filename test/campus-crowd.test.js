@@ -83,6 +83,9 @@ test('conversation and umbrellas follow the host and disengage when the interact
   const dry=gear()
   g.rain=true
   g.speakingSite='dmc'
+  advance(list,6)
+  assert.equal(jaw(0),0)
+  g.placeSpeech=()=>({level:.64,round:.1,wide:.4,closed:0,accent:.45})
   advance(list,30)
   assert.ok(jaw(0)<-.005)
   assert.equal(jaw(1),0)

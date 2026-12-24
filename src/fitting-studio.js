@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {Batch} from './streetlife-geometry.js'
 import {rng,TAU,PI,sin,cos} from './human-geometry.js'
+import {finishSurface,roomVolume,surfaceGrain} from './shop-interior-light.js'
 
 const wood=0x4b2b21,brass=0xc58b54,ink=0x311d1b
 const rolls=[0x8f252b,0xe2b873,0x287678,0xe29534,0x453552,0x244771,0xaf5140,0x9ca86a,0xf1d3a3,0x60344b]
@@ -28,20 +29,42 @@ function medallion(ctx,x,y,r){
   ctx.restore()
 }
 
-function backdrop(ctx,n){
+function backdrop(ctx,n,salon=false){
   const bg=ctx.createRadialGradient(n*.5,n*.52,0,n*.5,n*.52,n*.45)
-  bg.addColorStop(0,'#6fa29a');bg.addColorStop(.63,'#285255');bg.addColorStop(1,'#0e2227')
+  bg.addColorStop(0,salon?'#476167':'#6fa29a');bg.addColorStop(.63,salon?'#132732':'#285255');bg.addColorStop(1,'#0e2227')
   ctx.fillStyle=bg;ctx.fillRect(0,0,n,n)
-  for(let i=0;i<20;i++)for(let j=0;j<20;j++){
-    ctx.fillStyle='#f7e6b51d'
-    medallion(ctx,i*n/20,j*n/20,n/40)
-    medallion(ctx,(i+.5)*n/20,(j+.5)*n/20,n/90)
+  if(salon){
+    for(let x=0;x<n;x+=21){
+      ctx.fillStyle='#8dbfca19';ctx.fillRect(x,0,13,n)
+      ctx.fillStyle='#090e194f';ctx.fillRect(x+13,0,4,n)
+    }
+    ctx.fillStyle='#e3bc7d'
+    for(const side of [-1,1])for(let i=0;i<3;i++)for(const dir of [-1,1]){
+      ctx.save()
+      ctx.translate(512+side*94,424);ctx.scale(.51,.51);ctx.rotate(dir*(i+.5)*PI/7)
+      ctx.beginPath();ctx.moveTo(0,0)
+      ctx.bezierCurveTo(-31,-29,-5,-56,0,-74)
+      ctx.bezierCurveTo(7,-60,32,-24,0,0);ctx.fill()
+      ctx.restore()
+    }
+  }else{
+    for(let i=0;i<20;i++)for(let j=0;j<20;j++){
+      ctx.fillStyle='#f7e6b51d'
+      medallion(ctx,i*n/20,j*n/20,n/40)
+      medallion(ctx,(i+.5)*n/20,(j+.5)*n/20,n/90)
+    }
+  }
+  // Recess in the wall, under the moulding around the lamps.
+  for(let i=0;i<18;i++){
+    ctx.lineWidth=i*4+12;ctx.strokeStyle='#14080512'
+    ctx.beginPath();ctx.moveTo(314,839)
+    ctx.arc(512,435,198,PI,TAU);ctx.lineTo(710,839);ctx.stroke()
   }
   // Painted pools of light beneath the opal bulbs.
   bulbs((x,y)=>{
     const a=(.5+x/4)*n,b=(.5+(1.2-y)/4)*n
-    const glow=ctx.createRadialGradient(a,b,0,a,b,96)
-    glow.addColorStop(0,'#fff4d7');glow.addColorStop(.19,'#ffd69f9f');glow.addColorStop(1,'#eda15a00')
+    const glow=ctx.createRadialGradient(a,b,0,a,b,79)
+    glow.addColorStop(0,'#fff4d7');glow.addColorStop(.19,'#ffca85cc');glow.addColorStop(1,'#ea964400')
     ctx.fillStyle=glow;ctx.fillRect(a-96,b-96,192,192)
   })
 }
@@ -73,7 +96,7 @@ function carpet(ctx,n){
   ctx.fillStyle=shadow;ctx.fillRect(-337,-337,674,674)
 }
 
-function shelves(salon){
+function shelves(salon,finish){
   const b=new Batch(),rand=rng(246)
   const box=(...args)=>b.box(...args)
   for(const s of [-1,1]){
@@ -111,7 +134,7 @@ function shelves(salon){
       }
     }
   }
-  return b.mesh(new T.MeshStandardMaterial({vertexColors:true,roughness:.72}),false)
+  return b.mesh(finish({vertexColors:true,roughness:salon?.35:.72}),false)
 }
 
 // Reuse one room, camera, shadow map and wardrobe for all fitting visits.
@@ -120,10 +143,34 @@ export function fittingStudio(){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.05,12)
   scene.background=new T.Color(0x091a1c)
   const b=new Batch(),lit=new Batch()
+  // The two displays are mounted to the same cabinetry. Bake only the
+  // obstructions common to both layouts to avoid leftover bottle shadows.
+  const field=roomVolume(),grain=surfaceGrain(),matrix=new T.Matrix4()
+  const block=(x,y,z,w,h,d)=>field.block(matrix.makeScale(w,h,d).setPosition(x,y,z))
+  const finish=(params,style)=>finishSurface(new T.MeshStandardMaterial(params),field,grain,style)
+  block(0,1.36,-1.246,8,2.8,.078)
+  block(0,-.06,0,8,.08,4)
+  for(const s of [-1,1]){
+    for(let i=0;i<=6;i++)block(s*1.586,.087+i*.429,-.966,1.29,.051,.52)
+    for(const edge of [-1,1])block(s*1.586+.659*edge,1.33,-.96,.066,2.66,.52)
+    // Fluted wood panelling beyond the display, visible in wide windows.
+    b.box(s*3.16,1.38,-1.152,1.84,2.82,.11,ink)
+    for(let i=0;i<24;i++){
+      const x=s*(2.33+i*.076)
+      b.box(x,1.38,-1.045,.045,2.82,.12,i%3===0?0x663521:wood)
+      if(i%5===0)b.box(x,1.38,-.98,.009,2.82,.01,brass)
+    }
+    for(const y of [.07,2.62]){
+      b.box(s*3.18,y,-.9,1.86,.2,.16,ink)
+      b.box(s*3.18,y+.059,-.811,1.86,.016,.015,brass)
+    }
+    b.box(s*1.586,2.668,-.96,1.42,.083,.65,wood)
+  }
   const floor=paint(1024,carpet)
-  const rug=new T.Mesh(new T.CircleGeometry(.894,96),new T.MeshStandardMaterial({map:floor}))
+  const rug=new T.Mesh(new T.CircleGeometry(.894,96),finish({map:floor}))
   rug.rotation.x=-PI/2;rug.position.y=-.016;rug.receiveShadow=true
-  const wall=new T.Mesh(new T.PlaneGeometry(4,4),new T.MeshStandardMaterial({map:paint(1024,backdrop)}))
+  const clothWall=paint(1024,backdrop),salonWall=paint(1024,(ctx,n)=>backdrop(ctx,n,true))
+  const wall=new T.Mesh(new T.PlaneGeometry(4,4),finish({map:clothWall}))
   wall.position.set(0,1.2,-1.208)
   const rand=rng(113)
   for(let i=0;i<38;i++){
@@ -140,7 +187,7 @@ export function fittingStudio(){
     b.oval(x,y,-1.145,.044,.044,.029,brass,14)
     lit.oval(x,y,-1.105,.038,.038,.039,0xffebc9,16)
   })
-  const frame=b.mesh(new T.MeshStandardMaterial({vertexColors:true,roughness:.71}),false)
+  const frame=b.mesh(finish({vertexColors:true,roughness:.54},'wood'),false)
   frame.receiveShadow=true
   const bulbsMesh=lit.mesh(new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),false)
   const key=new T.DirectionalLight(0xffe7cd,2.27)
@@ -151,7 +198,10 @@ export function fittingStudio(){
   const rim=new T.DirectionalLight(0xffd091,3.18)
   rim.position.set(1.53,1.56,-2.13)
   const fill=new T.HemisphereLight(0xe1efff,0xe8c39f,1.55)
-  const cloth=shelves(false),salon=shelves(true)
+  const cloth=shelves(false,finish),salon=shelves(true,finish)
   scene.add(wall,rug,frame,bulbsMesh,key,key.target,rim,fill,cloth,salon)
-  return {scene,camera,show(mode){salon.visible=mode==='salon';cloth.visible=!salon.visible}}
+  return {scene,camera,show(mode){
+    salon.visible=mode==='salon';cloth.visible=!salon.visible
+    wall.material.map=salon.visible?salonWall:clothWall
+  }}
 }

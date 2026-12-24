@@ -28,7 +28,15 @@ Each standalone build includes the engine, city, fonts and audio and works offli
 
 [Compare the streets, crew and garage locally](preview/Street-Comparison.html) · [View the road network](preview/Network.jpg)
 
-## বিপণি বিতান · New Market in version 0.10
+## পথে আড্ডা · Bangla conversations in version 0.11
+
+Walk up to someone and press **E**. Ask about their work, apologise for a joke or offer a snack to a campus contact. At New Market, tap the speaker to replay a line. At Puthighar, choose **Hear riddle** before answering. Choose **Settings → Subtitles → বাংলা** for Bangla dialogue choices.
+
+![Shirin apa showing the fabrics at Jamdani Ghar](arcade/shots/jamdani.jpg)
+
+The new recordings cover 11 street roles, six shoppers, six market stalls and four voices shared across campus and landmark encounters. Voices are AI performances in Bangla. Characters share recordings by role. The game analyses the playing audio to animate mouths and faces. Vowel shapes are approximate and accents and pronunciation can vary. A missing audio file leaves the dialogue readable.
+
+## বিপণি বিতান · New Market
 
 ![New Market ground floor with a stairway and textile, mobile and fuchka counters](arcade/shots/biponi.jpg)
 
@@ -192,6 +200,7 @@ The Apple silicon job normally builds on an Intel Mac and verifies the ARM64 exe
 | `npm run mac:intel` | Build the Intel Mac app on macOS. |
 | `npm run windows` | Build the Windows x64 app on Windows. |
 | `npm test` | Run district, metro, map connectivity, combat, handling, route, checkpoint and progression tests |
+| `node scripts/check-dialogue.mjs` | Decode the street, market and shop recordings with FFmpeg and check cue boundaries, silence and mouth response. |
 | `node scripts/explore.mjs http://127.0.0.1:1212/` | Test the new activities, TSC dialogue, photos, metro, ferry and ambulance with regular controls. Add `mobile` for touch or use `mac` instead of the URL for the packaged Apple silicon app. |
 | `node scripts/free-roam.mjs` | Verify all three crew portraits and the five garage vehicles. Enter the Mirpur cricket ground on foot and test weather and photography. |
 | `node scripts/districts.mjs` | Capture all three free-roam district starts. |

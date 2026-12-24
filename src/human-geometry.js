@@ -284,30 +284,38 @@ export function tailoredMaterial(){
         diffuseColor.rgb*=1.+skinMask*vec3(.064,-.075,-.103)*coarse.g;
         // Skin oil favours the brow and bridge. Use bind-space positions
         // so fine pigment and roughness never slide over the moving skin.
-        float face=skinMask*smoothstep(1.48,1.58,textile.y)*(1.-smoothstep(-.09,-.06,textile.z));
+        float face=skinMask*smoothstep(1.476,1.553,textile.y)*(1.-smoothstep(-.081,-.041,textile.z));
         float bridge=(1.-smoothstep(.012,.044,abs(textile.x)));
         float oil=face*max(.8*smoothstep(1.627,1.663,textile.y),bridge);
         float flush=face*smoothstep(.017,.04,abs(textile.x))*(1.-smoothstep(.007,.026,abs(textile.y-1.588)));
-        diffuseColor.rgb*=1.+vec3(.092,-.043,-.075)*flush+vec3(.045,.016,-.012)*oil;
+        diffuseColor.rgb*=1.+vec3(.054,-.024,-.051)*flush+vec3(.025,.014,-.006)*oil;
+        // A little chromatic scattering keeps the eye sockets, philtrum
+        // and ears warm in shadow without bleaching the skin pigment.
+        float lum=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(lum),face*.054);
+        float mouth=face*(1.-smoothstep(.015,.026,abs(textile.x)))
+          *(1.-smoothstep(.005,.012,abs(textile.y-1.542)))
+          *(1.-smoothstep(-.109,-.096,textile.z));
         float freckles=face*smoothstep(.27,.48,coarse.r)*smoothstep(.31,.48,fine.g);
         diffuseColor.rgb*=1.-freckles*vec3(.27,.34,.32);
       `)
       .replace('#include <roughnessmap_fragment>',`
         #include <roughnessmap_fragment>
-        roughnessFactor=clamp(.83-skinMask*.278-metalMask*.59-glassMask*.69-leatherMask*.31-hairMask*.224-oil*.104+grain*.167+coarse.r*.12-strands*.419,.13,.94);
+        roughnessFactor=clamp(.83-skinMask*.254-metalMask*.59-glassMask*.69-leatherMask*.31-hairMask*.18-oil*.107+grain*.143+coarse.r*.115-strands*.343-mouth*.201,.13,.94);
       `).replace('#include <metalnessmap_fragment>',`
         #include <metalnessmap_fragment>
         metalnessFactor=metalMask*.72+glassMask*.26;
       `).replace('#include <normal_fragment_maps>',`
         #include <normal_fragment_maps>
         vec3 fibre=vec3(fine.rg+coarse.rg*.49,0.);
-        normal=normalize(normal+(fibre-normal*dot(fibre,normal))*(.084+.109*leatherMask+.09*denimMask+.009*skinMask+warp));
+        normal=normalize(normal+(fibre-normal*dot(fibre,normal))*(.084+.109*leatherMask+.09*denimMask-.039*face+warp));
       `).replace('#include <opaque_fragment>',`
         // A soft warm bounce in the skin's grazing angles keeps lower lids,
         // ears and fingers readable under the cool light of shop windows.
         float contour=1.-abs(dot(normal,normalize(vViewPosition)));
         float wrap=contour*contour;
-        outgoingLight.rgb+=skinMask*diffuseColor.rgb*(.095+vec3(.31,.126,.076)*wrap);
+        outgoingLight.rgb+=skinMask*diffuseColor.rgb*(.094+vec3(.31,.126,.076)*wrap);
+        outgoingLight.rgb+=face*sqrt(max(diffuseColor.rgb,vec3(0.)))*vec3(.025,.018,.016)*(1.+.9*wrap);
         // Soft grazing sheen catches cotton and the edge of individual
         // hair ribbons. Keep it tied to incoming light in dark interiors.
         outgoingLight.rgb*=1.+wrap*(cotton*.14+groomMask*(.33+.21*strands));
@@ -322,7 +330,7 @@ export function tailoredMaterial(){
         #include <opaque_fragment>
       `)
   }
-  material.customProgramCacheKey=()=> 'human-tailoring-v9'
+  material.customProgramCacheKey=()=> 'human-tailoring-v10'
   return material
 }
 

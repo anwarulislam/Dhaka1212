@@ -141,6 +141,32 @@ export function lattice(k){
   })
 }
 
+// Recessed pierced screens beneath the stairs. The dark backing is opaque
+// so a low camera cannot see the back of a tread through the metalwork.
+export function jaali(k){
+  return k.texture(384,512,(c,w,h)=>{
+    const shadow=c.createLinearGradient(0,0,0,h)
+    shadow.addColorStop(0,'#140f0e');shadow.addColorStop(.46,'#492619');shadow.addColorStop(1,'#1b1618')
+    c.fillStyle=shadow;c.fillRect(0,0,w,h)
+    for(let row=0;row<9;row++)for(let col=0;col<7;col++){
+      const x=col*64,y=row*64
+      c.save();c.translate(x,y)
+      for(let i=0;i<4;i++){
+        c.rotate(pi/2)
+        c.strokeStyle='#a76534';c.lineWidth=6
+        c.beginPath();c.moveTo(0,-36)
+        c.lineTo(10,-22);c.lineTo(22,-22);c.lineTo(22,-10);c.lineTo(36,0);c.stroke()
+        c.strokeStyle='#d3a75c';c.lineWidth=2;c.stroke()
+      }
+      star(c,0,0,16,'#d98a45');star(c,0,0,11,'#672e19')
+      c.restore()
+    }
+    c.strokeStyle='#1c372c';c.lineWidth=22;c.strokeRect(0,0,w,h)
+    c.strokeStyle='#e8934d';c.lineWidth=3;c.strokeRect(15,15,w-30,h-30)
+    speckle(c,w,h,9200)
+  })
+}
+
 export function pennants(k){
   return k.texture(1024,96,(c,w,h)=>{
     const dyes=['#d14633','#eeb241','#1d8778','#f3dcb9','#a8354b','#e36b27']

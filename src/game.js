@@ -85,9 +85,10 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.saveWallet=g.shops.save
     const {createOutings}=await import('./outings.js')
     g.outings=createOutings(g,scene,cam,panel)
-    const [{createFootTalk},{createFitting},{createBazaar}]=await Promise.all([
-      import('./foot-talk.js'),import('./fitting.js'),import('./bazaar.js')
+    const [{createFootTalk},{createFitting},{createBazaar},{createPeopleVoices}]=await Promise.all([
+      import('./foot-talk.js'),import('./fitting.js'),import('./bazaar.js'),import('./people-voices.js')
     ])
+    g.peopleVoices=createPeopleVoices(g)
     g.footTalk=createFootTalk(g,cam,actors)
     g.fitting=createFitting(g,renderer)
     g.bazaar=createBazaar(g,renderer,scene,actors)
@@ -308,7 +309,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   }
   g.reset=(story,choice)=>{
     if(g.onBoat)disembark()
-    g.fitting?.close();g.bazaar?.leave(true);g.footTalk?.reset()
+    g.fitting?.close();g.bazaar?.leave(true);g.footTalk?.reset();g.peopleVoices?.stop()
     g.takeover.reset();g.shops?.leave(true);g.heist.reset();g.combat.reset();mixer.reset();clear();train?.dispose();train=null;look=0;tilt=0;lookTime=0;walkDistance=0
     if(driven){scene.remove(driven.rig);driven.rig.children[1].geometry.dispose()}
     traffic.reset()
@@ -668,7 +669,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(g.photo.active)return g.photo.frame()
     if(g.fitting?.active)return g.fitting.frame(dt)
     if(g.bazaar?.inside)return g.bazaar.frame(dt)
-    if(g.footTalk?.active){g.footTalk.frame(dt);render(g);return}
+    if(g.footTalk?.active){g.footTalk.frame(dt);mixer.update(settings,g,true);render(g);return}
     if(g.shops?.inside)return g.shops.frame(dt)
     if(g.rally?.active)dt=g.rally.scale(dt)
     g.time+=dt

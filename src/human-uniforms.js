@@ -9,6 +9,7 @@ const wardrobe={
   7:[0xf0efe8,0x168891],
   8:[0x461f32,0xe6bf7c],
   9:[0x2c4256,0xdb502f],
+  10:[0x393c40,0xbc7952],
   11:[0xf6bb5e,0x604284],
   12:[0xefe2bb,0xc79e61],
   13:[0x9a4742,0xf1d398]
@@ -78,7 +79,7 @@ export function uniform(b,look,body){
     }
   }
   b.kind=cloth
-  if(id!==12&&id!==6){
+  if(id!==12&&id!==6&&id!==10){
     // Bridge shoulder cloth to the neck with a sewn, rounded edge.
     const collar=(u,t)=>{
       const a=TAU*u
@@ -130,6 +131,26 @@ export function uniform(b,look,body){
       b.kind=cloth
       for(let j=0;j<3;j++)edge(t=>body((t-.5)*(.53-.06*j),1.207+.018*j,.021),.0043,denim)
     }
+  }else if(id===10){
+    // A salon tunic with a piped diagonal closure. Scissors and comb
+    // are part of the pocket so they stay with the chest on a reach.
+    mandarin(0x2a3039,scarf)
+    for(const d of [0,.046])edge(t=>body(-.084-.62*(1-(1-t)**4)-d,1.415-.471*t,.006),d?.0012:.0027,d?scarf:0x13171e,32)
+    for(let j=0;j<5;j++){
+      const t=j*.178+.099
+      button(-.084-.62*(1-(1-t)**4),1.415-.471*t,0xc58e58,.0043)
+    }
+    const [x,y,z]=body(.441,1.265,.012)
+    b.kind=metal
+    for(const s of signs){
+      b.tube([x+s*.01,y-.014,z],[x-s*.014,y+.048,z],.0029,0xb3b5b3,7)
+      edge(t=>[x-s*.017+.0096*sin(TAU*t),y+.055+.012*cos(TAU*t),z],.00255,0xc5c6bc)
+    }
+    b.box(x+.031,y+.027,z+.005,.006,.067,.004,0xd3ac75)
+    for(let j=0;j<13;j++)b.box(x+.041,y+.006+j*.004,z+.005,.018,.002,.003,0xe4bb81)
+    pocket(.526,1.185,0x181d23)
+    edge(t=>body(.28+.492*t,1.267,.017),.0023,scarf)
+    for(const sign of signs)edge(t=>body(sign*.8,1.042+.015*sin(t*PI)+.06*t,.009),.0025,scarf)
   }else if(id===13){
     lapels(shirt,0xb96850)
     pocket(.568,1.18,shirt)

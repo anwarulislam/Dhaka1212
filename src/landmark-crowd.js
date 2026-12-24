@@ -206,15 +206,16 @@ export function createCampusCrowd(g,scene){
       actor.userData.travel(state.moved,elapsed,time,offset)
       state.moved=0;state.elapsed=0
       const responding=who?g.speakingSite===p.a.id:p.host&&g.speakingSite===p.a.id
-      const speaking=responding||peer&&Math.sin(now*1.21+peer.offset+offset)*(seed<peer.identity.seed?1:-1)>.04
-      const talk=speaking?.49+.25*Math.sin(time*16.31)+.23*Math.sin(time*9.8):0
+      const speech=responding?g.placeSpeech?.(elapsed):undefined
+      const speaking=speech?.level>0||peer&&Math.sin(now*1.21+peer.offset+offset)*(seed<peer.identity.seed?1:-1)>.04
+      const talk=speech?.accent??(speaking?.44:0)
       const umbrella=!who&&!!g.rain&&distance<34&&seed%5!==1&&live.y<.25
       const reading=!near&&!speaking&&!umbrella&&state.pace<.1&&state.identity.role==='student'&&Math.sin(time*.55)>.15
       state.read=damp(state.read,+reading,10,elapsed)
       state.wet=damp(state.wet,+umbrella,12,elapsed)
       state.talk=damp(state.talk,talk,21,elapsed)
       state.gear(distance<34,state.read>.72,state.wet>.58)
-      actor.userData.social({time,accent:state.talk,focus:Math.sin(delta),cover:state.wet,
+      actor.userData.social({time,speech,accent:state.talk,focus:Math.sin(delta),cover:state.wet,
         reading:state.read,pace:who?0:clamp(state.pace),attention:near?1:0})
     }
   }

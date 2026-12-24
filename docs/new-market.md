@@ -31,7 +31,10 @@ Use **WASD** to walk, hold **Shift** to run, drag or use the left and right arro
 - Look for a name on the sidewalk. Greet someone, ask about work, listen to gossip or get directions to an open business or landmark. A rude joke changes the next exchange. Try apologising. Reactions last while the resident is on that route.
 - When someone mentions a red bag, follow the indicator, pick it up with **E**, then return it to them for 15 followers. Stay in the neighbourhood while helping.
 - Tea shops, bakeries, pharmacies, garages, electronics shops, booksellers and tailors have two physical displays each. Walk close and press **E** or use **Q/R**. Tailors also offer a fitting room. Gyms and hotels retain their front desks.
-- Bangla speech at the textile, phone and book counters uses existing game performances. New shopper and sidewalk conversations are text with gestures. Choose **Settings → Subtitles** for Bangla dialogue choices.
+- Walk up to any shopper or counter and press **E** to hear them speak Bangla. Tap the speaker beside a line to hear it again. At the book stall you can listen to the daily riddle before answering. Switch between English and Bangla under **Settings → Subtitles** and adjust speech under **Voice volume**.
+- Street and campus conversations also have recorded replies. Characters use a shared cast of AI voices. Their lips, jaw and gestures follow the playing sound. Mouth shapes are approximate, and you may hear an occasional change in pronunciation or delivery.
+
+![Nila at Haji Tea House](../arcade/shots/haji.jpg)
 
 ## Gameplay study
 
