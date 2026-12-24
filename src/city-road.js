@@ -1,0 +1,178 @@
+import * as T from 'three'
+import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
+import {Batch} from './streetlife-geometry.js'
+import {atmosphere,roads} from './world.js'
+import {projection} from './city.js'
+import {createCricket} from './cricket.js'
+import {createMetro} from './metro.js'
+import {districtStyle} from './district.js'
+
+const tau=Math.PI*2
+const mesh=(scene,mat)=>{
+  const obj=new T.Mesh(new T.BufferGeometry(),mat)
+  scene.add(obj);obj.receiveShadow=true
+  return obj
+}
+function set(object,geo){
+  const old=object.geometry
+  object.geometry=geo
+  old.dispose()
+}
+function districtMesh(city,centre,road,paint,walk,bank){
+  const deck=new Batch(),marks=new Batch(),paving=new Batch(),rail=new Batch()
+  const junctions=new Set(),distances=[]
+  for(const edge of city.nearby(centre.x,centre.z,315)){
+    const {start:a,end:b,length:l,rank}=edge,w=edge.width*.5
+    const depth=projection(centre.x,centre.z,edge).distance
+    if(depth>306)continue
+    const u=edge.dx/l,v=edge.dz/l
+    const pt=(s,t,y)=>[a.x+u*s-v*t,y,a.z+v*s+u*t]
+    const surface=(batch,s,t,i,j,y,col)=>batch.quad(pt(s,i,y),pt(s,j,y),pt(t,j,y),pt(t,i,y),col)
+    surface(deck,0,l,-w,w,0,0xffffff)
+    distances.push(-w,w,w,w,w,w,-w,w)
+    junctions.add(a);junctions.add(b)
+    if(depth>206)continue
+    const start=a.links.length>2?Math.max(...a.links.map(v=>v.width))*.56+1:0
+    const end=b.links.length>2?Math.max(...b.links.map(v=>v.width))*.56+1:0
+    const nearby=city.nearby((a.x+b.x)*.5,(a.z+b.z)*.5,l/2+14)
+    const stripe=(s,e,t,r,col)=>{
+      if(e<=s)return
+      const conflicts=nearby.filter(q=>{
+        if(q===edge||q.width<edge.width)return false
+        if(q.width===edge.width&&q.id>edge.id)return false
+        if((q.start===a||q.start===b||q.end===a||q.end===b)&&Math.abs(u*q.dx+v*q.dz)/q.length>.92)return false
+        return true
+      })
+      for(let q=s;q<e;q+=3.6){
+        const end=Math.min(q+3.6,e),[x,,z]=pt((q+end)/2,t,0)
+        if(conflicts.some(e=>projection(x,z,e).distance<e.width*.5+.16))continue
+        surface(marks,q,end,t-r,t+r,.012,col)
+      }
+    }
+    if(rank>0){
+      const yellow=rank>1?0xecaf46:0xceb988
+      stripe(start,l-end,0,.07,yellow)
+      if(rank>=3)stripe(start,l-end,-.23,.058,yellow)
+      for(const side of [-1,1]){
+        stripe(start,l-end,side*(w-.48),.054,0xdad8ca)
+        if(w>=6.4)for(let s=start;s<l-end;s+=6.5)stripe(s,Math.min(l-end,s+2.83),side*w*.49,.061,0xc9c9bc)
+      }
+      if(w>=6&&l-start-end>9){
+        for(const base of [start?start+1.35:null,end?l-end-1.35:null])if(base!==null){
+          for(let s=-w+.76;s<w-.7;s+=.91)surface(marks,base-.91,base+.91,s,s+.5,.018,0xd1d1bd)
+        }
+      }
+    }
+    const free=(x,z)=>!nearby.some(e=>{
+      if(e===edge)return false
+      const qx=x-e.start.x,qz=z-e.start.z
+      const k=Math.max(0,Math.min(1,(qx*e.dx+qz*e.dz)/(e.length**2)))
+      return (qx-k*e.dx)**2+(qz-k*e.dz)**2<(e.width*.5+.36)**2
+    })
+    const style=districtStyle((a.x+b.x)*.5,(a.z+b.z)*.5)
+    const n=Math.ceil(l/(depth<90?1.32:4)),step=l/n
+    for(const side of [-1,1]){
+      const t=side*w,out=side*(w+2.74)
+      let fence=false
+      for(let i=0;i<n;i++){
+        const s=i*step,e=s+step,d=(s+e)*.5,[x,,z]=pt(d,t,0)
+        if(!free(x,z)||!free(x-v*side*1.66,z+u*side*1.66))continue
+        const tint=style==='old'?[0x766252,0x6d6158,0x65574d][i%3]
+          :style==='gulshan'?((i+edge.id)%2?0x333f43:0xeeeae1)
+          :((i+edge.id)%2?0x363e40:0xebbd6c)
+        const shade=[0x81776b,0x82796e,0x897e70,0x84796d][(i*3+edge.id)%4]
+        surface(paving,s,e,t,out,.128,style==='gulshan'?(i%2?0xc2c1ba:0xbec0ba):style==='old'?(i%3?0x937461:0xa0846e):style==='mirpur'?0xb29981:shade)
+        if(depth<95){
+          paving.quad(pt(s,t,-.06),pt(s,t,.14),pt(e,t,.14),pt(e,t,-.06),tint)
+          surface(paving,s,e,t,t+side*.18,.14,tint)
+          surface(paving,s,s+.016,t,out,.134,0x332e2a)
+          surface(paving,s,e,t+side*1.38,t+side*1.4,.134,0x3c3935)
+        }
+        const [xx,,zz]=pt(d,out+side*1.4,0)
+        fence=city.isWater(xx,zz)
+        if(fence){
+          rail.tube(pt(s,out,.12),pt(s,out,1.18),.059,0x3c494a,6)
+          for(const y of [.56,1.11])rail.tube(pt(s,out,y),pt(e,out,y),.046,0x4f6665,5)
+        }
+
+      }
+    }
+  }
+  for(const p of junctions){
+    const radius=Math.max(...p.links.map(e=>e.width))*.5
+    const pt=a=>[p.x+Math.cos(a)*radius,0,p.z+Math.sin(a)*radius]
+    for(let j=0;j<24;j++)distances.push(0,radius)
+    for(let i=0;i<12;i+=2)deck.quad([p.x,0,p.z],pt((i+2)*tau/12),pt((i+1)*tau/12),pt(i*tau/12),0xffffff)
+  }
+  // Reflector's projection expects a plane facing +Z locally. Reuse world
+  // UVs across all overlapping street pieces to keep junctions seamless.
+  const geo=deck.geometry()
+  geo.setAttribute('laneDist',new T.Float32BufferAttribute(distances,2))
+  const sidewalk=paving.geometry()
+  const v=sidewalk.attributes.position,uvs=sidewalk.attributes.uv
+  for(let i=0;i<v.count;i++)uvs.setXY(i,v.getX(i)/3+v.getY(i),v.getZ(i)/3+v.getY(i))
+  const {position,uv}=geo.attributes
+  for(let i=0;i<position.count;i++)uv.setXY(i,position.getX(i)/342,-position.getZ(i)/342)
+  geo.rotateX(Math.PI/2)
+  set(road,geo);set(paint,marks.geometry());set(walk,sidewalk);set(bank,rail.geometry())
+}
+function terrain(scene,city,maps){
+  const field=mesh(scene,new T.MeshLambertMaterial({color:0x80705a,map:maps[0]}))
+  field.geometry=new T.PlaneGeometry(1000,1000).rotateX(-Math.PI/2)
+  field.position.y=-.085
+  const water=mesh(scene,new T.MeshStandardMaterial({color:0x315755,metalness:.34,roughness:.186,normalMap:maps[1],normalScale:new T.Vector2(.77,.39),side:T.DoubleSide}))
+  const greens=mesh(scene,new T.MeshLambertMaterial({color:0x678945,side:T.DoubleSide,map:maps[0]}))
+  const tick={value:0}
+  water.material.onBeforeCompile=shader=>{
+    shader.uniforms.clock=tick
+    shader.fragmentShader='uniform float clock;\n'+shader.fragmentShader.replace('#include <normal_fragment_maps>',`
+      vec2 a=texture2D(normalMap,vNormalMapUv*vec2(.215,.49)+clock*vec2(.014,.009)).rg-.5;
+      vec2 b=texture2D(normalMap,vNormalMapUv.yx*vec2(.6,.22)-clock*.019).gr-.5;
+      normal=normalize(mat3(viewMatrix)*normalize(vec3((a.x+b.x)*.68,1.,(a.y+b.y)*.58)));
+    `)
+  }
+  const rebuild=(list,height)=>{
+    const geo=new T.BufferGeometry(),verts=[],indices=[],uv=[]
+    for(const ps of list){
+      const base=verts.length/3,shape=[]
+      for(let i=0;i<ps.length-2;i+=2){
+        const x=ps[i],z=ps[i+1]
+        verts.push(x,height,z);uv.push(x/342,z/342)
+        shape.push(new T.Vector2(x,z))
+      }
+      for(const [i,j,k] of T.ShapeUtils.triangulateShape(shape,[]))indices.push(i+base,k+base,j+base)
+    }
+    geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+    geo.setIndex(indices);geo.computeVertexNormals()
+    return geo
+  }
+  return (pos,time,rebuildNow)=>{
+    tick.value=time
+    if(rebuildNow){
+      field.position.set(pos.x,-.085,pos.z)
+      set(water,rebuild(city.waterAt(pos.x,pos.z,415),-.029))
+      set(greens,rebuild(city.parkAt(pos.x,pos.z,415),-.05))
+    }
+  }
+}
+export async function cityRoads(scene,city){
+  const loader=new T.TextureLoader()
+  const [sky,...maps]=await Promise.all([new HDRLoader().loadAsync('/texture/sky.hdr'),...['diff','nor_gl','rough'].map(k=>loader.loadAsync('/texture/road_'+k+'.jpg'))])
+  const weather=atmosphere(scene,sky),asphalt=roads(scene,...maps,true)
+  const marks=mesh(scene,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,opacity:.63,depthWrite:false}))
+  const grit=maps[2].clone()
+  grit.repeat.set(1,1);grit.needsUpdate=true
+  const walk=mesh(scene,new T.MeshLambertMaterial({vertexColors:true,map:grit,color:new T.Color(1.6,1.6,1.6),side:T.DoubleSide}))
+  const bank=mesh(scene,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+  const land=terrain(scene,city,maps),metro=createMetro(scene,grit),cricket=createCricket(scene,grit)
+  let x=Infinity,z=Infinity
+  return (dt,g)=>{
+    const rain=weather(dt,g),p=g.pos
+    const refresh=(p.x-x)**2+(p.z-z)**2>58**2
+    if(refresh){
+      x=p.x;z=p.z;districtMesh(city,p,asphalt.road,marks,walk,bank)
+    }
+    land(p,g.time,refresh);metro(dt,g);cricket(dt,g)
+    asphalt(g.time,rain,g.settings.quality)
+  }
+}

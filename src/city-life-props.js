@@ -1,0 +1,278 @@
+import * as T from 'three'
+import {districtKits,paintDistrictProps} from './district-props.js'
+import {districtStyle} from './district.js'
+import {closestPier} from './metro-corridor.js'
+import {Batch} from './streetlife-geometry.js'
+import {atlas,rigPole,cables,tree,cart,flutter} from './streetlife.js'
+import {decalTexture} from './world.js'
+
+function seeded(n){
+  let seed=Math.imul(n,31337)+856
+  return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+}
+
+// All poles use one text sheet. Each face has a fixed row so turning a
+// corner doesn't allocate new materials or fetch any remote street labels.
+function streetNames(scene){
+  const limit=24,row=72,w=512
+  const canvas=document.createElement('canvas')
+  canvas.width=w;canvas.height=row*limit
+  const ctx=canvas.getContext('2d')
+  const tex=new T.CanvasTexture(canvas)
+  tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
+  const positions=new T.BufferAttribute(new Float32Array(limit*12),3)
+  const uv=new T.BufferAttribute(new Float32Array(limit*8),2)
+  const geo=new T.BufferGeometry(),indexes=[]
+  for(let i=0;i<limit;i++){
+    const k=i*4,top=1-(i+.022)/limit,bottom=1-(i+.977)/limit
+    uv.setXY(k,0,bottom);uv.setXY(k+1,1,bottom);uv.setXY(k+2,1,top);uv.setXY(k+3,0,top)
+    indexes.push(k,k+1,k+2,k,k+2,k+3)
+  }
+  geo.setIndex(indexes);geo.setAttribute('position',positions);geo.setAttribute('uv',uv)
+  const signs=new T.Mesh(geo,new T.MeshBasicMaterial({map:tex}))
+  signs.frustumCulled=false;scene.add(signs)
+  const labels=[]
+  return list=>{
+    const count=Math.min(limit,list.length)
+    let changed=false
+    for(let i=0;i<count;i++){
+      const {x,z,dx,dz,name}=list[i]
+      const k=i*4
+      for(let j=0;j<4;j++){
+        const r=(j===1||j===2)?1.62:-1.62
+        positions.setXYZ(k+j,x+dz*r+dx*.19,j<2?3.86:4.42,z-dx*r+dz*.19)
+      }
+      if(labels[i]===name)continue
+      labels[i]=name
+      changed=true
+      const y=row*i
+      ctx.fillStyle='#075949';ctx.fillRect(0,y,w,row)
+      ctx.strokeStyle='#fff7d9';ctx.lineWidth=2;ctx.strokeRect(5,y+5,w-10,row-10)
+      ctx.textAlign='center';ctx.textBaseline='middle'
+      ctx.fillStyle='#fff8e8';ctx.font='bold 43px "Barlow Condensed","Noto Sans Bengali",sans-serif'
+      ctx.fillText(name,254,y+row*.51,w-44)
+    }
+    geo.setDrawRange(0,count*6)
+    positions.needsUpdate=true
+    if(changed)tex.needsUpdate=true
+  }
+}
+
+// Over-water spans have their own swept lamp columns and linear lights.
+// No suspended telephone wires, market stalls or street trees on the deck.
+function bridgeLamp(column,light){
+  const base=8.55,steel=0x58666a,trim=0xdedcca
+  column.tube([base,.128,0],[base,.88,0],.238,steel,10,.187,true)
+  column.tube([base,.81,0],[base,5.9,0],.154,steel,10,.084,true)
+  for(const y of [.53,.61,.69])column.tube([base,y,0],[base,y+.04,0],.235,0xd6a962,10)
+  let a=[base,5.9,0]
+  for(let i=1;i<=13;i++){
+    const theta=i*Math.PI/26
+    const b=[base-3.36*(1-Math.cos(theta)),5.9+1.69*Math.sin(theta),0]
+    column.tube(a,b,.105,trim,8)
+    light.tube([a[0]-.082,a[1]-.088,0],[b[0]-.082,b[1]-.088,0],.047,0x91f7e8,6)
+    a=b
+  }
+  column.tube([base,5,0],[base-2.13,7.45,0],.044,steel,6)
+  column.box(5.19,7.565,0,.98,.095,.36,steel)
+  light.box(5.19,7.483,0,.92,.079,.317,0xffdca2)
+}
+
+export function createStreetProps(scene,city,graph){
+  const rand=seeded(1212),map=atlas(rand)
+  paintDistrictProps(map,seeded(7273))
+  const solid=new T.MeshLambertMaterial({map,side:T.DoubleSide,vertexColors:true})
+  const leaves=new T.MeshLambertMaterial({map,side:T.DoubleSide,vertexColors:true,alphaTest:.37})
+  const lights=new T.MeshBasicMaterial({map,vertexColors:true,color:new T.Color(1.8,1.6,1.24)})
+  const halo=decalTexture('#ffc174',.1)
+  const glow=new T.PointsMaterial({map:halo,blending:T.AdditiveBlending,depthWrite:false,transparent:true,size:3.3,fog:true})
+  const wash=new T.MeshBasicMaterial({map:halo,blending:T.AdditiveBlending,depthWrite:false,transparent:true})
+  const glowPositions=new T.BufferAttribute(new Float32Array(72*3),3)
+  const glowMesh=new T.Points(new T.BufferGeometry().setAttribute('position',glowPositions),glow)
+  glowMesh.frustumCulled=false;scene.add(glowMesh)
+  const displayNames=streetNames(scene),all=[]
+  function instances(batch,material,n,cast=false){
+    const geo=batch instanceof Batch?batch.geometry():batch
+    const mesh=new T.InstancedMesh(geo,material,n)
+    mesh.castShadow=cast;mesh.receiveShadow=true
+    // Transparent and cutout foliage, wires and stall microgeometry are
+    // smaller than a pixel in the wet-road buffer.
+    if(cast||material===solid)mesh.layers.set(1)
+    mesh.frustumCulled=false;mesh.count=0
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    all.push(mesh);scene.add(mesh)
+    return mesh
+  }
+  const pool=instances(new T.PlaneGeometry(10,13).rotateX(-Math.PI/2),wash,72)
+  const posts=new Batch(),lamps=new Batch(),harness=new Batch(),flags=new Batch()
+  rigPole(posts,lamps,0,true,true)
+  cables(harness,0,24,rand)
+  flutter(flags,0,0,rand)
+  const supports=instances(posts,solid,72,true),bulbs=instances(lamps,lights,72)
+  const wires=instances(harness,solid,72),banners=instances(flags,solid,16)
+  const column=new Batch(),strip=new Batch(),rail=new Batch()
+  bridgeLamp(column,strip)
+  rail.tube([8.55,.835,0],[8.55,.835,24],.051,0xff8041,5)
+  const bridgePosts=instances(column,solid,44,true),bridgeLight=instances(strip,lights,44),bridgeRail=instances(rail,lights,44)
+  const trees=[],carts=[]
+  for(let i=0;i<3;i++){
+    const bark=new Batch(),leaf=new Batch(),booth=new Batch()
+    tree(bark,leaf,rand,0);cart(booth,0,rand)
+    trees.push([instances(bark,solid,38,true),instances(leaf,leaves,38,true)])
+    carts.push(instances(booth,solid,9,true))
+  }
+  const kit=districtKits(instances,solid,leaves,lights,seeded(2567))
+  function placeKit(key,x,z,dx,dz,width=1){
+    for(const m of kit.groups[key])put(m,x,z,dx,dz,0,width)
+  }
+  // A common instanced mesh keeps tiny street details out of the road
+  // rebuilding path. The origin is at the lamp column, .53m off the curb.
+  const scraps=new Batch(),metal=new Batch(),cast=0x2a3031
+  const debris=seeded(99035)
+  for(let i=0;i<31;i++){
+    const x=-.58-debris()**2*1.21,z=debris()*15.8-7.9,s=.025+debris()**3*.074
+    const col=[0xb2a990,0xd8d1b4,0x6a513e,0xafa48d,0x674333,0xa27a56,0xa19d87][i%7]
+    scraps.quad([x-s,.016,z-.5*s],[x,.014,z-s],[x+s,.023,z+s*.36],[x,.016,z+s],col)
+  }
+  metal.box(-.854,.009,0,.504,.018,.83,cast)
+  for(let i=-6;i<=6;i++)metal.box(-.854,.023,.062*i,.462,.009,.024,0x646769)
+  for(const side of [-1,1])metal.box(-.854+side*.233,.023,0,.034,.011,.79,0x606163)
+  const lid=new Batch()
+  lid.tube([0,.003,0],[0,.019,0],.39,0x3a3a38,24,.39,true)
+  lid.tube([0,.019,0],[0,.024,0],.337,0x535555,24,.337,true)
+  for(let j=-4;j<=4;j++)for(let k=-4;k<=4;k++)if(j*j+k*k<21)lid.box(j*.065,.027,k*.065,.026,.008,.046,0x353332)
+  const litter=instances(scraps,solid,42),drains=instances(metal,solid,42),covers=instances(lid,solid,8)
+  const matrix=new T.Matrix4(),scale=new T.Vector3()
+  function put(mesh,x,z,dx,dz,origin=0,width=1,length=1,h=0){
+    if(mesh.count===mesh.instanceMatrix.count)return
+    matrix.makeRotationY(Math.atan2(dx,dz))
+    if(width!==1||length!==1)matrix.scale(scale.set(width,1,length))
+    matrix.setPosition(x-origin*dz*width,h,z+origin*dx*width)
+    mesh.setMatrixAt(mesh.count++,matrix)
+  }
+  const cache=new Map()
+  function generate(e){
+    if(cache.has(e))return cache.get(e)
+    const out=[]
+    if(cache.size>1400)cache.clear()
+    cache.set(e,out)
+    const random=seeded(e.id+1)
+    const gap=node=>graph.links(node).length>2?Math.max(6,...graph.links(node).map(s=>s.width*.5+1.2)):1.55
+    const a=gap(e.start),b=e.length-gap(e.end),length=b-a
+    if(length<0)return out
+    const dx=e.dx/e.length,dz=e.dz/e.length
+    const x=(e.start.x+e.end.x)/2,z=(e.start.z+e.end.z)/2
+    const bridge=e.length>34&&city.isWater(x,z)&&city.isWater(x+dz*12,z-dx*12)&&city.isWater(x-dz*12,z+dx*12)
+    const area=districtStyle(x,z)
+    const market=area==='old',garden=area==='gulshan',sports=area==='mirpur'
+    const count=Math.max(1,Math.ceil(length/(bridge?19:market?21:garden?24:27)))
+    const step=length/count
+    for(const side of [1,-1]){
+      const along=(i)=>a+step*(i+.25)
+      const point=(t,offset)=>({x:e.start.x+t*dx+side*dz*(e.width*.5+offset),z:e.start.z+t*dz-side*dx*(e.width*.5+offset)})
+      let prev
+      const isOpen=p=>!city.surface(p.x,p.z,.14)&&!closestPier(p.x,p.z,4.6)
+      for(let i=0;i<count;i++){
+        const t=along(i),p=point(t,.53)
+        if(isOpen(p)){
+          const post={...p,type:'pole',dx:dx*side,dz:dz*side,width:e.width,edge:e,side,bridge,area,
+            flag:side===1&&step>10&&e.rank<5&&!garden&&!sports&&random()<(market?.75:.105)&&isOpen(point(t,-e.width-.53)),
+            plate:e.name&&i%3===0&&side===1}
+          if(prev&&step>10){
+            if(side===1)prev.wire=step
+            else post.wire=step
+          }
+          if(step>10||length>8||random()<.42)out.push(post)
+          prev=post
+        }else prev=null
+        if(step<9||bridge)continue
+        if(garden&&step>12){
+          for(const f of [.195,.534,.84]){
+            const q=point(t+f*step,.61)
+            if(t+f*step>b||!isOpen(q))continue
+            const type=f===.534?((i+(side===1?1:0))%3===1?'tree':'palm'):'bed'
+            out.push({...q,type,dx:dx*side,dz:dz*side,style:(i+1)%3})
+          }
+        }else{
+          const q=point(t+.48*step,.63)
+          if(isOpen(q)){
+            const type=market?['spice','cart','tea','spice','tea','tree'][(i+(side===1?0:2)+e.id)%6]
+              :sports?(random()<.24?'tree':random()<.57?'cart':'tea')
+              :random()<.18&&e.kind!=='motorway'?'cart':'tree'
+            out.push({...q,type,dx:dx*side,dz:dz*side,style:Math.floor(random()*3)})
+          }
+        }
+      }
+    }
+    return out
+  }
+  function rebuild(pos,edges){
+    for(const mesh of all)mesh.count=0
+    const choices=[]
+    for(const e of edges){
+      for(const p of generate(e)){
+        const d=(pos.x-p.x)**2+(pos.z-p.z)**2
+        if(d<(p.type==='pole'?114:p.type==='tree'||p.type==='palm'?98:66)**2){p.range=d;choices.push(p)}
+      }
+    }
+    choices.sort((a,b)=>a.range-b.range)
+    const plates=[],used=new Set()
+    let n=0
+    for(const p of choices){
+      const {x,z,dx,dz,type,style}=p
+      if(kit.groups[type]){
+        placeKit(type,x,z,dx,dz)
+      }else if(type==='tree'){
+        for(const mesh of trees[style])put(mesh,x,z,dx,dz,8.57)
+      }else if(type==='cart'){
+        put(carts[style],x,z,dx,dz,9.98)
+      }else if(n<72){
+        if(p.bridge){
+          put(bridgePosts,x,z,dx,dz,8.55)
+          put(bridgeLight,x,z,dx,dz,8.55)
+          if(p.wire)put(bridgeRail,x+2.21*dz,z-2.21*dx,dx,dz,8.55,1,p.wire/24)
+        }else if(p.area==='gulshan'||p.area==='mirpur'){
+          placeKit(p.area==='gulshan'?'garden':'sports',x,z,dx,dz)
+        }else{
+          put(supports,x,z,dx,dz,8.55)
+          put(bulbs,x,z,dx,dz,8.55)
+          if(p.wire)put(wires,x,z,dx,dz,8.55,1,p.wire/24)
+          if(p.flag){
+            put(banners,x,z,dx,dz,8.55,(p.width+1.06)/17.1)
+            if(p.area==='old')placeKit('strings',x,z,dx,dz,(p.width+1.06)/10)
+          }
+        }
+        if(!p.bridge&&p.range<55**2){
+          put(drains,x,z,dx,dz)
+          if(p.area!=='gulshan')put(litter,x,z,dx,dz)
+          if(p.side===1&&p.edge.id%2&&p.wire){
+            const off=p.width*.36
+            put(covers,x-dz*off,z+dx*off,dx,dz)
+          }
+        }
+        const lx=x-3.36*dz,lz=z+3.36*dx
+        glowPositions.setXYZ(n++,lx,7.36,lz)
+        put(pool,lx,lz,dx,dz,0,1,1,.032)
+        if(p.plate&&!used.has(p.edge.id)){
+          const name=p.edge.name
+          plates.push({x,z,dx,dz,name},{x,z,dx:-dx,dz:-dz,name})
+          used.add(p.edge.id)
+        }
+      }
+    }
+    for(const mesh of all){
+      mesh.instanceMatrix.needsUpdate=true
+      mesh.visible=mesh.count>0
+    }
+    glowPositions.needsUpdate=true;glowMesh.geometry.setDrawRange(0,n)
+    displayNames(plates)
+  }
+  function light(g){
+    const power=g.blackout?0:Math.max(0,1-(scene.fog?.color.r??1))
+    for(const mesh of kit.lit)mesh.visible=mesh.count>0&&!g.blackout
+    bulbs.visible=bridgeRail.visible=bridgeLight.visible=!g.blackout
+    glowMesh.visible=pool.visible=power>.1
+    glow.opacity=power*.67;wash.opacity=power*.19
+  }
+  return {rebuild,light}
+}

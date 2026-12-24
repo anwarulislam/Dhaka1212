@@ -1,0 +1,498 @@
+import * as T from 'three'
+import {cricketGround} from './cricket.js'
+import {createCombat} from './combat.js'
+import {motionEffects} from './motion.js'
+import {starts} from './start.js'
+import {createPhoto} from './photo.js'
+import {createFinish} from './finish.js'
+import {buildWorld,decalTexture} from './world.js'
+import {drive,suspension} from './handling.js'
+import {createWalker} from './streetlife.js'
+import {automobile,createTraffic,stats,overlap} from './traffic.js'
+import {pt,dist,delta,lerp,clamp,closest,accessible,blocks,obstructed} from './routes.js'
+import {addStory,characters,script} from './story.js'
+import {createHud} from './hud.js'
+import {createRiverRun} from './boat.js'
+import {createHeist,briefcase} from './heist.js'
+import {createTrainRun} from './train.js'
+
+const V=T.Vector3
+const chaseCameras=['Chase','Wide','Hood'],skies=['Dynamic','Sunset','Monsoon','Night']
+const stations=['Radio off','Dhaka Beats  ·  98.6','Rock City  ·  102.1','মাটির গান  ·  94.2']
+const TAU=2*Math.PI
+export async function createGame({settings,report,mixer,panel,metro=false}){
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(59,innerWidth/innerHeight,.085,490)
+  if(metro)cam.layers.enable(1) // Fine details omitted from the road reflection
+  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false})
+  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
+  const render=createFinish(renderer,scene,cam)
+  const canvas=renderer.domElement
+  document.getElementById('game').appendChild(canvas)
+  const g={settings,mixer,pos:new V(-3,0,59),yaw:0,time:0,keys:new Set(),type:'bike',radio:1,closed:[],story:false}
+  addStory(g)
+  let updateWorld,life
+  if(metro){
+    await report('Reading the Dhaka street network',14)
+    const {loadCity}=await import('./city.js')
+    const {cityRoads}=await import('./city-road.js')
+    const {createCityLife}=await import('./city-life.js')
+    const {createBuildings,loadFootprints}=await import('./city-buildings.js')
+    const city=g.city=await loadCity()
+    await report('Laying roads and riverbanks',39)
+    const roads=await cityRoads(scene,city)
+    await report('Opening the neighbourhoods',60)
+    await loadFootprints()
+    const buildings=createBuildings(scene,city)
+    life=createCityLife(scene,city)
+    updateWorld=(dt,g)=>{roads(dt,g);buildings(dt,g.time,g.blackout,g.pos)}
+  }else updateWorld=await buildWorld(scene,report)
+  g.canvas=canvas
+  await report('Starting traffic',83)
+  const traffic=g.traffic=life||createTraffic(scene)
+  const effects=motionEffects(scene)
+  const actors=characters.map((_,i)=>createWalker(i)),friends=characters.map((_,i)=>createWalker(i))
+  const wedding=[createWalker(8),createWalker(10)]
+  wedding[1].add(briefcase())
+  for(const a of [...actors,...friends,...wedding]){a.visible=false;scene.add(a)}
+  const shade=new T.MeshBasicMaterial({map:decalTexture('#0c0805',.43),transparent:true,opacity:.8,depthWrite:false})
+  const feet=new T.PlaneGeometry(.94,.74)
+  for(const a of [...actors,...friends,...wedding]){
+    const shadow=new T.Mesh(feet,shade);shadow.rotation.x=-Math.PI/2;shadow.position.y=.018;a.add(shadow)
+  }
+  const boat=metro?null:createRiverRun(scene)
+  g.heist=metro?{reset(){},frame(){},offer(){return null}}:createHeist(g,scene)
+  const walkable=(x,z)=>metro?!!g.city.surface(x,z,2.44)||cricketGround(x,z):accessible(x,z,9.97)&&!obstructed(x,z,g.closed,.26)
+  g.combat=createCombat(g,scene,actors,walkable)
+  if(metro){
+    g.prompt=()=>g.type==='foot'&&g.nearCar()?['F','Enter '+g.nearCar().type.toUpperCase()]:null
+    g.interact=()=>{}
+  }
+  const hud=createHud(g,scene,cam,panel)
+  const foot={...stats('foot'),type:'foot',pos:g.pos,yaw:0}
+  let driven,train,look=0,lookTime=0,drag=false,phase=0,tilt=0
+  const pressed=(a,b)=>g.keys.has(a)||g.keys.has(b)
+  const clear=()=>{g.keys.clear();drag=false}
+  g.clearKeys=clear
+  const resize=()=>{
+    cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
+    const max=settings.quality==='High'?(metro?1600:1900):settings.quality==='Ultra'?2880:1240
+    renderer.setPixelRatio(Math.min(devicePixelRatio,max/innerWidth,2))
+    renderer.setSize(innerWidth,innerHeight,false)
+  }
+  window.addEventListener('resize',resize)
+  g.applySettings=()=>{resize();localStorage.setItem('dhaka-settings',JSON.stringify(settings))}
+  resize()
+  let dragDistance=0
+  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=true;dragDistance=0}
+  canvas.onpointermove=e=>{
+    if(!drag)return
+    dragDistance+=Math.abs(e.movementX)+Math.abs(e.movementY)
+    if(g.type==='foot'){
+      g.camYaw-=e.movementX*.007
+      if(Math.abs(g.speed)<.15)g.yaw=g.camYaw
+    }else look-=e.movementX*.008
+    tilt=clamp(tilt+e.movementY*.004,-.56,1.04);lookTime=1.5
+  }
+  canvas.onpointerup=e=>{
+    if(drag&&dragDistance<8&&e.button===0&&g.type==='foot'&&!g.photo.active)g.combat.attack()
+    drag=false
+  }
+  canvas.onlostpointercapture=()=>drag=false
+  canvas.oncontextmenu=e=>e.preventDefault()
+  const mount=c=>{
+    g.exiting=false;look=tilt=0;g.camYaw=c.yaw;g.motion=suspension();driven=c;c.obj.visible=true;g.type=c.type;g.body=c;g.speed=0;g.yaw=c.yaw;g.pos.copy(c.pos)
+    c.obj.userData.setRider(true);c.obj.userData.setPersona(g.persona)
+    c.rig.visible=true
+  }
+  function unmount(){
+    if(Math.abs(g.speed)>1){
+      g.exiting=true
+      g.alert('Braking to get out…',1.7)
+      return
+    }
+    let spot
+    for(const offset of [0,-.72,.72,-driven.l*.5,driven.l*.5]){
+      for(const sign of [1,-1]){
+        const side=(driven.w/2+.77)*sign
+        const x=g.pos.x+Math.cos(g.yaw)*side+Math.sin(g.yaw)*offset
+        const z=g.pos.z-Math.sin(g.yaw)*side+Math.cos(g.yaw)*offset
+        if(!walkable(x,z))continue
+        if(traffic.parked.some(c=>overlap({...foot,pos:{x,z}},c)))continue
+        spot={x,z};break
+      }
+      if(spot)break
+    }
+    if(!spot)spot=metro?g.city.nearest(g.pos.x,g.pos.z):closest(g.pos)
+    g.exiting=false;look=tilt=0;g.camYaw=g.yaw
+    driven.obj.userData.setRider(false)
+    driven.obj.rotation.z=driven.obj.rotation.x=0;driven.obj.userData.animate(0,g.time,false,0,0)
+    driven.rig.visible=true;traffic.parked.push(driven)
+    g.pos.set(spot.x,0,spot.z);g.alert('On foot  ·  WASD to move  ·  J to punch',2.4)
+    driven=null;g.type='foot';g.body=foot;g.speed=0
+  }
+  g.nearCar=()=>traffic.parked.filter(c=>dist(c.pos,g.pos)<2.6+c.l*.38).sort((a,b)=>dist(a.pos,g.pos)-dist(b.pos,g.pos))[0]
+  g.recover=()=>{
+    const a=metro?g.city.nearest(g.pos.x,g.pos.z):closest(g.pos),vertical=a.edge.start.x===a.edge.end.x
+    g.pos.set(a.x,0,a.z)
+    const tangent=Math.atan2(a.edge.start.x-a.edge.end.x,a.edge.start.z-a.edge.end.z)
+    g.yaw=Math.cos(g.yaw-tangent)>=0?tangent:tangent+Math.PI
+    g.motion=suspension()
+    if(!metro&&a.z< -235&&Math.cos(g.yaw)>.9)g.yaw=Math.PI
+    if(!metro&&a.z>335&&Math.cos(g.yaw)<-.9)g.yaw=0
+    if(obstructed(g.pos.x,g.pos.z,g.closed)){
+      if(vertical)g.pos.z+=16
+      else g.pos.x+=4
+    }
+    g.speed=0;g.camYaw=g.yaw;g.immunity=1.4;look=0
+    if(driven){driven.pos.copy(g.pos);driven.yaw=driven.rig.rotation.y=g.yaw}
+  }
+  g.fastTravel=point=>{
+    if(!metro||g.knockedOut)return
+    if(g.heat>0){g.alert('Lose the police to fast travel');return}
+    clear();g.combat.reset()
+    const a=g.city.nearest(point.x,point.z)
+    g.pos.set(a.x,0,a.z);g.yaw=Math.atan2(-a.edge.dx,-a.edge.dz)
+    g.recover()
+    if(Number.isFinite(point.yaw)){
+      g.yaw=g.camYaw=point.yaw
+      g.pos.set(point.x,0,point.z)
+      if(driven){driven.pos.copy(g.pos);driven.yaw=driven.rig.rotation.y=g.yaw}
+    }
+    g.exiting=false;g.waypoint=null;g.pathTime=0;g.target=null
+    panel('');g.frame(0);g.alert(g.city.district(g.pos)+'  ·  '+(a.edge.name||'Dhaka'))
+  }
+  let moored
+  g.board=()=>{
+    clear();g.heist.reset()
+    moored={pos:g.pos.clone(),yaw:g.yaw,type:g.type,body:g.body}
+    if(driven)driven.rig.visible=false
+    for(const a of actors)a.visible=false
+    g.waypoint=null;g.onBoat=true;g.type='speedboat';g.pathTime=0;g.talkTime=0
+    boat.start(g.persona)
+    g.banner('Sadarghat Express','Pass every gold gate  ·  ৳3,000')
+  }
+  function disembark(result){
+    boat.stop();clear();g.pos.copy(moored.pos);g.yaw=g.camYaw=moored.yaw
+    g.type=moored.type;g.body=moored.body;g.speed=g.timer=0
+    g.onBoat=false;g.target=null;g.pathTime=0
+    if(driven)driven.rig.visible=true
+    if(result==='won'){
+      g.cash+=3000;g.rep+=220;g.banner('Cargo delivered','৳3,000  ·  +220 rep')
+      g.post('Sadarghat • A speedboat just left the river police in its wake.')
+    }else g.alert(result==='lost'?'Out of time  ·  Try the run again':'Returned to the landing')
+  }
+  g.photograph=()=>{
+    if(g.viewfinder){
+      render(g)
+      const c=document.createElement('canvas');c.width=600;c.height=330
+      c.getContext('2d').drawImage(canvas,0,0,600,330)
+      g.evidence=c.toDataURL('image/jpeg',.89)
+      g.alert('Photograph saved  ·  P to view')
+    }
+    canvas.animate([{filter:'brightness(8)'},{filter:'none'}],{duration:390})
+    mixer.effect('ui')
+  }
+  g.startTrain=()=>{
+    clear();g.speed=0;g.onTrain=true;g.gap=18;g.trainRetry=0
+    train=createTrainRun(renderer);train.start(g.persona)
+    g.bannerTime=0;g.alertTime=0
+    mixer.update(settings,g,true)
+  }
+  g.reset=(story,choice)=>{
+    if(g.onBoat)disembark()
+    g.heist.reset();g.combat.reset();mixer.reset();clear();train?.dispose();train=null;look=0;tilt=0;lookTime=0;phase=0
+    if(driven){scene.remove(driven.rig);driven.rig.children[1].geometry.dispose()}
+    traffic.reset()
+    const saved=story?JSON.parse(localStorage.getItem('dhaka-story')||'null'):null
+    Object.assign(g,{story,onBoat:false,viewfinder:false,evidence:null,step:0,beat:null,speed:0,yaw:0,time:0,arrest:0,heat:0,pursuit:0,radio:1,rep:120,contacts:2,cash:1250,persona:0,line:null,talkTime:0,alertTime:0,bannerTime:0,timer:0,race:0,nextTea:0,pathTime:0,waypoint:null,target:null,immunity:1,shake:0,onTrain:false,posts:['Dhaka Desk • Three childhood friends linked to the robbery at Kazi Group.','Radio 1212 • Night racing returns to Hatirjheel. Look for the chequered flag.']})
+    if(saved)for(const key of ['step','cash','rep','contacts','persona','evidence'])g[key]=saved[key]
+    if(choice)g.persona=choice.persona
+    const vehicle=saved?.type&&saved.type!=='foot'?saved.type:choice?.type||'bike'
+    const start=metro?g.city.spawn(choice?.location??0):saved?.step?saved:starts[choice?.location]??starts[0]
+    mount(automobile(scene,vehicle,choice?.color??0xd21f16,true,start.x,start.z,start.yaw))
+    if(choice?.walk||saved?.type==='foot')unmount()
+    g.camYaw=g.yaw
+    if(story)g.beginStep()
+    else if(!choice?.walk)g.alert(metro?'Welcome to Dhaka  ·  ঢাকা':'Free roam  ·  Press M to set a destination',4)
+    g.frame(0)
+  }
+  g.input=(code,down)=>{
+    if(g.heist.busy){g.heist.input(code,down);return}
+    if(!down){g.keys.delete(code);return}
+    if(g.knockedOut)return
+    g.keys.add(code)
+    if(g.onTrain)return
+    if(g.onBoat){if(code==='KeyR')disembark();return}
+    if(/^Digit[123]$/.test(code)){
+      g.persona=+code.at(-1)-1;driven?.obj.userData.setPersona(g.persona)
+      const p=characters[g.persona]
+      g.alert(p.name+'  ·  '+p.ability)
+    }
+    if(code==='KeyJ')g.combat.attack()
+    if(code==='KeyE'&&(!g.prompt()||g.prompt()[0]==='F'))code='KeyF'
+    if(code==='KeyE'){g.interact();if(g.heist.busy){g.speed=0;clear()}}
+    if(code==='KeyB')g.call()
+    if(code==='KeyH')mixer.effect('horn')
+    if(code==='KeyR')g.recover()
+    if(code==='KeyF'){
+      if(driven)unmount()
+      else {
+        const car=g.nearCar()
+        if(!car)return g.alert('Move closer to a parked vehicle')
+        traffic.parked.splice(traffic.parked.indexOf(car),1);mount(car)
+      }
+    }
+    if(code==='KeyC'&&g.type==='foot'){
+      settings.camera=settings.camera==='Wide'?'Chase':'Wide'
+      g.applySettings();g.alert(settings.camera+' camera')
+    }else if(code==='KeyC'){
+      settings.camera=chaseCameras[(chaseCameras.indexOf(settings.camera)+1)%3]
+      g.applySettings();g.alert(settings.camera+' camera')
+    }
+    if(code==='KeyV'){
+      const choices=[...skies,'Daylight']
+      settings.weather=choices[(choices.indexOf(settings.weather)+1)%choices.length]
+      g.applySettings();g.alert(settings.weather+' weather')
+    }
+    if(code==='KeyT'){g.radio=(g.radio+1)%stations.length;g.alert(stations[g.radio])}
+  }
+  function crash(v,trafficHit){
+    if(v<5||g.immunity>0)return
+    g.immunity=1.15;g.shake=Math.min(.15,v*.008);mixer.effect('crash')
+    if(v>=9&&trafficHit){
+      g.heat=Math.min(3,g.heat+1);g.rep+=25;g.pursuit=0
+      g.post(characters[g.persona].name+' • A traffic collision goes viral. +25 followers.')
+      g.alert('Caught on camera  ·  +25 followers')
+    }
+  }
+  function movement(dt){
+    const a=+pressed('KeyW','ArrowUp'),b=+pressed('KeyS','ArrowDown')
+    const turn=+pressed('KeyA','ArrowLeft')-pressed('KeyD','ArrowRight')
+    const boost=pressed('ShiftLeft','ShiftRight'),brake=g.exiting||pressed('Space'),fast=Math.abs(g.speed)
+    const prevYaw=g.yaw,x=g.pos.x,z=g.pos.z,body=g.body
+    g.immunity-=dt
+    if(g.knockedOut)return
+    let heading=g.yaw
+    if(driven){
+      const s=g.motion
+      const response=drive(s,body,g.speed,{throttle:a-b,turn,boost,brake,rain:g.rain,courier:g.persona===0},dt)
+      g.speed=response.speed;g.yaw+=response.yaw
+      driven.obj.rotation.z=s.roll
+      driven.obj.rotation.x=s.pitch
+      driven.obj.userData.animate(g.speed,g.time,response.braking,response.steering,s.compression)
+    }else{
+      const rot=+pressed('ArrowLeft')-pressed('ArrowRight')
+      g.camYaw+=rot*dt*2.65
+      const horizontal=+pressed('KeyA')-pressed('KeyD'),vertical=a-b
+      const moving=!!(horizontal||vertical)
+      if(moving){
+        heading=g.camYaw+Math.atan2(horizontal,vertical)
+        g.yaw+=delta(g.yaw,heading)*(1-Math.exp(-dt*23))
+      }else if(rot){g.yaw=g.camYaw;heading=g.yaw}
+      const target=moving?(boost?6.8:2.55)*(g.blocking?.58:1):0
+      g.speed=lerp(Math.abs(g.speed),target,1-Math.exp(-dt*(moving?16:32)))
+      if(g.speed<.01)g.speed=0
+      phase+=g.speed*dt*lerp(4.8,3.1,clamp((g.speed-2.35)/4.45,0,1))
+    }
+    if(driven)heading=g.yaw-g.motion.slip
+    const sin=Math.sin(heading),cos=Math.cos(heading)
+    const nextX=x-sin*g.speed*dt,nextZ=z-cos*g.speed*dt
+    const radius=driven?Math.max(.3,body.w*.5):.26
+    const roadWidth=(driven?8.07:10.18)-radius
+    const open=(X,Z)=>{
+      if(driven)return metro?!!g.city.surface(X,Z,.04-radius):accessible(X,Z,roadWidth)&&!obstructed(X,Z,g.closed,radius)
+      if(!walkable(X,Z))return false
+      for(const c of traffic.parked){
+        if(Math.abs(c.pos.x-X)+Math.abs(c.pos.z-Z)>c.l+2)continue
+        if(overlap({...foot,pos:{x:X,z:Z}},c)&&dist(c.pos,{x:X,z:Z})<dist(c.pos,g.pos))return false
+      }
+      return true
+    }
+    if(open(nextX,nextZ)){g.pos.x=nextX;g.pos.z=nextZ}
+    else{
+      if(open(nextX,z))g.pos.x=nextX
+      if(open(x,nextZ))g.pos.z=nextZ
+      if(Math.hypot(g.pos.x-x,g.pos.z-z)<fast*dt*.7){crash(fast,false);g.speed*=.25}
+      if(obstructed(nextX,nextZ,g.closed,radius)&&g.alertTime<0)g.alert('Road closed  ·  Follow the detour')
+    }
+    if(driven)driven.pos.copy(g.pos)
+    body.yaw=g.yaw
+    if(driven&&g.immunity<=0){
+      for(const c of [...traffic.parked,...traffic.lake,...traffic.drivers]){
+        if(!c.rig.visible||!overlap(body,c))continue
+        const approaching=(g.pos.x-x)*(c.pos.x-x)+(g.pos.z-z)*(c.pos.z-z)
+        if(approaching<0||fast<.35)continue
+        g.pos.set(x,0,z);body.pos.copy(g.pos);c.braked=.85
+        crash(fast,true)
+        g.speed*=-.12;g.yaw=prevYaw;g.immunity=Math.max(.26,g.immunity);break
+      }
+    }
+    if(driven){
+      driven.yaw=g.yaw;driven.rig.rotation.y=g.yaw
+      if(g.exiting&&Math.abs(g.speed)<=1)unmount()
+    }else if(metro){
+      g.pos.y=g.city.surface(g.pos.x,g.pos.z,0)?0:g.city.surface(g.pos.x,g.pos.z,2.44)?.13:-.02
+    }else{
+      const near=closest(g.pos)
+      g.pos.y=Math.max(Math.abs(near.x-g.pos.x),Math.abs(near.z-g.pos.z))>8?.133:0
+    }
+  }
+  function people(){
+    for(let i=0;i<3;i++){
+      const a=actors[i]
+      a.visible=!driven&&i===g.persona
+      if(a.visible){
+        a.position.copy(g.pos);a.rotation.y=g.yaw
+        if(Math.abs(g.speed)<.08&&a.userData.idle)a.userData.idle(g.time)
+        else {
+          const speed=Math.abs(g.speed)
+          a.userData.walk(phase,.58*Math.min(1,speed/2.35)+.42*Math.max(0,(speed-2.35)/4.45),g.time)
+        }
+      }
+      const npc=friends[i]
+      npc.visible=g.beat?.npc===i&&dist(g.pos,g.beat)<65
+      if(npc.visible){
+        const {x,z}=g.beat
+        npc.position.set(x===-7?-8.3:x,x===-7?.14:0,z)
+        npc.rotation.y=Math.atan2(npc.position.x-g.pos.x,npc.position.z-g.pos.z)
+        npc.userData.walk(g.time,.06)
+      }
+    }
+    wedding.forEach((a,i)=>{
+      a.visible=g.beat?.chapter===3
+      a.position.set(-88.5,.14,-57+(i?.69:-.69));a.rotation.y=i?.32:Math.PI-.32
+      a.userData.walk(g.time,.09)
+    })
+  }
+  function camera(dt){
+    const slow=g.type==='foot',bus=g.type==='bus'
+    const hood=!slow&&settings.camera==='Hood',wide=settings.camera==='Wide'
+    const length=slow?3.68:bus?10.5:g.type==='bike'?4.57:6.2
+    const zoom=wide?1.41:1
+    const speed=Math.abs(g.speed)/34
+    lookTime-=dt
+    if(!drag&&lookTime<=0){look*=Math.exp(-dt*5);tilt*=Math.exp(-dt*4)}
+    if(!slow)g.camYaw+=delta(g.camYaw,g.yaw)*(1-Math.exp(-dt*7.6))
+    const rear=pressed('KeyQ')
+    const yaw=(hood?g.yaw:g.camYaw)+look+(rear?Math.PI:0),dx=Math.sin(yaw),dz=Math.cos(yaw)
+    let distance=(length+speed*.7)*zoom
+    let height=(slow?2.28:bus?4.45:g.type==='bike'?2.22:2.85)*zoom+.32*speed
+    const p=g.pos
+    if(hood){
+      distance=slow?-.19:-g.body.l*.46;height=slow?1.59:bus?2.74:g.type==='bike'?1.55:1.62
+    }else{
+      const free=d=>metro?g.city.surface(p.x+dx*d,p.z+dz*d,2.69)||cricketGround(p.x+dx*d,p.z+dz*d,true):accessible(p.x+dx*d,p.z+dz*d,9.95)
+      while(distance>1.18&&!free(distance)){distance-=.24;height+=.027}
+    }
+    const shoulder=slow&&!hood?(g.fighting?.93:.55):0
+    if(!hood){height+=tilt*distance*.55;distance*=Math.cos(tilt*.68)}
+    if(driven)driven.rig.visible=!hood
+    else actors[g.persona].visible=!hood
+    g.shake*=Math.exp(-dt*8)
+    cam.position.set(p.x+dx*distance+dz*shoulder,p.y+height+(Math.random()-.5)*g.shake,p.z+dz*distance-dx*shoulder)
+    cam.lookAt(p.x-dx*(hood?15:3)+dz*shoulder,p.y+(hood?height-.85-tilt*10:(metro?(slow?1.24:1.62):(slow?1.01:1.2))-tilt*1.44),p.z-dz*(hood?15:3)-dx*shoulder)
+    cam.fov=(cam.aspect<1?73:57)+speed*10;cam.updateProjectionMatrix()
+    // Retire close foreground vehicles if they would cover the follow camera.
+    for(const c of [...traffic.lake,...traffic.drivers,...traffic.parked,...traffic.cops]){
+      c.obj.visible=true
+      if(!c.rig.visible||hood)continue
+      const x=c.pos.x-p.x,z=c.pos.z-p.z,u=x*dx+z*dz,v=x*dz-z*dx
+      const a=c.yaw-yaw
+      const left=Math.abs(Math.sin(a)),along=Math.abs(Math.cos(a))
+      const span=(left*c.w+along*c.l)*.5
+      if(u>0&&u<distance+span&&Math.abs(v)<(along*c.w+left*c.l)*.5+.1)c.obj.visible=false
+    }
+    g.viewfinder=slow&&g.persona===1&&g.beat?.photo&&g.nearObjective()&&Math.sin(g.yaw)>.68
+    if(g.viewfinder){
+      actors[1].visible=false
+      cam.position.set(p.x,1.61,p.z)
+      cam.lookAt(-89,1.49,-57)
+      cam.fov=32;cam.updateProjectionMatrix()
+      for(const c of [...traffic.lake,...traffic.drivers,...traffic.parked]){
+        if(Math.abs(c.pos.x+80)<9&&Math.abs(c.pos.z+57)<11)c.rig.visible=false
+      }
+    }
+    cam.updateMatrixWorld()
+  }
+  function environment(){
+    const dynamic=settings.weather==='Dynamic',t=g.time%275
+    g.rain=settings.weather==='Monsoon'||(dynamic&&t>76&&t<143)
+    g.night=!!g.race||settings.weather==='Night'||(dynamic&&t>=168&&t<247)
+    g.blackout=g.night&&g.time%71>58
+    g.eid=g.beat?.chapter===4||(!g.story&&t>185&&t<215)
+    const rally=!metro&&(g.beat?.chapter===5||t>40&&t<90)
+    if(g.rain&&!g.wasRain)g.alert(metro?'Monsoon  ·  Reduced grip':'Monsoon  ·  Flooding east of Old Dhaka')
+    if(rally&&!g.wasRally)g.alert('Hartal  ·  West road closed')
+    if(g.blackout&&!g.wasDark)g.alert('Load shedding  ·  Street lights out')
+    g.wasRain=g.rain;g.wasRally=rally;g.wasDark=g.blackout
+    g.closed=metro?[]:blocks.filter((b,i)=>(i?g.rain:rally)&&!(obstructed(g.pos.x,g.pos.z,[b],1)&&!g.closed.includes(b)))
+
+  }
+  g.photo=createPhoto(g,cam,canvas,ev=>{
+    const exposure=renderer.toneMappingExposure
+    renderer.toneMappingExposure=exposure*2**ev
+    render(g,g.photo.focus)
+    renderer.toneMappingExposure=exposure
+  },()=>{
+    if(driven)driven.rig.visible=true
+    else actors[g.persona].visible=true
+    for(const c of [...traffic.drivers,...traffic.lake,...traffic.parked,...traffic.cops])c.obj.visible=true
+    g.hideMarkers()
+  })
+  // Static geometry dominates the shadow map. Limit idle updates while
+  // preserving full-rate shadows for steering, camera moves and photos.
+  let lastShadow=-1
+  if(metro)renderer.shadowMap.autoUpdate=false
+  g.frame=dt=>{
+    if(metro&&(dt===0||g.photo.active||g.time<lastShadow||g.time-lastShadow>.076||Math.abs(g.speed)>1.5||settings.quality==='Ultra')){
+      lastShadow=g.time
+      renderer.shadowMap.needsUpdate=true
+    }
+    if(g.photo.active)return g.photo.frame()
+    g.time+=dt
+    if(g.onTrain){
+      mixer.update(settings,g,true)
+      const state=train.frame(g.trainRetry>0?0:dt,g.keys);g.gap=state.distance
+      if(g.trainRetry>0){
+        g.trainRetry-=dt
+        if(g.trainRetry<=0){train.start(g.persona);clear()}
+      }else if(state.status==='lost'){
+        g.trainRetry=2;g.banner('Train escaped','Retrying in 2 seconds',2)
+      }else if(state.status==='won'){
+        clear();train.dispose();train=null;g.onTrain=false;g.advance()
+      }
+      hud(dt);return
+    }
+    environment()
+    if(g.onBoat){
+      const state=g.boatState=boat.frame(dt,g.keys,cam)
+      if(state.result!=='running')disembark(state.result)
+      else{
+        g.pos.copy(state.pos);g.speed=state.speed;g.yaw=state.yaw
+        g.timer=state.timeLeft;g.target=state.target;g.pathTime=0
+        traffic.update(dt,g);effects(dt,g,null);updateWorld(dt,g);hud(dt)
+        mixer.update(settings,g,true);render(g)
+        return
+      }
+    }
+    g.heist.frame(dt)
+    if(g.heist.busy)clear()
+    if(g.blackout)g.pursuit+=dt*2
+    let remaining=dt
+    while(remaining>.00001){
+      const step=Math.min(remaining,1/60)
+      movement(step);remaining-=step
+    }
+    const pressure=traffic.update(dt,g)
+    g.arrest=clamp(g.arrest+(pressure||-dt*1.4),0,3)
+    if(g.arrest>=3)g.fail('Busted  ·  −৳150')
+    if(g.heat&&Math.floor(g.time*1.6)>Math.floor((g.time-dt)*1.6))mixer.effect('siren')
+    g.progress(dt)
+    people();camera(dt);effects(dt,g,driven);updateWorld(dt,g);g.combat.update(dt);hud(dt)
+    mixer.update(settings,g,true)
+    render(g)
+  }
+  await report('Warming up the lights',91)
+  return g
+}

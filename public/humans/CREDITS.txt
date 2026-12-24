@@ -1,0 +1,17 @@
+DHAKA 1212 — anatomical assets
+
+The custom head and hand meshes packaged in src/human-anatomy.js adapt the
+MakeHuman HM08 base mesh and macrodetail targets. These graphical assets
+were released under CC0 1.0 Universal by the MakeHuman project. The source
+mesh and target files credit Manuel Bastioni, Data Collection AB, Joel
+Palmius and Jonas Hauquier. No MakeHuman program code is embedded.
+
+Source revision
+https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data
+Asset terms
+https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Adaptations for DHAKA 1212 include character-specific sculpting, mesh
+extraction, retopology, shading, hand pose, skinning, and game LODs. The
+hair, facial details, wardrobe, props and animation are generated locally.

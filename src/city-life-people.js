@@ -1,0 +1,194 @@
+import * as T from 'three'
+import {districtStyle} from './district.js'
+import {createWalker} from './streetlife-people.js'
+import {decalTexture} from './world.js'
+import {clamp,delta} from './routes.js'
+
+const d2=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2
+const sqdist=(x,z,p)=>(x-p.x)**2+(z-p.z)**2
+
+// Choose the margin by the width of the *cross street*, so sidewalk walkers
+// can pause at a corner instead of turning in the middle of traffic.
+function margin(graph,node){
+  const links=graph.links(node)
+  if(links.length<3)return 1.1
+  let result=3
+  for(const e of links)result=Math.max(result,e.width*.5+1.25)
+  return result
+}
+function path(x,z,dx,dz,length,half=0){
+  return {x,z,dx,dz,length,half}
+}
+function at(w){
+  const p=w.path,t=w.t
+  w.goal.x=p.x+p.dx*t
+  w.goal.z=p.z+p.dz*t
+  w.goal.y=!p.half||t<p.half||t>p.length-p.half?.132:0
+}
+
+export function createCrowd(scene,city,graph,random){
+  const shadow=new T.MeshBasicMaterial({map:decalTexture('#141108',.37),transparent:true,depthWrite:false,opacity:.79})
+  const foot=new T.PlaneGeometry(.95,.61).rotateX(-Math.PI/2)
+  const people=Array.from({length:40},(_,i)=>{
+    const body=createWalker(3+((i*7+2)%11))
+    body.userData.street=true
+    body.children[0].layers.set(1)
+    const shade=new T.Mesh(foot,shadow);shade.position.y=.019
+    body.add(shade);scene.add(body)
+    body.visible=false
+    return {i,body,goal:new T.Vector3(),path:null,phase:i*.99,speed:1,dir:1,wait:0,t:0,engaged:false,returning:false}
+  })
+  const walkers=people.map(p=>p.body)
+  let tick=0
+  function reset(){
+    tick=0
+    for(const w of people){
+      w.body.visible=false;w.body.userData.engaged=false
+      w.path=null;w.engaged=false;w.returning=false
+    }
+  }
+  function assign(w,p,t,sign,wait=0){
+    w.t=t;w.path=p;w.dir=sign;w.wait=wait
+    w.speed=.87+random()*.68
+    w.engaged=w.returning=false
+    w.body.scale.setScalar(.963+random()*.094)
+    w.body.userData.engaged=false
+    w.body.visible=true
+    at(w);w.body.position.copy(w.goal)
+    w.body.rotation.y=Math.atan2(-w.dir*p.dx,-w.dir*p.dz)
+  }
+  function crossing(e,d){
+    const dx=(e.end.x-e.start.x)/e.length,dz=(e.end.z-e.start.z)/e.length
+    const offset=e.width*.5+1.24
+    return path(e.start.x+dx*d-dz*offset,e.start.z+dz*d+dx*offset,dz,-dx,offset*2,1.24)
+  }
+  // The first passer-by steps toward the opposite curb, never into the
+  // player's initial lane. Keep the kerbside route populated when stationary.
+  function onArrival(g){
+    const p=g.pos,near=city.nearest(p.x,p.z),e=near?.edge
+    if(!e||e.length<2)return
+    const dx=(e.end.x-e.start.x)/e.length,dz=(e.end.z-e.start.z)/e.length
+    const t=(p.x-e.start.x)*dx+(p.z-e.start.z)*dz
+    const sign=(p.x-near.x)*dz-(p.z-near.z)*dx<0?-1:1
+    const forward=dx*Math.sin(g.yaw)+dz*Math.cos(g.yaw)<0?1:-1
+    const d=clamp(t+forward*(g.type==='bus'?7:3.5),.4,e.length-.4)
+    const walk=crossing(e,d)
+    const start=g.type==='foot'?clamp(walk.length*.5+sign*(near.distance-.61),.4,walk.length-.4):walk.length*.5-sign*.76
+    // Rotate the cast on every arrival, including the first three pedestrians.
+    const offset=(e.id*7)%people.length
+    assign(people[offset],walk,start,-sign,g.type==='foot'?1.8:.63)
+    for(const s of [1,-1]){
+      const m=e.width*.5+1.4
+      const q=path(e.start.x+dz*m*sign*s,e.start.z-dx*m*sign*s,dx,dz,e.length)
+      const nearT=clamp(t+forward*(s===1?2:6),.3,e.length-.3)
+      if(!city.surface(q.x+q.dx*nearT,q.z+q.dz*nearT,.1))
+        assign(people[(offset+(s===1?1:2))%people.length],q,nearT,-forward,s===1?4.8:1.7)
+    }
+  }
+  function spawn(w,edges,g,fresh){
+    if(!edges.length)return
+    for(let j=0;j<16;j++){
+      const span=Math.min(edges.length,j<4?9:j<8?24:60)
+      const e=edges[Math.floor(Math.pow(random(),1.3)*span)]
+      if(!e||e.length<5||e.kind==='motorway')continue
+      const dx=(e.end.x-e.start.x)/e.length,dz=(e.end.z-e.start.z)/e.length
+      let p,station
+      if(w.i%13===0&&e.length>23&&e.width>=9){
+        const mark=node=>Math.max(...graph.links(node).map(q=>q.width))*.56+2.35
+        const d=graph.links(e.start).length>=3?mark(e.start):graph.links(e.end).length>=3?e.length-mark(e.end):e.length*.5
+        p=crossing(e,d)
+        station=random()<.5?.33:p.length-.33
+      }else{
+        const side=random()<.5?-1:1
+        const off=side*(e.width*.5+1.31+random()*.5)
+        const start=margin(graph,e.start),end=e.length-margin(graph,e.end)
+        if(end-start<3.8)continue
+        p=path(e.start.x+dx*start+dz*off,e.start.z+dz*start-dx*off,dx,dz,end-start)
+        station=random()*p.length
+      }
+      const x=p.x+p.dx*station,z=p.z+p.dz*station,d=sqdist(x,z,g.pos)
+      if(d>84**2||d<(fresh?3.4:51)**2)continue
+      if(walkers.some(a=>a.visible&&sqdist(x,z,a.position)<2.1**2))continue
+      if(city.surface(x,z,.2))continue
+      assign(w,p,station,random()<.5?-1:1,random()<.3?random()*6:0)
+      return
+    }
+  }
+  // Reserve space for the rear of a passing vehicle. Looking ahead on
+  // both trajectories lets a pedestrian wait before entering its lane.
+  function passing(w,g){
+    const p=w.path,b=w.body.position
+    const conflict=c=>{
+      if(!c.rig.visible||d2(c.pos,b)>18*18)return false
+      const dx=-Math.sin(c.yaw),dz=-Math.cos(c.yaw)
+      const x=b.x-c.pos.x,z=b.z-c.pos.z
+      const across=x*dz-z*dx,along=x*dx+z*dz
+      const lateral=w.dir*(p.dx*dz-p.dz*dx)
+      if(across*lateral>=0)return false
+      const gap=Math.abs(across)-c.w*.5
+      if(gap>1.42)return false
+      const t=Math.max(.12,(gap-.13)/w.speed)
+      if(along< -c.l*.5-.49||along>c.l*.5+.52+Math.max(0,c.speed)*t)return false
+      if(c.stock||g.traffic.parked.includes(c)){w.dir*=-1;return true}
+      return true
+    }
+    return g.traffic.drivers.some(conflict)||g.traffic.parked.some(conflict)
+  }
+  function advance(w,dt,g){
+    const b=w.body,p=w.path
+    if(b.userData.engaged){w.engaged=true;return}
+    if(w.engaged){w.engaged=false;w.returning=true}
+    if(!w.returning){
+      w.wait-=dt
+      if(w.wait<=0){
+        const ahead=q=>(q.x-b.position.x)*p.dx*w.dir+(q.z-b.position.z)*p.dz*w.dir
+        if((d2(g.pos,b.position)<.98**2&&ahead(g.pos)>.05)||(p.half&&passing(w,g))){
+          w.wait=.35
+        }else w.t+=w.speed*w.dir*dt
+        if(w.t<0||w.t>p.length){
+          w.dir*=-1
+          w.t=clamp(w.t,0,p.length)
+          w.wait=(p.half?9:.57)+random()*3.1
+        }
+      }
+      at(w)
+    }
+    const back=w.returning
+    let speed=w.wait<=0?w.speed:0
+    let yaw=Math.atan2(-w.dir*p.dx,-w.dir*p.dz)
+    if(back){
+      // Combat displacements can leave a walker away from their route.
+      // Walk back to the last station rather than teleporting after a hit.
+      const gap=Math.sqrt(d2(w.goal,b.position))
+      if(gap<.11)w.returning=false
+      else {
+        yaw=Math.atan2(b.position.x-w.goal.x,b.position.z-w.goal.z)
+        speed=1.45
+        b.position.lerp(w.goal,Math.min(1,speed*dt/gap))
+      }
+    }else{
+      b.position.copy(w.goal)
+      if(p.half===0&&b.children[0].castShadow&&city.surface(w.goal.x,w.goal.z,-.02))b.position.y=0
+    }
+    if(!speed&&d2(g.pos,b.position)<3.1**2)yaw=Math.atan2(b.position.x-g.pos.x,b.position.z-g.pos.z)
+    b.rotation.y+=delta(b.rotation.y,yaw)*(1-Math.exp(-dt*7.2))
+    w.phase+=speed*dt*4.74
+    b.children[0].castShadow=d2(g.pos,b.position)<28**2
+    if(speed)b.userData.walk(w.phase,.535,g.time)
+    else b.userData.idle(g.time+w.i)
+  }
+  function update(dt,g,edges,jump){
+    if(jump){reset();onArrival(g)}
+    tick-=dt
+    const refresh=tick<=0
+    if(refresh)tick=.33
+    const zone=districtStyle(g.pos.x,g.pos.z)
+    const limit=g.settings?.quality==='Performance'?20:g.eid||zone==='old'?40:zone==='mirpur'?35:zone==='gulshan'?21:31
+    for(const w of people){
+      if(w.body.visible&&d2(w.body.position,g.pos)>94**2&&!w.body.userData.engaged)w.body.visible=false
+      if(!w.body.visible&&w.i<limit&&refresh)spawn(w,edges,g,jump)
+      if(w.body.visible)advance(w,dt,g)
+    }
+  }
+  return {update,reset,walkers}
+}

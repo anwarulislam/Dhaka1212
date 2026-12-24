@@ -1,0 +1,24 @@
+DHAKA 1212
+
+The environment uses Poly Haven assets under CC0.
+https://polyhaven.com/license
+Asphalt 02 by Rob Tuytel
+https://polyhaven.com/a/asphalt_02
+Kloppenheim 06 (Pure Sky) by Greg Zaal and Jarod Guest
+https://polyhaven.com/a/kloppenheim_06_puresky
+
+Three.js is licensed under MIT. See three.txt.
+Anton, Barlow Condensed, Noto Sans Bengali and DM Sans are licensed
+under the SIL Open Font License. See the accompanying notices.
+
+The title illustration was generated for this game using OpenAI image
+generation. Original game dialogue, radio, music and ambience use OpenAI
+Sound. Dialogue uses synthetic performances in Bangla.
+
+Custom head and hand geometry uses CC0 MakeHuman HM08 assets.
+See humans/CREDITS.txt for the asset sources and adaptations.
+
+Explore Dhaka incorporates data © OpenStreetMap contributors, ODbL 1.0.
+https://www.openstreetmap.org/copyright
+OpenFreeMap · © OpenMapTiles. See dhaka/NOTICE.txt for the database files,
+source, changes, and license information.

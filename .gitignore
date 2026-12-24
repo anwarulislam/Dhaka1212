@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.sound/
+tmp/
+.DS_Store
+release/
+
+/scripts/voices.sh
+/social/
+.env
+.env.*
+*.log
+/preview/*
+!/preview/Network.jpg
+!/preview/Hatirjheel-Bridge.jpg
+!/preview/Street-Comparison.html
+!/preview/streets/

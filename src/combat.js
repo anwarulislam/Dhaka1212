@@ -1,0 +1,305 @@
+// Distances are in metres. Every strike owns one contact instant, even if a
+// slow render crosses both the wind-up and contact in a single frame.
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+const ease=x=>{const t=clamp(x,0,1);return t*t*(3-2*t)}
+const angle=a=>Math.atan2(Math.sin(a),Math.cos(a))
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
+const toward=(a,b)=>Math.atan2(a.x-b.x,a.z-b.z)
+const reach=1.42
+const moves=[
+  {side:-1,contact:.163,duration:.386,damage:34},
+  {side:1,contact:.183,duration:.415,damage:36},
+  {side:-1,contact:.246,duration:.625,damage:51,hook:1}
+]
+const counter={side:1,contact:.43,duration:.73,damage:24}
+function punch(pose,start,move,time){
+  const phase=(time-start)/move.contact
+  const extend=ease((phase-.49)/.51)*(1-ease((phase-1.05)/.73))
+  pose.wind=ease(phase/.44)*(1-ease((phase-.42)/.43))
+  pose.strike=extend
+  pose.step=ease(phase)*(1-ease((phase-1.15)/.78))
+  pose.side=move.side;pose.hook=move.hook||0
+}
+function stagger(t){
+  return t<0?0:ease((t+.012)/.084)*(1-ease((t-.081)/.293))
+}
+const fall=t=>ease(t/.327)*(1-ease((t-1.02)/.63))
+
+export function createCombat(g,scene,actors,isWalkable=()=>true){
+  const crowd=[],active=new Map()
+  let refresh,queued,player,lastMove,guard,lastDamage,down,aim,previousHit
+  function reset(){
+    for(const actor of active.keys()){
+      actor.userData.engaged=false
+      actor.userData.detour=false
+      actor.userData.idle(0)
+    }
+    active.clear();crowd.length=0
+    refresh=0;queued=-Infinity;player=null;lastMove=-Infinity
+    guard=0;lastDamage=previousHit=-Infinity;down=null;aim=0
+    Object.assign(g,{health:100,hits:0,canHit:false,hitFlash:0,fighting:false,
+      blocking:false,combo:0,knockedOut:false})
+  }
+  reset()
+  function attack(){
+    if(g.type==='foot'&&!g.knockedOut&&!g.heist?.busy&&!g.viewfinder&&!g.onTrain&&!g.onBoat){
+      queued=g.time+.24;refresh=0
+    }
+  }
+  // Only ambulatory street actors opt in. A passenger, shopkeeper behind a
+  // counter or story character can use the same rig without becoming a target.
+  function findPeople(){
+    crowd.length=0
+    scene.traverseVisible(a=>{
+      if(a.userData.street&&a.userData.fight&&!a.userData.protected)crowd.push(a)
+    })
+    refresh=g.time+.225
+  }
+  function present(a){
+    for(let node=a;node;node=node.parent){
+      if(!node.visible)return false
+      if(node===scene)return true
+    }
+    return false
+  }
+  function pick(yaw,range,arc){
+    let best=null,score=Infinity
+    for(const obj of crowd){
+      if(!obj.visible||!obj.parent||active.get(obj)?.knockdown!=null)continue
+      const p=obj.position,dx=p.x-g.pos.x,dz=p.z-g.pos.z
+      if(Math.abs(dx)>range||Math.abs(dz)>range)continue
+      const d=Math.hypot(dx,dz)
+      if(d>range||!present(obj))continue
+      const turn=Math.abs(angle(toward(g.pos,p)-yaw))
+      if(d>.31&&turn>arc)continue
+      const rank=d+.33*turn-(active.get(obj)?.kind==='fight'?.25:0)
+      if(rank<score){best=obj;score=rank}
+    }
+    return best
+  }
+  function engage(obj,kind){
+    const state={kind,health:100,phase:0,hit:-Infinity,knockdown:null,
+      next:0,attack:null,shove:0,until:g.time+2.54}
+    obj.userData.engaged=true
+    active.set(obj,state)
+    return state
+  }
+  function release(obj){
+    obj.userData.engaged=false
+    obj.userData.idle(g.time)
+    active.delete(obj)
+  }
+  function report(vehicle,down){
+    g.pursuit=0
+    if(g.time-previousHit>.88||down){
+      g.heat=Math.min(3,g.heat+1)
+      const attention=vehicle?35:15
+      g.rep+=attention
+      const message=vehicle?'Pedestrian struck':down?'Knockdown':'Street fight'
+      g.alert?.(message+'  ·  Police alerted',1.65)
+      g.post?.('Dhaka Desk • '+message+' caught on camera. +'+attention+' followers.')
+    }
+    previousHit=g.time
+  }
+  function impact(obj,damage,vehicle=false){
+    const s=active.get(obj)||engage(obj,'fight')
+    if(s.knockdown!=null)return
+    const first=s.health===100
+    s.kind='fight';s.health-=damage;s.hit=g.time
+    s.next=g.time+.655;s.attack=null;s.until=g.time+8.6
+    s.shove=vehicle?Math.min(10,2.6+Math.abs(g.speed)*.29):s.health>0?1.04:3.16
+    s.yaw=vehicle?g.yaw+(g.speed<0?Math.PI:0):toward(g.pos,obj.position)
+    obj.rotation.y=toward(obj.position,g.pos)
+    if(s.health<=0)s.knockdown=g.time
+    g.shake=Math.max(g.shake||0,vehicle?.095:.076)
+    g.hits++
+    if(first||s.health<=0)report(vehicle,s.health<=0)
+    for(const witness of crowd){
+      if(active.has(witness)||distance(witness.position,obj.position)>5.75||!present(witness))continue
+      engage(witness,'flee')
+    }
+  }
+  function driveBy(dt){
+    const speed=Math.abs(g.speed)
+    if(speed<3.7||!g.body)return
+    const dir=Math.sign(g.speed),sn=Math.sin(g.yaw),cs=Math.cos(g.yaw)
+    const front=g.body.l*.5+.26,side=g.body.w*.5+.226
+    for(const obj of crowd){
+      const p=obj.position,dx=p.x-g.pos.x,dz=p.z-g.pos.z
+      if(Math.abs(dx)>front+1||Math.abs(dz)>front+1||active.get(obj)?.knockdown!=null)continue
+      const longitudinal=-(dx*sn+dz*cs)*dir
+      if(longitudinal<Math.min(0,front-speed*dt-.51)||longitudinal>front)continue
+      if(Math.abs(dx*cs-dz*sn)>side||!present(obj))continue
+      impact(obj,100,true)
+      g.speed*=.82
+    }
+  }
+  function parked(x,z){
+    for(const c of g.traffic?.parked||[]){
+      const dx=x-c.pos.x,dz=z-c.pos.z
+      if(Math.abs(dx)+Math.abs(dz)>c.l+1)continue
+      const sn=Math.sin(c.yaw),cs=Math.cos(c.yaw)
+      if(Math.abs(dx*cs-dz*sn)<c.w*.5+.17&&Math.abs(dx*sn+dz*cs)<c.l*.5+.17)return true
+    }
+    return false
+  }
+  function step(p,yaw,length,steer=false){
+    if(length<=0)return false
+    const offsets=steer?[0,.55,-.55,1.03,-1.03,1.51,-1.51]:[0]
+    for(const offset of offsets){
+      const x=p.x-Math.sin(yaw+offset)*length,z=p.z-Math.cos(yaw+offset)*length
+      if(!isWalkable(x,z)||parked(x,z))continue
+      p.x=x;p.z=z
+      // Never let a pursuing pedestrian float above a road after stepping
+      // down from the pavement. The two maps have different curb layouts.
+      if(g.city)p.y=g.city.surface(x,z,0)?0:.132
+      else if(Math.abs(x)<171&&Math.abs(z)<171){
+        const lane=n=>Math.abs(n-80*Math.round(n/80))
+        p.y=Math.min(lane(x),lane(z))>8?.133:0
+      }
+      return true
+    }
+    return false
+  }
+  function hurt(){
+    const blocked=g.blocking
+    g.shake=Math.max(g.shake||0,blocked?.043:.136)
+    if(blocked){g.alert?.('Blocked',.52);return}
+    if(g.time-lastDamage<.4||g.knockedOut)return
+    g.health=Math.max(0,Math.ceil(g.health)-counter.damage)
+    lastDamage=g.time;g.hitFlash=1
+    player=null;queued=-Infinity;g.combo=0
+    if(g.health===0){
+      down=g.time;g.knockedOut=true;g.speed=0
+      g.clearKeys?.()
+      g.banner?.('Knocked out','Recovering  ·  −৳150',1.65)
+    }
+  }
+  function enemy(obj,s,dt,onFoot){
+    if(!obj.userData.engaged||!present(obj)||distance(g.pos,obj.position)>46){
+      release(obj);return
+    }
+    const p=obj.position,t=g.time,age=t-s.hit
+    const d=distance(g.pos,p),face=toward(p,g.pos)
+    if(s.kind==='flinch'){
+      // An adult who has seen a raised fist pauses and turns. Contact is
+      // still retested at the end of the wind-up; the player can miss.
+      if(t>=s.until||!onFoot){release(obj);return}
+      obj.rotation.y+=angle(face-obj.rotation.y)*(1-Math.exp(-dt*11))
+      obj.userData.idle(t)
+      obj.userData.fight({guard:.46*ease((t-s.start)*6)})
+      return
+    }
+    if(s.shove>.02){
+      const fade=Math.exp(-dt*6)
+      step(p,s.yaw,s.shove*(1-fade)/6)
+      s.shove*=fade
+    }
+    if(s.knockdown!=null){
+      const elapsed=t-s.knockdown
+      obj.userData.idle(t)
+      obj.userData.fight({hit:stagger(age),fall:fall(elapsed)})
+      if(elapsed>1.65){
+        s.knockdown=null;s.kind='flee';s.until=t+2.46;s.health=100
+        s.attack=null
+      }
+      return
+    }
+    if(s.kind==='fight'&&(!onFoot||g.knockedOut||d>5.6||t>s.until)){
+      s.kind='flee';s.until=t+2.4
+    }
+    if(s.kind==='flee'){
+      if(t>s.until||d>11){release(obj);return}
+      const away=face+Math.PI
+      obj.rotation.y+=angle(away-obj.rotation.y)*Math.min(1,dt*12)
+      const moving=step(p,away,dt*3.85,true)
+      if(moving)s.phase+=dt*14.2
+      obj.userData.walk(s.phase,moving?.81:.016,t)
+      return
+    }
+    const hit=stagger(age)
+    obj.rotation.y+=angle(face-obj.rotation.y)*Math.min(1,dt*17)
+    let moving=false
+    if(d<.68)step(p,face+Math.PI,Math.min(.68-d,dt*4.6),true)
+    if(age>.25&&s.attack==null){
+      const speed=d>1.012?Math.min(2.7,(d-1.01)*5):d<.78?-1.15:0
+      moving=step(p,face+(speed<0?Math.PI:0),Math.abs(speed)*dt,true)
+      if(moving)s.phase+=dt*4.3*speed
+      if(d<1.19&&t>=s.next)s.attack={start:t,contact:false}
+    }
+    obj.userData.walk(s.phase,moving?.42:0,t)
+    const pose={guard:ease(age/.32),walk:moving?.71:0,hit}
+    if(s.attack){
+      const elapsed=t-s.attack.start
+      punch(pose,s.attack.start,counter,t)
+      pose.lunge=clamp(d-.87,.02,.36)
+      if(!s.attack.contact&&elapsed>=counter.contact){
+        s.attack.contact=true
+        if(d<1.31&&Math.abs(angle(face-obj.rotation.y))<.72)hurt()
+      }
+      if(elapsed>=counter.duration){s.attack=null;s.next=t+.43}
+    }
+    obj.userData.fight(pose)
+  }
+  function update(dt){
+    const t=g.time
+    if(t>=refresh)findPeople()
+    const foot=g.type==='foot'&&!g.onBoat&&!g.onTrain
+    const ready=foot&&!g.heist?.busy&&!g.viewfinder&&!g.knockedOut
+    g.hitFlash=Math.max(0,g.hitFlash-dt*3.3)
+    if(!g.knockedOut&&t-lastDamage>7.4)g.health=Math.min(100,g.health+dt*6.5)
+    if(!foot&&!g.onBoat&&!g.onTrain)driveBy(dt)
+    if(!ready){player=null;queued=-Infinity;guard=0;g.combo=0}
+    if(player&&t-player.start>=player.move.duration)player=null
+    const target=ready?pick(g.yaw,reach,1.91):null
+    g.canHit=!!target
+    g.blocking=ready&&g.keys.has('KeyK')&&!player
+    if(ready&&!player&&!g.blocking&&t-lastDamage>.207&&(t<queued||g.keys.has('KeyJ'))){
+      const index=t-lastMove>.85?0:g.combo%3
+      player={start:t,move:moves[index],contact:false,index}
+      if(target&&!active.has(target)){
+        const reaction=engage(target,'flinch')
+        reaction.start=t;reaction.until=t+player.move.contact+.15
+      }
+      queued=-Infinity;lastMove=t
+      aim=target?toward(g.pos,target.position):g.yaw
+    }
+    if(player&&!player.contact){
+      if(target){
+        aim=toward(g.pos,target.position)
+        player.lunge=clamp(distance(g.pos,target.position)-.87,-.06,.43)
+      }
+      if(t-player.start>=player.move.contact){
+        player.contact=true
+        const hit=pick(aim,reach,.9)
+        if(hit){g.combo=player.index+1;impact(hit,player.move.damage)}
+        else g.combo=0
+      }
+    }
+    if(t-lastMove>.85)g.combo=0
+    if(player?.contact&&g.combo)g.canHit=!!pick(g.yaw,reach,1.91)
+    for(const [obj,state] of active)enemy(obj,state,dt,ready)
+    const hold=ready&&(player||g.blocking||t-lastMove<1.68||t-lastDamage<1.8)
+    guard+=(Number(!!hold)-guard)*(1-Math.exp(-dt*(hold?33:10)))
+    g.fighting=guard>.03||g.knockedOut
+    if(!foot)return
+    if(g.knockedOut&&t-down>1.65){
+      if(g.fail)g.fail('Knocked out  ·  −৳150')
+      else g.recover?.()
+      reset();return
+    }
+    if(!g.fighting&&!player)return
+    const actor=actors[g.persona]
+    const pose={guard,walk:clamp(Math.abs(g.speed)/2.35,0,1),hit:stagger(t-lastDamage),
+      block:g.blocking?1:0,fall:g.knockedOut?fall(t-down):0}
+    if(player){
+      punch(pose,player.start,player.move,t)
+      pose.lunge=player.lunge
+      const time=t-player.start
+      const blend=ease(time/.12)*(1-ease((time-player.move.duration*.7)/(player.move.duration*.3)))
+      actor.rotation.y=g.yaw+angle(aim-g.yaw)*blend
+    }
+    actor.userData.fight(pose)
+  }
+  return {reset,attack,update}
+}

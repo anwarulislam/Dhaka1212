@@ -1,0 +1,27 @@
+DHAKA 1212 · Dhaka free-roam map
+
+Contains information from OpenStreetMap, which is made available under
+the Open Database License (ODbL) 1.0.
+© OpenStreetMap contributors · https://www.openstreetmap.org/copyright
+Vector tiles by OpenFreeMap · https://openfreemap.org/
+© OpenMapTiles · https://openmaptiles.org/
+
+The offline derived map database is available under the Open Database
+License 1.0 at https://opendatacommons.org/licenses/odbl/1-0/
+Any rights in individual contents are licensed under the Database Contents
+License at https://opendatacommons.org/licenses/dbcl/1-0/
+
+Machine-readable database files accompany this notice. streets.json holds
+the connected road graph, names, and geographical surfaces. context.json
+holds the background outside the game world. buildings.bin holds exterior
+rings for map detail and distant buildings. They are also inside the Mac app
+at Contents/Resources/app/dist/dhaka/. No network access is needed to play.
+
+Source tiles
+https://tiles.openfreemap.org/planet/20261220_080001_pt/{z}/{x}/{y}.pbf
+
+The game adapts these data for play, including local projection, clipping,
+simplification, node merging, omission of disconnected roads, and edited
+road widths and heights. Rebuild with scripts/compile-dhaka.mjs followed
+by src/city-build-compile.mjs. The generated storefronts and characters
+are fictional. Do not use this game for actual directions.

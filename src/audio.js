@@ -1,0 +1,83 @@
+export class Mixer {
+  constructor() {
+    this.clips={}
+    this.voice=new Audio()
+    this.ad=new Audio('/audio/ad.mp3')
+    for(const id of ['theme','engine','rain','city','rock','folk']){
+      const a=this.clips[id]=new Audio('/audio/'+id+'.mp3')
+      a.loop=true;a.volume=0;a.preservesPitch=false
+    }
+  }
+  start(){
+    if(!this.ctx){
+      this.ctx=new AudioContext()
+      this.bus=this.ctx.createGain()
+      this.bus.connect(this.ctx.destination)
+      this.gains={}
+      for(const a of [this.voice,this.ad])this.ctx.createMediaElementSource(a).connect(this.bus)
+      for(const [k,a] of Object.entries(this.clips)){
+        const g=this.gains[k]=this.ctx.createGain()
+        g.gain.value=0
+        this.ctx.createMediaElementSource(a).connect(g).connect(this.bus)
+        a.volume=1
+      }
+    }
+    this.ctx.resume().catch(()=>{})
+    for(const a of Object.values(this.clips))if(a.paused)a.play().catch(()=>{})
+  }
+  say(index){
+    if(!this.ctx)return
+    this.voice.src='/audio/vo/'+index+'.mp3'
+    this.voice.play().catch(()=>{})
+  }
+  reset(){
+    this.voice.pause();this.voice.removeAttribute('src')
+    this.ad.pause();this.ad.currentTime=0;this.nextAd=52
+  }
+  update(opts,game,inGame){
+    if(!this.ctx)return
+    const set=(node,n)=>{
+      if(node.targetLevel!==n){
+        node.gain.setTargetAtTime(n,this.ctx.currentTime,.11)
+        node.targetLevel=n
+      }
+    }
+    set(this.bus,opts.mute||document.hidden?0:opts.volume/100)
+    if(!inGame){
+      this.voice.pause();this.ad.pause()
+    }else if(this.voice.src&&this.voice.paused&&!this.voice.ended)this.voice.play().catch(()=>{})
+    const voice=!this.voice.paused&&opts.voices>0
+    if(inGame&&game.radio&&!voice&&game.time>=this.nextAd&&!game.onTrain&&opts.music>0){
+      this.ad.play().catch(()=>{});this.nextAd=game.time+117
+    }
+    if(voice||!game?.radio||opts.music===0)this.ad.pause()
+    this.ad.volume=opts.music/100
+    this.voice.volume=opts.voices/100
+    const duck=voice||!this.ad.paused?.37:1
+    const s=Math.abs(game?.speed||0)
+    const rpm=game?.motion?.rpm??0
+    this.clips.engine.playbackRate=game?.onBoat?.6+Math.min(s,32)*.029:game?.type==='bike'?.69+rpm*1.14:game?.type==='bus'?.52+rpm*.53:.6+rpm*.76
+    set(this.gains.engine,inGame&&game.type!=='foot'&&game.type!=='rickshaw'&&!game.onTrain?(.72+Math.min(1.4,s*.09))*duck:0)
+    set(this.gains.rain,inGame&&game.rain?3.8:0)
+    const vol=opts.music/100*duck
+    set(this.gains.theme,(inGame?(game.radio===1?.23:0):.31)*vol)
+    set(this.gains.rock,inGame&&game.radio===2?.38*vol:0)
+    set(this.gains.folk,inGame&&game.radio===3?.58*vol:0)
+    set(this.gains.city,inGame?1.8*duck:.19)
+  }
+  effect(kind){
+    if(!this.ctx)return
+    const impact=kind==='crash',horn=kind==='horn',siren=kind==='siren'
+    const t=this.ctx.currentTime, length=impact?.27:horn?.29:siren?.54:.055
+    for(const hz of horn?[390,486]:[impact?147:siren?623:645]){
+      const o=this.ctx.createOscillator(),g=this.ctx.createGain()
+      o.type=impact?'sawtooth':horn?'sawtooth':siren?'sine':'triangle'
+      o.frequency.setValueAtTime(hz,t)
+      o.frequency.exponentialRampToValueAtTime(impact?22:horn?hz*.98:siren?1047:250,t+length)
+      g.gain.setValueAtTime(.0001,t)
+      g.gain.exponentialRampToValueAtTime(impact?.14:siren?.039:.036,t+.006)
+      g.gain.exponentialRampToValueAtTime(.0001,t+length)
+      o.connect(g).connect(this.bus);o.start(t);o.stop(t+length)
+    }
+  }
+}

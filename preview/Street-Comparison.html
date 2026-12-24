@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dhaka 1212 | The free roam update</title>
+<style>
+@font-face{font-family:Anton;src:url("streets/anton.woff2")}
+*{box-sizing:border-box}
+:root{--ink:#091518;--cream:#f5efdd;--orange:#ff5f35;--muted:#a7b8b8;color-scheme:dark}
+body{max-width:1350px;margin:0 auto;background:var(--ink);color:var(--cream);font:16px/1.6 -apple-system,BlinkMacSystemFont,Arial,sans-serif;padding:24px clamp(15px,5vw,76px) 60px}
+header,.head,footer,nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{border-bottom:1px solid #334549;padding-bottom:18px;font-size:13px}
+header b,.kicker{font:700 12px/1.5 ui-monospace,monospace;letter-spacing:2px;text-transform:uppercase}
+header b{color:#abbbb9}
+h1,h2,header strong{font:normal clamp(44px,6vw,84px)/1.09 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.02em;margin:10px 0 16px}
+h2{font-size:36px}header strong{font-size:24px}header em,.kicker{color:var(--orange);font-style:normal}
+section{margin-top:clamp(32px,4vw,66px)}
+nav{justify-content:flex-start;gap:8px}
+button,a{font:600 15px/1.2 inherit;border-radius:4px;color:var(--cream);text-decoration:none}
+button{font:600 15px -apple-system,BlinkMacSystemFont,Arial,sans-serif;border:1px solid #44565b;background:none;cursor:pointer;padding:10px 16px}
+button[aria-selected=true],button:hover{border-color:var(--orange);background:var(--orange);color:#11191b}a:hover{color:var(--orange)}
+p{margin:7px 0 15px;color:var(--muted)}
+#caption{min-height:26px;font-size:17px;color:var(--cream)}
+#slider{position:relative;overflow:hidden;aspect-ratio:16/9;margin-top:16px;--cut:32%;border-radius:7px;background:#1e2b30}
+img{width:100%;display:block}
+#slider img{position:absolute;height:100%;object-fit:cover}
+#before{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#slider span{position:absolute;top:0;height:100%;width:2px;left:var(--cut);background:white}
+#slider span:after{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);content:'↔';display:grid;place-items:center;background:var(--cream);color:var(--ink);font:bold 22px Arial;width:43px;height:43px;border-radius:100%}
+#slider small{position:absolute;bottom:12px;padding:2px 10px;background:#011318da;border-radius:4px}
+#slider input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;touch-action:pan-y}
+#slider:focus-within{outline:3px solid var(--orange)}
+.hint{display:flex;gap:14px;justify-content:space-between;font-size:13px;color:#afc0bf;margin-top:9px}
+#showroom{border-radius:6px;margin-top:17px}
+footer{margin-top:48px;border-top:1px solid #334549;border-bottom:0;padding-top:24px;color:var(--muted)}
+@media(max-width:650px){button{font-size:13px;padding:8px 10px}#caption{font-size:15px}header b{display:none}.hint{display:block}#slider small{font-size:10px}#slider span:after{width:32px;height:32px}}
+</style></head>
+<body>
+<header><strong>DHAKA <em>1212</em></strong><b>Free roam &nbsp; / &nbsp; 0.4</b><a href="https://github.com/anwarulislam/Dhaka1212/actions/workflows/desktop.yml">Download builds</a></header>
+<section>
+<div class="kicker">Street comparison</div>
+<div class="head"><h1>Three sides of Dhaka</h1><nav id="neighbourhoods" aria-label="Select a district"></nav></div>
+<p id="caption"></p>
+<div id="slider">
+<img id="after" alt="Current street">
+<img id="before" alt="Earlier rendering of this street">
+<small style="left:12px">Earlier build</small><small style="right:12px">Version 0.4</small><span></span>
+<input type="range" value="32" min="0" max="100" aria-label="Proportion of the earlier view on the left">
+</div>
+<div class="hint"><div>Drag the divider to compare the same street. Lighting, traffic and framing vary.</div><a id="original" href="#">Open the full Mac screenshot ↗</a></div>
+</section>
+<section>
+<div class="kicker">Crew & garage</div>
+<h2>Meet the crew and pick a ride</h2>
+<nav id="gallery" aria-label="View characters and vehicles"></nav>
+<img id="showroom" alt="">
+<p>In the game, select Crew & garage on the title screen. Choose Crew to start on foot, or Garage to drive. Use M to travel between districts.</p>
+</section>
+<footer><span>Captured in game on an Apple Silicon Mac</span><div>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a></div></footer>
+<script>
+const el=id=>document.getElementById(id)
+function options(container,labels,select){
+ const controls=labels.map((text,i)=>{
+   const b=document.createElement('button');b.textContent=text;el(container).append(b)
+   b.onclick=()=>{controls.forEach(k=>k.setAttribute('aria-selected',String(k===b)));select(i)}
+   return b
+ })
+ controls[0].click()
+}
+const places=[
+ ['Old Dhaka','old','Tatibazar · Market stalls, cast-iron balconies, tangled cables and cycle rickshaws.'],
+ ['Gulshan','gulshan','Gulshan Avenue · Glass office towers, planted terraces, boutiques and palm trees.'],
+ ['Mirpur','mirpur','Begum Rokeya Sharani · The elevated train, local buses and the cricket club.']
+]
+options('neighbourhoods',places.map(v=>v[0]),i=>{
+ const [name,file,text]=places[i]
+ el('caption').textContent=text
+ el('before').src='streets/earlier-'+file+'.jpg'
+ el('after').src=el('original').href='streets/'+file+'.jpg'
+ el('after').alt='Version 0.4 in '+name
+})
+el('slider').querySelector('input').oninput=e=>el('slider').style.setProperty('--cut',e.target.value+'%')
+const items=['Rafi','Nila','Babu','Motorcycle','Sedan','CNG','Bus','Rickshaw']
+options('gallery',items,i=>{
+ el('showroom').src='streets/'+items[i]+'.jpg'
+ el('showroom').alt=items[i]+' in the game showroom'
+})
+</script></body></html>

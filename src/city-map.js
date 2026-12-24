@@ -1,0 +1,288 @@
+import {corridor} from './metro-corridor.js'
+import {places} from './city.js'
+import {clamp,dist} from './routes.js'
+import {symbol} from './map.js'
+import * as footprints from './city-build-footprints.js'
+import './city-map.css'
+
+const OFFWHITE='#fff3dc',INK='#06181c',GOLD='#ffba57',MINT='#72ebd2'
+const metrics=d=>d>=1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m'
+const font=size=>'700 '+size+'px "Barlow Condensed","Noto Sans Bengali",sans-serif'
+const objects=new WeakMap()
+function path(p,line){
+  p.moveTo(line[0],line[1])
+  for(let j=2;j<line.length;j+=2)p.lineTo(line[j],line[j+1])
+}
+function features(city){
+  if(objects.has(city))return objects.get(city)
+  const roads=city.data.types.map(()=>new Path2D()),water=new Path2D(),land=new Path2D(),rails=new Path2D()
+  for(const {start:a,end:b,rank} of city.segments){roads[rank].moveTo(a.x,a.z);roads[rank].lineTo(b.x,b.z)}
+  for(const p of city.data.water)path(water,p)
+  for(const p of city.data.green)path(land,p)
+  for(const p of city.data.rails)path(rails,p)
+  const outside={}
+  for(const [key,lines] of Object.entries(city.data.context)){
+    outside[key]=new Path2D()
+    for(const line of lines)path(outside[key],line)
+  }
+  const metro=new Path2D()
+  path(metro,corridor.flat())
+  const cache={water,land,roads,rails,metro,outside}
+  objects.set(city,cache);return cache
+}
+function stroke(c,line,color,w){
+  c.lineWidth=w;c.strokeStyle=color;c.stroke(line)
+}
+function mapBase(c,g,x,z,scale,angle,w,h,mini=false){
+  const city=g.city,atlas=features(city)
+  const project=p=>[(p.x-x)*scale+w/2,(p.z-z)*scale+h/2]
+  const r=Math.max(w,h)*.72/scale
+  c.fillStyle='#172c30';c.fillRect(0,0,w,h)
+  c.save()
+  c.translate(w/2,h/2);c.rotate(angle);c.scale(scale,scale);c.translate(-x,-z)
+  const [a,b,d,e]=city.data.bounds
+  if(!mini){
+    const o=atlas.outside
+    c.fillStyle='#223735';c.fill(o.cover)
+    c.fillStyle='#0b3a49';c.fill(o.water)
+    stroke(c,o.minor,'#364b4b',1.1/scale);stroke(c,o.major,'#526462',1.7/scale)
+  }
+  c.fillStyle='#22383b';c.fillRect(a,b,d-a,e-b)
+  c.lineCap='round';c.lineJoin='round'
+  if(scale>.62||mini){
+    c.fillStyle=mini?'#30484a':'#324a4b'
+    footprints.drawBlocks(c,x,z,r)
+  }
+  c.fillStyle='#375d45';c.fill(atlas.land)
+  stroke(c,atlas.water,'#558686',Math.max(1.1/scale,.64))
+  c.fillStyle='#0a5061';c.fill(atlas.water)
+  if(!mini){
+    c.setLineDash([5/scale,4/scale]);stroke(c,atlas.rails,'#6a8380',1.1/scale);c.setLineDash([])
+  }
+  const segmentColors=['#748481','#8ea39e','#c0c9b9','#e5d6b3','#edc887','#e29e67']
+  const widths=[7,10,13,16,18,17]
+  const visible=r>1500?null:city.nearby(x,z,r)
+  const lines=visible?widths.map(()=>new Path2D()):atlas.roads
+  if(visible)for(const e of visible){
+    const l=lines[e.rank]
+    l.moveTo(e.start.x,e.start.z);l.lineTo(e.end.x,e.end.z)
+  }
+  for(let pass=0;pass<2;pass++)for(let i=0;i<6;i++){
+    const width=Math.max([.83,1.8,2.6,3.45,4.15,4.4][i]/scale,widths[i])
+    let col=segmentColors[i]
+    if(scale<.22&&i===0)col='#49605e'
+    else if(scale<.22&&i===1)col='#7f9692'
+    if(!pass&&i===0&&scale<.55)continue
+    stroke(c,lines[i],pass?col:INK,width+(pass?0:Math.max(1.7/scale,1.1)))
+  }
+  if(scale>.1){
+    c.setLineDash([4/scale,2.7/scale])
+    stroke(c,atlas.metro,'#18665e',Math.max(1.9/scale,3.1))
+    c.setLineDash([])
+  }
+  if(scale>.96){
+    c.setLineDash([3.7,4])
+    for(const l of lines.slice(1))stroke(c,l,'#23393866',.76)
+    c.setLineDash([])
+  }
+  c.restore()
+  return project
+}
+function routeLine(c,points,m){
+  if(points.length<2)return
+  const p=new Path2D()
+  for(const [i,[x,y]] of points.entries())if(i===0)p.moveTo(x,y);else p.lineTo(x,y)
+  c.lineCap='round';c.lineJoin='round'
+  stroke(c,p,'#391e12',m?17:11);stroke(c,p,'#ff8b23',m?11:7)
+  stroke(c,p,'#ffdb8b',m?3:1.8)
+}
+function badge(c,x,y,color,r){
+  c.beginPath();c.arc(x,y,r,0,Math.PI*2)
+  c.fillStyle=color;c.fill()
+}
+export function cityMini(canvas,g){
+  const c=canvas.getContext('2d')
+  const scale=220/(g.type==='foot'?66:108+Math.abs(g.speed)*1.9)
+  const angle=g.type==='foot'?g.camYaw:g.yaw
+  c.save();c.beginPath();c.arc(220,220,220,0,2*Math.PI);c.clip()
+  mapBase(c,g,g.pos.x,g.pos.z,scale,angle,440,440,true)
+  const sn=Math.sin(angle),cs=Math.cos(angle)
+  const project=p=>{
+    const x=(p.x-g.pos.x)*scale,z=(p.z-g.pos.z)*scale
+    return [220+cs*x-sn*z,220+sn*x+cs*z]
+  }
+  const shade=c.createRadialGradient(220,220,100,220,220,220)
+  shade.addColorStop(0,'#03171b11');shade.addColorStop(1,'#001116be')
+  c.fillStyle=shade;c.fillRect(0,0,440,440)
+  if(g.waypoint&&g.path?.length)routeLine(c,[[220,220],...g.path.slice(1,26).map(project)],true)
+  const near=[]
+  for(const car of g.traffic.parked){
+    let [x,y]=project(car.pos)
+    const d=Math.hypot(x-220,y-220)
+    if(d>219||near.some(([a,b])=>Math.hypot(a-x,b-y)<32))continue
+    if(d>0&&d<47){x=220+(x-220)*47/d;y=220+(y-220)*47/d}
+    symbol(c,'parked',x,y,1.11);near.push([x,y])
+  }
+  for(const cop of g.traffic.cops)if(cop.active)symbol(c,'police',...project(cop.pos),1.24)
+  if(g.waypoint){
+    const [x,y]=project(g.waypoint),d=Math.max(1,Math.hypot(x-220,y-220)/182)
+    symbol(c,'target',220+(x-220)/d,220+(y-220)/d,1.4)
+  }
+  const nx=220+sn*194,ny=220-cs*194
+  badge(c,nx,ny,OFFWHITE,21);badge(c,nx,ny,INK,19)
+  c.fillStyle=OFFWHITE;c.textAlign='center';c.textBaseline='middle';c.font=font(30);c.fillText('N',nx,ny)
+  c.translate(220,220);c.rotate(angle-g.yaw)
+  symbol(c,'hero',0,0,1.65);c.restore()
+}
+function drawNames(c,city,project,scale,x,z,w,h,g){
+  const occupied=[]
+  function label(name,u,v,size,color,rotation=0,padding=14){
+    if(u<15||v<18||u>w-15||v>h-18)return
+    c.font=font(size)
+    const length=c.measureText(name).width/2
+    const dx=padding+length*Math.abs(Math.cos(rotation)),dy=size*.58+length*Math.abs(Math.sin(rotation))
+    if(u<dx||u>w-dx||occupied.some(p=>Math.abs(p.x-u)<dx+p.dx&&Math.abs(p.y-v)<dy+p.dy+10))return
+    occupied.push({x:u,y:v,dx,dy})
+    c.save();c.translate(u,v);c.rotate(rotation)
+    c.strokeStyle='#082025ee';c.lineWidth=size*.262
+    c.textBaseline='middle';c.textAlign='center';c.lineJoin='round'
+    c.strokeText(name,0,0);c.fillStyle=color;c.fillText(name,0,0);c.restore()
+    return true
+  }
+  const now=city.district(g.pos),here=project(g.pos)
+  occupied.push({x:here[0],y:here[1],dx:18,dy:17})
+  const list=places.slice().sort((a,b)=>(b.name===now)-(a.name===now))
+  for(const place of list){
+    const [u,v]=project(place),major=place.id<12
+    if(!major&&scale<.093)continue
+    label(place.name.toUpperCase(),u,v-24,major?32:25,place.name===now?GOLD:major?OFFWHITE:'#c8d6cd')
+  }
+  if(scale>.16)for(const [x,z,name] of city.data.labels){
+    if(places.some(a=>a.name===name))continue
+    const [u,v]=project({x,z})
+    label(name,u,v,21,'#afc6b9')
+  }
+  if(scale<.36)return
+  const seen=new Set()
+  const roads=city.nearby(x,z,Math.max(w,h)/scale*.6).sort((a,b)=>b.rank-a.rank||b.length-a.length)
+  for(const edge of roads){
+    const name=edge.name
+    if(!name||seen.has(name)||edge.length*scale<35)continue
+    const [u,v]=project({x:edge.start.x+edge.dx*.5,z:edge.start.z+edge.dz*.5})
+    const angle=Math.atan(edge.dz/edge.dx)
+    if(label(name,u,v,edge.rank?21:17,'#f8eed6',angle,8))seen.add(name)
+  }
+}
+export function cityMap(canvas,info,g){
+  const c=canvas.getContext('2d'),city=g.city,view=canvas.parentElement
+  const w=canvas.width=1680,h=canvas.height=1230
+  const [west,north,east,south]=city.data.bounds
+  const scaleMin=.048
+  let x=clamp(g.pos.x,-1300,500),z=clamp(g.pos.z,north+4140,south-4310),scale=.144
+  let drag,click,needDraw=false,route=g.waypoint?city.route(g.pos,g.waypoint):[]
+  const $=id=>view.querySelector('#'+id)
+  const control=document.createElement('div')
+  control.className='mapSide'
+  control.innerHTML=`
+    <small>Current location</small><h3 id="here"></h3><div id="hereRoad"></div>
+    <div class="mapRule"></div><small>Go to district</small>
+    <select id="destination" aria-label="Select district"><option value="">Choose a district</option>${places.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('')}</select>
+    <small>Waypoint</small><h3 id="toPlace"></h3><div id="toRoad"></div>
+    <button id="travel" class="primary">Fast travel <span>→</span></button>
+    <button id="clearRoute">Clear route</button>
+    <div class="mapRule"></div>
+    <div class="mapKeys"><button id="zoomIn">+</button><button id="zoomOut">−</button><button id="centre">My location</button><button id="allRoads">All</button></div>
+    <div class="mapLegal">OpenFreeMap · © OpenMapTiles<br>© OpenStreetMap contributors · ODbL 1.0</div>`
+  view.appendChild(control)
+  $('here').textContent=city.district(g.pos)
+  $('hereRoad').textContent=city.nearest(g.pos.x,g.pos.z).edge.name||'Dhaka'
+  info.textContent='Click a road to set a waypoint   ·   Drag to pan   ·   Scroll to zoom   ·   M to resume'
+  function update(){
+    const point=g.waypoint
+    const d=route.reduce((sum,p,i)=>sum+(i?dist(p,route[i-1]):0),0)
+    $('toPlace').textContent=point?city.district(point):'No route'
+    $('toRoad').textContent=point?metrics(d)+'   ·   '+(city.nearest(point.x,point.z).edge.name||'Dhaka'):'Click anywhere on the map'
+    $('travel').disabled=!point||g.heat>0||g.knockedOut
+    $('clearRoute').disabled=!point
+    if(g.heat>0)$('travel').textContent='Lose police first'
+  }
+  function draw(){
+    needDraw=false
+    if(!canvas.isConnected)return
+    x=clamp(x,west,east);z=clamp(z,north,south)
+    const project=mapBase(c,g,x,z,scale,0,w,h)
+    drawNames(c,city,project,scale,x,z,w,h,g)
+    for(const car of g.traffic.parked)if(scale>.6&&dist(car.pos,g.pos)*scale>36)symbol(c,'parked',...project(car.pos),1.22)
+    routeLine(c,route.map(project),false)
+    if(g.waypoint)symbol(c,'target',...project(g.waypoint),1.63)
+    for(const cop of g.traffic.cops)if(cop.active)symbol(c,'police',...project(cop.pos),1.3)
+    const [px,py]=project(g.pos)
+    c.save();c.translate(px,py);c.rotate(-g.yaw);badge(c,0,0,'#71eadc45',37);symbol(c,'hero',0,0,1.29);c.restore()
+    const northGradient=c.createLinearGradient(0,h,0,h-141)
+    northGradient.addColorStop(0,'#031318aa');northGradient.addColorStop(1,'#03131800')
+    c.fillStyle=northGradient;c.fillRect(0,h-150,w,150)
+    badge(c,60,75,INK,32);symbol(c,'hero',60,75,1)
+    c.fillStyle=OFFWHITE;c.font=font(26);c.fillText('N',53,32)
+    const metres=[2000,1000,500,250,100,50,25,10].find(v=>v*scale<=170)||10
+    const bar=new Path2D();bar.moveTo(36,h-43);bar.lineTo(36,h-34);bar.lineTo(36+metres*scale,h-34);bar.lineTo(36+metres*scale,h-43)
+    stroke(c,bar,OFFWHITE,3.4)
+    c.fillText(metrics(metres),36,h-57)
+    c.textAlign='right';c.font=font(23);c.fillStyle='#dbece5';c.fillText(Math.round(city.data.metres/1000).toLocaleString('en')+' KM  /  ROAD NETWORK',w-30,h-32);c.textAlign='left'
+  }
+  function redraw(){if(!needDraw){needDraw=true;requestAnimationFrame(draw)}}
+  function set(point){
+    g.waypoint=point?{x:point.x,z:point.z,yaw:point.yaw}:null
+    route=point?city.route(g.pos,g.waypoint):[]
+    g.pathTime=0;update();redraw()
+  }
+  function pixel(e){
+    const r=canvas.getBoundingClientRect()
+    return [(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]
+  }
+  function zoom(amount,u=w/2,v=h/2){
+    const next=clamp(scale*amount,scaleMin,6)
+    x+=(u-w/2)*(1/scale-1/next);z+=(v-h/2)*(1/scale-1/next)
+    scale=next;redraw()
+  }
+  $('destination').onchange=e=>{
+    if(!e.target.value)return
+    const p=city.spawn(+e.target.value)
+    x=(g.pos.x+p.x)/2;z=(g.pos.z+p.z)/2
+    scale=clamp(Math.min(w/(Math.abs(g.pos.x-p.x)+700),h/(Math.abs(g.pos.z-p.z)+700))*.77,scaleMin,.9)
+    set(p)
+  }
+  $('zoomIn').onclick=()=>zoom(1.78);$('zoomOut').onclick=()=>zoom(.563)
+  $('clearRoute').onclick=()=>{$('destination').value='';set(null)}
+  $('centre').onclick=()=>{x=g.pos.x;z=g.pos.z;scale=1.36;redraw()}
+  $('allRoads').onclick=()=>{x=(west+east)/2;z=(north+south)/2;scale=scaleMin;redraw()}
+  $('travel').onclick=()=>{if(g.waypoint)g.fastTravel(g.waypoint)}
+  canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.002),...pixel(e))}
+  canvas.onpointerdown=e=>{
+    if(e.button!==0)return
+    canvas.setPointerCapture(e.pointerId);drag=pixel(e);click=true
+  }
+  canvas.onpointermove=e=>{
+    if(!drag)return
+    const [u,v]=pixel(e),dx=u-drag[0],dz=v-drag[1]
+    if(click&&Math.hypot(dx,dz)<5)return
+    click=false;x-=dx/scale;z-=dz/scale;drag=[u,v]
+    redraw()
+  }
+  canvas.onpointerup=e=>{
+    if(!drag)return
+    drag=null
+    if(!click)return
+    const [u,v]=pixel(e)
+    $('destination').value=''
+    const point=city.nearest(x+(u-w/2)/scale,z+(v-h/2)/scale)
+    if(point.distance>Math.max(500,26/scale)){
+      info.textContent='Outside the playable area. Choose a highlighted road or a district.'
+      return
+    }
+    info.textContent='Select a new destination or use Fast travel   ·   Right-click to clear   ·   M to resume'
+    set(point)
+  }
+  canvas.onlostpointercapture=()=>drag=null
+  canvas.oncontextmenu=e=>{e.preventDefault();$('clearRoute').click()}
+  update();draw()
+}

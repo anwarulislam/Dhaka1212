@@ -1,0 +1,31 @@
+{
+  "name": "dhaka-1212",
+  "private": true,
+  "version": "0.4.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test test/*.test.js",
+    "mac": "npm run build && node scripts/package-desktop.mjs darwin arm64",
+    "mac:intel": "npm run build && node scripts/package-desktop.mjs darwin x64",
+    "windows": "npm run build && node scripts/package-desktop.mjs win32 x64"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/noto-sans-bengali": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "three": "^0.182.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@mapbox/vector-tile": "^3.0.0",
+    "electron": "^45.8.2",
+    "pbf": "^5.2.1",
+    "playwright-core": "^1.66.1",
+    "rbush": "^4.0.1",
+    "vite": "^8.4.5"
+  }
+}

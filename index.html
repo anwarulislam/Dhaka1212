@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1a1c">
+<title>DHAKA 1212</title>
+<link rel="icon" href="/mark.svg">
+<link rel="preload" as="image" href="/art/dhaka.png">
+</head>
+<body>
+<main id="game"></main>
+<section id="menu" aria-label="Main menu">
+  <div id="art"></div><div class="shade"></div><canvas id="embers"></canvas>
+  <div class="stack">
+    <h1 aria-label="DHAKA 1212"><canvas id="wordmark" width="1100" height="932">DHAKA 1212</canvas></h1>
+    <p>Everybody has a price. Even the city.</p>
+    <nav id="choices">
+      <button id="free" class="primary"><i data-icon="globe"></i><span>Explore Dhaka</span><i data-icon="arrow"></i></button>
+      <button id="story"><i data-icon="play"></i><span>Play story</span></button>
+      <button id="districtPlay"><i data-icon="map"></i>Story district</button>
+      <button id="garage"><i data-icon="garage"></i>Crew &amp; garage</button>
+      <button id="settings"><i data-icon="gear"></i>Settings</button>
+    </nav>
+  </div>
+  <footer><span class="place"><b class="flag"></b> ঢাকা, বাংলাদেশ</span><span class="legend"><kbd>↑</kbd><kbd>↓</kbd> Navigate <kbd>Enter</kbd> Select</span></footer>
+</section>
+<div id="utilities"><button id="mute" title="Sound" aria-label="Toggle sound"><i data-icon="sound"></i></button><button id="fullscreen" title="Fullscreen" aria-label="Toggle fullscreen"><i data-icon="full"></i></button></div>
+<section id="hud" hidden>
+  <div id="viewfinder" hidden><span>1/500 &nbsp; ƒ/2.8</span><span>ISO 400</span></div>
+  <div id="mission"><small></small><strong></strong><p></p></div>
+  <div id="player"><div id="cash"></div><div id="portrait"></div></div>
+  <div id="heat"></div><div id="alert"></div><div id="banner"></div>
+  <div id="radar"><canvas id="mini" width="440" height="440"></canvas><span id="district"></span></div>
+  <div id="speed"></div><div id="prompt"></div><div id="dialogue"></div>
+  <div id="hints"></div>
+  <div id="health"><span></span><div><b></b></div></div><div id="damage"></div>
+  <button id="mountButton" type="button"></button>
+  <div id="osm" hidden>© OpenStreetMap contributors</div>
+  <div id="pin"></div>
+  <div id="touch"></div>
+</section>
+<aside id="photo" hidden>
+  <small></small>
+  <span><kbd>Drag</kbd> Orbit &nbsp; <kbd>Scroll</kbd> Zoom &nbsp; <kbd>W S</kbd> Height &nbsp; <kbd>− +</kbd> Exposure &nbsp; <kbd>H</kbd> Hide</span>
+  <button class="primary">Save photo</button><button>Exit</button>
+</aside>
+<section id="showroom" hidden aria-label="Crew and garage"></section>
+<section id="panel" hidden></section>
+<div id="load" hidden><div><span id="loading">Entering Old Dhaka</span><progress value="0" max="100"></progress></div></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
