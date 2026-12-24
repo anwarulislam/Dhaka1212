@@ -558,6 +558,12 @@ export function createOutings(g,scene,cam,panel){
       save();close();g.alert('Car serviced · 100% condition');return
     }
     if(id==='printing')return open('press')
+    if(id==='biponi'){
+      if(blocked())return
+      close()
+      if(go('newmarket')&&g.type==='foot')g.bazaar.enter()
+      return
+    }
     if(guide.select(id))return
     if(id.startsWith('event-')){close();events.start(id.slice(6));return}
     if(page==='transit'){
@@ -751,6 +757,12 @@ export function createOutings(g,scene,cam,panel){
     return state?.cargo?'Carry the crate to another market · G → Trade':''
   }
   return {reset,update,render,prompt,interact,cancel,recordRide,blocked:(x,z)=>rally.blocked(x,z)||tower.blocked(x,z)||events.blocked?.(x,z),stand:guide.stand,seated:guide.seated,
+    get bag(){return state.bag},save,
+    getHair:i=>state.hair[i]||0,
+    setHair(i,index){
+      if(!Number.isInteger(index)||index<0||index>2||!g.playerActors[i])return
+      state.hair[i]=index;g.playerActors[i].userData.setHair(index);save()
+    },
     input(e){if(e.code==='KeyG'){close();return true}return input?.(e)},
     takePhoto,get shooting(){return task?.kind==='photo'?task:null},get busy(){return busy()||!!state?.cargo},
     get teaScene(){return page==='cup-adda'&&rally.run?.phase==='adda'},

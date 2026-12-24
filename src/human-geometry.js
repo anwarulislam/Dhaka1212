@@ -12,6 +12,7 @@ export const shade=(c,q,r=q,g=q)=>[
 const table=Array.from({length:256},(_,n)=>new T.Color().setRGB(n/255,0,0,T.SRGBColorSpace).r)
 const linear=x=>table[Math.max(0,Math.min(255,Math.floor(x)))]
 export const cloth=0,skin=1,metal=2,leather=3,hair=4,glass=5,print=6,jamdani=7,khadi=8,groom=9,patch=10,check=11,denim=12
+export const kantha=13,alpana=14,brocade=15
 
 // A single skinned draw has a per-vertex material channel. This keeps a
 // whole crowd cheap while allowing distinct metal, leather and skin response.
@@ -159,6 +160,51 @@ function prints(){
       c.translate(512,0);c.rotate(PI*.5)
     }
   })
+  // The lower row of the existing print atlas holds the tailor's fabrics.
+  // Stagger the rows so that each block wraps neatly at the sleeve seam.
+  tile(6,'#133666',()=>{
+    c.strokeStyle='#89c5d6';c.lineWidth=2.2;c.setLineDash([5,3])
+    for(let j=0;j<8;j++)for(let i=-1;i<4;i++){
+      const x=(i+.5)*128+(j%2)*64,y=j*64+32
+      c.beginPath()
+      c.moveTo(x-64,y);c.lineTo(x,y-32);c.lineTo(x+64,y);c.lineTo(x,y+32);c.closePath()
+      c.stroke()
+      for(const side of [-1,1]){
+        rhombus(x+side*18,y,14,6,'#498eaf')
+        rhombus(x,y+side*11,5,8,'#dcd0aa')
+      }
+      rhombus(x,y,4,4,'#f9e7b1')
+    }
+  })
+  tile(7,'#f4e4c5',()=>{
+    for(let j=0;j<4;j++)for(let i=-1;i<4;i++){
+      c.save();c.translate((i+.5)*128+(j%2)*64,j*128+64)
+      for(let k=0;k<8;k++){
+        c.rotate(PI*.25)
+        c.fillStyle=k%2?'#c34132':'#932f2d'
+        c.beginPath();c.moveTo(0,-36)
+        c.quadraticCurveTo(13,-23,0,-9);c.quadraticCurveTo(-13,-23,0,-36);c.fill()
+        rhombus(0,-44,2.5,5,'#9d422d')
+      }
+      c.fillStyle='#ce9039';c.beginPath();c.arc(0,0,7,0,TAU);c.fill()
+      c.restore()
+    }
+  })
+  tile(8,'#0c443e',()=>{
+    for(let j=0;j<4;j++)for(let i=-1;i<4;i++){
+      c.save();c.translate((i+.5)*128+(j%2)*64,j*128+64)
+      for(let a=0;a<2;a++){
+        c.scale(a?-1:1,1)
+        c.strokeStyle='#397160';c.lineWidth=3.5;c.beginPath();c.moveTo(0,-64)
+        c.bezierCurveTo(0,-8,117,-51,0,64);c.stroke()
+        c.fillStyle='#b69152';c.beginPath();c.moveTo(0,27)
+        c.bezierCurveTo(14,14,24,15,20,-8);c.quadraticCurveTo(5,-3,0,27);c.fill()
+        rhombus(29,-24,2.8,5,'#8bb69d')
+      }
+      rhombus(0,-8,6,16,'#fad091');rhombus(0,-29,3,4,'#ead49d')
+      c.restore()
+    }
+  })
   const tex=new T.CanvasTexture(canvas)
   tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
   return tex
@@ -201,8 +247,8 @@ export function tailoredMaterial(){
         float groomMask=1.-step(.45,abs(fabric-9.));
         float hairMask=1.-step(.45,abs(fabric-4.))+groomMask;
         float denimMask=1.-step(.45,abs(fabric-12.));
-        if(fabric>5.5 && fabric<11.5 && groomMask<.5){
-          float tile=floor(fabric+.5)-6.;
+        if((fabric>5.5 && fabric<11.5 && groomMask<.5)||fabric>12.5){
+          float tile=floor(fabric+.5)-(fabric>12.5?7.:6.);
           vec2 uv=(fract(textileUV)*.986+.007+vec2(mod(tile,3.),2.-floor(tile/3.)))/3.;
           diffuseColor.rgb*=textureGrad(printAtlas,uv,dFdx(textileUV)/3.,dFdy(textileUV)/3.).rgb;
         }
@@ -210,13 +256,15 @@ export function tailoredMaterial(){
         // the original leather wear, shadowing and woven print beneath it.
         if(surfaceId>=16. && dot(outfitDye,vec3(1.))>0.){
           float value=dot(diffuseColor.rgb,vec3(.24,.61,.15));
-          float clothShade=fabric==3.?min(.91,value*18.):fabric==6.?min(1.35,value*5.6):
+          float clothShade=fabric==13.||fabric==15.?min(1.25,value*18.):
+            fabric==3.?min(.91,value*18.):fabric==6.?min(1.35,value*5.6):
             fabric==7.?min(1.18,value*3.72):value;
           vec3 color=outfitDye*clothShade;
           // Uniform dye on campus actors covers every sewn panel. The
           // heroes retain visible embroidery on lighter cloth.
+          float preserve=fabric==13.||fabric==15.?1.:1.-step(7.5,fabric);
           diffuseColor.rgb=surfaceId>=32. ? outfitDye*value*1.19 :
-            mix(color,diffuseColor.rgb,smoothstep(.11,.46,value)*(1.-step(7.5,fabric))*.85);
+            mix(color,diffuseColor.rgb,smoothstep(.11,.46,value)*preserve*.85);
         }
         // Woven cotton has a fine cross grain, unlike smooth bare skin.
         // Fade the waves below two pixels per thread to avoid moire in
@@ -274,7 +322,7 @@ export function tailoredMaterial(){
         #include <opaque_fragment>
       `)
   }
-  material.customProgramCacheKey=()=> 'human-tailoring-v8'
+  material.customProgramCacheKey=()=> 'human-tailoring-v9'
   return material
 }
 

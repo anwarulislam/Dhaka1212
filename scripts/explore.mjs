@@ -165,6 +165,39 @@ async function goliCup(){
   console.log('Passed Goli Cup countdown, focus, recovery and cancellation')
 }
 
+async function market(){
+  const before=await cash(),deal=id=>hit('[data-deal="'+id+'"]:visible')
+  async function walk(id){
+    await hit('[data-bz=map]')
+    await hit('[data-go="'+id+'"]')
+    await p.waitForSelector('.bz-counter',{timeout:40000})
+  }
+  await jobs('near');await option('biponi')
+  await p.waitForSelector('.bz-hint')
+  await shot('biponi')
+  await walk('fabric');await deal('fit')
+  await hit('.fit-options [data-index="1"]')
+  await visible('.fit-label','Kantha')
+  await hit('.fitting [data-fn=compare]');await hit('.fitting [data-fn=close]')
+  await deal('back')
+  await walk('fuchka')
+  await deal('pick-chotpoti');await deal('eat-chotpoti')
+  await visible('.bz-keeper','−৳40')
+  await deal('camera');await deal('snap')
+  await p.waitForFunction(()=>document.querySelector('.bz-print')?.naturalWidth===420)
+  await deal('back');await deal('back')
+  await walk('cinema')
+  assert.equal(await p.locator('.bz-seats button').count(),12)
+  await deal('seat-4');await deal('play')
+  await p.waitForFunction(()=>document.querySelector('.bz-film video')?.currentTime>.15,null,{timeout:30000})
+  await hit('.bz-film [data-deal=back]')
+  await visible('.bz-keeper','Seat B1')
+  await deal('back');await hit('[data-bz=exit]')
+  await checkCash(before-80)
+  await visible('#speed','On foot')
+  console.log('Passed New Market fitting preview, food, saved portrait, staircase, film and payment')
+}
+
 try{
   browser=mac?await _electron.launch({
     executablePath:resolve('release/DHAKA 1212-darwin-arm64/DHAKA 1212.app/Contents/MacOS/DHAKA 1212'),
@@ -211,6 +244,7 @@ try{
   await ferry()
   await ambulance()
   await goliCup()
+  await market()
   assert.deepEqual(errors,[])
   console.log('Free-roam smoke test passed on '+mode)
 }catch(error){

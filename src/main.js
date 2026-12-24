@@ -74,7 +74,7 @@ document.addEventListener('click',e=>{if(e.target.closest('button'))mixer.effect
 $('mute').onclick=()=>{settings.mute=!settings.mute;applySettings()}
 $('fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 function menu(){
-  game?.rally?.reset()
+  game?.footTalk?.reset();game?.rally?.reset()
   mixer.reset();screen='menu';dialog='';$('panel').hidden=$('hud').hidden=true
   $('menu').hidden=$('utilities').hidden=false
   $('story').querySelector('span').textContent=localStorage.getItem('dhaka-story')?'Continue story':'Play story'
@@ -144,7 +144,8 @@ const keys=[['W A S D','Drive or walk'],['← →','Turn camera on foot'],['J / 
 function button(id,name,sym,primary=false){return '<button data-id="'+id+'" class="'+(primary?'primary':'')+'"><i>'+icon(sym)+'</i>'+name+'</button>'}
 function panel(name){
   if(name==='map'&&game?.landmarks?.remote)return game.openActivities('stats')
-  if(game?.shops?.inside&&screen==='play')return
+  if((game?.shops?.inside||game?.bazaar?.inside||game?.fitting?.active)&&screen==='play')return
+  if(name&&game?.footTalk?.active)game.footTalk.close()
   if(game?.traffic?.patrol?.detained&&['phone','activities','map'].includes(name))return
   if(game?.takeover.busy&&['phone','map'].includes(name))return
   game?.clearKeys()
@@ -212,7 +213,7 @@ window.addEventListener('keydown',e=>{
   }else{
     e.preventDefault()
     if(e.repeat)return
-    if(game.shops?.inside){game.input(code,true);return}
+    if(game.shops?.inside||game.bazaar?.inside||game.footTalk?.active||game.fitting?.active){game.input(code,true);return}
     if((game.takeover.busy||game.roofHop?.active)&&code!=='Escape')return
     if(game.ferry?.active&&code!=='Escape'){game.input(code,true);return}
     if(game.transit?.riding&&code!=='Escape'){if(['KeyC','KeyE'].includes(code))game.input(code,true);return}

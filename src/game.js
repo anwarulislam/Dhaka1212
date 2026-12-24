@@ -85,16 +85,29 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.saveWallet=g.shops.save
     const {createOutings}=await import('./outings.js')
     g.outings=createOutings(g,scene,cam,panel)
+    const [{createFootTalk},{createFitting},{createBazaar}]=await Promise.all([
+      import('./foot-talk.js'),import('./fitting.js'),import('./bazaar.js')
+    ])
+    g.footTalk=createFootTalk(g,cam,actors)
+    g.fitting=createFitting(g,renderer)
+    g.bazaar=createBazaar(g,renderer,scene,actors)
     g.prompt=()=>{
       if(g.takeover.busy)return null
       const job=g.outings.prompt()
       if(job)return job
       const shop=g.shops.prompt()
       if(shop)return shop
+      const pedestrian=g.footTalk.prompt()
+      if(pedestrian)return pedestrian
       const choice=g.takeover.target()
       return choice?['F',choice.label]:null
     }
-    g.interact=()=>g.outings.prompt()?g.outings.interact():g.shops.interact()
+    g.interact=()=>{
+      if(g.outings.prompt())return g.outings.interact()
+      if(g.shops.prompt())return g.shops.interact()
+      if(g.footTalk.prompt())return g.footTalk.interact()
+      return g.shops.interact()
+    }
   }
   const hud=createHud(g,scene,cam,panel)
   const foot={...stats('foot'),type:'foot',pos:g.pos,yaw:0}
@@ -112,7 +125,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   g.applySettings=()=>{resize();localStorage.setItem('dhaka-settings',JSON.stringify(settings))}
   resize()
   let dragDistance=0
-  canvas.onpointerdown=e=>{if(g.takeover.busy||g.shops?.talking||g.roofHop?.active)return;canvas.setPointerCapture(e.pointerId);drag=true;dragDistance=0}
+  canvas.onpointerdown=e=>{if(g.takeover.busy||g.shops?.talking||g.roofHop?.active||g.footTalk?.active||g.bazaar?.inside||g.fitting?.active)return;canvas.setPointerCapture(e.pointerId);drag=true;dragDistance=0}
   canvas.onpointermove=e=>{
     if(!drag)return
     dragDistance+=Math.abs(e.movementX)+Math.abs(e.movementY)
@@ -295,12 +308,13 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   }
   g.reset=(story,choice)=>{
     if(g.onBoat)disembark()
+    g.fitting?.close();g.bazaar?.leave(true);g.footTalk?.reset()
     g.takeover.reset();g.shops?.leave(true);g.heist.reset();g.combat.reset();mixer.reset();clear();train?.dispose();train=null;look=0;tilt=0;lookTime=0;walkDistance=0
     if(driven){scene.remove(driven.rig);driven.rig.children[1].geometry.dispose()}
     traffic.reset()
     const saved=story?JSON.parse(localStorage.getItem('dhaka-story')||'null'):null
     Object.assign(g,{story,onBoat:false,viewfinder:false,evidence:null,step:0,beat:null,speed:0,yaw:0,time:0,arrest:0,heat:0,pursuit:0,radio:1,rep:120,contacts:2,cash:1250,persona:0,line:null,talkTime:0,alertTime:0,bannerTime:0,timer:0,race:0,nextTea:0,pathTime:0,waypoint:null,target:null,immunity:1,shake:0,onTrain:false,posts:['Dhaka Desk • Three childhood friends linked to the robbery at Kazi Group.','Radio 1212 • Night racing returns to Hatirjheel. Look for the chequered flag.']})
-    g.landmarks?.visit();returnPoint=null;g.shops?.reset();g.calendar?.reset();g.outings?.reset()
+    g.landmarks?.visit();returnPoint=null;g.shops?.reset();g.calendar?.reset();g.outings?.reset();g.fitting?.reset()
     if(saved)for(const key of ['step','cash','rep','contacts','persona','evidence'])g[key]=saved[key]
     if(choice)g.persona=choice.persona
     const vehicle=saved?.type&&saved.type!=='foot'?saved.type:choice?.type||'bike'
@@ -318,6 +332,9 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(!down){g.keys.delete(code);return}
     if(g.roofHop?.active)return
     if(g.knockedOut||g.takeover.busy)return
+    if(g.fitting?.active)return g.fitting.input(code)
+    if(g.bazaar?.inside)return g.bazaar.input(code)
+    if(g.footTalk?.active)return g.footTalk.input(code)
     if(g.shops?.inside){g.shops.input(code);return}
     if(g.transit?.riding){if(code==='KeyC')g.transit.view();if(code==='KeyE')g.transit.interact();return}
     if(traffic.patrol?.detained&&code!=='KeyB')return
@@ -504,7 +521,8 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       a.userData.walk(g.time,.09)
     })
   }
-  let elevation=0
+  let elevation=0,canopyX=Infinity,canopyZ=Infinity
+  const canopies=[]
   function camera(dt){
     const slow=g.type==='foot',bus=g.type==='bus'
     const hood=!slow&&settings.camera==='Hood',wide=settings.camera==='Wide'
@@ -530,6 +548,30 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     }
     const shoulder=slow&&!hood?(g.fighting?.93:.55):0
     if(!hood){height+=tilt*distance*.55;distance*=Math.cos(tilt*.68)}
+    if(slow&&metro&&p.y<.45&&g.city.streetProps&&height>1.76){
+      // A street cart's canopy is lower than the chase camera. Cache a
+      // walking radius of stalls, then ease below their eaves as any part
+      // of the shoulder-to-camera segment approaches, even on a look back.
+      if((p.x-canopyX)**2+(p.z-canopyZ)**2>9){
+        canopyX=p.x;canopyZ=p.z;canopies.length=0
+        for(const edge of g.city.nearby(p.x,p.z,24)){
+          for(const a of g.city.streetProps(edge)){
+            if((a.type==='cart'||a.type==='tea'||a.type==='spice')&&
+              (p.x-a.x)**2+(p.z-a.z)**2<14**2)canopies.push(a)
+          }
+        }
+      }
+      let gap=4.3**2
+      for(const a of canopies){
+        const x=a.x-p.x-dz*shoulder,z=a.z-p.z+dx*shoulder
+        const s=clamp(x*dx+z*dz,0,distance)
+        gap=Math.min(gap,(x-s*dx)**2+(z-s*dz)**2)
+      }
+      if(gap<4.3**2){
+        const mix=clamp((4.3-Math.sqrt(gap))/2.2,0,1)
+        height=lerp(height,1.76,mix*mix*(3-2*mix))
+      }
+    }
     if(driven)driven.rig.visible=!hood
     else actors[g.persona].visible=!hood
     g.shake*=Math.exp(-dt*8)
@@ -624,6 +666,9 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       renderer.shadowMap.needsUpdate=true
     }
     if(g.photo.active)return g.photo.frame()
+    if(g.fitting?.active)return g.fitting.frame(dt)
+    if(g.bazaar?.inside)return g.bazaar.frame(dt)
+    if(g.footTalk?.active){g.footTalk.frame(dt);render(g);return}
     if(g.shops?.inside)return g.shops.frame(dt)
     if(g.rally?.active)dt=g.rally.scale(dt)
     g.time+=dt
@@ -675,7 +720,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.progress(dt)
     people(dt);camera(dt);g.rally?.camera(cam);g.takeover.camera(cam)
     effects(dt,g,driven);updateWorld(dt,g);g.combat.update(dt);g.roofHop?.pose(actors[g.persona]);if(g.seat)g.outings.seated(actors[g.persona]);g.takeover.update(dt)
-    g.shops?.street(dt,driven);hud(dt)
+    g.footTalk?.update(dt);g.shops?.street(dt,driven);hud(dt)
     mixer.update(settings,g,true)
     render(g)
   }

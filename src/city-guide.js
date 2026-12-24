@@ -36,9 +36,13 @@ export function cityGuide(g,cam,sites,{open,close,show,option,save,go,blocked,no
     const list=styles[+(g.persona===1)]
     return list[(get().hair[g.persona]+1)%3]
   }
+  function market(){
+    return option('biponi','New Market · বিপণি বিতান','Walk two floors. Try on a panjabi, order fuchka, get a haircut or catch a film.','Enter',blocked())
+  }
   function rowsFor(page,rows){
     const s=get(),place=here()
     if(page==='near'){
+      rows.push(market())
       for(const a of places.filter(a=>a.site===place?.id))rows.push(option('pin-'+a.id,a.title,a.hint,near()===a?'Open':'Route',blocked()))
     }
     if(page==='stats')rows.push(option('album','Nila’s contact sheets',s.photos.length+' photographs · '+s.leaves.length+' / 4 historical finds','View'))
@@ -51,6 +55,7 @@ export function cityGuide(g,cam,sites,{open,close,show,option,save,go,blocked,no
     const s=get(),rows=[],local=near()
     const add=(...args)=>rows.push(option(...args))
     if(page==='places'){
+      rows.push(market())
       for(const a of places)add('pin-'+a.id,a.title,sites.get(a.site).name+' · '+a.hint,s.leaves.includes(a.id)?'✓':leaves[a.id]?'History':'Visit',blocked())
       show('City guide','Inside Dhaka','Choose a stop. Walk from the entrance to the amber marker.',rows)
     }else if(page==='inventory'){
@@ -81,6 +86,7 @@ export function cityGuide(g,cam,sites,{open,close,show,option,save,go,blocked,no
       }
     }else if(page==='counter'&&spot&&spot===local){
       const {id,bn,title}=spot,leaf=leaves[id]
+      if(id==='fabric')rows.push(market())
       let caption='Prices and stock change throughout the day.'
       if(leaf){
         const signed=s.leaves.includes(id)

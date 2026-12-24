@@ -68,7 +68,7 @@ function body(id,portrait,campus=false,close=false,style=0) {
   }
   addClothes(b,look,sides)
   b.joint=2;b.blend=null
-  const faceStart=b.p.length/3
+  const faceStart=b.p.length/3,faceIndex=b.i.length
   if(close){look.detail=true;look.passer=!campus}
   addHead(b,look)
   const geo=b.geometry()
@@ -83,7 +83,32 @@ function body(id,portrait,campus=false,close=false,style=0) {
       rgb.setXYZ(i,rgb.getX(i)*q,rgb.getY(i)*q,rgb.getZ(i)*q)
     }
   }
-  return {geo,bones,sides,look}
+  return {geo,bones,sides,look,faceStart,faceIndex}
+}
+
+// Re-cut the clothes around the same rig. Copy the selected head verbatim,
+// including its Blender occlusion, facial weights and detailed hair strands.
+// Keeping just the current combination live avoids a full mesh cache for
+// every permutation of hero, hairstyle and garment.
+function refit({geo,look,sides,faceStart,faceIndex},cut){
+  const cloth=new HumanMesh(true)
+  addClothes(cloth,{...look,cut},sides)
+  const next=cloth.geometry()
+  fingers(next,sides)
+  const offset=next.attributes.position.count-faceStart
+  for(const [name,attr] of Object.entries(next.attributes)){
+    const head=geo.attributes[name].array.subarray(faceStart*attr.itemSize)
+    const array=new attr.array.constructor(attr.array.length+head.length)
+    array.set(attr.array)
+    array.set(head,attr.array.length)
+    next.setAttribute(name,new T.BufferAttribute(array,attr.itemSize))
+  }
+  const indices=new Uint32Array(next.index.count+geo.index.count-faceIndex)
+  indices.set(next.index.array)
+  for(let i=faceIndex,j=next.index.count;i<geo.index.count;i++,j++)indices[j]=geo.index.array[i]+offset
+  next.setIndex(new T.BufferAttribute(indices,1))
+  next.computeBoundingSphere()
+  return next
 }
 
 const stance=[-.56,.24,.51,.72,-.08,.56,-.41,-.17,.57,-.82,.31,-.18,.67,.12]
@@ -375,16 +400,24 @@ export function createWalker(index=0,{portrait=false,campus=false}={}) {
         joints[knuckle].rotation.z=joints[tips].rotation.z=0
       }
     }
-    group.userData.setHair=(style=0)=>{
+    const user=group.userData
+    user.hair=user.cut=0
+    user.setHair=(style=0)=>user.setTailoring(user.cut,style)
+    user.setTailoring=(cut=0,style=user.hair)=>{
+      if(![1,2,3].includes(cut))cut=0
       if(style!==1&&style!==2)style=0
+      if(user.cut===cut&&user.hair===style)return
       const variant='style'+style+'-'+index
       if(style&&!cache.has(variant))cache.set(variant,body(index,portrait,campus,false,style))
-      mesh.geometry=style?cache.get(variant).geo:geo
-      group.userData.hair=style
+      const source=cache.get(style?variant:key)
+      const next=cut?refit(source,cut):source.geo
+      if(user.cut)mesh.geometry.dispose()
+      mesh.geometry=next
+      user.cut=cut
+      user.hair=style
     }
-    group.userData.hair=0
   }
-  if(campus)group.userData.social=state=>converse(joints,sides,look,state)
+  if(campus||(!look.hero&&!portrait))group.userData.social=state=>converse(joints,sides,look,state)
   if(!look.hero&&!portrait){
     group.userData.streetPose=streetPose.bind(null,joints,sides,look)
     group.userData.detail=close=>{

@@ -6,8 +6,10 @@ import {storefront} from './shopfront.js'
 import {createShopInterior} from './shop-interior.js'
 import {lines} from './shop-lines.js'
 import {shopVoices} from './shop-voices.js'
+import {atDisplay} from './shop-display.js'
 import './shops.css'
 import './shop-mobile.css'
+import './shop-display.css'
 
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 const clamp=(a,min,max)=>Math.max(min,Math.min(max,a))
@@ -24,6 +26,7 @@ export function createShops(g,scene,actors,renderer,cam){
       <div class="nameplate"></div>
       <button class="door"><kbd>Esc</kbd> Leave shop</button>
       <button class="clerk"></button>
+      <div class="browse-sides" hidden></div>
       <div class="shop-pad"><button data-walk="KeyW">▲</button><button data-walk="KeyA">◀</button><button data-walk="KeyS">▼</button><button data-walk="KeyD">▶</button></div>
       <div class="counter" hidden></div>
       <div class="live-caption" hidden><b></b><span></span></div>
@@ -38,7 +41,8 @@ export function createShops(g,scene,actors,renderer,cam){
   const point=new Vector3()
   let repeat=false,buyer,walking=false,chat=false,barter=false
   let current=null,shop=null,room,nearest,ride,lastSave='',lastTick,notice,job,selected=0
-  let body,yaw,localTime,talking=false
+  const sides=find('browse-sides')
+  let body,yaw,localTime,talking=false,display=null
   const text=(el,value)=>{if(el.innerHTML!==value)el.innerHTML=value}
   function transition(){
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -114,6 +118,11 @@ export function createShops(g,scene,actors,renderer,cam){
       room=createShopInterior(shop.kind,shop)
     }
     walking=chat=barter=false
+    display=null
+    sides.innerHTML=room.displays.map(({id,side},i)=>{
+      const name=shop.stock.find(item=>item[0]===id)[1]
+      return `<button data-display="${i}"><kbd>${side<0?'Q':'R'}</kbd> ${name}</button>`
+    }).join('')
     current=shop
     ride=g.lastRide&&g.traffic.parked.includes(g.lastRide)&&distance(g.lastRide.pos,shop.door)<24?g.lastRide:null
     g.clearKeys();g.speed=0
@@ -135,7 +144,7 @@ export function createShops(g,scene,actors,renderer,cam){
     if(!current)return
     g.clearKeys()
     voices.stop()
-    scene.add(body);body.position.copy(g.pos);body.rotation.y=g.yaw
+    scene.add(body);body.position.copy(g.pos);body.rotation.y=g.yaw;body.visible=true
     current=null;talking=false;visit.hidden=counter.hidden=true
     hud.classList.remove('indoors','browsing')
     if(!silent){
@@ -162,12 +171,28 @@ export function createShops(g,scene,actors,renderer,cam){
     const oldScroll=counter.scrollTop
     const bn=g.settings.subtitle==='বাংলা'
     counter.classList.toggle('receipt',notice.includes('Paid ')||notice.includes('Short by')||notice.includes('Already wearing'))
-    const itemButtons=menuStock().stock.map(([id,name,price,description])=>{
+    const items=menuStock().stock
+    const itemButtons=items.map(([id,name,price,description])=>{
       const lock=unavailable(g,shop.kind,id,ride)
       return `<button class="stock" data-buy="${id}" ${lock?'disabled':''}><span><strong>${name}</strong><small>${description}</small></span><b>${lock||money(price)}</b></button>`
     }).join('')
     const palette=shop.kind==='tailor'?swatches:finishes
     const paint=shop.kind==='tailor'||shop.kind==='garage'&&ride?.obj.userData.setPaint?`<div class="colors">${palette.map(([name,color],i)=>`<button style="--paint:#${color.toString(16).padStart(6,'0')}" data-paint="${i}" aria-label="${name}" aria-pressed="${selected===i}"></button>`).join('')}${palette[selected][0]}</div>`:''
+    counter.classList.toggle('inspecting',!!display)
+    if(display){
+      const [id,name,cost,benefit]=items.find(item=>item[0]===display.id)
+      const lock=unavailable(g,shop.kind,id,ride)
+      counter.innerHTML=`<div class="check-head"><div><small>${shop.name} · ${display.bn}</small><strong>${name}</strong></div><b>${money(g.cash)}</b></div>
+        <div class="shelf-note">${display.note}</div>
+        <div class="balance">${benefit}</div>
+        ${id==='paint'||id==='dye'?paint:''}
+        ${shop.kind==='tailor'?'<button class="stock" data-try><strong>Fitting room · পোশাক</strong><b>Try on</b></button>':''}
+        <button class="stock shelf-pay" data-buy="${id}" ${lock?'disabled':''}><strong>${barter?'Buy · 10% off':'Buy'}</strong><b>${lock||money(cost)}</b></button>
+        <div class="shelf-receipt" aria-live="polite">${notice}</div>
+        <div class="shop-actions"><button data-clerk>Meet ${shop.keeper}</button><button data-back>Done</button></div>`
+      counter.scrollTop=oldScroll
+      return
+    }
     counter.innerHTML=`<div class="check-head"><div><small>${shop.bn}</small><strong>${shop.name}</strong></div><b>${money(g.cash)}</b></div>
       <div class="clerk-line" data-store="${shop.area}" aria-live="polite"><b>${shop.keeper}</b> <span>${notice}</span></div>
       <div class="balance">${shop.kind==='garage'?(ride?ride.type+'  •  Condition '+Math.round(100-100*(ride.damage||0))+'%':'Park your ride by the door'):'Health '+Math.ceil(g.health)+' / 100  •  Connections '+g.contacts}</div>
@@ -177,13 +202,20 @@ export function createShops(g,scene,actors,renderer,cam){
         <button data-question="work">${bn?'কিছু পাঠাবেন?':'Anything to deliver?'}</button>
         ${shop.kind==='hotel'?'':'<button data-question="special">'+(bn?'ভালো কী আছে?':'What do you recommend?')+'</button>'}
         <button data-question="hello">${bn?'কেমন আছেন?':'Say hello'}</button>
-      </div>`:itemButtons+paint}
+      </div>`:(shop.kind==='tailor'?'<button class="stock" data-try><span><strong>Fitting room · পোশাক</strong><small>Try on cuts and colours in the mirror</small></span><b>Preview</b></button>':'')+itemButtons+paint}
       <div class="shop-actions"><button data-tip>${chat?'Shop':'Talk'}</button>${job?`<button data-job>Deliver ${job.metres} m · +${money(job.pay)}</button>`:''}<button data-back>Done</button></div>`
     counter.scrollTop=oldScroll
   }
-  function browse(open){
+  function browse(open,shelf=null){
     g.clearKeys();walking=false;chat=false;talking=open;counter.hidden=!open
     hud.classList.toggle('browsing',open)
+    display=shelf;body.visible=!display
+    if(display){
+      voices.stop()
+      body.rotation.y=-display.side*Math.PI/2
+      notice='';purchaseMenu();counter.scrollTop=0
+      return
+    }
     if(open){
       notice=greeting();purchaseMenu();counter.scrollTop=0
       body.rotation.y=0
@@ -195,6 +227,14 @@ export function createShops(g,scene,actors,renderer,cam){
     if(!button||button.disabled||!talking)return
     const data=button.dataset
     if('back' in data)return browse(false)
+    if('clerk' in data){browse(false);advanceToCounter();return}
+    if('try' in data&&shop.kind==='tailor'){
+      voices.stop()
+      return g.fitting.open('cloth',changed=>{
+        if(changed)notice='দারুণ মানিয়েছে! · A perfect fit.'
+        purchaseMenu()
+      })
+    }
     if('job' in data&&job){
       if(g.outings?.busy){notice='Finish your current activity first.';purchaseMenu();return}
       g.delivery={...job,until:g.time+job.limit}
@@ -216,7 +256,7 @@ export function createShops(g,scene,actors,renderer,cam){
       if(data.question==='discount'&&regular){barter=true;chat=false}
       voices.exchange(shop,q,a)
     }
-    if('paint' in data)selected=Number(data.paint)
+    if('paint' in data){selected=Number(data.paint);if(display)notice=''}
     if(data.buy){
       const result=purchase(g,menuStock(),data.buy,ride,selected)
       notice=result.error||'ধন্যবাদ! '+result.name+'  ·  Paid '+money(result.cost)
@@ -224,7 +264,7 @@ export function createShops(g,scene,actors,renderer,cam){
         if(data.buy==='dye'||data.buy==='original')body.userData.setOutfit(g.outfits[g.persona])
         if(shop.kind==='hotel')g.applySettings()
         if(['dispatch','atlas','gift'].includes(data.buy))job=deliveryOffer(g,shop)
-        voices.exchange(shop,5,6)
+        if(!display)voices.exchange(shop,5,6)
         g.post(shop.name+' • '+result.name+'  −'+money(result.cost))
         save()
       }
@@ -243,20 +283,32 @@ export function createShops(g,scene,actors,renderer,cam){
       }else if(index>=0&&(code==='Enter'||code==='Space'))choices[index].click()
       return
     }
+    if(!talking&&room.displays.length&&(code==='KeyQ'||code==='KeyR')){
+      approach(room.displays[code==='KeyQ'?0:1]);return
+    }
     if(code==='KeyE'){
+      const shelf=atDisplay(room.displays,body.position)
       if(talking)browse(false)
+      else if(walking)walking=false
+      else if(shelf)browse(true,shelf)
       else if(close())browse(true)
       else if(body.position.z>2.5&&Math.abs(body.position.x)<1.2)leave()
       else advanceToCounter()
     }else if(!talking){walking=false;g.keys.add(code)}
   }
   function close(){return Math.hypot(body.position.x,body.position.z+.85)<1.58}
-  function advanceToCounter(){g.clearKeys();walking=true}
+  function advanceToCounter(){g.clearKeys();walking={x:0,z:-.25}}
+  function approach(shelf){
+    if(!shelf||talking)return
+    g.clearKeys()
+    walking={x:shelf.side*2.12,z:shelf.z,shelf}
+  }
+  sides.onclick=e=>approach(room.displays[e.target.closest('button')?.dataset.display])
   marker.onclick=()=>{if(g.type==='foot')interact();else g.input('KeyF',true)}
   find('door').onclick=()=>leave()
   talk.onclick=()=>input('KeyE')
   for(const btn of business.querySelectorAll('[data-walk]')){
-    btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);g.keys.add(btn.dataset.walk)}
+    btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);input(btn.dataset.walk)}
     btn.onlostpointercapture=()=>g.keys.delete(btn.dataset.walk)
   }
   function frame(dt){
@@ -265,17 +317,19 @@ export function createShops(g,scene,actors,renderer,cam){
     const key=code=>Number(g.keys.has(code))
     const h=key('KeyA')-key('KeyD'),v=key('KeyW')+key('ArrowUp')-key('KeyS')-key('ArrowDown')
     yaw+=(key('ArrowLeft')-key('ArrowRight'))*dt*2.4
-    if(walking&&Math.hypot(p.x,p.z+.25)<.14){body.rotation.y=yaw=0;browse(true)}
+    if(walking&&distance(p,walking)<.14){body.rotation.y=yaw=0;browse(true,walking.shelf)}
     if((v||h||walking)&&!talking){
-      const a=walking?Math.atan2(p.x,p.z+.25):yaw+Math.atan2(h,v)
+      const a=walking?Math.atan2(p.x-walking.x,p.z-walking.z):yaw+Math.atan2(h,v)
       body.rotation.y+=Math.atan2(Math.sin(a-body.rotation.y),Math.cos(a-body.rotation.y))*(1-Math.exp(-dt*17))
       p.x=clamp(p.x-Math.sin(a)*dt*1.85,-2.54,2.54)
       p.z=clamp(p.z-Math.cos(a)*dt*1.85,-.85,2.6)
     }
     body.userData.travel(Math.hypot(p.x-x,p.z-z),dt,localTime)
-    text(talk,'<kbd>E</kbd> '+(close()?'Talk to '+shop.keeper:p.z>2.5&&Math.abs(p.x)<1.2?'Leave shop':'Approach counter'))
+    const shelf=atDisplay(room.displays,p)
+    sides.hidden=!room.displays.length||!!walking||!!shelf||Math.abs(Math.sin(yaw*.5))>.42
+    text(talk,'<kbd>E</kbd> '+(walking?'Stop':shelf?'Inspect · '+shelf.bn:close()?'Talk to '+shop.keeper:p.z>2.5&&Math.abs(p.x)<1.2?'Leave shop':'Approach counter'))
     const speaking=voices.update(dt)
-    room.update(dt,{x:p.x,z:p.z,yaw,talking,speech:speaking&&!speaking.player?speaking.level:0},cam.aspect)
+    room.update(dt,{x:p.x,z:p.z,yaw,talking,display,speech:speaking&&!speaking.player?speaking.level:0},cam.aspect)
     if(speaking?.player){
       body.userData.talk(speaking.level,localTime)
       // Reverse shot from the counter. Leave room on the right for stock.

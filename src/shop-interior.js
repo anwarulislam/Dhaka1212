@@ -3,6 +3,7 @@ import {createWalker} from './streetlife-people.js'
 import {roomKit,text,speckle,tile} from './shop-interior-kit.js'
 import {teaHouse,byteBazaar,mirpurMotors} from './shop-interior-stock.js'
 import {venues,shopSign} from './shop-interior-venues.js'
+import {shopDisplays,merchandise} from './shop-display.js'
 
 const PI=Math.PI
 const designs={
@@ -185,6 +186,8 @@ export function createShopInterior(kind,site) {
   shell(k,d,kind);lamps(k,d,kind)
   const furnish=d.furnish||({tea:teaHouse,tech:byteBazaar,garage:mirpurMotors})[kind]
   const animate=furnish(k,d,scene)
+  const displays=shopDisplays(kind)
+  merchandise(k,d,displays)
   k.finish()
   const keeper=createWalker(site?.keeperId??d.keeper,{portrait:true})
   keeper.position.set(0,.04,-2.545)
@@ -198,7 +201,7 @@ export function createShopInterior(kind,site) {
   }))
   const eye=new T.Vector3(), focus=new T.Vector3()
   let seconds=0,gesture=0,pulse=0
-  function update(dt,{x,z,yaw=0,talking=false,speech=0},aspect=1.77778){
+  function update(dt,{x,z,yaw=0,talking=false,speech=0,display},aspect=1.77778){
     seconds+=dt
     gesture=T.MathUtils.damp(gesture,talking?1:0,9,dt)
     k.feet.position.set(x,.006,z)
@@ -228,6 +231,20 @@ export function createShopInterior(kind,site) {
     }
     animate?.(seconds)
     const portrait=aspect<=.90
+    k.feet.visible=!display
+    if(display){
+      // Centre the product in the part of the viewport clear of the receipt.
+      const {side,z}=display
+      const w=portrait?aspect:Math.min(.71*aspect,Math.max(.46*aspect,aspect-.78))
+      const h=portrait?.405:1
+      camera.fov=51
+      eye.set(side*(3.069-Math.max(.91,.85*h/w)),1.502,z-.181*side)
+      camera.position.copy(eye)
+      camera.lookAt(3.069*side,1.204,z)
+      camera.setViewOffset(w,h,0,0,aspect,1)
+      return
+    }
+    if(camera.view?.enabled)camera.clearViewOffset()
     let fov=portrait?76:58
     if(talking){
       // Stage the conversation away from the right-hand purchase panel.
@@ -239,7 +256,8 @@ export function createShopInterior(kind,site) {
       const side=portrait?.395:.72
       const len=portrait?1.79:2.29
       eye.set(x+sin*len+side*cos,1.86,z+cos*len-side*sin)
-      eye.x=T.MathUtils.clamp(eye.x,-3.137,3.137)
+      const edge=displays.length?2.756:3.137
+      eye.x=T.MathUtils.clamp(eye.x,-edge,edge)
       // Hold the lens above the counter lip when turning toward the exit.
       eye.z=T.MathUtils.clamp(eye.z,-1.145,4.125)
       focus.set(x-sin*2.34+side*.3*cos,1.29,z-cos*2.34-side*.3*sin)
@@ -255,5 +273,5 @@ export function createShopInterior(kind,site) {
     skeleton.dispose()
     scene.clear()
   }
-  return {scene,camera,update,dispose}
+  return {scene,camera,displays,update,dispose}
 }

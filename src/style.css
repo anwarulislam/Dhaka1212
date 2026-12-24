@@ -93,6 +93,9 @@ select{padding:.4em 1em;background:#0e2327;border:1px solid #fff4;border-radius:
 #dialogue b{color:var(--gold);margin-right:.6em}
 #prompt{bottom:23%;padding:.52em .9em;background:#07191df0;color:#fff;font-size:1.06em}
 #prompt kbd{background:#fff6dd;color:#09191a;text-shadow:none;margin-right:.45em}
+@media(pointer:coarse){
+  #hud #prompt.tap-interact:not(:empty){pointer-events:auto;touch-action:manipulation;cursor:pointer;min-height:44px;align-content:center;border:1px solid #ffe3ac70}
+}
 #hints{bottom:3.8%;font-size:.87em;width:max-content;background:#08161988;padding:.5em 1em;border-radius:.3em}
 #hints kbd{margin:0 .35em 0 1em}
 #hints kbd:first-child{margin-left:0}

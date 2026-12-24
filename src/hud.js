@@ -109,7 +109,9 @@ export function createHud(g,scene,camera,panel){
     const line=g.line
     html('dialogue',g.talkTime>0&&line?'<b>'+characters[line.speaker].name+'</b>'+ (g.settings.subtitle==='বাংলা'?line.bn:line.en):'')
     const prompt=g.onBoat||g.traffic?.patrol?.detained||g.heist?.busy?null:g.prompt()
-    html('prompt',prompt&&prompt[0]!=='F'&&!prompt[1].startsWith('Enter ')?'<kbd>'+prompt[0]+'</kbd>'+prompt[1]:'')
+    const visiblePrompt=prompt&&prompt[0]!=='F'&&!prompt[1].startsWith('Enter ')
+    html('prompt',visiblePrompt?'<kbd>'+prompt[0]+'</kbd>'+prompt[1]:'')
+    $('prompt').classList.toggle('tap-interact',!!(g.city&&visiblePrompt&&prompt[0]==='E'))
     if(!g.traffic?.patrol?.detained&&g.canHit&&foot&&!g.viewfinder&&(!prompt||prompt[0]==='F'))html('prompt','<kbd>J</kbd> Punch &nbsp; <kbd>K</kbd> Block')
     const actions=g.rally?.run?.phase==='race'&&!foot?'<kbd>W A S D</kbd> Drive <kbd>Shift</kbd> Boost <kbd>E</kbd> Focus <kbd>R</kbd> Recover':foot?'<kbd>W A S D</kbd> Walk <kbd>Shift</kbd> Sprint <kbd>J</kbd> Punch <kbd>K</kbd> Block':'<kbd>W A S D</kbd> Drive <kbd>Space</kbd> Brake'
     html('hints',g.ferry?.cruise?'<kbd>C</kbd> Deck view <kbd>W S</kbd> Walk <kbd>A D</kbd> Turn <kbd>E</kbd> Arrive':g.transit?.onPlatform?'<kbd>W A S D</kbd> Walk <kbd>E</kbd> Board <kbd>G</kbd> Direction <kbd>R</kbd> Street':g.landmarks?.remote?'<kbd>G</kbd> Campus passport <kbd>R</kbd> Return to Dhaka':g.seat?'<kbd>E</kbd> Stand up':g.onFerry?'<kbd>W A S D</kbd> Pilot <kbd>Shift</kbd> Boost <kbd>C</kbd> View <kbd>E</kbd> Dock':g.transit?.riding?'<kbd>C</kbd> View <kbd>E</kbd> Arrive':g.onBoat?'<kbd>W A S D</kbd> Pilot <kbd>Shift</kbd> Boost <kbd>Space</kbd> Brake <kbd>R</kbd> Leave':actions+(g.city?' <kbd>G</kbd> Activities':'')+' <kbd>1 2 3</kbd> Switch <kbd>M</kbd> Map <kbd>Esc</kbd> Pause')
@@ -118,6 +120,14 @@ export function createHud(g,scene,camera,panel){
     miniTime=0
     if($('business'))$('business').hidden=!g.city
     $('osm').hidden=!g.city
+    // Check again on release. A passer-by may have moved out of range
+    // between touch and click, in which case E would otherwise mount a car.
+    $('prompt').onclick=()=>{
+      if(!g.city||!$('prompt').classList.contains('tap-interact'))return
+      const current=g.prompt()
+      if(current?.[0]!=='E'||$('prompt').textContent!=='E'+current[1])return
+      g.input('KeyE',true);g.input('KeyE',false)
+    }
     $('mountButton').onclick=()=>{
       if(g.type==='foot'&&!g.nearCar()){
         const a=g.traffic.parked.slice().sort((a,b)=>dist(a.pos,g.pos)-dist(b.pos,g.pos))[0]

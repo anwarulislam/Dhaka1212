@@ -3,6 +3,7 @@ import {districtStyle} from './district.js'
 import {campusGear} from './human-campus.js'
 import {awning,toAwning,injury} from './human-street.js'
 import {createWalker} from './streetlife-people.js'
+import {passerby} from './foot-talk-life.js'
 import {decalTexture} from './world.js'
 import {clamp,delta} from './routes.js'
 
@@ -37,7 +38,11 @@ export function createCrowd(scene,city,graph,random){
     body.children[0].layers.set(1)
     const gear=campusGear(body,{role:'visitor',seed:i*7})
     const hurt=injury()
-    body.userData.impact=hurt.impact
+    body.userData.impact=motion=>{
+      hurt.impact(motion)
+      const local=body.userData.local
+      if(local&&(motion.hit>.03||motion.fall>.25))local.offence='hit'
+    }
     const shade=new T.Mesh(foot,shadow);shade.position.y=.019
     body.add(shade);scene.add(body)
     body.visible=false
@@ -65,6 +70,7 @@ export function createCrowd(scene,city,graph,random){
     tick=0;phone.visible=false
     for(const w of people){
       w.body.visible=false;w.body.userData.engaged=false
+      w.body.userData.local=null
       w.path=null;w.engaged=false;w.returning=false;w.body.userData.witness=null
     }
   }
@@ -76,6 +82,13 @@ export function createCrowd(scene,city,graph,random){
     w.engaged=w.returning=false
     w.body.scale.setScalar(.963+random()*.094)
     w.body.userData.engaged=false;w.body.userData.witness=null
+    // Meshes are pooled. A new route means a new person, while turning
+    // around on the same pavement preserves introductions and grievances.
+    const local=w.body.userData.local=passerby(w.i,p)
+    local.portrait=enabled=>{
+      local.umbrella=w.cover>.62
+      w.body.userData.detail(enabled||w.detail)
+    }
     w.body.visible=true
     at(w);w.body.position.copy(w.goal)
     w.body.rotation.y=Math.atan2(-w.dir*p.dx,-w.dir*p.dz)
@@ -131,7 +144,9 @@ export function createCrowd(scene,city,graph,random){
       }
       const x=p.x+p.dx*station,z=p.z+p.dz*station,d=sqdist(x,z,g.pos)
       if(d>84**2||d<(fresh?3.4:51)**2)continue
-      if(walkers.some(a=>a.visible&&sqdist(x,z,a.position)<2.1**2))continue
+      // Keep matching faces apart when the crowd streams in.
+      if(walkers.some(a=>a.visible&&sqdist(x,z,a.position)<
+        ((a.userData.local?.seed-w.i)%11===0?14**2:2.1**2)))continue
       if(city.surface(x,z,.2))continue
       assign(w,p,station,random()<.5?-1:1,random()<.3?random()*6:0)
       return
@@ -166,6 +181,14 @@ export function createCrowd(scene,city,graph,random){
     }
     if(w.engaged){w.engaged=false;w.returning=true;at(w)}
     const pain=w.hurt.advance(dt)
+    const local=b.userData.local
+    if(!p.half&&!w.returning&&(local.waiting||local.pauseUntil>g.time)&&!(b.userData.witness?.until>g.time)){
+      const yaw=Math.atan2(x-g.pos.x,z-g.pos.z)
+      b.rotation.y+=delta(b.rotation.y,yaw)*(1-Math.exp(-dt*7.2))
+      b.userData.travel(0,dt,g.time+w.i,w.i*.149)
+      b.userData.streetPose(g.time+w.i,w.cover,w.shield,pain,w.hurt.side,delta(b.rotation.y,yaw),!!pain)
+      return
+    }
     // Someone who was struck remembers even after returning to their route.
     // Step away on the same pavement when the player approaches again.
     const wary=pain>0&&d2(g.pos,b.position)<5.8**2

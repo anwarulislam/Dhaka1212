@@ -28,6 +28,14 @@ Each standalone build includes the engine, city, fonts and audio and works offli
 
 [Compare the streets, crew and garage locally](preview/Street-Comparison.html) · [View the road network](preview/Network.jpg)
 
+## বিপণি বিতান · New Market in version 0.10
+
+![New Market ground floor with a stairway and textile, mobile and fuchka counters](arcade/shots/biponi.jpg)
+
+Choose **Explore Dhaka → G → New Market**, or **Jobs → New Market** on touch. Walk up to a stall or shopper and press **E**. **M** opens a directory that can walk you to a counter or a waiting shopper. Try a panjabi or kameez, take a stall portrait, fix a phone, pack fuchka for a neighbour or see a short film upstairs. [See the free-roam guide and gameplay notes](docs/new-market.md).
+
+In the street, approach someone on foot and press **E** when their name appears. Ask about their job, get directions, make amends after a joke or help find a lost bag. Inside smaller shops, **Q** and **R** take you to the two featured displays where available.
+
 ## গলি কাপ · Goli Cup in version 0.9
 
 ![Two riders waiting for the start of the Goli Cup in Hatirjheel](arcade/shots/goli.jpg)

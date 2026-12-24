@@ -1,0 +1,25 @@
+#business .browse-sides button {
+  position:absolute; top:44%; left:var(--edge); min-height:42px;
+  border:1px solid #ffffff45; border-left:3px solid var(--store);
+  background:#06191ce8; color:#fffaeb; font-size:1.04em; gap:.62em; padding:.5em .8em
+}
+#business .browse-sides button:last-child {
+  left:auto; right:var(--edge); flex-direction:row-reverse;
+  border-left:1px solid #ffffff45; border-right:3px solid var(--store)
+}
+#business .browse-sides button:hover { color:var(--store); background:#07171a }
+#business .browse-sides kbd { color:var(--store) }
+#business .shelf-note { margin:.86em 0 .63em; color:#fffaed; font-size:1.06em }
+#business .inspecting .balance { font:550 .94em/1.36 'DM Sans Variable','Noto Sans Bengali',sans-serif; text-transform:none; letter-spacing:0 }
+#business .shelf-pay:enabled { background:var(--store); color:#071619 }
+#business .shelf-pay:enabled b { color:inherit }
+#business .stock.shelf-pay:enabled:hover { background:var(--store); color:#071619; filter:brightness(1.1) }
+#business .shelf-receipt:not(:empty) { margin-top:.65em; font-weight:650; color:#ffecbc }
+@media(max-aspect-ratio:9/10){
+  #business .browse-sides button { font-size:12px; padding:.4em .5em }
+  #business .counter.inspecting { max-height:56dvh }
+}
+@media(max-height:450px) and (orientation:landscape){
+  #business .shelf-note { font-size:.92em; margin:.4em 0 }
+  #business .inspecting .balance { font-size:.88em }
+}

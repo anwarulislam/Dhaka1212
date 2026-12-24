@@ -469,7 +469,8 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor,style,tail,pa
       for(let i=0;i<=16;i++){
         const t=i/16,h=sin(t*PI),a=-.77+side*(side>0?2.75:1.41)*t+.06*r
         const [x,y,z]=at(a/TAU,.015+.79*f*(1-t*.83)+.29*h,1.4+h*(5+4*r))
-        pts.push([x+side*7*h,y+h*(16+8*f+5*r)-2*t,z+(1-f)*h*13])
+        const volume=side>0?10+5*f+5*r:1+2*r
+        pts.push([x+side*5*h,y+h*volume-2*t,z+(1-f)*h*10])
       }
       bundle(pts,.29+rand()**1.4*6.3,tint(),2)
     }
