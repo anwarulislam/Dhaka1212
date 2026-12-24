@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Anwar Games — Play DHAKA 1212</title>
+  <meta name="description" content="Play DHAKA 1212 in your browser. Take a motorcycle through Old Dhaka, switch characters, and explore the city.">
+  <meta name="theme-color" content="#0a0d10">
+  <meta property="og:title" content="Play DHAKA 1212 · Anwar Games">
+  <meta property="og:description" content="Three friends. One botched robbery. All of Dhaka to explore.">
+  <meta property="og:image" content="https://games.anwar.bd/{{cover}}">
+  <meta property="og:url" content="https://games.anwar.bd/">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://games.anwar.bd/">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/{{cover}}" as="image" fetchpriority="high">
+  <link rel="preload" href="/anton.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/arcade.css">
+  <script src="/arcade.js" defer></script>
+</head>
+<body>
+  <svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4.9q0-3 2.7-1.6L21 10.4q2 1.6 0 3.2L7.7 20.7Q5 22 5 19Z"/></symbol>
+    <symbol id="film" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path fill="currentColor" stroke="none" d="M10 7.6v8.8l7-4.4z"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="keyboard" viewBox="0 0 24 24"><rect x="1.6" y="5" width="20.8" height="14" rx="2.2"/><path d="M5.5 9h.1m3 0h.1m3 0h.1m3 0h.1m3 0h.1M5.5 12.2h.1m3 0h.1m3 0h.1m3 0h.1m3 0h.1M8 15.5h8"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .9a11.4 11.4 0 0 0-3.6 22.2c.6.1.8-.2.8-.6v-2.1c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.9.1 3.2a4.6 4.6 0 0 1 1.2 3.2c0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.1c0 .4.2.7.8.6A11.4 11.4 0 0 0 12 .9"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap top">
+      <a class="logo" href="/" aria-label="Anwar Games"><img src="/mark.svg" width="40" height="31" alt="">ANWAR <span>GAMES</span></a>
+      <nav aria-label="Site">
+        <button data-open="library"><svg><use href="#grid"/></svg>All games</button>
+        <button data-open="controls"><svg><use href="#keyboard"/></svg>Controls</button>
+        <a class="source" href="https://github.com/anwarulislam/Dhaka1212" target="_blank" rel="noopener" aria-label="View game source on GitHub"><svg><use href="#github"/></svg><span>GitHub</span></a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="feature" aria-labelledby="title">
+      <img class="poster" alt="" src="/{{cover}}" fetchpriority="high" width="1672" height="941">
+      <div class="wrap">
+        <div class="intro">
+          <p class="eyebrow"><i></i>Featured game</p>
+          <h1 id="title">DHAKA <em>1212</em></h1>
+          <ul class="tags"><li>Open world</li><li>Action</li><li>Single player</li></ul>
+          <p class="description">After a heist goes wrong, three friends take on Dhaka. Ride as Rafi, chase leads as Nila, or fight as Babu.</p>
+          <div class="actions">
+            <a class="launch" href="/{{slug}}/"><svg><use href="#play"/></svg>Play now</a>
+            <button class="watch" data-open="trailer"><svg><use href="#film"/></svg>Watch gameplay</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="wrap gallery" aria-labelledby="shots">
+      <div class="row">
+        <h2 id="shots">Screenshots</h2>
+        <button class="all" data-photo="0">View gallery <svg><use href="#arrow"/></svg></button>
+      </div>
+      <div class="photos">{{shots}}</div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>© 2026 Anwar Games</span>
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Map data © OpenStreetMap contributors</a>
+  </footer>
+  <dialog id="library" aria-labelledby="lib-title">
+    <div class="row"><h2 id="lib-title">All games</h2><button class="x" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <div class="collection">{{list}}</div>
+  </dialog>
+  <dialog id="controls" aria-labelledby="keys-title">
+    <div class="row"><h2 id="keys-title">Controls</h2><button class="x" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <dl>
+      <div><dt>Move or drive</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd></div>
+      <div><dt>Enter or exit a vehicle</dt><dd><kbd>F</kbd></dd></div>
+      <div><dt>Sprint on foot</dt><dd><kbd>Shift</kbd></dd></div>
+      <div><dt>Brake</dt><dd><kbd>Space</kbd></dd></div>
+      <div><dt>Interact</dt><dd><kbd>E</kbd></dd></div>
+      <div><dt>Punch / block</dt><dd><kbd>J</kbd><kbd>K</kbd></dd></div>
+      <div><dt>Map and fast travel</dt><dd><kbd>M</kbd></dd></div>
+      <div><dt>Pause</dt><dd><kbd>Esc</kbd></dd></div>
+    </dl>
+    <p>For the best experience, use a keyboard and mouse. On a touchscreen, turn your device sideways to play.</p>
+  </dialog>
+  <dialog id="trailer" class="viewer" aria-labelledby="clip-title">
+    <div class="row"><h2 id="clip-title">DHAKA 1212 · Gameplay</h2><button class="x" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <video controls playsinline preload="none" src="/gameplay.mp4" aria-label="DHAKA 1212 free roam gameplay with instrumental music"></video>
+  </dialog>
+  <dialog id="lightbox" class="viewer" aria-labelledby="location">
+    <div class="row">
+      <h2 id="location" aria-live="polite">Screenshots</h2>
+      <div class="tools">
+        <button id="prev" aria-label="Previous image"><svg><use href="#arrow"/></svg></button>
+        <button id="next" aria-label="Next image"><svg><use href="#arrow"/></svg></button>
+        <button class="x" aria-label="Close"><svg><use href="#close"/></svg></button>
+      </div>
+    </div>
+    <img id="still" alt="">
+  </dialog>
+</body>
+</html>

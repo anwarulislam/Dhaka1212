@@ -1,11 +1,12 @@
 import {ShapeUtils,Vector2} from 'three'
+import {assetUrl} from './assets.js'
 import {CELL,hash,random,districtStyle} from './city-build-plots.js'
 
 // Keep the original packed rings in memory. The hot path visits just the
 // footprint offsets in each loaded cell, rather than half a million objects.
 let loading,data,index
 export function loadFootprints(){
-  return loading??=fetch('/dhaka/buildings.bin').then(async response=>{
+  return loading??=fetch(assetUrl('dhaka/buildings.bin')).then(async response=>{
     if(!response.ok)throw Error('Could not load the Dhaka building outlines')
     const view=new DataView(await response.arrayBuffer())
     if(view.getUint32(0)!==0x44484b31)throw Error('Unsupported version of Dhaka building data')

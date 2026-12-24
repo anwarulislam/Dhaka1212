@@ -1,10 +1,12 @@
+import {assetUrl} from './assets.js'
+
 export class Mixer {
   constructor() {
     this.clips={}
     this.voice=new Audio()
-    this.ad=new Audio('/audio/ad.mp3')
+    this.ad=new Audio(assetUrl('audio/ad.mp3'))
     for(const id of ['theme','engine','rain','city','rock','folk']){
-      const a=this.clips[id]=new Audio('/audio/'+id+'.mp3')
+      const a=this.clips[id]=new Audio(assetUrl('audio/'+id+'.mp3'))
       a.loop=true;a.volume=0;a.preservesPitch=false
     }
   }
@@ -27,7 +29,7 @@ export class Mixer {
   }
   say(index){
     if(!this.ctx)return
-    this.voice.src='/audio/vo/'+index+'.mp3'
+    this.voice.src=assetUrl('audio/vo/'+index+'.mp3')
     this.voice.play().catch(()=>{})
   }
   reset(){

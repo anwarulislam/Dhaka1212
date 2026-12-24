@@ -1,4 +1,5 @@
 import {closestPier} from './metro-corridor.js'
+import {assetUrl} from './assets.js'
 // All game queries, map markers and road meshes use metres in the same
 // local projection. See scripts/compile-dhaka.mjs for the OSM data import.
 export const places=[
@@ -140,10 +141,10 @@ export function readCity(data){
   return city
 }
 export async function loadCity(){
-  const res=await fetch('/dhaka/streets.json')
+  const res=await fetch(assetUrl('dhaka/streets.json'))
   if(!res.ok)throw Error('The local Dhaka street data could not be read.')
   const data=await res.json()
-  data.context=await (await fetch('/dhaka/context.json')).json()
+  data.context=await (await fetch(assetUrl('dhaka/context.json'))).json()
   return readCity(data)
 }
 

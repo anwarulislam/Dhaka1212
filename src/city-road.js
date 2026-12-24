@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {assetUrl} from './assets.js'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import {Batch} from './streetlife-geometry.js'
 import {atmosphere,roads} from './world.js'
@@ -157,7 +158,7 @@ function terrain(scene,city,maps){
 }
 export async function cityRoads(scene,city){
   const loader=new T.TextureLoader()
-  const [sky,...maps]=await Promise.all([new HDRLoader().loadAsync('/texture/sky.hdr'),...['diff','nor_gl','rough'].map(k=>loader.loadAsync('/texture/road_'+k+'.jpg'))])
+  const [sky,...maps]=await Promise.all([new HDRLoader().loadAsync(assetUrl('texture/sky.hdr')),...['diff','nor_gl','rough'].map(k=>loader.loadAsync(assetUrl('texture/road_'+k+'.jpg')))])
   const weather=atmosphere(scene,sky),asphalt=roads(scene,...maps,true)
   const marks=mesh(scene,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,opacity:.63,depthWrite:false}))
   const grit=maps[2].clone()

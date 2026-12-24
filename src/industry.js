@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import {assetUrl} from './assets.js'
 import { Block } from './architecture.js'
 import { cityMaterial } from './arch-material.js'
 
@@ -145,7 +146,7 @@ function industrialAtlas(random) {
 function roads(scene,b) {
   const loader=new THREE.TextureLoader()
   function read(name,srgb=false) {
-    const map=loader.load('/texture/road_'+name+'.jpg')
+    const map=loader.load(assetUrl('texture/road_'+name+'.jpg'))
     if(srgb)map.colorSpace=THREE.SRGBColorSpace
     map.wrapS=map.wrapT=THREE.RepeatWrapping;map.anisotropy=4
     return map

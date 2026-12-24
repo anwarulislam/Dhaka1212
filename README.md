@@ -2,9 +2,15 @@
 
 *Everybody has a price. Even the city.*
 
+[**Play DHAKA 1212 in your browser**](https://games.anwar.bd/dhaka-1212/) · [Browse Anwar Games](https://games.anwar.bd/)
+
 An original single-player crime game with an open map of Dhaka and a separate fictional story district. A three-way robbery has gone wrong. Rafi has a passenger’s phone, Nila has a lead, and Babu has disappeared.
 
-## Start the game
+## Play online
+
+Choose **Play now** on the games page, then **Explore Dhaka** for free roam. The browser version needs WebGL 2. A keyboard and mouse give access to the full controls. Touch controls support driving, walking and fast travel. On a phone, try landscape view. Progress stays in the current browser profile.
+
+## Download for offline play
 
 [![Build desktop game](https://github.com/anwarulislam/Dhaka1212/actions/workflows/desktop.yml/badge.svg)](https://github.com/anwarulislam/Dhaka1212/actions/workflows/desktop.yml)
 
@@ -118,6 +124,8 @@ The Apple silicon job normally builds on an Intel Mac and verifies the ARM64 exe
 | `npm run dev` | Run the local game at http://127.0.0.1:1212 |
 | `npm run build` | Build the static web game into `dist/` |
 | `npm run preview` | Serve the production web build |
+| `npm run build:site` | Assemble the games directory and the nested browser game in `arcade/build/` |
+| `npm run test:site -- https://games.anwar.bd/` | Launch Chrome and check game assets, driving and vehicle exit on the live site |
 | `npm run mac` | Rebuild and locally sign the Apple Silicon app. Requires macOS. |
 | `npm run mac:intel` | Build the Intel Mac app on macOS. |
 | `npm run windows` | Build the Windows x64 app on Windows. |
@@ -138,5 +146,13 @@ The Apple silicon job normally builds on an Intel Mac and verifies the ARM64 exe
 | `node scripts/reel.mjs` | Capture short clips from the development game and combine them with the instrumental theme. Requires FFmpeg. |
 
 The playable build uses the audio files under `public/audio`. No cloud services are used during play.
+
+## Games directory
+
+The [catalog](arcade/games.mjs) drives the **All games** menu. DHAKA 1212 is the featured game. The website build gives it the base path `/dhaka-1212/`. The regular build keeps using `/` for local development and desktop packaging.
+
+For a second game, append a catalog entry with a unique lowercase URL slug, title, genre, relative cover path, and `directory` pointing to that game’s compiled public files. Build that game with the corresponding URL prefix or relative asset paths. Its directory must contain an `index.html` and only files intended for the public site.
+
+Run `npm run build:site` and serve the output with `python3 -m http.server 1414 --bind 127.0.0.1 --directory arcade/build`. Run `npm run test:site` in another terminal to verify it. With an authenticated Cloudflare CLI, `npm run deploy:site` rebuilds and publishes the complete directory to the custom domain in [cloudflare.config.ts](arcade/cloudflare.config.ts). Desktop builds run independently on GitHub Actions.
 
 [Artwork and prompt](ART.md) · [Credits and asset licenses](public/licenses/credits.txt) · [Anatomical mesh credits](public/humans/CREDITS.txt)

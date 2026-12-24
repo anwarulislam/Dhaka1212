@@ -10,7 +10,10 @@
     "test": "node --test test/*.test.js",
     "mac": "npm run build && node scripts/package-desktop.mjs darwin arm64",
     "mac:intel": "npm run build && node scripts/package-desktop.mjs darwin x64",
-    "windows": "npm run build && node scripts/package-desktop.mjs win32 x64"
+    "windows": "npm run build && node scripts/package-desktop.mjs win32 x64",
+    "build:site": "node scripts/build-arcade.mjs",
+    "deploy:site": "npm run build:site && cd arcade && cf deploy ./build",
+    "test:site": "node scripts/check-arcade.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

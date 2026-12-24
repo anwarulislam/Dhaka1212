@@ -15,3 +15,6 @@ release/
 !/preview/Hatirjheel-Bridge.jpg
 !/preview/Street-Comparison.html
 !/preview/streets/
+
+/arcade/build/
+.cloudflare/

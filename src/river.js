@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {assetUrl} from './assets.js'
 import { Batch } from './streetlife-geometry.js'
 
 const TAU=2*Math.PI
@@ -587,8 +588,8 @@ function riverWater(rand,clock,sun) {
 function tar(scene) {
   const base=scene.children.find(e=>e.isReflector&&e.material.map)?.material
   const load=new T.TextureLoader()
-  const map=base?.map||load.load('/texture/road_diff.jpg')
-  const normalMap=base?.normalMap||load.load('/texture/road_nor_gl.jpg')
+  const map=base?.map||load.load(assetUrl('texture/road_diff.jpg'))
+  const normalMap=base?.normalMap||load.load(assetUrl('texture/road_nor_gl.jpg'))
   map.colorSpace=T.SRGBColorSpace
   if(!base)for(const tex of [map,normalMap]) {
     tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {assetUrl} from './assets.js'
 import {places as starts} from './city.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {createVehicle} from './vehicles.js'
@@ -41,7 +42,7 @@ function workshop(scene,renderer){
   }
   const ground=mat(0x7b817d,.43,.24),loader=new T.TextureLoader()
   function surface(name){
-    const map=loader.load('/texture/road_'+name+'.jpg')
+    const map=loader.load(assetUrl('texture/road_'+name+'.jpg'))
     map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(6,6);map.anisotropy=8
     if(name==='diff')map.colorSpace=T.SRGBColorSpace
     return map

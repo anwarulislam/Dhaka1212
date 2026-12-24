@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {assetUrl} from './assets.js'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -269,7 +270,7 @@ export function atmosphere(scene,env){
 export async function buildWorld(scene,report){
   await report('Waiting out the rain',15)
   const loader=new T.TextureLoader()
-  const [sky,...maps]=await Promise.all([new HDRLoader().loadAsync('/texture/sky.hdr'),...['diff','nor_gl','rough'].map(k=>loader.loadAsync('/texture/road_'+k+'.jpg'))])
+  const [sky,...maps]=await Promise.all([new HDRLoader().loadAsync(assetUrl('texture/sky.hdr')),...['diff','nor_gl','rough'].map(k=>loader.loadAsync(assetUrl('texture/road_'+k+'.jpg')))])
   const air=atmosphere(scene,sky),asphalt=roads(scene,...maps)
   pavement(scene)
   await report('Opening the shutters',34)
