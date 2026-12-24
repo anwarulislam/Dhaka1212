@@ -56,8 +56,8 @@ export function createFerry(g,scene,cam){
     disembark(far,far?'কেরানীগঞ্জ  ·  Keraniganj':'সদরঘাট  ·  Sadarghat','Press E for river transport')
   }
   function view(){
-    trip.view=(trip.view+1)%3
-    g.alert((trip.cruise?['Tracking camera','Upper deck','River view']:['Chase camera','At the helm','Overhead camera'])[trip.view],1.3)
+    trip.view=(trip.view+1)%(trip.cruise?4:3)
+    g.alert((trip.cruise?['Tracking camera','Lower deck · W/S walk · A/D turn','Upper deck · W/S walk · A/D turn','River view']:['Chase camera','At the helm','Overhead camera'])[trip.view],1.3)
   }
   function select(id){
     if(trip){
@@ -121,12 +121,12 @@ export function createFerry(g,scene,cam){
       }
     }
     g.pos.set(a.x,0,a.z);g.yaw=g.camYaw=a.yaw;g.speed=a.speed
-    craft.frame(dt,a)
+    craft.frame(dt,a,g.keys)
   }
   function objective(){
     const a=trip
     if(!a)return ''
-    if(a.cruise)return (a.back?'Sadarghat':'Keraniganj')+'  ·  '+Math.ceil(cruiseSeconds-a.elapsed)+'s  ·  C view  ·  E arrive'
+    if(a.cruise)return (a.view===1?'Lower deck · ':a.view===2?'Upper deck · ':'')+(a.back?'Sadarghat':'Keraniganj')+'  ·  '+Math.ceil(cruiseSeconds-a.elapsed)+'s  ·  C view  ·  E arrive'
     if(a.hit>0)return 'Shallows  ·  Reverse and steer toward open water'
     if(!a.racing)return Math.round(Math.abs(a.speed)*3.6)+' km/h  ·  WASD steer  ·  Shift boost  ·  C view  ·  E dock'
     const next=course[a.gate],angle=wrap(bearing(a,next)-a.yaw)
@@ -135,5 +135,5 @@ export function createFerry(g,scene,cam){
   }
   return {options,select,prompt,interact,update,cancel,reset,input,walkable:onJetty,
     get title(){return !trip?'':trip.cruise?'MV Meghna':trip.racing?'Buriganga slalom':'Sadarghat speedboat'},
-    get active(){return !!trip},get objective(){return objective()}}
+    get cruise(){return trip?.cruise},get active(){return !!trip},get objective(){return objective()}}
 }

@@ -185,3 +185,14 @@ export function dismount(joints,sides,look,doorSide,height,time){
   }
   solve(joints,sides)
 }
+
+// Foot contacts are world-grounded even when a shorter actor sits on the
+// same bench. One shoe rests slightly behind the knee, the other forward.
+export function seatFeet(joints,sides,look){
+  const spread=(look.woman?.101:look.large?.183:.143)*look.w
+  for(let i=0;i<2;i++){
+    const s=sides[i].s
+    plant(joints,i,s*spread,-.368-.068*s,-.14*s,0,0)
+  }
+  solve(joints,sides)
+}

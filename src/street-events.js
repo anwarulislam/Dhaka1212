@@ -1,7 +1,8 @@
+import {neighbourhood,encounter} from './event-neighbours.js'
 import {streetCourse} from './event-route.js'
 import {streetArt} from './event-art.js'
 
-const stories=[
+const legacy=[
   {id:'snatcher',label:'Phone snatcher',bn:'ছিনতাই',name:'Shila',body:7,shirt:0x35798d,
     pay:285,length:68,description:'Sprint after a fleeing snatcher and return a stolen phone.',
     ask:'ওই যে, কমলা জামা!  ·  My phone! The one in orange!',
@@ -27,6 +28,7 @@ const stories=[
     ask:'বাতিগুলো জ্বালান!  ·  Light the lamps so the driver can see the stop!',
     news:'Three hurricane lamps mark the bus stop, thanks to a passer-by.'}
 ]
+const stories=legacy.concat(neighbourhood)
 const key='dhaka-street-events-v1'
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n))
@@ -51,6 +53,7 @@ export function createEvents(g,scene,random=Math.random){
     }))
   }
   function cancel(){
+    job?.extra?.restore()
     view?.remove()
     if(marker){
       if(g.waypoint===marker)g.waypoint=null
@@ -81,6 +84,7 @@ export function createEvents(g,scene,random=Math.random){
     const points=path.stops.map(k=>path.at(k))
     job={id,path,spec,host,points,actor:path.at(progress),progress,goal:host,stage:manual?'meet':'offer',
       stageTime:0,flee:0,time:0,index:0,limit:0,pressure:0,score:Math.min(scores[id],3)}
+    if(neighbourhood.includes(spec))job.extra=encounter(job,g,{stage,finish,fail,ready})
     view=streetArt(scene,job)
     view.update(g,0)
     if(manual){
@@ -106,29 +110,33 @@ export function createEvents(g,scene,random=Math.random){
   function finish(){
     const {spec,host,id}=job
     const before=rank(),earned=reward(spec)
-    const bonus=!scores[id]&&stories.every(s=>s.id===id||scores[s.id]>0)?500:0
+    // Preserve the existing six-event milestone and its save data.
+    const complete=group=>!scores[id]&&group.includes(spec)&&group.every(s=>s.id===id||scores[s.id]>0)
+    const first=complete(legacy),all=complete(stories)
+    const bonus=(first?500:0)+(all?1000:0)
     scores[id]++
     try{localStorage.setItem(key,JSON.stringify(scores))}catch{}
     g.cash+=earned+bonus;g.rep+=bonus?75:12
     g.saveWallet()
     g.post(g.city.district(host)+' • '+spec.news)
-    const note=bonus?'All six helped  ·  ৳500 bonus':rank()>before?'Neighbour Lv '+rank()+'  ·  Better tips':'+12 followers'
+    const note=bonus?(all?'All 14 street events':'Original six complete')+'  ·  ৳'+bonus+' bonus':rank()>before?'Neighbour Lv '+rank()+'  ·  Better tips':'+12 followers'
     g.banner('ধন্যবাদ  ·  +৳'+(earned+bonus),note)
     cancel()
   }
-  function fail(){
+  function fail(message){
     const msg=job.id==='snatcher'?'The snatcher got away':'Time ran out'
     cancel()
-    g.banner(msg,'Try again from G  ·  Activities')
+    g.banner(message||msg,'Try again from G  ·  Street events')
   }
   function ready(){
     if(!job||blocked()||g.type!=='foot'||Math.abs((g.pos.y||0)-job.goal.y)>1.2)return false
+    if(job.stage==='deliver')return job.points.some(p=>dist(g.pos,p)<2.58)
     return dist(g.pos,job.goal)<(job.stage==='catch'?2.95:2.58)
   }
   function prompt(){
     if(!ready())return null
     const {stage,spec,flee,progress,path,index}=job
-    let action
+    let action=job.extra?.prompt()
     switch(stage){
       case 'offer':case 'meet':action='Help '+spec.name+'  ·  '+spec.label;break
       case 'catch':action='Recover the phone';break
@@ -145,7 +153,9 @@ export function createEvents(g,scene,random=Math.random){
   function band(){return job.index===0?[39,66]:[63,86]}
   function begin(){
     const {id,spec,points,actor,score}=job
+    g.bannerTime=0
     g.alert(spec.ask,3.1)
+    if(job.extra)return job.extra.begin()
     switch(id){
       case 'snatcher':stage('catch',actor);break
       case 'cat':stage('find',actor);break
@@ -158,6 +168,10 @@ export function createEvents(g,scene,random=Math.random){
   function interact(){
     if(!prompt())return false
     const {host,points,path}=job
+    if(job.extra&&job.stage!=='meet'&&job.stage!=='offer'){
+      job.extra.interact()
+      return true
+    }
     switch(job.stage){
       case 'offer':case 'meet':begin();break
       case 'catch':case 'find':stage('return',host);break
@@ -186,6 +200,7 @@ export function createEvents(g,scene,random=Math.random){
     if(!active())return null
     const {stage,id,index,limit,stageTime,progress,path,spec}=job
     if(g.type!=='foot')return 'Stop and press F to continue on foot.'
+    if(job.extra&&stage!=='meet')return job.extra.objective()
     const secs=Math.ceil(limit-stageTime)+'s'
     switch(stage){
       case 'meet':return 'Talk to '+spec.name+' at the roadside.  ·  E'
@@ -200,13 +215,14 @@ export function createEvents(g,scene,random=Math.random){
     }
   }
   function update(dt,allow=true){
+    job?.extra?.restore()
     if(!active()&&(!allow||blocked()||g.waypoint)){
       if(job)cancel()
       return
     }
     if(!job){
       if((delay-=dt)>0||Math.abs(g.speed)>20||g.pos.y>1||g.alertTime>0)return
-      const available=stories.filter(s=>s.id!==last)
+      const available=stories.filter(s=>s.id!==last&&!(s.id==='cricket'&&(g.rain||g.blackout)))
       const pick=g.blackout&&last!=='blackout'?'blackout':available[Math.floor(random()*available.length)].id
       if(!start(pick,false))delay=15
       return
@@ -246,10 +262,15 @@ export function createEvents(g,scene,random=Math.random){
       const point=e.wait?e.actor:e.points[0]
       if(point!==e.goal){g.pathTime=0;aim(point)}
     }
+    if(e.extra&&stage!=='offer'&&stage!=='meet'){
+      e.extra.tick(dt)
+      if(!job)return
+    }
     if(active()&&marker!==g.waypoint)aim(e.goal)
     view.update(g,dt)
   }
   reset()
-  return {update,prompt,interact,reset,cancel,start,options,get active(){return active()},
+  return {update,prompt,interact,reset,cancel,start,options,camera:cam=>job?.extra?.camera(cam),
+    blocked:(x,z)=>!!view?.blocked?.(x,z,g.pos),get active(){return active()},
     get objective(){return objective()},get title(){return job?.spec.label}}
 }

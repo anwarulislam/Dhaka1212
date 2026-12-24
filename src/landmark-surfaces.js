@@ -42,6 +42,8 @@ const varying=`
   varying vec4 vMetric;  // horizontal, vertical, world Y, finish
   varying vec4 vPanel;   // face span, stable variation, face normal Y
   varying vec3 vEye;     // view vector in the local pane's axes
+  varying vec3 vInterior;
+  flat varying vec4 vRoom;
 `
 const coord=`
   #include <begin_vertex>
@@ -51,6 +53,13 @@ const coord=`
   vec2 span=top?dims.xz:(side?dims.zy:dims.xy);
   vec2 uv=top?local.xz:(side?local.zy:local.xy);
   vec3 world=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
+  vRoom=roomSize;
+  vInterior=vec3(0.);
+  if(roomSize.w>0.){
+    vec3 rel=(instanceMatrix*vec4(position,1.)).xyz-roomCenter.xyz;
+    float c=cos(roomCenter.w),s=sin(roomCenter.w);
+    vInterior=vec3(rel.x*c-rel.z*s,rel.y,rel.z*c+rel.x*s);
+  }
   vMetric=vec4(uv+.5*span,world.y,finish);
   float variation=fract(dot(instanceMatrix[3].xyz,vec3(.411,.877,.713)));
   vPanel=vec4(span,variation,normal.y);
@@ -82,6 +91,9 @@ const finish=`
   float speck=wear.r-.5,mottle=wear.g-.5,trace=wear.b-.5,stain=wear.a-.5;
   float wet=0.;
   vec3 roomLight=vec3(0.);
+  vec3 clearance=vRoom.xyz-abs(vInterior);
+  float depth=min(clearance.x,clearance.z);
+  float indoors=step(.1,vRoom.w)*smoothstep(-.17,.12,min(depth,clearance.y+.15));
   if(t>.5&&t<6.5){
     // A faded patch at the base of street walls, rain drips from the
     // cornice, and low-contrast mineral dust on rough masonry.
@@ -94,7 +106,7 @@ const finish=`
     diffuseColor.rgb*=variation*mix(vec3(1.),vec3(.31,.32,.253),marks);
     if(t<4.5){
       diffuseColor.rgb*=1.-wall*scale*max(0.,trace+.45*stain)*.156;
-      wet=uSiteWeather.y*(.19+.72*floorMask)*(.66+.46*wear.a);
+      wet=uSiteWeather.y*(.19+.72*floorMask)*(.66+.46*wear.a)*(1.-indoors);
       diffuseColor.rgb*=1.-.27*wet;
     }
     if(t>1.5&&t<4.5){
@@ -110,10 +122,22 @@ const finish=`
       vec3 mortar=brick?vec3(.245,.179,.119):diffuseColor.rgb*.28;
       diffuseColor.rgb=mix(diffuseColor.rgb,mortar,joint*.72);
     }
-    if(t>4.5&&t<5.5)diffuseColor.rgb*=.95+.45*trace+.1*speck;
+    if(t>4.5&&t<5.5){
+      // Cut timber, including the endgrain and board joints on wide spans.
+      vec2 plank=span.x>span.y?p:p.yx;
+      float ring=plank.y*85.+mottle*.7+sin(plank.x*2.+seed)*2.;
+      float grain=sin(ring)*(1.-smoothstep(.65,4.,fwidth(ring)));
+      float seam=min(fract(plank.y*5.),1.-fract(plank.y*5.));
+      diffuseColor.rgb*=.96+.3*trace+.14*speck+.097*grain;
+      diffuseColor.rgb*=1.-.42*scale*(1.-smoothstep(.008,.035+fwidth(plank.y),seam))*(1.-smoothstep(.025,.15,fwidth(plank.y)));
+    }
   }
   if(abs(t-8.)<.4){
-    diffuseColor.rgb*=.883+.53*speck+.42*mottle+.38*stain;
+    vec4 soil=texture2D(uSitePatina,p*.043+vec2(.817,seed));
+    diffuseColor.rgb*=.78+.54*speck+.51*mottle+.39*stain;
+    diffuseColor.rgb*=mix(vec3(.61,.74,.64),vec3(1.08,.92,.55),smoothstep(.23,.73,soil.a));
+    diffuseColor.rgb*=.96+.45*(soil.g-.5);
+    wet=uSiteWeather.y*.45;
     diffuseColor.rgb*=mix(vec3(.87,.95,.92),vec3(1.09,.987,.82),wear.a);
   }
   if(pane){
@@ -155,6 +179,21 @@ const finish=`
       roomLight=lamp*glow*frame*smoothstep(.57,.76,populated)*night*power*.62;
     }
   }
+  if(indoors>0.){
+    // Keep the light pools fixed in room space, across walls, furniture
+    // and floor. Occlusion deepens where planes meet. Power is live.
+    float pitch=floor(vRoom.w)*.1,temperature=fract(vRoom.w)*2.;
+    vec2 offset=fract(vInterior.xz/pitch+.5)-.5;
+    float ceiling=vRoom.y-vInterior.y;
+    float falloff=1./(1.+dot(offset,offset)*8.+ceiling*.29);
+    float corner=wall>.5?min(clearance.y,max(clearance.x,clearance.z)):depth;
+    float contact=.59+.41*smoothstep(-.015,.87,corner);
+    vec3 bulb=mix(vec3(.79,.94,1.),vec3(1.,.686,.398),temperature);
+    vec3 albedo=diffuseColor.rgb;
+    diffuseColor.rgb*=mix(1.,contact*(.54-.24*smoothstep(0.,5.,depth)),indoors);
+    roomLight+=indoors*albedo*contact*(vec3(.022,.026,.036)+
+      bulb*power*(.133+falloff*1.38)*(1.-.22*night));
+  }
 `
 
 export function surfaces(){
@@ -163,7 +202,7 @@ export function surfaces(){
   material.onBeforeCompile=s=>{
     s.uniforms.uSitePatina={value:texture}
     s.uniforms.uSiteWeather=weather
-    s.vertexShader='attribute float finish;'+varying+s.vertexShader.replace('#include <begin_vertex>',coord)
+    s.vertexShader='attribute float finish;attribute vec4 roomCenter,roomSize;'+varying+s.vertexShader.replace('#include <begin_vertex>',coord)
     s.fragmentShader=varying+declarations+s.fragmentShader
       .replace('#include <color_fragment>',finish)
       .replace('#include <roughnessmap_fragment>',`

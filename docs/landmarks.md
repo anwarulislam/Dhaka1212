@@ -1,6 +1,6 @@
 # Exploring Dhaka’s landmarks
 
-The free-roam map has **60 named destinations** in its landmark list. These include 18 public landmarks, the Banani café, 38 private university stops and three fictional homes. Shops and district travel points have their own lists.
+The free-roam map has **74 named destinations** in its landmark list. These include 21 public landmarks, the Banani café, 48 private university stops and four fictional homes. Shops and district travel points have their own lists.
 
 Choose **Explore Dhaka**, press **M**, then open **Choose a destination**. Pick a place under **Landmarks** or **Private universities**. Follow the route or choose **Fast travel** to arrive on foot. Press **E** at a conversation prompt. Open **G → Activities** for guided trips, or **G → Journal** to check university stamps.
 
@@ -18,6 +18,9 @@ The city uses [OpenStreetMap contributor data](https://www.openstreetmap.org/cop
 | DU Central Library | Step inside the reading room and walk between the bookshelves. | [Library entrance](https://commons.wikimedia.org/wiki/File:DU_Central_Library.jpg) |
 | Doyel Chattar | Find the two magpie-robins at the traffic island. | [Doel Square](https://commons.wikimedia.org/wiki/File:Doel_Square_in_2022.05.jpg) |
 | Central Shaheed Minar | Climb the stepped platform for a close view of the white pillars and red disc. | [Memorial photograph](https://commons.wikimedia.org/wiki/File:Central_Shahid_Minar_Dhaka.jpg) |
+| DU Charukala | Visit the Zainul Gallery and try block printing. | [Architectural study, p. 48](https://air.iuav.it/retrieve/de164c2a-f5fe-60ee-e053-3a05fe0a7787/PhD%20Thesis%20final_Nurur%20Rahman%20Khan.pdf#page=48) |
+| Modhur Canteen | Meet students and shop at the food counter. | [Canteen photograph](https://commons.wikimedia.org/wiki/File%3AMadhur_Canteen%2C_DU.jpg) |
+| Hakim Chattar | Walk the stall-lined paths between classes. | [Public map](https://mapcarta.com/W295393211) |
 
 ## Dhaka Medical, Dhaka Alia and Chawk Bazar
 
@@ -46,9 +49,9 @@ Visit Chawk Bazar during Ramadan or start **Iftar rush** for the decorated lane.
 
 ## Private universities
 
-The map covers selected campuses within the current street network. At each stop, find the campus guide for a stamp. **Bashundhara campus relay** links North South University, IUB and AIUB. **Campus press pass** pairs BRAC and East West University.
+The current street network includes 48 campuses. [The university passport](universities.md) explains the other 68 visits, their sources and their limitations. At each stop, find the campus guide for a stamp. **Bashundhara campus relay** links North South University, IUB and AIUB. **Campus press pass** pairs BRAC and East West University.
 
-### Fourteen individually designed campuses
+### Sixteen individually designed campuses
 
 Each has a distinct layout for its public areas. Look for the stairs and terraces mentioned below. Upper teaching blocks, laboratory floors and roofs generally have exterior detail only.
 
@@ -68,21 +71,23 @@ Each has a distinct layout for its public areas. Look for the stairs and terrace
 | World University of Bangladesh | Central stair leading to a shaded upper square between two wings. | [Permanent campus](https://wub.edu.bd/about/permanent_campus) and [location](https://wub.edu.bd/contact/) |
 | Northern University Bangladesh | Twin glazed wings and a covered court in front of a brick block. | [Permanent campus address](https://nub.ac.bd/contact) |
 | Dhaka International University | A garden walk between contrasting brick and concrete façades. | [Satarkul campus address](https://diu.ac.bd/contact-us) |
+| Shanto-Mariam University of Creative Technology | Rounded balcony bands, a roof frame and a print exhibition. | [Campus photographs](https://www.moumachi.com.bd/biz/shanto-mariam-university-of-creative-technology-uttara) |
+| Sonargaon University | Walk across the canal and climb the stairs to the open teaching deck. | [Permanent campus](https://su.edu.bd/campus/permanent) |
 
-### Twenty-four adapted university halls
+### Thirty-two adapted university halls
 
 These stops share a [ground-floor lobby design](../src/uni-court.js) with shaded entrances, a reception desk and seating. The façade, proportions, signs and colours vary. These frontage groups describe the game models only. The in-game locations of [Fareast International University](https://fiu.edu.bd/contact-us/) and [Royal University of Dhaka](https://www.royal.edu.bd/contact-us/) follow their published campus addresses, with the same adjustments to street access as the other halls.
 
 | In-game frontage | Map destinations |
 | --- | --- |
-| Brick | Royal University of Dhaka · Notre Dame University Bangladesh · Bangladesh University · Prime University · University of Development Alternative |
-| Exposed frame | Fareast International University · Bangladesh University of Business and Technology · University of Information Technology and Sciences · Atish Dipankar University · Bangladesh Islami University |
-| Glass | International Standard University · Primeasia University · Canadian University of Bangladesh · ASA University Bangladesh · International University of Scholars |
-| Timber accents | European University of Bangladesh · University of Asia Pacific · Rabindra Srijonkola University |
-| Veranda | Bangladesh University of Health Sciences · IUBAT · Stamford University Bangladesh · Central Women’s University · Manarat International University · People’s University of Bangladesh |
+| Brick | Microland University of Science and Technology · Royal University of Dhaka · Notre Dame University Bangladesh · Bangladesh University · Prime University · University of Development Alternative |
+| Exposed frame | Anwer Khan Modern University · Fareast International University · Bangladesh University of Business and Technology · University of Information Technology and Sciences · Atish Dipankar University · Bangladesh Islami University |
+| Glass | Victoria University of Bangladesh · ZNRF University of Management Sciences · International Standard University · Primeasia University · Canadian University of Bangladesh · ASA University Bangladesh · International University of Scholars |
+| Timber accents | Central University of Science and Technology · Grameen University · European University of Bangladesh · University of Asia Pacific · Tagore University of Creative Arts |
+| Veranda | The Millennium University · Presidency University · Bangladesh University of Health Sciences · IUBAT · Stamford University Bangladesh · Central Women’s University · Manarat International University · People’s University of Bangladesh |
 
 The [campus list](../src/landmark-uni.js) records the map names and game coordinates. The map abbreviates International University of Business Agriculture and Technology to **IUBAT**, and Atish Dipankar University of Science and Technology to **Atish Dipankar University**.
 
-## Three fictional homes
+## Four fictional homes
 
-Open **G → Home & garage** to manage properties. Take the stairs to the **Old Dhaka rooftop room**. The **New Market apartment** and **Gulshan penthouse** use lifts. Press **E** at the lift to change floors. Once you own a home, use its bed to rest until morning.
+Open **G → Home & garage** to manage properties. Rent or buy the **Old Dhaka rooftop room** and climb the outdoor stairs. The **New Market apartment**, **Dhanmondi Road 10A apartment** and **Gulshan penthouse** use lifts. Press **E** at the lift to change floors. Once you own a home, use its bed to rest until morning.

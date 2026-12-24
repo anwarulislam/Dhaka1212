@@ -218,6 +218,15 @@ export function tailoredMaterial(){
           diffuseColor.rgb=surfaceId>=32. ? outfitDye*value*1.19 :
             mix(color,diffuseColor.rgb,smoothstep(.11,.46,value)*(1.-step(7.5,fabric))*.85);
         }
+        // Woven cotton has a fine cross grain, unlike smooth bare skin.
+        // Fade the waves below two pixels per thread to avoid moire in
+        // the moving street camera. No extra texture or material binding.
+        float cotton=1.-clamp(skinMask+leatherMask+metalMask+glassMask+hairMask,0.,1.);
+        vec2 yarn=grainCoord*vec2(2875.,3040.);
+        vec2 band=1.-smoothstep(vec2(1.2),vec2(3.14),fwidth(yarn));
+        vec2 thread=band*sin(yarn+coarse.rg*.46);
+        float warp=cotton*dot(thread,vec2(.069,.061));
+        diffuseColor.rgb*=1.+warp;
         float strands=0.;
         if(groomMask>.5){
           strands=texture2D(tailoringGrain,vec2(textileUV.x,textileUV.y*.08)).b-.5;
@@ -244,13 +253,16 @@ export function tailoredMaterial(){
       `).replace('#include <normal_fragment_maps>',`
         #include <normal_fragment_maps>
         vec3 fibre=vec3(fine.rg+coarse.rg*.49,0.);
-        normal=normalize(normal+(fibre-normal*dot(fibre,normal))*(.088+.109*leatherMask+.08*denimMask+.047*skinMask));
+        normal=normalize(normal+(fibre-normal*dot(fibre,normal))*(.084+.109*leatherMask+.09*denimMask+.009*skinMask+warp));
       `).replace('#include <opaque_fragment>',`
         // A soft warm bounce in the skin's grazing angles keeps lower lids,
         // ears and fingers readable under the cool light of shop windows.
         float contour=1.-abs(dot(normal,normalize(vViewPosition)));
         float wrap=contour*contour;
         outgoingLight.rgb+=skinMask*diffuseColor.rgb*(.095+vec3(.31,.126,.076)*wrap);
+        // Soft grazing sheen catches cotton and the edge of individual
+        // hair ribbons. Keep it tied to incoming light in dark interiors.
+        outgoingLight.rgb*=1.+wrap*(cotton*.14+groomMask*(.33+.21*strands));
         // Glossy corneas and sunglass lenses carry a sky reflection that
         // shifts with viewing direction, even in a scene without an HDR map.
         if(glassMask>.5 && textile.y>1.526){
@@ -262,7 +274,7 @@ export function tailoredMaterial(){
         #include <opaque_fragment>
       `)
   }
-  material.customProgramCacheKey=()=> 'human-tailoring-v6'
+  material.customProgramCacheKey=()=> 'human-tailoring-v8'
   return material
 }
 

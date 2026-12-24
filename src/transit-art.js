@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {liftZ} from './transit-platform.js'
 import {Batch} from './streetlife-geometry.js'
 import {createWalker} from './streetlife-people.js'
 import {alongTrack} from './metro-corridor.js'
@@ -206,4 +207,131 @@ export function riders(scene){
     }
   }
   return {clear,update}
+}
+
+// The same open carriage replaces car two in the viaduct batch while it
+// pulls up. A pair of platform doors slides independently of the train.
+export function waitingService(scene){
+  const car=new T.Group(),platform=new T.Group(),people=[],doors=[]
+  const b=new Batch(),p=new Batch(),t=new Batch()
+  const pi=Math.PI,shadowLine=0x87857b,alloy=0xc5cdcb,trim=0x51676a,glass=0x193940,gold=0xf6bb26
+  const lit=new T.MeshBasicMaterial({vertexColors:true})
+  const smoke=new T.MeshStandardMaterial({vertexColors:true,roughness:.24,metalness:.36})
+  b.box(0,9.33,0,2.92,1.06,17.91,trim)
+  b.box(0,9.555,0,2.961,.55,17.78,jade)
+  b.box(0,9.844,0,2.94,.042,17.9,0xaeaea8)
+  b.box(0,11.96,0,2.96,.2,17.94,bone)
+  for(const z of [-5.8,0,5.8])b.box(0,12.21,z,1.86,.54,3.14,0x9eaaa8)
+  for(const s of [-1,1]){
+    b.box(0,10.53,s*8.93,2.86,2.66,.18,jade)
+    b.box(0,10.95,s*9.039,2.46,1.37,.08,glass)
+    b.box(0,10.73,s*8.75,2.83,1.79,.1,bone)
+    b.box(0,10.83,s*8.678,1.1,1.94,.087,glass)
+    const x=s*1.428
+    b.box(x,11.72,0,.12,.37,17.81,alloy)
+    b.box(x*1.048,11.71,0,.058,.111,17.81,jade)
+    b.box(x*1.048,11.82,0,.058,.042,17.81,red)
+    b.box(x*1.049,9.63,0,.053,.12,17.76,red)
+    b.tube([s*.71,11.61,-8.65],[s*.71,11.61,8.65],.027,trim,8)
+    for(let i=-4;i<=4;i++){
+      if(i===0&&s>0)continue
+      const z=i*1.968
+      b.box(x,10.14,z,.13,.56,1.97,alloy)
+      b.box(x,10.41,z,.18,.095,1.97,glass)
+      b.box(x,11.52,z,.18,.12,1.97,glass)
+      b.box(x,10.96,z+.93,.18,1.12,.185,trim)
+      b.box(s*1.068,10.28,z,.622,.139,1.96,0x287568)
+      b.box(s*1.326,10.56,z,.134,.497,1.96,0x406e6e)
+      if(i%2===0)b.tube([s*.721,9.87,z-.87],[s*.721,11.83,z-.87],.026,trim,8)
+      for(const h of [-.44,.44]){
+        b.box(s*.71,11.46,z+h,.05,.27,.049,trim)
+        for(const v of [-1,1])b.tube([s*.71,11.38,z+h],[s*.71,11.2,z+h+v*.089],.019,bone)
+        b.box(s*.71,11.2,z+h,.033,.031,.2,bone)
+      }
+    }
+    const door=new Batch()
+    door.box(1.51,10.135,0,.096,.55,.971,alloy)
+    door.box(1.51,11.53,0,.11,.196,.971,alloy)
+    door.box(1.57,10.05,0,.036,.101,.965,jade)
+    door.box(1.57,10.14,0,.036,.034,.965,red)
+    door.box(1.58,10.77,-s*.446,.042,1.84,.047,lemon)
+    for(const v of [-1,1])door.box(1.51,10.94,v*.416,.118,1.12,.14,trim)
+    const panel=door.mesh(material,false)
+    car.add(panel)
+    const shield=new Batch()
+    for(const j of [-1,1])shield.box(4.19,10.585,j*.46,.086,1.44,.078,trim)
+    for(const y of [9.977,10.929,11.28])shield.box(4.19,y,0,.105,.067,1.0,y===10.929?lemon:alloy)
+    const gate=shield.mesh(material,false)
+    platform.add(gate)
+    doors.push({s,panel,gate})
+    // Tactile guide and the yellow two-sided queue brackets.
+    for(const x of [4.87,4.95,5.03])p.box(x,9.888,s*18.1,.045,.041,33.68,gold)
+    for(let i=0;i<20;i++){
+      const z=s*(1.89+i*1.68)
+      p.box(4.19,10.57,z,.115,1.42,.138,trim)
+      p.box(4.19,10.04,z,.14,.33,1.681,alloy)
+      p.box(4.19,10.98,z,.132,.082,1.681,lemon)
+      p.box(4.19,11.28,z,.132,.064,1.681,trim)
+      p.box(4.19,10.615,z,.072,.668,1.54,glass)
+      p.box(5.89,9.868,z,3.29,.004,.013,shadowLine)
+    }
+    for(let i=0;i<10;i++){
+      const z=s*(1.97+i*3.5)
+      for(let j=0;j<7;j++){
+        const theta=j*.153
+        const end=a=>[9.14*Math.sin(a),13.29+3.92*Math.cos(a),z]
+        p.tube(end(theta),end(theta+.153),.076,trim)
+      }
+      p.tube([8.17,12.53,z],[6.16,15.87,z],.091,alloy)
+      p.box(6.12,13.327,z,.17,.11,3.48,trim)
+      t.box(6.12,13.261,z,.123,.041,2.91,bone)
+    }
+    p.box(5.74,9.882,1.13*s,2.6,.017,.106,gold)
+    p.box(7,9.882,1.49*s,.105,.017,.79,gold)
+    p.box(5.85,9.882,1.85*s,2.37,.017,.096,gold)
+    p.box(6.27,10.34,35.37*s,4.05,.948,.114,trim)
+    p.box(6.27,10.86,35.37*s,4.12,.085,.17,lemon)
+    p.box(6,12.87,3.4*s,4.1,.838,.147,jade)
+    for(const x of [4.48,7.52])p.box(x,14.08,3.4*s,.061,2.11,.061,trim)
+  }
+  // Doors open across the short sill between side platform and carriage.
+  p.box(3.966,9.834,0,.67,.078,1.969,trim)
+  for(let i=0;i<10;i++)p.box(3.72+i*.057,9.878,0,.021,.015,1.928,alloy)
+  p.box(7.64,11.58,liftZ,1.91,3.44,2.67,trim)
+  for(const s of [-1,1])p.box(6.66,11.139,liftZ+s*.583,.086,2.53,1.14,alloy)
+  board(platform,6.563,12.883,liftZ,2.48,.591,'বহির্গমন  ↓  Lift|STREET EXIT',-Math.PI*.5)
+  const departure=board(platform,6,12.87,3.492,4,.827,'')
+  board(platform,6,12.87,-3.492,4,.827,'প্রস্থান  ↑|EXIT    •    LIFT    20 m',Math.PI)
+  const route=board(car,1.557,11.7,0,2.01,.366,'',Math.PI/2)
+  const name=board(platform,8,11.61,12.01,4.23,.917,'',-Math.PI/2)
+  car.add(b.mesh(smoke,false))
+  platform.add(p.mesh(material,false),t.mesh(lit,false))
+  for(const [i,x,z,yaw] of [[3,6.91,6.86,1.02],[7,6.71,-6.73,1.83],[10,4.88,-3.89,1.48],[8,.28,-1.35,-1.03],[9,-.48,3.12,pi]]){
+    const a=createWalker(i)
+    a.position.set(x,9.866,z);a.rotation.y=yaw
+    ;(x>4?platform:car).add(a)
+    people.push(a)
+  }
+  scene.add(platform,car)
+  let previous
+  return (waiting,end,time)=>{
+    platform.visible=car.visible=!!waiting
+    if(!waiting){previous=null;return}
+    const {station,sign,yaw,at,open}=waiting
+    if(previous!==waiting){
+      previous=waiting
+      platform.position.set(station.x,0,station.z);platform.rotation.y=yaw
+      departure.lines(end.bn+'  •  '+end.name+'|PLATFORM '+(sign>0?'1':'2')+'  ·  BOARD HERE')
+      route.lines('MRT 6|'+end.name)
+      name.lines(station.bn+'|'+station.name)
+    }
+    const track=alongTrack(at),a=track.yaw+(sign<0?Math.PI:0)
+    car.position.set(track.x+Math.cos(a)*2.08,0,track.z-Math.sin(a)*2.08)
+    car.rotation.y=a
+    for(const {panel,gate,s} of doors){
+      panel.position.z=s*(.49+open*.99)
+      gate.position.z=s*(.5+open*1.02)
+    }
+    for(let i=0;i<people.length;i++)people[i].userData.idle(time+i*1.7)
+  }
 }

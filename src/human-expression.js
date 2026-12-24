@@ -51,16 +51,22 @@ export function relaxFace(joints,look,time){
   const close=smooth(1.76,1.838,cycle)*smooth(1.98,1.867,cycle)
   const second=(id%3===1?smooth(2.06,2.127,cycle)*smooth(2.232,2.154,cycle)*.84:0)
   const blink=Math.max(close,second)
-  const saccade=smooth(.74,.86,sin(t*1.66))
+  // The eyes settle before the head. Briefly acquire a second fixation
+  // between blinks rather than scanning continuously from side to side.
+  const saccade=smooth(.81,.91,sin(t*1.66))-.71*smooth(.91,.964,cos(2.34*t+.934*id))
+  const refocus=smooth(.81,.98,cos(t*.922+.61))
   const focus=sin(1.32*t)+.4*sin(.4*t)
   const raise=(smooth(.69,.99,cos(t*1.18))*.0015+.00031*cos(3*t))
   for(let i=0;i<2;i++){
-    joints[lids[i]].rotation.x=-.837*blink
+    const lid=joints[lids[i]]
+    lid.userData.rest=-.837*blink-.008*refocus
+    lid.rotation.x=lid.userData.rest
     joints[gaze[i]].rotation.set(.003+.012*cos(t*1.3)-.048*saccade,
-      (-.109*saccade+.028*focus)+(i?-.009:.009),0)
+      (-.084*saccade+.021*focus)+(i?1:-1)*(.007+.011*refocus),0)
     const brow=joints[brows[i]]
     brow.userData.rest=(look.woman?1.60948:1.61547)+.013-1.515+raise*(i?1:.66)-blink*.00078
     brow.position.y=brow.userData.rest
+    brow.rotation.z=(i?1:-1)*(.01*cos(time*1.27)-.013*refocus)
     const lip=joints[corners[i]]
     const rest=lip.userData.rest??=lip.position.clone()
     lip.position.copy(rest)
@@ -68,6 +74,7 @@ export function relaxFace(joints,look,time){
   }
   joints[jaw].rotation.set(0,0,0)
   joints[mouth].position.y=(look.woman?1.544:1.541)-1.515
+  joints[mouth].position.z=-.09
 }
 
 export function speak(joints,look,amplitude=0,time=0){
@@ -77,14 +84,21 @@ export function speak(joints,look,amplitude=0,time=0){
   const accent=sin(17*time+.73*look.id)
   const amount=energy*(.93+.07*accent)
   const jaw=joints[look.jaw],mouth=joints[look.mouth]
+  // Round a held syllable and spread the next one. This is driven by
+  // the amplitude envelope, so pauses release every facial control.
+  const purse=smooth(-.38,.88,sin(13*time+.61*look.id))*amount
+  const emphasis=smooth(.1,.94,energy)
+  mouth.position.z=-.09-.0025*purse
   jaw.rotation.set(-.133*amount,.009*amount*sin(11*time),.008*amount*accent)
   mouth.position.y=(look.woman?1.544:1.541)-1.515+amount*(.0016+.0008*accent)
   for(let i=0;i<2;i++){
+    const lid=joints[look.lids[i]]
+    lid.rotation.x=lid.userData.rest-.047*emphasis*(1+sin(time*5.4+.38*i))
     const brow=joints[look.brows[i]]
     brow.position.y=brow.userData.rest+amount*(.0016+.00084*cos(6*time+i))
     const lip=joints[look.corners[i]],rest=lip.userData.rest
     const smile=(look.portrait?.0014:.00056)*sin(time*.78+.39*i)
-    lip.position.set(rest.x+(i?1:-1)*(.0025*accent-.00064)*amount,
-      rest.y+smile+amount*(-.0026+.0015*cos(15*time+i*.42)),rest.z-.00162*amount*accent)
+    lip.position.set(rest.x+(i?1:-1)*((.0024*accent-.00055)*amount-.0014*purse),
+      rest.y+smile+amount*(-.0026+.0015*cos(15*time+i*.42)),rest.z-.00138*amount*accent-.00168*purse)
   }
 }

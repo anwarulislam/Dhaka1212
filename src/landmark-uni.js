@@ -4,10 +4,13 @@
 // a study hall and shaded colonnade represent the university frontage.
 import {northSouth,brac,aiub,iub,uiu,ewu,ulab,aust} from './uni-grounds.js'
 import {southeast,buft,uttara,northern,worldUniversity,dhakaInternational} from './uni-north.js'
+import {smuct,sonargaon} from './uni-city.js'
+import {cityIndex} from './uni-registry.js'
+export {remoteSites} from './uni-visits.js'
 import {college} from './uni-court.js'
 
 function campus(id,name,bn,x,z,yaw,w,d,spawn,meet,build){
-  return {id,name,bn,x,z,yaw,w,d,spawn,meet,build,university:true}
+  return {id,directory:cityIndex[id],name,bn,x,z,yaw,w,d,spawn,meet,build,university:true}
 }
 function hall(id,name,bn,x,z,yaw,w,d,floors,style,accent){
   return campus(id,name,bn,x,z,yaw,w,d,[0,d*.4],[3,d*.2],
@@ -54,5 +57,16 @@ export const sites=[
   hall('uoda','University of Development Alternative','ইউনিভার্সিটি অব ডেভেলপমেন্ট অল্টারনেটিভ',-3357,912,2.31,23,20,7,'brick',0x2e6153),
   hall('ius','University of Scholars','ইউনিভার্সিটি অব স্কলার্স',289,-3747,1.4136,34,26,10,'glass',0x652d38),
   hall('pub','People’s University of Bangladesh','দ্য পিপলস ইউনিভার্সিটি অব বাংলাদেশ',-3020,-33,.036,38,25,6,'veranda',0x27566c),
-  hall('rabindra','Rabindra Srijonkola University','রবীন্দ্র সৃজনকলা বিশ্ববিদ্যালয়',-1673,-12690,3.13,23,21,5,'timber',0x883e26)
+  // Keep the legacy rabindra save key for TUCA at 97 Shah Makhdum Avenue.
+  hall('rabindra','Tagore University of Creative Arts','টেগোর ইউনিভার্সিটি অব ক্রিয়েটিভ আর্টস',-1673,-12690,3.13,23,21,5,'timber',0x883e26),
+  campus('smuct','Shanto-Mariam University of Creative Technology','শান্ত-মারিয়াম সৃজনশীল প্রযুক্তি বিশ্ববিদ্যালয়',-3089,-11642,-2.7202,66,57,[0,23],[3,14],smuct),
+  campus('su','Sonargaon University','সোনারগাঁও ইউনিভার্সিটি',5879,256,1.3316,59,56,[0,23],[3,14],sonargaon),
+  hall('tmu','The Millennium University','দ্য মিলেনিয়াম ইউনিভার্সিটি',1192,1920,.0322,28,24,7,'veranda',0x235539),
+  hall('vub','Victoria University of Bangladesh','ভিক্টোরিয়া ইউনিভার্সিটি অব বাংলাদেশ',-1319,948,1.17,26,23,8,'glass',0x283b71),
+  hall('presidency','Presidency University','প্রেসিডেন্সি ইউনিভার্সিটি',1733,-4030,1.7682,30,26,8,'veranda',0x982927),
+  hall('cust','Central University of Science and Technology','সেন্ট্রাল ইউনিভার্সিটি অব সায়েন্স অ্যান্ড টেকনোলজি',-1688,-5331,-2.8667,37,28,7,'timber',0x326197),
+  hall('akmu','Anwer Khan Modern University','আনোয়ার খান মডার্ন ইউনিভার্সিটি',-1892,-12856,-3.1344,29,24,7,'frame',0x913331),
+  hall('zums','ZNRF University of Management Sciences','জেডএনআরএফ ইউনিভার্সিটি অব ম্যানেজমেন্ট সায়েন্সেস',1488,-4408,-1.3346,37,32,10,'glass',0x25295a),
+  hall('micro','Microland University of Science and Technology','মাইক্রোল্যান্ড বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়',-1006,-12215,1.597,30,25,6,'brick',0x2d4461),
+  hall('grameen','Grameen University','গ্রামীণ ইউনিভার্সিটি',-3016,-12638,-.3347,42,34,5,'timber',0x275347)
 ]

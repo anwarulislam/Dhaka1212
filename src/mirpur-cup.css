@@ -1,0 +1,23 @@
+.mirpur-cup canvas{height:auto;align-self:center;justify-self:center}
+.mirpur-cup .innings>div{display:flex;justify-content:space-between;gap:.5em;padding:.53em .66em;border-bottom:1px solid #aabebc33;font:600 1.13em var(--head);color:#dbece4}
+.mirpur-cup .innings>div.batting{background:#225044;color:var(--sea);box-shadow:inset .19em 0 0 #ffd391}
+.mirpur-cup .innings small{display:block;color:#c3d5d2;margin:.85em 0;font-size:.88em}
+.mirpur-cup button{touch-action:manipulation;min-height:48px;width:100%;margin-top:.28em}
+.mirpur-cup p{margin:.55em 0;font-size:.96em;line-height:1.35}
+.outing:has(.mirpur-cup) :is(.out-tabs,.out-list){display:none}
+@media(max-width:650px){
+ .outing:has(.mirpur-cup) .date,.outing:has(.mirpur-cup) .out-head{display:none}
+ .mirpur-cup.pastime canvas{max-width:min(100%,47dvh)}
+ .mirpur-cup .innings>div:not(.batting){display:none}
+ .mirpur-cup .innings small{margin:.33em 0}
+ .mirpur-cup p{font-size:.84em;margin:.15em 0}
+ .mirpur-cup output{font-size:1.06em}
+}
+@media(max-height:530px) and (min-width:651px){
+ .outing:has(.mirpur-cup) :is(.out-head,.date,footer,header small){display:none}
+ .outing:has(.mirpur-cup) h2{font-size:1.72em}
+ .mirpur-cup.pastime{grid-template-columns:1fr 1.28fr;gap:1em}
+ .mirpur-cup .innings>div{padding:.24em .5em}
+ .mirpur-cup .innings small,.mirpur-cup p,.mirpur-cup output{margin:.16em 0}
+ .mirpur-cup.pastime canvas{max-width:67dvh}
+}

@@ -137,8 +137,9 @@ export function purchase(g,shop,id,ride,paint=0){
     if(id==='repair')ride.damage=0
     else if(id==='paint'){
       if(!finishes[paint])return {error:'Choose a colour'}
-      ride.obj.userData.setPaint(finishes[paint][1])
+      ride.paint=finishes[paint][1];ride.obj.userData.setPaint(ride.paint)
     }else ride[id]=true
+    g.outings?.recordRide(ride)
   }else if(id==='contact')g.contacts++
   else {
     const [health,boost]={chai:[15,0],singara:[35,120],tehari:[100,300],care:[100,0],saline:[0,90],rosh:[20,60],doi:[50,180],shake:[30,240]}[id]

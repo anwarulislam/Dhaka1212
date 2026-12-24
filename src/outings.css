@@ -40,3 +40,16 @@
  body:has(#panel:not([hidden]) .conversation) .voice-cue{left:25%;width:43vw;bottom:12%}
 }
 body:has(#panel:not([hidden]) .conversation) #hud{visibility:hidden}
+.passport{display:flex;gap:.65em;align-items:center;flex-wrap:wrap;margin:.9em auto}
+.passport :is(input,select){color:#f2f5e8;background:#143034;padding:.7em;border:1px solid #a2dcd761;border-radius:6px;font:inherit;max-width:100%}
+.passport input{flex:1 1 13em}
+.passport input::placeholder{color:#c1d6ce}
+.passport span{color:var(--sea)}
+.out-list button[hidden]{display:none}
+.out-tabs button[data-return]{background:var(--sea);color:#082422}
+.prints{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:1em}
+.prints:not(:empty){margin-bottom:1em}
+.prints figure{margin:0;background:#f6ead0;padding:.54em;border-radius:.23em}
+.prints img{width:100%;display:block}
+.prints figcaption{color:#3a3024;font:700 1.04em var(--head);margin:.45em 0 .06em}
+.prints .historical{max-height:22em;object-fit:contain;background:#e7d8b9}

@@ -105,6 +105,21 @@ function passengerCraft(){
   }
   return node
 }
+// First-person steps in the boat's rotating frame. Keep the passenger in the
+// saloon aisle or on the roof walkway, clear of luggage, railings and hatches.
+export function stepDeck(p,keys,dt){
+  const upper=p.view===2
+  const state=p[upper?'roof':'aisle']??={x:0,z:4.9,yaw:0,distance:0}
+  const down=(k,alt)=>Number(keys.has(k)||keys.has(alt))
+  state.yaw+=dt*2.1*(down('KeyA','ArrowLeft')-down('KeyD','ArrowRight'))
+  const speed=dt*1.8*(down('KeyW','ArrowUp')-down('KeyS','ArrowDown'))
+  const z=Math.max(upper?-.98:-2.7,Math.min(upper?5.74:6.19,state.z-speed*Math.cos(state.yaw)))
+  const w=upper?(z<1.44?.78:1.7):z>3.75?.89:.31
+  const x=Math.max(-w,Math.min(w,state.x-speed*Math.sin(state.yaw)))
+  state.distance+=Math.hypot(x-state.x,z-state.z)
+  state.x=x;state.z=z
+  return state
+}
 export function makeCraft(scene,cam,cruise){
   const boat=cruise?passengerCraft():buildBoat()
   const flag=pennant(),wake=buildWake(),drivers=[]
@@ -132,7 +147,7 @@ export function makeCraft(scene,cam,cruise){
     wake.reset(trip,yaw)
     if(goal)goal.group.visible=trip.racing
   }
-  function frame(dt,p){
+  function frame(dt,p,keys){
     const {elapsed:t,view}=p,power=Math.min(1,Math.abs(p.speed)/(cruise?6.7:21))
     const roll=.014*Math.sin(t*1.94)+(p.steer||0)*power*.19
     boat.position.set(p.x,-.035+.038*Math.sin(t*2.9)+.064*power,p.z)
@@ -155,10 +170,12 @@ export function makeCraft(scene,cam,cruise){
     let eye,look
     if(cruise){
       const track=Math.sin(t*.091)
-      if(view===1){
-        eye=local(.4,5.52+.048*Math.sin(t*2),3.27)
-        look=local(-9,1.62,-28)
-      }else if(view===2){
+      if(view===1||view===2){
+        const d=stepDeck(p,keys,dt),h=(view===1?2.79:5.54)+.031*Math.sin(d.distance*7.4)
+        const gaze=(x,y,z)=>new T.Vector3(x,y,z).applyQuaternion(boat.quaternion).add(boat.position)
+        eye=gaze(d.x,h,d.z)
+        look=gaze(d.x-Math.sin(d.yaw)*8,h-.77,d.z-Math.cos(d.yaw)*8)
+      }else if(view===3){
         eye=local(-17,6.41,-17.5+4.66*track);look=local(0,2.24,-1)
       }else{
         // Swing out to starboard as the ferry clears the moored launches.

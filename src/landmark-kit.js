@@ -1,6 +1,7 @@
 // A site uses local metres, +Z towards the viewer, Y at the foot of each shape.
 // Compile each block to a single instanced wall batch with metric texture UVs.
 // Keep collision data separate so the same plan can be tested without a GPU.
+import {garden} from './landmark-gardens.js'
 import * as T from 'three'
 import {surfaces} from './landmark-surfaces.js'
 export {updateLandmarkLight} from './landmark-surfaces.js'
@@ -74,7 +75,7 @@ function boards(group,signs){
 }
 export function compileSite(site,draw=true){
   let tx=0,ty=0,tz=0,c=1,s=0,angle=0
-  const blocks=plan(),people=[],batches=new Map(),signs=[],vertices=[],tints=[]
+  const blocks=plan(),people=[],batches=new Map(),signs=[],vertices=[],tints=[],rooms=[]
   const ob=new T.Object3D(),up=new T.Vector3(0,1,0),dir=new T.Vector3()
   const point=(x,y,z)=>[tx+c*x+s*z,ty+y,tz-s*x+c*z]
   function batch(key,x,y,z,w,h,d,col,tex,yaw,orient){
@@ -122,6 +123,11 @@ export function compileSite(site,draw=true){
     })
   }
   const api={box,cyl,ball,tri,arch,with:group,
+    // Room bounds in local metres. Bake each fixture grid into its instances
+    // at stream time instead of paying for point lights across the city.
+    room(x,y,z,w,h,d,pitch=4,warmth=.6){
+      if(draw)rooms.push({center:point(x,y+h/2,z),w:w/2,h:h/2,d:d/2,pitch,warmth,c,s})
+    },
     block:(...args)=>rectangle(0,...args),
     solid(x,y,z,w,h,d,col,tex,yaw=0){box(x,y,z,w,h,d,col,tex,yaw);rectangle(0,x,y,z,w,h,d,yaw)},
     floor(x,y,z,w,d,yaw=0){rectangle(1,x,y,z,w,0,d,yaw)},
@@ -162,6 +168,7 @@ export function compileSite(site,draw=true){
     person(x,z,yaw=0,y=0){const [a,b,e]=point(x,y,z);people.push({x:a,y:b,z:e,yaw:angle+yaw})}
   }
   site.build(api)
+  if(site.id)garden(api,site,draw)
   if(!draw)return {blocks,people,signs}
   finish??=surfaces();flat??=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
   const node=new T.Group()
@@ -176,10 +183,20 @@ export function compileSite(site,draw=true){
     }).clone()
     const mesh=new T.InstancedMesh(geometry,id==='foliage'?leafMaterial():finish,list.length)
     const ids=new Float32Array(list.length)
+    const centers=new Float32Array(list.length*4),sizes=new Float32Array(list.length*4)
     for(let i=0;i<list.length;i++){
       const [mat,col,t]=list[i];mesh.setMatrixAt(i,mat);mesh.setColorAt(i,color.set(col));ids[i]=t
+      for(const r of rooms){
+        const [cx,cy,cz]=r.center,x=mat.elements[12]-cx,y=mat.elements[13]-cy,z=mat.elements[14]-cz
+        if(Math.abs(y)>r.h+.24||Math.abs(x*r.c-z*r.s)>r.w+.25||Math.abs(z*r.c+x*r.s)>r.d+.25)continue
+        centers.set([cx,cy,cz,Math.atan2(r.s,r.c)],i*4)
+        sizes.set([r.w,r.h,r.d,Math.max(1,Math.round(r.pitch*10))+Math.max(0,Math.min(1,r.warmth))*.5],i*4)
+        break
+      }
     }
     geometry.setAttribute('finish',new T.InstancedBufferAttribute(ids,1))
+    geometry.setAttribute('roomCenter',new T.InstancedBufferAttribute(centers,4))
+    geometry.setAttribute('roomSize',new T.InstancedBufferAttribute(sizes,4))
     mesh.castShadow=mesh.receiveShadow=true;node.add(mesh)
   }
   if(vertices.length){
@@ -189,7 +206,7 @@ export function compileSite(site,draw=true){
     const mesh=new T.Mesh(g,flat);mesh.castShadow=mesh.receiveShadow=true;node.add(mesh)
   }
   boards(node,signs)
-  return {blocks,people,signs,node,dispose(){
+  return {blocks,people,signs,rooms,node,dispose(){
     node.removeFromParent()
     for(const m of node.children){
       m.geometry.dispose();m.dispose?.()

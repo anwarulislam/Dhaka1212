@@ -19,7 +19,7 @@ const heading=(x,z)=>Math.atan2(-x,-z)
 
 // Orient road segments as they are used. The graph only stores references,
 // even when a player drives across many neighbourhoods in one session.
-function network(){
+function network(city){
   const links=p=>p.links
   function lane(edge,reverse){
     const a=reverse?edge.end:edge.start,b=reverse?edge.start:edge.end,l=edge.length
@@ -28,7 +28,7 @@ function network(){
   function onward(prev,type,random){
     let next,weight=0
     for(const edge of links(prev.b)){
-      if(edge===prev.edge||edge.width<4.5||type==='bus'&&edge.width<8.5)continue
+      if(city?.flooded?.(edge)||edge===prev.edge||edge.width<4.5||type==='bus'&&edge.width<8.5)continue
       const q=lane(edge,key(edge.end)===key(prev.b))
       const alignment=q.dx*prev.dx+q.dz*prev.dz
       if(alignment<-.59)continue
@@ -80,7 +80,7 @@ function project(c){
 }
 
 export function createCityLife(scene,city){
-  const graph=network()
+  const graph=network(city)
   let quarter='central',period='normal'
   let seed=1212
   const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -102,7 +102,7 @@ export function createCityLife(scene,city){
     Object.assign(c,{id:50+i,cruise:8.7,active:false,station:0,segment:null,previous:null,next:null,terminal:false})
     c.rig.visible=false;cops.push(c)
   }
-  const patrol=createPatrol({city,cops,drivers,parked,walkers:crowd.walkers,discard,overlap,routine})
+  const patrol=createPatrol({scene,city,cops,drivers,parked,walkers:crowd.walkers,discard,overlap,routine})
   function discard(c){
     c.rig.visible=c.active=false
     c.shift=c.filterUntil=c.haltUntil=c.due=0
@@ -373,7 +373,7 @@ export function createCityLife(scene,city){
     const jump=!last||d2(last,p)>67**2
     if(jump){
       for(const c of [...drivers,...cops])discard(c)
-      busy.clear();region=null;refresh=0;patrol.reset()
+      busy.clear();region=null;refresh=0;patrol.reset(true)
       last={x:p.x,z:p.z}
     }
     if(!region||d2(region,p)>14**2){

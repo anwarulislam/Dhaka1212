@@ -1,5 +1,6 @@
 // Public street elevations and hand-built interiors, in metres. The long axes
 // follow the hospital and madrasa wings in the offline Dhaka footprint data.
+import {pharmacy,spiceHall,archive} from './landmark-rooms.js'
 const iron=0x495354, white=0xf6f3e1, cream=0xe1d9c3, stone=0xb0a999, green=0x145642,
   ruby=0xad2531, brass=0xd4ab61, ochre=0xf6c458, leaf=0x64814a, ink=0x213637, brown=0x703e2d
 const sides=[-1,1],pi=Math.PI
@@ -158,7 +159,8 @@ function medical(b){
   // Long horizontal bands of ribbon windows, projecting end wings.
   b.solid(0,0,-19,128,15.6,27,cream)
   for(const s of sides){
-    b.solid(s*38,0,2.25,52,15.6,15.5,cream)
+    if(s<0)b.solid(-38,0,2.25,52,15.6,15.5,cream)
+    else b.solid(44.5,0,2.25,39,15.6,15.5,cream)
     b.solid(s*65,0,-7,15,19.4,53,0xcac4b7)
     b.box(s*65,19.4,-7,15.7,.35,53.7,white)
     for(let f=0;f<5;f++)for(let j=-1;j<=1;j++)windows(b,65*s+j*4.47,.97+f*3.8,19.61,3.3,1.78)
@@ -177,11 +179,11 @@ function medical(b){
     }
     b.box(s*35,15.64,10.82,46,.94,.44,white)
     b.box(s*35,15.61,2.4,46,.24,18.45,stone)
-    b.solid(s*12,0,2,.58,4.3,15.1,0xc8d7d1,'tile')
+    if(s<0)b.solid(s*12,0,2,.58,4.3,15.1,0xc8d7d1,'tile')
     b.box(s*8.25,.02,9.72,7.3,4.28,.56,0xc6d8cd,'tile')
     b.block(s*8.25,0,9.72,7.3,4.28,.56)
     windows(b,s*8.25,.72,10.04,5,2.18)
-    for(let i=0;i<3;i++)bench(b,s*8.58,-2.38+3.72*i,0x4d8785)
+    for(let i=0;i<3;i++)if(s<0||i!==1)bench(b,s*8.58,-2.38+3.72*i,0x4d8785)
     for(let j=0;j<3;j++)b.box(s*5.32,4.04,7-j*4,2.73,.12,.47,0xfff3c5,'light')
     bed(b,s*40,32,33,22)
     for(let j=0;j<5;j++)b.tree(s*(25.9+7*j),j%2===0?30:38,8+(j%3)*2)
@@ -202,7 +204,8 @@ function medical(b){
   b.box(0,.046,2.5,23.92,.074,15.1,0xc9cdbe,'tile')
   b.solid(0,.1,-2.66,9,1.08,1.21,green,'tile')
   b.box(0,1.16,-2.66,9.18,.12,1.35,cream,'stone')
-  b.sign(0,1.76,-5.37,7,1.19,'তথ্য ও নিবন্ধন',green,white)
+  pharmacy(b)
+  b.sign(0,1.76,-5.37,5.25,1.19,'তথ্য ও নিবন্ধন',green,white)
   b.sign(0,3.56,10.22,10,1.2,'জরুরী বিভাগ',green,white)
   b.sign(0,3.1,10.22,10,.46,'EMERGENCY DEPARTMENT',ruby,ochre)
   // Segmental steel canopy on the public reception, with a double fascia.
@@ -272,11 +275,10 @@ function readingHall(b){
       b.box(s*4.6,4.48,z,2.31,.12,.27,0xfff8b9,'light')
     }
   }
-  b.sign(0,1.31,-1.93,5.64,2.52,'সরকারি মাদ্রাসা-ই-আলিয়া\nগ্রন্থাগার  •  ১৭৮০',green,white)
+  archive(b)
   b.sign(0,3.35,11.79,5.83,.9,'গ্রন্থাগার  •  পাঠকক্ষ',brown,white)
   b.box(0,4.38,11.75,6.67,.21,1.72,white)
-  b.solid(0,4.74,4.5,20,9.35,13.6,white)
-  b.solid(0,0,-7,18,14.1,10,0xe1dcd1)
+
 }
 function alia(b){
   b.box(0,-.09,0,111.9,.16,57.92,0x9f9583,'stone')
@@ -609,7 +611,7 @@ function chawk(b){
   for(let i=0;i<4;i++)merchantHouse(b,-15,-28.7+i*7.44,pi/2,6+i,4+i%3)
   for(let i=0;i<3;i++)merchantHouse(b,14.9,20.72+i*7.4,-pi/2,i+3,3+i%3)
   // Walkable warehouse roof. The flight is clear of the market counters below.
-  b.solid(15,0,-6.9,15.2,4.62,34,0xc6a387,'brick')
+  spiceHall(b)
   b.box(15,4.62,-6.9,15.4,.18,34.15,stone)
   b.floor(15,4.8,-6.9,15.4,34.15)
   b.stairs(10.52,0,14.31,3.44,4.8,8.42,stone)

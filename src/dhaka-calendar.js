@@ -24,7 +24,7 @@ export function schedule(date){
     showers.push([at,at+25+roll(ord,903+i)*(wetDays[m]>10?160:50)])
   }
   const daylight=Math.cos((m-5)*Math.PI/6)
-  return {label,month:m,friday:w===5,eid,ramadan,season:yearPart[m],showers,
+  return {label,boishakh:m===3&&q===14,month:m,friday:w===5,eid,ramadan,season:yearPart[m],showers,
     sunrise:360-45*daylight,sunset:1080+45*daylight,
     outage:roll(ord,831)<.29?1170+roll(ord,152)*192:-100}
 }
@@ -36,7 +36,7 @@ export function makeCalendar(epoch=Date.now()){
     const minute=(offset+g.time*.5)%1440
     const ord=origin+Math.floor((offset+g.time*.5)/1440)
     if(last!==ord){forecast=schedule(ord*day);last=ord}
-    const mode=g.settings.weather,dynamic=mode==='Dynamic'
+    const mode=g.exposure||g.settings.weather,dynamic=mode==='Dynamic'
     const rain=mode==='Monsoon'||(dynamic&&forecast.showers.some(([a,b])=>minute>=a&&minute<b))
     const solar=Math.min(minute-forecast.sunrise,forecast.sunset-minute)
     const dark=dynamic?clamp((15-solar)/55):+(mode==='Night')
@@ -48,8 +48,9 @@ export function makeCalendar(epoch=Date.now()){
     const festival=g.settings.festival||'Calendar'
     const eid=festival==='Eid'||(festival==='Calendar'&&forecast.eid)
     const ramadan=festival==='Ramadan'||(festival==='Calendar'&&forecast.ramadan)
-    return {minute,hour,rain,night:dark>.5,dark,clear:dusk,blackout,eid,ramadan,wet,friday:forecast.friday,
-      stamp,season:forecast.season,label:forecast.label,sunset:forecast.sunset,festival:eid?'Eid':ramadan?'Ramadan':''}
+    const boishakh=festival==='Boishakh'||(festival==='Calendar'&&forecast.boishakh)
+    return {ordinal:ord,boishakh,minute,hour,rain,night:dark>.5,dark,clear:dusk,blackout,eid,ramadan,wet,friday:forecast.friday,
+      stamp,season:forecast.season,label:forecast.label,sunset:forecast.sunset,festival:boishakh?'Boishakh':eid?'Eid':ramadan?'Ramadan':''}
   }
   return {update,skip(time,hour){offset+=((hour*60-(offset+time*.5)%1440)+1440)%1440},reset(){offset=870;wet=0;last=null}}
 }

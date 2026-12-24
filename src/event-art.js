@@ -2,6 +2,7 @@ import * as T from 'three'
 import {Batch} from './streetlife-geometry.js'
 import {createWalker} from './streetlife-people.js'
 import {campusGear} from './human-campus.js'
+import {extraActors} from './event-stage.js'
 import {createVehicle} from './vehicles.js'
 
 const cache=new Map()
@@ -211,6 +212,7 @@ export function streetArt(scene,event){
       m.add(glow,shadow(.19,.21));items.push(glow)
     }
   }
+  const cast=event.extra?extraActors(event,{place,prop,person,shadow,luminous,across,lead}):null
   function update(g,dt){
     const {time,stage,progress,actor,index}=event
     const chat=stage==='offer'||stage==='meet'||stage==='return'
@@ -237,6 +239,7 @@ export function streetArt(scene,event){
       m.userData.gear(r<22,false,wet)
     }
     animate(lead,destination,near&&chat,path.yaw)
+    cast?.update(g,animate)
     if(moving?.visible)animate(moving,id==='lost'?event.points[0]:actor,false,path.yaw)
     if(pet){
       pet.visible=stage!=='return'
@@ -265,11 +268,12 @@ export function streetArt(scene,event){
     }
   }
   function remove(){
+    cast?.remove()
     root.removeFromParent()
     // Shared body and prop geometry stays pooled. Bone textures and dyed
     // garment materials belong to one actor only.
     root.traverse(m=>{if(m.isSkinnedMesh)m.skeleton.dispose()})
     for(const m of actors)m.children[0].material.dispose()
   }
-  return {update,remove}
+  return {update,remove,blocked:cast?.blocked}
 }

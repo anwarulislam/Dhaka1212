@@ -180,7 +180,18 @@ export function cityMini(canvas,g){
   const scale=220/(g.type==='foot'?66:108+Math.abs(g.speed)*1.9)
   const angle=g.type==='foot'?g.camYaw:g.yaw
   c.save();c.beginPath();c.arc(220,220,220,0,2*Math.PI);c.clip()
-  mapBase(c,g,g.pos.x,g.pos.z,scale,angle,440,440,true)
+  const campus=g.landmarks?.remote
+  if(campus){
+    c.fillStyle='#254539';c.fillRect(0,0,440,440)
+    const [x,z]=campus.local(g.pos.x,g.pos.z)
+    c.save();c.translate(220,220);c.rotate(angle-campus.yaw);c.scale(scale,scale);c.translate(-x,-z)
+    c.fillStyle='#788176';c.fillRect(-campus.w/2,-campus.d/2,campus.w,campus.d)
+    c.fillStyle='#e6d1a1';c.fillRect(-2,-18,4,campus.d*.5+18)
+    for(const [point,color] of [[campus.spawn,'#87f5df'],[campus.meet,'#ffb84b']]){
+      c.fillStyle=color;c.beginPath();c.arc(...point,2.7,0,2*Math.PI);c.fill()
+    }
+    c.restore()
+  }else mapBase(c,g,g.pos.x,g.pos.z,scale,angle,440,440,true)
   const sn=Math.sin(angle),cs=Math.cos(angle)
   const project=p=>{
     const x=(p.x-g.pos.x)*scale,z=(p.z-g.pos.z)*scale

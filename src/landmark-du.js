@@ -1,6 +1,8 @@
 // University of Dhaka. Local metres on the existing Dhaka projection. Fronts
 // face +Z. Dimensions follow the generalised OSM footprints in the city data.
 // Arcade bays, court interiors, garden paths and carvings are hand-modelled.
+import {publicSites} from './landmark-du-public.js'
+import {lectureHall,cafeteria} from './landmark-rooms.js'
 const pi=Math.PI, sides=[-1,1]
 const brick=0xb65336, terracotta=0x963b28,clay=0xcc7953,stone=0xe0cdb9,ivory=0xffedcf
 const charcoal=0x25292b, bronze=0x65492d,steel=0x535351,glass=0x293738,paving=0xb8a28c,shade=0x62392b
@@ -11,7 +13,8 @@ export const sites=[
   {id:'arts',name:'DU Arts Faculty',bn:'কলা ভবন',x:-736,z:2903,yaw:0,w:162,d:140,spawn:[-4,57],meet:[-6.5,54],build:arts},
   {id:'library',name:'DU Central Library',bn:'ঢাকা বিশ্ববিদ্যালয় গ্রন্থাগার',x:-533,z:2915,yaw:-pi/2,w:88,d:76,spawn:[0,34],meet:[2.5,31],build:library},
   {id:'doyel',name:'Doyel Chattar',bn:'দোয়েল চত্বর',x:30,z:3562,yaw:0,w:30,d:32,spawn:[0,12.6],meet:[2.4,10.9],build:doyel},
-  {id:'minar',name:'Central Shaheed Minar',bn:'কেন্দ্রীয় শহীদ মিনার',x:-343,z:3619,yaw:pi,w:81,d:82,spawn:[0,22],meet:[3.1,18.5],build:minar}
+  {id:'minar',name:'Central Shaheed Minar',bn:'কেন্দ্রীয় শহীদ মিনার',x:-343,z:3619,yaw:pi,w:81,d:82,spawn:[0,22],meet:[3.1,18.5],build:minar},
+  ...publicSites
 ]
 
 function quad(b,a,c,d,e,col){
@@ -138,11 +141,10 @@ function curzon(b){
   b.stairs(0,0,4.28,5.6,.51,1.4,stone)
   b.box(0,0,-6.2,14,.51,19.6,0xbc7047,'tile')
   b.floor(0,.51,-6.2,14,19.6)
-  b.solid(0,0,-31.1,28,12.2,27,brick,'brick')
+  lectureHall(b)
   b.box(0,12.2,-31.1,28.65,.35,27.6,clay,'stone')
   b.box(0,12.55,-31.1,28,.97,27,terracotta,'brick')
   b.box(0,13.52,-31.1,28.35,.14,27.5,stone,'stone')
-  b.solid(0,0,-16.8,3.9,4.3,.28,bronze,'wood')
   b.box(0,4.29,-16.72,4.72,.34,.49,clay,'brick')
   for(const s of sides){
     b.solid(s*30,0,-32.5,32,10.96,24,brick,'brick')
@@ -354,17 +356,17 @@ function tsc(b){
   // its axis, with a deep overhang and visible fascia at both gable ends.
   b.with(22.7,0,-33.5,-pi/2,()=>auditorium(b))
   b.with(-13.5,0,-59.7,0,()=>{
-    b.solid(0,0,-1.3,37,4,11.5,0x985948,'brick')
+    cafeteria(b)
     for(let i=-4;i<=4;i++){
-      b.box(i*4,0,4.5,3.84,3.64,.2,glass,'darkglass')
-      b.box(i*4,0,7.1,.14,3.66,.14,steel,'metal')
+      b.box(i*4,3.26,4.5,3.84,.38,.2,glass,'darkglass')
+      if(i!==0)b.solid(i*4,0,7.1,.14,3.66,.14,steel,'metal')
       for(const s of sides){
         const x=i*4
         quad(b,[x,3.69,7.8],[x,3.69,-7.7],[x+s*2,4.48,-7.7],[x+s*2,4.48,7.8],slab)
         b.beam(x,3.69,7.8,x+s*2,4.48,7.8,.11,slab)
       }
     }
-    b.sign(.18,2.64,4.67,5.36,.94,'ক্যাফেটেরিয়া',0x245449,ivory)
+    b.sign(.18,3.21,7.83,5.36,.81,'ক্যাফেটেরিয়া',0x245449,ivory)
   })
   for(const [x,z,h] of [[-16,14,10],[17,13,9],[-27,11,10],[31,5,8],[-25,-27,10],[-39,-39,13],[-26,-45,8],[38,-14,12],[23,-60,11]])b.tree(x,z,h)
   for(const s of sides){

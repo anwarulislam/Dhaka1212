@@ -1,3 +1,4 @@
+import {spaceAudio} from './place-audio.js'
 import {assetUrl} from './assets.js'
 export const speakers={student:'Sakib',guide:'Nishat',attendant:'Runa',merchant:'Kamal'}
 export const dialogue={
@@ -6,7 +7,12 @@ export const dialogue={
     "ক্যারম চলছে।",
     "চলুন!",
     "কার্জন হলের সামনে ছবি তুলেছেন?",
-    "আচ্ছা, কাল আবার দেখা হবে।"
+    "আচ্ছা, কাল আবার দেখা হবে।",
+    "চা খাবেন?",
+    "চায়ের দোকানে চলেন।",
+    "আজকে ক্যাম্পাসে মেলা বসেছে।",
+    "শুভ নববর্ষ!",
+    "বইটা কি পেয়েছেন?"
   ],
   "guide": [
     "আমাদের ক্যাম্পাসে স্বাগতম!",
@@ -27,21 +33,35 @@ export const dialogue={
     "পাইকারি নিলে দাম কম পড়বে।",
     "আজকে কিন্তু মাল বেশি নাই।",
     "গরম জিলাপি, এইমাত্র নামাইলাম!",
-    "কথা দিলাম, ঠকবেন না।"
+    "কথা দিলাম, ঠকবেন না।",
+    "আচ্ছা, ঠিক আছে।",
+    "না ভাই, এত কমে হবে না।",
+    "আপনার জন্য এইটাই শেষ দাম।",
+    "সব শেষ হয়ে গেছে ভাই।",
+    "আর কিছু লাগবে?"
   ],
   "passenger": [
     "মামা, যাবেন?",
     "এইখানে নামিয়ে দেন। ধন্যবাদ।",
     "ভাড়া একটু কম রাখেন না!",
     null,
-    "আস্তে চালাবেন, মামা।"
+    "আস্তে চালাবেন, মামা।",
+    "মামা, সামনে বাঁয়ে যাবেন।",
+    "সামনে ডানে মোড় নেন।",
+    "সোজা যান, আমি বলতেছি।",
+    "একটু সামনে থামেন।",
+    "মামা, ওই যে হলুদ দাগটা!"
   ],
   "conductor": [
     "পেছনে যান, পেছনে জায়গা আছে!",
     "নামলে সামনে আসেন।",
     "মামা, ভাড়াটা দেন।",
     "দরজার সামনে দাঁড়াবেন না।",
-    "চলেন, ওস্তাদ!"
+    "চলেন, ওস্তাদ!",
+    "ফার্মগেট, ফার্মগেট!",
+    "শাহবাগ, গুলিস্তান!",
+    "পিছনে খালি আছে!",
+    "আরেকটা বাস আইসা পড়ছে!"
   ],
   "rafi": [
     "আচ্ছা মামা, কোন দিকে যাবেন?",
@@ -80,12 +100,12 @@ export const dialogue={
   ]
 }
 const english={
-  student:['How’s it going?','They’re playing carrom.','Let’s go!','Have you taken a photo outside Curzon Hall?','See you again tomorrow.'],
+  student:['How’s it going?','They’re playing carrom.','Let’s go!','Have you taken a photo outside Curzon Hall?','See you again tomorrow.',"Tea?","Let’s go to the tea stall.","There’s a fair on campus today.","Happy New Year!","Did you find the book?"],
   guide:['Welcome to our campus!','This way, please.','I’ve stamped your card.',null,'I’ll introduce you to my friends too.'],
   attendant:['How can I help?','Write your name at the front desk.',null,'Please sit for a moment.','Thanks and take care.'],
-  merchant:['Come in, brother. What can I get you?','Buy wholesale for a better price.','I don’t have much stock today.','Hot jilapi, just out of the fryer!','You have my word. It’s a fair deal.'],
-  passenger:['Going my way, mama?','Let me off here. Thanks.','Can you lower the fare?',null,'Slow down, mama!'],
-  conductor:['Move back, there’s room!','Come forward to get off.','Your fare, please.','Don’t stand at the door.','Let’s go, driver!'],
+  merchant:['Come in, brother. What can I get you?','Buy wholesale for a better price.','I don’t have much stock today.','Hot jilapi, just out of the fryer!','You have my word. It’s a fair deal.',"All right. It’s a deal.","No, brother. That’s too low.","For you, that’s my best price.","All sold out, brother.","Anything else?"],
+  passenger:['Going my way, mama?','Let me off here. Thanks.','Can you lower the fare?',null,'Slow down, mama!',"Take a left up ahead, mama.","Turn right up ahead.","Straight on. I’ll tell you when.","Stop just up ahead.","Mama, see the yellow marker?"],
+  conductor:['Move back, there’s room!','Come forward to get off.','Your fare, please.','Don’t stand at the door.','Let’s go, driver!',"Farmgate, Farmgate!","Shahbag, Gulistan!","There’s room in the back!","Another bus is coming!"],
   rafi:['Where are you heading, mama?','Traffic is bad ahead. Shall I take a side street?','Make way for the ambulance!'],
   nila:['Great light. Let me take a picture.','There it is. Curzon Hall.','Do you have an older edition of this book?','Let me look into it.','This one is a keeper!'],
   babu:['Nothing beats Chawk Bazar!','What is your wholesale price?','Long time no see! How are you?','Business is booming!','How about a round of carrom?'],
@@ -107,9 +127,9 @@ export function wireSpeech(g){
     if(!dialogue[key]?.[i]||!g.mixer.ctx)return
     end()
     if(!output){
-      output=g.mixer.ctx.createMediaElementSource(voice)
-      output.connect(g.mixer.bus)
+      output=spaceAudio(g.mixer.ctx,g.mixer.ctx.createMediaElementSource(voice),g.mixer.bus)
     }
+    output(g,true)
     g.speakingSite=g.landmarks.current?.id
     g.mixer.areaSpeaking=true
     const label=speakers[key]||key[0].toUpperCase()+key.slice(1)

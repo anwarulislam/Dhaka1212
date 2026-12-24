@@ -1,3 +1,5 @@
+import {loaderStops} from './kawran-route.js'
+
 // The first stop is the meeting point. Subsequent stops are reached in the
 // world with normal walking / riding controls, never by teleporting.
 export const tours=[
@@ -17,6 +19,10 @@ export const tours=[
   ['porter','Last launch','sadar',395,140,'Find the passenger at Ahsan Manzil and take their bag to the launch.'],
   ['tailors','New Market sample run','newmarket',665,370,'Get a fabric sample to the Chawk Bazar wholesalers.'],
   ['sprint','Crosstown express','farmgate',1650,475,'A timed document drop at Gulshan 2. Watch the clock.'],
+  ['exposure','Dhaka in three lights','tsc',1050,0,'As Nila, capture a clear morning, a monsoon shower and a night skyline. Wait at each marked spot.'],
+  ['loader','Kawran unloading shift','kawran',460,105,'Unload three baskets at the right market stalls. Walk carefully to avoid bruising fruit.'],
+  ['boishakh','শুভ নববর্ষ · Boishakh fair','charukala',895,0,'Print a festival owl at Charukala. Deliver it to the TSC fair via Modhur Canteen and Hakim Chattar.'],
+  ['contract','The client upstairs','gulshan',425,0,'Use the Lake & Sky lift to retrieve a contract, meet the client and check the reserved bay.'],
   ['final','Match day','mirpur',880,0,'Collect team passes at BUBT and check in at Mirpur stadium.']
 ].map(([id,name,start,pay,limit,info])=>({id,name,start,pay,limit,info}))
 export const snacks=[
@@ -30,7 +36,9 @@ export const editions=[
 ]
 export function bookChoices(n){
   const book=editions[n%editions.length]
-  const choices=[[book[2]+1,95],[book[2],120],[book[2],175]]
+  const sellers=['Anis','Mita','Rasel','Bakul','Jasim','Abir']
+  const seller=i=>sellers[(n*5+i)%sellers.length]
+  const choices=[[book[2]+1,85+n*3%30,seller(0)],[book[2],123+n*11%28,seller(1)],[book[2],158+n*17%21,seller(2)]]
   return {book,choices:choices.map((_,i)=>choices[(i+n)%choices.length])}
 }
 export function itinerary(id,sites,round=0){
@@ -63,9 +71,25 @@ export function itinerary(id,sites,round=0){
     }
     case 'rush':{
       const sellers=[booth(-17,31,'Pick up shahi jilapi'),booth(-7,30.9,'Collect the kebab'),booth(3.55,35.45,'Pack the haleem'),booth(-13.4,35.6,'Collect the dates'),booth(-13,31,'Fill the sherbet bottle')]
+      sellers.forEach((v,i)=>v.food=['jilapi','kebab','haleem','dates','sherbet'][i])
       return sellers.map((_,i)=>sellers[(i+round)%sellers.length]).concat(visit('chawk','Hand over the iftar bag'))
     }
     case 'postcards':return [photo('curzon'),photo('doyel'),photo('tsc')]
+    case 'loader':return loaderStops(sites.get('kawran'),round)
+    case 'boishakh':return [
+      visit('charukala','Print the owl mask','print',[0,-23]),
+      visit('modhu','Collect tea for the artists','stop',[0,-5]),
+      visit('hakim','Deliver the tea','stop',[0,-6]),
+      visit('tsc','Hang the mask at the fair','stop',[0,12])]
+    case 'contract':{
+      const lift=(from,to,label)=>({...visit('gulshan','Lift · '+label,'officeLift',[-9,-22],from),to})
+      return [lift(0,12.26,'select 3 · Offices'),visit('gulshan','Collect the contract','stop',[4,-14],12.26),
+        lift(12.26,4.55,'select L · Lounge'),visit('gulshan','Get the client’s signature','stop',[0,-12],4.55),
+        lift(4.55,8.21,'select P1 · Parking'),visit('gulshan','Leave the signed envelope','stop',[4,-15.5],8.21)]
+    }
+    case 'exposure':return [['tsc','Daylight',7],['minar','Monsoon',15],['ahsan','Night',20]].map(([s,light,hour])=>({
+      ...photo(s),light,hour,label:light+' · '+sites.get(s).name+' · E to set up'
+    }))
     case 'heron':return [photo('brac'),photo('ewu')]
     case 'tour':return [visit('nsu','Collect invitations'),visit('iub','Invite the IUB team'),visit('aiub','Check in with AIUB')]
     case 'roof':return [visit('chawk','Find the stairs on the right','stand',[10.52,19.5]),roof('Fly a kite on the roof')]
@@ -85,18 +109,20 @@ export function itinerary(id,sites,round=0){
 export const homes=[
   ['chawk','Old Dhaka rooftop room',850],
   ['newmarket','New Market apartment',3200],
+  ['dhanmondi','Dhanmondi Road 10A apartment',4500],
   ['gulshan','Gulshan penthouse',9000]
 ]
 export const fleet=[['bike','Motorbike',1150,0xd53a28],['rickshaw','Painted rickshaw',850,0x9c1845],['cng','CNG',2300,0x04784e],['sedan','Pearl sedan',5100,0xccccca],['bus','Local bus',8200,0xde5e38]]
-export const produce=[['textiles','Cotton rolls',170],['toys','Tin toys',90],['spice','Spices',120]]
-export function price(item,site,minute,rain){
+export const produce=[['textiles','Cotton rolls',170],['toys','Tin toys',90],['spice','Spices',120],['cosmetics','Cosmetics',265],['wares','Kitchenware',155],['fruit','Fresh fruit',140]]
+export function price(item,site,minute,rain,festival=''){
   const idx=produce.indexOf(item)
   const multiplier={chawk:.72,kawran:.8,newmarket:1.07,gulshan:1.45,farmgate:1.12}[site]||1
   const demand=1+Math.sin(idx*2+Math.floor(minute/60)*.9+site.length)*.14+(rain&&idx===0?.15:0)
-  return Math.round(item[2]*multiplier*demand)
+  const seasonal=(festival==='Ramadan'&&[2,4,5].includes(idx)||festival==='Eid'&&[0,1,3].includes(idx)||festival==='Boishakh'&&[0,5].includes(idx))?1.22:1
+  return Math.round(item[2]*multiplier*demand*seasonal)
 }
 export function readLife(raw){
-  const base={visits:{},friends:{},wins:{},stamps:[],homes:[],rides:[],furniture:[],guest:'',cargo:null,staff:false,stall:false,photos:[],heat:0}
+  const base={rentDay:0,favours:{},exhibits:[],bag:{},locker:{},stock:{},leaves:[],hair:[0,0,0],garage:{},visits:{},friends:{},wins:{},stamps:[],homes:[],rides:[],furniture:[],guest:'',cargo:null,staff:false,stall:false,photos:[],heat:0}
   try{
     const data=JSON.parse(raw)
     for(const [k,v] of Object.entries(base)){

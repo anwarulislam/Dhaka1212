@@ -111,7 +111,11 @@ export function campusGear(actor,identity){
   let apparel,canopy,reader
   const pigment=bags[seed%bags.length],raincoat=rain[seed%rain.length]
   function attach(...args){
-    const m=mesh(...args);torso.add(m);return m
+    const m=mesh(...args)
+    m.layers.mask=actor.children[0].layers.mask
+    m.name=args[0]
+    torso.add(m)
+    return m
   }
   if(role==='medic')apparel=attach('medic',medic)
   if(role==='seller')apparel=attach('seller',b=>market(b,0xa14c31))

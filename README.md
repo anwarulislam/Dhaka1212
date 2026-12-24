@@ -28,19 +28,20 @@ Each standalone build includes the engine, city, fonts and audio and works offli
 
 [Compare the streets, crew and garage locally](preview/Street-Comparison.html) · [View the road network](preview/Network.jpg)
 
-## Free roam in version 0.7
+## Free roam in version 0.8
 
 ![Curzon Hall in free roam](arcade/shots/curzon.jpg)
 
 Choose **Explore Dhaka** and press **G** or tap **Jobs**. Try **Postcards from DU** for a walking tour as Nila. Press **E** at the marker and **Enter** to take each photo. For a shorter game, try TSC carrom, or start **Iftar rush** to find five dishes before sunset.
 
-- **M** opens the city map with 60 destinations in addition to the shops and districts. **G → Journal** has 38 private university stops. Pick one and follow the marker to a guide. Ask for a passport stamp.
-- **G → Activities** has 17 repeatable jobs. **Street events** offers six more encounters. Finish a job or cancel it from the activities panel before using fast travel. Abandoning a crate forfeits its cost.
-- **G → Transport** offers four paid driving shifts, an elevated train, a passenger launch and speedboat trips. On board, use **C** for a different view and **E** to arrive or dock.
-- **G → Trade** lists five markets and hourly quotes. **Home & garage** sells three properties and five vehicle types. Your journal, home purchases, personal connections and wallet stay in this browser or desktop profile.
-- **Dynamic** weather uses the Dhaka date and starts each session at 14:30. A day takes 48 real minutes. Weather varies by date and season. Under **Settings**, choose **Monsoon** to test wet roads or change **Festival** to Ramadan or Eid. The game calendar approximates lunar dates.
+- **M** opens the city map with 74 destinations in addition to the shops and districts. **G → Journal** has a [searchable passport with 116 entries](docs/universities.md), including 48 on the street map, 64 regional trips and four archive visits. Pick one and follow the marker to a guide. Ask for a passport stamp.
+- **G → City guide** marks 15 places to visit on foot. Try the Charukala print workshop, TSC tea bench, DMC pharmacy or the Dhaka Alia manuscript case. **Space** makes a short jump on clear landmark grounds.
+- **G → Activities** has 21 repeatable jobs. **Street events** offers [14 more encounters](docs/street-encounters.md). Finish a job or cancel it from the activities panel before using fast travel. Abandoning a crate forfeits its cost.
+- **G → Transport** offers four paid driving shifts, an elevated train, a passenger launch and speedboat trips. Try **Walk the platform** to catch a train in Mirpur. On the launch, cycle views with **C**, walk with **W/S**, turn with **A/D** and arrive early with **E**.
+- **G → Trade** lists five markets and hourly quotes. **Home & garage** sells four properties and five vehicle types. Your journal, home purchases, personal connections and wallet stay in this browser or desktop profile.
+- **Dynamic** weather uses the Dhaka date and starts each session at 14:30. A day takes 48 real minutes. Weather varies by date and season. Under **Settings**, choose **Monsoon** to test wet roads or change **Festival** to Boishakh, Ramadan or Eid. The game calendar approximates lunar dates.
 
-[Read the guide to all 60 destinations](docs/landmarks.md) · [See the 36-feature checklist and limitations](docs/free-roam.md)
+[Read the guide to all 74 destinations](docs/landmarks.md) · [See the 36-feature checklist and limitations](docs/free-roam.md)
 
 ### Shops and conversations
 

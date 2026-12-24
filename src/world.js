@@ -254,9 +254,9 @@ export function atmosphere(scene,env){
     const nose=(g.body?.l??2)*.53
     bulb.position.set(p.x-sx*nose,1.05,p.z-sz*nose)
     bulb.target.position.set(p.x-sx*13,0,p.z-sz*13)
-    lines.visible=rain>.03
+    lines.visible=rain>.03&&!g.room
     if(lines.visible){
-      lines.position.set(p.x,-2,p.z);lines.material.opacity=.32*rain
+      lines.position.set(p.x,p.y-2,p.z);lines.material.opacity=.32*rain
       for(let j=1;j<drops.length;j+=6){
         drops[j]=(drops[j]+21-dt*18)%21;drops[j+3]=drops[j]-.49
       }

@@ -107,10 +107,15 @@ export function addHead(b,look) {
     const bridge=gauss(x,y+27,14,24)*smooth(13,31,z)
     const asymmetry=sin(id*4.79+.31)
     const chin=gauss(a,y+92,24,11)*smooth(8,20,z)
+    const browPlane=gauss(a-30,y-15,23,9)*smooth(-2,12,z)
+    const zygoma=gauss(a-46,y+24,18,12)*smooth(-12,8,z)
+    const temple=gauss(a-61,y-10,13,25)*smooth(-21,4,z)
+    const jawLine=gauss(a-51,y+66,11,15)*smooth(-47,-21,z)
     const width=1+((large?.067:woman?-.021:-.016)+.065*sin(id*1.38))*jaw
+      +.031*zygoma*cos(id*3.816)+.039*jawLine*sin(id*1.183)-temple*(.014+.024*cos(id*2.817))
     const point=p([x*(width+bridge*(id===4?-.059:id===12?.088:.009)),
       y+dy-2*age*cheek+.58*asymmetry*Math.sign(x)*cheek-.88*chin,
-      z-(woman?2.01:.91)*lips*sat((y-lipsY)*.21)+bridge*2.5*sin(id*3.48)+chin*asymmetry*1.6])
+      z+zygoma*(1.6+.96*sin(id*2.43))+browPlane*(woman?.46:1.14) -(woman?2.01:.91)*lips*sat((y-lipsY)*.21)+bridge*2.5*sin(id*3.48)+chin*asymmetry*1.6])
     point[0]*=1-seam*.32
     point[2]=mix(point[2],-.016,.43*seam)
     if(seam>.22&&style===0){
@@ -132,18 +137,21 @@ export function addHead(b,look) {
       const at=(x,y)=>Math.sqrt(Math.max(0,radius**2-x*x-y*y))
       b.grid(28,14,(u,t)=>{
         const a=TAU*u,h=(t-.5)*PI,ix=radius*cos(a)*cos(h),iy=radius*sin(h),iz=radius*sin(a)*cos(h)
-        const q=(.747+.057*rand())*(1-.33*smooth(2,8,Math.abs(iy))-.32*smooth(4,13,Math.abs(ix)))
-        b.point(...p([ex+ix,ey+iy,iz]),shade(0xe9ddcd,q))
+        const rim=smooth(5,12,Math.abs(ix))
+        const q=(.661+.034*rand())*(1-.34*smooth(-1,7,iy)-.29*rim)
+        b.point(...p([ex+ix,ey+iy,iz]),shade(0xf5e6d5,q*(1+rim*.13),q,q))
       },true,true)
       b.joint=look.gaze[s<0?1:0]
-      const irisRadius=woman?6.251:6.179
-      b.grid(52,6,(u,t,i,j)=>{
+      const irisRadius=woman?6.423:6.293
+      b.grid(52,10,(u,t,i,j)=>{
         const a=TAU*u,x=irisRadius*t*cos(a),y=irisRadius*t*sin(a)+.367
-        const spoke=.21*sin(17*a)+.17*cos(11*a)
-        const c=j<4?0x0c0907:j===6?0x271710:shade(woman?0x74492a:0x633f23,.95+spoke+rand()*.22)
+        const spoke=.19*sin(17*a+.47*t)+.13*cos(11*a)+.08*sin(23*a)
+        const irides=[0x684225,0x5b321d,0x673e28,0x553623]
+        const c=j<5?0x0a0908:j>=9?0x2a1b18:shade(irides[id%4],
+          (1.04+spoke+rand()*.24)*(1-.32*smooth(-1,4,y))*(j===5?1.06:1))
         b.point(...p([ex+x,ey+y,at(x,y)+.383]),c)
       },true,true)
-      oval(ex-1.752,ey+1.573,radius+.395,.894,.723,.417,0xffefce,7)
+      oval(ex-1.752,ey+1.573,radius+.395,.677,.62,.389,0xffefce,7)
       oval(ex+.75,ey+.824,radius+.495,.23,.24,.173,0xefceae,6)
       // Eyelids rotate around the eyeball centres independently of the head.
       b.kind=skin
@@ -170,6 +178,13 @@ export function addHead(b,look) {
       const lower=[[-10,-2.21,10.62],[-6,-3.42,13.79],[0,-4.19,14.51],[7,-3.89,13.4],[10,-2.27,10.91]]
         .map(([x,y,z])=>[ex+s*x,ey+y,z])
       stroke(lower,t=>.49*sin(PI*t),0x9d5d46,5,12)
+      // Tear meniscus and inner canthus, on the lower lid instead of the
+      // moving iris. These narrow arcs preserve a wet edge at portrait zoom.
+      b.kind=glass
+      stroke(lower.map(([x,y,z])=>[x,y+.32,z+.24]),t=>.181*sin(t*PI),0xc18f6f,4,13)
+      b.kind=skin
+      oval(ex-10.4*s,ey-1.4,11.8,1.05,.72,.52,0x925740,6)
+      b.kind=hair
       b.joint=look.lids[s<0?1:0]
       for(let j=1;j<24;j++){
         const u=j/6,l=Math.floor(u),f=u-l
@@ -178,12 +193,12 @@ export function addHead(b,look) {
       }
       b.joint=look.brows[s<0?1:0]
       // Tapered brow with individually swept fibres.
-      const curve=u=>[9+u*46,(look.portrait?12.96:woman?11.24:10.02)+Math.sin(Math.PI*u*.918)*(woman?6.81:5.72)-4.3*u**4+1.21*s*u+sin(id*3.13+s)*1.37]
+      const curve=u=>[9+u*46,(look.portrait?11.26:woman?10.54:9.92)+Math.sin(Math.PI*u*.918)*(woman?6.81:5.72)-4.3*u**4+1.21*s*u+sin(id*3.13+s)*1.37]
       b.grid(35,5,(u,t)=>{
         const [q,r]=curve(u),x=q*s,y=r+(t-.5)*(woman?4.31:6.32)*(.16+Math.max(0,sin(PI*u))**.58)*(1-u*.417)
         b.point(...p([x,y,depth(x,y)+.586]),shade(hairColor,.93+rand()*.61+.71*Math.abs(2*t-1)))
       })
-      for(let j=0;j<173;j++){
+      for(let j=0;j<(look.passer?52:173);j++){
         const u=rand()*.93,[a,h]=curve(u)
         const x=a*s,y=h+(rand()-.67)*(woman?6.5:8.72)*(1-u*.682)
         const x2=x+s*(1.39+u*3.599),y2=y+3.05*(1-u)-1.81*u
@@ -238,13 +253,13 @@ export function addHead(b,look) {
     b.kind=hair
     // Whiskers emerge directly from the skin surface, with longer hairs at
     // the chin. The underlying face retains its ambient beard shading.
-    for(let j=0;j<9200;j++){
+    for(let j=0;j<(look.passer?2140:9200);j++){
       const x=rand()*135-67.5,y=rand()*110-118,z=depth(x,y)
       const density=beard(x,y,z,style)
       if((Math.abs(x)<24&&y< -61&&y> -83)||z<-57||density<rand()*.978||density<.14||(y< -76&&z< -4))continue
       const side=Math.sign(x),len=(.81+rand()*(style===2?6.79:3.26))*(.81+.45*smooth(-61,-91,y))
       const dx=side*(rand()-.33)*len*(Math.abs(x)>26?.45:.87)
-      const tip=[x+dx,y-len,z+rand()*1.13]
+      const tip=[x+dx,y-len,z+.42+rand()*1.13]
       const base=[x,y,z+.122]
       const color=id===12?(rand()<.5?0x8e8882:0x504641):rand()>.94?0x47382c:rand()<.46?0x2d2018:0x181411
       b.quad(p([x-.255,y,z+.147]),p([x+.251,y,z+.226]),p(tip),p(tip),color)
@@ -264,6 +279,20 @@ export function addHead(b,look) {
       if(z<0||beard(x,y,z,style)<.45)continue
       const tip=[x+(rand()-.53)*3,y-3-rand()*(id===12?14:5),z+rand()*.8]
       b.quad(p([x-.23,y,z+.16]),p([x+.23,y,z+.14]),p(tip),p(tip),id===12?(rand()<.7?0x7f7468:0xc0b7a4):rand()>.32?0x211713:0x372821)
+    }
+  }
+  if(hero){
+    // Individually placed pigmentation, avoiding the lid and lip seams.
+    // This seed is independent from the hair seed so the face stays the
+    // same across a change of haircut.
+    const fleck=rng(id*619+434)
+    b.kind=skin
+    for(let i=0;i<42;i++){
+      const x=(fleck()>.5?1:-1)*(22+fleck()*30)
+      const y=-13-fleck()*29,z=depth(x,y)
+      if(z<1)continue
+      const size=.19+.42*fleck()**2
+      oval(x,y,z+1.13,size,size*.81,.36,shade(tone,.64+fleck()*.26),4)
     }
   }
   if(id===0) {
@@ -324,12 +353,15 @@ export function addHead(b,look) {
     }
   }
   b.kind=hair
+  look.hairStart=b.p.length/3
   hairstyle(b,look,rand,p,oval)
   if(look.uniform)headwear(b,id)
 }
 
-function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor},rand,p,oval){
-  const loose=id===0,bun=woman&&id!==7&&id!==11,short=large||id===12||id===13
+function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor,style,tail,passer},rand,p,oval){
+  const loose=id===0&&!style,bun=woman&&!style&&id!==7&&id!==11,short=large||id===12||id===13||style===1
+  const crop=!woman&&style===1,sweep=!woman&&style===2
+  const bob=woman&&style===1,pony=woman&&style===2
   const base=woman?-64.43:-73.4
   // A fitted underlayer, with the temple set away from the ears and the
   // nape tapering toward the neck. Brush from the roots in the comb direction.
@@ -342,7 +374,7 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor},rand,p,oval)
     const q=Math.sqrt(Math.max(.002,1-(Math.max(0,y)/117.5)**2.579))
     const taper=1-.22*smooth(-12,-85,y)
     const x=w*(woman?77.4:80.68)*q*taper
-    const z=base+d*(woman?92:104+(d<0?5:0))*q*taper
+    const z=base+d*(woman?92+9*smooth(.05,-.76,d):104+(d<0?5:0))*q*taper
     const f=smooth(44,113,y)
     return [x+r*w*(1-.68*f),y+r*f,z+r*d*(1-.68*f)]
   }
@@ -352,7 +384,7 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor},rand,p,oval)
   }
   b.kind=groom
   b.grid(hero?82:19,hero?31:7,(u,t)=>{
-    const shadeRoot=short?.96+.4*smooth(.38,0,t):.98
+    const shadeRoot=crop?.88+1.19*smooth(.35,0,t):short?.96+.4*smooth(.38,0,t):.98
     b.point(...p(at(u,t)),shade(hairColor,shadeRoot*(.813+rand()*.287)),u*2.5,t)
   })
   b.kind=hair
@@ -374,7 +406,7 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor},rand,p,oval)
       oval(0,1,-177,49,45,47,hairColor,10)
       oval(-4,-16,-186,43,34,37,hairColor,8)
     }
-  }else if(woman){
+  }else if(woman&&!style){
     if(id===7)b.loft(0,0,.094,[[1.21,.012,.016,.09],[1.309,.046,.058,.084],[1.479,.034,.06,.061],[1.58,.048,.052,.016],[1.622,.038,.046]],hairColor,10)
     else b.loft(0,0,.06,[[1.385,.087,.056,.042],[1.456,.116,.074,.027],[1.58,.088,.062],[1.65,.077,.063]],hairColor,12)
   }
@@ -418,7 +450,70 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor},rand,p,oval)
     const [r,g,b]=shade(hairColor,.371+rand()**2*.58)
     return (r<<16)|(g<<8)|Math.floor(b)
   }
-  for(let j=0;j<(woman?218:267);j++){
+  // Close-cut sides follow the nape, with short bristles rising into
+  // a textured crown. A longer side part is built as separate swept locks.
+  if(crop){
+    for(let j=0;j<516;j++){
+      const u=rand(),v=.02+.916*rand(),length=.07+.13*rand(),pts=[]
+      for(let i=0;i<=4;i++){
+        const t=i/4
+        pts.push(at(u+.015*t,Math.min(.998,v+length*t),(.43+v*4.5)*sin(t*PI)))
+      }
+      bundle(pts,.36+rand()*1.8,tint())
+    }
+    return
+  }
+  if(sweep){
+    for(let j=0;j<369;j++){
+      const f=rand(),r=rand(),pts=[],side=j<288?1:-1
+      for(let i=0;i<=16;i++){
+        const t=i/16,h=sin(t*PI),a=-.77+side*(side>0?2.75:1.41)*t+.06*r
+        const [x,y,z]=at(a/TAU,.015+.79*f*(1-t*.83)+.29*h,1.4+h*(5+4*r))
+        pts.push([x+side*7*h,y+h*(16+8*f+5*r)-2*t,z+(1-f)*h*13])
+      }
+      bundle(pts,.29+rand()**1.4*6.3,tint(),2)
+    }
+  }
+  if(bob){
+    // A tucked under cut. The forward ends stop below the cheek, leaving
+    // the face and the earrings visible in profile.
+    const lock=(u,t,r)=>{
+      const a=(.181+.638*u)*TAU,w=sin(a),d=cos(a)
+      const shape=sin(PI*t),edge=t**3
+      const volume=smooth(-.08,.41,t)
+      const x=w*(55+29*volume+8*shape-7*edge+3*sin(9*t+3*a)+r)
+      const fall=t*(179+9*d+5*sin(6*a)+r+4*cos(3*a))
+      return [x,90-fall,-68+(64+34*volume+10*shape+r)*d+13*edge]
+    }
+    b.grid(82,18,(u,t)=>b.point(...p(lock(u,t,-3)),shade(hairColor,.95+rand()*.21),2*u,t))
+    for(let j=0;j<245;j++){
+      const u=rand(),r=rand()*5,pts=[]
+      for(let i=0;i<=16;i++)pts.push(lock(u+.006*sin(i*.43+3*r),i/16,r))
+      bundle(pts,.37+rand()*3.79,tint())
+    }
+  }
+  if(pony){
+    // Two bones let the end follow a turn later than the tied base.
+    const path=(u,t,w)=>{
+      const a=u*TAU+t*.64
+      const spread=(26+10*sin(PI*t)-15*t*t+w)
+      return [cos(a)*spread+12*sin(6*t),-23-t*(228+11*sin(4*a)+w),-161-56*t-21*sin(PI*t)+spread*sin(a)]
+    }
+    b.joint=tail[0]
+    b.blend=(_,y)=>[tail[1],smooth(1.53,1.416,y)]
+    b.grid(34,19,(u,t)=>b.point(...p(path(u,t,-2)),hairColor,u,t),true)
+    for(let j=0;j<148;j++){
+      const u=rand(),pts=[],r=rand()*5
+      for(let i=0;i<=15;i++)pts.push(path(u+.015*sin(i*.64+r),i/15,r))
+      bundle(pts,.31+rand()*3.47,tint())
+    }
+    b.blend=null
+    b.kind=cloth
+    oval(3,-29,-163,31,14,31,0x862131,15)
+    b.kind=groom
+    b.joint=2
+  }
+  for(let j=0;j<(passer?52:woman?218:267);j++){
     const u=rand(),a=u*TAU,phase=rand()*TAU
     const width=(.31+rand()**1.42*5.242)*(short?.763:1)
     const pts=[]
@@ -434,7 +529,7 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor},rand,p,oval)
   }
   // Sweep from the temple to the back, layering a side part above the
   // hairline. Rafi has looser curls, Nila tucks hers into a twisted bun.
-  for(let j=0;j<(loose?221:139);j++){
+  for(let j=0;j<(passer?44:loose?221:139);j++){
     const side=rand()>.372?1:-1,h=rand(),r=rand(),pts=[]
     const width=.28+rand()**2*(loose?5.54:4.7)
     for(let i=0;i<=16;i++){
@@ -465,7 +560,7 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor},rand,p,oval)
       bundle(points,j%4?.75+3.04*strand:.32,tint())
     }
   }
-  if(id===0||id===7||id===4||id===13){
+  if(loose||id===7||id===4||id===13){
     // Layer hair over the forehead asymmetrically. Separate waves keep
     // the silhouette broken underneath the side part.
     for(let j=0;j<113;j++){

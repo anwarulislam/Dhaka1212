@@ -130,6 +130,7 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
     if(s.health<=0)s.knockdown=g.time
     g.shake=Math.max(g.shake||0,vehicle?.095:.076)
     g.hits++
+    if(first&&!g.story)g.traffic?.patrol?.record?.(g)
     if(first||s.health<=0)report(vehicle,s.health<=0)
     for(const witness of crowd){
       if(active.has(witness)||distance(witness.position,obj.position)>5.75||!present(witness))continue
@@ -259,6 +260,14 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
   }
   function update(dt){
     const t=g.time
+    if(g.traffic?.patrol?.detained){
+      for(const actor of active.keys())release(actor)
+      player=null;queued=-Infinity;guard=cover=0
+      g.blocking=g.canHit=g.fighting=false
+      g.combo=g.hitFlash=0
+      if(g.type==='foot')actors[g.persona].userData.handsUp?.(t)
+      return
+    }
     if(t>=refresh)findPeople()
     const foot=g.type==='foot'&&!g.onBoat&&!g.onTrain
     const ready=foot&&!g.takeover?.busy&&!g.heist?.busy&&!g.viewfinder&&!g.knockedOut

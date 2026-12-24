@@ -30,6 +30,10 @@ export function floodLayer(scene,city,normalMap){
     seconds.value=g.time
     const wet=g.clock.wet,p=g.pos
     g.flood=0
+    // Deep basins close at peak water. Reopen after partial drainage to
+    // avoid repeated route changes when the weather switches.
+    if(wet>=.93&&!city.flooded){city.flooded=edge=>pooling(edge)>.92;g.pathTime=0}
+    if(wet<.84&&city.flooded){city.flooded=null;g.pathTime=0}
     if(wet<.32){patches.visible=false;slow=false;return}
     const amount=(wet-.32)/.68
     if((x0-p.x)**2+(z0-p.z)**2>26**2||Math.abs(amount-last)>.05){

@@ -8,6 +8,9 @@ import {compileSite} from '../src/landmark-kit.js'
 const linked={
   tsc:[[0,-18],[-2.46,-18],[-2.46,-3.9],[-2.46,4.3]],
   curzon:[[0,-13]],
+  charukala:[[0,-23]],
+  modhu:[[0,-5]],
+  hakim:[[0,-6]],
   minar:[[0,-18]],
   arts:[[-12,35],[-12,12],[0,10],[0,-12]],
   library:[[0,-8]],

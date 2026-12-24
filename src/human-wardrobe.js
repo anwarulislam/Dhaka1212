@@ -307,7 +307,13 @@ function hand(b,look,s,x) {
   const first=b.p.length/3,q=woman?.868:large?1.043:.953
   for(let i=0;i<v.length;i+=4){
     const rx=v[i]*.00001*q,ry=v[i+1]*.00001*q,rz=v[i+2]*.00001*q
-    const col=shade(tone,.61+.39*v[i+3]/255)
+    // Knuckles and fingerprints carry warm colour. The centre of each
+    // palm stays lighter than the back of the hand.
+    const palm=smooth(.002,-.014,rx)*smooth(-.105,-.064,ry)
+    const ridge=gaussian(ry,.076,.013)+gaussian(ry,.124,.012)
+    const tip=smooth(-.12,-.155,ry)
+    const base=(.62+.38*v[i+3]/255)*(1+.075*palm)
+    const col=shade(tone,base*(1+.068*ridge+.073*tip),base*(1+.053*palm-.047*ridge),base*(1+.075*palm-.061*ridge))
     b.point(h+s*(rx+.003-ry*.042),wrist+ry,-.057+rz*.737,col)
   }
   for(let i=0;i<f.length;i+=3) {
@@ -371,7 +377,7 @@ function arm(b,look,s,armBone,elbow,wrist) {
       if(woman){
         for(let j=0;j<5;j++){
           b.kind=metal
-          b.tube([l,.774+j*.006,-.054],[l,.778+j*.006,-.052],.038,j%2?0x9f3024:brass,16,.038,true)
+          b.tube([l,.788+j*.0048,-.054],[l,.792+j*.0048,-.052],.038,j%2?0x9f3024:brass,20,.038,true)
         }
       }else{
       b.kind=metal

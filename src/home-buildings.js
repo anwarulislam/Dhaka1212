@@ -185,7 +185,7 @@ function lift(b,y,z,top,floor){
     b.box(0,2.65,wallZ+.089,3,.061,.37,0xffd886,'light')
   })
 }
-function lobby(b,high,w,d,y,z){
+function lobby(b,high,w,d,y,z,dhanmondi){
   const stone=high?0xe3dcce:0xdbb59c,trim=high?0x2c393b:0xb5623e
   const model=high?'stone':'brick',front=d/2-1.5,back=-d/2-1.5
   b.solid(0,0,back+(d*.5-1.8)/2,w,3.95,d*.5-1.8,trim,model)
@@ -219,7 +219,7 @@ function lobby(b,high,w,d,y,z){
   b.person(-6.27,z+1.8,Math.PI)
   b.person(5,front+3.25,-.43)
   b.person(3.87,front+3.45,1.09)
-  b.sign(0,2.87,front+3.62,8.75,1.22,high?'LAKEVIEW  •  GULSHAN':'নীড়  •  নিউ মার্কেট',iron,0xffdc8c)
+  b.sign(0,2.87,front+3.62,8.75,1.22,high?'LAKEVIEW  •  GULSHAN':dhanmondi?'শিউলি  •  ধানমন্ডি':'নীড়  •  নিউ মার্কেট',iron,0xffdc8c)
   b.box(0,2.82,front+3.5,8.94,1.34,.23,iron,'metal')
 }
 function terraces(b,w,d,h,high){
@@ -285,12 +285,21 @@ function bedroom(b,high){
     b.box(0,h,-.03,w+.58,.24,d+.58,chalk,'stone')
   })
 }
-export function apartment(b,high){
+export function apartment(b,high,dhanmondi=false){
   const y=high?38.4:19.2,w=high?33:24,d=high?30:23,liftZ=high?6:4
-  const cover=high?0xddd4bb:0xccb69a
+  const cover=high?0xddd4bb:dhanmondi?0x929e8a:0xccb69a
   const W=high?57:42,D=high?53:46
   b.box(0,-.03,0,W,.057,D,cover,'tile')
-  lobby(b,high,w,d,y,liftZ)
+  lobby(b,high,w,d,y,liftZ,dhanmondi)
+  if(dhanmondi)for(const s of sides){
+    b.tree(17*s,14,12)
+    for(let i=0;i<4;i++){
+      const x=s*(5+2.36*i)
+      b.box(x,0,17,2.22,.47,1.14,clay,'brick')
+      b.ball(x,.39,17,1.17,.68,.55,green)
+    }
+  }
+  b.room(0,y,-4,w-2,high?4.27:3.67,13,4.2,.85)
   terraces(b,w,d,y,high)
   decking(b,0,y,-1.5,w+2.5,d+2.5,high?cover:0xc7a884,high?'stone':'tile')
   b.with(0,y,0,0,()=>{

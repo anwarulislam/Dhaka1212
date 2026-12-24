@@ -2,7 +2,7 @@ import {createWalker} from './streetlife-people.js'
 import {campusGear} from './human-campus.js'
 
 const twoPi=2*Math.PI
-const campuses=new Set(['curzon','tsc','arts','library','alia'])
+const campuses=new Set(['curzon','tsc','arts','library','alia','charukala','modhu','hakim'])
 const markets=new Set(['nilkhet','newmarket','kawran','sadar','chawk'])
 const hosts={tsc:3,curzon:10,arts:4,library:11,dmc:7,alia:12,chawk:6,nsu:8,brac:3,aiub:7,iub:10,uiu:4,
   doyel:5,minar:7,nilkhet:13,newmarket:11,lalbagh:9,sadar:6,kawran:5,farmgate:3,gulshan:4,mirpur:10}

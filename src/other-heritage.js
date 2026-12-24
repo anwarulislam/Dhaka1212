@@ -1,5 +1,6 @@
 // The gardens at Lalbagh, and the river-facing elevation of Ahsan Manzil.
 // Repeated axes preserve the walkways and visual alignment of the porticoes.
+import {palaceGallery} from './landmark-rooms.js'
 import {panel,flag,crowd,bench} from './landmark-old.js'
 const pi=Math.PI,sides=[-1,1],terra=0xc97259,light=0xdf9377,dark=0x93523e,red=0xab5848,
   pink=0xe9889b,petal=0xf6a2ae,rose=0xc33957,shade=0x92455d,
@@ -161,7 +162,7 @@ export function ahsan(b){
   b.box(0,-.09,0,106.98,.16,77.89,0x809753,'grass')
   b.box(0,.07,23.83,21.3,.023,30.24,0xc4ab8b,'stone')
   b.box(0,.071,6.93,85,.028,10.17,0xac866c,'brick')
-  b.solid(0,0,-12,77.8,11.32,20,pink)
+  palaceGallery(b)
   for(const s of sides){
     b.solid(s*28.31,0,-.04,41.11,11.42,10.24,pink)
     b.solid(s*43.14,0,-5.32,11.51,11.9,25.34,petal)
@@ -205,7 +206,7 @@ export function ahsan(b){
   b.cyl(0,15.93,0,7.87,.453,rose,7.87,8)
   bulb(b,0,16.36,0,6.79,petal)
   b.arch(0,5.75,4.66,6.37,6.36,.74,.99,pink)
-  b.sign(0,7.61,-1.91,8.73,1.66,'আহসান মঞ্জিল',shade,ivory)
+  b.sign(0,10.89,-1.63,8.73,1.26,'আহসান মঞ্জিল',shade,ivory)
   for(const s of sides){
     for(let i=0;i<4;i++){
       const x=(3.02+i*1.32)*s

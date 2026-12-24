@@ -78,6 +78,7 @@ export function addStory(g){
     }
   }
   g.call=()=>{
+    if(!g.story&&g.traffic?.patrol?.appeal?.(g))return
     if(!g.heat)return g.alert('No police on your trail')
     if(g.contacts<1)return g.alert('No connections left  ·  Visit a tea stall')
     g.contacts--;g.heat=0;g.pursuit=0;g.arrest=0

@@ -69,6 +69,8 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   g.heist=metro?{reset(){},frame(){},offer(){return null}}:createHeist(g,scene)
   const walkable=(x,z)=>{
     if(!metro)return accessible(x,z,9.97)&&!obstructed(x,z,g.closed,.26)
+    if(g.transit?.onPlatform)return g.transit.walkable(x,z)
+    if(g.outings?.blocked?.(x,z))return false
     const y=g.landmarks.height(x,z)
     if(y!==undefined)return y!==null
     return g.pos.y<.64&&(g.ferry?.walkable(x,z)||!!g.city.surface(x,z,2.44)||cricketGround(x,z)||g.city.footpaths.canStand(x,z))
@@ -120,7 +122,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     tilt=clamp(tilt+e.movementY*.004,-.56,1.04);lookTime=1.5
   }
   canvas.onpointerup=e=>{
-    if(drag&&dragDistance<8&&e.button===0&&g.type==='foot'&&!g.photo.active&&!g.shops?.inside&&!g.takeover.busy)g.combat.attack()
+    if(!traffic.patrol?.detained&&!g.seat&&!g.transit?.onPlatform&&drag&&dragDistance<8&&e.button===0&&g.type==='foot'&&!g.photo.active&&!g.shops?.inside&&!g.takeover.busy)g.combat.attack()
     drag=false
   }
   canvas.onlostpointercapture=()=>drag=false
@@ -162,15 +164,28 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   }
   g.mountVehicle=mount;g.playerActors=actors
   g.toFoot=()=>{if(driven){g.speed=0;unmount()}}
-  g.collectRide=(type,color,origin=g.pos)=>{
+  g.collectRide=(type,color,origin=g.pos,owned=null)=>{
     if(g.takeover.busy||g.shops?.inside||g.delivery||g.knockedOut||g.heat)return false
     if(driven)g.toFoot()
     const a=g.city.nearest(origin.x,origin.z),yaw=Math.atan2(-a.edge.dx,-a.edge.dz)
-    const car=automobile(scene,type,color,true,a.x,a.z,yaw)
+    let car=owned&&traffic.parked.find(c=>c.owned&&c.type===type)
+    if(car){
+      traffic.parked.splice(traffic.parked.indexOf(car),1)
+      car.pos.set(a.x,0,a.z);car.rig.position.copy(car.pos);car.rig.rotation.y=car.yaw=yaw
+    }else car=automobile(scene,type,owned?.paint??color,true,a.x,a.z,yaw)
+    if(owned){
+      car.owned=true
+      car.damage=owned.damage||0;car.tune=!!owned.tune;car.tyres=!!owned.tyres;car.paint=owned.paint
+    }
     mount(car);g.lastRide=car;g.immunity=2;clear();return true
   }
   g.nearCar=metro?()=>g.takeover.target()?.car:()=>traffic.parked.filter(c=>dist(c.pos,g.pos)<2.6+c.l*.38).sort((a,b)=>dist(a.pos,g.pos)-dist(b.pos,g.pos))[0]
+  let returnPoint
+  g.returnToCity=()=>{
+    if(g.landmarks?.remote)g.fastTravel(returnPoint||g.landmarks.byId.get('tsc').target)
+  }
   g.recover=()=>{
+    if(g.landmarks?.remote)return g.returnToCity()
     g.takeover.reset()
     const a=metro?g.city.nearest(g.pos.x,g.pos.z):closest(g.pos),vertical=a.edge.start.x===a.edge.end.x
     g.pos.set(a.x,0,a.z)
@@ -187,7 +202,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(driven){driven.pos.copy(g.pos);driven.yaw=driven.rig.rotation.y=g.yaw}
   }
   if(metro)g.hospital=()=>{
-    g.outings.cancel();g.shops.cancel();g.takeover.reset();clear()
+    g.landmarks.visit();g.outings.cancel();g.shops.cancel();g.takeover.reset();clear()
     const site=g.landmarks.byId.get('dmc'),{x,z}=site.entry
     g.pos.set(x,g.landmarks.height(x,z,0)??0,z)
     g.yaw=g.camYaw=site.yaw;g.immunity=3;g.pursuit=look=tilt=0
@@ -196,11 +211,26 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   }
   g.fastTravel=point=>{
     if(g.roofHop?.active)return false
+    g.outings?.stand()
     if(!metro||g.knockedOut||g.shops?.inside||g.takeover.busy)return
     if(g.outings?.busy){g.alert('Finish your activity or cancel it in G');return}
     if(g.delivery){g.alert('Finish the delivery or cancel it on your phone');return}
     if(g.heat>0){g.alert('Lose the police to fast travel');return}
     clear();g.takeover.reset();g.combat.reset(g.health)
+    const destination=g.landmarks.byId.get(point.landmark)
+    if(destination?.remote&&!g.landmarks.remote){
+      g.toFoot()
+      returnPoint={x:g.pos.x,y:g.pos.y,z:g.pos.z,yaw:g.yaw,name:'Dhaka',back:true}
+    }
+    g.landmarks.visit(destination)
+    if(destination?.remote||point.back){
+      const {x,z}=destination?.entry||point
+      g.pos.set(x,point.y||0,z);g.camYaw=g.yaw=destination?.yaw??point.yaw
+      g.speed=look=tilt=g.pathTime=0;g.waypoint=g.target=null
+      panel('');g.frame(0)
+      g.alert(destination?destination.region+' · R to return to Dhaka':'Back in Dhaka')
+      return true
+    }
     const a=g.city.nearest(point.x,point.z)
     g.pos.set(a.x,0,a.z);g.yaw=Math.atan2(-a.edge.dx,-a.edge.dz)
     g.recover()
@@ -268,7 +298,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     traffic.reset()
     const saved=story?JSON.parse(localStorage.getItem('dhaka-story')||'null'):null
     Object.assign(g,{story,onBoat:false,viewfinder:false,evidence:null,step:0,beat:null,speed:0,yaw:0,time:0,arrest:0,heat:0,pursuit:0,radio:1,rep:120,contacts:2,cash:1250,persona:0,line:null,talkTime:0,alertTime:0,bannerTime:0,timer:0,race:0,nextTea:0,pathTime:0,waypoint:null,target:null,immunity:1,shake:0,onTrain:false,posts:['Dhaka Desk • Three childhood friends linked to the robbery at Kazi Group.','Radio 1212 • Night racing returns to Hatirjheel. Look for the chequered flag.']})
-    g.shops?.reset();g.calendar?.reset();g.outings?.reset()
+    g.landmarks?.visit();returnPoint=null;g.shops?.reset();g.calendar?.reset();g.outings?.reset()
     if(saved)for(const key of ['step','cash','rep','contacts','persona','evidence'])g[key]=saved[key]
     if(choice)g.persona=choice.persona
     const vehicle=saved?.type&&saved.type!=='foot'?saved.type:choice?.type||'bike'
@@ -288,6 +318,16 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(g.knockedOut||g.takeover.busy)return
     if(g.shops?.inside){g.shops.input(code);return}
     if(g.transit?.riding){if(code==='KeyC')g.transit.view();if(code==='KeyE')g.transit.interact();return}
+    if(traffic.patrol?.detained&&code!=='KeyB')return
+    if(g.transit?.onPlatform){
+      if(code==='KeyR')return g.transit.cancel()
+      if(code==='KeyE')return g.transit.interact()
+      if(code==='KeyF'||code==='KeyJ')return
+    }
+    if(g.seat){
+      if(['KeyE','KeyW','KeyS','KeyA','KeyD','KeyG','KeyR'].includes(code))g.outings.stand()
+      if(code!=='KeyG')return
+    }
     if(code==='KeyG'&&g.outings){g.openActivities();return}
     g.keys.add(code)
     if(g.onTrain)return
@@ -296,6 +336,10 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       g.persona=+code.at(-1)-1;driven?.obj.userData.setPersona(g.persona)
       const p=characters[g.persona]
       g.alert(p.name+'  ·  '+p.ability)
+    }
+    if(code==='Space'&&metro&&!driven){
+      if(!g.roofHop.leap())g.alert('Find a clear landing inside the grounds')
+      return
     }
     if(code==='KeyJ')g.combat.attack()
     if(code==='KeyE'&&(!g.prompt()||g.prompt()[0]==='F'))code='KeyF'
@@ -331,6 +375,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.immunity=1.15;g.shake=Math.min(.15,v*.008);mixer.effect('crash')
     if(metro&&driven&&driven.type!=='rickshaw'&&v>=11){
       driven.damage=Math.min(1,(driven.damage||0)+v*.009)
+      g.outings?.recordRide(driven)
       if(driven.damage>.45)g.alert('Engine damaged  ·  Visit Mirpur Motors')
     }
     if(v>=9&&trafficHit){
@@ -380,6 +425,19 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     const radius=driven?Math.max(.3,body.w*.5):.26
     const roadWidth=(driven?8.07:10.18)-radius
     const open=(X,Z)=>{
+      if(g.transit?.onPlatform)return g.transit.walkable(X,Z)
+      if(driven&&metro&&g.city.flooded&&body.type!=='bus'&&body.type!=='rickshaw'){
+        const hit=g.city.surface(X,Z,0)
+        if(hit&&hit.t>.3&&hit.t<.7&&g.city.flooded(hit.edge)){
+          const prev=g.city.surface(x,z,0)
+          // Allow a vehicle caught by rising water to reverse out either end.
+          if(!prev||prev.edge!==hit.edge||Math.abs(hit.t-.5)<Math.abs(prev.t-.5)){
+            if(!(g.warningUntil>g.time)){g.alert('Submerged road · Turn around or continue on foot');g.warningUntil=g.time+3}
+            g.speed=0
+            return false
+          }
+        }
+      }
       if(driven)return metro?!!g.city.surface(X,Z,.04-radius):accessible(X,Z,roadWidth)&&!obstructed(X,Z,g.closed,radius)
       if(!walkable(X,Z)||g.takeover.blocked(X,Z))return false
       for(const c of traffic.parked){
@@ -412,7 +470,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       driven.yaw=g.yaw;driven.rig.rotation.y=g.yaw
       if(g.exiting&&Math.abs(g.speed)<=1)unmount()
     }else if(metro){
-      g.pos.y=g.landmarks.height(g.pos.x,g.pos.z)??(g.city.surface(g.pos.x,g.pos.z,0)?0:(g.ferry?.walkable(g.pos.x,g.pos.z)||g.city.surface(g.pos.x,g.pos.z,2.44))?.13:-.02)
+      g.pos.y=g.transit?.platformHeight??g.landmarks.height(g.pos.x,g.pos.z)??(g.city.surface(g.pos.x,g.pos.z,0)?0:(g.ferry?.walkable(g.pos.x,g.pos.z)||g.city.surface(g.pos.x,g.pos.z,2.44))?.13:-.02)
     }else{
       const near=closest(g.pos)
       g.pos.y=Math.max(Math.abs(near.x-g.pos.x),Math.abs(near.z-g.pos.z))>8?.133:0
@@ -462,7 +520,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       distance=slow?-.19:-g.body.l*.46;height=slow?1.59:bus?2.74:van?1.85:g.type==='bike'?1.55:1.62
     }else{
       const free=d=>g.roofHop?.active?true:metro?walkable(p.x+dx*d,p.z+dz*d):accessible(p.x+dx*d,p.z+dz*d,9.95)
-      if(slow&&metro&&g.landmarks.find(p.x,p.z)){
+      if(slow&&metro&&(g.transit?.onPlatform||g.landmarks.find(p.x,p.z))){
         for(let u=.32;u<distance;u+=.17)if(!free(u)){distance=Math.max(.36,u-.15);height=Math.min(height,1.59+distance*.18);break}
       }else while(distance>1.18&&!free(distance)){distance-=.24;height+=.027}
     }
@@ -472,7 +530,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     else actors[g.persona].visible=!hood
     g.shake*=Math.exp(-dt*8)
     cam.position.set(p.x+dx*distance+dz*shoulder,p.y+height+(Math.random()-.5)*g.shake,p.z+dz*distance-dx*shoulder)
-    const desired=slow&&metro&&g.landmarks.find(p.x,p.z)&&distance>2.8?1.22:0
+    const desired=slow&&metro&&(g.transit?.onPlatform||g.landmarks.find(p.x,p.z))&&distance>2.8?1.22:0
     elevation=dt?lerp(elevation,desired,1-Math.exp(-dt*5)):desired
     cam.lookAt(p.x-dx*(hood?15:3)+dz*shoulder,p.y+(hood?0:elevation)+(hood?height-.85-tilt*10:(metro?(slow?1.24:1.62):(slow?1.01:1.2))-tilt*1.44),p.z-dz*(hood?15:3)-dx*shoulder)
     cam.fov=(cam.aspect<1?73:57)+speed*10;cam.updateProjectionMatrix()
@@ -496,6 +554,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
         if(Math.abs(c.pos.x+80)<9&&Math.abs(c.pos.z+57)<11)c.rig.visible=false
       }
     }
+    g.events?.camera?.(cam)
     cam.updateMatrixWorld()
   }
   function environment(dt){
@@ -595,18 +654,18 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.heist.frame(dt)
     if(g.heist.busy)clear()
     if(g.blackout&&!metro)g.pursuit+=dt*2
-    let remaining=g.takeover.busy?0:dt
+    let remaining=g.takeover.busy||g.seat||traffic.patrol?.detained?0:dt
     while(remaining>.00001){
       const step=Math.min(remaining,1/60)
       movement(step);remaining-=step
     }
     const pressure=traffic.update(dt,g)
     g.arrest=clamp(g.arrest+(pressure||-dt*1.4),0,3)
-    if(g.arrest>=3)g.fail('Busted  ·  −৳150')
+    if(g.arrest>=3&&!traffic.patrol?.capture(g))g.fail('Busted  ·  −৳150')
     if(g.heat&&(!metro||traffic.patrol?.siren)&&Math.floor(g.time*1.6)>Math.floor((g.time-dt)*1.6))mixer.effect('siren')
     g.progress(dt)
     people(dt);camera(dt);g.takeover.camera(cam)
-    effects(dt,g,driven);updateWorld(dt,g);g.combat.update(dt);g.roofHop?.pose(actors[g.persona]);g.takeover.update(dt)
+    effects(dt,g,driven);updateWorld(dt,g);g.combat.update(dt);g.roofHop?.pose(actors[g.persona]);if(g.seat)g.outings.seated(actors[g.persona]);g.takeover.update(dt)
     g.shops?.street(dt,driven);hud(dt)
     mixer.update(settings,g,true)
     render(g)

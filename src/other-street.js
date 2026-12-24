@@ -1,5 +1,7 @@
+import {lakeSky} from './gulshan-interiors.js'
 // Walking markets. Shops are assembled in local coordinates so the camera sees
 // the stock on both sides of each lane, including through the corner passages.
+import {deliveryTruck,grainSacks,loadingYard} from './kawran-truck.js'
 import {wire,windows,bench,crowd,panel,fan,bed,flag} from './landmark-old.js'
 const cream=0xf3e5c8,coal=0x2e383c,rose=0xb04141,orange=0xe9ab48,green=0x0a5648,
   chalk=0xf8f8e8,ash=0x9e978c,iron=0x45464a,brown=0x754532,wood=0xb48357,
@@ -170,6 +172,8 @@ function handcart(b,x,z,a){
   })
 }
 export function kawran(b){
+  deliveryTruck(b)
+  loadingYard(b)
   b.box(0,-.1,0,47.95,.171,40.91,0x84705c,'plaster')
   for(const s of sides){
     for(let i=0;i<5;i++){
@@ -185,7 +189,7 @@ export function kawran(b){
         b.cyl(-3.29,0,5.53,.071,3.41,brown,.071,8,'wood')
         b.sign(0,2.13,-2.794,5.31,.931,['তাজা সবজি','মায়ের দোয়া আড়ত','আলু পেঁয়াজ','শাহী মশলা','ফলের আড়ত'][i],dyes[i],chalk)
         for(let j=0;j<2;j++)produce(b,-1.38+j*2.78,4.97,i+j)
-        for(let j=0;j<9;j++)b.ball(j%3-2.13,.035+Math.floor(j/3)*.682,-.17,.453,.397,.44,j%3?0xbcb183:0xdfcfad)
+        grainSacks(b,i)
         b.person(1.52,2.54)
         b.box(-.04,3.33,3.17,1.13,.089,.18,light,'light')
       })
@@ -274,7 +278,8 @@ function tower(b,w,d,h,n,tint,trim){
 }
 export function gulshan(b){
   b.box(0,-.09,0,71.9,.17,81.92,0xc9bdb0,'tile')
-  b.with(0,8.21,-17,0,()=>tower(b,31.56,41,64.81,16,0x558699,iron))
+  lakeSky(b)
+  b.with(0,16.31,-17,0,()=>tower(b,31.56,41,56.71,14,0x558699,iron))
   b.solid(0,0,-35.68,31.55,8.22,3.64,0x76766f)
   b.box(0,0,-13,31.63,.092,33.01,0xe2ddce,'tile')
   // From the lobby climb the right hand stair to a terrace overlooking the avenue.

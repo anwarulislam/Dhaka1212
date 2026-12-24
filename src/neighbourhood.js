@@ -1,0 +1,128 @@
+// Coordinates are [east, south, floor] in the parent building's frame.
+// A counter can be approached from the street or pinned in the city guide.
+export const places=[
+  ['press','charukala',[0,-23,0],'চারুকলা','Block printing','Walk to the print workshop at the back of the gallery.'],
+  ['modhu','modhu',[0,-5,0],'মধুর ক্যান্টিন','Modhur Canteen','Find the counter behind the tables.'],
+  ['hakim','hakim',[0,-6,0],'হাকিম চত্বর','Outdoor adda','Across the courtyard by the tea stalls.'],
+  ['bench','tsc',[-8,-19.1,0],'চায়ের আড্ডা','Sit for tea','A seat facing the lawn. Listen for a neighbourhood tip.'],
+  ['canteen','tsc',[-13.5,-61,0],'টিএসসি ক্যাফেটেরিয়া','TSC cafeteria','Follow the covered walk to the back of the student centre.'],
+  ['lecture','curzon',[0,-37,.51],'বিজ্ঞান','Lecture theatre','Go through the arches and down the centre aisle.'],
+  ['pharmacy','dmc',[15,2,0],'ওষুধের দোকান','Hospital pharmacy','Inside the hospital, across from the waiting area.'],
+  ['folio','alia',[0,0,0],'পাণ্ডুলিপি','Manuscript case','Find the display in the reading hall.'],
+  ['spices','chawk',[14,-3,0],'মসলা ঘর','Spice merchant','Follow the market lane to the covered shop on the right.'],
+  ['food','chawk',[-17,31,0],'ইফতার বাজার','Iftar stalls','Take a left at the entrance for hot jilapi.'],
+  ['bindery','nilkhet',[0,-6,0],'পুরোনো বই','Used books','Walk down the booksellers’ passage.'],
+  ['fabric','newmarket',[29,37,0],'কাপড়ের দোকান','Textile counter','Look for the bolts of cloth to the right of the entrance.'],
+  ['dome','ahsan',[0,-9,5.79],'রংমহল','Palace gallery','Ascend the grand staircase and walk inside.'],
+  ['garden','lalbagh',[0,11,0],'বাগান','Garden path','Walk up the red brick path towards the tomb.'],
+  ['dining','gulshan',[0,-12,0],'লেক অ্যান্ড স্কাই','Lake & Sky','The restaurant desk is inside the glass frontage.']
+].map(([id,site,point,bn,title,hint])=>({id,site,point,bn,title,hint}))
+
+// Short museum labels. Sources and building interpretation in docs/free-roam.md.
+export const leaves={
+  folio:['1961','Moving a library','Dhaka Alia moved to Bakshibazar in 1961. Imagine packing up a collection of rare manuscripts, then bringing them across the city to a new reading room.'],
+  garden:['1678','A garden inside a fort','Lalbagh was planned as a fortified residence for Mughal governors. The audience hall, mosque and tomb of Bibi Pari still stand within its walls.'],
+  dome:['1888','A new skyline','A storm in April 1888 damaged the palace. The repairs included a new dome over the Rang Mahal. The city would see that silhouette from the Buriganga.'],
+  lecture:['1921','From town hall to science','The foundation stone was laid in 1904. Curzon Hall became part of the university’s science section when Dhaka University opened in 1921.']
+}
+export const goods={
+  // name, English label, taka, health restored, seconds of sprint, optional dye
+  jilapi:['শাহী জিলাপি','Shahi jilapi',35,17,30],
+  kebab:['কাবাব','Seekh kebab',95,40,70],
+  haleem:['হালিম','Haleem',85,45,40],
+  dates:['খেজুর','Dates',25,12,65],
+  sherbet:['শরবত','Rose sherbet',20,8,85],
+  feast:['বড় বাপের পোলায় খায়','Chawk special',180,100,180],
+  tea:['দুধ চা','Milk tea',15,12,15],
+  chotpoti:['চটপটি','Chotpoti',40,26,60],
+  fuchka:['ফুচকা','Fuchka',45,30,60],
+  lunch:['ভাত ডাল','Rice and dal',55,42,45],
+  sweets:['পান্তা ইলিশ','Panta ilish',135,65,180],
+  biryani:['কাচ্চি','Kacchi biryani',285,100,240],
+  borhani:['বোরহানি','Borhani',75,30,120],
+  bandage:['ব্যান্ডেজ','Bandages',45,35,0],
+  aid:['প্রাথমিক চিকিৎসা','First aid pouch',105,95,0],
+  salt:['স্যালাইন','Saline',30,0,90],
+  masala:['চাট মসলা','Chaat masala',38,0,0],
+  memoir:['স্মৃতিকথা','Dhaka memoir',85,0,0],
+  design:['নকশা','Pattern book',70,0,0],
+  indigo:['নীল','Indigo cotton',140,0,0,0x26459a],
+  red:['আলতা','Vermilion dye',110,0,0,0xb32934],
+  teal:['ফিরোজা','Turquoise cotton',130,0,0,0x078677]
+}
+export const stalls={modhu:['tea','lunch','fuchka'],hakim:['tea','chotpoti','sherbet'],food:['jilapi','haleem','kebab','sherbet','dates','feast'],canteen:['tea','chotpoti','fuchka','lunch'],
+  spices:['masala','sherbet','feast'],bindery:['memoir','design'],fabric:['indigo','red','teal'],pharmacy:['bandage','aid','salt'],dining:['biryani','borhani','kebab']}
+export function benefit(key){
+  const [,,price,hp,energy,dye]=goods[key]
+  if(dye)return 'Change your current character’s outfit colour'
+  if(key==='masala')return 'Add to a street snack for 25 more health'
+  if(!hp&&!energy)return 'Read and review for +'+Math.round(price*.62)+' followers'
+  return [hp?'+'+hp+' health':'',energy?energy+'s sprint':''].filter(Boolean).join(' · ')
+}
+export function useItem(g,bag,key){
+  const [label,,price,hp,energy,dye]=goods[key]
+  if(!bag[key])return false
+  if(key==='masala')return 'Use with a street snack.'
+  let text=label+' · '+benefit(key)
+  if(dye){
+    g.outfits[g.persona]=dye
+    g.playerActors[g.persona].userData.setOutfit(dye)
+  }else if(!hp&&!energy)g.rep+=Math.round(price*.62)
+  else{
+    const spice=bag.masala>0&&['kebab','chotpoti','fuchka','lunch'].includes(key)
+    if(spice){bag.masala--;text+=' · Masala +25'}
+    g.health=Math.min(100,g.health+hp+(spice?25:0))
+    if(energy)g.energyUntil=Math.max(g.time,g.energyUntil||0)+energy
+  }
+  bag[key]--
+  return text
+}
+export function offer(clock,stock,shop,key){
+  const idx=Object.keys(goods).indexOf(key),price=goods[key][2]
+  const seed=(clock.ordinal*17+idx*7+shop.length)%13
+  const demand=clock.eid||clock.ramadan||clock.boishakh
+  const cost=Math.ceil(price*(1+seed*.006+(demand?.065:0)))
+  // Customers arrive at different times. The second seller has a separate allotment.
+  const demandSoFar=shop==='food'?Math.max(0,Math.floor((clock.minute-clock.sunset+134+seed*4)/38)):Math.floor(clock.hour/6)
+  const sold=stock.day===clock.ordinal?stock[shop+'/'+key]||0:0
+  const left=Math.max(0,(shop==='food'?3:6)+seed%4-demandSoFar-sold)
+  return {left,cost,min:Math.ceil(cost*(.72+.015*seed))}
+}
+export function debit(state,clock,shop,key){
+  if(state.stock.day!==clock.ordinal)state.stock={day:clock.ordinal}
+  const id=shop+'/'+key
+  state.stock[id]=(state.stock[id]||0)+1
+}
+export const capacity=items=>Object.keys(goods).reduce((n,id)=>n+(items[id]||0),0)
+export function closestPlace(g,site){
+  if(!site||g.type!=='foot')return
+  const [x,z]=site.local(g.pos.x,g.pos.z)
+  return places.find(a=>a.site===site.id&&Math.abs(g.pos.y-a.point[2])<1.1&&Math.hypot(x-a.point[0],z-a.point[1])<2.65)
+}
+export function guidePoint(a,sites){
+  const s=sites.get(a.site)
+  return {...s.world(a.point),y:a.point[2],name:a.title,activity:true,place:a.id}
+}
+export function savePrint(site,canvas,clock){
+  // Store small contact prints separately so full storage cannot discard progress.
+  try{
+    const image=document.createElement('canvas');image.width=352;image.height=198
+    const scale=Math.max(352/canvas.width,198/canvas.height)
+    image.getContext('2d').drawImage(canvas,(352-canvas.width*scale)/2,(198-canvas.height*scale)/2,canvas.width*scale,canvas.height*scale)
+    localStorage.setItem('dhaka-print-'+site,JSON.stringify({image:image.toDataURL('image/jpeg',.78),stamp:clock.label+' · '+clock.stamp}))
+  }catch{}
+}
+export function album(board,sites,photos){
+  const root=board.querySelector('.prints')
+  for(const key of photos){
+    if(!sites.has(key))continue
+    try{
+      const data=JSON.parse(localStorage.getItem('dhaka-print-'+key))
+      if(!data?.image?.startsWith('data:image/jpeg;base64,'))continue
+      const fig=document.createElement('figure'),img=new Image(),title=document.createElement('figcaption')
+      img.alt=sites.get(key).name;img.src=data.image
+      title.textContent=img.alt+' · '+data.stamp
+      fig.append(img,title);root.appendChild(fig)
+    }catch{}
+  }
+}

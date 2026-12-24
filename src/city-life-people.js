@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {districtStyle} from './district.js'
+import {campusGear} from './human-campus.js'
+import {awning,toAwning,injury} from './human-street.js'
 import {createWalker} from './streetlife-people.js'
 import {decalTexture} from './world.js'
 import {clamp,delta} from './routes.js'
@@ -33,10 +35,13 @@ export function createCrowd(scene,city,graph,random){
     const body=createWalker(3+((i*7+2)%11))
     body.userData.street=true
     body.children[0].layers.set(1)
+    const gear=campusGear(body,{role:'visitor',seed:i*7})
+    const hurt=injury()
+    body.userData.impact=hurt.impact
     const shade=new T.Mesh(foot,shadow);shade.position.y=.019
     body.add(shade);scene.add(body)
     body.visible=false
-    return {i,body,goal:new T.Vector3(),path:null,speed:1,dir:1,wait:0,t:0,engaged:false,returning:false}
+    return {i,body,gear,hurt,shelter:null,cover:0,shield:0,seek:0,detail:false,goal:new T.Vector3(),path:null,speed:1,dir:1,wait:0,t:0,engaged:false,returning:false}
   })
   const walkers=people.map(p=>p.body)
   // One caller per incident. The phone follows the hand bone and is shared
@@ -65,6 +70,8 @@ export function createCrowd(scene,city,graph,random){
   }
   function assign(w,p,t,sign,wait=0){
     w.t=t;w.path=p;w.dir=sign;w.wait=wait
+    w.shelter=null;w.seek=w.cover=w.shield=0;w.hurt.clear()
+    w.gear(false,false,false)
     w.speed=.87+random()*.68
     w.engaged=w.returning=false
     w.body.scale.setScalar(.963+random()*.094)
@@ -152,8 +159,24 @@ export function createCrowd(scene,city,graph,random){
   }
   function advance(w,dt,g){
     const b=w.body,p=w.path,x=b.position.x,z=b.position.z
-    if(b.userData.engaged){w.engaged=true;return}
-    if(w.engaged){w.engaged=false;w.returning=true}
+    if(b.userData.engaged){
+      w.engaged=true;w.gear(false,false,false)
+      w.shelter=null;w.cover=w.shield=0
+      return
+    }
+    if(w.engaged){w.engaged=false;w.returning=true;at(w)}
+    const pain=w.hurt.advance(dt)
+    // Someone who was struck remembers even after returning to their route.
+    // Step away on the same pavement when the player approaches again.
+    const wary=pain>0&&d2(g.pos,b.position)<5.8**2
+    const react=wary&&!p.half&&!w.returning
+    if(react){
+      const along=(x-g.pos.x)*p.dx+(z-g.pos.z)*p.dz
+      if(Math.abs(along)>.12&&w.t>.6&&w.t<p.length-.6){
+        w.dir=Math.sign(along)
+        w.wait=0
+      }
+    }
     const incident=b.userData.witness
     const reacting=!w.returning&&incident&&incident.until>g.time
     const call=reacting&&incident.record
@@ -162,13 +185,30 @@ export function createCrowd(scene,city,graph,random){
       if(!call&&!p.half)w.dir=(x-incident.x)*p.dx+(z-incident.z)*p.dz<0?-1:1
       w.wait=call?incident.until-g.time:0
     }
-    if(!w.returning){
+    const rain=g.rain&&!reacting&&!w.returning&&!wary
+    w.seek-=dt
+    if(rain&&!p.half&&!w.shelter&&w.seek<=0){
+      w.shelter=awning(city,g.shops?.sites,people,w)
+      w.seek=2.49+w.i*.019
+    }
+    let shelterYaw
+    if(w.shelter){
+      shelterYaw=toAwning(w,dt,rain)
+      at(w)
+      if(w.shelter){
+        w.goal.x-=w.shelter.blend*w.shelter.dx
+        w.goal.z-=w.shelter.blend*w.shelter.dz
+      }
+    }else if(!w.returning){
       w.wait-=dt
       if(w.wait<=0){
         const ahead=q=>(q.x-b.position.x)*p.dx*w.dir+(q.z-b.position.z)*p.dz*w.dir
         if((d2(g.pos,b.position)<.98**2&&ahead(g.pos)>.05)||(p.half&&passing(w,g))){
           w.wait=.35
-        }else w.t+=w.speed*w.dir*dt*(reacting&&!call?2.52:1)
+        }else{
+          const hurry=rain?(w.i%3===0?1.65:1.15):1
+          w.t+=w.speed*w.dir*dt*(reacting&&!call?2.52:react?1.63:hurry)*(1-.32*pain)
+        }
         if(w.t<0||w.t>p.length){
           w.dir*=-1
           w.t=clamp(w.t,0,p.length)
@@ -194,11 +234,21 @@ export function createCrowd(scene,city,graph,random){
       b.position.copy(w.goal)
       if(p.half===0&&b.children[0].castShadow&&city.surface(w.goal.x,w.goal.z,-.02))b.position.y=0
     }
-    if(call)yaw=Math.atan2(x-incident.x,z-incident.z)
+    if(shelterYaw!==undefined)yaw=shelterYaw
+    else if(call)yaw=Math.atan2(x-incident.x,z-incident.z)
     else if(!speed&&d2(g.pos,b.position)<3.1**2)yaw=Math.atan2(b.position.x-g.pos.x,b.position.z-g.pos.z)
+    const focus=delta(b.rotation.y,Math.atan2(b.position.x-g.pos.x,b.position.z-g.pos.z))
     b.rotation.y+=delta(b.rotation.y,yaw)*(1-Math.exp(-dt*7.2))
     b.children[0].castShadow=d2(g.pos,b.position)<28**2
     b.userData.travel(Math.hypot(b.position.x-x,b.position.z-z),dt,g.time+w.i,w.i*.149)
+    const wet=rain&&d2(g.pos,b.position)<33**2&&!(w.shelter?.blend>.4)
+    const k=1-Math.exp(-dt*10)
+    w.cover+=((wet&&w.i%3!==0?1:0)-w.cover)*k
+    w.shield+=((wet&&w.i%3===0?1:0)-w.shield)*k
+    w.gear(false,false,!call&&w.cover>.62)
+    if(!call&&(w.cover>.01||w.shield>.01||pain||Math.abs(focus)<1.47&&d2(g.pos,b.position)<3.6**2)){
+      b.userData.streetPose(g.time+w.i,w.cover,w.shield,pain,w.hurt.side,focus,wary)
+    }
     if(call)recording(b,incident,g.time)
   }
   function update(dt,g,edges,jump){
@@ -209,10 +259,21 @@ export function createCrowd(scene,city,graph,random){
     if(refresh)tick=.33
     const zone=districtStyle(g.pos.x,g.pos.z)
     const limit=g.settings?.quality==='Performance'?20:g.eid||zone==='old'?40:zone==='mirpur'?35:zone==='gulshan'?21:31
+    // Keep distant meshes to the light street version. Promote only one
+    // new face per frame, retaining the same skeleton and clothing.
+    const budget=g.settings?.quality==='Performance'?0:2
+    let detailed=0,promoted=false
     for(const w of people){
       if(w.body.visible&&d2(w.body.position,g.pos)>94**2&&!w.body.userData.engaged)w.body.visible=false
       if(!w.body.visible&&w.i<limit&&refresh)spawn(w,edges,g,jump)
-      if(w.body.visible)advance(w,dt,g)
+      if(!w.body.visible)continue
+      const close=detailed<budget&&d2(g.pos,w.body.position)<(w.detail?3.8:2.92)**2
+      if(close!==w.detail&&(!close||!promoted)){
+        w.body.userData.detail(close)
+        w.detail=close;promoted||=close
+      }
+      if(w.detail)detailed++
+      advance(w,dt,g)
     }
   }
   return {update,reset,walkers}

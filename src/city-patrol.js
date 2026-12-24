@@ -1,3 +1,4 @@
+import {footPursuit} from './patrol-officer.js'
 import {distance,roadDriver} from './patrol-drive.js'
 
 // The same visibility check is used by callers and officers. Sample the
@@ -45,7 +46,45 @@ export function witnesses(g,walkers){
 }
 
 const remember=p=>({x:p.x,z:p.z})
-export function createPatrol({city,cops,walkers,parked,drivers,overlap,discard,routine}){
+export function createPatrol({scene,city,cops,walkers,parked,drivers,overlap,discard,routine}){
+  const foot=scene&&footPursuit(scene,city,cops,drivers,parked,sight)
+  const reports=new Map()
+  let custody=null
+  function record(g){
+    if(g.story)return
+    const district=city.district(g.pos),key=g.persona+'-'+district
+    const last=reports.get(key)
+    const repeat=last?.until>g.time
+    const repeated=repeat&&g.time-last.last>9
+    reports.set(key,{last:g.time,until:g.time+240,repeat:repeated||repeat&&last.repeat})
+    if(repeated)g.post?.('Neighbourhood watch • Another assault in '+district+'. The patrol recognises the description.')
+  }
+  function detain(g,surrendered){
+    if(!g.heat||g.story||custody||g.onBoat||g.onTrain||g.transit?.riding||g.ferry?.active)return false
+    custody={remaining:surrendered?4:6,fee:surrendered?75:150,surrendered}
+    g.clearKeys?.()
+    g.speed=g.arrest=g.pursuit=0
+    if(g.seat)g.outings?.stand?.()
+    g.banner?.(surrendered?'Surrendered':'In custody','Fine ৳'+custody.fee+'  ·  '+custody.remaining+' seconds',2.2)
+    if(g.contacts)g.alert?.('B  ·  Appeal with one connection to waive the fine',custody.remaining)
+    return true
+  }
+  function discharge(g,appeal){
+    const paid=appeal?0:Math.min(g.cash,custody.fee)
+    g.cash-=paid
+    custody=null
+    g.heat=g.arrest=g.pursuit=0
+    free(g)
+    g.banner?.('Released',appeal?'Appeal accepted  ·  One connection used':'Fine paid  ·  ৳'+paid,2)
+    g.alert?.(appeal?'মামা সিস্টেম  ·  The fine was waived':'You are free to go',2)
+    g.shops?.save?.()
+  }
+  function appeal(g){
+    if(!custody||!g.contacts)return false
+    g.contacts--
+    discharge(g,true)
+    return true
+  }
   const driver=roadDriver(city,cops,parked,drivers,walkers,overlap)
   let records=new WeakMap()
   let incident,siren=false,elapsed=0,low=0
@@ -53,7 +92,9 @@ export function createPatrol({city,cops,walkers,parked,drivers,overlap,discard,r
     c.path=null;c.lastAim=null;c.sees=false;c.repath=0;c.nextCall=0
     c.obj.userData.routine=true
   }
-  function reset(){
+  function reset(streaming=false){
+    if(!streaming){reports.clear();custody=null}
+    for(const c of cops)foot?.release(c)
     records=new WeakMap()
     incident=null;siren=false;elapsed=0;low=0
     for(const c of cops)release(c)
@@ -75,7 +116,9 @@ export function createPatrol({city,cops,walkers,parked,drivers,overlap,discard,r
     const flagged=vehicle&&records.get(vehicle)>elapsed
     const area=city.district(g.pos)
     const delay=area==='Gulshan'||area==='Banani'?1.45:area==='Keraniganj'||area==='Uttara'?3.2:2.2
-    const pending=incident?.pending??(flagged?.34:witness?.85:delay)
+    const file=reports.get(g.persona+'-'+area)
+    const known=file?.repeat&&file.until>g.time
+    const pending=incident?.pending??(flagged?.34:known?.51:witness?.85:delay)
     if(flagged&&!incident)g.post?.('Patrol • This '+g.type+' matches an earlier report. Officers are already on the way.')
     if(vehicle&&witness)records.set(vehicle,elapsed+180)
     const previous=incident
@@ -87,9 +130,17 @@ export function createPatrol({city,cops,walkers,parked,drivers,overlap,discard,r
   }
   function update(dt,g,roads){
     elapsed+=dt
+    if(custody){
+      foot?.hold(g)
+      custody.remaining-=dt
+      siren=false
+      if(custody.remaining<=0)discharge(g,false)
+      return 0
+    }
     if(!g.heat){
       if(incident)free(g)
       for(const [i,c] of cops.entries()){
+        if(foot?.step(c,g,dt,null,true)!=null)continue
         if(!c.active&&(i||elapsed<low||elapsed<7||g.settings?.quality==='Performance'||g.transit?.riding||g.onFerry))continue
         if(!c.active)low=elapsed+11
         routine(c,dt,g)
@@ -110,7 +161,7 @@ export function createPatrol({city,cops,walkers,parked,drivers,overlap,discard,r
     r.check-=dt
     if(r.check<=0){
       r.check=.145
-      for(const c of cops)c.sees=c.active&&seesPlayer(g,c)
+      for(const c of cops)c.sees=c.active&&(foot?.sees(c,g)??seesPlayer(g,c))
       r.tracked=cops.some(c=>c.sees)
       if(r.tracked){
         r.pending=0
@@ -123,11 +174,11 @@ export function createPatrol({city,cops,walkers,parked,drivers,overlap,discard,r
     let pressure=0
     siren=false
     for(const [i,c] of cops.entries()){
-      if(c.active&&distance(g.pos,c.pos)>184){discard(c);release(c)}
+      if(c.active&&distance(g.pos,c.pos)>184){foot?.release(c);discard(c);release(c)}
       const assigned=i===0||(g.heat>=2&&r.enRoute>2.65)||c.sees
       if(r.pending||!assigned){
         if(!c.obj.userData.routine)release(c)
-        if(c.active)routine(c,dt,g)
+        if(c.active&&foot?.step(c,g,dt,null,true)==null)routine(c,dt,g)
         continue
       }
       respond(c)
@@ -143,10 +194,15 @@ export function createPatrol({city,cops,walkers,parked,drivers,overlap,discard,r
         const lead=Math.min(23,g.speed*1.22)
         target={x:g.pos.x-Math.sin(g.yaw)*lead,z:g.pos.z-Math.cos(g.yaw)*lead}
       }
+      const chase=foot?.step(c,g,dt,target,r.lost>4.6)
+      if(chase!=null){
+        pressure+=chase
+        continue
+      }
       driver.drive(c,dt,g,target,i>0)
       const gap=distance(c.pos,g.pos)
       if(gap<84&&r.lost<3.25)siren=true
-      if(c.sees&&gap<4.35+(g.body?.l||0)*.5&&Math.abs(g.speed)<4.45&&!g.knockedOut)pressure+=dt
+      if((!foot||g.type!=='foot')&&c.sees&&gap<4.35+(g.body?.l||0)*.5&&Math.abs(g.speed)<4.45&&!g.knockedOut)pressure+=dt
     }
     // A getaway is earned only while out of sight. Weather affects both
     // range and search duration. Babu's local ties still remove two levels.
@@ -170,13 +226,18 @@ export function createPatrol({city,cops,walkers,parked,drivers,overlap,discard,r
     return Math.min(pressure,dt*1.36)
   }
   reset()
-  return {update,reset,
+  return {update,reset,record,appeal,
+    surrender:g=>detain(g,true),capture:g=>detain(g,false),
+    get detained(){return !!custody},
     get siren(){return siren},
     get status(){
+      if(custody)return 'HELD '+Math.ceil(custody.remaining)+'s'
+      if(incident?.tracked&&foot?.active())return 'FOOT PURSUIT'
       const a=incident
       return !a?'':a.quiet?'SEARCH '+a.remaining+'s':a.tracked?'SPOTTED':a.pending?'REPORTED':'DISPATCHED'
     },
     get hint(){
+      if(custody)return 'Detained  ·  ৳'+custody.fee+' fine or B to appeal'
       const a=incident
       if(!a)return 'Lose the patrol or call a connection with B.'
       if(a.quiet)return 'Stay out of sight  ·  B to call a connection'

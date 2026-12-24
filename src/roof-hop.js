@@ -38,11 +38,41 @@ export function createRoofHop(g){
     g.speed=0
     return true
   }
+  // Short, bounded hop over planters, seats and low walls. Probe the
+  // entire swept capsule and both feet at the landing before taking off.
+  function leap(){
+    if(jump||g.type!=='foot'||g.knockedOut||g.fighting||g.onFerry||g.transit?.active||g.seat)return false
+    const {x:px,y,z:pz}=g.pos
+    const place=g.landmarks.find(px,pz)
+    if(!place)return false
+    const dx=-Math.sin(g.yaw),dz=-Math.cos(g.yaw)
+    const span=g.speed>4?3.3:2.18
+    const at=t=>[px+dx*t*span,pz+dz*t*span]
+    const [x,z]=at(1)
+    if(!place.contains(x,z,-.34))return false
+    const end=g.landmarks.height(x,z,y,.32)
+    if(end==null||Math.abs(end-y)>.33)return false
+    for(let i=1;i<=24;i++){
+      const f=i/24,[u,v]=at(f),base=lerp(y,end,f)
+      const h=base+gravity*flight*flight*.5*f*(1-f)
+      if(!g.landmarks.clearance(place,u,v,h,.23)||g.outings?.blocked?.(u,v))return false
+    }
+    jump={at,span,begin:y,end,run:.135,time:0}
+    g.clearKeys();g.speed=0
+    return true
+  }
   function update(dt){
     const a=jump
     if(!a)return
     a.time+=dt
     const t=a.time-a.run
+    if(a.at){
+      const f=limit(t/flight),[u,v]=a.at(f)
+      g.pos.set(u,lerp(a.begin,a.end,f)+gravity*flight*flight*.5*f*(1-f),v)
+      g.speed=t>0&&t<flight?a.span/flight:0
+      if(t>=flight+.38)jump=null
+      return
+    }
     let u=x,z,h
     if(t<0){
       const f=limit(a.time/a.run),ease=smooth(f)
@@ -99,5 +129,5 @@ export function createRoofHop(g){
       bones[arm].rotation.z=lerp(bones[arm].rotation.z,-s*(.155+.589*spring),influence)
     }
   }
-  return {prompt,interact,update,pose,reset(){jump=null},get active(){return !!jump}}
+  return {prompt,interact,leap,update,pose,reset(){jump=null},get active(){return !!jump}}
 }

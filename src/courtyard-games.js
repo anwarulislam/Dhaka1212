@@ -1,3 +1,4 @@
+import {mirpurCup} from './mirpur-cup.js'
 // Fixed-step tabletop simulation. Pointer position sets the direction of the
 // striker, or use arrow keys to place a shot. Time stops on the street.
 const clamp=(x,l,h)=>Math.max(l,Math.min(x,h))
@@ -128,7 +129,8 @@ function sports(c,kite){
 export function startGame(sheet,id,finish){
   const host=sheet.querySelector('.pastime')
   const pad=host.querySelector('canvas'),c=pad.getContext('2d')
-  const game=id==='carrom'?carrom(c):sports(c,id==='kite')
+  if(id==='cup')import('./mirpur-cup.css')
+  const game=id==='cup'?mirpurCup(c,host):id==='carrom'?carrom(c):sports(c,id==='kite')
   const action=host.querySelector('button'),text=host.querySelector('output')
   host.querySelector('p').textContent=game.caption;action.textContent=game.action
   function aim(e){
@@ -136,12 +138,17 @@ export function startGame(sheet,id,finish){
     game.move?.(440*(e.clientX-r.left)/r.width,440*(e.clientY-r.top)/r.height)
   }
   pad.onpointermove=aim;pad.onpointerdown=e=>{aim(e);game.play()}
-  action.onclick=()=>game.play()
+  if(id==='cup'){
+    action.onpointerdown=e=>{e.preventDefault();game.play()}
+    action.onclick=e=>{if(!e.detail)game.play()}
+  }else action.onclick=()=>game.play()
   let before=performance.now()
   function frame(now){
     if(!pad.isConnected||sheet.hidden)return
     const result=game.frame(Math.min(.036,(now-before)/1000))
-    before=now; text.textContent=game.status()
+    before=now
+    const status=game.status()
+    if(text.textContent!==status)text.textContent=status
     if(result){finish(result==='win');return}
     requestAnimationFrame(frame)
   }

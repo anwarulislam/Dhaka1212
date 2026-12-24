@@ -102,9 +102,12 @@ const societies={
   asa:'BUSINESS',bu:'ARCHITECTURE',cwub:'LITERATURE',biu:'LIBRARY',prime:'MOOT COURT',
   miu:'JOURNALISM',uoda:'FINE ARTS',ius:'COMPUTING',pub:'SOCIAL SCIENCE',
   rabindra:'MUSIC',fiu:'BUSINESS CLUB',rud:'TOURISM',buhs:'PUBLIC HEALTH',
-  isu:'TEXTILE LAB',eub:'CIVIL ENGINEERING',pau:'BIOCHEMISTRY'
+  isu:'TEXTILE LAB',eub:'CIVIL ENGINEERING',pau:'BIOCHEMISTRY',
+  tmu:'HISTORY',vub:'TOURISM',presidency:'DEBATE',cust:'ROBOTICS',
+  akmu:'LITERATURE',zums:'BUSINESS',micro:'GALLERY',grameen:'SOCIAL BUSINESS'
 }
 function lobbyDetails(b,id,style,w,d,front,depth,accent){
+  b.room(0,.08,front-depth*.16,w-5,4.67,depth*.32,3.2,.58)
   const contemporary=style==='glass'||style==='timber',rustic=style==='brick'
   const rear=front-depth*.32
   for(const side of [-1,1]){
@@ -182,7 +185,7 @@ export function college(b,{id,name,bn,w,d,floors,style,accent}){
     b.box(s*width*.35,0,front-depth*.32+.062,Math.min(4.2,width*.24),3.6,.14,0x374f5a,'glass')
     b.box(s*width*.35,0,front-depth*.32+.14,.1,3.6,.11,iron,'metal')
     b.box(s*width*.35,3.25,front-depth*.32+.14,2.65,.11,.25,0xffe6aa,'light')
-    b.sign(s*width*.35,2.23,front-depth*.32+.26,2.37,.64,s===1?'CAMPUS':'ADMISSIONS',accent,ivory)
+    b.sign(s*width*.35,2.23,front-depth*.32+.26,2.37,.64,s===1?'CAMPUS':(['vub','cust','micro','pub','eub'].includes(id)?'GALLERY':'ADMISSIONS'),accent,ivory)
   }
   b.solid(0,.16,front-depth*.144,4.3,.92,.94,teak,'wood')
   b.box(0,1.08,front-depth*.144,4.44,.08,1.08,stone,'stone')

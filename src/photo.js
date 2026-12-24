@@ -15,7 +15,7 @@ export function createPhoto(g,cam,canvas,render,subject){
     height=g.type==='foot'?.99:g.type==='bus'?1.44:.92
     dist=g.type==='foot'?3.66:Math.max(4.77,g.body.l*1.56)
     fov=37;ev=0;
-    if(g.outings?.shooting){yaw=g.outings.shooting.yaw;pitch=-.08;height=2.4;fov=65}
+    if(g.outings?.shooting){yaw=g.outings.shooting.yaw+(g.outings.shooting.light?.44:0);pitch=-.08;height=2.4;fov=65}
     depth=!g.outings?.shooting&&g.settings.quality!=='Performance';redraw()
   }
   function frame(){
@@ -28,7 +28,9 @@ export function createPhoto(g,cam,canvas,render,subject){
     cam.position.set(x+dx*r,Math.max(.16,y+height+dist*Math.sin(pitch)),z+dz*r)
     cam.lookAt(focus);cam.fov=fov;cam.updateProjectionMatrix()
     render(ev)
-    bar.querySelector('small').textContent=(g.city?g.city.district(g.pos):district(g.pos))+'   /   '+Math.round(cam.getFocalLength())+' mm   /   '+(ev>0?'+':'')+ev.toFixed(1)+' EV'
+    const challenge=g.outings?.shooting
+    const cue=challenge?.light?(Math.cos(yaw-challenge.yaw)>=.98?'Framed · Enter to save':Math.sin(yaw-challenge.yaw)>0?'Drag right → to frame':'← Drag left to frame')+'   /   ':''
+    bar.querySelector('small').textContent=cue+(g.landmarks?.remote?.name||(g.city?g.city.district(g.pos):district(g.pos)))+'   /   '+Math.round(cam.getFocalLength())+' mm   /   '+(ev>0?'+':'')+ev.toFixed(1)+' EV'
   }
   function close(){
     open=false;drag=null;bar.hidden=true;hud.hidden=false
@@ -48,7 +50,7 @@ export function createPhoto(g,cam,canvas,render,subject){
       const good=g.outings.takePhoto(yaw)
       canvas.animate([{filter:'brightness(5)'},{filter:'none'}],{duration:235})
       close()
-      if(!good)g.alert('Face the building from the marked spot and try again.')
+      if(!good&&!g.outings.shooting?.light)g.alert('Face the building from the marked spot and try again.')
       return
     }
     const link=document.createElement('a')
