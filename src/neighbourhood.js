@@ -55,7 +55,7 @@ export const stalls={modhu:['tea','lunch','fuchka'],hakim:['tea','chotpoti','she
 export function benefit(key){
   const [,,price,hp,energy,dye]=goods[key]
   if(dye)return 'Change your current character’s outfit colour'
-  if(key==='masala')return 'Add to a street snack for 25 more health'
+  if(key==='masala')return 'Adds 25 health to a street snack. You can also offer it to a local.'
   if(!hp&&!energy)return 'Read and review for +'+Math.round(price*.62)+' followers'
   return [hp?'+'+hp+' health':'',energy?energy+'s sprint':''].filter(Boolean).join(' · ')
 }
@@ -94,6 +94,33 @@ export function debit(state,clock,shop,key){
   state.stock[id]=(state.stock[id]||0)+1
 }
 export const capacity=items=>Object.keys(goods).reduce((n,id)=>n+(items[id]||0),0)
+// A neighbour keeps the same tastes across visits, even when their route
+// or position changes. The stored record is one meal per person.
+const favourites={
+  student:['fuchka','chotpoti','tea','masala'],
+  medic:['lunch','sherbet','dates','tea'],
+  staff:['tea','lunch','borhani','jilapi'],
+  seller:['masala','kebab','haleem','sherbet'],
+  visitor:['jilapi','biryani','kebab','fuchka']
+}
+const treats=[...new Set(Object.values(favourites).flat()),'sweets','feast']
+export function snackOffer(state,person,day){
+  const choices=favourites[person.role]||favourites.visitor
+  const favourite=choices[(person.seed>>>8)%choices.length]
+  const memory=state.meals[person.key]
+  const done=memory?.day===day
+  const item=done?null:state.bag[favourite]>0?favourite:treats.find(id=>state.bag[id]>0)
+  const hint=memory&&treats.includes(memory.item)?'Last shared · '+goods[memory.item][1]+'. ':''
+  const label=person.name+'’s favourite · '+goods[favourite][1]
+  return {item,favourite,description:hint+(done?'Come back tomorrow.':label)}
+}
+export function shareSnack(state,person,day,item){
+  const offer=snackOffer(state,person,day)
+  if(!item||offer.item!==item)return
+  state.bag[item]--
+  state.meals[person.key]={day,item}
+  return item===offer.favourite?'favourite':'shared'
+}
 export function closestPlace(g,site){
   if(!site||g.type!=='foot')return
   const [x,z]=site.local(g.pos.x,g.pos.z)

@@ -122,7 +122,7 @@ export function price(item,site,minute,rain,festival=''){
   return Math.round(item[2]*multiplier*demand*seasonal)
 }
 export function readLife(raw){
-  const base={rentDay:0,favours:{},exhibits:[],bag:{},locker:{},stock:{},leaves:[],hair:[0,0,0],garage:{},visits:{},friends:{},wins:{},stamps:[],homes:[],rides:[],furniture:[],guest:'',cargo:null,staff:false,stall:false,photos:[],heat:0}
+  const base={rentDay:0,favours:{},meals:{},exhibits:[],bag:{},locker:{},stock:{},leaves:[],hair:[0,0,0],garage:{},visits:{},friends:{},wins:{},stamps:[],homes:[],rides:[],furniture:[],guest:'',cargo:null,staff:false,stall:false,photos:[],heat:0}
   try{
     const data=JSON.parse(raw)
     for(const [k,v] of Object.entries(base)){

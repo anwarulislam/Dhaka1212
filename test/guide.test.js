@@ -6,7 +6,7 @@ import {makeCalendar} from '../src/dhaka-calendar.js'
 import {sitesFor} from '../src/landmarks.js'
 import {compileSite} from '../src/landmark-kit.js'
 import {createRoofHop} from '../src/roof-hop.js'
-import {places,guidePoint,offer,debit,useItem,capacity} from '../src/neighbourhood.js'
+import {places,guidePoint,offer,debit,useItem,capacity,snackOffer,shareSnack} from '../src/neighbourhood.js'
 import {readLife,price,produce} from '../src/city-errands.js'
 import {stepDeck} from '../src/ghat-craft.js'
 import {routeCue,rivalETA,checkPassengers} from '../src/transit-compete.js'
@@ -54,6 +54,30 @@ test('a masala sachet and one snack are consumed together, without negative quan
   assert.equal(g.health,75)
   assert.equal(g.energyUntil,90)
   assert.equal(useItem(g,bag,'fuchka'),false)
+})
+test('a full bag of spices can be shared and individual neighbours remember after reload',()=>{
+  const s=readLife(JSON.stringify({bag:{masala:8}}))
+  const vendor={key:'chawk/host',name:'Kamal',role:'seller',seed:1}
+  const guest={...vendor,key:'chawk/guest',role:'visitor'}
+  assert.equal(snackOffer(s,vendor,400).item,'masala')
+  assert.equal(shareSnack(s,vendor,400,'masala'),'favourite')
+  const next=readLife(JSON.stringify(s))
+  assert.equal(shareSnack(next,vendor,400,'masala'),undefined)
+  assert.equal(capacity(next.bag),7)
+  assert.match(snackOffer(next,vendor,401).description,/Last shared · Chaat masala/)
+  assert.equal(shareSnack(next,guest,400,'masala'),'shared')
+  assert.equal(shareSnack(next,vendor,401,'masala'),'favourite')
+  assert.equal(capacity(next.bag),5)
+})
+test('locals never take medicine or fabric and prefer their favourite food',()=>{
+  const s=readLife(null),p={key:'tsc/host',name:'Sakib',role:'student',seed:0}
+  s.bag={indigo:1,bandage:1}
+  assert.equal(shareSnack(s,p,1,'bandage'),undefined)
+  assert.equal(snackOffer(s,p,1).item,undefined)
+  s.bag.tea=1;s.bag.fuchka=1
+  assert.equal(snackOffer(s,p,1).item,'fuchka')
+  assert.equal(shareSnack(s,p,1,'fuchka'),'favourite')
+  assert.deepEqual(s.bag,{indigo:1,bandage:1,tea:1,fuchka:0})
 })
 test('the passenger gives left and right calls only for approaching bends',()=>{
   const from={x:0,z:0},corner={x:0,z:-15}

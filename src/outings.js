@@ -2,7 +2,7 @@ import {buildingLift,levels} from './sky-lift.js'
 import {createLoader} from './kawran-loader.js'
 import {boishakh,printWorkshop} from './boishakh.js'
 import {cityGuide} from './city-guide.js'
-import {offer,debit,savePrint,places,capacity} from './neighbourhood.js'
+import {offer,debit,savePrint,places,capacity,goods,snackOffer,shareSnack} from './neighbourhood.js'
 import {createRoofHop} from './roof-hop.js'
 import {createAmbulanceRun} from './ambulance-run.js'
 import {createIftar} from './chawk-iftar.js'
@@ -129,11 +129,23 @@ export function createOutings(g,scene,cam,panel){
     const [x,y,z]=a.gallery
     return Math.abs(y-g.pos.y)<1&&distance(g.pos,a.world([x,z]))<3.2
   }
+  // Street recovery can leave the next objective upstairs. Return to its
+  // floor without completing a delivery or skipping a scheduled lift ride.
+  function returnLift(){
+    if(!task||g.type!=='foot'||here()?.id!==task.site||Math.abs(g.pos.y-task.y)<=1.2)return
+    if(active.id==='party'&&residencePrompt())return {label:'Return to the rooftop café',move:enterHome}
+    if(active.id==='contract'&&tower.prompt()?.[1]==='Lake & Sky lift'){
+      const i=levels.findIndex(([y])=>y===task.y)
+      if(i>=0)return {label:'Return to '+levels[i][1],move:()=>tower.move(i)}
+    }
+  }
   function prompt(){
     if(ferry.active)return null
     if(transit.active)return transit.prompt()
     if(active){
       if(active.id==='ambulance')return ambulance.prompt(task)
+      const lift=returnLift()
+      if(lift)return ['E',lift.label]
       if(!task||distance(g.pos,task)>3.3||Math.abs(g.pos.y-task.y)>1.2)return null
       if(g.type!=='foot')return ['F','Park and continue on foot']
       return ['E',task.label]
@@ -153,7 +165,10 @@ export function createOutings(g,scene,cam,panel){
     return null
   }
   function interact(){
-    if(active)return perform()
+    if(active){
+      const lift=returnLift()
+      return lift?lift.move():perform()
+    }
     if(tower.prompt())return open(tower.prompt()[1]==='Reserved parking'?'bay':'sky')
     if(gallery()){
       const a=here()
@@ -327,6 +342,9 @@ export function createOutings(g,scene,cam,panel){
       if(site.remote&&!state.exhibits.includes(site.id))rows.push(option('exhibit','Where’s the upstairs exhibition?',site.subject+' · '+site.region,'+৳85'))
       rows.push(option('tip','Any local tips?','Ask about an activity nearby.'))
       rows.push(option('tea','Share a cup of tea','Raise your health and get to know '+name+'.','৳15',g.cash<15))
+      const snack=snackOffer(state,person,g.clock.ordinal)
+      if(snack.item)rows.push(option('give-'+snack.item,'Offer '+goods[snack.item][1],snack.description,snack.item===snack.favourite?'+1 connection':'From bag'))
+      else rows.push(option('taste','Food from your bag',snack.description,'Daily',true))
       if(site.id==='tsc')rows.push(option('play-carrom','Play carrom','Six strokes at the courtyard board.','Play',blocked()))
       if(site.id==='dmc')rows.push(option('treat','Visit reception','Recover 100 HP.','৳80',g.cash<80||g.health>=100))
       if(site.id==='alia')rows.push(option('archive','Visit the archive','Try the library memory game.'))
@@ -654,10 +672,15 @@ export function createOutings(g,scene,cam,panel){
     else if(id==='staff'){g.cash-=950;state.staff=true;since=0;notice='Your assistant is ready.'}
     else if(person){
       const {site,key,name}=person
+      const gift=id.startsWith('give-')?shareSnack(state,person,g.clock.ordinal,id.slice(5)):null
+      if(id.startsWith('give-')&&!gift)return
       const contact=state.friends[key]||0
       state.friends[key]=contact+1
       const tips=tours.filter(t=>t.start===site.id)
-      if(id==='favour'&&contact>=3&&state.favours[key]!==g.clock.ordinal){
+      if(gift){
+        notice=name+(gift==='favourite'?' · আমার সবচেয়ে পছন্দের! · +1 connection':' · ধন্যবাদ! · Thanks for sharing.')
+        if(gift==='favourite')g.contacts++
+      }else if(id==='favour'&&contact>=3&&state.favours[key]!==g.clock.ordinal){
         if(person.role==='medic'){g.health=100;notice=name+' · You’re all patched up.'}
         else if(person.role==='seller'&&capacity(state.bag)<8){state.bag.dates=(state.bag.dates||0)+1;notice=name+' · Have some dates for the road.'}
         else{g.contacts++;notice=name+' · +1 connection'}
@@ -681,7 +704,9 @@ export function createOutings(g,scene,cam,panel){
       }
       g.speakingSite=site.id
       setTimeout(()=>{if(g.speakingSite===site.id)g.speakingSite=null},2800)
-      if(person.voice){
+      if(gift){
+        if(person.voice==='attendant')g.playLine('attendant',4)
+      }else if(person.voice){
         const response={
           student:{tip:contact%2?3:1,tea:2,hello:contact?4:0},
           guide:{tip:1,tea:4,stamp:2,hello:contact?4:0},

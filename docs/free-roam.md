@@ -49,7 +49,7 @@ Each entry describes the current playable scope. Several ideas have a first impl
 | 23 | Traffic | Look for motorcycle filtering, bus pickups, vehicles yielding to ambulances and changes around office hours, Friday mornings and iftar. |
 | 24 | Flooding | Rain fills low streets and drains away. Deep pools stall engines and close sections of road to small vehicles. Navigation avoids closures. Some pedestrians seek cover. Elevations are synthetic. |
 | 25 | Calendar | A 48-minute day includes shop hours, Friday breaks and outages. Calendar events include Boishakh and approximate lunar dates for Ramadan and Eid. Festival overrides are available. |
-| 26 | Relationships | Meet locals, return for daily favours, earn connections and bargain as a regular. Street pedestrians may remember an attack. Crowd routines and memories are limited. |
+| 26 | Relationships | Meet locals, share food from your bag and return for daily favours. Each person remembers the last snack you shared. Offer their favourite for an extra connection. Street pedestrians may remember an attack. Crowd routines and memories are limited. |
 | 27 | Police | Witnesses, reports and vehicle recognition affect patrols. Officers can leave their cars to pursue you. Escape, pay a fine, surrender or spend a connection during short detention. |
 | 28 | Street events | Choose from [14 street encounters](street-encounters.md), including a fare dispute, wedding procession, street cricket, an accident, a peaceful hartal and a fictional actor’s portrait. |
 | 29 | Home life | Rent the rooftop room, buy and furnish four homes, store possessions, invite a guest or change outfits and hair. Five vehicle types retain damage and upgrades. A claimed sedan can be serviced at Lake & Sky. |

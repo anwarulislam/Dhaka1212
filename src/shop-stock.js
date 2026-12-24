@@ -1,4 +1,5 @@
 import {branches} from './shop-branches.js'
+import {goods,stalls} from './neighbourhood.js'
 
 const sites=[
   {kind:'tea',district:0,name:'Haji Tea House',bn:'হাজী চা ঘর',color:'#ffad45',keeper:'Haji Karim',
@@ -79,6 +80,12 @@ export function shopSites(city){
   return result
 }
 export const swatches=[['Marigold',0xf29d0e],['Emerald',0x078262],['Ivory',0xf6e6cc],['Burgundy',0x891633],['Indigo',0x2d4286]]
+// The tailor and New Market sell different dyes, including two indigos.
+const outfitColors=new Set(swatches.map(([,color])=>color))
+for(const key of stalls.fabric){
+  const dye=goods[key][5]
+  if(Number.isInteger(dye))outfitColors.add(dye)
+}
 export const finishes=[['Chilli',0xd12212],['Jade',0x007a64],['Pearl',0xf4f2e9],['Midnight',0x111826],['Cobalt',0x1e58de]]
 export function newWallet(){
   return {cash:1250,contacts:2,rep:120,perks:[],drops:0}
@@ -89,7 +96,7 @@ export function loadWallet(raw){
     const saved=JSON.parse(raw)
     for(const key of ['cash','contacts','rep','drops'])
       if(Number.isSafeInteger(saved?.[key])&&saved[key]>=0)state[key]=saved[key]
-    if(Array.isArray(saved?.outfits))state.outfits=[0,1,2].map(i=>swatches.some(([,v])=>v===saved.outfits[i])?saved.outfits[i]:null)
+    if(Array.isArray(saved?.outfits))state.outfits=[0,1,2].map(i=>outfitColors.has(saved.outfits[i])?saved.outfits[i]:null)
     if(Array.isArray(saved?.visited))state.visited=[...new Set(saved.visited.filter(id=>typeof id==='string'&&/^[a-z]+(-[0-9]{1,2})?$/.test(id)))].slice(0,branches.length)
     state.perks=['dispatch','scanner','dashcam','kit','atlas','guide','gift','lining','roadwork','wraps'].filter(p=>Array.isArray(saved?.perks)&&saved.perks.includes(p))
   }catch{}
