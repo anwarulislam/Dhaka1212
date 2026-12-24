@@ -15,6 +15,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerInput.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/FileHelper.h"
 #include "Misc/CommandLine.h"
@@ -56,13 +57,72 @@ void ADhakaCompareHUD::DrawHUD()
     Super::DrawHUD();
     auto* Player=Cast<ADhakaWalkController>(GetOwningPlayerController());
     if (!Canvas || !Player || Player->bMeasuring) return;
-    const float Scale=FMath::Clamp(Canvas->SizeX/1200.f,.85f,1.6f);
-    DrawRect(FLinearColor(.012f,.033f,.035f,.92f),0,0,Canvas->SizeX,54*Scale);
-    DrawText(TEXT("DHAKA 1212    /    OLD DHAKA     +     UNREAL TEST"),FLinearColor(1,.65f,.24f),18*Scale,8*Scale,nullptr,Scale);
-    DrawText(Player->Prompt,FLinearColor::White,18*Scale,30*Scale,nullptr,Scale);
+    const auto& Walk=Player->Walk;
+    const float S=FMath::Max(.48f,FMath::Min(Canvas->SizeX/1152.f,Canvas->SizeY/648.f));
+    const float W=Canvas->SizeX/S,H=Canvas->SizeY/S;
+    const FLinearColor Ink(.006f,.019f,.022f,.91f),Gold(1,.64f,.16f),Pale(.84f,.92f,.89f),Mint(.20f,.91f,.69f);
+    auto Box=[&](float X,float Y,float Width,float Height,FLinearColor Color){
+        DrawRect(Color,S*X,S*Y,S*Width,S*Height);
+    };
+    auto Label=[&](float X,float Y,const FString& Text,FLinearColor Color,float Size=1.f){
+        DrawText(Text,Color,S*X,S*Y,nullptr,S*Size);
+    };
+    auto WidthOf=[&](const FString& Text,float Size){
+        float Width,Height;
+        GetTextSize(Text,Width,Height,nullptr,Size);
+        return Width;
+    };
+    Box(22,21,195,49,Ink);
+    Box(22,21,3,49,Mint);
+    Label(36,28,TEXT("DHAKA 1212     /     OLD DHAKA"),Gold,.97f);
+    Label(36,45,Walk.inside?TEXT("Haji Tea House"):TEXT("Tatibazar"),Pale,1.23f);
+    Box(W-192,21,170,38,Ink);
+    Label(W-179,32,FString::Printf(TEXT("Tk  %d"),Walk.cash),Gold,1.19f);
+    Box(W-102,30,1,19,FLinearColor(.11f,.2f,.19f));
+    Label(W-88,33,FString::Printf(TEXT("TEA    %02d"),Walk.cups),Mint);
+
+    // Mark the actual entrance. A relative bearing still guides the player
+    // after turning away or looking down a side street.
+    if(!Walk.inside&&!Walk.nearDoor(Player->Map)){
+        const auto Door=Player->Map.entrance;
+        FVector2D Screen;
+        const bool Visible=Player->ProjectWorldLocationToScreen(WorldPos(Door.x,2.12,Door.z),Screen,true);
+        if(Visible&&Screen.X>65*S&&Screen.X<(W-65)*S&&Screen.Y>116*S&&Screen.Y<(H-116)*S){
+            const float X=Screen.X/S,Y=Screen.Y/S;
+            const float Width=WidthOf(Player->Prompt,1.f)+24;
+            Box(X-Width/2,Y-41,Width,25,Ink);
+            Label(X-Width/2+12,Y-35,Player->Prompt,Gold);
+            for(int I=0;I<2;I++){
+                const int D=I?-1:1;
+                DrawLine(S*(X+7*D),S*(Y-10),S*X,S*(Y-3),Gold,2.5f*S);
+            }
+        }
+    }
+    const float CaptionWidth=WidthOf(Player->Caption,1.21f)+34;
     if(!Player->Caption.IsEmpty()){
-        DrawRect(FLinearColor(0,0,0,.82f),0,Canvas->SizeY-54*Scale,Canvas->SizeX,54*Scale);
-        DrawText(Player->Caption,FLinearColor::White,18*Scale,Canvas->SizeY-37*Scale,nullptr,Scale);
+        Box((W-CaptionWidth)/2,H-113,CaptionWidth,36,Ink);
+        Label((W-CaptionWidth)/2+17,H-104,Player->Caption,Pale,1.21f);
+    }
+    const FString Keys=Walk.atCounter?TEXT("Q    Step back"):Walk.inside?TEXT("Q    Return to street"):TEXT("WASD    Walk      /      Mouse    Look");
+    const float HelpWidth=WidthOf(Keys,1.f)+24;
+    Box(22,H-53,HelpWidth,30,Ink);
+    Label(34,H-45,Keys,Pale);
+    Box(W-181,H-53,159,30,Ink);
+    Label(W-169,H-45,TEXT("R    Reset      /      Esc    Quit"),Pale);
+
+    const bool Use=Walk.inside?(Walk.atCounter||Walk.nearCounter()||Walk.nearExit()):Walk.nearDoor(Player->Map);
+    if(Use||Walk.inside||!Player->Caption.IsEmpty()){
+        const float Width=WidthOf(Player->Prompt,1.2f)+(Use?62:34),X=(W-Width)/2;
+        Box(X,H-60,Width,42,Ink);
+        if(Use){
+            Box(X+9,H-52,26,26,Gold);
+            Label(X+18,H-48,TEXT("E"),Ink,1.22f);
+        }
+        Label(X+(Use?45:17),H-48,Player->Prompt,Pale,1.2f);
+    }else{
+        const float Width=WidthOf(Player->Bearing,1.12f)+32;
+        Box((W-Width)/2,H-56,Width,34,Ink);
+        Label((W-Width)/2+16,H-47,Player->Bearing,Gold,1.12f);
     }
     if(Player->Smoke.IsSet()){
         Player->Smoke->LastPrompt=Player->Prompt;
@@ -111,18 +171,19 @@ void ADhakaWalkController::Fail(const FString& Reason)
     Prompt=Reason;
     UE_LOG(LogTemp,Error,TEXT("DHAKA comparison stopped: %s"),*Reason);
     if(Smoke.IsSet()){FinishSmoke(Reason);return;}
-    if(bAuto) FPlatformMisc::RequestExitWithStatus(false,1,TEXT("DhakaCompare failure"));
+    if(bAuto||bReplay) FPlatformMisc::RequestExitWithStatus(false,1,TEXT("DhakaCompare failure"));
 }
 
 void ADhakaWalkController::BeginPlay()
 {
     Super::BeginPlay();
     bAuto=FParse::Param(FCommandLine::Get(),TEXT("DhakaBenchmark"));
+    bReplay=FParse::Param(FCommandLine::Get(),TEXT("DhakaReplay"));
     if(FParse::Param(FCommandLine::Get(),TEXT("DhakaSmoke")))Smoke.Emplace();
     OutputFolder=FPaths::ProjectSavedDir();
     FParse::Value(FCommandLine::Get(),TEXT("DhakaOutput="),OutputFolder);
     IFileManager::Get().MakeDirectory(*OutputFolder,true);
-    if(Smoke.IsSet()&&bAuto){Fail(TEXT("Run smoke and benchmark separately."));return;}
+    if(int32(Smoke.IsSet())+int32(bAuto)+int32(bReplay)>1){Fail(TEXT("Run one automation mode at a time."));return;}
     if (!LoadTest()){Fail(TEXT("Missing or invalid comparison data. Run prepare.mjs."));return;}
     auto* World=GetWorld();
     for(TActorIterator<AActor> It(World);It;++It){
@@ -131,9 +192,18 @@ void ADhakaWalkController::BeginPlay()
             It->SetActorEnableCollision(false);
             It->AddActorWorldOffset(TeaShift);
             Room.Add(*It);
+            if(!bAuto && !bHasKeeper){
+                if(auto* Tea=Cast<AStaticMeshActor>(*It)){
+                    bHasKeeper=Keeper.Init(Tea);
+                }
+            }
         }
     }
     if(Street.IsEmpty()||Room.IsEmpty()){Fail(TEXT("Missing imported scenes. Run import_unreal.py."));return;}
+    if(!bAuto&&!bHasKeeper){
+        UE_LOG(LogTemp,Warning,TEXT("DHAKA animation unavailable. Using original mesh."));
+        if(Smoke.IsSet()||bReplay){Fail(TEXT("Could not animate the tea seller."));return;}
+    }
     auto* Sun=World->SpawnActor<ADirectionalLight>();
     auto* Key=CastChecked<UDirectionalLightComponent>(Sun->GetLightComponent());
     Key->SetMobility(EComponentMobility::Movable);
@@ -170,6 +240,7 @@ void ADhakaWalkController::BeginPlay()
     Walk.reset(Map);
     bShowingTea=true;
     ShowTea(false);
+    IdleStart=PlayClock();
     bReady=true;
     FreeView();
 }
@@ -192,9 +263,28 @@ void ADhakaWalkController::PositionLens(FVector Eye,FVector Direction,float Vert
     Lens->SetActorLocationAndRotation(Eye+(bShowingTea?TeaShift:FVector::ZeroVector),Direction.Rotation());
 }
 
+double ADhakaWalkController::PlayClock()const
+{
+    return bReplay?FMath::Max(ReplayFrame,0)/30.:FPlatformTime::Seconds();
+}
+
 void ADhakaWalkController::FreeView()
 {
     ShowTea(Walk.inside);
+    if(Walk.inside&&bHasKeeper){
+        const double Now=PlayClock();
+        if(Now>ClipEnd||!Walk.atCounter)LiveClip=0;
+        double Clock=LiveClip?Now-ClipStart:Now-IdleStart;
+        // Never let the lips lead an audio device that is still buffering.
+        if(LiveClip&&IsValid(Speaker.Get())){
+            if(auto* Wave=Cast<USoundWaveProcedural>(Speaker->GetSound())){
+                const int32 Remaining=Wave->GetAvailableAudioByteCount();
+                if(Remaining>0)Clock=FMath::Clamp(double(Wave->Duration)-Remaining/48000.,0.,Clock);
+            }
+        }
+        const bool Posed=Keeper.Update(LiveClip,Clock);
+        if(Smoke.IsSet())Smoke->Check(TEXT("poses"),Posed);
+    }
     if(Walk.atCounter){
         const auto& Counter=Phases.Last();
         PositionLens(Counter.Eyes[0],Counter.Directions[0],Counter.Fov[0]);
@@ -202,10 +292,18 @@ void ADhakaWalkController::FreeView()
         const auto Forward=FRotator(Pitch,-FMath::RadiansToDegrees(Walk.yaw),0).Vector();
         PositionLens(WorldPos(Walk.pos.x,Walk.inside?1.62:1.72,Walk.pos.z),Forward,64);
     }
-    const FString Hint=Walk.atCounter?FString::Printf(TEXT("E   Buy milk tea  /  %d taka      Q   Step back"),Price):
-        Walk.inside?(Walk.nearCounter()?TEXT("E   Speak to Haji Karim"):TEXT("Walk to the counter    /    Q   Return to Tatibazar")):
-        Walk.nearDoor(Map)?TEXT("E   Enter Haji Tea House"):FString::Printf(TEXT("WASD   Walk     Mouse   Look     Haji Tea House   %.1f m    /    R   Reset    B   Benchmark"),TeaWalk::distance(Walk.pos,Map.entrance));
-    Prompt=FString::Printf(TEXT("%s     |     Wallet    %d taka"),*Hint,Walk.cash);
+    if(Walk.atCounter)Prompt=FString::Printf(TEXT("Buy milk tea    /    Tk %d"),Price);
+    else if(Walk.inside)Prompt=Walk.nearExit()?TEXT("Return to Tatibazar"):
+        Walk.nearCounter()?TEXT("Speak to Haji Karim"):TEXT("Walk to the counter");
+    else if(Walk.nearDoor(Map))Prompt=TEXT("Enter Haji Tea House");
+    else{
+        Prompt=FString::Printf(TEXT("Haji Tea House    %.1f m"),TeaWalk::distance(Walk.pos,Map.entrance));
+        const double Degrees=Walk.bearing(Map)*180./UE_DOUBLE_PI;
+        const TCHAR* Direction=FMath::Abs(Degrees)>135?TEXT("Turn around"):
+            Degrees>63?TEXT("Turn left"):Degrees>13?TEXT("Ahead left"):
+            Degrees< -63?TEXT("Turn right"):Degrees< -13?TEXT("Ahead right"):TEXT("Straight ahead");
+        Bearing=FString(Direction)+TEXT("    /    ")+Prompt;
+    }
 }
 
 void ADhakaWalkController::Interact(TeaWalk::Action Event)
@@ -213,20 +311,24 @@ void ADhakaWalkController::Interact(TeaWalk::Action Event)
     using TeaWalk::Action;
     if(Speaker){Speaker->Stop(); Speaker=nullptr;}
     Caption.Empty();
-    if(Event==Action::NoCash){Caption=TEXT("Not enough money for another tea.");SpeechEnd=FPlatformTime::Seconds()+2;return;}
+    if(Event==Action::NoCash){Caption=TEXT("Not enough money for another tea.");SpeechEnd=PlayClock()+2;return;}
     if(Event!=Action::Greeting && Event!=Action::Buy)return;
     const bool Hello=Event==Action::Greeting;
     Caption=Hello?TEXT("Haji Karim    /    Come in and sit down. Fancy a cup of tea?"):TEXT("Haji Karim    /    Here you go. Careful, it's hot.");
     TArray<uint8> Samples;
-    SpeechEnd=FPlatformTime::Seconds()+3;
+    SpeechEnd=PlayClock()+3;
     if(!FFileHelper::LoadFileToArray(Samples,*Input(Hello?TEXT("hello.pcm"):TEXT("cup.pcm")))||Samples.IsEmpty())return;
     USoundWaveProcedural* Voice=NewObject<USoundWaveProcedural>(this);
     Voice->SetSampleRate(24000);
     Voice->NumChannels=1;
     Voice->Duration=Samples.Num()/48000.f;
     Voice->QueueAudio(Samples.GetData(),Samples.Num());
-    Speaker=UGameplayStatics::SpawnSound2D(this,Voice);
-    SpeechEnd=FPlatformTime::Seconds()+Voice->Duration+.2;
+    if(!bReplay)Speaker=UGameplayStatics::SpawnSound2D(this,Voice);
+    LiveClip=Hello?1:2;
+    ClipStart=PlayClock();
+    SpeechEnd=ClipStart+Voice->Duration+.2;
+    ClipEnd=SpeechEnd+.2;
+    if(Smoke.IsSet())Smoke->LastPoseCount=Keeper.PoseChanges;
 }
 
 bool ADhakaWalkController::ObserveSpeech()
@@ -236,6 +338,7 @@ bool ADhakaWalkController::ObserveSpeech()
     if(!IsValid(Speaker.Get())||!Speaker->IsPlaying()||Speaker->IsVirtualized())return false;
     auto* Wave=Cast<USoundWaveProcedural>(Speaker->GetSound());
     if(!Wave||Wave->GetAvailableAudioByteCount()>=FMath::RoundToInt(Wave->Duration*48000.f))return false;
+    Smoke->Check(TEXT("animation"),LiveClip==(Walk.cups==0?1:2)&&Keeper.PoseChanges>Smoke->LastPoseCount+3&&Keeper.MaxMotionCm>.05f);
     Smoke->Voices.Add(Speaker->GetAudioComponentID());
     return !Caption.IsEmpty();
 }
@@ -296,6 +399,8 @@ void ADhakaWalkController::FinishSmoke(FString Reason)
     Result->SetNumberField(TEXT("cups"),S.Cups);
     Result->SetNumberField(TEXT("price"),Price);
     Result->SetNumberField(TEXT("speechComponents"),S.Voices.Num());
+    Result->SetNumberField(TEXT("poseChanges"),Keeper.PoseChanges);
+    Result->SetNumberField(TEXT("maxMotionCm"),Keeper.MaxMotionCm);
     Result->SetArrayField(TEXT("screenshots"),MoveTemp(Shots));
     Result->SetStringField(TEXT("failure"),Reason);
     FString Report;
@@ -403,6 +508,59 @@ void ADhakaWalkController::TickSmoke()
     FreeView();
 }
 
+// An offline 30 Hz controller replay. PNG reads can block the render thread,
+// so this mode never records timings and uses its own clock for speech poses.
+// The two original PCM files are placed on the same timeline by reel.mjs.
+void ADhakaWalkController::CaptureReplay()
+{
+    using TeaWalk::Action;
+    if(FScreenshotRequest::IsScreenshotRequested())return;
+    constexpr int32 Count=450;
+    if(ReplayFrame>=Count){
+        if(Walk.inside||Walk.cups!=1||Walk.cash!=1230||Keeper.PoseChanges<30){
+            Fail(TEXT("The replay missed a shop interaction."));return;
+        }
+        if(!FFileHelper::SaveStringToFile(TEXT("450 frames"),*FPaths::Combine(OutputFolder,TEXT("replay-complete.txt")))){
+            Fail(TEXT("Could not write the replay result."));return;
+        }
+        bReady=false;
+        FPlatformMisc::RequestExitWithStatus(false,0,TEXT("DHAKA replay completed"));
+        return;
+    }
+    const int32 N=ReplayFrame;
+    if(N<0){++ReplayFrame;return;}
+    auto ActionAt=[this](Action Expected){
+        const auto Event=Walk.use(Map,Price);
+        Interact(Event);
+        if(Event==Expected)return true;
+        Fail(TEXT("The replay did not reach its interaction target."));
+        return false;
+    };
+    // Turn toward the marked door, walk up the street, then look left at
+    // the shopfront. Movement goes through the same grid as keyboard input.
+    if(N>=12&&N<42){
+        const double X=(N-12)/30.,Y=(N-11)/30.;
+        const auto Ease=[](double U){return U*U*(3.-2.*U);};
+        Walk.move(Map,1./30.,0,0,.46*(Ease(Y)-Ease(X)));
+    }
+    if(N>=34&&N<141)Walk.move(Map,1./30.,1,0,0);
+    if(N>=128&&N<151)Walk.move(Map,1./30.,0,0,.04);
+    if(N==154&&!ActionAt(Action::Enter))return;
+    if(N>=160&&N<199)Walk.move(Map,1./30.,1,0,0);
+    if(N==210&&!ActionAt(Action::Greeting))return;
+    if(N==300&&!ActionAt(Action::Buy))return;
+    if(N==387||N==416)Interact(Walk.back());
+    if(N>=391&&N<414)Walk.move(Map,1./30.,-1,0,0);
+    if(N>=416&&N<446)Walk.move(Map,1./30.,0,0,-.04);
+    if(PlayClock()>SpeechEnd&&!Caption.IsEmpty())Interact(Action::None);
+    FreeView();
+    const FString Name=FString::Printf(TEXT("frame-%04d.png"),N);
+    const FString File=FPaths::Combine(OutputFolder,Name);
+    if(IFileManager::Get().FileExists(*File)){Fail(TEXT("Cannot overwrite an existing replay."));return;}
+    FScreenshotRequest::RequestScreenshot(File,true,false);
+    ++ReplayFrame;
+}
+
 void ADhakaWalkController::Measure()
 {
     const double Now=FPlatformTime::Seconds();
@@ -438,7 +596,7 @@ void ADhakaWalkController::Measure()
         bAuto=false;
         FPlatformMisc::RequestExitWithStatus(false,0,TEXT("DhakaCompare complete"));
     }
-    else FreeView();
+    else {if(bHasKeeper)Keeper.SetLive(true);FreeView();}
 }
 
 void ADhakaWalkController::PlayerTick(float DeltaTime)
@@ -446,7 +604,13 @@ void ADhakaWalkController::PlayerTick(float DeltaTime)
     Super::PlayerTick(DeltaTime);
     if(!bReady)return;
     if(Smoke.IsSet()){TickSmoke();return;}
-    if (!bMeasuring && (bAuto || WasInputKeyJustPressed(EKeys::B))){
+    if(bReplay){CaptureReplay();return;}
+    if(!bAuto&&WasInputKeyJustPressed(EKeys::Escape)){
+        FPlatformMisc::RequestExit(false,TEXT("Dhaka interactive exit"));
+        return;
+    }
+    if (!bMeasuring && (bAuto || (IsInputKeyDown(EKeys::LeftShift)&&WasInputKeyJustPressed(EKeys::B)))){
+        if(bHasKeeper)Keeper.SetLive(false);
         Interact(TeaWalk::Action::None);
         PhaseIndex=0;Started=FPlatformTime::Seconds();Previous=0;bShot=false;
         Output=TEXT("phase,ms,width,height\n");
@@ -457,11 +621,12 @@ void ADhakaWalkController::PlayerTick(float DeltaTime)
     if (WasInputKeyJustPressed(EKeys::R)){Walk.reset(Map);Pitch=0;Interact(TeaWalk::Action::None);}
     else if (WasInputKeyJustPressed(EKeys::Q)){Interact(Walk.back());Pitch=0;}
     else if (WasInputKeyJustPressed(EKeys::E)){Interact(Walk.use(Map,Price));Pitch=0;}
-    float MouseX=0,MouseY=0;
-    GetInputMouseDelta(MouseX,MouseY);
+    const float MouseX=PlayerInput?PlayerInput->GetRawKeyValue(EKeys::MouseX):0;
+    const float MouseY=PlayerInput?PlayerInput->GetRawKeyValue(EKeys::MouseY):0;
+    const double Step=FMath::Clamp(DeltaTime,0.f,.1f);
     auto Key=[this](const FKey& K){return IsInputKeyDown(K)?1.:0.;};
-    const double Turn=2.4*DeltaTime*(Key(EKeys::Left)-Key(EKeys::Right))-MouseX*.003;
-    if(!Walk.atCounter)Pitch=FMath::Clamp(Pitch+MouseY*.15,-68.,68.);
+    const double Turn=2.4*Step*(Key(EKeys::Left)-Key(EKeys::Right))-MouseX*.003;
+    if(!Walk.atCounter)Pitch=FMath::Clamp(Pitch+MouseY*.15+85.*Step*(Key(EKeys::Up)-Key(EKeys::Down)),-68.,68.);
     Walk.move(Map,DeltaTime,Key(EKeys::W)-Key(EKeys::S),Key(EKeys::D)-Key(EKeys::A),Turn);
     FreeView();
 }

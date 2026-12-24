@@ -29,6 +29,13 @@ int main(){
             }
         };
         assert(p.use(s,price)==Action::None);
+        assert(p.bearing(s)>.25&&p.bearing(s)<.95);
+        p.yaw+=p.bearing(s);
+        assert(std::abs(p.bearing(s))<1.e-6);
+        p.reset(s);
+        move(4*fps,1,-1);
+        assert(p.nearDoor(s));
+        p.reset(s);
         move(int(3.6*fps),1,0);
         move(int(1.35*fps),0,-1);
         const auto before=p.pos;

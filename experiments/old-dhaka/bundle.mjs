@@ -22,14 +22,14 @@ const json=file=>JSON.parse(readFileSync(file,'utf8'))
 const paths=[]
 const include=(folder,...files)=>paths.push(...files.map(f=>join(folder,f)))
 include('.','package.json','package-lock.json')
-include(experiment,'README.md','bundle.mjs','compare.mjs','compare.test.mjs','export-scene.mjs',
+include(experiment,'README.md','bundle.mjs','compare.mjs','compare.test.mjs','export-scene.mjs','export-keeper.mjs',
   'import_unreal.py','measure-static.mjs','measure-web.mjs','navigation-test.cpp','prepare.mjs',
-  'report-web.mjs','run.mjs','snapshot.mjs')
+  'report-web.mjs','run.mjs','snapshot.mjs','keeper.test.mjs','check-keeper-image.mjs','reel.mjs')
 include(experiment+'/export','bake.mjs','glb.mjs','preview.mjs','verify.mjs')
 include(ue,'DhakaCompare.uproject','Config/DefaultEngine.ini','Config/DefaultGame.ini','Config/Mac/MacEngine.ini',
   'Source/DhakaCompare.Target.cs','Source/DhakaCompareEditor.Target.cs')
-include(ue+'/Source/DhakaCompare','DhakaCompare.Build.cs','DhakaCompare.cpp','DhakaCompare.h','TeaWalk.h')
-include(prepared,'start.txt','walk.bin','route.json','hello.pcm','cup.pcm',
+include(ue+'/Source/DhakaCompare','DhakaCompare.Build.cs','DhakaCompare.cpp','DhakaCompare.h','TeaWalk.h','Karim.h','Karim.cpp')
+include(prepared,'start.txt','walk.bin','route.json','hello.pcm','cup.pcm','keeper.bin',
   'dhaka-NOTICE.txt','humans-CREDITS.txt','licenses-credits.txt')
 include('public','humans/CREDITS.txt','texture/sky.hdr')
 include('public/dhaka','NOTICE.txt','streets.json','buildings.bin','context.json')
@@ -53,6 +53,8 @@ function stageCapture(folder,kind,files){
   return dest
 }
 const nativeDir=stageCapture(process.env.DHAKA_NATIVE_RUN,'native',['unreal.csv',...phases.map(id=>id+'.png')])
+const repeatDir=stageCapture(process.env.DHAKA_REPEAT_RUN,'native',['unreal.csv',...phases.map(id=>id+'.png')])
+assert.ok(!repeatDir||(nativeDir&&repeatDir!==nativeDir),'The repeat must be a distinct packaged run')
 const steps=['street','door','inside','greeting','purchase','exit']
 const smokeDir=stageCapture(process.env.DHAKA_SMOKE_RUN,'smoke',['smoke.json',...steps.map(id=>'smoke-'+id+'.png')])
 assert.ok(!smokeDir||nativeDir,'DHAKA_SMOKE_RUN requires a matching DHAKA_NATIVE_RUN')
@@ -129,7 +131,7 @@ try{
   // The report validates each CSV, screenshot and import hash against the
   // staged scene before a release can replace any existing local archive.
   const reportEnv={...process.env,DHAKA_NATIVE_RUN:nativeDir?join(stage,nativeDir):'',
-    DHAKA_SMOKE_RUN:smokeDir?join(stage,smokeDir):''}
+    DHAKA_SMOKE_RUN:smokeDir?join(stage,smokeDir):'',DHAKA_REPEAT_RUN:repeatDir?join(stage,repeatDir):''}
   execFileSync(process.execPath,[join(stage,experiment,'report-web.mjs'),join(stage,baseline)],{cwd:root,env:reportEnv})
   renameSync(join(stage,baseline,'results.html'),join(stage,'index.html'))
   copyFileSync(join(stage,experiment,'README.md'),join(stage,'README.md'))

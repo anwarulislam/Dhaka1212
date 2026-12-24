@@ -1,12 +1,13 @@
 // One Mac entry point. No global Xcode settings changed and no assets
 // published. A native result only counts if the packaged runtime wrote it.
 import {spawnSync} from 'node:child_process'
-import {copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync} from 'node:fs'
+import {copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {homedir} from 'node:os'
 import assert from 'node:assert/strict'
 import {inputs,matchesBrowserRun,digest} from './snapshot.mjs'
+import {assertKeeperImage} from './check-keeper-image.mjs'
 
 const here=import.meta.dirname, root=resolve(here,'../..')
 process.chdir(root)
@@ -14,9 +15,11 @@ const project=join(here,'Unreal'),uproject=join(project,'DhakaCompare.uproject')
 const out=resolve('tmp/compare12'),assets=join(out,'assets')
 const flags=new Set(process.argv.slice(2))
 const prepared=flags.has('--prepared')
-const valid=['--check','--prepared','--prepare-only','--export','--import','--import-only','--editor','--play','--refresh','--rerun','--smoke']
-const smoke=flags.has('--smoke'),timed=!smoke&&!flags.has('--play')
-assert.ok(!(smoke&&flags.has('--play')),'Choose interactive play or a smoke test')
+const valid=['--check','--prepared','--prepare-only','--export','--import','--import-only','--editor','--play','--refresh','--rerun','--smoke','--reel','--local-app']
+const smoke=flags.has('--smoke'),reel=flags.has('--reel'),timed=!smoke&&!reel&&!flags.has('--play')
+assert.ok(['--smoke','--play','--reel'].filter(f=>flags.has(f)).length<=1,'Choose one play mode')
+assert.ok(!flags.has('--local-app')||flags.has('--rerun'),'Only use --local-app to verify a copy of a previously built app')
+assert.ok(!reel||!flags.has('--editor'),'Record the packaged game')
 assert.ok(!flags.has('--refresh')||timed,'Refresh is only meaningful for a timing run')
 for(const flag of flags)assert.ok(valid.includes(flag),'Unknown flag '+flag)
 assert.ok(!prepared||!(flags.has('--export')||flags.has('--refresh')),'Refresh requires the original game repository')
@@ -65,7 +68,7 @@ const {editor,uat,build,missing,engineVersion}=inspect()
 if(flags.has('--check'))process.exit(missing.length?2:0)
 if(prepared){
   for(const file of ['street.glb','tea.glb','metadata.json'])assert.ok(existsSync(join(assets,file)),'Missing scene file '+file)
-  for(const file of ['walk.bin','start.txt','route.json','hello.pcm','cup.pcm']){
+  for(const file of ['walk.bin','start.txt','route.json','hello.pcm','cup.pcm','keeper.bin']){
     const p=join(project,'Content/CompareData',file)
     assert.ok(existsSync(p)&&statSync(p).size>0,'Missing prepared file '+file)
   }
@@ -73,7 +76,11 @@ if(prepared){
   run(process.execPath,[join(here,'export-scene.mjs')])
 }
 run('python3',['-B',join(here,'import_unreal.py'),'--check'])
-if(!prepared)run(process.execPath,[join(here,'prepare.mjs')])
+if(!prepared){
+  run(process.execPath,[join(here,'prepare.mjs')])
+  run(process.execPath,[join(here,'export-keeper.mjs')])
+  copyFileSync(join(out,'keeper.bin'),join(project,'Content/CompareData/keeper.bin'))
+}
 const scene=inputs()
 if(prepared)assert.ok(matchesBrowserRun(scene),'Prepared data does not match the supplied Chrome measurement. Restore the original bundle.')
 const probe=join(out,'navigation-test')
@@ -94,9 +101,25 @@ if(!retry)run('bash',[build,'DhakaCompareEditor','Mac','Development','-Project='
 if(flags.has('--import')||!existsSync(stamp)||!existsSync(marker)||readFileSync(marker,'utf8')!==fingerprint||!existsSync(join(project,'Content/Compare/Dhaka.umap'))){
   assert.ok(!retry,'Assets changed or import missing. Run without --rerun to repackage.')
   const t=Date.now()
-  run(editor,[uproject,'-ExecutePythonScript='+join(here,'import_unreal.py'),'-unattended','-nop4','-nosplash','-stdout','-FullStdOutLogOutput'])
-  assert.ok(existsSync(stamp)&&statSync(stamp).mtimeMs>=t-1000,'Unreal did not confirm import. Inspect Unreal/Saved/Logs.')
-  assert.equal(JSON.parse(readFileSync(stamp)).map,'/Game/Compare/Dhaka')
+  // Interchange reuses some old textures without returning them in the import
+  // list. Always rebuild the generated folder as one unit. Preserve prior
+  // assets and put them back on any failure, including an editor crash.
+  const generated=join(project,'Content/Compare'),backup=join(project,'Saved','CompareImports',String(t))
+  mkdirSync(backup,{recursive:true})
+  if(existsSync(generated))renameSync(generated,join(backup,'previous'))
+  if(existsSync(stamp))renameSync(stamp,join(backup,'previous.json'))
+  try{
+    run(editor,[uproject,'-ExecutePythonScript='+join(here,'import_unreal.py'),'-unattended','-nop4','-nosplash','-stdout','-FullStdOutLogOutput'])
+    assert.ok(existsSync(stamp)&&statSync(stamp).mtimeMs>=t-1000,'Unreal did not confirm import. Inspect Unreal/Saved/Logs.')
+    assert.equal(JSON.parse(readFileSync(stamp)).map,'/Game/Compare/Dhaka')
+    assert.ok(existsSync(join(generated,'Tea/Shaders/M_KeeperHidden.uasset')),'Missing shopkeeper mask')
+  }catch(error){
+    if(existsSync(generated))renameSync(generated,join(backup,'incomplete'))
+    if(existsSync(stamp))renameSync(stamp,join(backup,'incomplete.json'))
+    if(existsSync(join(backup,'previous')))renameSync(join(backup,'previous'),generated)
+    if(existsSync(join(backup,'previous.json')))renameSync(join(backup,'previous.json'),stamp)
+    throw error
+  }
   writeFileSync(marker,fingerprint)
 }
 if(flags.has('--import-only'))process.exit(0)
@@ -115,13 +138,13 @@ function packageKey(){
 }
 const testInEditor=flags.has('--editor')
 const stampId=String(Date.now())
-const output=join(out,smoke?(testInEditor?'editor-smoke':'smoke'):testInEditor?'editor':'native',stampId)
+const output=join(out,reel?'reel':smoke?(testInEditor?'editor-smoke':'smoke'):testInEditor?'editor':'native',stampId)
 let binary=editor,gameOutput=output,buildIdentity={}
 if(!testInEditor){
   const packageStamp=join(out,'packaged.json')
   if(!retry)run('bash',[uat,'BuildCookRun','-project='+uproject,'-nop4','-unattended','-platform=Mac','-architecture=arm64','-clientconfig=Development','-map=/Game/Compare/Dhaka','-build','-cook','-stage','-pak'])
   // UAT's Mac archive can contain a bare binary. Verify the self-contained stage.
-  const bundle=join(project,'Saved/StagedBuilds/Mac/DhakaCompare.app')
+  const bundle=flags.has('--local-app')?resolve('release/DhakaCompare.app'):join(project,'Saved/StagedBuilds/Mac/DhakaCompare.app')
   const contents=join(bundle,'Contents'),data=join(contents,'UE/DhakaCompare')
   binary=join(contents,'MacOS/DhakaCompare')
   run('/usr/bin/codesign',['--verify',bundle])
@@ -144,6 +167,7 @@ const parameters=['-windowed','-ResX=1600','-ResY=900','-ForceRes','-NoP4','-Dha
   '-ExecCmds=t.MaxFPS 60,t.IdleWhenNotForeground 0,t.MaxFPS,r.VSync']
 // Keep the mixer active for PCM checks but silence its output during automation.
 if(smoke)parameters.push('-DhakaSmoke','-unattended','-muteaudio')
+if(reel)parameters.push('-DhakaReplay','-unattended','-nosound','-FPS=30','-UseFixedTimeStep')
 if(timed){
   if(!prepared&&(flags.has('--refresh')||!matchesBrowserRun(scene)))run(process.execPath,[join(here,'measure-static.mjs')])
   assert.ok(matchesBrowserRun(scene),'Chrome capture does not match native inputs')
@@ -159,15 +183,23 @@ if(!testInEditor&&(timed||smoke)){
 }
 const provenance={engineVersion,startedAt,finishedAt:new Date().toISOString(),
   target:testInEditor?'editor':'packaged',inputs:scene,importer:fingerprint,...buildIdentity}
+if(reel){
+  assert.ok(existsSync(join(gameOutput,'replay-complete.txt')),'Replay did not finish')
+  run(process.execPath,[join(here,'reel.mjs'),gameOutput])
+  writeFileSync(join(output,'run.json'),JSON.stringify({...provenance,
+    video:digest(resolve('release/DHAKA-1212-Unreal-walkthrough.mp4'))},null,2)+'\n')
+}
 if(smoke){
   const result=JSON.parse(readFileSync(join(output,'smoke.json'),'utf8'))
   assert.equal(result.success,true,JSON.stringify(result))
   assert.equal(result.walletBefore-result.walletAfter,20)
   assert.equal(result.cups,1)
   assert.equal(result.speechComponents,2)
+  assert.ok(result.checks.animation&&result.checks.poses&&result.poseChanges>6&&result.maxMotionCm>.05,'Missing shopkeeper animation')
   assert.ok(Object.keys(result.checks).length&&Object.values(result.checks).every(Boolean))
   for(const name of stages){
     const image=readFileSync(join(output,'smoke-'+name+'.png'))
+    if(name==='greeting'||name==='purchase')assertKeeperImage(image)
     assert.ok(image.length>24&&image.toString('hex',0,8)==='89504e470d0a1a0a','Missing gameplay image at '+name)
   }
   assert.deepEqual(inputs(),scene,'Scene changed during smoke test')

@@ -34,6 +34,10 @@ struct Session {
     bool nearCounter()const { return distance(pos,{0,-.85})<1.58; }
     bool nearExit()const { return pos.z>2.5 && std::abs(pos.x)<1.2; }
     bool nearDoor(const Street& s)const { return distance(pos,s.entrance)<3.25; }
+    double bearing(const Street& s)const {
+        const double delta=std::atan2(pos.x-s.entrance.x,pos.z-s.entrance.z)-yaw;
+        return std::atan2(std::sin(delta),std::cos(delta));
+    }
     void move(const Street& s,double dt,double forward,double right,double turn) {
         if(atCounter)return;
         dt=std::clamp(dt,0.,.1);

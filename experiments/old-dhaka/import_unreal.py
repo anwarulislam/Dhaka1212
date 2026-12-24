@@ -261,6 +261,12 @@ def build_scene(tag, data, stats):
     mesh.set_editor_property("static_materials", slots)
     require([mesh.get_material(i) for i in range(len(slots))] == assigned,
             f"{tag}: custom material assignment failed")
+    if tag == "Tea":
+        # The engine's Nanite placeholder renders magenta on a regular mesh.
+        # Hide the baked shopkeeper only after the live rig is registered.
+        set_material(tag, {"name": "KeeperHidden", "alphaMode": "MASK", "alphaCutoff": .5,
+                           "pbrMetallicRoughness": {"baseColorFactor": [0, 0, 0, 0]}},
+                     data, textures, None)
     require(ue.EditorAssetLibrary.save_directory("/Game/Compare/" + tag), f"Failed to save {tag}")
     stats["mesh"] = mesh.get_path_name()
     b = mesh.get_bounding_box()

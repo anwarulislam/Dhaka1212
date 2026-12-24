@@ -5,6 +5,7 @@
 #include "GameFramework/HUD.h"
 #include "GameFramework/PlayerController.h"
 #include "TeaWalk.h"
+#include "Karim.h"
 #include "DhakaCompare.generated.h"
 
 class ACameraActor;
@@ -39,6 +40,7 @@ struct FComparePhase
 struct FDhakaSmoke
 {
     int32 Frame=0, WalletBefore=0, WalletAfter=0, Cups=0;
+    int32 LastPoseCount=0;
     double LastTick=0, Carry=0;
     TeaWalk::Point Door, Counter;
     TArray<FString> Images;
@@ -61,13 +63,17 @@ public:
     ADhakaWalkController();
     virtual void BeginPlay() override;
     virtual void PlayerTick(float DeltaTime) override;
-    FString Prompt, Caption;
+    FString Prompt, Caption, Bearing;
     bool bMeasuring = false;
 
 private:
     friend class ADhakaCompareHUD;
     TOptional<FDhakaSmoke> Smoke;
     void TickSmoke();
+    bool bReplay=false;
+    int32 ReplayFrame=-50;
+    void CaptureReplay();
+    double PlayClock()const;
     void CaptureSmoke(const TCHAR* Stage, bool bExpectTea);
     bool ObserveSpeech();
     void FinishSmoke(FString Reason);
@@ -78,6 +84,10 @@ private:
     TArray<uint8> Grid;
     TeaWalk::Street Map;
     TeaWalk::Session Walk;
+    FKarim Keeper;
+    bool bHasKeeper=false;
+    int32 LiveClip=0;
+    double ClipStart=0, ClipEnd=0, IdleStart=0;
     double SpeechEnd = 0, Pitch = 0;
     bool bReady = false, bShowingTea = false, bAuto = false, bShot = false;
     TArray<FComparePhase> Phases;

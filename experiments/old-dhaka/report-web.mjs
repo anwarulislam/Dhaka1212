@@ -7,6 +7,7 @@ import {join,resolve,sep} from 'node:path'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {aggregate,checkRoute,readTimings} from './compare.mjs'
+import {assertKeeperImage} from './check-keeper-image.mjs'
 import {digest,inputs,matchesBrowserRun} from './snapshot.mjs'
 
 const dir=resolve(process.argv[2]||'tmp/compare12/baseline')
@@ -235,6 +236,7 @@ function matchedSection({shots,engines}){
     <div class="table" role="region" tabindex="0" aria-label="Static renderer timings"><table>
     <thead><tr><th>Scene</th><th>Renderer</th><th>Frames</th><th>FPS</th><th>p50 ms</th><th>p95 ms</th><th>Worst ms</th><th>Over 33.33 ms</th><th>Over 50 ms</th></tr></thead>
     <tbody>${table}</tbody></table></div>
+    ${repeatNote}
     <p class="notes">The street and sweep lasted five seconds each. The indoor views lasted four seconds each. The total uses all recorded intervals. Chrome measured time between animation frames. Unreal used elapsed time between controller ticks. Both include time spent waiting for the next frame. Neither measures GPU work directly.</p>
   </section>`
 }
@@ -256,7 +258,8 @@ function visitGallery(folder,matched){
   const result=JSON.parse(bytes.toString('utf8'))
   assert.equal(result.success,true)
   assert.equal(result.failure,'')
-  const expected=['street','camera','hud','approach','interior','greeting','purchase','returned','noCash','reset','boundary','screenshots']
+  const expected=['street','camera','hud','approach','interior','greeting','purchase','returned','noCash','reset','boundary','screenshots','poses','animation']
+  assert.ok(result.poseChanges>6&&result.maxMotionCm>.05,'Missing animation measurements')
   for(const key of expected)assert.equal(result.checks[key],true,'Missing or failed interaction check for '+key)
   assert.ok(Object.values(result.checks).every(value=>value===true),'An interaction check failed')
   const {walletBefore,walletAfter,cups,price,speechComponents}=result
@@ -273,6 +276,7 @@ function visitGallery(folder,matched){
   assert.deepEqual(Object.keys(run.smokeImages).sort(),steps.map(([id])=>id).sort())
   const buttons=steps.map(([id,label,caption],i)=>{
     const image=verifiedPng(nativeFile(result.screenshots[i]),run.smokeImages[id])
+    if(id==='greeting'||id==='purchase')assertKeeperImage(readFileSync(nativeFile(result.screenshots[i])))
     return `<button aria-pressed="${i===0}" data-caption="${caption}">
       <img src="${image}" alt=""><span><small>0${i+1}</small><b>${label}</b></span></button>`
   }).join('')
@@ -281,7 +285,7 @@ function visitGallery(folder,matched){
   return `<section id="visit" class="export">
     <div class="sup">Packaged Unreal ${run.engineVersion} &nbsp; / &nbsp; Interactive test &nbsp; / &nbsp; ${date}</div>
     <h2>Milk tea at Haji Tea House</h2>
-    <p>An automated player walked in from Tatibazar, spoke to Haji Karim, bought tea and walked back outside. Select a step to see the original capture, or enlarge the image to read the prompts.</p>
+    <p>An automated player walked in from Tatibazar, spoke to Haji Karim, bought tea and walked back outside. His gestures and mouth movements follow two Bangla recordings. Select a step to inspect the original frame.</p>
     <div class="tour">
       <figure>
         <button class="frame" aria-label="Enlarge the selected gameplay capture"><img id="visit-image" alt=""></button>
@@ -300,6 +304,7 @@ function visitGallery(folder,matched){
     <details><summary>What the packaged build verified</summary>
       <p>The game checked the camera, on-screen prompts, street and shop visibility, route boundaries and return position. It also declined a second purchase with only 19 taka available and reset the player to the starting state.</p>
       <p>Two separate audio components played Bangla dialogue with output muted. The test checked that each was playing and consuming audio data. It did not assess voice quality.</p>
+      <p>Haji Karim uses a 41-bone rig. The interactive test recorded ${number(result.poseChanges)} changes to the live mesh, with up to ${result.maxMotionCm.toFixed(1)} cm of movement from the resting pose. The outdoor crowd and vehicles remain fixed in this prototype.</p>
       <p>This walk used the same executable and scene files as the <a href="#native">separate rendering test</a>. Only the shop and its street surroundings are playable in this prototype. These six captures show interactions, with no frame rate measurement.</p>
     </details>
   </section>`
@@ -311,6 +316,16 @@ function matchedNotice({engines}){
 }
 
 const matched=process.env.DHAKA_NATIVE_RUN?verifiedPair(realpathSync(process.env.DHAKA_NATIVE_RUN)):null
+let repeatNote=''
+if(process.env.DHAKA_REPEAT_RUN){
+  const second=verifiedPair(realpathSync(process.env.DHAKA_REPEAT_RUN))
+  assert.ok(matched&&matched.run.nativeCsv!==second.run.nativeCsv,'A repeat requires two different measurements')
+  for(const key of ['engineVersion','inputs','executable','tbb','packs','importer','webCsv'])
+    assert.deepEqual(matched.run[key],second.run[key],'Repeat mismatch in '+key)
+  assert.ok(Date.parse(second.run.startedAt)>=Date.parse(matched.run.finishedAt),'Overlapping measurements')
+  const m=second.engines[1].data.overall
+  repeatNote=`<p><b>Repeat run</b> · With the same Unreal app and route, the second pass averaged ${m.fps.toFixed(2)} fps across ${number(m.frames)} intervals. The 95th percentile was ${m.p95.toFixed(2)} ms and the longest interval was ${m.worst.toFixed(2)} ms. The table above shows the first pass.</p>`
+}
 const visit=process.env.DHAKA_SMOKE_RUN?visitGallery(realpathSync(process.env.DHAKA_SMOKE_RUN),matched):''
 // Keep the Chrome-only fallback separate from both gameplay and native tests.
 function staticCheck(){
@@ -452,7 +467,7 @@ dialog img{object-fit:contain;max-height:82vh}
 <section class="hero">
 <div>
 <div class="sup">Tatibazar to Haji Tea House</div>
-<h1>${title}</h1>
+<h1>${matched?'Old Dhaka in <strong>Unreal Engine.</strong>':title}</h1>
 <p>We played the same route in Chrome and the installed Electron game on an ${escape(host.cpu)}. Both used ${width} × ${height} pixels, ${escape(settings.quality)} graphics and daylight.</p>
 <div class="stats">${fpsCards}</div>
 </div>
@@ -463,6 +478,7 @@ dialog img{object-fit:contain;max-height:82vh}
 </figure>
 </section>
 ${matched?matchedNotice(matched):'<div class="hold"><b>Unreal Engine 5 · Pending</b><p>Both builds use Three.js and WebGL 2. We still need to run the same route in a packaged Unreal build on this machine before we can compare engines.</p></div>'}
+${matched?'<p class="notes"><b>Development decision</b> · Keep instant web play and the existing desktop game. The static test cannot predict how Unreal will handle a busy road. Test one moving vehicle, traffic and pedestrian AI on the same street before committing to a citywide port.</p>':''}
 ${visit}
 <section><h2>${visit?'Chrome and Electron on High':'Frame timing by scene'}</h2>
 <p class="notes">Each scene ran ${repeats===2?'twice':repeats+' time(s)'} per build. A lower frame time is smoother. The middle frame time is p50. At p95, 95% of intervals were this short or shorter.</p>
