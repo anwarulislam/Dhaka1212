@@ -19,10 +19,14 @@ function set(object,geo){
   object.geometry=geo
   old.dispose()
 }
-function districtMesh(city,centre,road,paint,walk,bank){
+// Stream one complete replacement at a time. Retain the old road surface
+// while generating the next one so curbs, markings and asphalt swap together.
+export function* districtMesh(city,centre){
   const deck=new Batch(),marks=new Batch(),paving=new Batch(),rail=new Batch()
   const junctions=new Set(),distances=[]
+  let stepCount=0
   for(const edge of city.nearby(centre.x,centre.z,315)){
+    if(++stepCount%6===0)yield
     const {start:a,end:b,length:l,rank}=edge,w=edge.width*.5
     const depth=projection(centre.x,centre.z,edge).distance
     if(depth>306)continue
@@ -36,14 +40,14 @@ function districtMesh(city,centre,road,paint,walk,bank){
     const start=a.links.length>2?Math.max(...a.links.map(v=>v.width))*.56+1:0
     const end=b.links.length>2?Math.max(...b.links.map(v=>v.width))*.56+1:0
     const nearby=city.nearby((a.x+b.x)*.5,(a.z+b.z)*.5,l/2+14)
+    // All markings on this edge use the same set of crossing streets.
+    const conflicts=rank>0&&nearby.filter(q=>{
+      if(q===edge||q.width<edge.width)return false
+      if(q.width===edge.width&&q.id>edge.id)return false
+      if((q.start===a||q.start===b||q.end===a||q.end===b)&&Math.abs(u*q.dx+v*q.dz)/q.length>.92)return false
+      return true
+    })
     const stripe=(s,e,t,r,col)=>{
-      if(e<=s)return
-      const conflicts=nearby.filter(q=>{
-        if(q===edge||q.width<edge.width)return false
-        if(q.width===edge.width&&q.id>edge.id)return false
-        if((q.start===a||q.start===b||q.end===a||q.end===b)&&Math.abs(u*q.dx+v*q.dz)/q.length>.92)return false
-        return true
-      })
       for(let q=s;q<e;q+=3.6){
         const end=Math.min(q+3.6,e),[x,,z]=pt((q+end)/2,t,0)
         if(conflicts.some(e=>projection(x,z,e).distance<e.width*.5+.16))continue
@@ -100,6 +104,7 @@ function districtMesh(city,centre,road,paint,walk,bank){
     }
   }
   for(const p of junctions){
+    if(++stepCount%32===0)yield
     const radius=Math.max(...p.links.map(e=>e.width))*.5
     const pt=a=>[p.x+Math.cos(a)*radius,0,p.z+Math.sin(a)*radius]
     for(let j=0;j<24;j++)distances.push(0,radius)
@@ -107,15 +112,20 @@ function districtMesh(city,centre,road,paint,walk,bank){
   }
   // Reflector's projection expects a plane facing +Z locally. Reuse world
   // UVs across all overlapping street pieces to keep junctions seamless.
+  yield
   const geo=deck.geometry()
   geo.setAttribute('laneDist',new T.Float32BufferAttribute(distances,2))
-  const sidewalk=paving.geometry()
-  const v=sidewalk.attributes.position,uvs=sidewalk.attributes.uv
-  for(let i=0;i<v.count;i++)uvs.setXY(i,v.getX(i)/3+v.getY(i),v.getZ(i)/3+v.getY(i))
   const {position,uv}=geo.attributes
   for(let i=0;i<position.count;i++)uv.setXY(i,position.getX(i)/342,-position.getZ(i)/342)
   geo.rotateX(Math.PI/2)
-  set(road,geo);set(paint,marks.geometry());set(walk,sidewalk);set(bank,rail.geometry())
+  yield
+  const sidewalk=paving.geometry()
+  const v=sidewalk.attributes.position,uvs=sidewalk.attributes.uv
+  for(let i=0;i<v.count;i++)uvs.setXY(i,v.getX(i)/3+v.getY(i),v.getZ(i)/3+v.getY(i))
+  yield
+  const markings=marks.geometry()
+  yield
+  return {geo,sidewalk,markings,railing:rail.geometry()}
 }
 function terrain(scene,city,maps){
   const field=mesh(scene,new T.MeshLambertMaterial({color:0x80705a,map:maps[0]}))
@@ -166,14 +176,31 @@ export async function cityRoads(scene,city){
   const walk=mesh(scene,new T.MeshLambertMaterial({vertexColors:true,map:grit,color:new T.Color(1.6,1.6,1.6),side:T.DoubleSide}))
   const bank=mesh(scene,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
   const land=terrain(scene,city,maps),metro=createMetro(scene,grit),cricket=createCricket(scene,grit)
-  let x=Infinity,z=Infinity
+  let centre=null,pending=null
   return (dt,g)=>{
     const rain=weather(dt,g),p=g.pos
-    const refresh=(p.x-x)**2+(p.z-z)**2>58**2
-    if(refresh){
-      x=p.x;z=p.z;districtMesh(city,p,asphalt.road,marks,walk,bank)
+    const delta=centre?(p.x-centre.x)**2+(p.z-centre.z)**2:Infinity
+    const jumped=delta>74**2
+    if(jumped||!pending&&delta>46**2){
+      const target={x:p.x,z:p.z}
+      pending={target,build:districtMesh(city,target)}
     }
-    land(p,g.time,refresh);metro(dt,g);cricket(dt,g)
+    let refresh=false
+    if(pending){
+      // A teleport has no existing scenery to keep. Otherwise budget
+      // ~1 ms per frame, with 28 m of travel to spare at motorway speeds.
+      const deadline=performance.now()+1
+      do{
+        const {value,done}=pending.build.next()
+        if(done){
+          set(asphalt.road,value.geo);set(marks,value.markings)
+          set(walk,value.sidewalk);set(bank,value.railing)
+          centre=pending.target;pending=null;refresh=true
+          break
+        }
+      }while(jumped||performance.now()<deadline)
+    }
+    land(centre,g.time,refresh);metro(dt,g);cricket(dt,g)
     asphalt(g.time,rain,g.settings.quality)
   }
 }

@@ -102,6 +102,12 @@ function heritage(b,a){
   }
 }
 
+// Keep a clear bay for a playable store, including its projecting sign.
+function canopy(a,draw){
+  if(!a.storeWidth)return draw(0,a.w)
+  const w=(a.w-a.storeWidth)/2
+  for(const s of [-1,1])draw(s*(a.w-w)/2,w)
+}
 function courtyard(b,a){
   const {w,n,seed,h,floors,wall,glass,trim}=a
   const span=w/n,screen=seed%3===0,side=seed%2?1:-1
@@ -115,12 +121,15 @@ function courtyard(b,a){
     edge(b,x-p*.5,.04,.139,4.41,.049,onyx,'trim',-.3)
   }
   b.box(0,.02,-.02,w,.143,1.42,0x938775,'plaster')
-  b.box(0,3.37,.53,w+.045,.261,1.97,onyx)
-  b.box(0,3.652,.43,w,.752,1.22,glass?onyx:trim,glass?'trim':'battens')
-  const logo=a.logo
-  const width=Math.min(w*.68,6.25)
-  b.box(0,3.125,1.551,width,1.424,.208,onyx)
-  b.panel(0,3.15,1.662,width-.063,1.374,'front'+logo)
+  canopy(a,(x,span)=>{
+    b.box(x,3.37,.53,span+.045,.261,1.97,onyx)
+    b.box(x,3.652,.43,span,.752,1.22,glass?onyx:trim,glass?'trim':'battens')
+  })
+  if(!a.storeWidth){
+    const width=Math.min(w*.68,6.25)
+    b.box(0,3.125,1.551,width,1.424,.208,onyx)
+    b.panel(0,3.15,1.662,width-.063,1.374,'front'+a.logo)
+  }
   const rim=glass?trim:pearl
   for(const s of [-1,1])edge(b,s*(w/2-.39),.124,.774,4.406,.51,rim,glass?'trim':'battens',-.32)
   for(let k=0;k<floors;k++){
@@ -278,9 +287,10 @@ function luxuryTrim(b,f,a,rnd){
   const downlights=Math.max(3,Math.round(w/1.95))
   for(let i=0;i<downlights;i++){
     const x=w*((i+.5)/downlights-.5)
+    if(a.storeWidth&&Math.abs(x)<a.storeWidth*.5+.1)continue
     f.box(x,3.32,1.156,.169,.055,.23,0xffdd94,'lamp')
   }
-  b.box(0,3.38,1.52,w,.035,.03,0xffca7f,'lamp')
+  canopy(a,(x,span)=>b.box(x,3.38,1.52,span,.035,.03,0xffca7f,'lamp'))
   if(glass){
     const side=seed%2?1:-1
     if(seed%3===0){

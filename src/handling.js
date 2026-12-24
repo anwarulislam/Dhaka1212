@@ -15,15 +15,16 @@ export function suspension(){
 export function drive(s,body,speed,{throttle,turn,boost,brake,rain,courier},dt){
   const bike=body.type==='bike',pedal=body.type==='rickshaw',bus=body.type==='bus'
   const [base,lock,power,stopping,gears]=tuning[body.type]??tuning.sedan
+  const engine=(body.tune?1.19:1)*(1-(body.damage||0)*.43)
   const fast=Math.abs(speed),v=fast/body.max,reverse=throttle*speed<0
   const braking=brake||reverse
   const wet=rain?.81:1,coast=(pedal?.75:1.55)+v*v*(bus?3:pedal?1.9:5.8)
-  let max=body.max*(boost?1.14:.86)*(bike&&courier?1.08:1)
+  let max=body.max*engine*(boost?1.14:.86)*(bike&&courier?1.08:1)
   if(braking){
     speed=Math.sign(speed)*Math.max(0,fast-dt*stopping*wet*(brake?1:.84))
   }else{
     // Releasing boost should coast gently back down to the cruising limit.
-    let next=speed+dt*throttle*power*(boost?1.28:1)*(rain?.91:1)
+    let next=speed+dt*throttle*power*engine*(boost?1.28:1)*(rain?.91:1)
     next=Math.sign(next)*Math.max(0,Math.abs(next)-dt*coast)
     if(fast>max)max=Math.max(max,fast-6.5*dt)
     speed=clamp(next,pedal?-2:-7,max)

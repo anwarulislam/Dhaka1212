@@ -4,6 +4,11 @@ export class Mixer {
   constructor() {
     this.clips={}
     this.voice=new Audio()
+    this.foley={}
+    for(const id of ['shop','door']){
+      this.foley[id]=new Audio(assetUrl('audio/'+id+'.mp3'))
+      this.foley[id].preload='none'
+    }
     this.ad=new Audio(assetUrl('audio/ad.mp3'))
     for(const id of ['theme','engine','rain','city','rock','folk']){
       const a=this.clips[id]=new Audio(assetUrl('audio/'+id+'.mp3'))
@@ -16,7 +21,7 @@ export class Mixer {
       this.bus=this.ctx.createGain()
       this.bus.connect(this.ctx.destination)
       this.gains={}
-      for(const a of [this.voice,this.ad])this.ctx.createMediaElementSource(a).connect(this.bus)
+      for(const a of [this.voice,this.ad,...Object.values(this.foley)])this.ctx.createMediaElementSource(a).connect(this.bus)
       for(const [k,a] of Object.entries(this.clips)){
         const g=this.gains[k]=this.ctx.createGain()
         g.gain.value=0
@@ -60,15 +65,21 @@ export class Mixer {
     const rpm=game?.motion?.rpm??0
     this.clips.engine.playbackRate=game?.onBoat?.6+Math.min(s,32)*.029:game?.type==='bike'?.69+rpm*1.14:game?.type==='bus'?.52+rpm*.53:.6+rpm*.76
     set(this.gains.engine,inGame&&game.type!=='foot'&&game.type!=='rickshaw'&&!game.onTrain?(.72+Math.min(1.4,s*.09))*duck:0)
-    set(this.gains.rain,inGame&&game.rain?3.8:0)
-    const vol=opts.music/100*duck
+    const inside=game?.shops?.inside
+    set(this.gains.rain,inGame&&game.rain?(inside?.35:3.8):0)
+    const vol=opts.music/100*duck*(inside?.3:1)
     set(this.gains.theme,(inGame?(game.radio===1?.23:0):.31)*vol)
     set(this.gains.rock,inGame&&game.radio===2?.38*vol:0)
     set(this.gains.folk,inGame&&game.radio===3?.58*vol:0)
-    set(this.gains.city,inGame?1.8*duck:.19)
+    set(this.gains.city,inGame?(inside?.46:1.8)*duck:.19)
   }
   effect(kind){
     if(!this.ctx)return
+    if(this.foley[kind]){
+      const s=this.foley[kind]
+      s.currentTime=0;s.volume=.75;s.play().catch(()=>{})
+      return
+    }
     const impact=kind==='crash',horn=kind==='horn',siren=kind==='siren'
     const t=this.ctx.currentTime, length=impact?.27:horn?.29:siren?.54:.055
     for(const hz of horn?[390,486]:[impact?147:siren?623:645]){

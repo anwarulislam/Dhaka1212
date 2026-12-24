@@ -2,13 +2,13 @@
 
 *Everybody has a price. Even the city.*
 
-[**Play DHAKA 1212 in your browser**](https://games.anwar.bd/dhaka-1212/) · [Browse Anwar Games](https://games.anwar.bd/)
+[**Play DHAKA 1212 in your browser**](https://games.anwar.bd/dhaka-1212/) · [Watch gameplay](https://games.anwar.bd/gameplay.mp4) · [Browse Anwar Games](https://games.anwar.bd/)
 
 An original single-player crime game with an open map of Dhaka and a separate fictional story district. A three-way robbery has gone wrong. Rafi has a passenger’s phone, Nila has a lead, and Babu has disappeared.
 
 ## Play online
 
-Choose **Play now** on the games page, then **Explore Dhaka** for free roam. The browser version needs WebGL 2. A keyboard and mouse give access to the full controls. Touch controls support driving, walking and fast travel. On a phone, try landscape view. Progress stays in the current browser profile.
+Choose **Play now** on the games page, then **Explore Dhaka** for free roam. The browser version needs WebGL 2. A keyboard and mouse give access to the full controls. Touch controls support driving, walking, fighting, shopping and fast travel. On a phone, try landscape view. Progress stays in the current browser profile.
 
 ## Download for offline play
 
@@ -28,7 +28,23 @@ Each standalone build includes the engine, city, fonts and audio and works offli
 
 [Compare the streets, crew and garage locally](preview/Street-Comparison.html) · [View the road network](preview/Network.jpg)
 
-## Explore Dhaka in version 0.4
+## Street life in version 0.5
+
+In **Explore Dhaka**, open **M → Walk-in shops**, choose a business and set a route or use **Fast travel**. Press **F** to park, walk toward the glass doors and press **E** to enter. Walk around with **WASD** and drag to look around. Press **E** again to approach the shopkeeper. Select an item or choose **Talk** to ask about local news, work or a discount. **Esc** steps back from the counter and a second press takes you outside.
+
+| Business | What you can do |
+| --- | --- |
+| Haji Tea House · Old Dhaka | Buy milk tea to heal, eat singara or tehari for a sprint boost, or meet a fixer for an extra police connection. |
+| Byte Bazaar · Gulshan | Install the police scanner, earn followers on close passes with the dash camera, or get 25% more per delivery with the courier app. |
+| Mirpur Motors · Mirpur | Park the ride you want to work on outside. Repair crash damage, tune the engine, fit monsoon tyres or choose a paint finish. |
+
+At the counter, click or tap any choice, or use the **arrow keys** and **Enter**. Choose **Deliver** for a timed courier run. Follow the amber route, stop by the customer and press **E** to hand over the parcel on foot or from a vehicle. Fast travel is unavailable during a delivery. Use **P** to cancel. Make two drops or switch to Babu before entering and ask for a better price to get 10% off until you leave.
+
+Your free-roam wallet saves cash, connections, followers, completed deliveries and installed electronics on this device. Vehicle changes last for the current session. Story saves, desktop saves and browser profiles are separate.
+
+To take an occupied ride, approach the front or driver’s side of slow or stopped traffic **on foot**. Press **F** when *Pull out driver* appears. The driver can fight back and witnesses can flee. Use **J** to punch, hold **K** to block or press **F** again to drive away. A police pursuit starts when you pull someone out. Only sedans have animated hinged doors.
+
+## Explore Dhaka
 
 Choose **Explore Dhaka** for city free roam. Press **M**, select a district and click **Fast travel**. For the three updated areas, try these routes.
 
@@ -44,7 +60,7 @@ Press **F** once, even at speed. The vehicle brakes, parks and lets you out. You
 
 Approach a pedestrian on foot and face them. When the punch prompt appears, **left-click** or press **J**. Hold **J** to chain up to three punches. Hold **K** to block. Pedestrians can fight back or flee. A hit can bring the police. Story contacts and vendors are protected.
 
-Press **M** to open the map. Choose one of 30 destinations or click a road for a GPS route. Use the mouse wheel to zoom, drag to pan, and select **All** for the entire network. **My location** takes you back to your street. Press **M** to follow the route yourself, or select **Fast travel** when the police are off your trail. Try **Hatirjheel** to reach [Modhubag Bridge](preview/Hatirjheel-Bridge.jpg), or head north to Uttara for a long ride. Use **V** to cycle between dynamic weather, sunset, monsoon, night and daylight.
+Press **M** to open the map. Choose a district or shop or click a road for a GPS route. Use the mouse wheel to zoom, drag to pan, and select **All** for the entire network. **My location** takes you back to your street. Press **M** to follow the route yourself, or select **Fast travel** when the police are off your trail. Try **Hatirjheel** to reach [Modhubag Bridge](preview/Hatirjheel-Bridge.jpg), or head north to Uttara for a long ride. Use **V** to cycle between dynamic weather, sunset, monsoon, night and daylight.
 
 To start on foot, choose **Crew & garage → Crew**, pick Rafi, Nila or Babu, choose a starting area and select **Walk in free roam**. **Portrait view** lets you inspect faces. Drag to orbit, scroll to zoom and use the arrow keys to switch models. To drive, open the **Garage** tab, pick a vehicle and paint, then select **Drive in free roam**. Your last choice carries over to **Explore Dhaka**.
 
@@ -54,7 +70,7 @@ Press **L** in the street to freeze time and enter photo mode. Drag to orbit and
 
 Choose **Play story** for the six existing chapters on the smaller fictional map. Choose **Story district** to visit that same map with its side jobs unlocked. Hold **W** to ride forward, then brake with **Space** as the gold marker approaches. Stop near the tea stall on the left. Press **E** when *Talk to Nila* appears. The amber line on your map follows open roads. The floating marker shows straight-line distance.
 
-Story progress saves at each objective. **Continue story** loads the most recent checkpoint. **Settings → Restart story** clears it after confirmation. Finishing the story opens free roam in the story district. **Explore Dhaka** and **Story district** both leave your story checkpoint intact. Browser and app saves are separate. Free-roam earnings last for the session.
+Story progress saves at each objective. **Continue story** loads the most recent checkpoint. **Settings → Restart story** clears it after confirmation. Finishing the story opens free roam in the story district. **Explore Dhaka** and **Story district** both leave your story checkpoint intact.
 
 ## Controls
 
@@ -65,13 +81,13 @@ Story progress saves at each objective. **Continue story** loads the most recent
 | ← / → | Steer or turn the camera on foot |
 | Space | Brake, jump on the train, or stop the safe dial |
 | Shift | Boost or sprint |
-| E | Talk, investigate, take a picture, or start a job |
-| F | Brake and exit, or enter a nearby parked vehicle |
+| E | Enter a shop, talk, hand over a parcel or interact with an objective |
+| F | Brake and exit, enter a vehicle or pull out a driver |
 | J / left-click | Punch on foot. Hold J for a combo. |
 | K | Hold to block on foot |
 | 1 / 2 / 3 | Switch to Rafi, Nila or Babu |
 | M | City map. Scroll to zoom, drag to pan when zoomed in, click to set a waypoint in free roam, and right-click to clear it. |
-| P | Open the local news feed and review Nila’s photograph |
+| P | View the local feed, review Nila’s photograph or cancel a delivery |
 | B | Spend one connection to clear police heat |
 | T / H | Change radio station or sound the horn |
 | C / drag | Switch camera or look around |
@@ -107,11 +123,11 @@ The free-roam map uses [OpenStreetMap contributor data](https://www.openstreetma
 
 The offline map database is distributed under ODbL 1.0. See the [notice and data files](public/dhaka/NOTICE.txt). To rebuild the database, run `node scripts/compile-dhaka.mjs` followed by `node src/city-build-compile.mjs`. This requires the source vector tiles. Rebuilding the database is optional for both development and play.
 
-This build is a playable vertical slice with stylized 3D models, procedural scenery, arcade handling and simplified traffic. The story, races, heist and other jobs remain in the separate story district. Much of the waterfront, forest and factory scenery is decorative. The rail chase and speedboat run have dedicated courses. The three playable characters have higher-detail faces, hands, wardrobes and rigs than the background crowds. Hair, hands and clothing can clip in some poses, particularly during a sprint or when gripping handlebars. Distant traffic uses simplified geometry. The switch to detailed models can be visible. Bus passengers are illustrated on the side windows. Shop and vehicle reflections are approximate. Combat covers basic unarmed street fights. Building interiors are inaccessible. The Bangla dialogue uses generated voices. Some words, especially in Nila’s photography and police lines, have uneven pronunciation. Settings include separate voice volume and Bangla or English dialogue subtitles. The main interface is English.
+This build is a playable vertical slice with stylized 3D models, procedural scenery, arcade handling and simplified traffic. The story, races and heist remain in the separate story district. Much of the waterfront, forest and factory scenery is decorative. The rail chase and speedboat run have dedicated courses. The three playable characters have higher-detail faces, hands, wardrobes and rigs than the background crowds. Hair, hands and clothing can clip in some poses, particularly during a sprint or when gripping handlebars. Distant traffic uses simplified geometry. The switch to detailed models can be visible. Bus passengers are illustrated on the side windows. Shop and vehicle reflections are approximate. Combat covers basic unarmed street fights. The three marked businesses open into separate walkable rooms with a static view outside. Other buildings have decorative storefronts. The shopkeepers use gestures and text replies. The Bangla story dialogue uses generated voices. Some words, especially in Nila’s photography and police lines, have uneven pronunciation. Settings include separate voice volume and Bangla or English dialogue subtitles. The main interface is English.
 
 ## Graphics
 
-High caps free roam at 1,600 pixels wide and the story district at 1,900. The signed Mac build averaged 23.5 to 25.3 frames per second at the three free-roam starting points on the development Mac in a short stationary test. Moving through the city can change that rate. Select Performance in Settings for a lighter workload. Ultra increases that cap to 2,880 with stronger anti-aliasing. Both use HDR lighting, reflections, contact shadows, bloom and tyre spray. Performance reduces the maximum width to 1,240 and skips the reflection and finishing passes. The garage has its own lighting and model viewer.
+High caps free roam at 1,600 pixels wide and the story district at 1,900. In free roam, High adjusts the resolution of the 3D scene under sustained load, in two steps down to 75% on each axis. It restores detail when performance recovers. The HUD and photo mode retain their usual resolution. Ultra increases the cap to 2,880. High and Ultra use HDR lighting, reflections, contact shadows, bloom and tyre spray. Performance reduces the maximum width to 1,240 and skips the reflection and finishing passes. The garage has its own lighting and model viewer.
 
 ## Development
 
@@ -133,9 +149,12 @@ The Apple silicon job normally builds on an Intel Mac and verifies the ARM64 exe
 | `node scripts/free-roam.mjs` | Verify all three crew portraits and the five garage vehicles. Enter the Mirpur cricket ground on foot and test weather and photography. |
 | `node scripts/districts.mjs` | Capture all three free-roam district starts. |
 | `node scripts/city-mac.mjs` | Run the packaged game with an isolated profile. Check each district, take a screenshot and time 80 animation frames. |
-| `node scripts/district-reel.mjs` | Record this release’s guided tour. It steps the game at 24 frames per second, captures actual rendered frames and mixes in the existing game theme using FFmpeg. |
+| `node scripts/district-reel.mjs` | Record the district tour. It steps the game at 24 frames per second, captures actual rendered frames and mixes in the existing game theme using FFmpeg. |
 | `node scripts/human-occlusion.mjs` | Optionally regenerate the character shadow data with Blender on the system path. The build includes the baked results. |
 | `node scripts/dhaka.mjs` | Check the expanded map, travel, braking to exit, walking, re-entry and switching worlds in Chrome. |
+| `node scripts/shops.mjs` | Test shopping, conversation, courier pay, job cancellation and saving. Pass a public game URL or `mac` to test the packaged Apple silicon build. |
+| `node scripts/takeover.mjs` | Approach a driver, pull them out, punch and steal the sedan. Accepts a game URL or `mac` for the packaged Apple silicon game. |
+| `node scripts/bake-storefronts.mjs` | Render the three shop window textures from their interiors on the local development server. |
 | `node scripts/melee.mjs` | Walk up to a pedestrian, punch, follow with a combo and block in Chrome. |
 | `node scripts/city-reel.mjs` | Record the walking and combat demo with the included theme. Requires FFmpeg. |
 | `node scripts/playthrough.mjs` | Test the running development game in Chrome. The script drives to the first stop, runs the rooftop sequence, and jumps between distant objective locations to verify interactions, the ending and free-roam activities. |

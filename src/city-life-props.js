@@ -5,6 +5,7 @@ import {closestPier} from './metro-corridor.js'
 import {Batch} from './streetlife-geometry.js'
 import {atlas,rigPole,cables,tree,cart,flutter} from './streetlife.js'
 import {decalTexture} from './world.js'
+import {shopSites} from './shop-stock.js'
 
 function seeded(n){
   let seed=Math.imul(n,31337)+856
@@ -80,6 +81,7 @@ function bridgeLamp(column,light){
 
 export function createStreetProps(scene,city,graph){
   const rand=seeded(1212),map=atlas(rand)
+  const stores=shopSites(city)
   paintDistrictProps(map,seeded(7273))
   const solid=new T.MeshLambertMaterial({map,side:T.DoubleSide,vertexColors:true})
   const leaves=new T.MeshLambertMaterial({map,side:T.DoubleSide,vertexColors:true,alphaTest:.37})
@@ -191,6 +193,9 @@ export function createStreetProps(scene,city,graph){
             const q=point(t+f*step,.61)
             if(t+f*step>b||!isOpen(q))continue
             const type=f===.534?((i+(side===1?1:0))%3===1?'tree':'palm'):'bed'
+            // A flower bed extends 2.1 m each side of its centre. Keep a
+            // walking lane between the curb and a playable doorway.
+            if(type==='bed'&&stores.some(({door})=>(door.x-q.x)**2+(door.z-q.z)**2<3.6**2))continue
             out.push({...q,type,dx:dx*side,dz:dz*side,style:(i+1)%3})
           }
         }else{

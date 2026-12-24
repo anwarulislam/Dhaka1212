@@ -28,7 +28,7 @@ const fall=t=>ease(t/.327)*(1-ease((t-1.02)/.63))
 export function createCombat(g,scene,actors,isWalkable=()=>true){
   const crowd=[],active=new Map()
   let refresh,queued,player,lastMove,guard,lastDamage,down,aim,previousHit
-  function reset(){
+  function reset(health=100){
     for(const actor of active.keys()){
       actor.userData.engaged=false
       actor.userData.detour=false
@@ -37,12 +37,12 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
     active.clear();crowd.length=0
     refresh=0;queued=-Infinity;player=null;lastMove=-Infinity
     guard=0;lastDamage=previousHit=-Infinity;down=null;aim=0
-    Object.assign(g,{health:100,hits:0,canHit:false,hitFlash:0,fighting:false,
+    Object.assign(g,{health,hits:0,canHit:false,hitFlash:0,fighting:false,
       blocking:false,combo:0,knockedOut:false})
   }
   reset()
   function attack(){
-    if(g.type==='foot'&&!g.knockedOut&&!g.heist?.busy&&!g.viewfinder&&!g.onTrain&&!g.onBoat){
+    if(g.type==='foot'&&!g.takeover?.busy&&!g.knockedOut&&!g.heist?.busy&&!g.viewfinder&&!g.onTrain&&!g.onBoat){
       queued=g.time+.24;refresh=0
     }
   }
@@ -50,7 +50,11 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
   // counter or story character can use the same rig without becoming a target.
   function findPeople(){
     crowd.length=0
-    scene.traverseVisible(a=>{
+    // The free-roam roster already tracks visible street actors, including
+    // displaced drivers. Avoid walking the entire city scene graph.
+    if(g.traffic?.walkers){
+      for(const a of g.traffic.walkers)if(a.visible&&a.userData.street&&a.userData.fight&&!a.userData.protected)crowd.push(a)
+    }else scene.traverseVisible(a=>{
       if(a.userData.street&&a.userData.fight&&!a.userData.protected)crowd.push(a)
     })
     refresh=g.time+.225
@@ -65,7 +69,7 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
   function pick(yaw,range,arc){
     let best=null,score=Infinity
     for(const obj of crowd){
-      if(!obj.visible||!obj.parent||active.get(obj)?.knockdown!=null)continue
+      if(!obj.visible||!obj.parent||!obj.userData.street||active.get(obj)?.knockdown!=null)continue
       const p=obj.position,dx=p.x-g.pos.x,dz=p.z-g.pos.z
       if(Math.abs(dx)>range||Math.abs(dz)>range)continue
       const d=Math.hypot(dx,dz)
@@ -83,6 +87,17 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
     obj.userData.engaged=true
     active.set(obj,state)
     return state
+  }
+  function confront(obj){
+    // A displaced driver confronts the player, but pulling someone out is
+    // not itself a completed punch or an automatic knockout.
+    const s=engage(obj,'fight')
+    s.next=g.time+.89
+    s.until=g.time+7
+    findPeople()
+    for(const witness of crowd){
+      if(!active.has(witness)&&distance(witness.position,obj.position)<5.75&&present(witness))engage(witness,'flee')
+    }
   }
   function release(obj){
     obj.userData.engaged=false
@@ -245,7 +260,7 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
     const t=g.time
     if(t>=refresh)findPeople()
     const foot=g.type==='foot'&&!g.onBoat&&!g.onTrain
-    const ready=foot&&!g.heist?.busy&&!g.viewfinder&&!g.knockedOut
+    const ready=foot&&!g.takeover?.busy&&!g.heist?.busy&&!g.viewfinder&&!g.knockedOut
     g.hitFlash=Math.max(0,g.hitFlash-dt*3.3)
     if(!g.knockedOut&&t-lastDamage>7.4)g.health=Math.min(100,g.health+dt*6.5)
     if(!foot&&!g.onBoat&&!g.onTrain)driveBy(dt)
@@ -301,5 +316,5 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
     }
     actor.userData.fight(pose)
   }
-  return {reset,attack,update}
+  return {reset,attack,update,confront,release}
 }

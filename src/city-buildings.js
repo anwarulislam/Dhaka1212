@@ -4,6 +4,7 @@ import {makeAtlas} from './arch-atlas.js'
 import {design,shell,trim} from './city-build-facades.js'
 import {cityBackdrop,loadFootprints} from './city-build-footprints.js'
 import {frontages,CELL,random} from './city-build-plots.js'
+import {shopSites} from './shop-stock.js'
 export {loadFootprints}
 
 // Cache the atlas between entries to free roam. Tiles carry only geometry,
@@ -29,20 +30,36 @@ function blockDistance(x,z,ix,iz){
 export function createBuildings(scene,city){
   painted??=districtAtlas(makeAtlas(random(27512719)))
   const {map,tiles}=painted
+  const stores=shopSites(city)
   const material=streetMaterial(scene,map)
   const active=new Map(),shopLights=doorstepLights(scene)
   function bake(ix,iz){
     const lots=frontages(city,ix,iz).map(design)
     const b=new Block(tiles)
     cityBackdrop(b,city,ix,iz)
-    for(const lot of lots)shell(b,lot)
+    for(const lot of lots){
+      // Playable stores are centred on their host parcel. Split the existing
+      // shop bays around that entrance before baking signs, stalls and lights.
+      if(stores.some(({wall})=>Math.abs(wall.x-lot.x)<.1&&Math.abs(wall.z-lot.z)<.1)){
+        lot.storeWidth=4.9
+        if(!lot.upscale)for(const bay of lot.shops){
+          bay.sw=(lot.w-lot.storeWidth)/2
+          bay.x=Math.sign(bay.x)*(lot.storeWidth+bay.sw)/2
+        }
+      }
+      shell(b,lot)
+      if(lot.storeWidth&&!lot.upscale)b.box(0,0,-.11,lot.storeWidth,4.36,.32,lot.trim,'plaster')
+    }
     const name='Dhaka '+ix+' / '+iz
     const mesh=geometry(scene,b,material,name,false)
     return {name,lots,mesh,ix,iz}
   }
-  function detail(tile){
+  function* detail(tile){
     const b=new Block(tiles),f=new Block(tiles)
-    for(const a of tile.lots)trim(b,f,a)
+    for(const a of tile.lots){
+      trim(b,f,a)
+      yield
+    }
     tile.trim=geometry(scene,b,material,tile.name+' balconies and storefronts',true)
     tile.goods=geometry(scene,f,material,tile.name+' shop goods',false)
     if(tile.goods)tile.goods.layers.set(1)
@@ -72,6 +89,8 @@ export function createBuildings(scene,city){
         if(tile.mesh){tile.mesh.visible=d<=237;tile.mesh.castShadow=d<68}
         if(tile.trim)tile.trim.visible=d<=70
         if(tile.goods)tile.goods.visible=d<=48
+        // Abandon a partially prepared detail pass when turning away.
+        if(tile.pending&&d>78)tile.pending=null
         if(tile.ready&&d>110){
           dispose(tile.trim);dispose(tile.goods)
           tile.trim=null;tile.goods=null;tile.ready=false
@@ -83,27 +102,34 @@ export function createBuildings(scene,city){
         if(d>237)continue
         const key=iz*10000+ix
         const current=active.get(key)
-        if(!current||(!current.ready&&d<=73))queue.push({ix,iz,key,d})
+        if(!current||(!current.ready&&d<=78))queue.push({ix,iz,key,d})
       }
       queue.sort((a,b)=>b.d-a.d)
     }
     if(!queue.length){if(delta>7.5)shopLights.paint(active,x,z);return}
     // On a teleport finish all shells before drawing. While driving, bake
     // at most a few milliseconds of new cells per frame in nearest order.
-    const deadline=performance.now()+2.1
+    const deadline=performance.now()+1.1
     do{
-      const {ix,iz,key,d}=queue.pop()
+      const {ix,iz,key,d}=queue.at(-1)
       let tile=active.get(key)
       if(!tile){
         tile=bake(ix,iz)
         active.set(key,tile)
         if(tile.mesh)tile.mesh.castShadow=d<68
       }
-      if(d<=73&&!tile.ready){
-        detail(tile)
+      if(d<=78&&!tile.ready){
+        // Keep the shell visible while authoring the close-up mesh, then
+        // install the entire block at once. Finishing nearby lots takes
+        // priority over beginning the next distant tile.
+        tile.pending??=detail(tile)
+        if(!tile.pending.next().done)continue
+        tile.pending=null
+        if(tile.trim)tile.trim.visible=d<=70
         if(tile.goods)tile.goods.visible=d<=48
       }
-    }while(queue.length&&(jump||queue.at(-1).d<65||performance.now()<deadline))
+      queue.pop()
+    }while(queue.length&&(jump||queue.at(-1).d<55||performance.now()<deadline))
     if(delta>7.5||!queue.length)shopLights.paint(active,x,z)
     shopLights.adjust(blackout)
   }

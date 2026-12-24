@@ -138,9 +138,11 @@ $('free').onclick=()=>launch(false)
 $('districtPlay').onclick=()=>launch(false,null,false)
 $('garage').onclick=openGarage
 $('settings').onclick=()=>panel('settings')
-const keys=[['W A S D','Drive or walk'],['← →','Turn camera on foot'],['J / Click','Punch'],['K','Hold to block'],['Shift','Sprint / boost'],['Space','Handbrake'],['F','Enter / brake and exit'],['E','Interact'],['1 2 3','Switch character'],['M','City map'],['P','Phone / news'],['C','Cycle camera'],['Q','Look back'],['L','Photo mode'],['R','Recover on road'],['H','Horn'],['T','Toggle radio'],['B','Call a connection'],['V','Weather'],['Drag','Look around'],['Esc','Pause / back']]
+const keys=[['W A S D','Drive or walk'],['← →','Turn camera on foot'],['J / Click','Punch'],['K','Hold to block'],['Shift','Sprint / boost'],['Space','Handbrake'],['F','Enter / exit / pull out driver'],['E','Interact'],['1 2 3','Switch character'],['M','City map'],['P','Phone / news'],['C','Cycle camera'],['Q','Look back'],['L','Photo mode'],['R','Recover on road'],['H','Horn'],['T','Toggle radio'],['B','Call a connection'],['V','Weather'],['Drag','Look around'],['Esc','Pause / back']]
 function button(id,name,sym,primary=false){return '<button data-id="'+id+'" class="'+(primary?'primary':'')+'"><i>'+icon(sym)+'</i>'+name+'</button>'}
 function panel(name){
+  if(game?.shops?.inside&&screen==='play')return
+  if(game?.takeover.busy&&['phone','map'].includes(name))return
   game?.clearKeys()
   dialog=name
   const sheet=$('panel')
@@ -150,7 +152,7 @@ function panel(name){
   let body='',title=name,wide=false
   if(name==='pause'){
     title='Paused'
-    body='<nav>'+button('resume','Resume','play',true)+(!game.onBoat&&!game.onTrain&&!game.heist.busy&&!game.viewfinder?button('photo','Photo mode','camera'):'')+button('map','City map','map')+button('phone','Phone','phone')+button('settings','Settings & controls','gear')+button('menu','Main menu','back')+'</nav>'
+    body='<nav>'+button('resume','Resume','play',true)+(!game.onBoat&&!game.onTrain&&!game.heist.busy&&!game.viewfinder&&!game.takeover.busy?button('photo','Photo mode','camera'):'')+button('map','City map','map')+button('phone','Phone','phone')+button('settings','Settings & controls','gear')+button('menu','Main menu','back')+'</nav>'
   }else if(name==='settings'){
     wide=true
     body='<div class="grid">'+[['volume','Master volume'],['music','Music volume'],['quality','Graphics',['Performance','High','Ultra']],['weather','Weather',['Dynamic','Sunset','Monsoon','Night','Daylight']],['subtitle','Subtitles',['English','বাংলা']],['camera','Camera',['Chase','Wide','Hood']],['voices','Voice volume'],['mute','Sound',['On','Muted']]].map(([k,label,opt])=>'<label>'+label+(opt?'<select id="'+k+'">'+opt.map(v=>'<option '+((k==='mute'?(settings.mute?'Muted':'On'):settings[k])===v?'selected':'')+'>'+v+'</option>').join('')+'</select>':'<input id="'+k+'" type="range" min="0" max="100" value="'+settings[k]+'">')+'</label>').join('')+'</div><small>Controls</small><div class="grid">'+keys.map(([k,v])=>'<div class="instruction">'+v+'<kbd>'+k+'</kbd></div>').join('')+'</div>'
@@ -162,7 +164,7 @@ function panel(name){
     body='<canvas id="cityMap" width="1350" height="890"></canvas><p id="mapInfo"></p>'
   }else if(name==='phone'){
     title='খবর  •  Feed'
-    body=game.feed()+'<nav>'+button('call','Call a connection','phone',true)+button('resume','Back to the street','back')+'</nav>'
+    body=game.feed()+'<nav>'+(game.delivery?button('cancelJob','Cancel delivery','close'):'')+button('call','Call a connection','phone',true)+button('resume','Back to the street','back')+'</nav>'
   }
   sheet.innerHTML='<div class="sheet '+(wide?'wide':'')+'"><header><div><small>DHAKA &nbsp;1212</small><h2>'+title+'</h2></div><button class="round" aria-label="Back" data-id="back">'+icon('close')+'</button></header>'+body+'</div>'
   sheet.querySelectorAll('input,select').forEach(el=>el.oninput=()=>{settings[el.id]=el.id==='mute'?el.value==='Muted':el.type==='range'?+el.value:el.value;applySettings()})
@@ -176,6 +178,7 @@ function panel(name){
     else if(v==='photo'){panel('');game.photo.start()}
     else if(v==='menu')menu()
     else if(v==='new'){localStorage.removeItem('dhaka-story');panel('');launch(true)}
+    else if(v==='cancelJob'){game.shops.cancel();panel('');game.alert('Delivery cancelled')}
     else if(v==='call'){panel('');game.call()}
     else panel(v)
   })
@@ -200,6 +203,8 @@ window.addEventListener('keydown',e=>{
   }else{
     e.preventDefault()
     if(e.repeat)return
+    if(game.shops?.inside){game.input(code,true);return}
+    if(game.takeover.busy&&code!=='Escape')return
     if(code==='KeyL')game.photo.start()
     else if(code==='Escape')panel('pause')
     else if(code==='KeyM')panel('map')

@@ -100,6 +100,14 @@ function badge(c,x,y,color,r){
   c.beginPath();c.arc(x,y,r,0,Math.PI*2)
   c.fillStyle=color;c.fill()
 }
+function shopIcon(c,x,y,shop,size){
+  c.save();c.translate(x,y);c.scale(size,size)
+  badge(c,0,0,INK,20);badge(c,0,0,shop.color,17)
+  c.fillStyle=INK;c.fillRect(-9,-2,18,12)
+  c.beginPath();c.moveTo(-8,-10);c.lineTo(8,-10);c.lineTo(12,-3);c.lineTo(-12,-3);c.fill()
+  c.fillStyle=shop.color;c.fillRect(-3,3,6,7);c.fillRect(-11,-3,22,1)
+  c.restore()
+}
 export function cityMini(canvas,g){
   const c=canvas.getContext('2d')
   const scale=220/(g.type==='foot'?66:108+Math.abs(g.speed)*1.9)
@@ -127,6 +135,13 @@ export function cityMini(canvas,g){
   if(g.waypoint){
     const [x,y]=project(g.waypoint),d=Math.max(1,Math.hypot(x-220,y-220)/182)
     symbol(c,'target',220+(x-220)/d,220+(y-220)/d,1.4)
+  }
+  for(const shop of g.shops?.sites||[]){
+    const [x,y]=project(shop.door),d=Math.hypot(x-220,y-220)
+    if(d<211){
+      const k=52/Math.max(.01,Math.min(d,52))
+      shopIcon(c,220+(x-220)*k,220+(y-220)*k,shop,1.23)
+    }
   }
   const nx=220+sn*194,ny=220-cs*194
   badge(c,nx,ny,OFFWHITE,21);badge(c,nx,ny,INK,19)
@@ -185,8 +200,8 @@ export function cityMap(canvas,info,g){
   control.className='mapSide'
   control.innerHTML=`
     <small>Current location</small><h3 id="here"></h3><div id="hereRoad"></div>
-    <div class="mapRule"></div><small>Go to district</small>
-    <select id="destination" aria-label="Select district"><option value="">Choose a district</option>${places.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('')}</select>
+    <div class="mapRule"></div><small>Shops &amp; districts</small>
+    <select id="destination" aria-label="Select district"><option value="">Choose a destination</option><optgroup label="Walk-in shops">${(g.shops?.sites||[]).map(s=>'<option value="'+s.kind+'">'+s.name+'</option>').join('')}</optgroup><optgroup label="Districts">${places.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('')}</optgroup></select>
     <small>Waypoint</small><h3 id="toPlace"></h3><div id="toRoad"></div>
     <button id="travel" class="primary">Fast travel <span>→</span></button>
     <button id="clearRoute">Clear route</button>
@@ -200,11 +215,12 @@ export function cityMap(canvas,info,g){
   function update(){
     const point=g.waypoint
     const d=route.reduce((sum,p,i)=>sum+(i?dist(p,route[i-1]):0),0)
-    $('toPlace').textContent=point?city.district(point):'No route'
+    $('toPlace').textContent=point?point.name||city.district(point):'No route'
     $('toRoad').textContent=point?metrics(d)+'   ·   '+(city.nearest(point.x,point.z).edge.name||'Dhaka'):'Click anywhere on the map'
-    $('travel').disabled=!point||g.heat>0||g.knockedOut
+    $('travel').disabled=!point||g.heat>0||g.knockedOut||!!g.delivery
     $('clearRoute').disabled=!point
-    if(g.heat>0)$('travel').textContent='Lose police first'
+    if(g.delivery)$('travel').textContent='Delivery in progress'
+    else if(g.heat>0)$('travel').textContent='Lose police first'
   }
   function draw(){
     needDraw=false
@@ -216,6 +232,14 @@ export function cityMap(canvas,info,g){
     routeLine(c,route.map(project),false)
     if(g.waypoint)symbol(c,'target',...project(g.waypoint),1.63)
     for(const cop of g.traffic.cops)if(cop.active)symbol(c,'police',...project(cop.pos),1.3)
+    for(const shop of g.shops?.sites||[]){
+      const [a,b]=project(shop.door)
+      shopIcon(c,a,b,shop,1.15)
+      if(scale>.22){
+        c.save();c.font=font(23);c.fillStyle=shop.color;c.textAlign='center'
+        c.lineWidth=6;c.strokeStyle=INK;c.strokeText(shop.name,a,b+47);c.fillText(shop.name,a,b+47);c.restore()
+      }
+    }
     const [px,py]=project(g.pos)
     c.save();c.translate(px,py);c.rotate(-g.yaw);badge(c,0,0,'#71eadc45',37);symbol(c,'hero',0,0,1.29);c.restore()
     const northGradient=c.createLinearGradient(0,h,0,h-141)
@@ -231,7 +255,8 @@ export function cityMap(canvas,info,g){
   }
   function redraw(){if(!needDraw){needDraw=true;requestAnimationFrame(draw)}}
   function set(point){
-    g.waypoint=point?{x:point.x,z:point.z,yaw:point.yaw}:null
+    if(g.delivery){info.textContent='Finish the delivery first, or cancel it on your phone.';return}
+    g.waypoint=point?{x:point.x,z:point.z,yaw:point.yaw,shop:point.shop,name:point.name}:null
     route=point?city.route(g.pos,g.waypoint):[]
     g.pathTime=0;update();redraw()
   }
@@ -246,7 +271,7 @@ export function cityMap(canvas,info,g){
   }
   $('destination').onchange=e=>{
     if(!e.target.value)return
-    const p=city.spawn(+e.target.value)
+    const p=g.shops?.sites.find(s=>s.kind===e.target.value)?.stop||city.spawn(+e.target.value)
     x=(g.pos.x+p.x)/2;z=(g.pos.z+p.z)/2
     scale=clamp(Math.min(w/(Math.abs(g.pos.x-p.x)+700),h/(Math.abs(g.pos.z-p.z)+700))*.77,scaleMin,.9)
     set(p)
@@ -274,7 +299,10 @@ export function cityMap(canvas,info,g){
     if(!click)return
     const [u,v]=pixel(e)
     $('destination').value=''
-    const point=city.nearest(x+(u-w/2)/scale,z+(v-h/2)/scale)
+    const location={x:x+(u-w/2)/scale,z:z+(v-h/2)/scale}
+    const shop=g.shops?.sites.find(s=>dist(s.door,location)*scale<28)
+    if(shop){$('destination').value=shop.kind;set(shop.stop);return}
+    const point=city.nearest(location.x,location.z)
     if(point.distance>Math.max(500,26/scale)){
       info.textContent='Outside the playable area. Choose a highlighted road or a district.'
       return

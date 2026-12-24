@@ -63,7 +63,8 @@ export function automobile(scene,type,color,hero,x,z,yaw){
       }
     }
   }
-  return {type,obj,rig,pos:rig.position,yaw,w,l,max,speed:0,braked:0}
+  return {type,obj,rig,pos:rig.position,yaw,w,l,max,speed:0,braked:0,
+    paint:!hero&&type==='cng'?0x067e4d:!hero&&type==='rickshaw'?0xbd1a40:color}
 }
 function barrier(scene,b){
   const group=new T.Group()

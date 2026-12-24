@@ -1,3 +1,4 @@
+import {AdditiveBlending} from 'three'
 import {districtStyle} from './district.js'
 import {closestPier} from './metro-corridor.js'
 import {projection} from './city.js'
@@ -107,9 +108,25 @@ export function createCityLife(scene,city){
     c.rig.visible=c.active=false
     for(const e of [c.segment,c.previous])if(e&&busy.get(key(e.b))===c)busy.delete(key(e.b))
   }
+  // Release the old traffic slot (and its junction reservation) before
+  // transferring this exact model, paint, heading and position to the player.
+  // The pooled traffic shell can subsequently respawn outside sight range.
+  function seize(c,g){
+    if(!c.active||!drivers.includes(c))return null
+    const vehicle=automobile(scene,c.type,c.paint,true,c.pos.x,c.pos.z,c.yaw)
+    vehicle.obj.userData.animate(0,g.time,true,0,0)
+    vehicle.fromTraffic=true
+    parked.push(vehicle)
+    discard(c)
+    return vehicle
+  }
   function clearParked(c){
     scene.remove(c.rig)
     c.rig.children[1]?.geometry.dispose()
+    c.obj.traverse(child=>{
+      child.skeleton?.dispose()
+      if(child.material?.blending===AdditiveBlending&&child.isMesh)child.material.dispose()
+    })
   }
   function reset(){
     for(const c of parked)clearParked(c)
@@ -123,6 +140,28 @@ export function createCityLife(scene,city){
     for(const c of parked)if(c!==ignore&&d2(c.pos,p)<(c.l*.5+r)**2)return true
     for(const c of drivers)if(c.active&&c!==ignore&&d2(c.pos,p)<(c.l*.5+r)**2)return true
     return false
+  }
+  // A passenger pickup in the opposite lane gives pedestrians time to
+  // approach a driver in a newly streamed district. Reuse a traffic slot;
+  // after the stop this vehicle follows the same network as every other car.
+  function pickup(g){
+    const {edge,t}=city.nearest(g.pos.x,g.pos.z)
+    if(edge.width<6.8||edge.length<30)return
+    const c=drivers.find(vehicle=>!vehicle.active&&vehicle.type==='sedan')
+    if(!c)return
+    const reverse=Math.sin(g.yaw)*edge.dx+Math.cos(g.yaw)*edge.dz<0
+    const segment=graph.lane(edge,reverse)
+    for(const distance of [9.5,15.6,21.7]){
+      const station=segment.l*(reverse?1-t:t)-distance
+      if(station<5||station>segment.l-6)continue
+      c.segment=segment;c.station=station;c.previous=c.next=null;c.terminal=false
+      c.speed=0;project(c)
+      if(blocked(c.pos,c.l*.5+1.3,c))continue
+      c.next=graph.onward(segment,c.type,rng);c.terminal=!c.next
+      c.active=c.rig.visible=true;c.wait=0;c.braked=14
+      c.obj.userData.animate(0,g.time,true)
+      break
+    }
   }
   function insert(c,g,fresh){
     if(!bounds.length)return
@@ -157,6 +196,9 @@ export function createCityLife(scene,city){
     for(let i=parked.length-1;i>=0;i--){
       const c=parked[i],d=d2(c.pos,pos)
       c.rig.visible=d<73**2
+      if(c.fromTraffic&&d>159**2){
+        parked.splice(i,1);clearParked(c);continue
+      }
       if(c.stock&&d>159**2){
         parked.splice(i,1);shelved.push(c)
       }
@@ -226,6 +268,17 @@ export function createCityLife(scene,city){
         target=Math.min(target,Math.max(0,gap*1.33))
       }
       yieldTo(g.pos,g.body?.w??.51,g.body?.l??.51,g.yaw,true)
+      // Yield to a pedestrian within reach of a door as well as someone
+      // directly in front. Give them time to get around the front bumper.
+      if(g.type==='foot'&&distance<(c.l/2+4)**2){
+        const dx=g.pos.x-c.pos.x,dz=g.pos.z-c.pos.z
+        const side=Math.abs(dx*sz-dz*sx)
+        const forward=dx*sx+dz*sz
+        if(side<c.w*.5+1.18&&forward>-.42&&forward<c.l*.5+3.8){
+          target=Math.min(target,Math.max(0,(forward-c.l*.5-1.18)*2.5))
+          if(forward<c.l*.5+1.55)c.braked=Math.max(c.braked,.84)
+        }
+      }
       for(const p of parked)if(p.rig.visible)yieldTo(p.pos,p.w,p.l,p.yaw,false)
       for(const o of drivers)if(o.active&&o!==c)yieldTo(o.pos,o.w,o.l,o.yaw,false)
       for(const w of crowd.walkers)if(w.visible&&w.position.y<.08)yieldTo(w.position,.48,.48,0,true)
@@ -254,7 +307,7 @@ export function createCityLife(scene,city){
       const u=Math.sin(c.yaw),v=Math.cos(c.yaw)
       return Math.abs(dx*v-dz*u)<c.w*.5+.27&&Math.abs(dx*u+dz*v)<c.l*.5+.34
     }
-    if(dt&&(drivers.some(o=>o!==c&&o.active&&overlap(c,o))||parked.some(o=>overlap(c,o))||crowd.walkers.some(personInLane))){
+    if(dt&&((g.type==='foot'&&overlap(c,g.body))||drivers.some(o=>o!==c&&o.active&&overlap(c,o))||parked.some(o=>overlap(c,o))||crowd.walkers.some(personInLane))){
       c.station=start;c.segment=segment;c.previous=previous;c.next=next;c.terminal=!next
       c.yaw=c.rig.rotation.y=yaw;c.pos.set(x,0,z);c.speed=0;c.braked=Math.max(c.braked,.32)
     }
@@ -309,6 +362,7 @@ export function createCityLife(scene,city){
       bounds=[...city.nearby(p.x,p.z,200)].filter(e=>e.length>3.2)
       const proximity=new Map(bounds.map(e=>[e,projection(p.x,p.z,e).distance]))
       bounds.sort((a,b)=>proximity.get(a)-proximity.get(b))
+      if(jump)pickup(g)
       fillParking(g,jump)
       props.rebuild(p,bounds)
     }
@@ -333,5 +387,5 @@ export function createCityLife(scene,city){
     for(const c of [...drivers,...cops])if(c.active&&c.rig.visible)c.obj.userData.detailAt?.(g.pos)
     return pressure
   }
-  return {drivers,parked,lake:[],cops,walkers:crowd.walkers,reset,update}
+  return {drivers,parked,lake:[],cops,walkers:crowd.walkers,reset,update,seize}
 }

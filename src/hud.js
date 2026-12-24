@@ -57,8 +57,8 @@ export function createHud(g,scene,camera,panel){
     $('health').firstChild.textContent=g.blocking?'Guard':g.combo?'Hit × '+g.combo:'HP '+Math.ceil(g.health)
     $('health').lastChild.firstChild.style.width=g.health+'%'
     $('damage').style.opacity=g.hitFlash||0
-    $('mountButton').hidden=!display||g.heist.busy||g.knockedOut
-    const mountText=foot?(g.nearCar()?'Enter '+g.nearCar().type:'Find a vehicle'):g.exiting?'Braking…':'Exit vehicle'
+    $('mountButton').hidden=!display||g.heist.busy||g.knockedOut||g.takeover.busy
+    const mountText=foot?(g.city?g.takeover.target()?.label||'Find a vehicle':g.nearCar()?'Enter '+g.nearCar().type:'Find a vehicle'):g.exiting?'Braking…':'Exit vehicle'
     if($('mountButton').dataset.action!==mountText){
       $('mountButton').dataset.action=mountText
       $('mountButton').innerHTML='<kbd>F</kbd>'+mountText
@@ -78,13 +78,14 @@ export function createHud(g,scene,camera,panel){
     const speed=Math.abs(g.speed)*3.6
     html('speed',g.type==='foot'?'<span>On foot</span>':'<strong>'+Math.round(speed).toString().padStart(2,'0')+'</strong><div><b style="width:'+Math.min(100,speed/1.17)+'%"></b></div>'+(g.onBoat||g.type==='rickshaw'?'':(g.motion.gear||'R')+' &nbsp; / &nbsp; ')+g.type+' &nbsp; <span>KM/H</span>')
     const b=g.beat
-    const sub=g.onBoat?'River run':g.heist?.active?'Heist':b?'Chapter 0'+b.chapter:g.race?'Time trial':g.waypoint?'Navigation':'Free roam'
+    const sub=g.delivery?'City Courier':g.onBoat?'River run':g.heist?.active?'Heist':b?'Chapter 0'+b.chapter:g.race?'Time trial':g.waypoint?'Navigation':'Free roam'
     let title=g.onBoat?'Sadarghat Express':g.heist?.active?g.heist.title:b?b.name:g.race?'Hatirjheel sprint':g.waypoint?district(g.waypoint):'ঢাকা ১২১২'
     let objective=g.onBoat?'Delivery gate '+g.boatState.index+' of '+g.boatState.count+'  ·  R to return':g.heist?.active?g.heist.task:b?b.task:g.race?'Checkpoint '+g.race+' of '+(track.length-1):g.waypoint?'Follow the amber route.':'Find a heist, speedboat run or night race on the map.'
     if(g.city){
       const street=g.city.nearest(g.pos.x,g.pos.z).edge
-      title=g.waypoint?g.city.district(g.waypoint):street.name||g.city.district(g.pos)
-      objective=g.waypoint?'Follow the amber route  ·  '+g.cityLength:(foot?'WASD to walk  ·  Shift to sprint':'Press M for routes and fast travel')
+      title=g.delivery?.name||g.waypoint?.name||(g.waypoint?g.city.district(g.waypoint):street.name||g.city.district(g.pos))
+      objective=g.waypoint?'Follow the amber route  ·  '+g.cityLength:(foot?'WASD to walk  ·  Shift to sprint':'M for shops and fast travel')
+      if(g.delivery)objective='Stop in the ring and press E  ·  '+g.cityLength
     }
     if(g.heat&&b?.clear)objective='Evade police or press B to call a connection.'
     g.objective=objective
@@ -93,18 +94,20 @@ export function createHud(g,scene,camera,panel){
     const line=g.line
     html('dialogue',g.talkTime>0&&line?'<b>'+characters[line.speaker].name+'</b>'+ (g.settings.subtitle==='বাংলা'?line.bn:line.en):'')
     const prompt=g.onBoat||g.heist?.busy?null:g.prompt()
-    html('prompt',prompt&&prompt[0]!=='F'?'<kbd>'+prompt[0]+'</kbd>'+prompt[1]:'')
+    html('prompt',prompt&&prompt[0]!=='F'&&!prompt[1].startsWith('Enter ')?'<kbd>'+prompt[0]+'</kbd>'+prompt[1]:'')
     if(g.canHit&&foot&&!g.viewfinder&&(!prompt||prompt[0]==='F'))html('prompt','<kbd>J</kbd> Punch &nbsp; <kbd>K</kbd> Block')
     const actions=foot?'<kbd>W A S D</kbd> Walk <kbd>Shift</kbd> Sprint <kbd>J</kbd> Punch <kbd>K</kbd> Block':'<kbd>W A S D</kbd> Drive <kbd>Space</kbd> Brake'
     html('hints',g.onBoat?'<kbd>W A S D</kbd> Pilot <kbd>Shift</kbd> Boost <kbd>Space</kbd> Brake <kbd>R</kbd> Leave':actions+' <kbd>1 2 3</kbd> Switch <kbd>M</kbd> Map <kbd>Esc</kbd> Pause')
   }
   g.bindHud=()=>{
     miniTime=0
+    if($('business'))$('business').hidden=!g.city
     $('osm').hidden=!g.city
     $('mountButton').onclick=()=>{
       if(g.type==='foot'&&!g.nearCar()){
         const a=g.traffic.parked.slice().sort((a,b)=>dist(a.pos,g.pos)-dist(b.pos,g.pos))[0]
-        if(a&&g.city){g.waypoint={x:a.pos.x,z:a.pos.z};g.pathTime=0;g.alert('Walk to the amber parking marker')}
+        if(g.delivery)g.alert('A parcel is in transit  ·  P to cancel the delivery')
+        else if(a&&g.city){g.waypoint={x:a.pos.x,z:a.pos.z};g.pathTime=0;g.alert('Walk to the amber parking marker')}
         else g.alert('Walk up to a parked vehicle marked P')
       }else{g.input('KeyF',true);g.input('KeyF',false)}
     }
@@ -114,6 +117,7 @@ export function createHud(g,scene,camera,panel){
     const k=el.dataset.code
     el.onpointerdown=e=>{
       el.setPointerCapture(e.pointerId)
+      if(g.takeover.busy)return
       if(k==='Pause'||k==='Map')panel(k.toLowerCase())
       else g.input(k==='Change'?'Digit'+((g.persona+1)%3+1):k,true)
     }

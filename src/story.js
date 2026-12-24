@@ -134,7 +134,7 @@ export function addStory(g){
       g.waypoint=legalWaypoint(g.waypoint,g.closed)
       g.pathTime=0
     }
-    g.target=g.beat||g.heist?.target||(g.race?track[g.race]:g.waypoint)
+    g.target=g.beat||g.heist?.target||(g.race?track[g.race]:g.delivery?.dest||g.waypoint)
     if(g.timer>0){
       g.timer=Math.max(0,g.timer-dt)
       if(g.timer===0){g.fail('Out of time');return}
@@ -149,7 +149,7 @@ export function addStory(g){
           g.banner('Race won','৳ 2,000  ·  '+elapsed+' seconds')
         }else g.alert('Checkpoint '+(g.race-1)+' / '+(track.length-1),1)
         g.pathTime=0
-      }else if(g.waypoint&&!g.story){g.alert('Destination reached');g.waypoint=null}
+      }else if(g.waypoint&&!g.story&&!g.delivery&&!g.waypoint.shop){g.alert('Destination reached');g.waypoint=null}
     }
     if(g.heat){
       g.pursuit+=dt

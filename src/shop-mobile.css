@@ -1,0 +1,28 @@
+/* Keep merchant actions reachable even on short screens with browser chrome. */
+@media(pointer:coarse){
+  #business .visit kbd{display:none}
+  #business :is(.door,.clerk,.store-marker.enter,.shop-actions button,.conversation button){min-height:42px}
+  #business .colors button{width:36px;height:36px;flex:none}
+  #business .counter{scroll-padding-bottom:58px}
+  #business .shop-actions{
+    position:sticky;bottom:-1px;background:#091c20;
+    padding:7px 0 1px;margin-top:4px;box-shadow:0 5px 0 5px #091c20
+  }
+}
+@media(pointer:coarse) and (orientation:portrait){
+  /* Keep the near-door action above the player's head, clear of the health bar. */
+  #business .store-marker.enter{margin-top:-23dvh}
+  #business .visit .counter{padding:12px}
+  #business .visit .colors{gap:7px}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:500px){
+  #business .visit .counter{width:min(54vw,540px);right:2vw;padding:8px 12px}
+  #business .check-head>div{display:flex;align-items:baseline;gap:10px}
+  #business .check-head small{order:2;letter-spacing:normal}
+  #business .clerk-line{margin:4px 0;line-height:1.3}
+  #business .balance{margin-bottom:4px}
+  #business .counter .stock{padding:2px 9px;margin-top:3px;min-height:44px}
+  #business .counter .stock small{font-size:11px}
+  #business .counter .colors{margin:5px 0 0}
+  #business .counter .shop-actions{margin-top:1px;padding-top:5px}
+}

@@ -1,9 +1,11 @@
 import * as T from 'three'
+import {createRenderBudget} from './render-budget.js'
 
 // Composite in linear light, before the display transform. Performance mode
 // bypasses all offscreen targets. The reflection camera never runs this pass.
 export function createFinish(renderer,scene,cam){
   let target,glare,level
+  const budget=createRenderBudget()
   const screen=new T.Scene(),projection=new T.OrthographicCamera(-1,1,1,-1,0,1)
   const sun=new T.Vector3(),size=new T.Vector2(),u={
     image:{value:null},depthMap:{value:null},bloom:{value:null},
@@ -110,7 +112,10 @@ export function createFinish(renderer,scene,cam){
   return function render(g,focusDistance=0){
     u.focusDistance.value=focusDistance
     renderer.getDrawingBufferSize(size)
-    const w=size.x,h=size.y,quality=g.settings.quality
+    const quality=g.settings.quality
+    const adaptive=g.city&&quality==='High'&&!g.photo?.active&&!document.hidden
+    const scale=budget(adaptive,performance.now())
+    const w=Math.max(1,Math.round(size.x*scale)),h=Math.max(1,Math.round(size.y*scale))
     if(level!==quality||target&&(w!==target.width||h!==target.height)){
       target?.dispose();glare?.dispose();target=glare=null
       level=quality
