@@ -71,7 +71,11 @@ export function addStory(g){
     if(g.story){
       g.pos.set(g.checkpoint.x,0,g.checkpoint.z);g.yaw=g.checkpoint.yaw;g.camYaw=g.yaw
       g.beginStep()
-    }else{g.race=0;g.timer=0;g.recover()}
+    }else{
+      g.race=0;g.timer=0
+      if(g.knockedOut&&g.hospital)g.hospital()
+      else g.recover()
+    }
   }
   g.call=()=>{
     if(!g.heat)return g.alert('No police on your trail')
@@ -149,9 +153,9 @@ export function addStory(g){
           g.banner('Race won','৳ 2,000  ·  '+elapsed+' seconds')
         }else g.alert('Checkpoint '+(g.race-1)+' / '+(track.length-1),1)
         g.pathTime=0
-      }else if(g.waypoint&&!g.story&&!g.delivery&&!g.waypoint.shop){g.alert('Destination reached');g.waypoint=null}
+      }else if(g.waypoint&&!g.story&&!g.delivery&&!g.waypoint.shop&&!g.waypoint.transit&&!g.waypoint.activity){g.alert('Destination reached');g.waypoint=null}
     }
-    if(g.heat){
+    if(g.heat&&!g.traffic?.patrol){
       g.pursuit+=dt
       if(g.pursuit>12&&g.arrest===0){
         g.pursuit=0;g.heat=Math.max(0,g.heat-(g.persona===2?2:1))

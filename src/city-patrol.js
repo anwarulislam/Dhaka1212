@@ -1,0 +1,175 @@
+import {distance,roadDriver} from './patrol-drive.js'
+
+// The same visibility check is used by callers and officers. Sample the
+// currently loaded street footprints and the hand-built landmark walls.
+export function sight(g,p){
+  if(Math.abs((g.pos.y||0)-(p.y||0))>2.5)return false
+  const dx=g.pos.x-p.x,dz=g.pos.z-p.z
+  const n=Math.ceil(Math.hypot(dx,dz)/1.32)
+  for(let i=1;i<n;i++){
+    const x=p.x+dx*i/n,z=p.z+dz*i/n
+    const floor=g.landmarks?.height(x,z,0,.08)
+    if(floor!==undefined){
+      if(floor===null||floor>.65)return false
+    }else if(g.city.footpaths&&!g.city.footpaths.canStand(x,z))return false
+  }
+  return true
+}
+
+export function seesPlayer(g,c){
+  const d=distance(g.pos,c.pos)
+  const range=(g.blackout?23:g.night?43:62)*(g.rain?.77:1)
+  if(d>range)return false
+  const facing=(c.pos.x-g.pos.x)*Math.sin(c.yaw)+(c.pos.z-g.pos.z)*Math.cos(c.yaw)
+  if(d>range*.31&&facing<d*.33)return false
+  return sight(g,c.pos)
+}
+
+export function witnesses(g,walkers){
+  let caller,closest=Infinity
+  const reach=(g.blackout?10:g.night?16:23)*(g.rain?.81:1)
+  for(const w of walkers){
+    w.userData.witness=null
+    if(!w.visible||w.userData.engaged)continue
+    const d=distance(w.position,g.pos)
+    if(d>reach||!sight(g,w.position))continue
+    w.userData.witness={x:g.pos.x,z:g.pos.z,until:g.time+2.7,record:false}
+    // Someone already crossing a street should clear traffic first.
+    if(d>5&&d<closest&&w.position.y>.08){closest=d;caller=w}
+  }
+  if(caller){
+    caller.userData.witness.record=true
+    caller.userData.witness.until=g.time+3.65
+  }
+  return caller
+}
+
+const remember=p=>({x:p.x,z:p.z})
+export function createPatrol({city,cops,walkers,parked,drivers,overlap,discard,routine}){
+  const driver=roadDriver(city,cops,parked,drivers,walkers,overlap)
+  let incident,siren=false,elapsed=0,low=0
+  function release(c){
+    c.path=null;c.lastAim=null;c.sees=false;c.repath=0;c.nextCall=0
+    c.obj.userData.routine=true
+  }
+  function reset(){
+    incident=null;siren=false;elapsed=0;low=0
+    for(const c of cops)release(c)
+    for(const w of walkers)w.userData.witness=null
+  }
+  function respond(c){
+    if(c.obj.userData.routine){
+      c.obj.userData.routine=false;c.path=[];c.repath=0;c.lastAim=null
+      c.segment=c.next=c.previous=null
+    }
+  }
+  function free(g){
+    g.pursuit=0;incident=null;siren=false
+    for(const c of cops)release(c)
+  }
+  function report(g){
+    const witness=witnesses(g,walkers)
+    const pending=incident?.pending??(witness?.85:2.2)
+    const previous=incident
+    incident={known:remember(g.pos),heat:g.heat,witness,pending,age:0,enRoute:previous?.enRoute||0,
+      hits:g.hits,check:0,lost:0,tracked:false,cool:0,quiet:false,
+      broadcast:previous?.broadcast||false}
+    g.pursuit=0
+    for(const c of cops)c.nextCall=0
+  }
+  function update(dt,g,roads){
+    elapsed+=dt
+    if(!g.heat){
+      if(incident)free(g)
+      for(const [i,c] of cops.entries()){
+        if(!c.active&&(i||elapsed<low||elapsed<7||g.settings?.quality==='Performance'||g.transit?.riding||g.onFerry))continue
+        if(!c.active)low=elapsed+11
+        routine(c,dt,g)
+      }
+      return 0
+    }
+    if(!incident||g.heat>incident.heat||incident.hits!==g.hits||(!g.pursuit&&incident.cool>0))report(g)
+    const r=incident
+    r.age+=dt;r.enRoute+=dt;r.pending=Math.max(0,r.pending-dt)
+    const witness=r.witness
+    if(witness&&!r.broadcast&&r.age>.84&&witness.visible&&!witness.userData.engaged&&witness.userData.witness?.record){
+      r.broadcast=true
+      g.post?.('Street video • A passer-by in '+city.district(g.pos)+' sent the location to a patrol.')
+      if(sight(g,witness.position))r.known=remember(g.pos)
+    }
+    // Respond to the last position actually reported. Once the chase is
+    // underway, a turn into a courtyard can leave both officers searching.
+    r.check-=dt
+    if(r.check<=0){
+      r.check=.145
+      for(const c of cops)c.sees=c.active&&seesPlayer(g,c)
+      r.tracked=cops.some(c=>c.sees)
+      if(r.tracked)r.pending=0
+    }
+    if(r.tracked){
+      r.lost=0;r.known=remember(g.pos);r.quiet=false;g.pursuit=0
+    }else if(!r.pending)r.lost+=dt
+    let pressure=0
+    siren=false
+    for(const [i,c] of cops.entries()){
+      if(c.active&&distance(g.pos,c.pos)>184){discard(c);release(c)}
+      const assigned=i===0||(g.heat>=2&&r.enRoute>2.65)||c.sees
+      if(r.pending||!assigned){
+        if(!c.obj.userData.routine)release(c)
+        if(c.active)routine(c,dt,g)
+        continue
+      }
+      respond(c)
+      if(!c.active){
+        if(elapsed<c.nextCall||distance(r.known,g.pos)>95)continue
+        c.nextCall=elapsed+1.12
+        if(!driver.dispatch(c,g,r.known,i,roads))continue
+      }
+      let target=r.known
+      // The second unit tries to cut ahead of a moving vehicle while
+      // the first follows. Do not predict unseen movements.
+      if(i&&r.tracked&&g.type!=='foot'&&g.speed>7){
+        const lead=Math.min(23,g.speed*1.22)
+        target={x:g.pos.x-Math.sin(g.yaw)*lead,z:g.pos.z-Math.cos(g.yaw)*lead}
+      }
+      driver.drive(c,dt,g,target,i>0)
+      const gap=distance(c.pos,g.pos)
+      if(gap<84&&r.lost<3.25)siren=true
+      if(c.sees&&gap<4.35+(g.body?.l||0)*.5&&Math.abs(g.speed)<4.45&&!g.knockedOut)pressure+=dt
+    }
+    // A getaway is earned only while out of sight. Weather affects both
+    // range and search duration. Babu's local ties still remove two levels.
+    if(r.lost>1.18&&g.arrest<=0){
+      r.quiet=true
+      g.pursuit+=dt*(g.blackout?2:g.rain?1.31:g.night?1.12:1)
+      const time=8+g.heat*1.9
+      r.remaining=Math.ceil(Math.max(0,time-g.pursuit))
+      if(g.pursuit>=time){
+        g.heat=Math.max(0,g.heat-(g.persona===2?2:1));g.pursuit=0
+        r.heat=g.heat
+        if(!g.heat){
+          free(g)
+          g.alert?.('Police evaded',2.4)
+          return 0
+        }
+        r.remaining=Math.ceil(8+g.heat*1.9)
+      }
+    }
+    r.cool=g.pursuit
+    return Math.min(pressure,dt*1.36)
+  }
+  reset()
+  return {update,reset,
+    get siren(){return siren},
+    get status(){
+      const a=incident
+      return !a?'':a.quiet?'SEARCH '+a.remaining+'s':a.tracked?'SPOTTED':a.pending?'REPORTED':'DISPATCHED'
+    },
+    get hint(){
+      const a=incident
+      if(!a)return 'Lose the patrol or call a connection with B.'
+      if(a.quiet)return 'Stay out of sight  ·  B to call a connection'
+      if(a.tracked)return 'Break line of sight  ·  B to call a connection'
+      return a.witness&&!a.broadcast?'A witness is recording  ·  Leave the street':'Patrol responding  ·  B to call a connection'
+    }}
+}

@@ -1,0 +1,87 @@
+// The first stop is the meeting point. Subsequent stops are reached in the
+// world with normal walking / riding controls, never by teleporting.
+export const tours=[
+  ['postcards','Postcards from DU','curzon',680,0,'Photograph three public landmarks as Nila.'],
+  ['rush','ইফতার বাজার · Iftar rush','chawk',510,108,'Pick up five dishes and get back before sunset.'],
+  ['shift','Dhaka Medical night shift','dmc',725,320,'Collect a sealed package, drive carefully and hand it to a waiting family.'],
+  ['book','The missing edition','alia',940,0,'Follow a reading list to Nilkhet. Find the right edition within budget.'],
+  ['roof','Sakrain on the roof','chawk',385,0,'Climb the warehouse stairs to fly a kite.'],
+  ['tour','Bashundhara campus relay','nsu',650,245,'Take a debate invitation to IUB and AIUB before registration closes.'],
+  ['heron','Campus press pass','brac',620,0,'Photograph BRAC and East West University for the student paper.'],
+  ['treasure','Heritage trail','lalbagh',975,0,'Collect the three old city seals at the fort, palace and river terminal.'],
+  ['courier','The first edition','kawran',530,170,'Get newspapers to Farmgate before the first screening.'],
+  ['missing','হারানো ফোন · Missing phone','chawk',380,90,'Check the lane, find the lost phone on the roof and return it.'],
+  ['books','Library exchange','library',520,0,'Collect a stack of books and take it to the Arts Faculty.'],
+  ['porter','Last launch','sadar',395,140,'Find the passenger at Ahsan Manzil and take their bag to the launch.'],
+  ['tailors','New Market sample run','newmarket',665,370,'Get a fabric sample to the Chawk Bazar wholesalers.'],
+  ['sprint','Crosstown express','farmgate',1650,475,'A timed document drop at Gulshan 2. Watch the clock.'],
+  ['final','Match day','mirpur',880,0,'Collect team passes at BUBT and check in at Mirpur stadium.']
+].map(([id,name,start,pay,limit,info])=>({id,name,start,pay,limit,info}))
+export const editions=[
+  ['নকশী কাঁথার মাঠ','Nakshi Kanthar Math',1987],
+  ['সোনার তরী','Sonar Tori',1974],
+  ['পদ্মা নদীর মাঝি','Padma Nadir Majhi',1992],
+  ['পথের পাঁচালী','Pather Panchali',1984]
+]
+export function bookChoices(n){
+  const book=editions[n%editions.length]
+  const choices=[[book[2]+1,95],[book[2],120],[book[2],175]]
+  return {book,choices:choices.map((_,i)=>choices[(i+n)%choices.length])}
+}
+export function itinerary(id,sites,round=0){
+  function visit(site,label,kind='stop',coords,y=0){
+    const s=sites.get(site)
+    if(!s)throw new Error('Unknown stop '+site)
+    const p=coords?s.world(coords):kind==='photo'?s.entry:s.host
+    return {...p,y,kind,site,label,name:s.name,activity:true,yaw:s.yaw}
+  }
+  const photo=id=>visit(id,'Frame the building · E for camera','photo')
+  const booth=(x,z,label)=>visit('chawk',label,'stand',[x,z])
+  const roof=label=>visit('chawk',label,'roof',[10.52,6],4.8)
+  switch(id){
+    case 'rush':{
+      const sellers=[booth(-17,31,'Pick up shahi jilapi'),booth(-7,30.9,'Collect the kebab'),booth(3.55,35.45,'Pack the haleem'),booth(-13.4,35.6,'Collect the dates'),booth(-13,31,'Fill the sherbet bottle')]
+      return sellers.map((_,i)=>sellers[(i+round)%sellers.length]).concat(visit('chawk','Hand over the iftar bag'))
+    }
+    case 'postcards':return [photo('curzon'),photo('doyel'),photo('tsc')]
+    case 'heron':return [photo('brac'),photo('ewu')]
+    case 'tour':return [visit('nsu','Collect invitations'),visit('iub','Invite the IUB team'),visit('aiub','Check in with AIUB')]
+    case 'roof':return [visit('chawk','Find the stairs on the right','stand',[10.52,19.5]),roof('Fly a kite on the roof')]
+    case 'shift':return [visit('dmc','Collect the signed order'),visit('minar','Pick up the sealed parcel'),visit('dmc','Deliver to the family')]
+    case 'book':return [visit('alia','Ask about the edition','list'),visit('nilkhet','Choose the correct book','book'),visit('alia','Return the book to the reader')]
+    case 'treasure':return ['lalbagh','ahsan','sadar'].map(s=>visit(s,'Collect a heritage stamp'))
+    case 'courier':return [visit('kawran','Pick up the papers'),visit('farmgate','Drop off the morning edition')]
+    case 'missing':return [booth(-13,31,'Ask the last vendor'),visit('chawk','Climb the warehouse stairs','stand',[10.52,19.5]),roof('Retrieve the phone'),visit('chawk','Return the phone')]
+    case 'books':return [visit('library','Sign for the books'),visit('arts','Drop off the books')]
+    case 'porter':return [visit('ahsan','Load the heavy bag'),visit('sadar','Register the bag at the pier')]
+    case 'tailors':return [visit('newmarket','Choose a fabric sample'),visit('chawk','Show it at the wholesale counter')]
+    case 'sprint':return [visit('farmgate','Sign out the envelope'),visit('gulshan','Confirm delivery')]
+    case 'final':return [visit('bubt','Collect match passes'),visit('mirpur','Bring the passes to the stadium')]
+    default:throw Error('Unknown activity '+id)
+  }
+}
+export const homes=[
+  ['chawk','Old Dhaka rooftop room',850],
+  ['newmarket','New Market apartment',3200],
+  ['gulshan','Gulshan penthouse',9000]
+]
+export const fleet=[['bike','Motorbike',1150,0xd53a28],['rickshaw','Painted rickshaw',850,0x9c1845],['cng','CNG',2300,0x04784e],['sedan','Pearl sedan',5100,0xccccca],['bus','Local bus',8200,0xde5e38]]
+export const produce=[['textiles','Cotton rolls',170],['toys','Tin toys',90],['spice','Spices',120]]
+export function price(item,site,minute,rain){
+  const idx=produce.indexOf(item)
+  const multiplier={chawk:.72,kawran:.8,newmarket:1.07,gulshan:1.45,farmgate:1.12}[site]||1
+  const demand=1+Math.sin(idx*2+Math.floor(minute/60)*.9+site.length)*.14+(rain&&idx===0?.15:0)
+  return Math.round(item[2]*multiplier*demand)
+}
+export function readLife(raw){
+  const base={visits:{},friends:{},wins:{},stamps:[],homes:[],rides:[],furniture:[],guest:'',cargo:null,staff:false,stall:false,photos:[],heat:0}
+  try{
+    const data=JSON.parse(raw)
+    for(const [k,v] of Object.entries(base)){
+      const value=data?.[k]
+      if(k==='cargo'){if(produce.some(it=>it[0]===value?.id))base.cargo=value}
+      else if(value!=null&&Array.isArray(value)===Array.isArray(v)&&typeof value===typeof v)base[k]=value
+    }
+  }catch{}
+  return base
+}

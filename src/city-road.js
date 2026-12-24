@@ -1,3 +1,4 @@
+import {floodLayer} from './monsoon.js'
 import * as T from 'three'
 import {assetUrl} from './assets.js'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
@@ -94,7 +95,7 @@ export function* districtMesh(city,centre){
           surface(paving,s,e,t+side*1.38,t+side*1.4,.134,0x3c3935)
         }
         const [xx,,zz]=pt(d,out+side*1.4,0)
-        fence=city.isWater(xx,zz)
+        fence=city.isWater(xx,zz)&&Math.hypot(x-720.53,z-6216.05)>5&&!city.reserved?.(x,z,2)
         if(fence){
           rail.tube(pt(s,out,.12),pt(s,out,1.18),.059,0x3c494a,6)
           for(const y of [.56,1.11])rail.tube(pt(s,out,y),pt(e,out,y),.046,0x4f6665,5)
@@ -176,6 +177,7 @@ export async function cityRoads(scene,city){
   const walk=mesh(scene,new T.MeshLambertMaterial({vertexColors:true,map:grit,color:new T.Color(1.6,1.6,1.6),side:T.DoubleSide}))
   const bank=mesh(scene,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
   const land=terrain(scene,city,maps),metro=createMetro(scene,grit),cricket=createCricket(scene,grit)
+  const waterOnRoad=floodLayer(scene,city,maps[1])
   let centre=null,pending=null
   return (dt,g)=>{
     const rain=weather(dt,g),p=g.pos
@@ -201,6 +203,7 @@ export async function cityRoads(scene,city){
       }while(jumped||performance.now()<deadline)
     }
     land(centre,g.time,refresh);metro(dt,g);cricket(dt,g)
-    asphalt(g.time,rain,g.settings.quality)
+    waterOnRoad(g)
+    asphalt(g.time,Math.max(rain,g.clock.wet*.7),g.settings.quality)
   }
 }

@@ -1,3 +1,4 @@
+import {soundscape} from "./place-audio.js"
 import {assetUrl} from './assets.js'
 
 export class Mixer {
@@ -49,11 +50,12 @@ export class Mixer {
         node.targetLevel=n
       }
     }
+    soundscape(this,game,inGame)
     set(this.bus,opts.mute||document.hidden?0:opts.volume/100)
     if(!inGame){
       this.voice.pause();this.ad.pause()
     }else if(this.voice.src&&this.voice.paused&&!this.voice.ended)this.voice.play().catch(()=>{})
-    const voice=(!this.voice.paused||this.chatting)&&opts.voices>0
+    const voice=(!this.voice.paused||this.chatting||this.areaSpeaking)&&opts.voices>0
     if(inGame&&game.radio&&!game.shops?.inside&&!voice&&game.time>=this.nextAd&&!game.onTrain&&opts.music>0){
       this.ad.play().catch(()=>{});this.nextAd=game.time+117
     }
@@ -71,7 +73,7 @@ export class Mixer {
     set(this.gains.theme,(inGame?(game.radio===1?.23:0):.31)*vol)
     set(this.gains.rock,inGame&&game.radio===2?.38*vol:0)
     set(this.gains.folk,inGame&&game.radio===3?.58*vol:0)
-    set(this.gains.city,inGame?(inside?.46:1.8)*duck:.19)
+    set(this.gains.city,inGame?(inside?.46:this.layer?.46:1.8)*duck:.19)
   }
   effect(kind){
     if(!this.ctx)return

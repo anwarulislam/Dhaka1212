@@ -128,6 +128,7 @@ export function purchase(g,shop,id,ride,paint=0){
     g.outfits[g.persona]=tint
   }else if(id==='zine')g.rep+=30
   else if(shop.kind==='hotel'){
+    g.calendar?.skip(g.time,{rest:8,night:21,dusk:17.65}[id])
     g.settings.weather={rest:'Daylight',night:'Night',dusk:'Sunset'}[id]
     if(id==='night')g.energyUntil=Math.max(g.energyUntil||0,g.time)+120
     else g.health=100

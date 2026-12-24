@@ -1,0 +1,68 @@
+// Approximate rain-day frequency for gameplay based on Dhaka climate normals
+// https://worldweather.wmo.int/en/city.html?cityId=1163 . One game day = 48 min.
+const wetDays=[1,3,4,8,15,18,21,20,16,8,1,1]
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+const dow=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
+const yearPart=['Winter','Spring','Spring','Summer','Summer','Monsoon','Monsoon','Monsoon','Autumn','Autumn','Late autumn','Winter']
+const lunar=new Intl.DateTimeFormat('en-u-ca-islamic-civil',{timeZone:'UTC',month:'numeric',day:'numeric'})
+const day=86400000
+const roll=(seed,salt)=>{
+  let t=Math.imul(seed^salt,0x45d9f3b)
+  t=Math.imul(t^(t>>>16),0x45d9f3b)
+  return ((t^(t>>>16))>>>0)/4294967296
+}
+export function schedule(date){
+  const ord=Math.floor(date/day),d=new Date(ord*day)
+  const m=d.getUTCMonth(),w=d.getUTCDay(),q=d.getUTCDate()
+  const moon=lunar.formatToParts(d)
+  const month=+moon.find(v=>v.type==='month').value,dom=+moon.find(v=>v.type==='day').value
+  const ramadan=month===9,eid=(month===10&&dom<=3)||(month===12&&dom>=9&&dom<=12)
+  const label=dow[w]+' '+q+' '+months[m],rainy=roll(ord,6821)<wetDays[m]/30.44
+  const showers=[]
+  if(rainy)for(let i=0;i<(wetDays[m]>=16&&roll(ord,190)<.41?2:1);i++){
+    const at=50+roll(ord,773+i)*1180
+    showers.push([at,at+25+roll(ord,903+i)*(wetDays[m]>10?160:50)])
+  }
+  const daylight=Math.cos((m-5)*Math.PI/6)
+  return {label,month:m,friday:w===5,eid,ramadan,season:yearPart[m],showers,
+    sunrise:360-45*daylight,sunset:1080+45*daylight,
+    outage:roll(ord,831)<.29?1170+roll(ord,152)*192:-100}
+}
+const clamp=x=>Math.min(1,Math.max(0,x))
+export function makeCalendar(epoch=Date.now()){
+  const origin=Math.floor((epoch+6*3600000)/day)
+  let last,forecast,offset=14*60+30,wet=0
+  function update(g,dt){
+    const minute=(offset+g.time*.5)%1440
+    const ord=origin+Math.floor((offset+g.time*.5)/1440)
+    if(last!==ord){forecast=schedule(ord*day);last=ord}
+    const mode=g.settings.weather,dynamic=mode==='Dynamic'
+    const rain=mode==='Monsoon'||(dynamic&&forecast.showers.some(([a,b])=>minute>=a&&minute<b))
+    const solar=Math.min(minute-forecast.sunrise,forecast.sunset-minute)
+    const dark=dynamic?clamp((15-solar)/55):+(mode==='Night')
+    const dusk=dynamic?clamp((solar-2)/78):+(mode==='Daylight')
+    const blackout=dark>.7&&minute>=forecast.outage&&minute<forecast.outage+24
+    const hour=Math.floor(minute/60)
+    const stamp=String(hour).padStart(2,'0')+':'+String(Math.floor(minute%60)).padStart(2,'0')
+    wet=clamp(wet+(rain?dt/55:-dt/95))
+    const festival=g.settings.festival||'Calendar'
+    const eid=festival==='Eid'||(festival==='Calendar'&&forecast.eid)
+    const ramadan=festival==='Ramadan'||(festival==='Calendar'&&forecast.ramadan)
+    return {minute,hour,rain,night:dark>.5,dark,clear:dusk,blackout,eid,ramadan,wet,friday:forecast.friday,
+      stamp,season:forecast.season,label:forecast.label,sunset:forecast.sunset,festival:eid?'Eid':ramadan?'Ramadan':''}
+  }
+  return {update,skip(time,hour){offset+=((hour*60-(offset+time*.5)%1440)+1440)%1440},reset(){offset=870;wet=0;last=null}}
+}
+
+// Fictional neighbourhood hours. The original nine branches, pharmacies
+// and hotels stay available on late shifts, regardless of the calendar.
+const trading={tea:[5,23],books:[9,20],tech:[10,21],garage:[8,20],tailor:[9,21],bakery:[6,22],gym:[6,23]}
+export function nextOpening(site,clock){
+  const hours=trading[site.kind]
+  if(!clock||!hours||site.primary)return null
+  const [open,end]=hours
+  const close=clock.ramadan||clock.eid?Math.min(end+2,24):end
+  if(clock.hour<open||clock.hour>=close)return open
+  if(clock.friday&&clock.minute>=750&&clock.minute<840)return 14
+  return null
+}

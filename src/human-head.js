@@ -78,9 +78,13 @@ export function addHead(b,look) {
     const crease=Math.min(.94,gauss(a,y-lipsY,24,1.58))*smooth(15,24,z)
     const nasal=gauss(a-9,y+(woman?38:46),6,4)*smooth(11,31,z)
     const ageMask=id===12?.98:id===13?.73:id===9?.43:.14
+    const forehead=gauss(a-18,y-30-.03*x,28,1.13)+gauss(a-24,y-36,29,1.36)
+    const trough=gauss(a-eyeX,y+11.46+.037*x,14,2.9)*smooth(0,10,z)
+    const bridgeTip=gauss(a,y+32,11,13)*smooth(16,37,z)
     const wrinkle=gauss(a-41,y+12-.28*(a-41),14,1.46)+gauss(a-36,y+10,14,1.13)
     const laugh=gauss(a-15+.346*(y+44),y+49,3.32,21)
-    const cl=shade(tone,(1-.23*ageMask*wrinkle-.135*ageMask*laugh)*(1+.015*sin(.292*y+.532*x)))
+    const cl=shade(tone,(1-.23*ageMask*wrinkle-.135*ageMask*laugh-.136*ageMask*forehead)
+      *(1+.015*sin(.292*y+.532*x)+.049*bridgeTip-.048*trough))
     const beardWeight=beard(x,y,z,style)
     const shadeBase=(1+.032*(rand()-.5))*(.44+.56*occlusion)*(1-.14*eye-.086*occlude-.061*orbital-.054*fold)*(1-.6*crease)*(1-.53*nasal)
     const shadow=1-beardWeight*(.79+rand()*.21)
@@ -101,10 +105,12 @@ export function addHead(b,look) {
     const jaw=smooth(-24,-78,y)*smooth(-120,-81,y)*smooth(29,50,a)
     const age=id===12?.88:id===13?.65:id===7?.22:0
     const bridge=gauss(x,y+27,14,24)*smooth(13,31,z)
-    const width=1+((large?.051:woman?-.017:-.014)+.047*sin(id*1.38))*jaw
+    const asymmetry=sin(id*4.79+.31)
+    const chin=gauss(a,y+92,24,11)*smooth(8,20,z)
+    const width=1+((large?.067:woman?-.021:-.016)+.065*sin(id*1.38))*jaw
     const point=p([x*(width+bridge*(id===4?-.059:id===12?.088:.009)),
-      y+dy-2*age*cheek,
-      z-(woman?2.01:.91)*lips*sat((y-lipsY)*.21)+bridge*2.5*sin(id*3.48)])
+      y+dy-2*age*cheek+.58*asymmetry*Math.sign(x)*cheek-.88*chin,
+      z-(woman?2.01:.91)*lips*sat((y-lipsY)*.21)+bridge*2.5*sin(id*3.48)+chin*asymmetry*1.6])
     point[0]*=1-seam*.32
     point[2]=mix(point[2],-.016,.43*seam)
     if(seam>.22&&style===0){
@@ -126,14 +132,15 @@ export function addHead(b,look) {
       const at=(x,y)=>Math.sqrt(Math.max(0,radius**2-x*x-y*y))
       b.grid(28,14,(u,t)=>{
         const a=TAU*u,h=(t-.5)*PI,ix=radius*cos(a)*cos(h),iy=radius*sin(h),iz=radius*sin(a)*cos(h)
-        const q=(.676+.052*rand())*(1-.33*smooth(2,8,Math.abs(iy))-.32*smooth(4,13,Math.abs(ix)))
+        const q=(.747+.057*rand())*(1-.33*smooth(2,8,Math.abs(iy))-.32*smooth(4,13,Math.abs(ix)))
         b.point(...p([ex+ix,ey+iy,iz]),shade(0xe9ddcd,q))
       },true,true)
       b.joint=look.gaze[s<0?1:0]
       const irisRadius=woman?6.251:6.179
-      b.grid(30,6,(u,t,i,j)=>{
+      b.grid(52,6,(u,t,i,j)=>{
         const a=TAU*u,x=irisRadius*t*cos(a),y=irisRadius*t*sin(a)+.367
-        const c=j<4?0x130e0a:j===6?0x25140c:shade(0x5d371a,.76+rand()*.5)
+        const spoke=.21*sin(17*a)+.17*cos(11*a)
+        const c=j<4?0x0c0907:j===6?0x271710:shade(woman?0x74492a:0x633f23,.95+spoke+rand()*.22)
         b.point(...p([ex+x,ey+y,at(x,y)+.383]),c)
       },true,true)
       oval(ex-1.752,ey+1.573,radius+.395,.894,.723,.417,0xffefce,7)
@@ -158,6 +165,12 @@ export function addHead(b,look) {
       const lash=upper.map(([x,y,z])=>[x*s,y,z+.709])
       b.joint=look.lids[s<0?1:0]
       stroke(lash,t=>(woman?.732:.481)*(.3+.7*sin(PI*t*.9)),0x2a160f,5,14)
+      // Thin lower eyelid and waterline, independent of the moving upper lid.
+      b.joint=2
+      const lower=[[-10,-2.21,10.62],[-6,-3.42,13.79],[0,-4.19,14.51],[7,-3.89,13.4],[10,-2.27,10.91]]
+        .map(([x,y,z])=>[ex+s*x,ey+y,z])
+      stroke(lower,t=>.49*sin(PI*t),0x9d5d46,5,12)
+      b.joint=look.lids[s<0?1:0]
       for(let j=1;j<24;j++){
         const u=j/6,l=Math.floor(u),f=u-l
         const [x,y,z]=lash[l].map((a,j)=>mix(a,lash[l+1][j],f))
@@ -323,7 +336,8 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor},rand,p,oval)
   function scalp(u,t,r=0){
     const a=u*TAU,d=cos(a),w=sin(a)
     const ridge=4.11*cos(a*5)+1.09*sin(a*13)
-    const edge=(woman?56:loose?52:61)+(id===4?-10*w:id===11?15*w:id===7?12*w:id===13?5*w:0)-18*Math.abs(w)**2-28*smooth(.76,.44,d)-18*smooth(.38,.01,d)-(short?68:81)*smooth(.04,-.849,d)+ridge
+    const hairline=3*sin(id+a*3)+1.6*cos(14*a+id)+((id===2||id===13)?8:0)*smooth(.52,.83,Math.abs(w))*Math.max(d,0)
+    const edge=hairline+(woman?56:loose?52:61)+(id===4?-10*w:id===11?15*w:id===7?12*w:id===13?5*w:0)-18*Math.abs(w)**2-28*smooth(.76,.44,d)-18*smooth(.38,.01,d)-(short?68:81)*smooth(.04,-.849,d)+ridge
     const y=mix(edge,117.43,t)
     const q=Math.sqrt(Math.max(.002,1-(Math.max(0,y)/117.5)**2.579))
     const taper=1-.22*smooth(-12,-85,y)

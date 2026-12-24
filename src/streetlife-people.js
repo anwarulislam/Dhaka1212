@@ -20,8 +20,13 @@ function appearance(id,portrait){
     scale:woman?.953:large?1.031:1.003}
 }
 
-function body(id,portrait) {
+function body(id,portrait,campus=false,close=false) {
   const look=dress(appearance(id,portrait)),b=new HumanMesh(look.detail)
+  if(campus){
+    // A neutral garment carries each individual's dye across the two LODs.
+    look.campus=true
+    look.shirt=0xefe8de
+  }
   const bones=[]
   function joint(parent,name,x,y,z=0){
     return bones.push({parent,name,x,y,z})-1
@@ -58,6 +63,7 @@ function body(id,portrait) {
   addClothes(b,look,sides)
   b.joint=2;b.blend=null
   const faceStart=b.p.length/3
+  if(close)look.detail=true
   addHead(b,look)
   const geo=b.geometry()
   fingers(geo,sides)
@@ -65,7 +71,8 @@ function body(id,portrait) {
   const baked=shadows[id]
   if(baked){
     const ao=atob(baked),rgb=geo.attributes.color
-    if(ao.length===rgb.count)for(let i=0;i<rgb.count;i++){
+    const count=close?Math.min(faceStart,ao.length):ao.length===rgb.count?rgb.count:0
+    for(let i=0;i<count;i++){
       const q=ao.charCodeAt(i)/255
       rgb.setXYZ(i,rgb.getX(i)*q,rgb.getY(i)*q,rgb.getZ(i)*q)
     }
@@ -240,9 +247,40 @@ function fightPose(joints,sides,look,{
   }
 }
 
-export function createWalker(index=0,{portrait=false}={}) {
-  const key=portrait&&index>=3?index+14:index
-  if(!cache.has(key))cache.set(key,body(index,portrait))
+// Overlay on a distance-driven gait. Props are authored against the chest
+// joint, so reaching them stays stable during a step, a turn or a nod.
+function converse(joints,sides,look,{time,accent=0,focus=0,cover=0,reading=0,pace=0,attention=0}){
+  const head=joints[2],chest=joints[1]
+  const nod=sin(time*6.84+.31*look.id)
+  head.rotation.y+=focus*.31
+  head.rotation.x-=reading*.43+accent*(.021+.062*nod)+cover*.047
+  head.rotation.z+=accent*.052*cos(time*3.4)
+  chest.rotation.x-=cover*.03+reading*.044
+  chest.rotation.y+=focus*.18+accent*.045*sin(time*5)
+  for(const eye of look.gaze){
+    joints[eye].rotation.y+=focus*.15
+    joints[eye].rotation.x-=reading*.17
+  }
+  for(const {s,arm,elbow,wrist,knuckle,tips} of sides){
+    const umbrella=s>0?cover:0,book=reading*(1-umbrella)
+    const beat=.5+.5*sin(time*4.5+.69*s+.56*look.id)
+    const talk=Math.min(1,accent*.9+.23*attention)*(.36+.64*beat)*(1-.57*pace)
+    const free=1-Math.max(book,umbrella)
+    const t=talk*free
+    if(t>0)reach(joints[arm],joints[elbow],joints[wrist],s,s*(.205+.092*beat),1.079+.274*beat,-.363-.063*beat,t,.12)
+    if(book>0)reach(joints[arm],joints[elbow],joints[wrist],s,.16*s,1.108,-.347,book,.02)
+    if(umbrella>0)reach(joints[arm],joints[elbow],joints[wrist],s,.228,1.249,-.234,umbrella,.01)
+    joints[wrist].rotation.y+=s*(.54*t+.24*book+.71*umbrella)
+    joints[wrist].rotation.x+=.46*t+.29*book
+    joints[knuckle].rotation.z+=s*(.16*t-.64*book-1.01*umbrella)
+    joints[tips].rotation.z+=s*(.21*t-.46*book-.98*umbrella)
+  }
+  if(accent>0)speak(joints,look,accent,time)
+}
+
+export function createWalker(index=0,{portrait=false,campus=false}={}) {
+  const key=campus?'campus'+index:portrait&&index>=3?index+14:index
+  if(!cache.has(key))cache.set(key,body(index,portrait,campus))
   const {geo,bones,sides,look}=cache.get(key)
   const group=new T.Group()
   const mesh=new T.SkinnedMesh(geo,tailoredMaterial())
@@ -260,7 +298,15 @@ export function createWalker(index=0,{portrait=false}={}) {
   mesh.boundingSphere=new T.Sphere(new T.Vector3(0,.9,0),1.3)
   group.add(mesh)
   group.userData.eyeHeight=(look.woman?1.61:1.617)*look.scale
-  if(look.hero)group.userData.setOutfit=outfitControl(mesh)
+  if(look.hero||campus)group.userData.setOutfit=outfitControl(mesh)
+  if(campus){
+    group.userData.social=state=>converse(joints,sides,look,state)
+    group.userData.detail=close=>{
+      const high='close'+index
+      if(close&&!cache.has(high))cache.set(high,body(index,false,true,true))
+      mesh.geometry=close?cache.get(high).geo:geo
+    }
+  }
   group.userData.talk=(amplitude,seconds)=>speak(joints,look,amplitude,seconds)
   group.userData.fight=motion=>fightPose(joints,sides,look,motion)
   group.userData.travel=gaitClock(group,look.scale,pose.bind(null,joints,sides,look))

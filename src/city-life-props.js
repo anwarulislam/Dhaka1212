@@ -286,5 +286,7 @@ export function createStreetProps(scene,city,graph){
     glowMesh.visible=pool.visible=power>.1
     glow.opacity=power*.67;wash.opacity=power*.19
   }
+  // Event pedestrians and props need the same kerb clearances as rendering.
+  city.streetProps=generate
   return {rebuild,light}
 }

@@ -25,7 +25,7 @@ export class HumanMesh extends Batch {
     this.p.push(x,y,z)
     if(typeof col==='number')this.c.push(table[(col>>16)&255],table[(col>>8)&255],table[col&255])
     else this.c.push(linear(col[0]),linear(col[1]),linear(col[2]))
-    this.uv.push(u,v);this.surface.push(this.kind+(this.dye?16:0))
+    this.uv.push(u,v);this.surface.push(this.kind+(this.dye?16*Number(this.dye):0))
     if(this.blend) {
       const [other,t]=this.blend(x,y,z)
       this.bones.push(this.joint,other,0,0);this.weights.push(1-t,t,0,0)
@@ -213,7 +213,10 @@ export function tailoredMaterial(){
           float clothShade=fabric==3.?min(.91,value*18.):fabric==6.?min(1.35,value*5.6):
             fabric==7.?min(1.18,value*3.72):value;
           vec3 color=outfitDye*clothShade;
-          diffuseColor.rgb=mix(color,diffuseColor.rgb,smoothstep(.11,.46,value)*(1.-step(7.5,fabric))*.85);
+          // Uniform dye on campus actors covers every sewn panel. The
+          // heroes retain visible embroidery on lighter cloth.
+          diffuseColor.rgb=surfaceId>=32. ? outfitDye*value*1.19 :
+            mix(color,diffuseColor.rgb,smoothstep(.11,.46,value)*(1.-step(7.5,fabric))*.85);
         }
         float strands=0.;
         if(groomMask>.5){
@@ -221,11 +224,20 @@ export function tailoredMaterial(){
           diffuseColor.rgb*=1.+1.03*strands;
         }
         diffuseColor.rgb*=1.+(grain*.29+coarse.r*.094)*(1.+1.34*leatherMask)+denimMask*(.61*coarse.a+.24*coarse.g);
-        diffuseColor.rgb*=1.+skinMask*vec3(.043,-.058,-.09)*coarse.g;
+        diffuseColor.rgb*=1.+skinMask*vec3(.064,-.075,-.103)*coarse.g;
+        // Skin oil favours the brow and bridge. Use bind-space positions
+        // so fine pigment and roughness never slide over the moving skin.
+        float face=skinMask*smoothstep(1.48,1.58,textile.y)*(1.-smoothstep(-.09,-.06,textile.z));
+        float bridge=(1.-smoothstep(.012,.044,abs(textile.x)));
+        float oil=face*max(.8*smoothstep(1.627,1.663,textile.y),bridge);
+        float flush=face*smoothstep(.017,.04,abs(textile.x))*(1.-smoothstep(.007,.026,abs(textile.y-1.588)));
+        diffuseColor.rgb*=1.+vec3(.092,-.043,-.075)*flush+vec3(.045,.016,-.012)*oil;
+        float freckles=face*smoothstep(.27,.48,coarse.r)*smoothstep(.31,.48,fine.g);
+        diffuseColor.rgb*=1.-freckles*vec3(.27,.34,.32);
       `)
       .replace('#include <roughnessmap_fragment>',`
         #include <roughnessmap_fragment>
-        roughnessFactor=clamp(.83-skinMask*.278-metalMask*.59-glassMask*.69-leatherMask*.31-hairMask*.224+grain*.167+coarse.r*.12-strands*.419,.13,.94);
+        roughnessFactor=clamp(.83-skinMask*.278-metalMask*.59-glassMask*.69-leatherMask*.31-hairMask*.224-oil*.104+grain*.167+coarse.r*.12-strands*.419,.13,.94);
       `).replace('#include <metalnessmap_fragment>',`
         #include <metalnessmap_fragment>
         metalnessFactor=metalMask*.72+glassMask*.26;
@@ -238,11 +250,19 @@ export function tailoredMaterial(){
         // ears and fingers readable under the cool light of shop windows.
         float contour=1.-abs(dot(normal,normalize(vViewPosition)));
         float wrap=contour*contour;
-        outgoingLight.rgb+=skinMask*diffuseColor.rgb*(.086+vec3(.24,.106,.064)*wrap);
+        outgoingLight.rgb+=skinMask*diffuseColor.rgb*(.095+vec3(.31,.126,.076)*wrap);
+        // Glossy corneas and sunglass lenses carry a sky reflection that
+        // shifts with viewing direction, even in a scene without an HDR map.
+        if(glassMask>.5 && textile.y>1.526){
+          vec3 reflection=reflect(-normalize(vViewPosition),normal);
+          float sky=smoothstep(-.11,.36,reflection.y);
+          float glint=pow(max(0.,dot(reflection,normalize(vec3(.37,.4,.82)))),18.);
+          outgoingLight+=vec3(.032,.051,.068)*sky+glint*vec3(.28,.247,.217);
+        }
         #include <opaque_fragment>
       `)
   }
-  material.customProgramCacheKey=()=> 'human-tailoring-v5'
+  material.customProgramCacheKey=()=> 'human-tailoring-v6'
   return material
 }
 

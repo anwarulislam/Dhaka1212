@@ -4,8 +4,10 @@ import {closestPier} from './metro-corridor.js'
 import {projection} from './city.js'
 import {automobile,stats,overlap} from './traffic.js'
 import {clamp,delta,lerp} from './routes.js'
+import {laneOffset,trafficPeriod,filterShift} from './transit-traffic.js'
 import {createStreetProps} from './city-life-props.js'
 import {createCrowd} from './city-life-people.js'
+import {createPatrol} from './city-patrol.js'
 
 const colors=[0xdde0d6,0x752820,0x30465d,0xe4dad1,0xa7b8b9,0x242433,0xe6ac52,0xd1bd98]
 const mix=['cng','bike','sedan','rickshaw','sedan','bus','cng','bike','sedan','bike','rickshaw','sedan']
@@ -44,12 +46,6 @@ function network(){
   return {links,lane,onward}
 }
 
-function laneOffset(car,edge){
-  const half=edge.width*.5
-  if(half>=6.4)return car.curb?half-1.89:half*.33
-  return Math.min(half-car.w*.5-.39,Math.max(1.21,half*.36))
-}
-
 // Interpolate a centreline over the three stations straddling the current
 // axle. Offset to the left after smoothing to keep both lanes on the street.
 function project(c){
@@ -69,6 +65,7 @@ function project(c){
   let dx=e.dx*radius*2+nx-px,dz=e.dz*radius*2+nz-pz
   const inv=1/(Math.hypot(dx,dz)||1)
   dx*=inv;dz*=inv
+  offset=clamp(offset+(c.shift||0),c.w*.5+.18,e.edge.width*.5-c.w*.5-.22)
   if(!b&&c.terminal)offset=lerp(offset,e.edge.width*.5-c.w*.5-.25,clamp(1-(e.l-t)/13,0,1))
   c.pos.set(x+(px+nx)*.25+dz*offset,0,z+(pz+nz)*.25-dx*offset)
   // Steer traffic around the median supports on divided carriageways.
@@ -84,7 +81,7 @@ function project(c){
 
 export function createCityLife(scene,city){
   const graph=network()
-  let quarter='central'
+  let quarter='central',period='normal'
   let seed=1212
   const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
   const props=createStreetProps(scene,city,graph)
@@ -102,10 +99,13 @@ export function createCityLife(scene,city){
   }
   for(let i=0;i<2;i++){
     const c=automobile(scene,'police',0,false,0,0,0)
-    c.rig.visible=false;c.active=false;cops.push(c)
+    Object.assign(c,{id:50+i,cruise:8.7,active:false,station:0,segment:null,previous:null,next:null,terminal:false})
+    c.rig.visible=false;cops.push(c)
   }
+  const patrol=createPatrol({city,cops,drivers,parked,walkers:crowd.walkers,discard,overlap,routine})
   function discard(c){
     c.rig.visible=c.active=false
+    c.shift=c.filterUntil=c.haltUntil=c.due=0
     for(const e of [c.segment,c.previous])if(e&&busy.get(key(e.b))===c)busy.delete(key(e.b))
   }
   // Release the old traffic slot (and its junction reservation) before
@@ -134,9 +134,10 @@ export function createCityLife(scene,city){
     for(const c of [...drivers,...cops])discard(c)
     parked.length=shelved.length=0
     busy.clear();last=region=null;seed=1212;refresh=retire=0
-    crowd.reset()
+    crowd.reset();patrol.reset()
   }
   function blocked(p,r,ignore=null){
+    for(const c of cops)if(c.active&&c!==ignore&&d2(c.pos,p)<(c.l*.5+r)**2)return true
     for(const c of parked)if(c!==ignore&&d2(c.pos,p)<(c.l*.5+r)**2)return true
     for(const c of drivers)if(c.active&&c!==ignore&&d2(c.pos,p)<(c.l*.5+r)**2)return true
     return false
@@ -179,6 +180,7 @@ export function createCityLife(scene,city){
       c.segment=segment;c.previous=null;c.station=station
       c.next=graph.onward(c.segment,c.type,rng);c.terminal=!c.next
       c.speed=c.cruise;c.braked=0
+      c.due=g.time+3+c.id%9
       if(c.terminal&&edge.length-station<17)continue
       project(c)
       const distance=d2(c.pos,g.pos)
@@ -240,6 +242,8 @@ export function createCityLife(scene,city){
     if(distance>193**2){discard(c);return}
     c.rig.visible=distance<146**2
     let target=c.cruise*(quarter==='old'?.76:quarter==='gulshan'?1.06:1)*(g.eid?.79:1)*(g.rain?.86:1)*clamp(e.edge.width*.063,.65,1.27)
+    if(period==='rush')target*=.82
+    let queued=false
     if(c.next){
       const align=c.next.dx*e.dx+c.next.dz*e.dz
       if(align<.77&&left<18)target=Math.min(target,3.8+align*2+Math.max(0,left-5)*.65)
@@ -265,12 +269,13 @@ export function createCityLife(scene,city){
         const cross=Math.abs(x*sz-z*sx)
         if(cross>(c.w+w*ca+l*sa)*.5+.11)return
         const gap=ahead-(c.l+l*ca+w*sa)*.5-(hard?1.35:.94)
+        if(!hard&&gap<5.5)queued=true
         target=Math.min(target,Math.max(0,gap*1.33))
       }
-      yieldTo(g.pos,g.body?.w??.51,g.body?.l??.51,g.yaw,true)
+      if(!g.transit?.riding)yieldTo(g.pos,g.body?.w??.51,g.body?.l??.51,g.yaw,true)
       // Yield to a pedestrian within reach of a door as well as someone
       // directly in front. Give them time to get around the front bumper.
-      if(g.type==='foot'&&distance<(c.l/2+4)**2){
+      if(g.type==='foot'&&!g.transit?.riding&&distance<(c.l/2+4)**2){
         const dx=g.pos.x-c.pos.x,dz=g.pos.z-c.pos.z
         const side=Math.abs(dx*sz-dz*sx)
         const forward=dx*sx+dz*sz
@@ -279,10 +284,32 @@ export function createCityLife(scene,city){
           if(forward<c.l*.5+1.55)c.braked=Math.max(c.braked,.84)
         }
       }
+      for(const p of cops)if(p.active&&p!==c)yieldTo(p.pos,p.w,p.l,p.yaw,true)
       for(const p of parked)if(p.rig.visible)yieldTo(p.pos,p.w,p.l,p.yaw,false)
       for(const o of drivers)if(o.active&&o!==c)yieldTo(o.pos,o.w,o.l,o.yaw,false)
       for(const w of crowd.walkers)if(w.visible&&w.position.y<.08)yieldTo(w.position,.48,.48,0,true)
     }
+    const oldShift=c.shift||0
+    // The bus edges over to the passenger side before a short pickup.
+    // Avoid stopping inside an intersection or on a pedestrian crossing.
+    let shift=0
+    if(c.type==='bus'&&e.edge.width>=12&&c.station>10&&left>15){
+      if(g.time>=c.due&&!queued&&left>31){
+        c.haltUntil=g.time+3.8+(c.id%3)*.46
+        c.due=g.time+19+c.id%7
+      }
+      const remaining=c.haltUntil-g.time
+      if(remaining>0){
+        shift=e.edge.width*.5-c.w*.5-.5-laneOffset(c,e.edge)
+        target=Math.min(target,remaining>2.7?3.3:0)
+      }
+    }else if(c.type==='bike'||c.type==='cng'){
+      if(queued&&c.speed<4)c.filterUntil=g.time+2.55
+      shift=filterShift(c,e.edge,left,g.time<c.filterUntil)
+      if(shift)target=Math.min(target,4.8)
+    }
+    const sideRate=c.type==='bus'?1.48:1.95
+    c.shift=oldShift+clamp(shift-oldShift,-dt*sideRate,dt*sideRate)
     c.braked=Math.max(0,c.braked-dt)
     if(c.braked>0)target=0
     c.speed=lerp(c.speed,target,1-Math.exp(-dt*(target<c.speed?6:1.41)))
@@ -307,45 +334,30 @@ export function createCityLife(scene,city){
       const u=Math.sin(c.yaw),v=Math.cos(c.yaw)
       return Math.abs(dx*v-dz*u)<c.w*.5+.27&&Math.abs(dx*u+dz*v)<c.l*.5+.34
     }
-    if(dt&&((g.type==='foot'&&overlap(c,g.body))||drivers.some(o=>o!==c&&o.active&&overlap(c,o))||parked.some(o=>overlap(c,o))||crowd.walkers.some(personInLane))){
+    if(dt&&((!g.transit?.riding&&overlap(c,g.body))||drivers.some(o=>o!==c&&o.active&&overlap(c,o))||cops.some(o=>o!==c&&o.active&&overlap(c,o))||parked.some(o=>overlap(c,o))||crowd.walkers.some(personInLane))){
+      c.shift=oldShift
       c.station=start;c.segment=segment;c.previous=previous;c.next=next;c.terminal=!next
       c.yaw=c.rig.rotation.y=yaw;c.pos.set(x,0,z);c.speed=0;c.braked=Math.max(c.braked,.32)
     }
     if(c.rig.visible)c.obj.userData.animate(c.speed,g.time,c.speed>target+.35||c.speed<.23,clamp(-delta(yaw,c.yaw)/Math.max(.01,dt),-1,1))
   }
-  function patrol(dt,g){
-    let pressure=0
-    for(let i=0;i<cops.length;i++){
-      const c=cops[i]
-      if(g.heat<=i*1.5){discard(c);continue}
-      if(!c.active){
-        const e=bounds.find(e=>d2(e.start,g.pos)>(35+i*20)**2)
-        if(!e)continue
-        c.pos.set(e.start.x,0,e.start.z)
-        c.yaw=Math.atan2(c.pos.x-g.pos.x,c.pos.z-g.pos.z)
-        c.rig.visible=c.active=true;c.repath=0
-      }
-      const distance=Math.sqrt(d2(c.pos,g.pos))
-      if(distance>220){discard(c);continue}
-      c.repath-=dt
-      if(c.repath<=0){
-        c.repath=.68
-        c.path=city.route(c.pos,g.pos).filter(p=>d2(p,c.pos)>2.8**2)
-      }
-      while(c.path.length&&d2(c.path[0],c.pos)<3**2)c.path.shift()
-      const aim=distance<13||!c.path.length?g.pos:c.path[0]
-      const yaw=Math.atan2(c.pos.x-aim.x,c.pos.z-aim.z)
-      c.yaw+=delta(c.yaw,yaw)*(1-Math.exp(-dt*8.5))
-      c.rig.rotation.y=c.yaw
-      c.speed=distance<3?0:clamp(distance*1.18,3,11+i*1.5+g.heat*1.55)
-      c.pos.x-=Math.sin(yaw)*dt*c.speed;c.pos.z-=Math.cos(yaw)*dt*c.speed
-      if(distance<5.1&&Math.abs(g.speed)<5.5)pressure+=dt
-      c.obj.userData.animate(c.speed,g.time,c.speed<3)
+  // Off duty units rejoin the usual traffic instead of disappearing when
+  // an appeal goes through. A regular patrol follows the same junction rules.
+  function routine(c,dt,g){
+    if(!c.active){insert(c,g,false);return}
+    if(!c.segment){
+      const p=city.nearest(c.pos.x,c.pos.z),e=p.edge
+      const reverse=e.dx*Math.sin(c.yaw)+e.dz*Math.cos(c.yaw)>0
+      const lane=c.segment=graph.lane(e,reverse)
+      c.station=lane.l*(reverse?1-p.t:p.t)
+      c.previous=null;c.next=graph.onward(lane,c.type,rng);c.terminal=!c.next
+      c.wait=0;c.braked=0;c.shift=0
     }
-    return pressure
+    advance(c,dt,g)
   }
   function update(dt,g){
     const p=g.pos
+    period=trafficPeriod(g.clock)
     if(g.body?.stock)g.body.stock=false
     for(const c of parked){
       c.rig.visible=d2(p,c.pos)<73**2
@@ -353,7 +365,7 @@ export function createCityLife(scene,city){
     const jump=!last||d2(last,p)>67**2
     if(jump){
       for(const c of [...drivers,...cops])discard(c)
-      busy.clear();region=null;refresh=0
+      busy.clear();region=null;refresh=0;patrol.reset()
       last={x:p.x,z:p.z}
     }
     if(!region||d2(region,p)>14**2){
@@ -362,7 +374,7 @@ export function createCityLife(scene,city){
       bounds=[...city.nearby(p.x,p.z,200)].filter(e=>e.length>3.2)
       const proximity=new Map(bounds.map(e=>[e,projection(p.x,p.z,e).distance]))
       bounds.sort((a,b)=>proximity.get(a)-proximity.get(b))
-      if(jump)pickup(g)
+      if(jump&&!g.transit?.riding)pickup(g)
       fillParking(g,jump)
       props.rebuild(p,bounds)
     }
@@ -372,20 +384,21 @@ export function createCityLife(scene,city){
     refresh-=dt
     if(refresh<=0){
       refresh=.37
-      const max=g.settings?.quality==='Performance'?20:g.eid?36:30
+      const max=g.settings?.quality==='Performance'?(period==='quiet'?13:20)
+        :g.eid||period==='rush'?36:period==='quiet'?17:30
       // Populate the nearest road first, so the mix changes with the
       // neighbourhood even when many side streets are in streaming range.
       const types=quarter==='old'?['rickshaw','cng','bike','sedan','bus']
         :quarter==='gulshan'?['sedan','bike','cng','bus','rickshaw']
         :quarter==='mirpur'?['bus','cng','rickshaw','sedan','bike']:null
-      const priority=drivers.slice(0,max)
+      const priority=drivers.slice(0,max-(cops[0].active?1:0))
       if(types)priority.sort((a,b)=>types.indexOf(a.type)-types.indexOf(b.type))
       for(const c of priority)if(!c.active)insert(c,g,jump)
     }
     for(const c of drivers)if(c.active)advance(c,dt,g)
-    const pressure=patrol(dt,g)
+    const pressure=patrol.update(dt,g,bounds)
     for(const c of [...drivers,...cops])if(c.active&&c.rig.visible)c.obj.userData.detailAt?.(g.pos)
     return pressure
   }
-  return {drivers,parked,lake:[],cops,walkers:crowd.walkers,reset,update,seize}
+  return {drivers,parked,lake:[],cops,patrol,walkers:crowd.walkers,reset,update,seize}
 }

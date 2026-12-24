@@ -1,0 +1,42 @@
+#panel:has(.outing){background:linear-gradient(105deg,#041719f7 35%,#08181be0);backdrop-filter:blur(12px);align-items:safe center}
+.sheet.outing{width:min(94vw,57rem);align-self:safe center;--sea:#81e6cc}
+.outing header{margin-bottom:.75em;gap:1em}
+.outing h2{font-size:clamp(2rem,5.8vw,4rem)}
+.outing .date{font:700 1.05em var(--head);color:#9cb7b4;text-align:right;margin-left:auto}
+.outing .date b{font-size:1.65em;color:var(--sea);display:block}
+.out-tabs{display:flex;gap:.28em;flex-wrap:wrap;border-block:1px solid #e8faf72e;padding:.58em 0}
+.out-tabs button{font:700 1.06em var(--head);text-transform:uppercase;letter-spacing:.06em;color:#d6dfdc;padding:.48em .93em;border-radius:.25em}
+.out-tabs button[aria-pressed=true],.out-tabs button:hover{background:var(--gold);color:#0d1918}
+.out-head{display:flex;justify-content:space-between;align-items:center;gap:1em;margin:1.18em 0 .82em}
+.out-head strong{font:700 1.3em var(--head);color:var(--sea)}
+.out-head span{font-size:.9em;color:#f4e5c9}
+.out-list{display:grid;grid-template-columns:1fr 1fr;gap:.66em}
+.out-list button{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:.32em .58em;background:#173135cb;padding:.87em 1em;text-align:left;align-content:start;border:1px solid #afd7d320;border-radius:.39em}
+.out-list button:hover,.out-list button:focus-visible{border-color:#ffc458;background:#284446}
+.out-list button strong{font:700 1.34em var(--head);line-height:1.15;color:#fff6e4}
+.out-list button em{align-self:center;font:700 1em var(--head);color:var(--gold);max-width:12em}
+.out-list button span{grid-column:1/-1;display:block;color:#c0d0d0;font:500 .93em/1.38 'DM Sans Variable','Noto Sans Bengali',sans-serif}
+.out-list button:disabled{opacity:.53}
+.outing output{display:block;color:var(--sea);font:700 1.24em var(--head);margin:.35em 0}
+.outing footer{position:static;display:flex;justify-content:space-between;align-items:center;gap:1em;color:#bcc9c6;margin-top:1.3em;font-size:.92em}
+.outing footer button,.pastime button{background:#eacc92;color:#182327;padding:.6em 1em;border-radius:.26em;font-weight:700}
+.pastime{display:grid;grid-template-columns:minmax(220px,1.4fr) 1fr;align-items:center;gap:1.8em}
+.pastime canvas{width:100%;max-width:min(57vh,440px);touch-action:none;border-radius:.75em;cursor:crosshair}
+.pastime button{margin-top:.65em}
+@media(max-width:650px){
+ .out-list{grid-template-columns:1fr}.out-head{align-items:start;flex-direction:column;gap:.22em}
+ .out-tabs button{padding:.58em .61em;font-size:.96em}
+ .outing header small{font-size:.78em}.outing .date{font-size:.94em}
+ .pastime{grid-template-columns:auto;gap:.45em}.pastime canvas{max-width:100%}
+}
+.voice-cue{position:absolute;z-index:9;left:50%;transform:translateX(-50%);bottom:12%;max-width:min(40em,85vw);padding:.55em .9em;text-align:center;background:#061317ed;color:#ffeed0;box-shadow:inset 3px 0 0 #fec86b;font-size:1.15em;font-weight:700;pointer-events:none}
+@media(max-width:650px){.voice-cue{width:84vw;bottom:19%;font-size:1em}}
+@media(min-width:801px){
+ #panel:has(.conversation){place-items:safe center end;backdrop-filter:none;background:linear-gradient(90deg,#08181b05 36%,#08181bcb 66%,#08181bf2)}
+ .sheet.conversation{width:min(46vw,38rem);padding:1.35em;background:#091e20ed;border:1px solid #a8d5c825;border-radius:12px}
+ .conversation .out-tabs{display:none}
+ .conversation h2{font-size:clamp(2em,3.6vw,3em)}
+ .conversation .out-list button{padding:.66em .78em}
+ body:has(#panel:not([hidden]) .conversation) .voice-cue{left:25%;width:43vw;bottom:12%}
+}
+body:has(#panel:not([hidden]) .conversation) #hud{visibility:hidden}

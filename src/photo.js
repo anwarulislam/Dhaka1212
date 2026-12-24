@@ -14,14 +14,16 @@ export function createPhoto(g,cam,canvas,render,subject){
     pitch=.13
     height=g.type==='foot'?.99:g.type==='bus'?1.44:.92
     dist=g.type==='foot'?3.66:Math.max(4.77,g.body.l*1.56)
-    fov=37;ev=0;depth=g.settings.quality!=='Performance';redraw()
+    fov=37;ev=0;
+    if(g.outings?.shooting){yaw=g.outings.shooting.yaw;pitch=-.08;height=2.4;fov=65}
+    depth=!g.outings?.shooting&&g.settings.quality!=='Performance';redraw()
   }
   function frame(){
     if(!open||!dirty)return
     dirty=false
     const {x,y,z}=g.pos,dx=Math.sin(yaw),dz=Math.cos(yaw)
     let r=dist*Math.cos(pitch)
-    while(r>.82&&!(g.city?g.city.surface(x+dx*r,z+dz*r,2.78)||cricketGround(x+dx*r,z+dz*r,true):accessible(x+dx*r,z+dz*r,10.6)))r-=.085
+    while(r>.82&&!(g.city?g.landmarks?.find(x+dx*r,z+dz*r)||g.city.surface(x+dx*r,z+dz*r,2.78)||g.city.footpaths?.canStand(x+dx*r,z+dz*r)||cricketGround(x+dx*r,z+dz*r,true):accessible(x+dx*r,z+dz*r,10.6)))r-=.085
     focus.set(x,y+height,z)
     cam.position.set(x+dx*r,Math.max(.16,y+height+dist*Math.sin(pitch)),z+dz*r)
     cam.lookAt(focus);cam.fov=fov;cam.updateProjectionMatrix()
@@ -42,6 +44,13 @@ export function createPhoto(g,cam,canvas,render,subject){
   }
   function save(){
     redraw();frame()
+    if(g.outings?.shooting){
+      const good=g.outings.takePhoto(yaw)
+      canvas.animate([{filter:'brightness(5)'},{filter:'none'}],{duration:235})
+      close()
+      if(!good)g.alert('Face the building from the marked spot and try again.')
+      return
+    }
     const link=document.createElement('a')
     link.download='Dhaka 1212 - '+(g.city?g.city.district(g.pos):district(g.pos))+' - '+new Date().toISOString().slice(0,19).replace(/:/g,'-')+'.png'
     link.href=canvas.toDataURL('image/png');link.click()

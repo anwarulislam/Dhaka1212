@@ -39,7 +39,7 @@ function visible(x,z,radius,roads){
   return true
 }
 
-export function cityBackdrop(b,city,ix,iz){
+export function cityBackdrop(b,city,ix,iz,rings){
   const entries=index?.get(iz*10000+ix)
   if(!entries)return
   const cx=(ix+.5)*CELL,cz=(iz+.5)*CELL
@@ -60,7 +60,7 @@ export function cityBackdrop(b,city,ix,iz){
       r2=Math.max(r2,dx*dx+dz*dz)
       cursor+=wide?4:2
     }
-    if(!visible(x,z,Math.sqrt(r2),roads)||city.isWater(x,z)||city.isPark?.(x,z))continue
+    if(city.reserved?.(x,z,Math.sqrt(r2))||!visible(x,z,Math.sqrt(r2),roads)||city.isWater(x,z)||city.isPark?.(x,z))continue
     const seed=hash(x,z),rnd=random(seed)
     // Most footprints have only the tile provider's fallback height.
     // Keep supplied multistorey heights. Infer the others by neighbourhood.
@@ -86,6 +86,7 @@ export function cityBackdrop(b,city,ix,iz){
         }
       }
     }
+    rings?.push(pts)
     const tri=ShapeUtils.triangulateShape(pts,[])
     for(const [p,q,r] of tri){
       const pos=k=>[pts[k].x,h,pts[k].y]

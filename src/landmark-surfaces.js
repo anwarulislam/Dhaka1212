@@ -1,0 +1,187 @@
+import * as T from 'three'
+
+// Shared by every instanced structure, including sites streamed mid-frame.
+// X is darkness, Y surface wetness, Z mains power. No draw-call changes.
+const weather={value:new T.Vector3(0,0,1)}
+export function updateLandmarkLight(g){
+  weather.value.set(g.clock?.dark??+!!g.night,g.clock?.wet??+!!g.rain,g.blackout?0:1)
+}
+
+// One periodic, mipmapped sample carries fine grit, cement mottling, narrow
+// runoff and wide weathered patches. Keep the channels in linear data space.
+// Streaks remain vertical on side walls regardless of the building's heading.
+function patina(){
+  const n=256,bytes=new Uint8Array(n*n*4)
+  let seed=1212
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  function layer(channel,w,h,amount){
+    const grid=Float32Array.from({length:w*h},random)
+    for(let y=0;y<n;y++){
+      const v=y*h/n,j=Math.floor(v),b=v-j,t=b*b*(3-2*b)
+      const a=j*w,c=(j+1)%h*w
+      for(let x=0;x<n;x++){
+        const u=x*w/n,i=Math.floor(u),q=(i+1)%w,f=u-i,s=f*f*(3-2*f)
+        const top=grid[a+i]+s*(grid[a+q]-grid[a+i])
+        const base=grid[c+i]+s*(grid[c+q]-grid[c+i])
+        bytes[4*(y*n+x)+channel]+=Math.floor(amount*(top+t*(base-top)))
+      }
+    }
+  }
+  layer(0,256,256,255)
+  layer(1,32,32,112);layer(1,70,70,85);layer(1,128,128,58)
+  layer(2,58,3,125);layer(2,188,5,79);layer(2,23,4,51)
+  layer(3,6,6,142);layer(3,14,14,74);layer(3,27,27,39)
+  const map=new T.DataTexture(bytes,n,n)
+  map.wrapS=map.wrapT=T.RepeatWrapping
+  map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter
+  map.generateMipmaps=true;map.needsUpdate=true
+  return map
+}
+
+const varying=`
+  varying vec4 vMetric;  // horizontal, vertical, world Y, finish
+  varying vec4 vPanel;   // face span, stable variation, face normal Y
+  varying vec3 vEye;     // view vector in the local pane's axes
+`
+const coord=`
+  #include <begin_vertex>
+  vec3 dims=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+  vec3 local=position*dims;
+  bool top=abs(normal.y)>.85,side=!top&&abs(normal.x)>.75;
+  vec2 span=top?dims.xz:(side?dims.zy:dims.xy);
+  vec2 uv=top?local.xz:(side?local.zy:local.xy);
+  vec3 world=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
+  vMetric=vec4(uv+.5*span,world.y,finish);
+  float variation=fract(dot(instanceMatrix[3].xyz,vec3(.411,.877,.713)));
+  vPanel=vec4(span,variation,normal.y);
+  vEye=vec3(0.,0.,1.);
+  if(finish>6.5&&finish<9.5&&abs(finish-8.)>.45){
+    vec3 ray=cameraPosition-world;
+    vec3 axis=normalize(mat3(modelMatrix)*(side?instanceMatrix[2].xyz:instanceMatrix[0].xyz));
+    vEye=vec3(dot(ray,axis),ray.y,abs(dot(ray,cross(axis,vec3(0.,1.,0.)))));
+  }
+`
+const declarations=`
+  uniform vec3 uSiteWeather;
+  uniform sampler2D uSitePatina;
+  float lhash(vec2 p){
+    vec3 a=fract(p.xyx*vec3(.1031,.1030,.0973));
+    a+=dot(a,a.yzx+33.33);
+    return fract((a.x+a.y)*a.z);
+  }
+`
+const finish=`
+  #include <color_fragment>
+  float t=vMetric.w,seed=vPanel.z;
+  vec2 p=vMetric.xy,span=max(vPanel.xy,vec2(.001));
+  float night=uSiteWeather.x,power=uSiteWeather.z;
+  bool pane=abs(t-7.)<.45||abs(t-9.)<.45;
+  float floorMask=step(.85,vPanel.w);
+  float wall=1.-step(.5,abs(vPanel.w));
+  vec4 wear=texture2D(uSitePatina,p*.135+vec2(seed,seed*.43));
+  float speck=wear.r-.5,mottle=wear.g-.5,trace=wear.b-.5,stain=wear.a-.5;
+  float wet=0.;
+  vec3 roomLight=vec3(0.);
+  if(t>.5&&t<6.5){
+    // A faded patch at the base of street walls, rain drips from the
+    // cornice, and low-contrast mineral dust on rough masonry.
+    float scale=smoothstep(.32,1.24,min(span.x,span.y));
+    float drip=max(0.,.74*trace+.36*stain+.28*mottle);
+    float recess=1.-smoothstep(.02,.37+drip*1.87,span.y-p.y);
+    float foot=1.-smoothstep(.06,.58+.84*wear.a,vMetric.z);
+    float marks=scale*wall*(recess*(.146+.82*drip)+foot*(.19+.47*drip));
+    float variation=.955+speck*.137+mottle*.153+stain*.124;
+    diffuseColor.rgb*=variation*mix(vec3(1.),vec3(.31,.32,.253),marks);
+    if(t<4.5){
+      diffuseColor.rgb*=1.-wall*scale*max(0.,trace+.45*stain)*.156;
+      wet=uSiteWeather.y*(.19+.72*floorMask)*(.66+.46*wear.a);
+      diffuseColor.rgb*=1.-.27*wet;
+    }
+    if(t>1.5&&t<4.5){
+      bool brick=t<2.5;
+      vec2 v=p*(brick?vec2(3.9,11.):(t<3.5?vec2(1.6):vec2(.9,2.)));
+      if(brick)v.x+=mod(floor(v.y),2.)*.5;
+      vec2 gap=min(fract(v),1.-fract(v));
+      vec2 aa=max(fwidth(v),vec2(.0001));
+      vec2 q=smoothstep(vec2(.0),aa+vec2(.024,.042),gap);
+      float joint=(1.-min(q.x,q.y))*(1.-smoothstep(.12,.96,max(aa.x,aa.y)));
+      float grain=lhash(floor(v)+vec2(seed,0.))-.5;
+      diffuseColor.rgb*=1.+(brick?.34:.143)*grain;
+      vec3 mortar=brick?vec3(.245,.179,.119):diffuseColor.rgb*.28;
+      diffuseColor.rgb=mix(diffuseColor.rgb,mortar,joint*.72);
+    }
+    if(t>4.5&&t<5.5)diffuseColor.rgb*=.95+.45*trace+.1*speck;
+  }
+  if(abs(t-8.)<.4){
+    diffuseColor.rgb*=.883+.53*speck+.42*mottle+.38*stain;
+    diffuseColor.rgb*=mix(vec3(.87,.95,.92),vec3(1.09,.987,.82),wear.a);
+  }
+  if(pane){
+    vec3 ray=normalize(vEye);
+    float sky=smoothstep(-.14,.72,-ray.y);
+    float grazing=pow(1.-abs(ray.z),2.);
+    diffuseColor.rgb*=.72+.32*sky+.19*stain+.11*trace;
+    if(wall>.5&&span.x>.64&&span.y>.71){
+      // Split a ribbon window into bays. Recessed reveals, blinds and light
+      // strips shift slightly behind the glass as the camera moves.
+      vec2 bays=max(vec2(1.),floor(span/vec2(2.92,3.48)+.5));
+      vec2 grid=p/span*bays,uv=fract(grid);
+      vec2 room=floor(grid)+vec2(seed*41.,seed*71.);
+      float populated=lhash(room),shutter=lhash(room+vec2(7.,19.));
+      vec2 back=uv-ray.xy*.228;
+      vec2 edge=min(back,1.-back);
+      float inside=smoothstep(-.033,.073,min(edge.x,edge.y));
+      float blind=smoothstep(.946-.432*shutter,.973-.432*shutter,back.y);
+      float strip=smoothstep(.85,.883,back.y)*(1.-smoothstep(.908,.933,back.y));
+      float frame=smoothstep(.003,.023,min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y)));
+      float width=span.x/bays.x;
+      float mullion=1.-smoothstep(.014,.033,abs(uv.x-.5)*width);
+      float crossbar=1.-smoothstep(.007,.017,abs(uv.y-.727));
+      frame*=1.-max(mullion,crossbar)*smoothstep(1.78,2.9,width)*.88;
+      float drape=smoothstep(.58,.8,shutter)*smoothstep(.644,.709,back.x+.053*back.y);
+      float office=lhash(room+vec2(11.,7.));
+      float desk=smoothstep(.069,.1,back.x)*(1.-smoothstep(.61,.63,back.x))*
+        (1.-smoothstep(.216,.245,back.y));
+      float locker=smoothstep(.65,.671,back.x)*(1.-smoothstep(.31+.29*office,.354+.29*office,back.y));
+      float furnishing=max(desk,locker)*smoothstep(.26,.55,office)*inside;
+      float shades=1.-.35*blind-.42*drape;
+      float skyline=lhash(floor(vec2(ray.x*13.,0.)));
+      float reflected=smoothstep(.14*skyline+.02,.14*skyline+.063,-ray.y+stain*.04);
+      diffuseColor.rgb*=mix(.395,1.,frame)*(.63+.37*inside)*(.79+.39*populated)*(1.-.29*furnishing);
+      diffuseColor.rgb+=vec3(.046,.063,.091)*sky*(.59+grazing)*(.36+.64*reflected)*(1.-night)*frame;
+      float glow=(.148+.45*inside+.38*back.y)*shades+strip*.487;
+      glow*=1.-.76*furnishing;
+      vec3 lamp=mix(vec3(.98,.589,.267),vec3(.565,.756,.89),smoothstep(.39,.86,shutter));
+      roomLight=lamp*glow*frame*smoothstep(.57,.76,populated)*night*power*.62;
+    }
+  }
+`
+
+export function surfaces(){
+  const material=new T.MeshStandardMaterial({roughness:.79,metalness:.015})
+  const texture=patina()
+  material.onBeforeCompile=s=>{
+    s.uniforms.uSitePatina={value:texture}
+    s.uniforms.uSiteWeather=weather
+    s.vertexShader='attribute float finish;'+varying+s.vertexShader.replace('#include <begin_vertex>',coord)
+    s.fragmentShader=varying+declarations+s.fragmentShader
+      .replace('#include <color_fragment>',finish)
+      .replace('#include <roughnessmap_fragment>',`
+        #include <roughnessmap_fragment>
+        roughnessFactor=mix(roughnessFactor,.265,wet);
+        if(pane)roughnessFactor=.19;
+        if(abs(t-6.)<.45)roughnessFactor=.493;
+      `)
+      .replace('#include <metalnessmap_fragment>',`
+        #include <metalnessmap_fragment>
+        if(pane)metalnessFactor=.327;
+        if(abs(t-6.)<.45)metalnessFactor=.31;
+      `)
+      .replace('#include <emissivemap_fragment>',`
+        #include <emissivemap_fragment>
+        totalEmissiveRadiance+=roomLight;
+        if(t>9.5)totalEmissiveRadiance+=diffuseColor.rgb*(.53+.7*night)*power;
+      `)
+  }
+  return material
+}

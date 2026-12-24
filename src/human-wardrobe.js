@@ -235,7 +235,7 @@ function torso(b,look) {
   b.kind=skin
   // Collar transition, continuing the anatomical neck under the neckline.
   b.loft(0,0,-.012,[[1.259,.091*w,.068,-.017,0,shade(tone,.62)],[1.372,.101*w,.084,0,0,shade(tone,.78)],
-    [1.44,.071*w,.069],[1.476,.061*w,.061,0,0,shade(tone,.94)],[1.508,.055*w,.059,0,0,shade(tone,.84)],[1.548,.053*w,.054,-.008,0,shade(tone,.86)],[1.589,.038,.042,-.026]],tone,hero?32:11)
+    [1.44,.071*w,.069],[1.476,.061*w,.061,0,0,shade(tone,.94)],[1.498,.06*w,.063,0,0,shade(tone,.93)],[1.511,.059*w,.062,-.004,0,shade(tone,.84)],[1.541,.052*w,.058,-.014,0,shade(tone,.78)],[1.577,.036,.042,-.028]],tone,hero?32:11)
   if(rider||resort){
     b.kind=rider?cloth:skin
     b.grid(22,28,(u,v)=>{
@@ -252,7 +252,7 @@ function torso(b,look) {
   const garment=printed?khadi:patterned?check:cloth
   b.kind=resort?print:rider?leather:garment
   b.blend=blendTo(0,1.07,.918)
-  b.dye=hero
+  b.dye=look.campus?2:hero
   b.grid(look.detail?66:18,look.detail?46:17,(u,v)=>{
     const y=mix(base,1.468,v)
     const a=mix(opening(y),TAU-opening(y),u)
@@ -273,7 +273,7 @@ function torso(b,look) {
   if(resort)resortDetails(b,at)
   if(woman||id===12){
     b.kind=cloth;b.joint=3;b.blend=drape
-    b.grid(hero?33:12,3,(u,v)=>{
+    b.grid(look.detail?66:18,3,(u,v)=>{
       const y=base+.015+v*.034
       const pos=at(u*TAU,y,.011)
       pos[1]+=smooth(.856,.57,y)*(.007*sin(9*u*TAU)+.017*sin(2*u*TAU))
@@ -342,7 +342,7 @@ function arm(b,look,s,armBone,elbow,wrist) {
     b.point(...cross(u*TAU,y,0),shade(tone,.83+.15*v))
   },true,true)
   b.kind=id===2?print:rolled?leather:id===3||id===9&&!look.uniform||id===13&&look.uniform?check:woman&&!(look.uniform&&id===7)||id===12?khadi:cloth
-  b.dye=hero
+  b.dye=look.campus?2:hero
   b.grid(look.detail?28:10,look.detail?37:12,(u,v)=>{
     const y=mix(lower,1.432,v)
     const weight=(rolled?.015:short?.013:.008)*smooth(1.438,1.24,y)
@@ -406,7 +406,7 @@ function trousers(b,look,s,hip,knee,ankle){
   }
   b.joint=hip;b.kind=id===0?denim:cloth
   b.blend=(x,y)=>y>.693?[0,smooth(.716,.892,y)]:[knee,smooth(.517,.398,y)]
-  b.grid(hero?27:9,hero?57:11,(u,v)=>{
+  b.grid(hero?27:13,hero?57:16,(u,v)=>{
     const a=TAU*u,y=mix(.093,.921,v)
     const wash=gaussian(y,.617,.143)*sat(-sin(a))+.64*gaussian(y,.293,.118)*sat(sin(a))
     const crease=gaussian(y,.742,.086)*cos(179*y+6*sin(a))

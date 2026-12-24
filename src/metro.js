@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {Batch} from './streetlife-geometry.js'
-import {alongTrack,spacing,supports,trackLength} from './metro-corridor.js'
+import {alongTrack,spacing,supports,trackLength,metroStations} from './metro-corridor.js'
 
 const steel=0x40474a,stone=0xaaa69d,deck=0xd0cdc1,shadow=0x817f79,white=0xeae9dc
 // Parts are in metres. +Z follows the track, Y=0 is the road surface.
@@ -126,12 +126,11 @@ export function createMetro(scene,texture){
     const b=supports[i+1]
     return {x:(a.x+b.x)*.5,z:(a.z+b.z)*.5,yaw:Math.atan2(b.x-a.x,b.z-a.z)}
   })
-  const stations=[-4050,-5204,-6230,-7190,-8505].map(z=>supports.reduce((a,p)=>Math.abs(p.z-z)<Math.abs(a.z-z)?p:a))
   let time=0,inView=false
   return (dt,g)=>{
     const {x,z}=g.pos
     const near=p=>(p.x-x)**2+(p.z-z)**2<355**2
-    const show=x< -2260&&z< -3560&&supports.some(near)
+    const show=x< -2010&&z< -2790&&supports.some(near)
     if(!show){
       if(inView)for(const o of meshes)o.visible=false
       inView=false;return
@@ -143,10 +142,21 @@ export function createMetro(scene,texture){
       put(pillars,supports[i])
       if(sections[i])put(track,sections[i],0,1.02)
     }
-    for(const p of stations)if(near(p)){put(halt,p);put(ceiling,p)}
+    for(const p of metroStations)if(near(p)){put(halt,p);put(ceiling,p)}
     // Run paired six-car services. Each car's transform samples the
     // curve independently, including the track offset on a bend.
     for(const sign of [-1,1]){
+      const ride=g.transit?.train
+      if(ride&&ride.sign===sign){
+        // The player occupies car two. Its exterior is hidden in the
+        // carriage camera so that windows show the real passing street.
+        for(let j=-1;j<=4;j++){
+          if(j===0&&!ride.exterior)continue
+          const p=alongTrack(ride.at-j*18.74*sign)
+          put(cars,p,sign*2.08,1,sign<0);put(windows,p,sign*2.08,1,sign<0)
+        }
+        continue
+      }
       const interval=655
       const head=((sign<0?647:125)+time*sign*15.4+interval*10000)%interval
       for(let start=head-interval;start<trackLength+interval;start+=interval){

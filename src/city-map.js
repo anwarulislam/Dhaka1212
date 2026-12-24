@@ -274,7 +274,7 @@ export function cityMap(canvas,info,g){
   control.className='mapSide'
   control.innerHTML=`
     <small>Current location</small><h3 id="here"></h3><div id="hereRoad"></div>
-    <div class="mapRule"></div><small>Shops &amp; districts</small>
+    <div class="mapRule"></div><small>Places, shops &amp; districts</small>
     <select id="shopArea" aria-label="Filter shops by district"><option value="primary">Citywide · Flagships</option>${areas.map(p=>'<option value="'+p.id+'">'+p.name+(p.name===here?' · Here':'')+'</option>').join('')}</select>
     <select id="destination" aria-label="Choose a destination"></select>
     <div id="visitedCount"></div>
@@ -287,8 +287,11 @@ export function cityMap(canvas,info,g){
   view.appendChild(control)
   $('here').textContent=here
   $('hereRoad').textContent=city.nearest(g.pos.x,g.pos.z).edge.name||'Dhaka'
+  const locked=!!g.delivery||g.outings?.busy
   const area=$('shopArea'),destination=$('destination')
   info.textContent='Choose a district to see its shops   ·   Drag to pan   ·   Scroll to zoom   ·   M to resume'
+  const landmarks=g.landmarks?.sites||[]
+  let landmarkPins=[]
   function menu(filter,selected=''){
     area.value=filter
     const primary=filter==='primary'
@@ -296,14 +299,16 @@ export function cityMap(canvas,info,g){
     const labels=(list,showArea)=>list.map(s=>'<option value="'+s.id+'">'+s.name+(showArea?' · '+places[s.district].name:'')+(visited.has(s.id)?' ✓':'')+'</option>').join('')
     const districts=places.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('')
     const others=primary?'':'<optgroup label="Other flagships">'+labels(flagships.filter(s=>!kinds.includes(s)),true)+'</optgroup>'
-    destination.innerHTML='<option value="">Choose a destination</option><optgroup label="Walk-in shops">'+labels(kinds,primary)+'</optgroup>'+others+'<optgroup label="Districts">'+districts+'</optgroup>'
+    const options=list=>list.map(s=>'<option value="visit-'+s.id+'">'+s.name+'</option>').join('')
+    const visits='<optgroup label="Landmarks">'+options(landmarks.filter(s=>!s.university))+'</optgroup><optgroup label="Private universities">'+options(landmarks.filter(s=>s.university))+'</optgroup>'
+    destination.innerHTML='<option value="">Choose a destination</option>'+visits+'<optgroup label="Walk-in shops">'+labels(kinds,primary)+'</optgroup>'+others+'<optgroup label="Districts">'+districts+'</optgroup>'
     destination.value=selected
     const seen=(primary?shops:kinds).filter(s=>visited.has(s.id)).length
     $('visitedCount').textContent=seen+' / '+(primary?shops.length:kinds.length)+' shops visited'+(primary?' in Dhaka':' here')
   }
   const start=byId.get(g.waypoint?.shop)
-  menu(start&&!start.primary?String(start.district):'primary',start?.id)
-  area.disabled=destination.disabled=!!g.delivery
+  menu(start&&!start.primary?String(start.district):'primary',start?.id||(g.waypoint?.landmark?'visit-'+g.waypoint.landmark:''))
+  area.disabled=destination.disabled=locked
   function update(){
     const point=g.waypoint
     const d=route.reduce((sum,p,i)=>sum+(i?dist(p,route[i-1]):0),0)
@@ -311,9 +316,10 @@ export function cityMap(canvas,info,g){
     const shop=byId.get(point?.shop)
     const road=point&&city.nearest(point.x,point.z).edge.name
     $('toRoad').textContent=point?[metrics(d),shop?places[shop.district].name:'',road].filter(Boolean).join(' · '):'Choose a destination or tap the map'
-    $('travel').disabled=!point||g.heat>0||g.knockedOut||!!g.delivery
-    $('clearRoute').disabled=!point||!!g.delivery
-    if(g.delivery)$('travel').textContent='Delivery in progress'
+    $('travel').disabled=!point||g.heat>0||g.knockedOut||locked
+    $('clearRoute').disabled=!point||locked
+    if(g.outings?.busy)$('travel').textContent='Activity in progress'
+    else if(g.delivery)$('travel').textContent='Delivery in progress'
     else if(g.heat>0)$('travel').textContent='Lose police first'
   }
   function draw(){
@@ -324,6 +330,20 @@ export function cityMap(canvas,info,g){
     const size=clamp(830/(canvas.clientWidth||800),1.15,2.3)
     pins=shopPins(shops,project,project(g.pos),scale,g.waypoint?.shop,area.value,size,w,h)
     drawNames(c,city,project,scale,x,z,w,h,g,pins)
+    landmarkPins=[]
+    for(const site of landmarks){
+      const [u,v]=project(site.entry)
+      if(u<0||u>w||v<0||v>h||scale<.14)continue
+      const radius=scale>.52?15*size:7*size
+      badge(c,u,v,INK,radius+3);badge(c,u,v,site.university?'#bda8ff':MINT,radius)
+      if(scale>.52){
+        c.save();c.font=font(19*size);c.textAlign='center';c.fillStyle=INK;c.fillText('◆',u,v+7*size)
+        const tw=c.measureText(site.name).width
+        c.fillRect(u-tw/2-6,v+radius+3,tw+12,25*size)
+        c.fillStyle=OFFWHITE;c.fillText(site.name,u,v+radius+3+19*size);c.restore()
+      }
+      landmarkPins.push({u,v,radius,site})
+    }
     for(const car of g.traffic.parked)if(scale>.6&&dist(car.pos,g.pos)*scale>36)symbol(c,'parked',...project(car.pos),1.22)
     routeLine(c,route.map(project),false)
     if(g.waypoint)symbol(c,'target',...project(g.waypoint),1.63)
@@ -344,8 +364,8 @@ export function cityMap(canvas,info,g){
   }
   function redraw(){if(!needDraw){needDraw=true;requestAnimationFrame(draw)}}
   function set(point){
-    if(g.delivery){info.textContent='Finish the delivery first, or cancel it on your phone.';return}
-    g.waypoint=point?{x:point.x,z:point.z,yaw:point.yaw,shop:point.shop,name:point.name}:null
+    if(locked){info.textContent='Finish the current job first.';return}
+    g.waypoint=point?{x:point.x,z:point.z,yaw:point.yaw,shop:point.shop,landmark:point.landmark,name:point.name}:null
     route=point?city.route(g.pos,g.waypoint):[]
     g.pathTime=0;update();redraw()
   }
@@ -374,7 +394,7 @@ export function cityMap(canvas,info,g){
   destination.onchange=e=>{
     if(!e.target.value)return
     const shop=byId.get(e.target.value)
-    const p=shop?.stop||city.spawn(+e.target.value)
+    const p=shop?.stop||g.landmarks?.byId.get(e.target.value.replace('visit-',''))?.target||city.spawn(+e.target.value)
     if(shop?.primary&&String(shop.district)!==area.value)menu('primary',shop.id)
     x=(g.pos.x+p.x)/2;z=(g.pos.z+p.z)/2
     scale=clamp(Math.min(w/(Math.abs(g.pos.x-p.x)+700),h/(Math.abs(g.pos.z-p.z)+700))*.77,scaleMin,.9)
@@ -402,9 +422,11 @@ export function cityMap(canvas,info,g){
     drag=null
     if(!click)return
     const [u,v]=pixel(e)
-    if(g.delivery){info.textContent='Finish the delivery first, or cancel it on your phone.';return}
+    if(locked){info.textContent='Finish the current job first.';return}
     $('destination').value=''
     const location={x:x+(u-w/2)/scale,z:z+(v-h/2)/scale}
+    const hit=landmarkPins.find(s=>Math.hypot(u-s.u,v-s.v)<s.radius+4)
+    if(hit){destination.value='visit-'+hit.site.id;set(hit.site.target);return}
     const closest=(a,b)=>Math.hypot(a.x-u,a.y-v)-Math.hypot(b.x-u,b.y-v)
     const pin=pins.slice().sort(closest).find(p=>Math.hypot(p.x-u,p.y-v)<=p.r*1.28)
       ||pins.find(p=>p.label&&Math.abs(u-p.label.x)<=p.label.dx&&Math.abs(v-p.label.y)<=p.label.dy)

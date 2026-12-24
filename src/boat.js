@@ -454,3 +454,6 @@ export function createRiverRun(scene) {
   function stop() {root.visible=false}
   return {start,frame,stop}
 }
+
+// The Sadarghat boat service shares this hull, animated driver, flag and foam.
+export {buildBoat,captain,pennant,gate,buildWake}

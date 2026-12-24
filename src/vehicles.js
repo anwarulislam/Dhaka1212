@@ -923,7 +923,7 @@ export function createVehicle(type,color,hero=false) {
   };
   group.userData.animate=(speed=0,time=0,brake=false,steer=0,compression=0)=>{
     stop.material=brake?brakeLamp:redLamp;
-    if(police) for(let i=0;i<2;i++)beacons[i].material=((Math.floor(time*7)&1)===i)?flashLamp[i]:surface;
+    if(police) for(let i=0;i<2;i++)beacons[i].material=(!group.parent?.userData.routine&&(Math.floor(time*7)&1)===i)?flashLamp[i]:surface;
     const dt=lastTime==null?0:Math.max(0,Math.min(.1,time-lastTime));lastTime=time;
     if(hero){
       travel+=speed*dt;

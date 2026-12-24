@@ -1,3 +1,4 @@
+import {pedestrianSpace} from './pedestrian-space.js'
 import * as T from 'three'
 import {CityBlock as Block,districtAtlas,streetMaterial} from './city-build-textures.js'
 import {makeAtlas} from './arch-atlas.js'
@@ -39,11 +40,14 @@ export function createBuildings(scene,city){
     }
   }
   const material=streetMaterial(scene,map)
+  const footpaths=city.footpaths=pedestrianSpace(city)
   const active=new Map(),shopLights=doorstepLights(scene)
   function bake(ix,iz){
-    const lots=frontages(city,ix,iz).map(design)
+    const lots=frontages(city,ix,iz).filter(lot=>!city.reserved?.(lot.x-lot.fx*lot.d/2,lot.z-lot.fz*lot.d/2,Math.max(lot.d,lot.w)*.55)||
+      stores.get(Math.round(lot.x))?.some(({wall})=>Math.abs(wall.x-lot.x)<.1&&Math.abs(wall.z-lot.z)<.1)).map(design)
     const b=new Block(tiles)
-    cityBackdrop(b,city,ix,iz)
+    const rings=[]
+    cityBackdrop(b,city,ix,iz,rings)
     for(const lot of lots){
       // Playable stores are centred on their host parcel. Split the existing
       // shop bays around that entrance before baking signs, stalls and lights.
@@ -59,7 +63,7 @@ export function createBuildings(scene,city){
     }
     const name='Dhaka '+ix+' / '+iz
     const mesh=geometry(scene,b,material,name,false)
-    return {name,lots,mesh,ix,iz}
+    return {name,lots,mesh,ix,iz,release:footpaths.register(lots,rings)}
   }
   function* detail(tile){
     const b=new Block(tiles),f=new Block(tiles)
@@ -74,6 +78,7 @@ export function createBuildings(scene,city){
     tile.ready=true
   }
   function discard(tile){
+    tile.release()
     dispose(tile.mesh);dispose(tile.trim);dispose(tile.goods)
   }
   let lastX,lastZ,queue=[]

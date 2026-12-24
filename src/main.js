@@ -131,6 +131,7 @@ function frame(time){
   const dt=Math.min(.075,(time-last)*.001)
   last=time
   if(screen==='play'&&!dialog)game.frame(dt)
+  else if(dialog==='activities'&&game?.outings?.companion)game.portrait(dt)
   requestAnimationFrame(frame)
 }
 $('story').onclick=()=>launch(true)
@@ -138,7 +139,7 @@ $('free').onclick=()=>launch(false)
 $('districtPlay').onclick=()=>launch(false,null,false)
 $('garage').onclick=openGarage
 $('settings').onclick=()=>panel('settings')
-const keys=[['W A S D','Drive or walk'],['← →','Turn camera on foot'],['J / Click','Punch'],['K','Hold to block'],['Shift','Sprint / boost'],['Space','Handbrake'],['F','Enter / exit / pull out driver'],['E','Interact'],['1 2 3','Switch character'],['M','City map'],['P','Phone / news'],['C','Cycle camera'],['Q','Look back'],['L','Photo mode'],['R','Recover on road'],['H','Horn'],['T','Toggle radio'],['B','Call a connection'],['V','Weather'],['Drag','Look around'],['Esc','Pause / back']]
+const keys=[['W A S D','Drive or walk'],['← →','Turn camera on foot'],['J / Click','Punch'],['K','Hold to block'],['Shift','Sprint / boost'],['Space','Handbrake'],['F','Enter / exit / pull out driver'],['E','Interact'],['1 2 3','Switch character'],['G','Activities and transport'],['M','City map'],['P','Phone / news'],['C','Cycle camera'],['Q','Look back'],['L','Photo mode'],['R','Recover on road'],['H','Horn'],['T','Toggle radio'],['B','Call a connection'],['V','Weather'],['Drag','Look around'],['Esc','Pause / back']]
 function button(id,name,sym,primary=false){return '<button data-id="'+id+'" class="'+(primary?'primary':'')+'"><i>'+icon(sym)+'</i>'+name+'</button>'}
 function panel(name){
   if(game?.shops?.inside&&screen==='play')return
@@ -150,12 +151,15 @@ function panel(name){
   mixer.update(settings,game,screen==='play'&&!name)
   if(!name)return
   let body='',title=name,wide=false
+  if(name==='activities'&&game?.outings){
+    game.outings.render(sheet,()=>panel(''));return
+  }
   if(name==='pause'){
     title='Paused'
-    body='<nav>'+button('resume','Resume','play',true)+(!game.onBoat&&!game.onTrain&&!game.heist.busy&&!game.viewfinder&&!game.takeover.busy?button('photo','Photo mode','camera'):'')+button('map','City map','map')+button('phone','Phone','phone')+button('settings','Settings & controls','gear')+button('menu','Main menu','back')+'</nav>'
+    body='<nav>'+button('resume','Resume','play',true)+(game.outings?button('activities','Activities','map'):'')+(!game.onBoat&&!game.onTrain&&!game.heist.busy&&!game.viewfinder&&!game.takeover.busy?button('photo','Photo mode','camera'):'')+button('map','City map','map')+button('phone','Phone','phone')+button('settings','Settings & controls','gear')+button('menu','Main menu','back')+'</nav>'
   }else if(name==='settings'){
     wide=true
-    body='<div class="grid">'+[['volume','Master volume'],['music','Music volume'],['quality','Graphics',['Performance','High','Ultra']],['weather','Weather',['Dynamic','Sunset','Monsoon','Night','Daylight']],['subtitle','Subtitles',['English','বাংলা']],['camera','Camera',['Chase','Wide','Hood']],['voices','Voice volume'],['mute','Sound',['On','Muted']]].map(([k,label,opt])=>'<label>'+label+(opt?'<select id="'+k+'">'+opt.map(v=>'<option '+((k==='mute'?(settings.mute?'Muted':'On'):settings[k])===v?'selected':'')+'>'+v+'</option>').join('')+'</select>':'<input id="'+k+'" type="range" min="0" max="100" value="'+settings[k]+'">')+'</label>').join('')+'</div><small>Controls</small><div class="grid">'+keys.map(([k,v])=>'<div class="instruction">'+v+'<kbd>'+k+'</kbd></div>').join('')+'</div>'
+    body='<div class="grid">'+[['volume','Master volume'],['music','Music volume'],['quality','Graphics',['Performance','High','Ultra']],['weather','Weather',['Dynamic','Sunset','Monsoon','Night','Daylight']],['festival','Festival',['Calendar','Ramadan','Eid']],['subtitle','Subtitles',['English','বাংলা']],['camera','Camera',['Chase','Wide','Hood']],['voices','Voice volume'],['mute','Sound',['On','Muted']]].map(([k,label,opt])=>'<label>'+label+(opt?'<select id="'+k+'">'+opt.map(v=>'<option '+((k==='mute'?(settings.mute?'Muted':'On'):settings[k])===v?'selected':'')+'>'+v+'</option>').join('')+'</select>':'<input id="'+k+'" type="range" min="0" max="100" value="'+settings[k]+'">')+'</label>').join('')+'</div><small>Controls</small><div class="grid">'+keys.map(([k,v])=>'<div class="instruction">'+v+'<kbd>'+k+'</kbd></div>').join('')+'</div>'
     if(screen==='menu'&&localStorage.getItem('dhaka-story'))body+='<button class="option" data-id="restart">Restart story</button>'
   }else if(name==='restart'){
     title='Start over?';body='<p>This replaces your story checkpoint. Your settings will stay the same.</p><nav>'+button('new','Start new story','play',true)+button('settings','Cancel','back')+'</nav>'
@@ -191,6 +195,7 @@ window.addEventListener('keydown',e=>{
   if(screen==='garage'){garage.key(e);return}
   if(screen==='play'&&game.photo.active){e.preventDefault();if(!e.repeat||['KeyW','KeyS','KeyA','KeyD','Equal','Minus'].includes(code))game.photo.input(code);return}
   if(dialog){
+    if(dialog==='activities'&&!e.repeat&&game.outings.input(e)){e.preventDefault();return}
     if(code==='Escape'||(dialog==='map'&&code==='KeyM')||(dialog==='phone'&&code==='KeyP')){e.preventDefault();back()}
     return
   }
@@ -205,6 +210,8 @@ window.addEventListener('keydown',e=>{
     if(e.repeat)return
     if(game.shops?.inside){game.input(code,true);return}
     if(game.takeover.busy&&code!=='Escape')return
+    if(game.ferry?.active&&code!=='Escape'){game.input(code,true);return}
+    if(game.transit?.riding&&code!=='Escape'){if(['KeyC','KeyE'].includes(code))game.input(code,true);return}
     if(code==='KeyL')game.photo.start()
     else if(code==='Escape')panel('pause')
     else if(code==='KeyM')panel('map')

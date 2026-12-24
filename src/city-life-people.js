@@ -39,12 +39,28 @@ export function createCrowd(scene,city,graph,random){
     return {i,body,goal:new T.Vector3(),path:null,speed:1,dir:1,wait:0,t:0,engaged:false,returning:false}
   })
   const walkers=people.map(p=>p.body)
+  // One caller per incident. The phone follows the hand bone and is shared
+  // by the active crowd, including on low detail settings.
+  const phone=new T.Mesh(new T.BoxGeometry(.079,.157,.016),new T.MeshStandardMaterial({color:0x192632,roughness:.42}))
+  phone.position.set(-.037,-.117,.014)
+  phone.layers.set(1)
+  function recording(body,info,time){
+    const amount=clamp(Math.min((info.until-time)*4,(time-info.until+3.65)*3.8),0,1)
+    const skeleton=body.children[0].skeleton
+    const upper=skeleton.getBoneByName('rightUpperArm'),elbow=skeleton.getBoneByName('rightForearm'),hand=skeleton.getBoneByName('rightHand')
+    upper.rotation.x+=(1.04-upper.rotation.x)*amount
+    upper.rotation.z+=(-.3-upper.rotation.z)*amount
+    elbow.rotation.x+=(1.537-elbow.rotation.x)*amount
+    hand.rotation.x+=(.5-hand.rotation.x)*amount
+    if(phone.parent!==hand)hand.add(phone)
+    phone.visible=true
+  }
   let tick=0
   function reset(){
-    tick=0
+    tick=0;phone.visible=false
     for(const w of people){
       w.body.visible=false;w.body.userData.engaged=false
-      w.path=null;w.engaged=false;w.returning=false
+      w.path=null;w.engaged=false;w.returning=false;w.body.userData.witness=null
     }
   }
   function assign(w,p,t,sign,wait=0){
@@ -52,7 +68,7 @@ export function createCrowd(scene,city,graph,random){
     w.speed=.87+random()*.68
     w.engaged=w.returning=false
     w.body.scale.setScalar(.963+random()*.094)
-    w.body.userData.engaged=false
+    w.body.userData.engaged=false;w.body.userData.witness=null
     w.body.visible=true
     at(w);w.body.position.copy(w.goal)
     w.body.rotation.y=Math.atan2(-w.dir*p.dx,-w.dir*p.dz)
@@ -132,19 +148,27 @@ export function createCrowd(scene,city,graph,random){
       if(c.stock||g.traffic.parked.includes(c)){w.dir*=-1;return true}
       return true
     }
-    return g.traffic.drivers.some(conflict)||g.traffic.parked.some(conflict)
+    return g.traffic.drivers.some(conflict)||g.traffic.cops.some(conflict)||g.traffic.parked.some(conflict)
   }
   function advance(w,dt,g){
     const b=w.body,p=w.path,x=b.position.x,z=b.position.z
     if(b.userData.engaged){w.engaged=true;return}
     if(w.engaged){w.engaged=false;w.returning=true}
+    const incident=b.userData.witness
+    const reacting=!w.returning&&incident&&incident.until>g.time
+    const call=reacting&&incident.record
+    if(reacting&&!incident.moved){
+      incident.moved=true
+      if(!call&&!p.half)w.dir=(x-incident.x)*p.dx+(z-incident.z)*p.dz<0?-1:1
+      w.wait=call?incident.until-g.time:0
+    }
     if(!w.returning){
       w.wait-=dt
       if(w.wait<=0){
         const ahead=q=>(q.x-b.position.x)*p.dx*w.dir+(q.z-b.position.z)*p.dz*w.dir
         if((d2(g.pos,b.position)<.98**2&&ahead(g.pos)>.05)||(p.half&&passing(w,g))){
           w.wait=.35
-        }else w.t+=w.speed*w.dir*dt
+        }else w.t+=w.speed*w.dir*dt*(reacting&&!call?2.52:1)
         if(w.t<0||w.t>p.length){
           w.dir*=-1
           w.t=clamp(w.t,0,p.length)
@@ -170,12 +194,15 @@ export function createCrowd(scene,city,graph,random){
       b.position.copy(w.goal)
       if(p.half===0&&b.children[0].castShadow&&city.surface(w.goal.x,w.goal.z,-.02))b.position.y=0
     }
-    if(!speed&&d2(g.pos,b.position)<3.1**2)yaw=Math.atan2(b.position.x-g.pos.x,b.position.z-g.pos.z)
+    if(call)yaw=Math.atan2(x-incident.x,z-incident.z)
+    else if(!speed&&d2(g.pos,b.position)<3.1**2)yaw=Math.atan2(b.position.x-g.pos.x,b.position.z-g.pos.z)
     b.rotation.y+=delta(b.rotation.y,yaw)*(1-Math.exp(-dt*7.2))
     b.children[0].castShadow=d2(g.pos,b.position)<28**2
     b.userData.travel(Math.hypot(b.position.x-x,b.position.z-z),dt,g.time+w.i,w.i*.149)
+    if(call)recording(b,incident,g.time)
   }
   function update(dt,g,edges,jump){
+    phone.visible=false
     if(jump){reset();onArrival(g)}
     tick-=dt
     const refresh=tick<=0

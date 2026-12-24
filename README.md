@@ -2,7 +2,7 @@
 
 *Everybody has a price. Even the city.*
 
-[**Play DHAKA 1212 in your browser**](https://games.anwar.bd/dhaka-1212/) · [Watch gameplay](https://games.anwar.bd/gameplay.mp4) · [Browse Anwar Games](https://games.anwar.bd/)
+[**Play DHAKA 1212 in your browser**](https://games.anwar.bd/dhaka-1212/) · [Watch gameplay](https://games.anwar.bd/gameplay.mp4) · [Browse games](https://games.anwar.bd/)
 
 An original single-player crime game with an open map of Dhaka and a separate fictional story district. A three-way robbery has gone wrong. Rafi has a passenger’s phone, Nila has a lead, and Babu has disappeared.
 
@@ -14,13 +14,13 @@ Choose **Play now** on the games page, then **Explore Dhaka** for free roam. The
 
 [![Build desktop game](https://github.com/anwarulislam/Dhaka1212/actions/workflows/desktop.yml/badge.svg)](https://github.com/anwarulislam/Dhaka1212/actions/workflows/desktop.yml)
 
-Open the [desktop builds](https://github.com/anwarulislam/Dhaka1212/actions/workflows/desktop.yml) while signed in to GitHub. Select a successful run on `main` and download the artifact for your computer. Extract the entire ZIP before opening the game.
+Download the [latest release](https://github.com/anwarulislam/Dhaka1212/releases/latest) for your computer. Extract the entire ZIP before opening the game.
 
 | Computer | Download | Open |
 | --- | --- | --- |
-| Windows 64-bit | `DHAKA-1212-Windows-x64.zip` | `DHAKA 1212.exe` |
-| Mac with Apple silicon | `DHAKA-1212-Mac-arm64.zip` | `DHAKA 1212.app` |
-| Mac with Intel processor | `DHAKA-1212-Mac-x64.zip` | `DHAKA 1212.app` |
+| Windows 64-bit | [DHAKA-1212-Windows-x64.zip](https://github.com/anwarulislam/Dhaka1212/releases/latest/download/DHAKA-1212-Windows-x64.zip) | `DHAKA 1212.exe` |
+| Mac with Apple silicon | [DHAKA-1212-Mac-arm64.zip](https://github.com/anwarulislam/Dhaka1212/releases/latest/download/DHAKA-1212-Mac-arm64.zip) | `DHAKA 1212.app` |
+| Mac with Intel processor | [DHAKA-1212-Mac-x64.zip](https://github.com/anwarulislam/Dhaka1212/releases/latest/download/DHAKA-1212-Mac-x64.zip) | `DHAKA 1212.app` |
 
 Each standalone build includes the engine, city, fonts and audio and works offline. Windows builds are unsigned. Mac builds are ad hoc signed and have no Apple notarization. Your computer may warn about the publisher or block the app. See [Development](#development) to build locally.
 
@@ -145,7 +145,7 @@ High caps free roam at 1,600 pixels wide and the story district at 1,900. In fre
 
 ## Development
 
-The source uses Three.js, WebGL 2, Vite and Electron. Node 24 and Chrome were used for development. Install dependencies with `npm ci`. Desktop builds go into `release/`. Every push runs the tests and builds all three ZIPs. GitHub Actions retains them for 30 days. The Windows and Intel Mac jobs open the packaged game and check the menu and offline assets.
+The source uses Three.js, WebGL 2, Vite and Electron. Node 24 and Chrome were used for development. Install dependencies with `npm ci`. Desktop builds go into `release/`. Every push runs the tests and builds all three ZIPs. GitHub Actions retains them for 30 days. Successful pushes to `main` also publish all three ZIPs to GitHub Releases. The Windows and Intel Mac jobs open the packaged game and check the menu and offline assets.
 
 The Apple silicon job normally builds on an Intel Mac and verifies the ARM64 executable, signature, offline assets and archive. To run the packaged game on an Apple silicon host as well, go to **Actions → Build desktop game → Run workflow** and enable the native Arm launch test.
 

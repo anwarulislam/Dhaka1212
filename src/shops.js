@@ -1,3 +1,4 @@
+import {nextOpening} from './dhaka-calendar.js'
 import {Vector3} from 'three'
 import {createWalker} from './streetlife.js'
 import {shopSites,purchase,finishes,swatches,deliveryOffer,unavailable,loadWallet,saveWallet} from './shop-stock.js'
@@ -61,11 +62,15 @@ export function createShops(g,scene,actors,renderer,cam){
     marker.hidden=gear.hidden=visit.hidden=true
     nearest=null;lastTick=-1;lastSave='';lastPass=-10
   }
+  function closed(site){
+    const hour=nextOpening(site,g.clock)
+    return hour==null?'':'Closed · Wait until '+String(hour).padStart(2,'0')+':00'
+  }
   function prompt(){
     if(g.knockedOut||current||g.takeover.busy)return null
     if(g.delivery&&distance(g.pos,g.delivery.dest)<9)
       return ['E',Math.abs(g.speed)>2?'Stop to deliver':'Hand over parcel  ·  '+money(g.delivery.pay)]
-    if(nearest&&distance(g.pos,nearest.door)<3.25&&g.type==='foot')return ['E','Enter '+nearest.name]
+    if(nearest&&distance(g.pos,nearest.door)<3.25&&g.type==='foot')return ['E',closed(nearest)||'Enter '+nearest.name]
     return null
   }
   function cancel(){
@@ -88,6 +93,14 @@ export function createShops(g,scene,actors,renderer,cam){
     if(g.heat)return g.alert('Lose the police before going inside')
     if(g.delivery)return g.alert('Deliver your parcel first  ·  P to cancel')
     if(g.fighting)return g.alert('Step away from the fight first')
+    const opening=nextOpening(nearest,g.clock)
+    if(opening!=null){
+      if(g.outings?.busy)return g.alert('Closed · Finish your activity before waiting')
+      g.calendar.skip(g.time,opening)
+      g.alert(nearest.name+' · Open now')
+      transition()
+      return
+    }
     enter(nearest)
   }
   function enter(site){
@@ -176,6 +189,7 @@ export function createShops(g,scene,actors,renderer,cam){
     const data=button.dataset
     if('back' in data)return browse(false)
     if('job' in data&&job){
+      if(g.outings?.busy){notice='Finish your current activity first.';purchaseMenu();return}
       g.delivery={...job,until:g.time+job.limit}
       if(!buyer){
         buyer=createWalker(11);buyer.userData.protected=true;scene.add(buyer)
@@ -304,7 +318,8 @@ export function createShops(g,scene,actors,renderer,cam){
         marker.classList.toggle('enter',flat)
         marker.style.setProperty('--store',s.color)
         marker.style.pointerEvents=flat||d<12&&driven?'auto':'none'
-        text(marker,(flat?'<kbd>E</kbd> Enter ':driven&&d<12?'<kbd>F</kbd> ':'')+s.name+' · '+Math.round(d)+' m')
+        const shut=closed(s)
+        text(marker,flat&&shut?'<kbd>E</kbd> '+shut:(flat?'<kbd>E</kbd> Enter ':driven&&d<12?'<kbd>F</kbd> ':'')+s.name+' · '+Math.round(d)+' m')
       }
     }
     if(g.delivery&&buyer){
@@ -336,6 +351,6 @@ export function createShops(g,scene,actors,renderer,cam){
       save()
     }
   }
-  return {sites,reset,leave,prompt,interact,frame,street,input,cancel,turn(v){if(!talking)yaw+=v},
+  return {sites,reset,save,leave,prompt,interact,frame,street,input,cancel,turn(v){if(!talking)yaw+=v},
     get inside(){return !!current},get talking(){return talking},get active(){return current}}
 }

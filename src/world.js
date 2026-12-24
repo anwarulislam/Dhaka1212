@@ -234,10 +234,9 @@ export function atmosphere(scene,env){
   let rain=0,night=0,clear=0
   return (dt,g)=>{
     const p=g.pos,k=dt===0?1:1-Math.exp(-dt*1.6)
-    rain=smooth(rain,+g.rain,k);night=smooth(night,+g.night,k)
+    rain=smooth(rain,+g.rain,k);night=smooth(night,g.clock?.dark??+g.night,k)
     // Settle into late afternoon before monsoon and night in free roam.
-    const sun=(g.city&&g.settings.weather==='Dynamic'||g.settings.weather==='Daylight')
-      ?(g.settings.weather==='Daylight'?1:Math.min(1,Math.max(0,(62-g.time%275)/38))):0
+    const sun=g.clock?.clear??+(g.settings.weather==='Daylight')
     clear=smooth(clear,sun,k)
     u.weather.value=rain;u.night.value=night;u.clearDay.value=clear
     g.daylight=clear
