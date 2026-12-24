@@ -6,10 +6,12 @@
 #include "Components/DirectionalLightComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SkyLightComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/Canvas.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/PointLight.h"
 #include "Engine/SkyLight.h"
+#include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
@@ -52,7 +54,7 @@ ADhakaWalkController::ADhakaWalkController()
 void ADhakaCompareHUD::DrawHUD()
 {
     Super::DrawHUD();
-    const auto* Player=Cast<ADhakaWalkController>(GetOwningPlayerController());
+    auto* Player=Cast<ADhakaWalkController>(GetOwningPlayerController());
     if (!Canvas || !Player || Player->bMeasuring) return;
     const float Scale=FMath::Clamp(Canvas->SizeX/1200.f,.85f,1.6f);
     DrawRect(FLinearColor(.012f,.033f,.035f,.92f),0,0,Canvas->SizeX,54*Scale);
@@ -61,6 +63,10 @@ void ADhakaCompareHUD::DrawHUD()
     if(!Player->Caption.IsEmpty()){
         DrawRect(FLinearColor(0,0,0,.82f),0,Canvas->SizeY-54*Scale,Canvas->SizeX,54*Scale);
         DrawText(Player->Caption,FLinearColor::White,18*Scale,Canvas->SizeY-37*Scale,nullptr,Scale);
+    }
+    if(Player->Smoke.IsSet()){
+        Player->Smoke->LastPrompt=Player->Prompt;
+        Player->Smoke->LastCaption=Player->Caption;
     }
 }
 
@@ -104,6 +110,7 @@ void ADhakaWalkController::Fail(const FString& Reason)
     bReady=bMeasuring=false;
     Prompt=Reason;
     UE_LOG(LogTemp,Error,TEXT("DHAKA comparison stopped: %s"),*Reason);
+    if(Smoke.IsSet()){FinishSmoke(Reason);return;}
     if(bAuto) FPlatformMisc::RequestExitWithStatus(false,1,TEXT("DhakaCompare failure"));
 }
 
@@ -111,9 +118,11 @@ void ADhakaWalkController::BeginPlay()
 {
     Super::BeginPlay();
     bAuto=FParse::Param(FCommandLine::Get(),TEXT("DhakaBenchmark"));
+    if(FParse::Param(FCommandLine::Get(),TEXT("DhakaSmoke")))Smoke.Emplace();
     OutputFolder=FPaths::ProjectSavedDir();
     FParse::Value(FCommandLine::Get(),TEXT("DhakaOutput="),OutputFolder);
     IFileManager::Get().MakeDirectory(*OutputFolder,true);
+    if(Smoke.IsSet()&&bAuto){Fail(TEXT("Run smoke and benchmark separately."));return;}
     if (!LoadTest()){Fail(TEXT("Missing or invalid comparison data. Run prepare.mjs."));return;}
     auto* World=GetWorld();
     for(TActorIterator<AActor> It(World);It;++It){
@@ -220,6 +229,180 @@ void ADhakaWalkController::Interact(TeaWalk::Action Event)
     SpeechEnd=FPlatformTime::Seconds()+Voice->Duration+.2;
 }
 
+bool ADhakaWalkController::ObserveSpeech()
+{
+    // The component must still be playing and its PCM queue must have
+    // drained at least partially. A loaded file or a subtitle alone fails.
+    if(!IsValid(Speaker.Get())||!Speaker->IsPlaying()||Speaker->IsVirtualized())return false;
+    auto* Wave=Cast<USoundWaveProcedural>(Speaker->GetSound());
+    if(!Wave||Wave->GetAvailableAudioByteCount()>=FMath::RoundToInt(Wave->Duration*48000.f))return false;
+    Smoke->Voices.Add(Speaker->GetAudioComponentID());
+    return !Caption.IsEmpty();
+}
+
+void ADhakaWalkController::CaptureSmoke(const TCHAR* Stage, bool bExpectTea)
+{
+    auto& S=Smoke.GetValue();
+    auto SceneVisible=[](const TArray<TWeakObjectPtr<AActor>>& Group, FName Tag, bool bVisible){
+        for(const auto& Object:Group){
+            auto* Model=Cast<AStaticMeshActor>(Object.Get());
+            if(!Model||!Model->ActorHasTag(Tag))continue;
+            auto* Mesh=Model->GetStaticMeshComponent();
+            return Mesh&&Mesh->IsRegistered()&&Mesh->GetStaticMesh()&&Model->IsHidden()!=bVisible;
+        }
+        return false;
+    };
+    S.Check(bExpectTea?TEXT("interior"):TEXT("street"),
+        Walk.inside==bExpectTea&&bShowingTea==bExpectTea&&
+        SceneVisible(Street,TEXT("Street"),!bExpectTea)&&SceneVisible(Room,TEXT("Tea"),bExpectTea));
+    const FVector Expected=(bExpectTea?TeaShift:FVector::ZeroVector)+
+        (Walk.atCounter?Phases.Last().Eyes[0]:WorldPos(Walk.pos.x,bExpectTea?1.62:1.72,Walk.pos.z));
+    S.Check(TEXT("camera"),GetViewTarget()==Lens.Get()&&PlayerCameraManager&&
+        PlayerCameraManager->GetCameraLocation().Equals(Expected,.1));
+    S.Check(TEXT("hud"),!Prompt.IsEmpty()&&S.LastPrompt==Prompt&&S.LastCaption==Caption);
+    const FString Name=FString::Printf(TEXT("smoke-%s.png"),Stage);
+    const FString Path=FPaths::Combine(OutputFolder,Name);
+    if(FScreenshotRequest::IsScreenshotRequested()||IFileManager::Get().FileExists(*Path)){
+        S.Check(TEXT("screenshots"),false);
+        return;
+    }
+    S.Images.Add(Name);
+    FScreenshotRequest::RequestScreenshot(Path,true,false);
+}
+
+void ADhakaWalkController::FinishSmoke(FString Reason)
+{
+    bReady=false;
+    auto& S=Smoke.GetValue();
+    TArray<TSharedPtr<FJsonValue>> Shots;
+    S.Check(TEXT("screenshots"),S.Images.Num()==6);
+    for(const FString& Name:S.Images){
+        TArray<uint8> Bytes;
+        const bool bPNG=FFileHelper::LoadFileToArray(Bytes,*FPaths::Combine(OutputFolder,Name))
+            &&Bytes.Num()>24&&Bytes[0]==137&&Bytes[1]=='P'&&Bytes[2]=='N'&&Bytes[3]=='G';
+        S.Check(TEXT("screenshots"),bPNG);
+        if(bPNG)Shots.Add(MakeShared<FJsonValueString>(Name));
+    }
+    const auto Checks=MakeShared<FJsonObject>();
+    for(const auto& Item:S.Checks){
+        Checks->SetBoolField(Item.Key,Item.Value);
+        if(!Item.Value&&Reason.IsEmpty())Reason=FString::Printf(TEXT("Check failed: %s"),*Item.Key);
+    }
+    const auto Result=MakeShared<FJsonObject>();
+    Result->SetBoolField(TEXT("success"),Reason.IsEmpty());
+    Result->SetObjectField(TEXT("checks"),Checks);
+    Result->SetNumberField(TEXT("walletBefore"),S.WalletBefore);
+    Result->SetNumberField(TEXT("walletAfter"),S.WalletAfter);
+    Result->SetNumberField(TEXT("cups"),S.Cups);
+    Result->SetNumberField(TEXT("price"),Price);
+    Result->SetNumberField(TEXT("speechComponents"),S.Voices.Num());
+    Result->SetArrayField(TEXT("screenshots"),MoveTemp(Shots));
+    Result->SetStringField(TEXT("failure"),Reason);
+    FString Report;
+    const auto Writer=TJsonWriterFactory<>::Create(&Report);
+    const FString Path=FPaths::Combine(OutputFolder,TEXT("smoke.json"));
+    if(!FJsonSerializer::Serialize(Result,Writer)||
+        !FFileHelper::SaveStringToFile(Report,*Path,FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)){
+        Reason=TEXT("Could not save smoke.json");
+    }
+    if(Reason.IsEmpty()){
+        UE_LOG(LogTemp,Display,TEXT("Dhaka smoke passed: %s"),*Path);
+    }else{
+        UE_LOG(LogTemp,Error,TEXT("Dhaka smoke failed: %s"),*Reason);
+    }
+    FPlatformMisc::RequestExitWithStatus(false,Reason.IsEmpty()?0:1,TEXT("DhakaSmoke"));
+}
+
+void ADhakaWalkController::TickSmoke()
+{
+    using TeaWalk::Action;
+    auto& S=Smoke.GetValue();
+    const double Now=FPlatformTime::Seconds();
+    if(S.LastTick>0)S.Carry+=60.*FMath::Clamp(Now-S.LastTick,0.,.1);
+    S.LastTick=Now;
+    if(Now>SpeechEnd&&!Caption.IsEmpty())Interact(Action::None);
+    auto Use=[this](Action Expected){
+        const auto Event=Walk.use(Map,Price);
+        Interact(Event);
+        return Event==Expected;
+    };
+    // Replay navigation-test.cpp at 60 fixed substeps/second. Limit catch-up
+    // to six substeps per tick, so a shader stall cannot skip a scene.
+    while(S.Carry>=1.){
+        S.Carry-=1.;
+        const int32 N=++S.Frame;
+        if(N>120&&N<=336)Walk.move(Map,1./60,1,0,0);
+        if(N>336&&N<=417)Walk.move(Map,1./60,0,-1,0);
+        if((N>537&&N<=597)||(N>1140&&N<=1200))Walk.move(Map,1./60,1,0,0);
+        if(N>615&&N<=675)Walk.move(Map,1./60,0,-1,0);
+        if(N>950&&N<=1070)Walk.move(Map,1./60,-1,0,0);
+        if(!Walk.inside&&!Map.clear(Walk.pos))S.Check(TEXT("approach"),false);
+        switch(N){
+        case 1:
+            S.WalletBefore=Walk.cash;
+            S.Check(TEXT("street"),Use(Action::None)&&Walk.cash==1250&&Walk.cups==0);
+            break;
+        case 90: CaptureSmoke(TEXT("street"),false); break;
+        case 441:
+            S.Door=Walk.pos;
+            S.Check(TEXT("approach"),Walk.nearDoor(Map)&&Map.clear(Walk.pos));
+            CaptureSmoke(TEXT("door"),false);
+            break;
+        case 477: S.Check(TEXT("interior"),Use(Action::Enter)&&Use(Action::None)); break;
+        case 516: CaptureSmoke(TEXT("inside"),true); break;
+        case 615:
+            S.Counter=Walk.pos;
+            S.Check(TEXT("greeting"),Use(Action::Greeting)&&Walk.atCounter);
+            break;
+        case 675:
+            S.Check(TEXT("greeting"),ObserveSpeech()&&TeaWalk::distance(S.Counter,Walk.pos)<1.e-6);
+            CaptureSmoke(TEXT("greeting"),true);
+            break;
+        case 790:
+            S.Check(TEXT("purchase"),Use(Action::Buy)&&Price==20&&Walk.cash==S.WalletBefore-Price&&Walk.cups==1);
+            S.WalletAfter=Walk.cash;
+            S.Cups=Walk.cups;
+            break;
+        case 850:
+            S.Check(TEXT("purchase"),ObserveSpeech()&&S.Voices.Num()==2);
+            CaptureSmoke(TEXT("purchase"),true);
+            break;
+        case 950:{
+            const auto Event=Walk.back();
+            Interact(Event);
+            S.Check(TEXT("returned"),Event==Action::Closed);
+            break;
+        }
+        case 1080: S.Check(TEXT("returned"),Use(Action::Leave)&&TeaWalk::distance(S.Door,Walk.pos)==0.); break;
+        case 1110: CaptureSmoke(TEXT("exit"),false); break;
+        case 1140: S.Check(TEXT("noCash"),Use(Action::Enter)); break;
+        case 1201: S.Check(TEXT("noCash"),Use(Action::Greeting)); break;
+        case 1370:
+            Walk.cash=19;
+            S.Check(TEXT("noCash"),Use(Action::NoCash)&&Walk.cash==19&&Walk.cups==1);
+            break;
+        case 1430:
+            Walk.reset(Map);
+            Interact(Action::None);
+            S.Check(TEXT("reset"),!Walk.inside&&!Walk.atCounter&&Walk.cash==1250&&Walk.cups==0);
+            break;
+        case 1440:{
+            // Separate navigation-only boundary probe. Leave the visible
+            // controller at its reset position and never time this loop.
+            auto Probe=Walk;
+            for(int32 I=0;I<27*60;++I){
+                Probe.move(Map,1./60,1,0,0);
+                if(!Map.clear(Probe.pos))S.Check(TEXT("boundary"),false);
+            }
+            S.Check(TEXT("boundary"),Probe.pos.z>=-30.05&&Map.clear(Probe.pos));
+            FinishSmoke(FString());
+            return;
+        }
+        }
+    }
+    FreeView();
+}
+
 void ADhakaWalkController::Measure()
 {
     const double Now=FPlatformTime::Seconds();
@@ -262,6 +445,7 @@ void ADhakaWalkController::PlayerTick(float DeltaTime)
 {
     Super::PlayerTick(DeltaTime);
     if(!bReady)return;
+    if(Smoke.IsSet()){TickSmoke();return;}
     if (!bMeasuring && (bAuto || WasInputKeyJustPressed(EKeys::B))){
         Interact(TeaWalk::Action::None);
         PhaseIndex=0;Started=FPlatformTime::Seconds();Previous=0;bShot=false;

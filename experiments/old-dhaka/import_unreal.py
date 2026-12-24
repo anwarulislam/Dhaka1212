@@ -110,8 +110,10 @@ def import_assets(tag):
     common.set_editor_property("recompute_normals", False)
     common.set_editor_property("recompute_tangents", True)
     materials = pipeline.get_editor_property("material_pipeline")
-    materials.set_editor_property("import_materials", True)
-    materials.set_editor_property("identify_duplicate_materials", False)
+    # Preserve the named GLB mesh slots. Generating Interchange materials
+    # here causes 5.9's legacy MF_Default_Body to reject AlphaMode. We
+    # construct the final shader for every slot in set_material below.
+    materials.set_editor_property("import_materials", False)
     images = materials.get_editor_property("texture_pipeline")
     images.set_editor_property("import_textures", True)
     # These are named, embedded 2D images, including a 4096 x 5120 atlas
@@ -241,7 +243,10 @@ def build_scene(tag, data, stats):
     require(ue.get_editor_subsystem(ue.StaticMeshEditorSubsystem).has_vertex_colors(mesh),
             f"{tag}: Interchange discarded the vertex colors")
     stats["textures"] = len(textures)
-    slots = mesh.get_editor_property("static_materials")
+    # Calling SetMaterial per slot rebuilds the complete street 37 times.
+    # Edit copies to preserve slot names/UV data and commit them as one edit.
+    slots = [s.copy() for s in mesh.get_editor_property("static_materials")]
+    assigned = []
     require(len(slots) == stats["materials"], f"{tag}: material slot count changed during import")
     for i, slot in enumerate(slots):
         original = slot.get_editor_property("material_interface")
@@ -250,7 +255,12 @@ def build_scene(tag, data, stats):
             names.append(original.get_name())
         matches = [m for m in data["materials"] if m["name"].lower() in " ".join(names).lower()]
         require(len(matches) == 1, f"{tag}: can't identify source for slot {i} ({names})")
-        mesh.set_material(i, set_material(tag, matches[0], data, textures, original))
+        custom = set_material(tag, matches[0], data, textures, original)
+        slot.set_editor_property("material_interface", custom)
+        assigned.append(custom)
+    mesh.set_editor_property("static_materials", slots)
+    require([mesh.get_material(i) for i in range(len(slots))] == assigned,
+            f"{tag}: custom material assignment failed")
     require(ue.EditorAssetLibrary.save_directory("/Game/Compare/" + tag), f"Failed to save {tag}")
     stats["mesh"] = mesh.get_path_name()
     b = mesh.get_bounding_box()

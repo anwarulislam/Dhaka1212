@@ -7,6 +7,8 @@
     { "Name": "DhakaCompare", "Type": "Runtime", "LoadingPhase": "Default" }
   ],
   "Plugins": [
+    { "Name": "AndroidFileServer", "Enabled": false },
+    { "Name": "RiderSourceCodeAccess", "Enabled": false },
     { "Name": "PythonScriptPlugin", "Enabled": true, "TargetAllowList": ["Editor"] },
     { "Name": "EditorScriptingUtilities", "Enabled": true, "TargetAllowList": ["Editor"] },
     { "Name": "InterchangeEditor", "Enabled": true, "TargetAllowList": ["Editor"] }

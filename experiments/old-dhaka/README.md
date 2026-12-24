@@ -1,6 +1,6 @@
 # DHAKA 1212 · Old Dhaka engine comparison
 
-**Recommendation for v0.11.0** · Keep the website and desktop builds intact while evaluating a native desktop version. Use this experiment to decide whether further work in Unreal is worth the cost. The Unreal project has not yet been compiled on the test Mac. The prepared models, importer input checks, standalone C++ walk and web captures have passed. There is no native performance result in this bundle.
+**Recommendation for v0.11.0** · Keep the website and desktop builds intact while evaluating a native desktop version. Use this experiment to decide whether further work in Unreal is worth the cost. Unreal Engine 5.9.0 compiled both the editor module and Mac Development game target with Xcode 27.3 on the reference M1 Pro. The report includes a native comparison only when a packaged run passes the checks below.
 
 Open `index.html` in the extracted bundle to see the current game in Chrome and packaged Electron. The report works offline. All commands below start in the repository root or in the extracted folder containing `experiments`. Keep the folder structure intact.
 
@@ -47,12 +47,22 @@ The first command checks geometry, file hashes and the exact walking logic used 
 
 ```sh
 node experiments/old-dhaka/run.mjs --prepared
-node experiments/old-dhaka/run.mjs --prepared --play
+node experiments/old-dhaka/run.mjs --prepared --rerun --play
 ```
 
 The first command builds the editor target, imports the two models and reconstructs materials in the dedicated project, saves `/Game/Compare/Dhaka`, builds a Mac Development package and runs the timed camera route. It writes `unreal.csv`, screenshot requests, `run.json` and `comparison.html` under `tmp/compare12/native/<run>/`. Check the four PNGs before drawing conclusions. The report is generated only after valid frame data is available. Use `--import` to force a new import in this disposable project. Use `--editor` for an early preview under `tmp/compare12/editor`. Editor timings are for troubleshooting only.
 
 The second command opens an interactive test. Use W/A/S/D and the mouse or arrow keys to approach the tea shop about 10 metres ahead and to the left. Press E at the door, walk forward to the counter, press E to talk and E again to buy a ৳20 milk tea. Q steps back or leaves the shop, R resets and B runs the camera test. The two lines are excerpts from the existing Bangla shop recording. The local walk area spans 60 × 60 metres with a 10 cm grid derived from the game. The indoor walk uses simple bounds.
+
+### Test an existing package
+
+Use `--import-only` to stop after the Unreal Editor import. Use `--rerun` after a full build to repeat the timing test without another cook. The runner checks the project configuration, source, assets and executable against the previous build.
+
+```sh
+node experiments/old-dhaka/run.mjs --prepared --rerun --smoke
+```
+
+The separate smoke test exercises the running controller, camera, HUD, scene changes and shop purchase over a scripted walk. It uses the audio mixer with muted output. It checks for two distinct voice components consuming the original dialogue samples. It also tries to buy tea with insufficient funds. Inspect the six images and `smoke.json` in `tmp/compare12/smoke/<run>/`. This run contributes no frame timings.
 
 ## Refresh from a full checkout
 
@@ -70,7 +80,13 @@ node experiments/old-dhaka/measure-static.mjs
 node experiments/old-dhaka/bundle.mjs
 ```
 
-Use `node experiments/old-dhaka/run.mjs --refresh` to take a fresh static Chrome measurement on the same machine just before the native run. The default command reuses an existing capture when the GLBs, metadata, route, CSV and images match. The bundled Chrome data is specific to the reference Mac. A different computer needs its own Chrome run to make a fair speed comparison. Generated content, local saves and executables stay out of version control. The local ZIP contains the original baseline and test inputs. Native captures are stored separately.
+Use `node experiments/old-dhaka/run.mjs --refresh` to take a fresh static Chrome measurement on the same machine just before the native run. The default command reuses an existing capture when the GLBs, metadata, route, CSV and images match. The bundled Chrome data is specific to the reference Mac. A different computer needs its own Chrome run to make a fair speed comparison. Generated content, local saves and executables stay out of version control. By default, the ZIP contains the original baseline and test inputs. To include an actual packaged run, set `DHAKA_NATIVE_RUN` to the run folder printed by the runner and regenerate both the HTML and ZIP. The report verifies the build category, input hashes, importer identity, timestamps, scene durations, CSV files and PNG dimensions.
+
+```sh
+export DHAKA_NATIVE_RUN=tmp/compare12/native/REPLACE_WITH_RUN_ID
+node experiments/old-dhaka/report-web.mjs
+node experiments/old-dhaka/bundle.mjs
+```
 
 ## How to decide
 

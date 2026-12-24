@@ -34,6 +34,25 @@ struct FComparePhase
     TArray<float> Fov;
 };
 
+// Populated only by -DhakaSmoke. This scripted playthrough never writes
+// benchmark samples or reads input from the keyboard.
+struct FDhakaSmoke
+{
+    int32 Frame=0, WalletBefore=0, WalletAfter=0, Cups=0;
+    double LastTick=0, Carry=0;
+    TeaWalk::Point Door, Counter;
+    TArray<FString> Images;
+    TSet<uint64> Voices;
+    TMap<FString,bool> Checks;
+    FString LastPrompt, LastCaption;
+
+    void Check(const TCHAR* Label, bool bPass)
+    {
+        bool& Value=Checks.FindOrAdd(FString(Label),true);
+        Value=Value&&bPass;
+    }
+};
+
 UCLASS()
 class ADhakaWalkController : public APlayerController
 {
@@ -46,6 +65,13 @@ public:
     bool bMeasuring = false;
 
 private:
+    friend class ADhakaCompareHUD;
+    TOptional<FDhakaSmoke> Smoke;
+    void TickSmoke();
+    void CaptureSmoke(const TCHAR* Stage, bool bExpectTea);
+    bool ObserveSpeech();
+    void FinishSmoke(FString Reason);
+
     UPROPERTY() TObjectPtr<ACameraActor> Lens;
     UPROPERTY() TObjectPtr<UAudioComponent> Speaker;
     TArray<TWeakObjectPtr<AActor>> Street, Room;

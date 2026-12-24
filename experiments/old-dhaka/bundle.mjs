@@ -1,10 +1,12 @@
 // Run from a measured checkout. Stage an explicit file list, never a copy of
 // the workspace, the Unreal Content folder, or the benchmark scratch directory.
+// DHAKA_NATIVE_RUN=tmp/compare12/native/<run> adds only a verified packaged run.
+// DHAKA_SMOKE_RUN=tmp/compare12/smoke/<run> adds the same build's interaction test.
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {chmodSync,copyFileSync,existsSync,lstatSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,
   realpathSync,renameSync,rmSync,statSync,utimesSync,writeFileSync} from 'node:fs'
-import {dirname,join,resolve} from 'node:path'
+import {basename,dirname,join,resolve,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {homedir} from 'node:os'
 import {digest as sha} from './snapshot.mjs'
@@ -24,7 +26,7 @@ include(experiment,'README.md','bundle.mjs','compare.mjs','compare.test.mjs','ex
   'import_unreal.py','measure-static.mjs','measure-web.mjs','navigation-test.cpp','prepare.mjs',
   'report-web.mjs','run.mjs','snapshot.mjs')
 include(experiment+'/export','bake.mjs','glb.mjs','preview.mjs','verify.mjs')
-include(ue,'DhakaCompare.uproject','Config/DefaultEngine.ini','Config/DefaultGame.ini',
+include(ue,'DhakaCompare.uproject','Config/DefaultEngine.ini','Config/DefaultGame.ini','Config/Mac/MacEngine.ini',
   'Source/DhakaCompare.Target.cs','Source/DhakaCompareEditor.Target.cs')
 include(ue+'/Source/DhakaCompare','DhakaCompare.Build.cs','DhakaCompare.cpp','DhakaCompare.h','TeaWalk.h')
 include(prepared,'start.txt','walk.bin','route.json','hello.pcm','cup.pcm',
@@ -34,6 +36,26 @@ include('public/dhaka','NOTICE.txt','streets.json','buildings.bin','context.json
 include('public/licenses','credits.txt','three.txt','anton.txt','dm-sans.txt','barlow-condensed.txt','noto-sans-bengali.txt')
 include(assets,'metadata.json','street.glb','tea.glb')
 include(results,'static-web.json','static-web.csv',...phases.map(id=>'static-web-'+id+'.jpg'))
+// Rebase an explicitly supplied folder to a portable name. An editor preview
+// must never become eligible through relocation to the native archive path.
+const nativeFiles=new Map()
+function stageCapture(folder,kind,files){
+  if(!folder)return
+  const source=realpathSync(folder)
+  assert.ok(!source.toLowerCase().split(sep).some(s=>s==='editor'||s==='editor-smoke'),'Editor captures cannot be bundled')
+  assert.equal(json(join(source,'run.json')).target,'packaged','Only packaged captures can be bundled')
+  const id=basename(source)
+  const dest=join(results,kind,/^\d{13}$/.test(id)?id:'packaged')
+  for(const file of ['run.json',...files]){
+    nativeFiles.set(join(dest,file),join(source,file))
+    include(dest,file)
+  }
+  return dest
+}
+const nativeDir=stageCapture(process.env.DHAKA_NATIVE_RUN,'native',['unreal.csv',...phases.map(id=>id+'.png')])
+const steps=['street','door','inside','greeting','purchase','exit']
+const smokeDir=stageCapture(process.env.DHAKA_SMOKE_RUN,'smoke',['smoke.json',...steps.map(id=>'smoke-'+id+'.png')])
+assert.ok(!smokeDir||nativeDir,'DHAKA_SMOKE_RUN requires a matching DHAKA_NATIVE_RUN')
 include(baseline,'tea-both-summary.json')
 const summary=json(join(root,baseline,'tea-both-summary.json'))
 assert.ok(Number.isSafeInteger(summary.repeats)&&summary.repeats>0)
@@ -90,14 +112,25 @@ mkdirSync(release,{recursive:true})
 const tmp=mkdtempSync(join(release,'.old-dhaka-')),stage=join(tmp,name)
 try{
   for(const path of paths){
-    const from=join(root,path),to=join(stage,path)
+    const from=nativeFiles.get(path)??join(root,path),to=join(stage,path)
+    if(path.endsWith('.ini'))assert.ok(!/^SecurityToken=.+/mi.test(readFileSync(from,'utf8')),'Unwanted generated token in '+path)
     assert.ok(lstatSync(from).isFile()&&realpathSync(from)===from&&statSync(from).size>0,'Invalid bundle input '+path)
     mkdirSync(dirname(to),{recursive:true})
     copyFileSync(from,to)
+    // Older manifests have no recording date. Retain the CSV modification
+    // times for those labels instead of showing the date of archive creation.
+    if(nativeDir&&path.endsWith('.csv')){
+      const date=statSync(from).mtime
+      utimesSync(to,date,date)
+    }
   }
   await check(stage)
   // Refresh from exactly the measurements and screenshots in the archive.
-  execFileSync(process.execPath,[join(stage,experiment,'report-web.mjs'),join(stage,baseline)],{cwd:root})
+  // The report validates each CSV, screenshot and import hash against the
+  // staged scene before a release can replace any existing local archive.
+  const reportEnv={...process.env,DHAKA_NATIVE_RUN:nativeDir?join(stage,nativeDir):'',
+    DHAKA_SMOKE_RUN:smokeDir?join(stage,smokeDir):''}
+  execFileSync(process.execPath,[join(stage,experiment,'report-web.mjs'),join(stage,baseline)],{cwd:root,env:reportEnv})
   renameSync(join(stage,baseline,'results.html'),join(stage,'index.html'))
   copyFileSync(join(stage,experiment,'README.md'),join(stage,'README.md'))
   writeFileSync(join(stage,'CREDITS.md'),`# DHAKA 1212 · Old Dhaka comparison
@@ -121,7 +154,7 @@ Their license texts are in public/licenses/. Unreal Engine is installed separate
   const hashes=paths.map(path=>sha(join(stage,path))+'  '+path+'\n')
   writeFileSync(join(stage,'SHA256SUMS'),hashes.join(''))
   paths.push('SHA256SUMS')
-  // Normalize permissions and use the first recording date for all files.
+  // Normalize permissions and dates except for the timing files used above.
   // -X omits local UIDs, extra timestamps and platform-specific attributes.
   const captureTime=new Date(json(join(stage,baseline,'tea-chrome-1.json')).date)
   assert.ok(Number.isFinite(captureTime.getTime()))
@@ -132,7 +165,7 @@ Their license texts are in public/licenses/. Unreal Engine is installed separate
       assert.ok(!content.includes(homedir()+'/')&&!content.includes(root+'/'),'Local path in '+path)
     }
     chmodSync(file,0o644)
-    utimesSync(file,captureTime,captureTime)
+    if(!(nativeDir&&path.endsWith('.csv')))utimesSync(file,captureTime,captureTime)
   }
   const zip=name+'.zip'
   const options={cwd:tmp,env:{...process.env,TZ:'UTC',ZIPOPT:'',UNZIP:'',UNZIPOPT:''}}
