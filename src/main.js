@@ -74,6 +74,7 @@ document.addEventListener('click',e=>{if(e.target.closest('button'))mixer.effect
 $('mute').onclick=()=>{settings.mute=!settings.mute;applySettings()}
 $('fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 function menu(){
+  game?.rally?.reset()
   mixer.reset();screen='menu';dialog='';$('panel').hidden=$('hud').hidden=true
   $('menu').hidden=$('utilities').hidden=false
   $('story').querySelector('span').textContent=localStorage.getItem('dhaka-story')?'Continue story':'Play story'
@@ -131,7 +132,7 @@ function frame(time){
   const dt=Math.min(.075,(time-last)*.001)
   last=time
   if(screen==='play'&&!dialog)game.frame(dt)
-  else if(dialog==='activities'&&game?.outings?.companion)game.portrait(dt)
+  else if(dialog==='activities'&&(game?.outings?.companion||game?.outings?.teaScene))game.portrait(dt)
   requestAnimationFrame(frame)
 }
 $('story').onclick=()=>launch(true)

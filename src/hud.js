@@ -67,7 +67,7 @@ export function createHud(g,scene,camera,panel){
     if(g.onTrain){trainHUD();return}
     miniTime-=dt;g.pathTime-=dt
     if(g.pathTime<=0){
-      g.path=g.target?(g.onBoat||g.landmarks?.remote?[g.pos,g.target]:g.city?g.city.route(g.pos,g.target):route(g.pos,g.target,g.closed)):[]
+      g.path=g.rally?.path()||(g.target?(g.onBoat||g.landmarks?.remote?[g.pos,g.target]:g.city?g.city.route(g.pos,g.target):route(g.pos,g.target,g.closed)):[])
       if(g.city){
         const d=g.path.reduce((sum,p,i)=>sum+(i?dist(p,g.path[i-1]):0),0)
         g.cityLength=d>=1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m'
@@ -111,7 +111,7 @@ export function createHud(g,scene,camera,panel){
     const prompt=g.onBoat||g.traffic?.patrol?.detained||g.heist?.busy?null:g.prompt()
     html('prompt',prompt&&prompt[0]!=='F'&&!prompt[1].startsWith('Enter ')?'<kbd>'+prompt[0]+'</kbd>'+prompt[1]:'')
     if(!g.traffic?.patrol?.detained&&g.canHit&&foot&&!g.viewfinder&&(!prompt||prompt[0]==='F'))html('prompt','<kbd>J</kbd> Punch &nbsp; <kbd>K</kbd> Block')
-    const actions=foot?'<kbd>W A S D</kbd> Walk <kbd>Shift</kbd> Sprint <kbd>J</kbd> Punch <kbd>K</kbd> Block':'<kbd>W A S D</kbd> Drive <kbd>Space</kbd> Brake'
+    const actions=g.rally?.run?.phase==='race'&&!foot?'<kbd>W A S D</kbd> Drive <kbd>Shift</kbd> Boost <kbd>E</kbd> Focus <kbd>R</kbd> Recover':foot?'<kbd>W A S D</kbd> Walk <kbd>Shift</kbd> Sprint <kbd>J</kbd> Punch <kbd>K</kbd> Block':'<kbd>W A S D</kbd> Drive <kbd>Space</kbd> Brake'
     html('hints',g.ferry?.cruise?'<kbd>C</kbd> Deck view <kbd>W S</kbd> Walk <kbd>A D</kbd> Turn <kbd>E</kbd> Arrive':g.transit?.onPlatform?'<kbd>W A S D</kbd> Walk <kbd>E</kbd> Board <kbd>G</kbd> Direction <kbd>R</kbd> Street':g.landmarks?.remote?'<kbd>G</kbd> Campus passport <kbd>R</kbd> Return to Dhaka':g.seat?'<kbd>E</kbd> Stand up':g.onFerry?'<kbd>W A S D</kbd> Pilot <kbd>Shift</kbd> Boost <kbd>C</kbd> View <kbd>E</kbd> Dock':g.transit?.riding?'<kbd>C</kbd> View <kbd>E</kbd> Arrive':g.onBoat?'<kbd>W A S D</kbd> Pilot <kbd>Shift</kbd> Boost <kbd>Space</kbd> Brake <kbd>R</kbd> Leave':actions+(g.city?' <kbd>G</kbd> Activities':'')+' <kbd>1 2 3</kbd> Switch <kbd>M</kbd> Map <kbd>Esc</kbd> Pause')
   }
   g.bindHud=()=>{

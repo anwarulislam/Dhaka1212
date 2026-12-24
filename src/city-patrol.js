@@ -61,6 +61,7 @@ export function createPatrol({scene,city,cops,walkers,parked,drivers,overlap,dis
   }
   function detain(g,surrendered){
     if(!g.heat||g.story||custody||g.onBoat||g.onTrain||g.transit?.riding||g.ferry?.active)return false
+    if(g.rally?.active)g.rally.reset()
     custody={remaining:surrendered?4:6,fee:surrendered?75:150,surrendered}
     g.clearKeys?.()
     g.speed=g.arrest=g.pursuit=0

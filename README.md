@@ -28,7 +28,15 @@ Each standalone build includes the engine, city, fonts and audio and works offli
 
 [Compare the streets, crew and garage locally](preview/Street-Comparison.html) · [View the road network](preview/Network.jpg)
 
-## Free roam in version 0.8
+## গলি কাপ · Goli Cup in version 0.9
+
+![Two riders waiting for the start of the Goli Cup in Hatirjheel](arcade/shots/goli.jpg)
+
+Choose **Explore Dhaka → G → Goli Cup** or tap **Jobs → Goli Cup**. Pick Hatirjheel, Mirpur or Old Dhaka. Race a local on a courier bike, in a CNG or in a sedan. Toggle the optional police chase before choosing a ride.
+
+Press **E** to slow time for a tricky gap. Pass three clean gates to recharge. **R** returns you to the previous gate with a three-second penalty once the police are clear. At the finish, choose **Join for tea**, step out with **F** and walk to the tea stall. Your rival remembers your best time on each course and vehicle. [See controls, prizes and rules](docs/goli-cup.md).
+
+## Free roam
 
 ![Curzon Hall in free roam](arcade/shots/curzon.jpg)
 

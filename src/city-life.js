@@ -128,6 +128,13 @@ export function createCityLife(scene,city){
       if(child.material?.blending===AdditiveBlending&&child.isMesh)child.material.dispose()
     })
   }
+  function returnLoan(){
+    for(let i=parked.length-1;i>=0;i--){
+      if(!parked[i].cupLoan)continue
+      clearParked(parked[i])
+      parked.splice(i,1)
+    }
+  }
   function reset(){
     for(const c of parked)clearParked(c)
     for(const c of shelved)clearParked(c)
@@ -408,5 +415,5 @@ export function createCityLife(scene,city){
     for(const c of [...drivers,...cops])if(c.active&&c.rig.visible)c.obj.userData.detailAt?.(g.pos)
     return pressure
   }
-  return {drivers,parked,lake:[],cops,patrol,walkers:crowd.walkers,reset,update,seize}
+  return {drivers,parked,lake:[],cops,patrol,walkers:crowd.walkers,reset,update,seize,returnLoan}
 }

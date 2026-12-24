@@ -6,10 +6,13 @@ import {games} from '../arcade/games.mjs'
 const root = resolve('arcade')
 const out = join(root, 'build')
 const shots = [
+  ['goli', 'গলি কাপ · Hatirjheel', 'Two riders on the starting line under a hand-painted Goli Cup banner'],
   ['curzon', 'Curzon Hall', 'Nila walking towards the red arches of Curzon Hall'],
   ['tea', 'Campus adda', 'Rafi taking a tea break on the TSC lawn'],
   ['lecture', 'Curzon Hall interior', 'Nila walking into a two-level lecture theatre'],
   ['kawran', 'Kawran Bazar', 'Babu carrying a basket of tomatoes through the market'],
+  ['cng-run', 'Old Dhaka · Goli Cup', 'A green CNG following the race markers towards Babu Bazar'],
+  ['tong', 'Tea at the finish', 'Rafi walking to meet his rival at a roadside tea stall'],
   ['old', 'Old Dhaka', 'Rafi riding past the shops of Tatibazar'],
   ['iftar', 'Chawk Bazar', 'Babu collecting food beneath the Ramadan lanterns'],
   ['metro', 'Metro Rail', 'View from above the elevated railway in Mirpur'],

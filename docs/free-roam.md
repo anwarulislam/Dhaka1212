@@ -1,10 +1,12 @@
-# Free roam in DHAKA 1212 v0.8
+# Free roam in DHAKA 1212 v0.9
 
 [Play in the browser](https://games.anwar.bd/dhaka-1212/) · [Watch 29.5 seconds of gameplay](https://games.anwar.bd/explore.mp4) · [Read the landmark guide](landmarks.md)
 
 Choose **Explore Dhaka**. Press **G** or tap **Jobs**. Use **M** to find an address and **E** to interact. Fast travel drops you at landmark entrances on foot. To get around during a job, use **F** near a parked vehicle. To abandon the job, open **G** and choose **Cancel activity**. Cancelling a wholesale delivery forfeits the crate.
 
 ## Inside the city
+
+Race through live traffic from **G → Goli Cup**. Read the [three route guides](goli-cup.md) for the course choices, controls and finish-line rewards.
 
 - Open **G → City guide** for 15 marked stops. You arrive at the building entrance. Walk to the amber marker and press **E**. Visit free-roam destinations outside an active job.
 - Try **Boishakh fair**. Drag the carved block until its red crosses line up with the black ones, or use the arrow buttons. Press **Enter**, bring tea from Modhur Canteen to Hakim Chattar and hang your mask at TSC.

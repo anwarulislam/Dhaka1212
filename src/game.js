@@ -36,16 +36,18 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   let updateWorld,life
   if(metro){
     await report('Reading the Dhaka street network',14)
-    const {loadCity}=await import('./city.js')
-    const {cityRoads}=await import('./city-road.js')
-    const {createCityLife}=await import('./city-life.js')
-    const {createBuildings,loadFootprints}=await import('./city-buildings.js')
-    const city=g.city=await loadCity()
+    // The footprints, road textures and street graph are independent. Start
+    // their transfers together, including on a cold visit from the arcade.
+    const [{loadCity},{cityRoads,roadTextures},{createCityLife},{createBuildings,loadFootprints}]=await Promise.all([
+      import('./city.js'),import('./city-road.js'),import('./city-life.js'),import('./city-buildings.js')
+    ])
+    const [city,textures,{createLandmarks}]=await Promise.all([
+      loadCity(),roadTextures(),import('./landmarks.js'),loadFootprints()
+    ])
+    g.city=city
     await report('Laying roads and riverbanks',39)
-    const roads=await cityRoads(scene,city)
+    const roads=cityRoads(scene,city,textures)
     await report('Opening the neighbourhoods',60)
-    await loadFootprints()
-    const {createLandmarks}=await import('./landmarks.js')
     g.landmarks=createLandmarks(g,scene)
     g.calendar=makeCalendar()
     const buildings=createBuildings(scene,city)
@@ -307,7 +309,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(choice?.walk||saved?.type==='foot')unmount()
     g.camYaw=g.yaw
     if(story)g.beginStep()
-    else if(!choice?.walk)g.alert(metro?'Welcome to Dhaka  ·  ঢাকা':'Free roam  ·  Press M to set a destination',4)
+    else if(!choice?.walk)g.alert(metro?'ঢাকা  ·  Press G for Goli Cup and activities':'Free roam  ·  Press M to set a destination',4)
     g.frame(0)
   }
   g.input=(code,down)=>{
@@ -329,6 +331,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       if(code!=='KeyG')return
     }
     if(code==='KeyG'&&g.outings){g.openActivities();return}
+    if(g.rally?.input(code))return
     g.keys.add(code)
     if(g.onTrain)return
     if(g.onBoat){if(code==='KeyR')disembark();return}
@@ -372,6 +375,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   }
   function crash(v,trafficHit){
     if(v<5||g.immunity>0)return
+    g.rally?.impact()
     g.immunity=1.15;g.shake=Math.min(.15,v*.008);mixer.effect('crash')
     if(metro&&driven&&driven.type!=='rickshaw'&&v>=11){
       driven.damage=Math.min(1,(driven.damage||0)+v*.009)
@@ -597,6 +601,10 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   let portraitTime=0,elapsed=0
   g.portrait=dt=>{
     if((elapsed+=dt)<1/30)return
+    if(g.outings.teaScene){
+      g.rally.portrait(cam,elapsed)
+      elapsed=0;render(g);return
+    }
     const who=g.outings.companion,p=who.live
     portraitTime+=elapsed
     g.landmarks.portrait(elapsed,who,portraitTime)
@@ -617,6 +625,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     }
     if(g.photo.active)return g.photo.frame()
     if(g.shops?.inside)return g.shops.frame(dt)
+    if(g.rally?.active)dt=g.rally.scale(dt)
     g.time+=dt
     if(g.onTrain){
       mixer.update(settings,g,true)
@@ -654,7 +663,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.heist.frame(dt)
     if(g.heist.busy)clear()
     if(g.blackout&&!metro)g.pursuit+=dt*2
-    let remaining=g.takeover.busy||g.seat||traffic.patrol?.detained?0:dt
+    let remaining=g.takeover.busy||g.seat||g.rally?.holding||traffic.patrol?.detained?0:dt
     while(remaining>.00001){
       const step=Math.min(remaining,1/60)
       movement(step);remaining-=step
@@ -664,7 +673,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(g.arrest>=3&&!traffic.patrol?.capture(g))g.fail('Busted  ·  −৳150')
     if(g.heat&&(!metro||traffic.patrol?.siren)&&Math.floor(g.time*1.6)>Math.floor((g.time-dt)*1.6))mixer.effect('siren')
     g.progress(dt)
-    people(dt);camera(dt);g.takeover.camera(cam)
+    people(dt);camera(dt);g.rally?.camera(cam);g.takeover.camera(cam)
     effects(dt,g,driven);updateWorld(dt,g);g.combat.update(dt);g.roofHop?.pose(actors[g.persona]);if(g.seat)g.outings.seated(actors[g.persona]);g.takeover.update(dt)
     g.shops?.street(dt,driven);hud(dt)
     mixer.update(settings,g,true)

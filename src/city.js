@@ -141,10 +141,12 @@ export function readCity(data){
   return city
 }
 export async function loadCity(){
-  const res=await fetch(assetUrl('dhaka/streets.json'))
-  if(!res.ok)throw Error('The local Dhaka street data could not be read.')
-  const data=await res.json()
-  data.context=await (await fetch(assetUrl('dhaka/context.json'))).json()
+  const [data,context]=await Promise.all(['streets','context'].map(async name=>{
+    const res=await fetch(assetUrl('dhaka/'+name+'.json'))
+    if(!res.ok)throw Error('The local Dhaka street data could not be read.')
+    return res.json()
+  }))
+  data.context=context
   return readCity(data)
 }
 

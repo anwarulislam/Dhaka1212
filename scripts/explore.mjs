@@ -18,7 +18,7 @@ const click=el=>mobile?el.tap():el.click()
 const hit=s=>click(p.locator(s))
 const tab=id=>hit('[data-tab="'+id+'"]')
 const option=id=>hit('[data-out="'+id+'"]')
-const control=key=>mobile?hit('#touch [data-code="'+({g:'KeyG',e:'KeyE',m:'Map'})[key]+'"]'):p.keyboard.press(key)
+const control=key=>mobile?hit('#touch [data-code="'+({g:'KeyG',e:'KeyE',m:'Map',r:'KeyR'})[key]+'"]'):p.keyboard.press(key)
 const visible=(s,text)=>p.locator(s).filter({hasText:text}).waitFor()
 const shot=id=>p.screenshot({path:'tmp/explore-'+mode+'-'+id+'.jpg',quality:88})
 const taka=text=>Number(text.match(/৳\s*([\d,]+)/)[1].replaceAll(',',''))
@@ -140,6 +140,30 @@ async function ambulance(){
   await hit('.outing header [data-resume]')
   console.log('Passed ambulance dispatch and cancellation')
 }
+async function goliCup(){
+  await jobs('rally')
+  for(const id of ['hatirjheel','mirpur','old-dhaka'])await p.waitForSelector('[data-out=course-'+id+']')
+  await option('course-hatirjheel')
+  await p.waitForSelector('.cup-card svg')
+  await option('race-bike')
+  await visible('#mission strong','Hatirjheel')
+  await visible('.cup-signal',/^(READY|[123]|GO)$/)
+  // Use the live gate cue so a slow first frame cannot shift the focus input.
+  await visible('#mission p','E to focus')
+  await control('e')
+  await p.waitForSelector('.cup-live.focusing')
+  await visible('#mission p','Focus active')
+  await control('r')
+  await visible('#mission p','Clean gates refill focus')
+  await cancel()
+  await p.locator('.cup-live').waitFor({state:'hidden'})
+  await visible('#speed','bike')
+  await jobs('rally')
+  assert.ok(await p.isEnabled('[data-out=course-hatirjheel]'),'Cup available after cancellation')
+  assert.equal(await p.locator('[data-cancel]').count(),0)
+  await hit('.outing header [data-resume]')
+  console.log('Passed Goli Cup countdown, focus, recovery and cancellation')
+}
 
 try{
   browser=mac?await _electron.launch({
@@ -186,6 +210,7 @@ try{
   await metro()
   await ferry()
   await ambulance()
+  await goliCup()
   assert.deepEqual(errors,[])
   console.log('Free-roam smoke test passed on '+mode)
 }catch(error){

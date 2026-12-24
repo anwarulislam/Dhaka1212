@@ -222,6 +222,11 @@ export function cityMini(canvas,g){
       shopIcon(c,220+(x-220)*k,220+(y-220)*k,shop,1.23)
     }
   }
+  if(g.rally?.rival){
+    const [x,y]=project(g.rally.rival),d=Math.max(1,Math.hypot(x-220,y-220)/192)
+    badge(c,220+(x-220)/d,220+(y-220)/d,INK,12)
+    badge(c,220+(x-220)/d,220+(y-220)/d,'#55f7d6',9)
+  }
   const nx=220+sn*194,ny=220-cs*194
   badge(c,nx,ny,OFFWHITE,21);badge(c,nx,ny,INK,19)
   c.fillStyle=OFFWHITE;c.textAlign='center';c.textBaseline='middle';c.font=font(30);c.fillText('N',nx,ny)

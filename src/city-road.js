@@ -167,9 +167,11 @@ function terrain(scene,city,maps){
     }
   }
 }
-export async function cityRoads(scene,city){
+export function roadTextures(){
   const loader=new T.TextureLoader()
-  const [sky,...maps]=await Promise.all([new HDRLoader().loadAsync(assetUrl('texture/sky.hdr')),...['diff','nor_gl','rough'].map(k=>loader.loadAsync(assetUrl('texture/road_'+k+'.jpg')))])
+  return Promise.all([new HDRLoader().loadAsync(assetUrl('texture/sky.hdr')),...['diff','nor_gl','rough'].map(k=>loader.loadAsync(assetUrl('texture/road_'+k+'.jpg')))])
+}
+export function cityRoads(scene,city,[sky,...maps]){
   const weather=atmosphere(scene,sky),asphalt=roads(scene,...maps,true)
   const marks=mesh(scene,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,opacity:.63,depthWrite:false}))
   const grit=maps[2].clone()

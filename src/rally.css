@@ -1,0 +1,41 @@
+.cup-card,.cup-strip,.cup-recap{border-left:.28em solid var(--ink,#e6ab46);margin:.6em 0 1em;background:linear-gradient(105deg,#1a4146,#0c292c);padding:.95em 1.3em;border-radius:.24em}
+.cup-card{display:grid;grid-template-columns:minmax(105px,31%) 1fr;align-items:center;gap:1.7em}
+.cup-card svg{width:100%;max-height:8em;color:var(--ink);background-image:radial-gradient(#b3dad933 1px,transparent 1px);background-size:12px 12px}
+.cup-card small{color:var(--ink);text-transform:uppercase;letter-spacing:.12em;font:700 1.05em var(--head)}
+.cup-card h3{margin:.28em 0 .1em;font:700 1.62em 'Noto Sans Bengali',sans-serif}
+.cup-card p,.cup-recap p{line-height:1.45;margin:.12em 0;color:#cee1db}
+.cup-strip{display:flex;flex-wrap:wrap;align-items:center;gap:.72em;font:700 1.08em var(--head);letter-spacing:.04em;text-transform:uppercase;padding:.66em 1em}
+.cup-strip b{font:400 1.65em var(--heavy);color:#ffcb6b}
+.cup-strip i{height:1.4em;width:1px;background:#abd5c966;margin:0 .54em}
+.outing [data-out^=course-]{border-top:2px solid #ffb048}
+.outing [data-out=course-mirpur]{border-color:#6fe4cd}
+.outing [data-out=course-old-dhaka]{border-color:#f89790}
+.cup-live{position:absolute;inset:0;pointer-events:none;font:700 1em var(--head);z-index:1}
+.cup-live.focusing{box-shadow:inset 0 0 9vw #0ad3b445}
+.cup-time{position:absolute;right:var(--edge);top:calc(5% + 7.4em);background:linear-gradient(100deg,#0a1d20bb,#07171ef7);border-right:3px solid #efb257;padding:.25em .82em .65em 1em;text-align:right;min-width:9.7em}
+.cup-time strong{display:block;font:400 2.1em var(--heavy);letter-spacing:.065em;font-variant-numeric:tabular-nums}
+.cup-time span{display:block;color:#ffce81;letter-spacing:.07em}
+.cup-time i{display:block;background:#6ef5da;height:4px;margin:.4em 0 0;transform-origin:left}
+.cup-signal,.cup-call{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+.cup-signal:not(:empty){top:35%;font:400 clamp(38px,6.2vw,100px)/1 var(--heavy);color:#ffe3ac;text-shadow:0 4px 0 #b23a1d,0 9px 18px #130e0bc4}
+.cup-call:not(:empty){bottom:17%;width:max-content;max-width:65vw;background:#07191df0;color:#fff4cf;padding:.55em 1em;border-radius:.2em;font:700 1.06em/1.45 'DM Sans Variable','Noto Sans Bengali',sans-serif}
+@media(max-height:560px), (max-width:740px){
+ .cup-time{font-size:11px;top:25%}.cup-time strong{font-size:1.62em}
+ .cup-call:not(:empty){font-size:12px;max-width:51vw;bottom:23%}
+ .cup-card{gap:.7em;padding:.4em .7em}.cup-card svg{max-height:5.2em}
+ .cup-strip{font-size:.91em}.cup-strip i{margin:0}
+}
+#panel:has(.sheet.cup-scene){place-items:safe center end;backdrop-filter:none;background:linear-gradient(90deg,#08181b05 36%,#08181bdb)}
+body:has(#panel:not([hidden]) .cup-scene) #hud{visibility:hidden}
+.sheet.outing.cup-scene{width:min(44vw,35rem);background:#091e20f2;padding:1.2em;border-radius:.8em}
+.cup-scene :is(.out-tabs,.out-head strong,.date){display:none}
+.cup-scene h2{font:700 2em 'Noto Sans Bengali',sans-serif}
+.cup-scene .out-head{color:var(--sea);margin:.5em 0}
+.cup-scene .out-list{grid-template-columns:1fr}
+.cup-scene .out-list button{padding:.65em .85em}
+.cup-scene .cup-recap strong{font-size:1.12em}
+@media(max-height:560px){
+ .sheet.outing.cup-scene{width:49vw;font-size:.94em}
+ .cup-scene .out-list button span{display:none}
+}
+@media(max-aspect-ratio:1/1){.sheet.outing.cup-scene{width:94vw;align-self:end}}
