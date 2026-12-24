@@ -3,6 +3,11 @@ name: Build desktop game
 on:
   push:
   workflow_dispatch:
+    inputs:
+      native_arm:
+        description: Launch the Apple silicon app on a native Arm runner
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -26,7 +31,8 @@ jobs:
             arch: x64
             file: Windows-x64
           - label: macOS Apple Silicon
-            runner: macos-26
+            # Cross-package on Intel so the Arm runner queue cannot delay downloads.
+            runner: ${{ inputs.native_arm && 'macos-26' || 'macos-15-intel' }}
             platform: darwin
             arch: arm64
             file: Mac-arm64
@@ -51,7 +57,13 @@ jobs:
       - name: Compile the offline game
         run: npm run build
       - name: Package and launch the game
+        if: matrix.arch != 'arm64' || inputs.native_arm
         run: node scripts/package-desktop.mjs ${{ matrix.platform }} ${{ matrix.arch }} --smoke
+      - name: Package and verify Apple silicon app on Intel
+        if: matrix.arch == 'arm64' && !inputs.native_arm
+        run: |
+          node scripts/package-desktop.mjs darwin arm64
+          diff -qr dist "release/DHAKA 1212-darwin-arm64/DHAKA 1212.app/Contents/Resources/app/dist"
       - name: Upload playable ZIP
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

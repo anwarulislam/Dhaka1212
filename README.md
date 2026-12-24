@@ -109,7 +109,9 @@ High caps free roam at 1,600 pixels wide and the story district at 1,900. The si
 
 ## Development
 
-The source uses Three.js, WebGL 2, Vite and Electron. Node 24 and Chrome were used for development. Install dependencies with `npm ci`. Desktop builds go into `release/`. Every push starts a native build for each platform. GitHub Actions runs the tests, opens the packaged menu, checks offline assets and saves the ZIPs for 30 days. You can also run the workflow manually from the Actions tab.
+The source uses Three.js, WebGL 2, Vite and Electron. Node 24 and Chrome were used for development. Install dependencies with `npm ci`. Desktop builds go into `release/`. Every push runs the tests and builds all three ZIPs. GitHub Actions retains them for 30 days. The Windows and Intel Mac jobs open the packaged game and check the menu and offline assets.
+
+The Apple silicon job normally builds on an Intel Mac and verifies the ARM64 executable, signature, offline assets and archive. To run the packaged game on an Apple silicon host as well, go to **Actions → Build desktop game → Run workflow** and enable the native Arm launch test.
 
 | Command | Purpose |
 | --- | --- |
