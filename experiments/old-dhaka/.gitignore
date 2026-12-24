@@ -1,0 +1,10 @@
+Unreal/.idea/
+Unreal/.vs/
+Unreal/*.xcworkspace/
+Unreal/*.sln
+Unreal/Binaries/
+Unreal/Content/
+Unreal/DerivedDataCache/
+Unreal/Intermediate/
+Unreal/Saved/
+__pycache__/
