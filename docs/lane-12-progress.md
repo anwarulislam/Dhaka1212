@@ -47,7 +47,7 @@ Automated
 
 - `npm test`: 532 passing (488 before this work). `npm run build` passing. `git diff --check` clean.
 - `scripts/lane-check.mjs [url or app] [missed]` uses public controls only, in a throwaway profile, with two full restarts. Passed in Chrome and in the packaged Apple silicon app, helped by phone and never helped. Also passed at 390 px in Bangla as Nila, and on Performance as Babu.
-- `scripts/lane-walk.mjs <url> <hero>` is one uninterrupted game on foot, about seven minutes, with real keys. It reads positions from the running game to steer, so it needs the dev server. Card, bus chase, handing the bundle to Ratul, asking about the roads, cooking, road call, serving through the power cut, blessing, morning after, a run to Sadarghat, portrait, reload.
+- `scripts/lane-walk.mjs <url> <hero>` is one uninterrupted game on foot, about seven minutes, with real keys. It reads positions from the running game to steer, so it needs the dev server. Card, bus chase, handing the bundle to Ratul, asking about the roads, cooking, road call, serving through the power cut, blessing, morning after, a run to Sadarghat, portrait, reload. Completed as Rafi, Nila and Babu.
 - `scripts/sleeve-check.mjs` default, `red` and `missed`: all passed.
 
 Edge cases checked in the browser
