@@ -1,3 +1,5 @@
+import {shiftLane} from './lane-story.js'
+import {shiftMeeting} from './meeting-state.js'
 // Stories run on the time a player spends in Dhaka. Deliberate skips, work
 // shifts and sleep count. Real days with the game closed do not.
 const day=1440,wait=135
@@ -15,7 +17,6 @@ export function resumeStories(ledger,calendar){
   const shift=v=>v?Math.max(1,v+days*day):0
   const now=ledger.lastDay*day+ledger.lastMinute,s=ledger.sleeve
   if(s?.deadline)s.deadline=ledger.lastDay?Math.min(shift(s.deadline),now+wait):s.deadline
-  const w=ledger.lane?.wedding
-  if(w&&days)for(const key of ['met','due','print','end','portrait'])w[key]=shift(w[key])
+  shiftLane(ledger.lane,days);shiftMeeting(ledger.meeting,days)
   return days
 }

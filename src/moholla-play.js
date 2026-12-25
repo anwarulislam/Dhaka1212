@@ -135,6 +135,7 @@ export function meet(g){
 export function gathering(g,occasion,guest=''){
   const m=g.ledger.moholla
   if(!['wedding','eid'].includes(occasion)||m.party)return 'A gathering is already booked'
+  if(g.lane?.booked)return 'Jui and Ratul have the courtyard today'
   if(m.partyDay===g.clock.ordinal)return 'Next gathering tomorrow'
   if(occasion==='eid'&&!g.clock.eid)return 'Eid table opens on Eid'
   const p=g.ledger.book[guest]
@@ -261,7 +262,8 @@ export function findAction(g){
   }
   if(p.y>.35||!yard.contains(p.x,p.z,1))return
   const [x,z]=yard.local(p.x,p.z),near=([u,v],r=1.94)=>Math.hypot(x-u,z-v)<r
-  if(m.party&&near(partyPoints[m.partyStep],2.56))return offer(partySteps[m.partyStep],()=>host(g))
+  // A paid booking waits until the family has cleared the courtyard.
+  if(m.party&&!g.lane?.staged&&near(partyPoints[m.partyStep],2.56))return offer(partySteps[m.partyStep],()=>host(g))
   if(near(locations.land,2.38)){
     const task=upgrades[m.lot]
     return offer(task?task[0]+'  ·  ৳'+task[1]:m.tenant?'Collect rent  ·  ৳'+rent(m,g.clock.ordinal):'Let this home',()=>project(g))

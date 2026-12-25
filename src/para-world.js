@@ -59,7 +59,7 @@ export function createPara(g,scene){
     m.heroes=(m.heroes||0)|(1<<g.persona)
     const p=recordPerson(g.ledger,m,event,g.clock,area(),pos)
     if(event==='hit')incident('fight')
-    if(event==='save'||event==='help')remember(g.ledger.inbox,m.name+' · '+(event==='help'?'ব্যাগটা পেয়ে বাঁচলাম! Thanks for finding my bag!':'টিএসসিতে দেখা হবে? Tea at TSC?'))
+    if(event==='save'||event==='help')remember(g.ledger.inbox,m.name+' · '+(event==='help'?'ব্যাগটা পেয়ে বাঁচলাম! Thanks for finding my bag!':'নম্বর রাখলাম! চা খেতে চাইলে টিএসসিতে ডাকবেন। Saved your number! Ask me to tea at TSC some time.'))
     g.saveWallet()
     return p
   }

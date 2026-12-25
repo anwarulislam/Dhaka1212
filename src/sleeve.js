@@ -29,7 +29,7 @@ export function reunionPath(side,x){
 export function createSleeve(g,scene){
   const terminal=g.landmarks.byId.get('terminal-3')
   const state=()=>g.ledger.sleeve
-  const travellers=[]
+  const travellers=[],host={}
   const at=x=>terminal.world([x,43.65])
   let previous,returnX
   function updateStory(action){
@@ -96,7 +96,7 @@ export function createSleeve(g,scene){
     const [id,name,bn,job,x,z,carry]=cast[role]
     const b=createWalker(id)
     b.name='Arrivals · '+name
-    const m=b.userData.local={role,name,bn,job,seed:id,portrait:b.userData.detail}
+    const m=b.userData.local={role,name,bn,job,seed:id,portrait:b.userData.detail,host}
     b.visible=false;scene.add(b)
     travellers.push({b,m,x,z,carry})
   }
@@ -154,6 +154,12 @@ export function createSleeve(g,scene){
     return best
   }
   function dialogue(role,action){
+    if(action==='driver')return {close:true,alert:'Farid · Follow the taxi sign on the right'}
+    const next=answer(role,action)
+    if(next.voice?.[0]==='aunt'&&next.voice[1]===1)next.image={src:print(),alt:'Rupa at New Market wearing blue flowers on her sleeves'}
+    return next
+  }
+  function answer(role,action){
     const s=state(),first=!s.visits[role]
     if(!action){
       s.visits[role]++
@@ -225,11 +231,19 @@ export function createSleeve(g,scene){
       if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(data))return data
     }catch{}
   }
-  return {update,near,dialogue,marker,openMarket,marketLine,askWork,promise,wear,print,
+  const story={update,near,dialogue,marker,openMarket,marketLine,askWork,promise,wear,print,
     get returning(){return state().stage==='found'&&returnX>beside},
     get pair(){
       if(state().stage==='found'&&returnX===beside)
         return {other:travellers.find(t=>t.m.role==='stitch').b,yaw:terminal.yaw,side:state().pattern==='red'?-1:1}
     },
     get state(){return state()},get step(){return nextStep(state())}}
+  // How a conversation at Arrivals differs from one on the street.
+  Object.assign(host,{
+    prompt:m=>m.role==='aunt'&&story.returning?'Runa · Waiting for Rupa':'Talk to '+m.name,
+    dialogue:(m,action)=>dialogue(m.role,action),
+    place:()=>'আগমন  /  Terminal 3 · Arrivals',
+    pair:m=>m.role==='aunt'?story.pair:null
+  })
+  return story
 }

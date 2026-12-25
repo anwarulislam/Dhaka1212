@@ -43,7 +43,7 @@ export function newMoholla(raw){
     vehicle:allowed(v.vehicle,stockTypes)||'bike',bought:whole(v.bought),flips:whole(v.flips,10000)}
   for(const id of Object.keys(homesAt))m.furniture[id]=whole(v.furniture?.[id],3)
   if(m.lot===3){
-    m.tenant=whole(v.tenant,2)
+    m.tenant=whole(v.tenant,3)
     m.lastRent=whole(v.lastRent)
     m.paid=whole(v.paid,1e7)
   }
@@ -83,7 +83,7 @@ export function nextService(ride){
 }
 export function rent(m,day){
   if(!m.tenant||!m.lastRent||day<=m.lastRent)return 0
-  return Math.min(day-m.lastRent,7)*(m.tenant===1?105:139)
+  return Math.min(day-m.lastRent,7)*[0,105,139,84][m.tenant]
 }
 export function eligible(g,id){
   const p=g.outings.portfolio

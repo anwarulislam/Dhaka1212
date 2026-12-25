@@ -1,0 +1,52 @@
+#lane-panel{position:absolute;inset:0;pointer-events:auto;display:grid;place-items:center;padding:2.5vh 4vw;background:linear-gradient(#0c0a0a55,#0c0a0ab0);z-index:3}
+#lane-panel[hidden]{display:none}
+#hud.lane-open>#lane-panel{display:grid!important}
+.lane-sheet{width:min(720px,100%);max-height:95dvh;overflow:auto;color:#fff4df;background:linear-gradient(160deg,#2b1710f2,#14211ff2);border:1px solid #ffd79245;border-radius:20px;padding:22px 26px;box-shadow:0 18px 60px #0009;font:500 16px/1.4 'DM Sans Variable','Noto Sans Bengali Variable','Noto Sans Bengali',sans-serif}
+.lane-sheet header{display:grid;grid-template-columns:1fr auto;align-items:start;gap:2px 14px}
+.lane-sheet small{color:#f8c67c;font-size:13px;letter-spacing:0;text-transform:none}
+.lane-sheet h2{display:block;grid-row:2;margin:0;font:700 27px/1.2 'DM Sans Variable','Noto Sans Bengali Variable',sans-serif;letter-spacing:0;text-transform:none}
+.lane-sheet h2 i{display:inline;white-space:nowrap;font-style:normal;font-size:16px;opacity:.7;margin-left:.4em}
+.lane-sheet header button{grid-row:1/3;grid-column:2;background:#ffffff18;border-radius:12px;padding:9px 14px;font-size:14px;min-height:42px}
+.lane-say{margin:16px 0;display:grid;gap:4px}
+.lane-say b{font-size:20px;font-weight:650}.lane-say span{color:#dfd6c4}
+.lane-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.lane-actions button{flex:1 1 200px;min-height:52px;padding:10px 14px;background:#f3b34e24;border:1px solid #f3b34e80;border-radius:14px;color:#fff;justify-content:flex-start;gap:12px;font-size:16px;font-weight:650;text-align:left}
+.lane-actions button:is(:hover,:focus-visible){background:#f3b34e;color:#241205;outline:2px solid #fff3d6;outline-offset:2px}
+.lane-actions button:is(:hover,:focus-visible) kbd{color:#241205;border-color:#24120580}
+.fire{display:grid;gap:12px}
+.fire-deg{position:relative;height:120px;border-radius:14px;background:radial-gradient(circle at 50% 105%,#ff7a2650,#0000 62%),#120c0a;overflow:hidden}
+.fire-deg u{position:absolute;left:50%;top:16px;width:170px;height:64px;translate:-50%;background:linear-gradient(#dfe3e1,#7d8583);border-radius:12px 12px 48% 48%/12px 12px 70% 70%}
+.fire-deg i{position:absolute;left:50%;bottom:0;width:150px;height:52px;translate:-50%;transform-origin:bottom;background:radial-gradient(ellipse at 50% 100%,#fff2b0 0 18%,#ffab37 34%,#ec4b17 62%,#0000 74%);transition:transform .12s linear}
+.fire-deg.good{box-shadow:inset 0 0 0 2px #7fe3a7}
+.fire-gauge{position:relative;height:26px;border-radius:13px;background:linear-gradient(90deg,#31556d,#7d5b34 45%,#a82c1c)}
+.fire-gauge em{position:absolute;top:0;bottom:0;width:23%;background:#4fd58fb5;border-inline:2px solid #d8ffe6}
+.fire-gauge b{position:absolute;top:-6px;bottom:-6px;width:7px;margin-left:-3px;border-radius:4px;background:#fff;box-shadow:0 0 0 2px #1a0f0a}
+.fire-hold{height:7px;border-radius:4px;background:#ffffff20;overflow:hidden}.fire-hold i{display:block;height:100%;background:#7fe3a7}
+.road{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);margin:18px 0 0;padding:0;position:relative}
+.road::before{content:'';position:absolute;left:10%;right:10%;top:9px;height:4px;background:#ffffff30;border-radius:2px}
+.road li{position:relative;text-align:center;padding-top:26px;font-size:14px;line-height:1.25}
+.road li::before{content:'';position:absolute;top:2px;left:50%;translate:-50%;width:16px;height:16px;border-radius:50%;background:#39423f;border:2px solid #ffffff70}
+.road .now::before{background:#ffd27a;box-shadow:0 0 0 5px #ffd27a40}
+.road .good::before{background:#5fd796}.road .slow::before{background:#f2b949}.road .bad::before{background:#ee5b41}
+.road small{display:block}
+.road-tip{margin:0;padding:12px 14px;border-radius:12px;background:#5fd79622;border:1px solid #5fd79680}
+.road-tip strong{display:block;color:#a7f3c9;font-size:13px}
+.road-tip.none{background:#ffffff0d;border-color:#ffffff30}.road-tip.none strong{color:#cfc7b7}
+.ft-photo.ft-card{width:min(24vw,38dvh);top:9dvh;right:7vw;transform:rotate(2deg);border-radius:3px}
+.lane-card{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;padding:13px;margin:4px 0 10px;border-radius:18px;border:1px solid #f3b34e50;background:linear-gradient(125deg,#5b1e25,#23302c)}
+.lane-card img{width:96px;border-radius:3px;box-shadow:0 5px 14px #0008;transform:rotate(-2deg)}
+.alap .lane-card small{color:#fad194;font-weight:700;margin:0 0 5px}
+.alap .lane-card strong{display:block;font-size:18px;line-height:1.2}
+.alap .lane-card p{margin:6px 0 0;padding:0;background:transparent;font-size:13px;color:#f1e6d6}
+.lane-keepsake img{display:block;width:100%;border-radius:10px;margin:4px 0 10px}
+@media(max-aspect-ratio:19/20){.ft-photo.ft-card{top:7dvh;right:50%;translate:50%;width:min(52vw,31dvh)}}
+@media(max-width:560px){
+  .lane-sheet{padding:16px}.lane-sheet h2{font-size:23px}.lane-say b{font-size:18px}
+  .road li{font-size:11.5px}.road small{font-size:11px}.lane-actions button{flex-basis:100%}
+  .lane-sheet[data-game=fire] .lane-actions button{flex-basis:40%}
+}
+@media(max-height:480px){
+  .lane-sheet{padding:12px 18px}.fire-deg{height:62px}.fire-deg u{height:34px;top:6px}.lane-say{margin:8px 0}.lane-actions{margin-top:10px}.road{margin-top:8px}
+  .ft-photo.ft-card{top:3dvh;width:30dvh}
+}
+@media(prefers-reduced-motion:reduce){.fire-deg i{transition:none}}

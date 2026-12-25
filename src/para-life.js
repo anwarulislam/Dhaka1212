@@ -33,6 +33,8 @@ import {readGames} from './city-games-state.js'
 import {streetTrades} from './street-districts.js'
 import {readSleeve} from './sleeve-story.js'
 import {newPoth} from './poth-state.js'
+import {readLane} from './lane-story.js'
+import {readMeeting} from './meeting-state.js'
 import {newMoholla} from './moholla-state.js'
 import {aliases,personName} from './people-names.js'
 export function newLedger(raw={}){
@@ -43,9 +45,10 @@ export function newLedger(raw={}){
     const id=int(p.id,10)
     state.book[key]={id,key,alias:int(p.alias,aliases),heroes:int(p.heroes,7),gossip:int(p.gossip),trade:Object.hasOwn(streetTrades,p.trade)?p.trade:null,bond:int(p.bond,9),offence:['hit','tease'].includes(p.offence)?p.offence:null,
       helped:!!p.helped,greeted:!!p.greeted,day:int(p.day),sent:int(p.sent),last:text(p.last,24),area:text(p.area),
-      met:int(p.met),favour:int(p.favour),anchor:Number.isFinite(p.anchor?.x)&&Number.isFinite(p.anchor?.z)?{x:p.anchor.x,z:p.anchor.z}:null}
+      met:int(p.met),favour:int(p.favour),teas:int(p.teas,99),missed:p.missed===true,anchor:Number.isFinite(p.anchor?.x)&&Number.isFinite(p.anchor?.z)?{x:p.anchor.x,z:p.anchor.z}:null}
   }
-  trimBook(state.book)
+  trimBook(state.book,raw.moholla?.guest,raw.meeting?.key)
+  state.meeting=readMeeting(raw.meeting,state.book)
   for(const [k,v] of pairs(raw.impound,8))if(['bike','rickshaw','sedan','cng','bus'].includes(k))state.impound[k]={day:int(v.day),fine:int(v.fine,5000)}
   for(const [k,v] of pairs(raw.merchants,300))state.merchants[k]={orders:int(v.orders),day:int(v.day),bad:int(v.bad),spent:int(v.spent)}
   for(const [k,v] of pairs(raw.zones,96))state.zones[k]={good:int(v.good,99),bad:int(v.bad,99),day:int(v.day)}
@@ -60,6 +63,7 @@ export function newLedger(raw={}){
   state.boxes={stock:int(raw.boxes?.stock,6),sold:int(raw.boxes?.sold,6),day:int(raw.boxes?.day)}
   state.sleeve=readSleeve(raw.sleeve)
   state.poth=newPoth(raw.poth)
+  state.lane=readLane(raw.lane)
   state.moholla=newMoholla(raw.moholla)
   state.damage={}
   for(const [k,v] of pairs(raw.damage,120))if(/^fruit-\d{1,6}-\d{1,4}$/.test(k))state.damage[k]={day:int(v.day)}

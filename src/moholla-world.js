@@ -51,10 +51,11 @@ export function district(g,scene){
     if(Math.hypot(g.pos.x-yard.x,g.pos.z-yard.z)<(site===yard?131:107)){
       const units=g.ledger.units,ride=g.outings.portfolio.garage[m.vehicle]
       const guest=g.ledger.book[m.guest]
-      const event=m.party||m.partyDay===g.clock.ordinal
-      const k=[m.lot,m.tenant,units.tong?.level,units.tong?.staff,units.kitchen?.level,units.kitchen?.staff,m.party,m.partyStep,event,m.vehicle,ride?.paint,Math.round((ride?.dirt||0)*8),!!ride].join('/')
+      const family=!!g.lane?.staged
+      const event=!family&&(m.party||m.partyDay===g.clock.ordinal)
+      const k=[m.lot,m.tenant,units.tong?.level,units.tong?.staff,units.kitchen?.level,units.kitchen?.staff,m.party,m.partyStep,event,family,m.vehicle,ride?.paint,Math.round((ride?.dirt||0)*8),!!ride].join('/')
       if(k!==revision||site!==yard){
-        const view=event&&!m.party?{...m,party:m.lastParty,partyStep:3}:m
+        const view=family?{...m,party:'lane'}:event&&!m.party?{...m,party:m.lastParty,partyStep:3}:m
         show(yard,k,0,(b,cast)=>lane(b,view,units,ride,cast,guest?3+guest.id:6))
         if(!rides.has(m.vehicle)){
           const car=createVehicle(m.vehicle,offers[m.vehicle].paint,true)

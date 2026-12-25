@@ -4,13 +4,13 @@ import {plantedPot,shade,cable} from './old-dhaka-craft.js'
 import {employees,courses,neighbours,offers} from './moholla-state.js'
 
 const half=Math.PI/2,pi=Math.PI,stone=0x9e937e,marigold=0xf4a536,petal=0xc03954
-function sign(b,x,y,z,w,h,bn,paint=green,yaw=0){
+export function sign(b,x,y,z,w,h,bn,paint=green,yaw=0){
   b.with(x,0,z,yaw,()=>{
     b.box(0,y-.033,0,w+.073,h+.071,.09,ink,'wood')
     b.sign(0,y,.05,w,h,bn,paint,cream)
   })
 }
-function strand(b,a,c,sag,n=18){
+export function strand(b,a,c,sag,n=18){
   const point=cable(b,a,c,sag,.012)
   for(let i=0;i<n;i++){
     const [x,y,z]=point((i+.5)/n)
@@ -75,7 +75,7 @@ function counter(b,id,unit,actor){
 function property(b,stage,tenant,actor){
   b.box(0,0,0,10.72,.086,9.56,0xad906c,stage?'stone':'grass')
   const message=['জমি বিক্রি হবে','পাইলিং চলছে','নির্মাণাধীন','বাসা ভাড়া হবে'][stage]
-  sign(b,0,1.472,4.96,4.08,.786,tenant?(tenant===1?'দে পরিবার':'আহমেদ পরিবার'):message,tenant?green:red)
+  sign(b,0,1.472,4.96,4.08,.786,tenant?['দে পরিবার','আহমেদ পরিবার','জুঁই  •  রাতুল'][tenant-1]:message,tenant?green:red)
   for(const s of sides)b.solid(s*1.888,0,4.94,.069,2.33,.081,wood,'wood')
   if(!stage){
     for(const x of sides)for(const z of sides)b.cyl(x*5.27,0,z*4.66,.061,1.47,0x735839,.061,8)
@@ -113,7 +113,7 @@ function property(b,stage,tenant,actor){
   upholstery(b,1.576,-2.89,0,teal)
   rug(b,.63,.09,5.48,3.058,red)
   pot(b,-4,2.38,1.4)
-  if(tenant)actor(-2.583,.811,.42,tenant===1?5:11)
+  if(tenant&&tenant<3)actor(-2.583,.811,.42,tenant===1?5:11)
 }
 const teal=0x277578
 function motorBay(b,type,ride){
@@ -217,6 +217,8 @@ export function lane(b,m,units,ride,actor,guest=4){
   }
   b.with(12.498,0,-6.92,0,()=>property(b,m.lot,m.tenant,actor))
   b.with(12.461,0,6.73,0,()=>motorBay(b,m.vehicle,ride))
+  // Jui and Ratul's evening brings its own stage and tables.
+  if(m.party==='lane')return
   if(m.party)reception(b,m.party,actor,guest,m.partyStep)
   else{
     actor(-2.88,-5.55,.62,6)

@@ -78,7 +78,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     const airfield=g.flight?.walkable(x,z)
     if(airfield!==undefined)return airfield
     if(g.cycles?.blocked?.(x,z))return false
-    if(g.moholla?.blocked(x,z)||g.outings?.blocked?.(x,z))return false
+    if(g.lane?.blocked(x,z)||g.moholla?.blocked(x,z)||g.outings?.blocked?.(x,z))return false
     const y=g.landmarks.height(x,z)
     if(y!==undefined)return y!==null
     return g.pos.y<.64&&(g.ferry?.walkable(x,z)||!!g.city.surface(x,z,2.44)||cricketGround(x,z)||g.city.footpaths.canStand(x,z))
@@ -114,6 +114,12 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.stands=createBusStands(g,scene,panel)
     const [{createMoholla},{createPoth}]=await Promise.all([import('./moholla.js'),import('./poth.js')])
     g.moholla=createMoholla(g,scene);g.poth=createPoth(g,scene,renderer)
+    const {createLane}=await import('./lane.js')
+    g.playerActors??=actors
+    g.lane=createLane(g,scene)
+    const {createMeetups}=await import('./meetups.js')
+    g.meetups=createMeetups(g,scene)
+    g.openLane=detail=>{panel('phone');g.alap.openLane(detail)}
     const [{createScanner},{createCycles},{createFlight},{createDining}]=await Promise.all([
       import('./qr-scan.js'),import('./cycle.js'),import('./flight.js'),import('./dining.js')
     ])
@@ -121,43 +127,27 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.cycles=createCycles(g,scene)
     g.flight=createFlight(g,scene,cam)
     g.dining=createDining(g,scene,actors,cam,panel)
-    const interactions=[g.flight,g.dining,g.cycles]
-    const nearby=()=>interactions.find(system=>system.prompt())
+    const {promptOrder}=await import('./prompt-order.js')
+    const system=(name,get)=>({name,prompt:()=>get()?.prompt?.(),interact:()=>get().interact()})
+    // Named people come before places. A resident only claims E within a
+    // couple of steps, so counters and stops beside them stay reachable.
+    const offers=g.offers=promptOrder([
+      system('lift',()=>g.friend.lift),
+      {name:'phone job',prompt:()=>g.alap.busy&&(g.alap.prompt()||['','']),interact:()=>g.alap.interact()},
+      {name:'resident',prompt:()=>g.footTalk.arrivals()&&g.footTalk.prompt(),interact(){g.alap.stopChat();g.footTalk.interact()}},
+      ...['lane','flight','dining','cycles','stands','poth','moholla','market','happenings','landmarks','outings','shops'].map(id=>system(id,()=>g[id])),
+      {name:'passer-by',prompt:()=>g.footTalk.prompt(),interact(){g.alap.stopChat();g.footTalk.interact()}}
+    ])
     g.prompt=()=>{
       if(g.flight.active)return g.flight.prompt()
       if(g.transit?.riding)return g.transit.prompt()
       if(g.takeover.busy)return null
-      if(g.friend.lift.prompt())return g.friend.lift.prompt()
-      if(g.alap.busy)return g.alap.prompt()
-      if(g.footTalk.arrivals())return g.footTalk.prompt()
-      const offer=nearby()?.prompt()||g.stands.prompt()||g.poth.prompt()||g.moholla.prompt()||g.market.prompt()||g.happenings.prompt()||g.landmarks.prompt?.()
-      if(offer)return offer
-      const job=g.outings.prompt()
-      if(job)return job
-      const shop=g.shops.prompt()
-      if(shop)return shop
-      const pedestrian=g.footTalk.prompt()
-      if(pedestrian)return pedestrian
+      const offer=offers.prompt()
+      if(offer)return offer[0]?offer:null
       const choice=g.takeover.target()
       return choice?['F',choice.label]:null
     }
-    g.interact=()=>{
-      if(g.friend.lift.prompt())return g.friend.lift.interact()
-      if(g.alap.busy)return g.alap.interact()
-      if(g.footTalk.arrivals()){g.alap.stopChat();return g.footTalk.interact()}
-      const place=nearby()
-      if(place)return place.interact()
-      if(g.stands.prompt())return g.stands.interact()
-      if(g.poth.prompt())return g.poth.interact()
-      if(g.moholla.prompt())return g.moholla.interact()
-      if(g.market.prompt())return g.market.interact()
-      if(g.happenings.prompt())return g.happenings.interact()
-      if(g.landmarks.prompt?.())return g.landmarks.interact()
-      if(g.outings.prompt())return g.outings.interact()
-      if(g.shops.prompt())return g.shops.interact()
-      if(g.footTalk.prompt()){g.alap.stopChat();return g.footTalk.interact()}
-      return g.shops.interact()
-    }
+    g.interact=()=>offers.interact()||g.shops.interact()
   }
   const hud=createHud(g,scene,cam,panel)
   const foot={...stats('foot'),type:'foot',pos:g.pos,yaw:0}
@@ -382,7 +372,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   }
   g.reset=(story,choice)=>{
     g.flight?.reset();g.dining?.reset();g.scanner?.dismiss();g.cycles?.reset()
-    g.market?.reset();g.moholla?.reset();g.poth?.reset()
+    g.market?.reset();g.lane?.reset();g.meetups?.reset();g.moholla?.reset();g.poth?.reset()
     g.friend?.close();g.happenings?.reset();g.alap?.reset()
     if(driven)motorCamera(driven,cam,{active:false})
     if(g.onBoat)disembark()
@@ -426,6 +416,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(g.fitting?.active)return g.fitting.input(code)
     if(g.bazaar?.inside)return g.bazaar.input(code)
     if(g.footTalk?.active)return g.footTalk.input(code)
+    if(g.lane?.panel)return g.lane.input(code)
     if(g.shops?.inside){g.shops.input(code);return}
     if(g.transit?.riding){
       if(code==='KeyC')g.transit.view()
@@ -644,7 +635,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
         a.userData.conditions?.({dt,rain:g.rain,ground:metro?floorAt:null,firstPerson:first()})
         a.userData.travel(walkDistance,dt,g.time)
         a.userData.activity?.({time:g.time,dt,seat:g.seat?.height??(g.seat?.45:null),
-          carry:g.poth?.carrying||g.delivery||g.alap?.carrying?'parcel':g.alap?.pack==='none'?null:g.alap?.pack||(g.outings?.carryingBag||g.shops?.carryingBag?'bag':null),
+          carry:g.poth?.carrying||g.lane?.carrying||g.delivery||g.alap?.carrying?'parcel':g.alap?.pack==='none'?null:g.alap?.pack||(g.outings?.carryingBag||g.shops?.carryingBag?'bag':null),
           eat:g.eatAt!=null&&g.time-g.eatAt<3?g.time-g.eatAt:null})
       }
       const npc=friends[i]
@@ -782,7 +773,8 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(metro){
       g.clock=g.calendar.update(g,dt)
       const {rain,night,blackout,eid}=g.clock
-      Object.assign(g,{rain,night,blackout,eid})
+      // The wedding's own power cut takes the whole lane with it.
+      Object.assign(g,{rain,night,blackout:blackout||!!g.lane?.dark,eid})
     }else{
       g.rain=settings.weather==='Monsoon'||(dynamic&&t>76&&t<143)
       g.night=!!g.race||settings.weather==='Night'||(dynamic&&t>=168&&t<247)
@@ -792,10 +784,26 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     const rally=!metro&&(g.beat?.chapter===5||t>40&&t<90)
     if(g.rain&&!g.wasRain)g.alert(metro?'Monsoon  ·  Reduced grip':'Monsoon  ·  Flooding east of Old Dhaka')
     if(rally&&!g.wasRally)g.alert('Hartal  ·  West road closed')
-    if(g.blackout&&!g.wasDark)g.alert('Load shedding  ·  Street lights out')
+    if(g.blackout&&!g.wasDark&&!g.lane?.dark)g.alert('Load shedding  ·  Street lights out')
     g.wasRain=g.rain;g.wasRally=rally;g.wasDark=g.blackout
     g.closed=metro?[]:blocks.filter((b,i)=>(i?g.rain:rally)&&!(obstructed(g.pos.x,g.pos.z,[b],1)&&!g.closed.includes(b)))
 
+  }
+  // One finished frame from another eye, cropped to a print. The next frame
+  // puts the player's camera back.
+  g.capture=(eye,at,across,w,h)=>{
+    const {position,quaternion}=cam,pos=position.clone(),turn=quaternion.clone(),fov=cam.fov
+    const ratio=Math.min(cam.aspect,w/h)
+    position.set(...eye);cam.lookAt(...at)
+    cam.fov=Math.atan(Math.tan(across/2)/ratio)*360/Math.PI
+    cam.updateProjectionMatrix();cam.updateMatrixWorld()
+    renderer.shadowMap.needsUpdate=true
+    render(g)
+    const print=document.createElement('canvas');print.width=w;print.height=h
+    const cw=ratio===cam.aspect?canvas.width:canvas.height*w/h,ch=cw*h/w
+    print.getContext('2d').drawImage(canvas,(canvas.width-cw)/2,(canvas.height-ch)/2,cw,ch,0,0,w,h)
+    position.copy(pos);quaternion.copy(turn);cam.fov=fov;cam.updateProjectionMatrix();cam.updateMatrixWorld()
+    return print
   }
   g.photo=createPhoto(g,cam,canvas,ev=>{
     const exposure=renderer.toneMappingExposure
@@ -851,6 +859,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(g.fitting?.active)return g.fitting.frame(dt)
     if(g.bazaar?.inside)return g.bazaar.frame(dt)
     if(g.footTalk?.active){g.footTalk.frame(dt);mixer.update(settings,g,true);render(g);return}
+    if(g.lane?.panel){g.lane.frame(dt);mixer.update(settings,g,true);render(g);return}
     if(g.shops?.inside)return g.shops.frame(dt)
     if(g.rally?.active)dt=g.rally.scale(dt)
     g.time+=dt
@@ -926,7 +935,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     people(dt);camera(dt);g.rally?.camera(cam);g.takeover.camera(cam)
     effects(dt,g,driven);updateWorld(dt,g);g.combat.update(dt);g.roofHop?.pose(actors[g.persona]);if(g.seat&&!g.seat.bench&&!g.dining?.seated)g.outings.seated(actors[g.persona]);g.takeover.update(dt)
     g.dining?.update(dt)
-    g.poth?.update(dt);g.moholla?.update(dt);g.market?.update(dt);g.friend?.update(dt,cam);g.alap?.streetChat(dt);g.sleeve?.update(dt);g.footTalk?.update(dt);g.shops?.street(dt,driven);hud(dt)
+    g.poth?.update(dt);g.lane?.update(dt);g.meetups?.update(dt);g.moholla?.update(dt);g.market?.update(dt);g.friend?.update(dt,cam);g.alap?.streetChat(dt);g.sleeve?.update(dt);g.footTalk?.update(dt);g.shops?.street(dt,driven);hud(dt)
     mixer.update(settings,g,true)
     render(g)
   }

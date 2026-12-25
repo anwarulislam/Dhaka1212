@@ -233,7 +233,8 @@ export function createCrowd(scene,city,graph,random){
         ((a.userData.local?.seed-w.i)%11===0?14**2:2.1**2)))continue
       if(city.surface(x,z,.2))continue
       p.edgeId=e.id;p.side=p.half?0:Math.sign((x-e.start.x)*dz-(z-e.start.z)*dx)
-      if(people.some(o=>o.body.visible&&o.body.userData.local?.key===personKey({id:residentSlot(w.i),path:p})))continue
+      const key=personKey({id:residentSlot(w.i),path:p})
+      if(g.meetups?.away(key)||people.some(o=>o.body.visible&&o.body.userData.local?.key===key))continue
       assign(w,p,station,random()<.5?-1:1,random()<.3?random()*6:0)
       if(w.i%8===5)family(w,g,limit)
       return
@@ -431,16 +432,18 @@ export function createCrowd(scene,city,graph,random){
     const baseline=g.settings?.quality==='Performance'?20:g.eid||zone==='old'?40:zone==='mirpur'?35:zone==='gulshan'?21:31
     const activity=g.districtPulse?.demand
     const limit=g.settings?.quality==='Performance'||g.eid?baseline:Math.min(40,baseline+(activity==='Quiet'?-6:activity==='Busy'?4:0))
-    if(jump)onArrival(g,limit)
+    // Lane 12's own people and wedding guests come out of the same budget.
+    const spare=Math.max(8,limit-(g.lane?.crowd||0))
+    if(jump)onArrival(g,spare)
     // Keep distant meshes to the light street version. Promote only one
     // new face per frame, retaining the same skeleton and clothing.
     const budget=g.settings?.quality==='Performance'?0:2
     let detailed=0,promoted=false
     for(const w of people){
-      if(w.body.visible&&d2(w.body.position,g.pos)>94**2&&!w.body.userData.engaged)w.body.visible=false
+      if(w.body.visible&&d2(w.body.position,g.pos)>(w.i<spare?94:44)**2&&!w.body.userData.engaged)w.body.visible=false
       if(!w.body.visible){
         split(w)
-        if(w.i<limit&&refresh)spawn(w,edges,g,jump,limit)
+        if(w.i<spare&&refresh)spawn(w,edges,g,jump,spare)
       }
       if(!w.body.visible)continue
       const close=detailed<budget&&d2(g.pos,w.body.position)<(w.detail?3.8:2.92)**2
