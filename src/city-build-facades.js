@@ -1,7 +1,7 @@
 import {neighborhood,forecourt,forecourtDetail,millBoard,alleyServices,jerseys,shade,inventory} from './city-build-districts.js'
 import {plan} from './city-facade-plan.js'
 import {forms,near} from './city-facade-forms.js'
-import {carcass} from './city-facade-parts.js'
+import {carcass,crate,pillar} from './city-facade-parts.js'
 import {random,hash} from './city-build-plots.js'
 import {shopBay} from './arch-stores.js'
 import {customFront,customRoof} from './arch-landmarks.js'
@@ -114,19 +114,20 @@ function gatehouse(b,a){
   b.quad([-w/2,4.2,-2.5],[w/2,4.2,-2.5],[w/2,4.2,0],[-w/2,4.2,0],wall,'plaster',.42)
   b.box(x,4.05,-1.2,1.3,.05,.12,0xfff1cf,'lamp')
   const n=Math.max(2,Math.round(w/3.6))
-  for(let i=0;i<=n;i++)b.box((i/n-.5)*(w-.4),.02,-.2,.4,4.3,.4,wall,'render')
-  b.box(0,3.74,-.14,w,.62,.34,wall,'render')
+  for(let i=0;i<=n;i++)pillar(b,(i/n-.5)*(w-.4),.02,-.2,.4,4.3,.4,wall)
+  b.panel(0,3.74,.03,w,.62,'render',wall)
+  b.quad([-w/2,3.74,-.31],[w/2,3.74,-.31],[w/2,3.74,.03],[-w/2,3.74,.03],wall,'render',.5)
   const tall=look.variant===1?2.3:1.35,finish=look.variant===2?'coursing':'render'
   const l=x-gate/2+w/2,r=w/2-x-gate/2
   for(const [u,width] of [[-w/2+l/2,l],[w/2-r/2,r]]){
     if(width<.3)continue
-    b.box(u,.02,.03,width,tall,.2,look.variant===2?0xf2ddd0:wall,finish)
+    pillar(b,u,.02,.03,width,tall,.2,look.variant===2?0xf2ddd0:wall,finish)
     b.box(u,tall,.03,width,.1,.3,white)
     if(tall<2)b.panel(u,tall+.1,.05,width,1.1,'rail',accent)
   }
   b.panel(x,.1,.08,gate,2.3,'sheet',accent)
   b.box(x,2.4,.08,gate,.1,.1,steel)
-  for(const t of [-1,1])b.box(x+t*(gate/2+.13),.02,.07,.32,2.75,.36,white,'render')
+  for(const t of [-1,1])crate(b,x+t*(gate/2+.13),.02,.07,.32,2.75,.36,white,'render')
   if(seed%2)b.panel(x,2.45,.12,gate,.6,'leaves')
 }
 function lobby(b,a){
@@ -188,7 +189,7 @@ export function shell(b,a){
   else if(glass&&seed%3!==0)lobby(b,a)
   else arcade(b,a)
   forms[look.form].body(b,a)
-  if(a.mirpur&&!a.home)millBoard(b,a)
+  if(a.mirpur)millBoard(b,a)
 }
 
 function bazaar(b,f,a){
@@ -240,7 +241,7 @@ export function trim(b,f,a){
   align(b,a);align(f,a)
   if(!a.upscale&&!a.home&&(!a.glass||a.seed%3===0))bazaar(b,f,a)
   if(a.upscale)forecourtDetail(b,f,a)
-  else if(a.old||a.style==='historic')alleyServices(f,a)
+  else if(a.old)alleyServices(f,a)
   if(a.mirpur)jerseys(b,f,a)
   near(b,a)
 }

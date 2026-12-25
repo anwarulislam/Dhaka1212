@@ -4,7 +4,10 @@
 import {random} from './city-build-plots.js'
 
 export const bay=4.36,step=3.12
-export const white=0xfaf6ec,iron=0x3d3a35,concrete=0xc6c2b7,shadow=0x6f675b
+// Nothing belonging to the upper storeys may hang lower than this. Shop signs,
+// street banners and the doors of playable stores need the space below.
+export const clear=4.31
+export const white=0xfaf6ec,iron=0x3d3a35,concrete=0xc6c2b7
 
 export const blend=(a,b,t)=>{
   let c=0
@@ -14,6 +17,7 @@ export const blend=(a,b,t)=>{
 
 // A slab, band or canopy fixed to the wall, optionally open at the top.
 export function ledge(b,x,y,w,h,out,col,tex='trim',top=out>.3,ends=true,from=0){
+  if(y<clear){h-=clear-y;y=clear}
   const l=x-w/2,r=x+w/2,t=y+h
   b.panel(x,y,out,w,h,tex,col)
   b.quad([l,y,from],[r,y,from],[r,y,out],[l,y,out],col,tex,.56)
@@ -24,6 +28,7 @@ export function ledge(b,x,y,w,h,out,col,tex='trim',top=out>.3,ends=true,from=0){
 }
 // Column, fin or pilaster. Its ends disappear into slabs.
 export function post(b,x,y,w,h,out,col,tex='trim',from=0){
+  if(y<clear){h-=clear-y;y=clear}
   if(tex==='coursing'&&h>step*1.2){
     // Keep brick courses to scale: one storey of tile per storey of pier.
     const n=Math.round(h/step),part=Math.min(1,w/2.8),side=Math.min(1,(out-from)/2.8)
@@ -91,18 +96,20 @@ export function cage(b,x,y,w,h,out,tint,tex,sides=true){
   b.quad([r,y,out],[r,y,0],[r,t,0],[r,t,out],tint,tex,.9);slice(b,tex,0,.42)
 }
 // A bowed balcony or window. Points follow a flattened ellipse.
-const arc=[0,.05,.2,.5,.8,.95,1].map(t=>[t,(1-Math.abs(2*t-1)**2.6)**.5])
+const arc=[0,.07,.28,.72,.93,1].map(t=>[t,(1-Math.abs(2*t-1)**2.6)**.5])
 export function bow(b,x,y,w,h,out,col,tex='trim',dim=1){
+  if(y<clear){h-=clear-y;y=clear}
   for(let i=1;i<arc.length;i++){
     const [s,p]=arc[i-1],[t,q]=arc[i]
-    b.quad([x+(s-.5)*w,y,p*out],[x+(t-.5)*w,y,q*out],[x+(t-.5)*w,y+h,q*out],[x+(s-.5)*w,y+h,p*out],col,tex,dim*(i===1||i===6?.86:1))
+    b.quad([x+(s-.5)*w,y,p*out],[x+(t-.5)*w,y,q*out],[x+(t-.5)*w,y+h,q*out],[x+(s-.5)*w,y+h,p*out],col,tex,dim*(i===1||i===5?.86:1))
     slice(b,tex,s,t)
   }
 }
 export function bowFloor(b,x,y,w,out,col,up){
+  y=Math.max(y,clear)
   // Two trapezia follow the curve closely enough from the footpath.
   const at=i=>[x+(arc[i][0]-.5)*w,y,arc[i][1]*out]
-  for(const [i,j,k,l] of [[0,1,5,6],[1,2,4,5]]){
+  for(const [i,j,k,l] of [[0,1,4,5],[1,2,3,4]]){
     if(up)b.quad(at(j),at(k),at(l),at(i),col,'plaster',.82)
     else b.quad(at(i),at(l),at(k),at(j),col,'plaster',.52)
   }
@@ -186,12 +193,21 @@ export function roofscape(b,a,{front=.86,tint=a.look.wall,cap=white,stair}={}){
   b.quad([r,h,-d],[-r,h,-d],[-r,h+edge,-d],[r,h+edge,-d],raw,'render',.9)
   b.quad([-r,h,-d+.13],[r,h,-d+.13],[r,h+edge,-d+.13],[-r,h+edge,-d+.13],raw,'render',.7)
   if(front){
-    b.box(0,h-.1,.02,w,front+.1,.18,tint,skin(a))
-    b.box(0,h+front,.03,w+.04,.09,.28,cap)
+    const t=h+front
+    b.panel(0,h-.1,.11,w,front+.1,skin(a),tint)
+    b.quad([r,h,-.07],[-r,h,-.07],[-r,t,-.07],[r,t,-.07],tint,'render',.72)
+    b.quad([-r,t,.17],[r,t,.17],[r,t+.09,.17],[-r,t+.09,.17],cap,'trim')
+    b.quad([-r,t+.09,.17],[r,t+.09,.17],[r,t+.09,-.11],[-r,t+.09,-.11],cap,'trim')
+    b.quad([-r,t,.11],[r,t,.11],[r,t,.17],[-r,t,.17],cap,'trim',.55)
+    for(const s of [-1,1]){
+      const x=s*r,A=s===1?.17:-.11,B=s===1?-.11:.17
+      b.quad([x,h-.1,A],[x,h-.1,B],[x,t+.09,B],[x,t+.09,A],tint,'render',.86)
+    }
   }
   if(d<4.6)return
-  const side=stair??look.turn*w*.24
-  const sw=Math.min(3.3,w*.46),sd=Math.min(3.8,d*.42),sz=stair===undefined?-d*.56:-sd/2+.18
+  const sw=Math.min(3.3,w*.46),inner=r-sw/2-.27
+  // A stair in the end bay still keeps its roof slab inside the party wall.
+  const side=Math.max(-inner,Math.min(inner,stair??look.turn*w*.24)),sd=Math.min(3.8,d*.42),sz=stair===undefined?-d*.56:-sd/2+.18
   if(look.roof!==4||stair!==undefined){
     // Stair head, with a thin overhanging slab and a metal door.
     crate(b,side,h,sz,sw,2.5,sd,look.roof%2?raw:tint,look.roof%2?'render':skin(a))
@@ -201,24 +217,41 @@ export function roofscape(b,a,{front=.86,tint=a.look.wall,cap=white,stair}={}){
   const x=-Math.sign(side||1)*w*.24,z=-d*(.3+rnd()*.2)
   if(look.roof===1||look.roof===5){
     // Rectangular cast tank on short columns.
-    for(const s of [-1,1])for(const t of [-1,1])b.box(x+s*.82,h,z+t*.55,.24,1,.24,raw,'render')
+    for(const s of [-1,1])pillar(b,x+s*.82,h,z,.24,1,1.3,raw)
     b.box(x,h+1,z,2.2,1.35,1.7,raw,'render')
   }else if(look.roof!==3){
     crate(b,x,h,z,1.9,.55,1.9,0x8d877c,'concrete')
-    b.lathe(x,h+.55,z,[[0,.8],[1.45,.8],[1.72,.5],[1.76,.012]],[0x2d3134,0x3c6f9c,0xdcdad0][look.fresh*3|0],'tank',7)
+    b.lathe(x,h+.55,z,[[0,.8],[1.45,.8],[1.76,.012]],[0x2d3134,0x3c6f9c,0xdcdad0][look.fresh*3|0],'tank',6)
   }
   if(look.roof===2&&d>7){
     // Lean-to in corrugated tin over the washing lines.
     const l=-r+.3,q=r-.3,k=-d+.4,f=-d*.55
     b.quad([l,h+2.05,f],[q,h+2.05,f],[q,h+2.6,k],[l,h+2.6,k],0x9aa9a8,'sheet')
     b.quad([q,h+2.05,f],[l,h+2.05,f],[l,h+2.6,k],[q,h+2.6,k],0x9aa9a8,'sheet',.5)
-    for(const s of [-1,1])b.box(s*(r-.5),h,f+.15,.09,2.06,.09,iron)
+    for(const s of [-1,1])pillar(b,s*(r-.5),h,f+.15,.09,2.06,.09,iron,'trim')
   }
-  if(look.roof===4||look.roof===3){
-    for(const s of [-1,1])for(const t of [.3,d-.4])starter(b,s*(r-.32),h,-t,.9+rnd()*.5)
-  }
+  if(look.roof===4||look.roof===3)for(const [u,v] of stubs(a))crate(b,u,h,v,.32,.62,.32,concrete,'concrete')
 }
-export function starter(b,x,y,z,high=1.1){
-  crate(b,x,y,z,.32,.62,.32,concrete,'concrete')
-  for(const s of [-1,1])b.box(x+s*.1,y+.62,z+s*.09,.03,high,.03,0x6d4734)
+// Column stubs for a storey somebody means to add. Their steel is thinner than
+// a pixel from afar, so it arrives with the close detail.
+const stubs=({w,d})=>[-1,1].flatMap(s=>[.3,d-.4].map(t=>[s*(w/2-.32),-t]))
+export function bars(b,x,y,z,high){
+  for(const s of [-1,1])b.box(x+s*.1,y,z+s*.09,.03,high,.03,0x6d4734)
+}
+export function roofDetail(b,a,rnd){
+  if(a.d>=4.6&&(a.look.roof===4||a.look.roof===3))
+    for(const [u,v] of stubs(a))bars(b,u,a.h+.62,v,.9+rnd()*.5)
+}
+// Free-standing column without a top or bottom.
+export function pillar(b,x,y,z,w,h,d,col,tex='render'){
+  const l=x-w/2,r=x+w/2,k=z-d/2,f=z+d/2,t=y+h
+  b.panel(x,y,f,w,h,tex,col)
+  b.quad([r,y,k],[l,y,k],[l,t,k],[r,t,k],col,tex,.85)
+  b.quad([l,y,k],[l,y,f],[l,t,f],[l,t,k],col,tex,.86)
+  b.quad([r,y,f],[r,y,k],[r,t,k],[r,t,f],col,tex,.86)
+}
+
+// Creepers hang from planters, but stop above the shop signs.
+export function foliage(b,x,y,z,w,h,tint=0xffffff){
+  b.panel(x,Math.max(y,clear),z,w,h,'leaves',tint)
 }

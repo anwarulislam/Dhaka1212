@@ -1,12 +1,13 @@
 // Matched street views for the architecture pass. Every run uses the same
 // camera, calendar date, weather, random stream and number of simulation steps,
 // so a pair of runs differs only in the buildings.
-//   node scripts/city-facade-views.mjs before [ids,comma,separated] [--sheet]
-import {chromium} from 'playwright-core'
+//   node scripts/city-facade-views.mjs after [ids,comma,separated]
+// Options: --baseline for the original facades, --performance or --ultra for
+// another preset, --sheet for small images.
 import {mkdir} from 'node:fs/promises'
+import {launch,open} from './city-facade-page.mjs'
 
 const args=process.argv.slice(2),flags=args.filter(a=>a.startsWith('--')),[label='after',only]=args.filter(a=>!a.startsWith('--'))
-const url=process.env.CITY_URL||'http://127.0.0.1:5428/'
 const small=flags.includes('--sheet')
 const [width,height]=small?[960,540]:[1600,900]
 const quality=flags.includes('--performance')?'Performance':flags.includes('--ultra')?'Ultra':'High'
@@ -20,7 +21,7 @@ const views={
   'tatibazar':{place:0,along:4,side:.4,pitch:.13},
   'tatibazar-left':{place:0,along:10,side:2.2,turn:.72,pitch:.2},
   'tatibazar-night':{place:0,along:4,side:.4,pitch:.13,weather:'Night'},
-  'tatibazar-blackout':{place:0,along:4,side:.4,pitch:.13,weather:'Night',time:59},
+  'tatibazar-blackout':{place:0,along:4,side:.4,pitch:.13,weather:'Night',blackout:true},
   'tatibazar-roofs':{place:0,along:-6,side:0,eye:27,pitch:-.27},
   'sadarghat':{place:4,pitch:.13},
   'lalbagh':{place:14,pitch:.13},
@@ -60,47 +61,21 @@ const views={
   'shop-door-dhanmondi':{shop:'tea-3',eye:1.6,back:6.4,pitch:.12,fov:66}
 }
 const list=only?only.split(','):Object.keys(views)
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--mute-audio',...(process.platform==='darwin'?['--use-angle=metal']:[])]})
-const errors=[]
+const browser=await launch(),errors=[]
 try{
-  const page=await browser.newPage({viewport:{width,height}})
-  page.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)})
-  page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.log(m.text().slice(0,400))}})
-  await page.addInitScript(quality=>{
-    localStorage.setItem('dhaka-settings',JSON.stringify({mute:true,quality,weather:'Daylight',festival:'None'}))
-    const origin=Date.UTC(2026,3,8,6)
-    Date.now=()=>origin+Math.floor(performance.now())
-    let seed=7
-    window.reseed=()=>{seed=7}
-    Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
-  },quality)
-  // Expose the running game to this disposable page only. No file changes.
-  await page.route('**/src/main.js*',async r=>{
-    const res=await r.fetch()
-    await r.fulfill({response:res,body:(await res.text()).replace('game=await createGame','game=window.g=await createGame')})
-  })
-  await page.route('**/src/game.js*',async r=>{
-    const res=await r.fetch(),text=await res.text()
-    const body=text.replace('people(dt);camera(dt);','people(dt);camera(dt);g.viewCamera?.(cam,driven);')
-      .replace('g.canvas=canvas','Object.assign(g,{canvas,cam,scene,renderer})')
-    if(body.length<text.length+40)throw Error('Camera hook no longer matches game.js')
-    await r.fulfill({response:res,body})
-  })
-  await page.goto(url,{waitUntil:'networkidle'})
-  await page.click('#free')
-  // A broken module never opens the HUD. Report its error straight away.
-  for(let i=0;!await page.locator('#hud:not([hidden])').count();i++){
-    if(errors.length||i>180)throw Error('The game did not start: '+(errors[0]||'no HUD after 45 seconds'))
-    await page.waitForTimeout(250)
-  }
-  await page.addStyleTag({content:'#hud,#utilities{visibility:hidden!important}'})
-  await page.evaluate(()=>{window.step=g.frame;g.frame=()=>{}})
+  const {page,errors:found}=await open(browser,{quality,width,height,baseline:flags.includes('--baseline')})
   for(const id of list){
     const view={...street,...views[id]}
     if(!views[id])throw Error('Unknown view '+id)
     const info=await page.evaluate(async view=>{
       window.reseed()
-      g.time=view.time||0;g.calendar.reset()
+      g.time=0;g.calendar.reset()
+      // The outage hour changes from day to day, so hold one when asked.
+      const forecast=window.forecast??=g.calendar.update
+      g.calendar.update=(...args)=>{
+        const clock=forecast.apply(g.calendar,args)
+        return view.blackout?{...clock,blackout:true}:clock
+      }
       g.settings.weather=view.weather
       let x,z,yaw
       if(view.shop){
@@ -130,8 +105,6 @@ try{
       const count=()=>g.scene.children.filter(m=>m.name?.startsWith('Dhaka ')).length
       let same=0,last=-1
       for(let i=0;i<420&&(i<150||same<40);i++){
-        // Load shedding follows the game clock, so hold it inside one.
-        if(view.time)g.time=view.time
         settle();step(1/30)
         const n=count()
         same=n===last?same+1:0;last=n
@@ -145,5 +118,6 @@ try{
     await page.screenshot({path:dir+'/'+id+'.jpg',quality:92})
     console.log(id,JSON.stringify(info))
   }
+  errors.push(...found)
 }finally{await browser.close()}
 if(errors.length){console.log('Errors',errors.length);process.exitCode=1}

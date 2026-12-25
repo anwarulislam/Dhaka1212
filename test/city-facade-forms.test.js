@@ -1,0 +1,125 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
+import {design,shell,trim} from '../src/city-build-facades.js'
+import {forms,near} from '../src/city-facade-forms.js'
+import {bay} from '../src/city-facade-parts.js'
+import {plan} from '../src/city-facade-plan.js'
+import {CityBlock} from '../src/city-build-textures.js'
+import {load,sample,hosts,build,triangles} from '../scripts/city-facade-survey.mjs'
+
+const kit=await load('.')
+const plots=[...sample(kit)].map(s=>({...s,a:design({...s.lot})}))
+const ordinary=plots.filter(({a})=>!a.special)
+const some=ordinary.filter((_,i)=>i%3===0)
+
+// Made-up plots, so this stays valid if the street data changes later.
+function* synthetic(){
+  for(const [district,x,z,styles] of [['old',848,5260,[undefined]],['gulshan',1654,-3280,[undefined]],['mirpur',-3356,-5802,[undefined]],
+    ['central',-2300,1200,['mixed','garden','office','mills','historic']]])
+    for(const style of styles)for(let i=0;i<40;i++)
+      yield {seed:Math.imul(i+7,2654435761)>>>0,x:x+i*11,z,district,...(style&&{style}),w:7+i%9,d:8+i%5,fx:.6,fz:.8,arterial:i%3===0}
+}
+const fields=a=>[a.seed,a.x,a.z,a.fx,a.fz,a.w,a.d,a.h,a.floors,a.special,a.home,a.glass,a.factory,
+  a.shops?.map(s=>[s.x,s.sw,s.sign,s.shut,s.merchandise,s.code,s.label])]
+
+test('visual variety leaves floors, shops and signs exactly as they were',()=>{
+  const list=[...synthetic()].map(lot=>fields(design(lot)))
+  // Recorded from commit 73329b6, before the facade families existed.
+  assert.equal(createHash('sha256').update(JSON.stringify(list)).digest('hex').slice(0,24),'4926190bd53c3a262bb02a6b')
+})
+
+test('a plot looks the same on every visit, whatever was built in between',()=>{
+  const list=some.filter((_,i)=>i%6===0),first=list.map(({lot})=>build(kit,lot))
+  for(const [i,{lot}] of [...list.entries()].reverse()){
+    const again=build(kit,lot)
+    assert.deepEqual(again.a,first[i].a)
+    for(const part of ['body','detail','goods'])for(const key of ['pos','uv','col','finish','index']){
+      assert.ok(again[part][key],key)
+      assert.deepEqual(again[part][key],first[i][part][key])
+    }
+  }
+})
+
+test('facade meshes are finite, indexed and inside their own plot',()=>{
+  for(const {lot,id} of some){
+    const made=build(kit,lot)
+    for(const mesh of [made.body,made.detail,made.goods]){
+      for(const key of ['pos','normal','uv','col'])assert.ok(mesh[key].every(Number.isFinite),id+' '+key)
+      assert.equal(mesh.normal.length,mesh.pos.length)
+      assert.equal(mesh.finish.length*3,mesh.pos.length)
+      assert.ok(mesh.index.every(i=>i>=0&&i<mesh.finish.length))
+    }
+    for(const {t} of triangles(made.a,made.body))for(const [x,y,z] of t){
+      assert.ok(Math.abs(x)<made.a.w/2+.13,id+' '+made.a.look.form+' overhangs a neighbour at '+x)
+      assert.ok(y>-.6&&y<made.a.h+18,id+' height '+y)
+      // Old shop awnings hang low and wide. Nothing upstairs may pass 1.7 m.
+      assert.ok(z<(y<bay?2.2:1.7),id+' '+made.a.look.form+' reaches '+z+' m over the pavement')
+    }
+  }
+})
+
+test('upper storeys stay above shop signs, banners and doors',()=>{
+  for(const {a,id} of ordinary){
+    if(a.home)continue
+    const b=new CityBlock(kit.atlas.tiles),detail=new CityBlock(kit.atlas.tiles)
+    forms[a.look.form].body(b,a);near(detail,a)
+    let low=9
+    for(const mesh of [b,detail])for(let i=1;i<mesh.pos.length;i+=3)low=Math.min(low,mesh.pos[i])
+    assert.ok(low>=4.3,id+' '+a.look.form+' hangs down to '+low.toFixed(2))
+  }
+})
+
+test('every playable shop keeps its doorway open',()=>{
+  let checked=0
+  for(const {store,lot} of hosts(kit)){
+    checked++
+    const made=build(kit,lot)
+    assert.ok(!made.a.home&&!made.a.special,store.id+' sits in a building without a shopfront')
+    for(const {t} of triangles(made.a,made.body,made.detail,made.goods)){
+      if(Math.min(...t.map(p=>p[1]))>=4.3||Math.max(...t.map(p=>p[1]))<=.2)continue
+      if(Math.min(...t.map(p=>p[0]))>=2.4||Math.max(...t.map(p=>p[0]))<=-2.4)continue
+      // The shop front itself stands 1.87 m from the wall.
+      assert.ok(Math.max(...t.map(p=>p[2]))<1.7,store.id+' is blocked')
+    }
+  }
+  assert.equal(checked,kit.shops.length)
+})
+
+test('neighbourhoods mix several families and rarely repeat next door',()=>{
+  const mixes={},kerbs={}
+  for(const {a,id} of ordinary){
+    const m=mixes[a.look.mix]??={total:0};m.total++;m[a.look.form]=(m[a.look.form]||0)+1
+    ;(kerbs[id.split('/')[0]+'/'+a.fx.toFixed(3)+'/'+a.fz.toFixed(3)]??=[]).push(a)
+  }
+  assert.equal(Object.keys(mixes).length,10)
+  for(const [name,{total,...families}] of Object.entries(mixes)){
+    assert.ok(Object.keys(families).length>=5,name+' has too few families')
+    assert.ok(Math.max(...Object.values(families))/total<.5,name+' leans on one family')
+  }
+  let pairs=0,same=0,twins=0
+  for(const row of Object.values(kerbs)){
+    row.sort((p,q)=>(p.x*p.fz-p.z*p.fx)-(q.x*q.fz-q.z*q.fx))
+    for(let i=1;i<row.length;i++){
+      const p=row[i-1],q=row[i]
+      if(Math.hypot(p.x-q.x,p.z-q.z)>(p.w+q.w)/2+2)continue
+      pairs++
+      if(p.look.form!==q.look.form)continue
+      same++;if(p.look.wall===q.look.wall&&p.look.bays===q.look.bays)twins++
+    }
+  }
+  assert.ok(pairs>500)
+  assert.ok(same/pairs<.2,'same family next door '+same+' of '+pairs)
+  assert.ok(twins/pairs<.01,'near identical neighbours '+twins+' of '+pairs)
+})
+
+test('special buildings keep their own drawing',()=>{
+  const special=plots.filter(({a})=>a.special)
+  assert.ok(special.length)
+  for(const {a} of special)assert.equal(plan(a),null)
+  for(const a of synthetic()){
+    const p=design(a);if(!p.special)assert.ok(forms[p.look.form],p.look.form)
+  }
+  const b=new CityBlock(kit.atlas.tiles),f=new CityBlock(kit.atlas.tiles)
+  shell(b,special[0].a);trim(b,f,special[0].a);assert.ok(b.index.length)
+})

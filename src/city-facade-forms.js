@@ -2,9 +2,9 @@
 // distance, and close detail that streams in near the player. A body must read
 // by its silhouette and shadow alone: verandas, fins, bands, hoods and roofs.
 import {hash,random} from './city-build-plots.js'
-import {bay,step,white,iron,concrete,blend,ledge,post,crate,slice,loggia,balcony,railing,cage,bow,bowFloor,columns,equal,skin,roofscape} from './city-facade-parts.js'
+import {bay,step,white,iron,concrete,blend,ledge,post,crate,slice,loggia,balcony,railing,cage,bow,bowFloor,columns,equal,skin,roofscape,roofDetail,bars,foliage} from './city-facade-parts.js'
 
-const brickTint=0xfff0e4,limestone=0xe9dfc8,timber=0x7a4a30
+const brickTint=0xfff0e4,limestone=0xe9dfc8
 const pickBit=(a,k,i,n)=>hash(a.seed%8191+k*17,i*23+k)%n
 const veranda=a=>k=>'veranda'+(pickBit(a,k,3,3)===0?1:0)
 // Windows stay in one column from floor to floor. Only the light changes.
@@ -61,7 +61,7 @@ export const forms={
         const low=solid?1.01:1.02,z=deep?.1:out-.08,cw=c.w-(deep?.06:.24)
         if((k<2||rnd()<.72)&&(a.seed>>6)%5!==0)cage(b,c.x,y+low,cw,step-low-.16,z,tint,tex,!deep)
         else if(rnd()<.5)b.panel(c.x,y+.62,z+.06,cw*.8,1.2,'cloth',0xf2ece0)
-        if(rnd()<.3)b.panel(c.x-c.w*.2,y+.5,deep?.24:out+.09,c.w*.5,.72,'leaves')
+        if(rnd()<.3)foliage(b,c.x-c.w*.2,y+.5,deep?.24:out+.09,c.w*.5,.72)
       }
     }
   },
@@ -69,6 +69,8 @@ export const forms={
   brick:{
     body(b,a){
       const {look:f,floors,h}=a,pale=f.variant===1?0xe4d9c6:brickTint
+      // Slim fins carry the brick colour. Courses would not show at this width.
+      const fin=f.variant===1?0x9c6150:0xb06650
       canopy(b,a,.7,white)
       const list=columns(a),stair=list.find(c=>c.type==='S')?.x
       for(const c of list){
@@ -79,7 +81,7 @@ export const forms={
             ledge(b,c.x,y-.05,c.w-.1,.62,.42,k%2&&f.variant===2?concrete:white,'trim',true)
           }
           if(f.variant!==3)for(let j=0;j<3;j++)
-            post(b,c.x+c.w*(j*.17-(f.turn>0?.42:-.08)),bay+.5,.13,h-bay-.5,.36,pale,'coursing',.06)
+            post(b,c.x+c.w*(j*.17-(f.turn>0?.42:-.08)),bay+.5,.13,h-bay-.5,.36,fin,'render',.06)
           continue
         }
         for(let k=0;k<floors;k++)
@@ -90,14 +92,14 @@ export const forms={
         }
       }
       for(let k=1;k<=floors;k++)ledge(b,0,bay+k*step-.13,a.w,.12,f.variant===0?.54:.3,white,'trim',true,false)
-      for(const c of list.slice(1))if(c.i%2===a.seed%2)post(b,c.x-c.w/2,bay,.24,h-bay,.42,pale,'coursing')
+      for(const c of list.slice(1))if(c.i%2===a.seed%2)post(b,c.x-c.w/2,bay,.24,h-bay,.47,pale,'coursing')
       roofscape(b,a,{front:.62,tint:0xc9886f,stair})
     },
     near(b,a,rnd){
       for(const c of columns(a))for(let k=0;k<a.floors;k++){
         const y=bay+k*step
         if(c.type==='V'){
-          if(rnd()<.78)b.panel(c.x+(rnd()-.5)*c.w*.2,y-.28,.47,c.w*.74,.92,'leaves',0xd5e2ae)
+          if(rnd()<.78)foliage(b,c.x+(rnd()-.5)*c.w*.2,y-.28,.47,c.w*.74,.92,0xd5e2ae)
           if(rnd()<.4)cage(b,c.x,y+.57,c.w-.1,step-.72,-.05,0xf4f0e6,'cage1',false)
         }else if(c.type==='W'&&rnd()<.18)condenser(b,c.x+c.w*.12,y+.08)
       }
@@ -128,7 +130,7 @@ export const forms={
     near(b,a,rnd){
       const {look:f,w,floors,h}=a,s=f.turn,blank=Math.min(2,w*.2),cols=equal(w-blank,Math.max(1,Math.round((w-blank)/2.9)))
       for(const c of cols)for(let k=0;k<floors;k++)if(rnd()<.34)condenser(b,c.x-s*blank/2+c.w*.2,bay+k*step+.1)
-      for(let j=0;j<2;j++)b.box(s*(w/2-blank)-s*(.12+j*.16),bay-.2,.09,.08,h-bay,.1,0xb8b3a6)
+      for(let j=0;j<2;j++)b.box(s*(w/2-blank)-s*(.12+j*.16),bay,.09,.08,h-bay,.1,0xb8b3a6)
     }
   },
   // Bowed verandas with painted lines, one or two to a frontage.
@@ -144,7 +146,6 @@ export const forms={
           const cw=c.w-.14,out=c.out
           bow(b,c.x,y-.2,cw,1.1,out,f.wall,skin(a))
           bow(b,c.x,y+.9,cw+.05,.11,out+.03,f.accent)
-          if(f.variant%2)bow(b,c.x,y+.1,cw+.03,.1,out+.02,f.accent)
           bowFloor(b,c.x,y-.2,cw,out,f.wall,false);bowFloor(b,c.x,y+.04,cw,out,0xb9a894,true)
           if(f.variant>1)bow(b,c.x,y+1.01,cw-.06,step-1.2,out-.05,0xe9f0ee,'ribbon'+(pickBit(a,k,c.i,3)===0?1:0))
         }
@@ -163,6 +164,7 @@ export const forms={
       for(const c of bows(a))for(let k=0;k<floors;k++){
         const y=bay+k*step
         if(!c.bow){if(rnd()<.3)condenser(b,c.x+c.w*.15,y+.12);continue}
+        if(f.variant%2)bow(b,c.x,y+.1,c.w-.11,.1,c.out+.02,f.accent)
         if(f.variant<2&&rnd()<.8)bow(b,c.x,y+1.01,c.w-.24,step-1.2,c.out-.05,f.fresh>.4?0xffffff:0x9b978b,'cage'+(a.seed>>4&1))
         if(rnd()<.36)b.panel(c.x,y+.46,c.out+.06,c.w*.42,.74,rnd()<.5?'leaves':'cloth')
       }
@@ -186,19 +188,19 @@ export const forms={
       if(f.variant!==1)for(let i=0;i<=cols.length;i++){
         const x=(i/cols.length-.5)*(w-.36)
         crate(b,x,h+.1,-.2,.34,.7,.34,concrete,'render')
-        for(const s of [-1,1])b.box(x+s*.1,h+.8,-.2+s*.08,.03,1.2,.03,0x74492f)
       }
       roofscape(b,a,{front:f.variant===1?.7:0,tint:concrete,cap:concrete})
     },
     near(b,a,rnd){
-      const {w,h,floors,look:f}=a,x=f.turn*(w/2-.55)
+      const {w,h,floors,look:f}=a,x=f.turn*(w/2-.55),n=Math.max(1,Math.round(w/3.4))
+      if(f.variant!==1)for(let i=0;i<=n;i++)bars(b,(i/n-.5)*(w-.36),h+.8,-.2,1.2)
       if(floors>2&&f.variant===2){
         // Bamboo scaffold along the storeys that are being finished.
         const from=bay+(floors-2)*step
         for(let u=-w/2+.3;u<w/2;u+=1.7)b.box(u,from-.2,1.02,.075,h-from+1.6,.075,0xc0a25f)
         for(let v=from+.6;v<h+1;v+=1.45)b.box(0,v,1.08,w,.07,.07,0xb08f4e)
       }
-      b.box(x,bay-.3,.4,.1,h-bay,.1,0x9a968b)
+      b.box(x,bay,.4,.1,h-bay,.1,0x9a968b)
       for(let k=0;k<floors-1;k++)if(rnd()<.4)condenser(b,-x+f.turn*rnd(),bay+k*step+.14)
     }
   },
@@ -250,9 +252,9 @@ export const forms={
       roofscape(b,a,{front:0,stair:pier>1?x:undefined})
     },
     near(b,a,rnd){
-      const {look:f,w,floors}=a,run=w*.8
-      for(let k=0;k<floors;k++)for(let j=0;j<Math.round(run/4);j++)
-        if(rnd()<.4)condenser(b,-f.turn*w*.09+(rnd()-.5)*run*.84,bay+k*step+.06,f.variant===3?.67:.43)
+      const {look:f,w,floors}=a,run=w*.8,n=Math.round(run/4)
+      for(let k=0;k<floors;k++)for(let j=0;j<n;j++)
+        if(rnd()<.4)condenser(b,-f.turn*w*.09+((j+.3+rnd()*.4)/n-.5)*run*.84,bay+k*step+.06,f.variant===3?.67:.43)
       signs(b,a,.86)
     }
   },
@@ -363,9 +365,9 @@ export const forms={
     },
     near(b,a,rnd){
       const {w,h,floors,look:f}=a
-      b.box(f.turn*(w/2-.42),bay-.4,.32,.11,h-bay,.11,0x9d8f7b)
+      b.box(f.turn*(w/2-.42),bay,.32,.11,h-bay,.11,0x9d8f7b)
       for(let k=1;k<floors;k++)if(rnd()<.7)railing(b,(rnd()-.5)*w*.4,bay+k*step+.17,Math.min(2.2,w*.4),.62,limestone,'castIron',iron,.86)
-      if(rnd()<.6)b.panel(-f.turn*w*.3,h+.2,.5,1.9,1,'leaves')
+      if(rnd()<.6)foliage(b,-f.turn*w*.3,h+.2,.5,1.9,1)
     }
   },
   // Sixties and seventies concrete: thin slabs, raking struts, bright doors.
@@ -413,7 +415,7 @@ export const forms={
         for(const c of cols)b.panel(c.x,y,.003,c.w,step,'glazing'+(pickBit(a,k,c.i,4)),0xe8efec,.96,.9)
         const width=w*(k%2?.74:.9),x=(k%2?1:-1)*f.turn*(w-width)/2
         ledge(b,x,y-.18,width,.78,1.26,edge,raw?'render':'trim',true)
-        b.panel(x-width*.08,y-.52,1.3,width*.66,1.24,'leaves',0xc3d89a)
+        foliage(b,x-width*.08,y-.52,1.3,width*.66,1.24,0xc3d89a)
         if(width<w-.4)ledge(b,-x*(width/(w-width)),y-.18,w-width,.24,.5,edge,raw?'render':'trim',true)
       }
       const side=f.turn*(w/2-w*.11)
@@ -421,7 +423,7 @@ export const forms={
       post(b,-f.turn*(w/2-.17),bay-.1,.34,h-bay+.7,1.18,edge,raw?'render':'trim')
       if(w>9)post(b,-f.turn*w*.14,bay,.28,h-bay,.6,brickTint,'coursing')
       ledge(b,0,h-.16,w,.7,1.36,edge,raw?'render':'trim',true)
-      if(seed%2)b.panel(0,h-.34,1.4,w*.6,1.1,'leaves',0xc3d89a)
+      if(seed%2)foliage(b,0,h-.34,1.4,w*.6,1.1,0xc3d89a)
       roofscape(b,a,{front:.4,tint:edge})
     },
     near(b,a,rnd){
@@ -429,7 +431,7 @@ export const forms={
       for(let k=0;k<floors;k++){
         const width=w*(k%2?.74:.9),x=(k%2?1:-1)*a.look.turn*(w-width)/2,y=bay+k*step
         b.box(x,y+1.04,1.18,width,.05,.05,0x4c4a45)
-        if(rnd()<.7)b.panel(x+width*.3,y-.5,1.34,width*.3,1.2,'leaves',0xe4e6a8)
+        if(rnd()<.7)foliage(b,x+width*.3,y-.5,1.34,width*.3,1.2,0xe4e6a8)
       }
     }
   },
@@ -466,7 +468,7 @@ export const forms={
     near(b,a,rnd){
       const {look:f,w,floors}=a,strip=w>8?1.7:0,run=w-strip-1,n=Math.max(1,Math.round(run/3)),x0=-f.turn*strip/2
       for(const c of equal(run,n))for(let k=0;k<floors;k++){
-        if((c.i+a.seed)%3===0){if(rnd()<.6)b.panel(x0+c.x,bay+k*step+.34,1.2,c.w*.6,.9,'leaves',0xcfe0a4)}
+        if((c.i+a.seed)%3===0){if(rnd()<.6)foliage(b,x0+c.x,bay+k*step+.34,1.2,c.w*.6,.9,0xcfe0a4)}
         else if(rnd()<.2)condenser(b,x0+c.x+c.w*.2,bay+k*step+.02)
       }
     }
@@ -491,7 +493,7 @@ export const forms={
     },
     near(b,a,rnd){
       for(let k=0;k<a.floors;k++)if(rnd()<.66)
-        b.panel((rnd()-.5)*a.w*.5,bay+k*step-.3,1.26,Math.min(3.2,a.w*.3),.9,'leaves',0xb7cf95)
+        foliage(b,(rnd()-.5)*a.w*.5,bay+k*step-.3,1.26,Math.min(3.2,a.w*.3),.9,0xb7cf95)
     }
   }
 }
@@ -648,5 +650,7 @@ function signs(b,a,out){
 }
 
 export function near(b,a){
-  forms[a.look.form].near(b,a,random(a.seed^0x1f7a9d))
+  const rnd=random(a.seed^0x1f7a9d)
+  forms[a.look.form].near(b,a,rnd)
+  roofDetail(b,a,rnd)
 }

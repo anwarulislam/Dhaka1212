@@ -15,10 +15,10 @@ const mixes={
   mixed:[['walkup',.28],['punched',.16],['brick',.16],['raw',.14],['curved',.18],['ribbon',.08]],
   crossing:[['ribbon',.24],['walkup',.2],['grid',.18],['curved',.16],['punched',.12],['raw',.1]],
   office:[['grid',.28],['ribbon',.26],['piers',.2],['walkup',.12],['punched',.14]],
-  mills:[['shed',.44],['ribbon',.14],['grid',.12],['raw',.16],['punched',.14]],
+  mills:[['shed',.34],['ribbon',.18],['grid',.14],['raw',.18],['punched',.16]],
   riverside:[['shutter',.24],['modern',.22],['curved',.2],['arcaded',.16],['raw',.18]],
   old:[['shutter',.3],['arcaded',.24],['modern',.2],['curved',.12],['raw',.14]],
-  mirpur:[['walkup',.32],['punched',.2],['curved',.18],['raw',.16],['shed',.14]],
+  mirpur:[['walkup',.34],['punched',.22],['curved',.2],['raw',.1],['shed',.14]],
   lake:[['terrace',.28],['boxed',.28],['brick',.24],['screen',.2]]
 }
 const suburbs=/Uttara|Bashundhara|Cantonment|Airport|Kuril|Khilkhet/
@@ -38,7 +38,7 @@ const paint={
   mills:[[ash,cement,chalk,mint,ochre],[royal,maroon,bottle,slate,brick]],
   riverside:[[ochre,cement,stone,sky,rose,cream],[bottle,royal,maroon,cocoa]],
   old:[[stone,cement,ochre,sky,rose,cream,mint,peach],[royal,bottle,maroon,brick,teal]],
-  mirpur:[[mint,rose,sky,cement,lemon,ivory,cement,peach],[bottle,maroon,royal,white,teal]],
+  mirpur:[[mint,rose,sky,cement,mint,ivory,rose,lemon,cement,peach],[bottle,maroon,royal,white,teal]],
   lake:[[ivory,chalk,stone,cream],[cocoa,slate,brick,white]]
 }
 
@@ -86,7 +86,7 @@ export function plan(a){
   const step=frac(slot*golden+area+rnd()*.09)
   let form=weighted(mixes[mix],step)
   if(glass)form=weighted([['tower',.3],['framed',.28],['piers',mix==='lake'?.08:.24],['banded',.18]],step)
-  else if(factory)form='shed'
+  else if(factory)form=weighted([['shed',.68],['ribbon',.17],['raw',.15]],step)
   // Forms with long repeating bays need the width to show them.
   if(form==='grid'&&w<7.4||form==='piers'&&w<7)form='punched'
   if(form==='shed'&&(w<8||floors>5))form=w<8?'raw':'ribbon'

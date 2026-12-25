@@ -106,11 +106,10 @@ export function forecourt(b,a){
 
 // Garment floors and coaching centres advertise across the first storey.
 export function millBoard(b,a){
-  const {seed,w,factory,storeWidth}=a
+  const {seed,w,factory}=a
   if(seed%3===2&&!factory)return
   const sign=factory?20+seed%2:seed%3===0?23:19
   const size=Math.min(w*.62,factory?8.4:6.2),x=(seed%2?1:-1)*(w-size)*.41
-  if(storeWidth&&Math.abs(x)-size/2<storeWidth/2+.3)return
   b.box(x,bay+.224,1.2,size,size*.25,.13,iron)
   b.panel(x,bay+.262,1.277,size-.097,size*.25-.074,'front'+sign)
 }

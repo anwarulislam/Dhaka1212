@@ -57,3 +57,12 @@ test('every family draws only textures that exist in the atlas',()=>{
   for(const key of bays)assert.ok(used.has(key),'Unused art '+key)
   for(const key of strips)assert.ok(used.has(key)||source.includes("'"+key+"'"),'Unused art '+key)
 })
+
+test('the night window hooks still match the shared facade shader',()=>{
+  // streetMaterial edits the shared shader by exact text. A rewording there
+  // would switch the evening glow off without any error.
+  const shared=readFileSync('src/arch-material.js','utf8'),street=readFileSync('src/city-build-textures.js','utf8')
+  const hooks=[...street.matchAll(/\.replace\(\s*'([^']{30,})'/g)].map(m=>m[1])
+  assert.ok(hooks.length>=3)
+  for(const text of hooks)assert.ok(shared.includes(text),'Missing in arch-material.js: '+text)
+})

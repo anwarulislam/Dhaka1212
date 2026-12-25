@@ -81,12 +81,24 @@ Suggested change to the brief, which I followed: choose the family by neighbourh
 
 **My own interpretation:** the neighbourhood weights, all colour values, the shed roof types, the gatehouses and the sixties strut design.
 
-## Evidence
+## Checks
 
-- Baseline audit: 30 spawn areas, 270 tiles, 2,912 candidate frontages, 270 shops, no differences.
-- Baseline tests: 488 passed, 0 failed. Baseline build succeeded. These logs were supplied and read, not rerun.
-- Before views: `tmp/architecture/before/`.
+Scripts, all run from the project root. The browser ones need the dev server on port 5428.
 
-## Next step
+| Script | Purpose |
+| --- | --- |
+| `node scripts/city-facade-coverage.mjs [baseline folder]` | Form coverage, colour counted apart, projections, 270 doorways |
+| `node scripts/city-facade-views.mjs <folder> [views] [--baseline]` | Matched captures. `--baseline` serves the four original modules to the test page only |
+| `node scripts/city-facade-perf.mjs [preset] [routes]` | Triangles, draw calls and frame time, original and new taking turns |
+| `node scripts/city-facade-play.mjs [drive, shops or revisit]` | Real controls: driving, walking into shops, buying, tile unload and return |
+| `node scripts/city-facade-gallery.mjs before after` | Builds the before and after page |
 
-Measure coverage and clearances in `scripts/city-facade-coverage.mjs`, add the constraint tests, then profile matched routes.
+The coverage script needs an unmodified copy of `src` and `public/dhaka/streets.json` from `73329b6`. Mine is in `tmp/architecture/baseline/`, made with `git archive 73329b6 src public/dhaka/streets.json package.json`.
+
+### How coverage is measured
+
+For every plot in the audit's sample, the script renders a depth map of the front above the shops, in 25 cm cells, for the original and for the new building. Grilles, washing, plants and all colour are ignored. A plot counts as a new form when at least 20% of its front moved by more than 12 cm. The three mosques, mansions and similar specials keep their own drawing and are left out of the count.
+
+## Results
+
+Final numbers are being recorded.
