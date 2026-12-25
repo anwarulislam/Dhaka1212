@@ -43,8 +43,8 @@ export function lanePage(g,lane){
     const cards={blank:lane.now<=t.chase?L('বরের নাম নেই','Groom’s name missing'):L('বরের নাম ছাড়াই গেছে','Went out without his name'),carry:L('বান্ডিল আপনার কাছে','You have the bundle'),
       inked:L('হাতে নাম লেখা','Names added by hand'),press:L('হাসিব রাতে আবার ছাপছে','Hasib is reprinting tonight'),printed:L('নতুন করে ছাপা','Reprinted')}
     const dinner=w.food==='cooked'?L('মুনীরের চুলায় রান্না ','Cooked over Munir’s fires ')+'★'.repeat(w.cook):w.food==='staff'?L('আপনার রান্নাঘরের লোক গেছে','Your kitchen crew helped'):
-      w.served?L('৮ প্লেটের '+w.served+'টা দেওয়া হয়েছে',w.served+' of 8 plates served'):lane.now>t.fireEnd?L('দেরি হচ্ছে','Running late'):L('বিয়ের দিন ১০:৩০–১৬:৩০ মুনীরকে সাহায্য','Help Munir 10:30–16:30 on the day')
-    const guests={waiting:lane.now<t.road?L('বিয়ের দিন ১৫:০০টায় রওনা','Set off at 15:00 on the day'):L('এখন রাস্তায়','On the road now'),whole:L('সময়মতো','On time'),part:L('অর্ধেক সময়মতো','Half on time'),late:L('দেরি','Late')}
+      w.served?L('৮ প্লেটের '+w.served+'টা দেওয়া হয়েছে',w.served+' of 8 plates served'):lane.now>t.fireEnd?L('দেরি হচ্ছে','Running late'):L('বিয়ের দিন 10:30–16:30 মুনীরকে সাহায্য','Help Munir 10:30–16:30 on the day')
+    const guests={waiting:lane.now<t.road?L('বিয়ের দিন 15:00টায় রওনা','Set off at 15:00 on the day'):L('এখন রাস্তায়','On the road now'),whole:L('সময়মতো','On time'),part:L('অর্ধেক সময়মতো','Half on time'),late:L('দেরি','Late')}
     return line('card','কার্ড','The cards',(w.spotted?cards[w.cards]:L('ভালো করে দেখেন','Look closely'))+by(w.cardsBy),cardsReady(w)?'✓':'›')+
       line('find:munir','খাবার','Dinner',dinner+by(w.foodBy|w.servedBy),fed(w)?'✓':'›')+
       line('road','বরযাত্রী','Ratul’s family',guests[w.guests]+by(w.guestsBy),w.guests==='whole'?'✓':'›')

@@ -32,6 +32,11 @@ async function fits(where){
     const r=e.getBoundingClientRect(),s=getComputedStyle(e)
     return r.width&&r.height&&s.visibility!=='hidden'&&(r.right>innerWidth+1.5||r.left<-1.5)&&!e.closest('[hidden]')}).slice(0,4).map(e=>e.className+' '+e.textContent.slice(0,30)))
   assert.deepEqual(wide,[],where+' fits the screen')
+  // Nor may the Leave button cover the name and job beside it.
+  assert.equal(await page.evaluate(()=>{
+    const box=q=>document.querySelector('#foot-talk:not([hidden]) '+q)?.getBoundingClientRect(),a=box('.ft-job'),b=box('header button')
+    return !!a&&!!b&&a.width>0&&a.right>b.left&&a.left<b.right&&a.bottom>b.top&&a.top<b.bottom
+  }),false,where+' keeps its heading clear')
 }
 async function enter(){
   if(!mac)await page.goto(url)

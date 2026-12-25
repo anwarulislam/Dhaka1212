@@ -15,7 +15,7 @@ Branch `feature/living-stories-017`, baseline 9635548, plus the friendship repai
 | Morning after, keepsake, phone guidance | Done |
 | Sadarghat portrait | Done |
 | Full journeys, old saves, phone widths, Bangla, performance | Done |
-| Mac package run, player guide, handoff | MACSTATE |
+| Mac package run, player guide, handoff | Done |
 
 ## Where things are
 
@@ -45,8 +45,8 @@ Branch `feature/living-stories-017`, baseline 9635548, plus the friendship repai
 
 Automated
 
-- `npm test`: TESTS passing (488 before this work). `npm run build` passing. `git diff --check` clean.
-- `scripts/lane-check.mjs [url or app] [missed]` uses public controls only, in a throwaway profile, with two full restarts. Passed: helped by phone, never helped, 390 px in Bangla as Nila, Performance preset as Babu, and the packaged Mac app.
+- `npm test`: 532 passing (488 before this work). `npm run build` passing. `git diff --check` clean.
+- `scripts/lane-check.mjs [url or app] [missed]` uses public controls only, in a throwaway profile, with two full restarts. Passed in Chrome and in the packaged Apple silicon app, helped by phone and never helped. Also passed at 390 px in Bangla as Nila, and on Performance as Babu.
 - `scripts/lane-walk.mjs <url> <hero>` is one uninterrupted game on foot, about five minutes, with real keys. It reads positions from the running game to steer, so it needs the dev server. Card, bus chase, handing the bundle to Ratul, asking about the roads, cooking, road call, serving through the power cut, blessing, morning after, a run to Sadarghat, portrait, reload.
 - `scripts/sleeve-check.mjs` default, `red` and `missed`: all passed.
 

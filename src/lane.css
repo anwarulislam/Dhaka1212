@@ -40,8 +40,9 @@
 .alap .lane-card p{margin:6px 0 0;padding:0;background:transparent;font-size:13px;color:#f1e6d6}
 .lane-keepsake img{display:block;width:100%;border-radius:10px;margin:4px 0 10px}
 @media(max-aspect-ratio:19/20){
-  .ft-photo.ft-card{top:calc(6dvh + 58px);right:3vw;width:min(47vw,27dvh)}
-  #foot-talk .ft-job{max-width:calc(97vw - 6.6em);order:3;flex-basis:auto}
+  /* Below the face, above the words. The header leaves room for Leave. */
+  .ft-photo.ft-card{top:35dvh;right:3vw;width:min(40vw,18.5dvh)}
+  #foot-talk header{padding-right:6.4em}
 }
 @media(max-width:560px){
   .lane-sheet{padding:16px}.lane-sheet h2{font-size:23px}.lane-say b{font-size:18px}

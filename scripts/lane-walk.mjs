@@ -76,22 +76,25 @@ async function rest(key_){
 }
 // Follow the amber route the phone drew, keeping to the pavement.
 async function follow(limit=240){
-  const until=Date.now()+limit*1000;let kerb=-1,line=0
+  const until=Date.now()+limit*1000;let kerb=-1,line=0,best=Infinity,idle=0
   while(Date.now()<until){
-    const s=await read(kerb=>{
+    // Dithering at a wide junction: make for the middle of the road further on.
+    const lost=idle>3
+    const s=await read(([kerb,lost])=>{
       const t=watch.target,g=watch.pos
       if(!t)return {}
       const d=Math.hypot(t.x-g.x,t.z-g.z)
       // Close enough to see it: cross over and walk straight there.
       if(d>34)for(const q of watch.path||[]){
         const e=watch.city.nearest(q.x,q.z).edge,nx=e.dz/e.length,nz=-e.dx/e.length
-        const off=(Math.sign((q.x-g.x)*nz-(q.z-g.z)*nx)||1)*(e.width*.5+kerb),x=q.x+nx*off,z=q.z+nz*off
-        if(Math.hypot(q.x-g.x,q.z-g.z)>9&&Math.hypot(x-g.x,z-g.z)>5)return {d,x,z}
+        const off=lost?0:(Math.sign((q.x-g.x)*nz-(q.z-g.z)*nx)||1)*(e.width*.5+kerb),x=q.x+nx*off,z=q.z+nz*off
+        if(Math.hypot(q.x-g.x,q.z-g.z)>(lost?26:9)&&Math.hypot(x-g.x,z-g.z)>5)return {d,x,z}
       }
       return {d,x:t.x,z:t.z}
-    },kerb)
+    },[kerb,lost])
     if(process.env.TRACE)console.log(JSON.stringify(s),JSON.stringify(await read(()=>[watch.pos.x|0,watch.pos.z|0,watch.type,watch.clock.stamp,watch.waypoint?.name])))
     if(!s.d||s.d<11)return
+    if(s.d<best-4){best=s.d;idle=0}else if(++idle>6)idle=0
     // Something in the way: try the pavement, then nearer the middle.
     if(!await walk(s.x,s.z,2.6,5))kerb=[-1,1.5,-3][++line%3]
   }
