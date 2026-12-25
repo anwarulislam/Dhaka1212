@@ -24,6 +24,7 @@ const profiles=Object.fromEntries(graphicsOptions(true).map(option=>{
     shadows:plus?4096:2048,
     reflectionWidth:plus?1280:option==='Ultra'?896:640,
     contact:plus?14:option==='Ultra'?9:option==='High'?5:0,
+    roadSteps:plus?18:option==='Ultra'?14:option==='High'?9:0,
     roadRadius:plus?362:306,
     details:plus?131:95
   })]

@@ -25,7 +25,7 @@ export function decalTexture(color,falloff=.6) {
 }
 export function roads(scene,diff,norm,rough,metro=false) {
   // The mirror camera supplies projective reflections. Ground lighting and markings
-  // remain in the regular Lambert pass, so curbs and cars shadow the wet surface.
+  // remain in the main pass so sunlit asphalt and shaded gutters stay distinct.
   for(const tex of [diff,norm,rough]){
     tex.wrapS=tex.wrapT=T.RepeatWrapping
     tex.repeat.set(73,73);tex.anisotropy=8
@@ -38,14 +38,14 @@ export function roads(scene,diff,norm,rough,metro=false) {
   const wet=uniform(.15),ref=uniform(1),clock=uniform(0)
   const renderReflection=road.onBeforeRender.bind(road)
   const oldPosition=new T.Vector3(Infinity,0,0),oldTurn=new T.Quaternion()
-  let last=-1,full=false
+  let last=-1,full=false,oldLens=0
   road.onBeforeRender=(r,s,c)=>{
     if(ref.value<=0){last=-1;return}
     // A stationary camera can reuse the projected reflection between
     // updates. Never reuse a projection during riding or photo orbits.
     if(metro&&!full&&clock.value>=last&&clock.value-last<.072&&
-      c.position.distanceToSquared(oldPosition)<.0004&&1-Math.abs(c.quaternion.dot(oldTurn))<.0000005)return
-    last=clock.value;oldPosition.copy(c.position);oldTurn.copy(c.quaternion)
+      c.projectionMatrix.elements[5]===oldLens&&c.position.distanceToSquared(oldPosition)<.0004&&1-Math.abs(c.quaternion.dot(oldTurn))<.0000005)return
+    last=clock.value;oldLens=c.projectionMatrix.elements[5];oldPosition.copy(c.position);oldTurn.copy(c.quaternion)
     renderReflection(r,s,c)
   }
   road.material=new T.MeshLambertMaterial({map:diff,normalMap:norm,normalScale:new T.Vector2(.31,.31),color:0x898485})
@@ -92,10 +92,10 @@ export function roads(scene,diff,norm,rough,metro=false) {
   }
   const network=metro?networkSurface(diff,norm,rough,u,wet,clock):null
   scene.add(road)
-  const tick=(t,w,quality,plus=false,rain=w)=>{
-    wet.value=w;clock.value=t;ref.value=quality==='Performance'?0:1;full=quality==='Ultra'
+  const tick=(t,w,quality,plus=false,rain=w,mode,height=0)=>{
+    wet.value=w;clock.value=t;ref.value=quality==='Performance'||mode==='Off'?0:1;full=quality==='Ultra'
     if(network){
-      const layer=network(quality,w,rain,plus)
+      const layer=network(quality,w,rain,plus,height>22?'Off':mode)
       road.material=layer.material
       ref.value=+layer.mirror
     }
@@ -223,8 +223,8 @@ export function atmosphere(scene,env){
   const light=new T.DirectionalLight(0xffbd7c,3.2)
   light.castShadow=true
   Object.assign(light.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:230})
-  light.shadow.mapSize.set(2048,2048);light.shadow.normalBias=.021;light.shadow.bias=-.000135
-  light.shadow.radius=2
+  light.shadow.mapSize.set(2048,2048);light.shadow.normalBias=.027;light.shadow.bias=-.000094
+  light.shadow.radius=1.55
   scene.add(hemi,light,light.target)
   const bulb=new T.SpotLight(0xffdaad,0,29,.43,.76,1.5)
   scene.add(bulb,bulb.target)
@@ -237,13 +237,13 @@ export function atmosphere(scene,env){
   const lines=new T.LineSegments(geo,new T.LineBasicMaterial({transparent:true,opacity:.29,color:0xc4e8ff,depthWrite:false}))
   scene.add(lines)
   const warm=new T.Color(0xffc494),cloud=new T.Color(0x9cb2c1),dark=new T.Color(0x182843)
-  const clearSky=new T.Color(0xd4e5ed),bounce=new T.Color(0xc4dbfa),sunlit=new T.Color(0xffe3b7)
+  const clearSky=new T.Color(0xd4e5ed),bounce=new T.Color(0xb1d0fa),sunlit=new T.Color(0xffebce)
   const milk=new T.Color(0xe5ded1),blue=new T.Color(0x88a1d5),overcast=new T.Color(0xd2deee)
   let rain=0,night=0,clear=0,mist=0
   return (dt,g)=>{
     const p=g.pos,k=dt===0?1:1-Math.exp(-dt*1.6)
     rain=smooth(rain,+g.rain,k);night=smooth(night,g.clock?.dark??+g.night,k)
-    const sun=g.clock?.clear??+(g.settings.weather==='Daylight')
+    const sun=g.clock?.clear??+(g.settings.weather==='Daylight'||g.settings.weather==='After rain')
     clear=smooth(clear,sun,k)
     const clock=g.clock
     let haze=0
@@ -259,28 +259,36 @@ export function atmosphere(scene,env){
       haze=Math.max(haze,(clock.wet||0)*.32)*(1-rain)
     }else{
       // Fixed postcard views also serve story camera and photo tasks.
-      targetSun.set(-.027+.39*sun,.172+.82*sun,-1+.50*sun).normalize()
+      targetSun.set(-.027+.64*sun,.172+.713*sun,-1+.33*sun).normalize()
     }
     sunDirection.lerp(targetSun,k).normalize()
     mist=smooth(mist,haze,k)
     u.mist.value=mist
-    solar.shafts=(1-T.MathUtils.smoothstep(night,.18,.36))*(1-rain)*(1-clear)*(1-.56*mist)
+    solar.shafts=(1-T.MathUtils.smoothstep(night,.18,.36))*(1-rain)*(1-.77*clear)*(1-.56*mist)
     solar.groundMist=(mist*.24+rain*.088)*(1-.58*night)
     u.weather.value=rain;u.night.value=night;u.clearDay.value=clear
     g.daylight=clear
     sky.position.copy(p);scene.fog.color.copy(warm).lerp(clearSky,clear).lerp(milk,mist*.86).lerp(cloud,rain).lerp(dark,night)
     // Exp2 leaves the shop and first junction clear even at peak fog.
-    scene.fog.density=(g.city?.00675:.0081)-clear*.0015+rain*.006+night*.0019+mist*.0085
+    scene.fog.density=(g.city?.00675:.0081)-clear*.0021+rain*.006+night*.0019+mist*.0085
     hemi.color.set(0xfff3e4).lerp(bounce,clear*.83).lerp(overcast,mist*.6).lerp(cloud,rain).lerp(blue,night)
-    hemi.intensity=1.84+.38*rain+.24*mist-.65*night-(g.blackout?.62:0)
+    const sunlight=(1-night)*(1-rain)*(1-.67*mist)*clear
+    hemi.intensity=1.84-.51*sunlight+.38*rain+.24*mist-.65*night-(g.blackout?.62:0)
     light.color.set(0xffbd7c).lerp(sunlit,clear).lerp(overcast,rain).lerp(blue,night)
-    light.intensity=(3.8+clear*.19-rain*3.33)*(1-night*.912)*(1-.56*mist)
+    light.intensity=(3.8+clear*.19+sunlight*1.32-rain*3.33)*(1-night*.912)*(1-.56*mist)
     solar.direct=(1-night)*(1-rain*.91)*(1-mist*.68)
     solar.night=night
-    frameSun(light,sunDirection,p,renderProfile(g.settings).shadows)
+    const resolution=renderProfile(g.settings).shadows
+    const span=!g.city||g.settings.quality==='Performance'?42:g.settings.quality==='Ultra'?66:53
+    if(light.shadow.camera.right!==span){
+      Object.assign(light.shadow.camera,{left:-span,right:span,top:span,bottom:-span})
+      light.shadow.camera.updateProjectionMatrix()
+    }
+    light.shadow.radius=1.67*(resolution/2048)*(53/span)
+    frameSun(light,sunDirection,p,resolution)
     scene.environmentIntensity=Math.max(.19,.78-rain*.32-night*.48-mist*.06)
     const lamps=g.body?.obj?.userData?.headlights
-    bulb.intensity=g.type==='foot'||lamps==='off'?0:(lamps==='on'?54:4)+rain*32+night*137
+    bulb.intensity=g.type==='foot'||g.type==='cycle'||g.flight?.active||lamps==='off'?0:(lamps==='on'?54:4)+rain*32+night*137
     const sx=Math.sin(g.yaw),sz=Math.cos(g.yaw)
     const nose=(g.body?.l??2)*.53
     bulb.position.set(p.x-sx*nose,1.05,p.z-sz*nose)
@@ -311,7 +319,7 @@ export async function buildWorld(scene,report){
   const river=buildRiver(scene),industry=buildIndustry(scene),lake=buildLake(scene,...maps)
   return (dt,g)=>{
     const w=air(dt,g)
-    asphalt(g.time,w,g.settings.quality,g.settings.ultraPlus)
+    asphalt(g.time,g.settings.weather==='After rain'?.84:w,g.settings.quality,g.settings.ultraPlus,w,g.settings.road)
     for(const update of [city,street,river,industry,lake])update?.(dt,g.time,g.blackout,g.pos,g.eid?2:1,g.night)
   }
 }

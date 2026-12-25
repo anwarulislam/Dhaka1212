@@ -1,5 +1,6 @@
 // Approximate rain-day frequency for gameplay based on Dhaka climate normals
 // https://worldweather.wmo.int/en/city.html?cityId=1163 . One game day = 48 min.
+export const weatherOptions=['Dynamic','Sunset','Monsoon','Night','Daylight','After rain']
 const wetDays=[1,3,4,8,15,18,21,20,16,8,1,1]
 const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 const dow=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
@@ -41,11 +42,14 @@ export function makeCalendar(epoch=Date.now()){
     const rain=mode==='Monsoon'||(dynamic&&forecast.showers.some(([a,b])=>minute>=a&&minute<b))
     const solar=Math.min(minute-forecast.sunrise,forecast.sunset-minute)
     const dark=dynamic?clamp((15-solar)/55):+(mode==='Night')
-    const dusk=dynamic?clamp((solar-2)/78):+(mode==='Daylight')
+    const dusk=dynamic?clamp((solar-2)/78):+(mode==='Daylight'||mode==='After rain')
     const blackout=dark>.7&&minute>=forecast.outage&&minute<forecast.outage+24
     const hour=Math.floor(minute/60)
     const stamp=String(hour).padStart(2,'0')+':'+String(Math.floor(minute%60)).padStart(2,'0')
     wet=clamp(wet+(rain?dt/55:-dt/95))
+    // A clear-sky, wet pavement preset. It must never generate a shower,
+    // close streets or carry a synthetic flood into the seasonal simulation.
+    const roadFilm=mode==='After rain'?.84:wet*.7
     const festival=g.settings.festival||'Calendar'
     const eid=festival==='Eid'||(festival==='Calendar'&&forecast.eid)
     const ramadan=festival==='Ramadan'||(festival==='Calendar'&&forecast.ramadan)
@@ -54,7 +58,7 @@ export function makeCalendar(epoch=Date.now()){
     const bookFair=festival==='Book Fair'||festival==='Calendar'&&forecast.bookFair
     const hartal=festival==='Hartal'||festival==='Calendar'&&!eid&&!ramadan&&!boishakh&&roll(ord,8335)<.08&&hour>=8&&hour<15
     const victory=festival==='Cricket'||festival==='Calendar'&&roll(ord,497)<.135&&hour>=18&&hour<22
-    return {ordinal:ord,boishakh,adha,bookFair,hartal,victory,minute,hour,rain,night:dark>.5,dark,clear:dusk,blackout,eid:eid||adha,ramadan,wet,friday:forecast.friday,
+    return {ordinal:ord,boishakh,adha,bookFair,hartal,victory,minute,hour,rain,night:dark>.5,dark,clear:dusk,blackout,eid:eid||adha,ramadan,wet,roadFilm,friday:forecast.friday,
       stamp,season:forecast.season,label:forecast.label,sunset:forecast.sunset,festival:boishakh?'Boishakh':adha?'Eid-ul-Adha':eid?'Eid':ramadan?'Ramadan':hartal?'Hartal':victory?'Cricket':bookFair?'Book Fair':''}
   }
   return {update,restore(ledger){

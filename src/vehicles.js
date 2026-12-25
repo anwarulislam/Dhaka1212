@@ -7,6 +7,7 @@ import {sportsSedan,cabinDriver,steeringWheel,lowerCabin} from './vehicle-sedan.
 import {ambulance,vanMarkings} from './vehicle-ambulance.js'
 import * as THREE from 'three';
 import {heroMaterial,body as BODY} from './vehicle-detail.js';
+import {createCycleVehicle} from './cycle-model.js';
 import {sportBike,alloy} from './vehicle-streetbike.js';
 import {buildRider,helmet} from './vehicle-rider.js';
 import {setEntryDoor} from './motor-controls.js'
@@ -875,6 +876,7 @@ function seatedFare(type,id,surface){
 
 /** Local origin is the ground at the vehicle's center. Forward is -Z. */
 export function createVehicle(type,color,hero=false) {
+  if(type==='cycle')return createCycleVehicle(Parts,heroMaterial(vehicleMaterial(),color??0x10ab77))
   color??=type==='cng'?0x07814c:type==='rickshaw'?0xc8233f:0xc92327;
   const group=new THREE.Group();
   group.name='Dhaka '+type;

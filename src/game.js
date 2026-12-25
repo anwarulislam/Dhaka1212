@@ -1,5 +1,5 @@
 import {motorCamera,motorToggle,motorImpact} from './motor-controls.js'
-import {makeCalendar} from './dhaka-calendar.js'
+import {makeCalendar,weatherOptions} from './dhaka-calendar.js'
 import * as T from 'three'
 import {cricketGround} from './cricket.js'
 import {createTakeover} from './takeover.js'
@@ -20,7 +20,7 @@ import {createHeist,briefcase} from './heist.js'
 import {createTrainRun} from './train.js'
 
 const V=T.Vector3
-const chaseCameras=['Chase','Wide','Hood','Cockpit'],skies=['Dynamic','Sunset','Monsoon','Night']
+const chaseCameras=['Chase','Wide','Hood','Cockpit']
 const stations=['Radio off','Dhaka Beats  ·  98.6','Rock City  ·  102.1','মাটির গান  ·  94.2']
 const TAU=2*Math.PI
 export async function createGame({settings,report,mixer,panel,metro=false}){
@@ -73,6 +73,9 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   const walkable=(x,z)=>{
     if(!metro)return accessible(x,z,9.97)&&!obstructed(x,z,g.closed,.26)
     if(g.transit?.onPlatform)return g.transit.walkable(x,z)
+    const airfield=g.flight?.walkable(x,z)
+    if(airfield!==undefined)return airfield
+    if(g.cycles?.blocked?.(x,z))return false
     if(g.moholla?.blocked(x,z)||g.outings?.blocked?.(x,z))return false
     const y=g.landmarks.height(x,z)
     if(y!==undefined)return y!==null
@@ -105,12 +108,22 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.stands=createBusStands(g,scene,panel)
     const [{createMoholla},{createPoth}]=await Promise.all([import('./moholla.js'),import('./poth.js')])
     g.moholla=createMoholla(g,scene);g.poth=createPoth(g,scene,renderer)
+    const [{createScanner},{createCycles},{createFlight},{createDining}]=await Promise.all([
+      import('./qr-scan.js'),import('./cycle.js'),import('./flight.js'),import('./dining.js')
+    ])
+    g.scanner=createScanner(g,panel)
+    g.cycles=createCycles(g,scene)
+    g.flight=createFlight(g,scene,cam)
+    g.dining=createDining(g,scene,actors,cam,panel)
+    const interactions=[g.flight,g.dining,g.cycles]
+    const nearby=()=>interactions.find(system=>system.prompt())
     g.prompt=()=>{
+      if(g.flight.active)return g.flight.prompt()
       if(g.transit?.riding)return g.transit.prompt()
       if(g.takeover.busy)return null
       if(g.friend.lift.prompt())return g.friend.lift.prompt()
       if(g.alap.busy)return g.alap.prompt()
-      const offer=g.stands.prompt()||g.poth.prompt()||g.moholla.prompt()||g.market.prompt()||g.happenings.prompt()||g.landmarks.prompt?.()
+      const offer=nearby()?.prompt()||g.stands.prompt()||g.poth.prompt()||g.moholla.prompt()||g.market.prompt()||g.happenings.prompt()||g.landmarks.prompt?.()
       if(offer)return offer
       const job=g.outings.prompt()
       if(job)return job
@@ -124,6 +137,8 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.interact=()=>{
       if(g.friend.lift.prompt())return g.friend.lift.interact()
       if(g.alap.busy)return g.alap.interact()
+      const place=nearby()
+      if(place)return place.interact()
       if(g.stands.prompt())return g.stands.interact()
       if(g.poth.prompt())return g.poth.interact()
       if(g.moholla.prompt())return g.moholla.interact()
@@ -149,7 +164,12 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     renderer.setSize(innerWidth,innerHeight,false)
   }
   window.addEventListener('resize',resize)
-  g.applySettings=()=>{resize();localStorage.setItem('dhaka-settings',JSON.stringify(settings))}
+  g.applySettings=()=>{
+    resize()
+    const exposure=Number.isFinite(settings.exposure)?clamp(settings.exposure,0,100):50
+    renderer.toneMappingExposure=1.12*2**((exposure-50)/40)
+    localStorage.setItem('dhaka-settings',JSON.stringify(settings))
+  }
   resize()
   let dragDistance=0
   canvas.onpointerdown=e=>{if(g.takeover.busy||g.shops?.talking||g.roofHop?.active||g.footTalk?.active||g.bazaar?.inside||g.fitting?.active)return;canvas.setPointerCapture(e.pointerId);drag=true;dragDistance=0}
@@ -177,6 +197,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     c.rig.visible=true
   }
   function unmount(animate=false){
+    driven.obj.userData.cycleCamera?.(cam,{active:false})
     motorCamera(driven,cam,{active:false})
     if(Math.abs(g.speed)>1){
       g.exiting=true
@@ -204,8 +225,8 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     driven.rig.visible=true;traffic.parked.push(driven)
     g.pos.set(spot.x,metro?g.city.driveway(spot.x,spot.z,g.pos.y,.26,true)??0:0,spot.z);g.alert('On foot  ·  WASD to move  ·  J to punch',2.4)
     if(door)g.camYaw=g.yaw=door.yaw
-    if(metro)g.lastRide=driven
-    if(animate)g.takeover.transition?.(driven,false,g.pos,g.yaw)
+    if(metro&&driven.type!=='cycle')g.lastRide=driven
+    if(animate&&driven.type!=='cycle')g.takeover.transition?.(driven,false,g.pos,g.yaw)
     driven=null;g.type='foot';g.body=foot;g.speed=0
   }
   g.mountVehicle=mount;g.playerActors=actors
@@ -232,6 +253,8 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(g.landmarks?.remote)g.fastTravel(returnPoint||g.landmarks.byId.get('tsc').target)
   }
   g.recover=()=>{
+    if(g.flight?.active)g.flight.reset()
+    if(g.dining?.seated)g.dining.reset()
     if(g.landmarks?.remote)return g.returnToCity()
     g.takeover.reset()
     const a=metro?g.city.nearest(g.pos.x,g.pos.z):closest(g.pos),vertical=a.edge.start.x===a.edge.end.x
@@ -261,6 +284,8 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(g.friend?.riding)return g.alert('Leave your friend’s vehicle with E')
     if(g.alap?.busy)return g.alert('End your route in Alap · P')
     if(g.roofHop?.active)return false
+    if(g.flight?.active)g.flight.reset()
+    if(g.dining?.seated)g.dining.reset()
     g.outings?.stand()
     if(!metro||g.knockedOut||g.shops?.inside||g.takeover.busy)return
     if(g.outings?.busy){g.alert('Finish your activity or cancel it in G');return}
@@ -281,6 +306,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       g.alert(destination?destination.region+' · R to return to Dhaka':'Back in Dhaka')
       return true
     }
+    if(point.dock&&g.type!=='cycle')g.toFoot()
     const a=g.city.nearest(point.x,point.z)
     g.pos.set(a.x,0,a.z);g.yaw=Math.atan2(-a.edge.dx,-a.edge.dz)
     g.recover()
@@ -289,6 +315,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       g.pos.set(point.x,0,point.z)
       if(driven){driven.pos.copy(g.pos);driven.yaw=driven.rig.rotation.y=g.yaw}
     }
+    if(point.dock&&!driven)g.pos.y=.13
     if(point.landmark){
       const site=g.landmarks.byId.get(point.landmark)
       if(driven)unmount()
@@ -343,6 +370,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     mixer.update(settings,g,true)
   }
   g.reset=(story,choice)=>{
+    g.flight?.reset();g.dining?.reset();g.scanner?.dismiss();g.cycles?.reset()
     g.market?.reset();g.moholla?.reset();g.poth?.reset()
     g.friend?.close();g.happenings?.reset();g.alap?.reset()
     if(driven)motorCamera(driven,cam,{active:false})
@@ -362,10 +390,11 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(choice?.walk||saved?.type==='foot')unmount()
     g.camYaw=g.yaw
     if(story)g.beginStep()
-    else if(!choice?.walk)g.alert(metro?'ঢাকা  ·  Press G for Goli Cup and activities':'Free roam  ·  Press M to set a destination',4)
+    else if(!choice?.walk)g.alert(metro?'ঢাকা  ·  M for flights, bicycle hire and dining':'Free roam  ·  Press M to set a destination',4)
     g.frame(0)
   }
   g.input=(code,down)=>{
+    if(g.flight?.active)return g.flight.input(code,down)
     if(g.heist.busy){g.heist.input(code,down);return}
     if(g.ferry?.active){g.ferry.input(code,down);return}
     if(g.friend?.riding){
@@ -400,6 +429,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       if(code==='KeyF'||code==='KeyJ')return
     }
     if(g.seat){
+      if(g.dining?.seated)return g.dining.input(code)
       if(['KeyY','KeyE','KeyW','KeyS','KeyA','KeyD','KeyG','KeyR'].includes(code))g.outings.stand()
       if(code!=='KeyG')return
     }
@@ -425,15 +455,18 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       if(!driven&&metro)actors[g.persona].userData.conditions?.({dt:0,rain:g.rain,firstPerson:false})
       g.interact();if(g.heist.busy){g.speed=0;clear()}}
     if(code==='KeyB')g.call()
-    if(code==='KeyH')mixer.effect('horn')
+    if(code==='KeyH')mixer.effect(g.type==='cycle'?'bell':'horn')
     if(code==='KeyR')g.recover()
     if(code==='KeyF'){
       if(driven)unmount(true)
       else {
+        if(g.flight?.prompt())return g.flight.interact()
         if(metro&&g.takeover.start())return
         const car=g.nearCar()
         if(!car)return g.alert('Move closer to a parked vehicle')
-        traffic.parked.splice(traffic.parked.indexOf(car),1);g.takeover.transition?.(car,true,g.pos,g.yaw);mount(car);g.takeover.mounted(car)
+        traffic.parked.splice(traffic.parked.indexOf(car),1)
+        if(car.type!=='cycle')g.takeover.transition?.(car,true,g.pos,g.yaw)
+        mount(car);g.takeover.mounted(car)
       }
     }
     if(code==='KeyC'&&g.type==='foot'){
@@ -444,7 +477,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       g.applySettings();g.alert(settings.camera+' camera')
     }
     if(code==='KeyV'){
-      const choices=[...skies,'Daylight']
+      const choices=weatherOptions
       settings.weather=choices[(choices.indexOf(settings.weather)+1)%choices.length]
       g.applySettings();g.alert(settings.weather+' weather')
     }
@@ -455,7 +488,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.poth?.crash(v,trafficHit)
     g.rally?.impact()
     g.immunity=1.15;g.shake=Math.min(.15,v*.008);mixer.effect('crash')
-    if(metro&&driven&&driven.type!=='rickshaw'&&v>=11){
+    if(metro&&driven&&driven.type!=='rickshaw'&&driven.type!=='cycle'&&v>=11){
       driven.damage=Math.min(1,(driven.damage||0)+v*.009)
       motorImpact(driven,v);g.alap?.incident('collision')
       g.outings?.recordRide(driven)
@@ -479,7 +512,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     let heading=g.yaw
     if(driven){
       const s=g.motion
-      const stall=metro&&g.flood>.81&&body.type!=='bus'&&body.type!=='rickshaw'
+      const stall=metro&&g.flood>.81&&body.type!=='bus'&&body.type!=='rickshaw'&&body.type!=='cycle'
       if(stall&&fast>6&&!(s.restart>g.time||s.soaked)){
         s.restart=g.time+2.7;s.soaked=true
         g.alert('Engine flooded · Restarting…')
@@ -522,7 +555,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
           g.speed=0;return false
         }
       }
-      if(driven&&metro&&g.city.flooded&&body.type!=='bus'&&body.type!=='rickshaw'){
+      if(driven&&metro&&g.city.flooded&&body.type!=='bus'&&body.type!=='rickshaw'&&body.type!=='cycle'){
         const hit=g.city.surface(X,Z,0)
         if(hit&&hit.t>.3&&hit.t<.7&&g.city.flooded(hit.edge)){
           const prev=g.city.surface(x,z,0)
@@ -576,7 +609,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       driven.yaw=g.yaw;driven.rig.rotation.y=g.yaw
       if(g.exiting&&Math.abs(g.speed)<=1)unmount(true)
     }else if(metro){
-      g.pos.y=g.transit?.platformHeight??g.landmarks.height(g.pos.x,g.pos.z)??(g.city.surface(g.pos.x,g.pos.z,0)?0:(g.ferry?.walkable(g.pos.x,g.pos.z)||g.city.surface(g.pos.x,g.pos.z,2.44))?.13:-.02)
+      g.pos.y=g.transit?.platformHeight??(g.flight?.walkable(g.pos.x,g.pos.z)?g.flight.ground:undefined)??g.landmarks.height(g.pos.x,g.pos.z)??(g.city.surface(g.pos.x,g.pos.z,0)?0:(g.ferry?.walkable(g.pos.x,g.pos.z)||g.city.surface(g.pos.x,g.pos.z,2.44))?.13:-.02)
     }else{
       const near=closest(g.pos)
       g.pos.y=Math.max(Math.abs(near.x-g.pos.x),Math.abs(near.z-g.pos.z))>8?.133:0
@@ -621,7 +654,8 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     const hood=!slow&&settings.camera==='Hood',wide=settings.camera==='Wide'
     const fp=slow&&first(),cab=!slow&&settings.camera==='Cockpit'
     const van=g.type==='ambulance'
-    const length=slow?3.68:bus?10.5:van?7.6:g.type==='bike'?4.57:6.2
+    const twoWheels=g.type==='bike'||g.type==='cycle'
+    const length=slow?3.68:bus?10.5:van?7.6:twoWheels?4.57:6.2
     const zoom=wide?1.41:1
     const speed=Math.abs(g.speed)/34
     lookTime-=dt
@@ -630,10 +664,10 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     const rear=pressed('KeyQ')
     const yaw=(hood?g.yaw:g.camYaw)+look+(rear?Math.PI:0),dx=Math.sin(yaw),dz=Math.cos(yaw)
     let distance=(length+speed*.7)*zoom
-    let height=(slow?2.28:bus?4.45:van?3.95:g.type==='bike'?2.22:2.85)*zoom+.32*speed
+    let height=(slow?2.28:bus?4.45:van?3.95:twoWheels?2.22:2.85)*zoom+.32*speed
     const p=g.pos
     if(hood){
-      distance=slow?-.19:-g.body.l*.46;height=slow?1.59:bus?2.74:van?1.85:g.type==='bike'?1.55:1.62
+      distance=slow?-.19:-g.body.l*.46;height=slow?1.59:bus?2.74:van?1.85:twoWheels?1.55:1.62
     }else{
       const free=d=>g.roofHop?.active?true:metro?walkable(p.x+dx*d,p.z+dz*d):accessible(p.x+dx*d,p.z+dz*d,9.95)
       if(slow&&metro&&(g.transit?.onPlatform||g.landmarks.find(p.x,p.z))){
@@ -700,6 +734,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       cam.rotation.set(-pitch,yaw,0,'YXZ')
       cam.fov=cam.aspect<1?86:76
     }
+    driven?.obj.userData.cycleCamera?.(cam,{active:cab,look,tilt,rear})
     if(driven)motorCamera(driven,cam,{active:cab,look,tilt,rear,speed:g.speed,motion:g.motion,time:g.time,renderer,scene,passenger:!!g.alap?.riding})
     cam.updateProjectionMatrix()
     // Retire close foreground vehicles if they would cover the follow camera.
@@ -752,6 +787,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     renderer.toneMappingExposure=exposure
   },()=>{
     g.takeover.cancelTransition?.()
+    driven?.obj.userData.cycleCamera?.(cam,{active:false})
     if(driven){motorCamera(driven,cam,{active:false,passenger:!!g.alap?.riding});driven.rig.visible=true}
     else {
       actors.forEach((actor,i)=>actor.visible=i===g.persona)
@@ -788,8 +824,9 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     actors[g.persona].visible=false
     render(g)
   }
+  let airTraffic=0
   g.frame=dt=>{
-    if(metro&&(dt===0||g.photo.active||g.time<lastShadow||g.time-lastShadow>.076||Math.abs(g.speed)>1.5||settings.quality==='Ultra')){
+    if(metro&&(dt===0||g.photo.active||g.time<lastShadow||g.time-lastShadow>.047||Math.abs(g.speed)>1.5||settings.quality==='Ultra')){
       lastShadow=g.time
       renderer.shadowMap.needsUpdate=true
     }
@@ -815,6 +852,19 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     }
     environment(dt)
     if(metro){
+      g.flight.update(dt)
+      g.cycles.update(dt)
+      if(g.flight.active){
+        actors.forEach(a=>a.visible=false)
+        airTraffic+=dt
+        if(g.pos.y<40||dt===0||airTraffic>=.10){
+          traffic.update(Math.min(airTraffic,.1),g)
+          airTraffic=0
+        }
+        g.friend?.update(dt,cam)
+        updateWorld(dt,g);g.flight.afterWorld()
+        hud(dt);mixer.update(settings,g,true);render(g);return
+      }
       if(g.friend.riding){
         g.friend.update(dt,cam)
         if(g.friend.riding){updateWorld(dt,g);hud(dt);mixer.update(settings,g,true);render(g);return}
@@ -852,7 +902,8 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(g.heat&&(!metro||traffic.patrol?.siren)&&Math.floor(g.time*1.6)>Math.floor((g.time-dt)*1.6))mixer.effect('siren')
     g.progress(dt)
     people(dt);camera(dt);g.rally?.camera(cam);g.takeover.camera(cam)
-    effects(dt,g,driven);updateWorld(dt,g);g.combat.update(dt);g.roofHop?.pose(actors[g.persona]);if(g.seat&&!g.seat.bench)g.outings.seated(actors[g.persona]);g.takeover.update(dt)
+    effects(dt,g,driven);updateWorld(dt,g);g.combat.update(dt);g.roofHop?.pose(actors[g.persona]);if(g.seat&&!g.seat.bench&&!g.dining?.seated)g.outings.seated(actors[g.persona]);g.takeover.update(dt)
+    g.dining?.update(dt)
     g.poth?.update(dt);g.moholla?.update(dt);g.market?.update(dt);g.friend?.update(dt,cam);g.alap?.streetChat(dt);g.footTalk?.update(dt);g.shops?.street(dt,driven);hud(dt)
     mixer.update(settings,g,true)
     render(g)

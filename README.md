@@ -6,6 +6,10 @@
 
 An original crime game with an open map of Dhaka and a separate fictional story district. A three-way robbery has gone wrong. Rafi has a passenger’s phone, Nila has a lead, and Babu has disappeared.
 
+## Flights, Chaka and table service · 0.15
+
+In the Web and Electron development build, open **Explore Dhaka → M** and choose **Flying club**, **Bicycle hire** or **Restaurants & coffee**. Fly from Shahjalal, rent a চাকা bicycle, or sit down at one of 14 restaurants. **Settings → Weather → After rain** shows sunlight on wet asphalt. See the [free-roam guide](docs/sky-and-streets.md) for controls, graphics and limitations.
+
 ## Shahjalal and the railway · 0.14
 
 In the Web and Electron development build, choose **Explore Dhaka → M → Airport & railway**. Walk into Terminal 3 and take the escalator to the aircraft gallery, or press **E** at the kerb for a free shuttle to Biman Bandar station. Walk through the station to Platform 1 and press **E** for a train. **C** changes the view, **Q** exits at the next intermediate station and **E** takes you to your destination.

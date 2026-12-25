@@ -1,7 +1,7 @@
 // Two peers, no server discovery or relays. The invite includes ICE details
 // and a DTLS fingerprint. Exchange it privately with the intended player.
 import {encodeLift,decodeLift} from './lift-link.js'
-const types=['foot','bike','sedan','rickshaw','cng','bus','police','ambulance','speedboat']
+const types=['foot','bike','sedan','rickshaw','cng','bus','police','ambulance','speedboat','cycle']
 const label='dhaka-pose-v1'
 const bytes=7*4
 const tau=2*Math.PI

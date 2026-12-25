@@ -5,7 +5,7 @@ import {lampSpill} from './vehicle-lights.js'
 import {decalTexture} from './world.js'
 import {pt,dist,delta,lerp,clamp,route,blocks,obstructed} from './routes.js'
 
-const sizes={bike:[.8,2.1,33],rickshaw:[1.26,2.72,7],bus:[2.42,9.6,18],cng:[1.37,2.68,17],sedan:[1.84,4.55,32],police:[1.84,4.55,28],ambulance:[1.96,5.28,26],foot:[.45,.45,6]}
+const sizes={bike:[.8,2.1,33],cycle:[.69,1.84,8.25],rickshaw:[1.26,2.72,7],bus:[2.42,9.6,18],cng:[1.37,2.68,17],sedan:[1.84,4.55,32],police:[1.84,4.55,28],ambulance:[1.96,5.28,26],foot:[.45,.45,6]}
 export function stats(type){const [w,l,max]=sizes[type];return {w,l,max}}
 const shadow=new T.MeshBasicMaterial({map:decalTexture('#080608',.66),transparent:true,opacity:.92,depthWrite:false})
 const flare=new T.SpriteMaterial({map:decalTexture('#ff642b',.15),blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.58})

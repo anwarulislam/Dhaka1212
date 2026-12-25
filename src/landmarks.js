@@ -9,8 +9,9 @@ import {sites as old} from './landmark-old.js'
 import {sites as universities,remoteSites} from './landmark-uni.js'
 import {sites as districts} from './landmark-districts.js'
 import {neighborhoods,coast,createNeighborhoodLife} from './neighborhoods.js'
+import {diningSites} from './dining-sites.js'
 
-export function sitesFor(city,sources=[...du,...old,...universities,...districts,banani,...residences,...neighborhoods]){
+export function sitesFor(city,sources=[...du,...old,...universities,...districts,banani,...residences,...neighborhoods,...diningSites]){
   return sources.map(source=>{
     const site={yaw:0,...source}
     const {x,z,yaw,w,d}=site,s=Math.sin(yaw),c=Math.cos(yaw)
@@ -66,7 +67,7 @@ export function createLandmarks(g,scene){
   const around=(a,b)=>cells.get(Math.floor(a/200)*10000+Math.floor(b/200))
   const approach=createApproach(scene,g)
   city.driveway=approach.driveway
-  city.reserved=(x,z,r=0)=>approach.nearDrive(x,z,r)||onRail(x,z,r)||around(x,z)?.some(a=>a.contains(x,z,r)||a.path(x,z,r))
+  city.reserved=(x,z,r=0)=>g.flight?.reserved(x,z,r)||approach.nearDrive(x,z,r)||onRail(x,z,r)||around(x,z)?.some(a=>a.contains(x,z,r)||a.path(x,z,r))
   let remote
   function visit(site){
     life.reset()

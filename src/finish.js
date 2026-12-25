@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {renderProfile} from './render-profile.js'
-import {lampSlots,localLightShader} from './render-contacts.js'
+import {lampSlots,localLightShader,asphaltRayShader} from './render-contacts.js'
 import {createRenderBudget} from './render-budget.js'
 
 // Composite in linear light, before the display transform. Performance mode
@@ -15,7 +15,7 @@ export function createFinish(renderer,scene,cam){
     pixel:{value:new T.Vector2()},sunUV:{value:new T.Vector3()},
     lens:{value:new T.Vector2()},planes:{value:new T.Vector2(cam.near,cam.far)},
     focusDistance:{value:0},night:{value:0},rain:{value:0},
-    streetLamp:{value:lamps.lights},streetCount:{value:0},traceSteps:{value:0},sunView:{value:new T.Vector4()},
+    streetLamp:{value:lamps.lights},streetCount:{value:0},traceSteps:{value:0},roadSteps:{value:0},sunView:{value:new T.Vector4()},
     haze:{value:new T.Vector4()},worldY:{value:new T.Vector4()}
   }
   const vertexShader='varying vec2 tc; void main(){tc=uv;gl_Position=vec4(position.xy,0.,1.);}'
@@ -58,6 +58,7 @@ export function createFinish(renderer,scene,cam){
     uniform vec4 haze,worldY;
     vec3 pointAt(vec2 uv){float d=distanceAt(uv);return vec3((uv*2.-1.)*lens,-1.)*d;}
     ${localLightShader}
+    ${asphaltRayShader}
     float occlusion(vec3 p,vec3 n){
       if(p.z< -45.||p.z>-.4)return 0.;
       vec2 radius=min(vec2(.03),vec2(-.31/p.z)/lens);
@@ -73,7 +74,8 @@ export function createFinish(renderer,scene,cam){
       return min(.46,ambient*.134)*smoothstep(-45.,-16.,p.z);
     }
     void main(){
-      vec3 rgb=texture2D(image,tc).rgb;
+      vec4 layer=texture2D(image,tc);
+      vec3 rgb=layer.rgb;
       vec3 soft=texture2D(bloom,tc).rgb*.18;
       for(int k=0;k<8;k++){
         float a=float(k)*.785398;
@@ -83,6 +85,7 @@ export function createFinish(renderer,scene,cam){
       }
       vec3 p=pointAt(tc);
       vec3 n=normalize(cross(dFdx(p),dFdy(p)));
+      rgb=traceRoad(p,rgb,1.-layer.a);
       rgb=cityLight(p,n,rgb);
       rgb*=1.-occlusion(p,n);
       if(focusDistance>0.){
@@ -129,7 +132,7 @@ export function createFinish(renderer,scene,cam){
     u.focusDistance.value=focusDistance
     renderer.getDrawingBufferSize(size)
     const quality=g.settings.quality
-    const adaptive=g.city&&quality==='High'&&!g.photo?.active&&!document.hidden
+    const adaptive=g.city&&quality==='High'&&!g.photo?.active&&!globalThis.document?.hidden
     const scale=budget(adaptive,performance.now())
     const w=Math.max(1,Math.round(size.x*scale)),h=Math.max(1,Math.round(size.y*scale))
     if(level!==quality||target&&(w!==target.width||h!==target.height)){
@@ -146,12 +149,15 @@ export function createFinish(renderer,scene,cam){
     renderer.setRenderTarget(target);renderer.render(scene,cam)
     const f=Math.tan(cam.fov*Math.PI/360)
     u.lens.value.set(f*cam.aspect,f)
+    u.planes.value.set(cam.near,cam.far)
     const solar=scene.userData.solar
     const e=cam.matrixWorld.elements
     u.worldY.value.set(e[1],e[5],e[9],e[13])
     const factor=g.blackout||g.room?0:solar?.night||0
     u.streetCount.value=lamps.update(scene.userData.streetLamps,cam,factor)
-    u.traceSteps.value=g.room?0:renderProfile(g.settings).contact
+    const profile=renderProfile(g.settings)
+    u.traceSteps.value=g.room?0:profile.contact
+    u.roadSteps.value=g.city&&!g.room&&!g.flight?.active&&g.settings.road!=='Off'?profile.roadSteps:0
     if(solar?.groundMist&&scene.fog&&!g.room){
       const {r,g:green,b}=scene.fog.color
       u.haze.value.set(r,green,b,solar.groundMist)

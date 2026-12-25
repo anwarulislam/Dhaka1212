@@ -101,7 +101,8 @@ test('co-op traffic packets reject duplicate, malformed or nonfinite slots',()=>
 })
 
 import {simulateServices} from '../src/line-demand.js'
-import {validWorld} from '../src/world-saves.js'
+import {addStory} from '../src/story.js'
+import {saveChoice,validWorld} from '../src/world-saves.js'
 import {expressMetres} from '../src/intercity.js'
 test('worker computes a bounded service load in both directions and stretches headways overnight',()=>{
   const at=hour=>simulateServices({clock:{ordinal:12445,hour,minute:hour*60}})
@@ -127,4 +128,20 @@ test('the express eases in and brakes before arrival without reversing',()=>{
   for(let i=0;i<52;i++)assert.ok(expressMetres(i)<expressMetres(i+1))
   assert.ok(expressMetres(1)<expressMetres(9)-expressMetres(8))
   assert.equal(expressMetres(53),expressMetres(52))
+})
+test('active rental restores on foot instead of issuing a free vehicle',()=>{
+  const game={city:{district:()=>'Gulshan'},persona:1,type:'cycle'}
+  assert.deepEqual(saveChoice(game),{location:2,persona:1,type:'bike',walk:true})
+  assert.equal(saveChoice({...game,type:'bike'}).walk,false)
+})
+
+test('the bicycle marker stays until the rider is within the QR interaction zone',()=>{
+  const g={target:{x:0,z:0,dock:3},pos:{x:2,z:0}}
+  addStory(g)
+  assert.equal(g.nearObjective(),false)
+  g.pos.x=.9
+  assert.equal(g.nearObjective(),true)
+  g.pos.x=5
+  delete g.target.dock
+  assert.equal(g.nearObjective(),true)
 })

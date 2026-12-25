@@ -86,7 +86,7 @@ export function addStory(g){
     g.alert('মামা সিস্টেম  ·  Police called off')
     g.post('Anonymous • Who called off the patrol cars? Asking for a friend.')
   }
-  g.nearObjective=()=>g.target&&dist(g.pos,g.target)<(g.beat?.auto||g.race?12:7.8)
+  g.nearObjective=()=>g.target&&dist(g.pos,g.target)<(g.target.dock ? .95 : g.beat?.auto||g.race ? 12 : 7.8)
   g.nearTea=()=>teas.some(p=>dist(g.pos,p)<8.3)
   g.prompt=()=>{
     if(g.story&&g.nearObjective()){

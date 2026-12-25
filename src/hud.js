@@ -53,17 +53,37 @@ export function createHud(g,scene,camera,panel){
     $('portrait').style.backgroundPosition=person.portrait
     html('cash',person.name+'<div>৳ '+g.cash.toLocaleString('en-US')+'</div>')
     html('heat',g.heat?(g.traffic?.patrol?.status||'WANTED')+' &nbsp; '+'◆'.repeat(g.heat)+(g.arrest>0?' &nbsp; '+Math.floor(g.arrest/3*100)+'%':''):'')
+    const flying=g.flight?.active,flight=g.flight?.state
+    if($('business'))$('business').hidden=!g.city||!!flying
+    $('instruments').hidden=!flight
+    const mode=flying?'flight':g.dining?.seated?'table':g.type==='cycle'?'cycle':'street'
+    if($('touch').dataset.mode!==mode)touchControls(mode)
+    if(flight){
+      // g.yaw is positive towards -X. Pilots measure clockwise from north.
+      const heading=(Math.round(-flight.yaw*180/Math.PI)%360+360)%360
+      const bearing=['N','NE','E','SE','S','SW','W','NW'][Math.round(heading/45)%8]
+      html('heading',String(heading).padStart(3,'0')+'° &nbsp; '+bearing)
+      html('metres',String(Math.round(flight.h)))
+      const rate=Math.abs(flight.vz)<.05?0:flight.vz
+      html('climb',(rate>0?'+':'')+rate.toFixed(1))
+      const plane=flight.kind==='plane'
+      const power=Math.round(100*(plane?flight.throttle:flight.rpm))
+      html('powerType',plane?'THR':'RPM')
+      html('rpm',String(power))
+      $('powerBar').style.setProperty('--power',power+'%')
+    }
     const foot=g.type==='foot',display=!g.onTrain&&!g.onBoat
     $('health').hidden=!display||!foot&&g.health===100
     $('health').firstChild.textContent=g.blocking?'Guard':g.combo?'Hit × '+g.combo:'HP '+Math.ceil(g.health)
     $('health').lastChild.firstChild.style.width=g.health+'%'
     $('damage').style.opacity=g.hitFlash||0
-    $('mountButton').hidden=!display||!!g.friend?.riding||!!g.alap?.riding||!!g.traffic?.patrol?.detained||!!g.landmarks?.remote||!!g.seat||foot&&g.pos.y>1&&!g.city?.driveway?.(g.pos.x,g.pos.z,g.pos.y,.26,true)||g.onFerry||g.transit?.riding||g.heist.busy||g.knockedOut||g.takeover.busy
+    $('mountButton').hidden=flying||!display||!!g.friend?.riding||!!g.alap?.riding||!!g.traffic?.patrol?.detained||!!g.landmarks?.remote||!!g.seat||foot&&g.pos.y>1&&!g.city?.driveway?.(g.pos.x,g.pos.z,g.pos.y,.26,true)||g.onFerry||g.transit?.riding||g.heist.busy||g.knockedOut||g.takeover.busy
     const mountText=foot?(g.city?g.takeover.target()?.label||'Find a vehicle':g.nearCar()?'Enter '+g.nearCar().type:'Find a vehicle'):g.exiting?'Braking…':'Exit vehicle'
     if($('mountButton').dataset.action!==mountText){
       $('mountButton').dataset.action=mountText
       $('mountButton').innerHTML='<kbd>F</kbd>'+mountText
     }
+    if(foot&&g.city&&(g.dining?.prompt()||g.cycles?.prompt()||g.flight?.prompt()))$('mountButton').hidden=true
     if(g.onTrain){trainHUD();return}
     miniTime-=dt;g.pathTime-=dt
     if(g.pathTime<=0){
@@ -77,7 +97,8 @@ export function createHud(g,scene,camera,panel){
     if(miniTime<=0){(g.city?cityMini:drawMini)($('mini'),g);miniTime=.095}
     html('district',g.landmarks?.current?.name||(g.onBoat?'Buriganga':g.city?g.city.district(g.pos):district(g.pos)))
     const speed=Math.abs(g.speed)*3.6
-    html('speed',g.type==='foot'?'<span>On foot</span>':'<strong>'+Math.round(speed).toString().padStart(2,'0')+'</strong><div><b style="width:'+Math.min(100,speed/1.17)+'%"></b></div>'+(g.onBoat||g.type==='rickshaw'?'':(g.motion.gear||'R')+' &nbsp; / &nbsp; ')+g.type+' &nbsp; <span>KM/H</span>')
+    if(!flying)html('speed',g.type==='foot'?'<span>On foot</span>':'<strong>'+Math.round(speed).toString().padStart(2,'0')+'</strong><div><b style="width:'+Math.min(100,speed/1.17)+'%"></b></div>'+(g.onBoat||flying||g.type==='cycle'||g.type==='rickshaw'?'':(g.motion.gear||'R')+' &nbsp; / &nbsp; ')+g.type+' &nbsp; <span>KM/H</span>')
+    if(flying)html('speed','<strong>'+Math.round(speed)+'</strong><span>KM/H · '+g.type+'</span>')
     if(g.friend?.riding)html('speed','<span>Passenger</span>')
     if(g.onFerry||g.transit?.riding)html('speed',g.onFerry?'<strong>'+Math.round(speed)+'</strong><span>KM/H · River</span>':g.transit?.service?'<span>'+g.transit.service+'</span>':g.transit?.express?'<span>Intercity</span>':'<span>MRT LINE 6</span>')
     const b=g.beat
@@ -92,7 +113,7 @@ export function createHud(g,scene,camera,panel){
         const site=g.landmarks?.current
         sub=g.clock.label+' · '+g.clock.stamp+' · '+(g.clock.festival||g.clock.season)
         if(site)title=site.name
-        objective=site?site.bn:'M for landmarks, universities & shops'
+        objective=site?site.bn:'M for flights, bicycle hire & dining'
       }
       if(g.waypoint?.guide)objective='Ask for a passport stamp · E to talk'
       if(g.landmarks?.remote)objective=g.landmarks.remote.region+' · G for campuses · R to return'
@@ -114,6 +135,11 @@ export function createHud(g,scene,camera,panel){
       sub='Activity';title=g.transit?.service||g.outings.title
       objective=g.outings.objective
     }
+    const activity=g.dining?.objective||g.cycles?.objective
+    if(activity&&!g.outings?.objective&&!g.alap?.objective)[title,objective]=activity
+    if(flying){
+      sub='MEGHNA  /  FLYING CLUB';title=g.flight.kind==='plane'?'Airplane':'Helicopter';objective=g.flight.readout
+    }
     if(g.heat&&b?.clear)objective='Evade police or press B to call a connection.'
     if(g.heat&&g.traffic?.patrol&&!g.outings?.objective&&!g.delivery)objective=g.traffic.patrol.hint
     g.objective=objective
@@ -127,7 +153,7 @@ export function createHud(g,scene,camera,panel){
     $('prompt').classList.toggle('tap-interact',!!(g.city&&visiblePrompt&&prompt[0]==='E'))
     if(!g.traffic?.patrol?.detained&&g.canHit&&foot&&!g.viewfinder&&(!prompt||prompt[0]==='F'))html('prompt','<kbd>J</kbd> Punch &nbsp; <kbd>K</kbd> Block')
     const actions=g.rally?.run?.phase==='race'&&!foot?'<kbd>W A S D</kbd> Drive <kbd>Shift</kbd> Boost <kbd>E</kbd> Focus <kbd>R</kbd> Recover':foot?'<kbd>W A S D</kbd> Walk <kbd>Shift</kbd> Sprint <kbd>J</kbd> Punch <kbd>K</kbd> Block':'<kbd>W A S D</kbd> Drive <kbd>Space</kbd> Brake'
-    html('hints',g.friend?.riding?'<kbd>C</kbd> View <kbd>E</kbd> Get off':g.ferry?.swimming?'<kbd>WASD</kbd> Swim <kbd>Space</kbd> Dive <kbd>Shift</kbd> Crawl <kbd>E</kbd> Dock':g.ferry?.cruise?'<kbd>C</kbd> Deck view <kbd>W S</kbd> Walk <kbd>A D</kbd> Turn <kbd>E</kbd> Arrive':g.transit?.onPlatform?'<kbd>W A S D</kbd> Walk <kbd>E</kbd> Board <kbd>G</kbd> Direction <kbd>R</kbd> Street':g.landmarks?.remote?'<kbd>G</kbd> Campus passport <kbd>R</kbd> Return to Dhaka':g.seat?'<kbd>E</kbd> Stand up':g.onFerry?'<kbd>W A S D</kbd> Pilot <kbd>Shift</kbd> Boost <kbd>C</kbd> View <kbd>E</kbd> Dock':g.transit?.connection?.via?.length?'<kbd>C</kbd> View <kbd>Q</kbd> Exit at next stop <kbd>E</kbd> Arrive':g.transit?.riding?'<kbd>C</kbd> View <kbd>E</kbd> Arrive':g.onBoat?'<kbd>W A S D</kbd> Pilot <kbd>Shift</kbd> Boost <kbd>Space</kbd> Brake <kbd>R</kbd> Leave':actions+(g.city?' <kbd>G</kbd> Activities <kbd>P</kbd> Alap':'')+' <kbd>1 2 3</kbd> Switch <kbd>M</kbd> Map <kbd>Esc</kbd> Pause')
+    html('hints',flying?g.flight.help:g.type==='cycle'?'<kbd>W</kbd> Pedal <kbd>Shift</kbd> Sprint <kbd>Space</kbd> Stop <kbd>H</kbd> Bell <kbd>F</kbd> Dismount <kbd>M</kbd> Map':g.dining?.seated?(prompt?.[1]==='Finish meal'?'<kbd>E</kbd> Finish meal':'<kbd>E</kbd> Table menu <kbd>Y</kbd> Stand up'):g.friend?.riding?'<kbd>C</kbd> View <kbd>E</kbd> Get off':g.ferry?.swimming?'<kbd>WASD</kbd> Swim <kbd>Space</kbd> Dive <kbd>Shift</kbd> Crawl <kbd>E</kbd> Dock':g.ferry?.cruise?'<kbd>C</kbd> Deck view <kbd>W S</kbd> Walk <kbd>A D</kbd> Turn <kbd>E</kbd> Arrive':g.transit?.onPlatform?'<kbd>W A S D</kbd> Walk <kbd>E</kbd> Board <kbd>G</kbd> Direction <kbd>R</kbd> Street':g.landmarks?.remote?'<kbd>G</kbd> Campus passport <kbd>R</kbd> Return to Dhaka':g.seat?'<kbd>E</kbd> Stand up':g.onFerry?'<kbd>W A S D</kbd> Pilot <kbd>Shift</kbd> Boost <kbd>C</kbd> View <kbd>E</kbd> Dock':g.transit?.connection?.via?.length?'<kbd>C</kbd> View <kbd>Q</kbd> Exit at next stop <kbd>E</kbd> Arrive':g.transit?.riding?'<kbd>C</kbd> View <kbd>E</kbd> Arrive':g.onBoat?'<kbd>W A S D</kbd> Pilot <kbd>Shift</kbd> Boost <kbd>Space</kbd> Brake <kbd>R</kbd> Leave':actions+(g.city?' <kbd>G</kbd> Activities <kbd>P</kbd> Alap':'')+' <kbd>1 2 3</kbd> Switch <kbd>M</kbd> Map <kbd>Esc</kbd> Pause')
   }
   g.bindHud=()=>{
     miniTime=0
@@ -150,29 +176,39 @@ export function createHud(g,scene,camera,panel){
         else g.alert('Walk up to a parked vehicle marked P')
       }else{g.input('KeyF',true);g.input('KeyF',false)}
     }
-  const controlGroups=[{KeyA:'◀',KeyD:'▶'},{Pause:'Ⅱ',Map:'Map',...(g.outings?{Phone:'Alap',KeyC:'Cam',KeyG:'Jobs'}:{}),KeyF:'F',KeyE:'E',KeyJ:'Hit',KeyK:'Block',Change:'1–3',KeyR:'R',Space:'⏏'},{KeyS:'▼',KeyW:'▲'}]
-  $('touch').innerHTML=controlGroups.map(group=>'<div>'+Object.entries(group).map(([key,label])=>'<button data-code="'+key+'">'+label+'</button>').join('')+'</div>').join('')
-  for(const el of $('touch').querySelectorAll('button')){
-    const k=el.dataset.code
-    // Opening panels on pointerdown lets the synthetic click fall through
-    // to whatever button appeared under the player's thumb on release.
-    if(!['KeyW','KeyS','KeyA','KeyD','KeyK','Space'].includes(k)){
-      el.onclick=()=>{
-        if(g.takeover.busy)return
-        if(k==='Pause'||k==='Map'||k==='Phone'){panel(k.toLowerCase());return}
-        const action=k==='Change'?'Digit'+((g.persona+1)%3+1):k
-        g.input(action,true);g.input(action,false)
-      }
-      continue
-    }
-    el.onpointerdown=e=>{
-      e.preventDefault()
-      el.setPointerCapture(e.pointerId)
-      if(g.takeover.busy)return
-      g.input(k,true)
-    }
-    el.onlostpointercapture=()=>g.input(k,false)
+    touchControls('street')
   }
+  function touchControls(mode){
+    $('touch').dataset.mode=mode
+    const actions={
+      flight:{Pause:'Ⅱ',KeyC:'Cam',ShiftLeft:'Up',Space:'Down',KeyX:'Land',KeyE:'Exit',KeyR:'Reset'},
+      cycle:{Pause:'Ⅱ',Map:'Map',KeyC:'Cam',ShiftLeft:'Fast',Space:'Stop',KeyH:'Bell',KeyE:'E',KeyF:'Off',Change:'1–3'},
+      table:{Pause:'Ⅱ',KeyE:'E',KeyY:'Stand'},
+      street:{Pause:'Ⅱ',Map:'Map',...(g.outings?{Phone:'Alap',KeyC:'Cam',KeyG:'Jobs'}:{}),KeyF:'F',KeyE:'E',KeyJ:'Hit',KeyK:'Block',Change:'1–3',KeyR:'R',Space:'⏏'}
+    }
+    const controlGroups=mode==='table'?[{},actions.table,{}]:[{KeyA:'◀',KeyD:'▶'},actions[mode],{KeyS:'▼',KeyW:'▲'}]
+    $('touch').innerHTML=controlGroups.map(group=>'<div>'+Object.entries(group).map(([key,label])=>'<button data-code="'+key+'">'+label+'</button>').join('')+'</div>').join('')
+    for(const el of $('touch').querySelectorAll('button')){
+      const k=el.dataset.code
+      // Opening panels on pointerdown lets the synthetic click fall through
+      // to whatever button appeared under the player's thumb on release.
+      if(!['KeyW','KeyS','KeyA','KeyD','KeyK','Space','ShiftLeft'].includes(k)){
+        el.onclick=()=>{
+          if(g.takeover.busy)return
+          if(k==='Pause'||k==='Map'||k==='Phone'){panel(k.toLowerCase());return}
+          const action=k==='Change'?'Digit'+((g.persona+1)%3+1):k
+          g.input(action,true);g.input(action,false)
+        }
+        continue
+      }
+      el.onpointerdown=e=>{
+        e.preventDefault()
+        el.setPointerCapture(e.pointerId)
+        if(g.takeover.busy)return
+        g.input(k,true)
+      }
+      el.onlostpointercapture=()=>g.input(k,false)
+    }
   }
   return hud
 }

@@ -308,7 +308,7 @@ export function createCityLife(scene,city){
         if(!hard&&gap<5.5)queued=true
         target=Math.min(target,Math.max(0,gap*1.33))
       }
-      if(!g.transit?.riding)yieldTo(g.pos,g.body?.w??.51,g.body?.l??.51,g.yaw,true)
+      if(!g.transit?.riding&&!g.flight?.active)yieldTo(g.pos,g.body?.w??.51,g.body?.l??.51,g.yaw,true)
       // Yield to a pedestrian within reach of a door as well as someone
       // directly in front. Give them time to get around the front bumper.
       if(g.type==='foot'&&!g.transit?.riding&&distance<(c.l/2+4)**2){
@@ -393,7 +393,7 @@ export function createCityLife(scene,city){
       const u=Math.sin(c.yaw),v=Math.cos(c.yaw)
       return Math.abs(dx*v-dz*u)<c.w*.5+.27&&Math.abs(dx*u+dz*v)<c.l*.5+.34
     }
-    if(dt&&((!g.transit?.riding&&overlap(c,g.body))||drivers.some(o=>o!==c&&o.active&&overlap(c,o))||cops.some(o=>o!==c&&o.active&&overlap(c,o))||parked.some(o=>overlap(c,o))||crowd.walkers.some(personInLane))){
+    if(dt&&((!g.transit?.riding&&!g.flight?.active&&overlap(c,g.body))||drivers.some(o=>o!==c&&o.active&&overlap(c,o))||cops.some(o=>o!==c&&o.active&&overlap(c,o))||parked.some(o=>overlap(c,o))||crowd.walkers.some(personInLane))){
       c.shift=oldShift;c.bayOffset=oldBay
       c.station=start;c.segment=segment;c.previous=previous;c.next=next;c.terminal=!next
       c.yaw=c.rig.rotation.y=yaw;c.pos.set(x,0,z);c.speed=0;c.braked=Math.max(c.braked,.32)
@@ -435,7 +435,7 @@ export function createCityLife(scene,city){
       const proximity=new Map(bounds.map(e=>[e,projection(p.x,p.z,e).distance]))
       bounds.sort((a,b)=>proximity.get(a)-proximity.get(b))
       corridors=bounds.filter(e=>buses.byEdge.has(e.id)&&proximity.get(e)<184)
-      if(jump&&!g.transit?.riding)pickup(g)
+      if(jump&&!g.transit?.riding&&!g.flight?.active)pickup(g)
       fillParking(g,jump)
       props.rebuild(p,bounds)
     }

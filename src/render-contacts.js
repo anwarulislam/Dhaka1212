@@ -120,3 +120,51 @@ export const localLightShader=`
     return color+vec3(1.,.59,.284)*scatter*(.052+.081*rain);
   }
 `
+
+// Hit test a short view-space ray against the opaque street depth. The
+// projected camera already captures traffic outside the frame. This second
+// pass restores nearby details excluded from that camera, e.g. feet, spokes
+// and wheel arches. A miss, an edge or a disocclusion keeps the first pass.
+export const asphaltRayShader=`
+  uniform int roadSteps;
+  vec3 traceRoad(vec3 p,vec3 rgb,float reflectance){
+    if(roadSteps==0||reflectance<.012||p.z< -31.||p.z>-.4)return rgb;
+    vec3 up=worldY.xyz;
+    if(abs(dot(up,p)+worldY.w)>.045)return rgb;
+    vec3 ray=reflect(normalize(p),up);
+    if(dot(ray,up)<.035)return rgb;
+    vec3 start=p+.023*up;
+    float prev=0.;
+    float jitter=.2*hash(gl_FragCoord.xy);
+    for(int k=0;k<18;k++){
+      if(k>=roadSteps)break;
+      float stepSize=(float(k)+.83+jitter)/float(roadSteps);
+      float t=.037+10.*stepSize*stepSize;
+      vec3 samplePoint=start+ray*t;
+      if(samplePoint.z>-.21)break;
+      vec2 uv=.5-.5*samplePoint.xy/(samplePoint.z*lens);
+      if(any(greaterThan(abs(uv-.5),vec2(.498))))break;
+      float delta=-samplePoint.z-distanceAt(uv);
+      if(delta>.006){
+        // Refine the first crossing without reading a second depth buffer.
+        for(int j=0;j<3;j++){
+          float mid=.5*(prev+t);
+          vec3 test=start+ray*mid;
+          vec2 tap=.5-.5*test.xy/(test.z*lens);
+          float gap=-test.z-distanceAt(tap);
+          if(gap>0.){uv=tap;t=mid;delta=gap;}
+          else prev=mid;
+        }
+        float confidence=1.-smoothstep(.08,.33,delta);
+        confidence*=smoothstep(.015,.088,.5-max(abs(uv.x-.5),abs(uv.y-.5)));
+        confidence*=smoothstep(.04,.14,t)*(1.-smoothstep(4.,10.,t))*smoothstep(-31.,-14.,p.z);
+        vec2 blur=vec2(.39,1.)*pixel*min(4.,1.+.62*t);
+        vec3 hit=.5*texture2D(image,uv).rgb+
+                 .25*(texture2D(image,uv+blur).rgb+texture2D(image,uv-blur).rgb);
+        return mix(rgb,min(hit,vec3(2.4)),confidence*min(.32,.91*reflectance));
+      }
+      prev=t;
+    }
+    return rgb;
+  }
+`

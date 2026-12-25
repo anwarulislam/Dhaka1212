@@ -14,7 +14,7 @@ const offer=s=>'DHA1-O-'+btoa(s)
 const response='DHA1-A-'+btoa(description)
 
 test('pose packet round-trips finite numeric fields and discards extra data',()=>{
-  for(const type of ['bike','foot','rickshaw','cng','sedan','police','ambulance','bus','speedboat']){
+  for(const type of ['bike','foot','rickshaw','cng','sedan','police','ambulance','bus','speedboat','cycle']){
     const packet=encodePose({...pose,type,cash:9999,score:10,message:'extra'})
     assert.equal(packet.byteLength,28)
     assert.deepEqual(decodePose(packet),{...pose,type})

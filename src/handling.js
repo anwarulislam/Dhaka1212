@@ -4,6 +4,7 @@ import {clamp,lerp} from './routes.js'
 // Torque and stopping distances are compressed to suit 80 m city blocks.
 const tuning={
   bike:[1.36,.54,11.6,26,[.29,.48,.7,.92,1.28]],
+  cycle:[1.1,.59,3.35,7.8,[.36,.71,1.22]],
   sedan:[2.64,.6,9,21,[.28,.51,.76,1.22]],
   ambulance:[3.13,.58,7.3,17.8,[.28,.48,.73,1.22]],
   police:[2.77,.61,9.8,22,[.28,.51,.76,1.22]],
@@ -16,17 +17,18 @@ export function suspension(){
     heave:0,wheelie:0,wheelieDistance:0,bestWheelie:0}
 }
 export function drive(s,body,speed,{throttle,turn,boost,brake,rain,courier,stunt},dt){
-  const bike=body.type==='bike',pedal=body.type==='rickshaw',bus=body.type==='bus'
+  const bike=body.type==='bike',cycle=body.type==='cycle',pedal=cycle||body.type==='rickshaw',bus=body.type==='bus'
   const [base,lock,power,stopping,gears]=tuning[body.type]??tuning.sedan
-  const wear=clamp(body.damage||0,0,1)
+  const wear=cycle?0:clamp(body.damage||0,0,1)
   // The door interlock holds the service brake until boarding has ended.
   if(bus&&Math.abs(speed)<1.1&&body.obj?.userData?.busDoors>.08){
     throttle=0
     brake=true
   }
-  const engine=(body.tune?1.19:1)*(1-wear*.43)
+  const engine=(!cycle&&body.tune?1.19:1)*(1-wear*.43)
   const fast=Math.abs(speed),v=fast/body.max,reverse=throttle*speed<0
   const braking=brake||reverse
+  if(cycle&&body.obj?.userData)body.obj.userData.pedalling=!!throttle&&!braking
   const wet=(rain?.81:1)*(1-wear*.13),coast=(pedal?.75:1.55)+v*v*(bus?3:pedal?1.9:5.8)
   let max=body.max*engine*(boost?1.14:.86)*(bike&&courier?1.08:1)
   if(braking){
@@ -36,7 +38,7 @@ export function drive(s,body,speed,{throttle,turn,boost,brake,rain,courier,stunt
     let next=speed+dt*throttle*power*engine*(boost?1.28:1)*(rain?.91:1)
     next=Math.sign(next)*Math.max(0,Math.abs(next)-dt*coast)
     if(fast>max)max=Math.max(max,fast-6.5*dt)
-    speed=clamp(next,pedal?-2:-7,max)
+    speed=clamp(next,cycle?-1.35:pedal?-2:-7,max)
   }
   const damp=(key,value,rate)=>s[key]=lerp(s[key],value,1-Math.exp(-dt*rate))
   damp('steer',turn,(turn?1:1.62)*(bus?5.4:bike?11.5:8.3))
@@ -57,7 +59,7 @@ export function drive(s,body,speed,{throttle,turn,boost,brake,rain,courier,stunt
   const rate=clamp(yawSpeed,-cap,cap)*(brake?1.36:1)
   const loss=(brake?.32:rain?.135:.062)*(1+.63*wear)
   damp('slip',clamp(rate*loss,-.52,.52)*Math.min(1,fast/9),brake?6:rain?7:12)
-  damp('roll',clamp(rate*speed*.021,-.46,.46)*(bike?1:bus?-.13:-.083),bike?8:6)
+  damp('roll',cycle?clamp(rate*speed*.052,-.32,.32):clamp(rate*speed*.021,-.46,.46)*(bike?1:bus?-.13:-.083),bike?8:6)
   damp('pitch',braking&&fast>1?-.029*wet:throttle&&!reverse?.009:0,8)
   s.travel+=speed*dt
   const ripple=.13*Math.sin(s.travel*1.92)+.06*Math.sin(s.travel*4.34)
@@ -75,6 +77,6 @@ export function drive(s,body,speed,{throttle,turn,boost,brake,rain,courier,stunt
   if(v>gears[i]&&i<gears.length-1)i++
   if(i>0&&v<gears[i-1]-.052)i--
   s.gear=speed<-.1?0:i+1
-  damp('rpm',clamp(v/gears[i]+(throttle&&!braking?.12:0),0,1.06),11)
+  damp('rpm',cycle?(throttle&&!braking?v:0):clamp(v/gears[i]+(throttle&&!braking?.12:0),0,1.06),11)
   return {speed,yaw:rate*dt,braking,steering:-angle/lock}
 }

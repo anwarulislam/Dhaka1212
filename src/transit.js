@@ -84,7 +84,11 @@ export function createTransit(g,scene,cam){
         s.name+' → '+stop.bn+'  ·  '+Math.abs(s.index-stop.index)+(Math.abs(s.index-stop.index)===1?' stop':' stops')+'  ·  Single ticket')
     ):[card('metro','Metro Rail  ·  MRT 6','Visit '+closest().name+' ticket desk. Ride between Shewrapara and Pallabi.')]
     const links=link.options(),district=c=>c.id.startsWith('link-area-')
-    return [...links.filter(c=>!district(c)),atRail()?card('express','কক্সবাজার এক্সপ্রেস · ৳165','Board from Kamalapur · C for four views · E for arrival'):card('express-visit','Kamalapur · Cox’s Bazar Express','Visit the station, then board from Transport or the ticket desk.'),...tickets,card('metro-platform','MRT 6  ·  Walk the platform',
+    const nearest=g.cycles?.nearest()
+    return [
+      ...(g.flight?.targets||[]).map(t=>card('fly-'+t.kind,t.name,'Visit the airfield at Terminal 3 · E to board')),
+      ...(nearest?[card('cycle-dock','Bicycle hire · '+nearest.name,'Visit the nearest rack. Scan with E, pedal with W and return at any rack.')]:[]),
+      ...links.filter(c=>!district(c)),atRail()?card('express','কক্সবাজার এক্সপ্রেস · ৳165','Board from Kamalapur · C for four views · E for arrival'):card('express-visit','Kamalapur · Cox’s Bazar Express','Visit the station, then board from Transport or the ticket desk.'),...tickets,card('metro-platform','MRT 6  ·  Walk the platform',
       'Take the lift at '+closest().name+'. Watch the train arrive and walk to the open doors.'),
       card('shift-bus','লোকাল বাস  ·  Local bus','Take a four-stop shift. Pull over for passengers and earn cash for each stop.'),
       ...['bike','cng','rickshaw'].map(type=>card('shift-'+type,transportTypes[type]+'  ·  মামা, যাবেন?',
@@ -216,6 +220,11 @@ export function createTransit(g,scene,cam){
     }
     if(!canWork(g)||(!job&&g.outings?.busy)){g.alert('Finish your current job or lose the police first.');return}
     if(job){if(id==='driver-current')marker();else negotiate(id);return}
+    if(id.startsWith('fly-'))return g.flight.visit(id.slice(4))
+    if(id==='cycle-dock'){
+      const dock=g.cycles.nearest()
+      return g.fastTravel({...dock.target,dock:dock.id})
+    }
     if(id.startsWith('link-'))return link.select(id.slice(5))
     if(id==='express-visit')return g.fastTravel(g.landmarks.byId.get('kamalapur-rail').target)
     if(id==='express'&&atRail()){g.toFoot();return express.start()}

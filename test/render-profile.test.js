@@ -61,12 +61,16 @@ test('night fill is limited to four live lights, ignores stale geometry and swit
   assert.equal(lamps.update(source,cam,1),0)
 })
 
-test('PBR road suspends mirror renders when dry, keeps post-rain puddles and falls back to Lambert',()=>{
+test('PBR road reflects on dry days, honours reflection settings and falls back to Lambert',()=>{
   const map=new T.Texture(),norm=new T.Texture(),rough=new T.Texture()
   const wet={value:0},clock={value:0}
   const update=networkSurface(map,norm,rough,{tDiffuse:{value:null},textureMatrix:{value:null}},wet,clock)
   const dry=update('High',0,0,false)
-  assert.equal(dry.mirror,false)
+  assert.equal(dry.mirror,true)
+  assert.equal(update('High',0,0,false,'Rain only').mirror,false)
+  assert.equal(update('High',0,0,false,'Natural').mirror,true)
+  assert.equal(update('Ultra',1,1,true,'Off').mirror,false)
+  assert.equal(update('High',.31,0,false,'Rain only').mirror,true)
   assert.ok(dry.material.isMeshStandardMaterial)
   const shower=update('Ultra',1,1,true)
   assert.equal(shower.material,dry.material)
@@ -74,6 +78,12 @@ test('PBR road suspends mirror renders when dry, keeps post-rain puddles and fal
   const shader={...T.ShaderLib.standard,uniforms:{}}
   shower.material.onBeforeCompile(shader)
   assert.equal(shader.uniforms.raining.value,1)
+  assert.equal(shader.uniforms.dryPolish.value,1)
+  update('High',0,0,true,'Natural')
+  assert.ok(shader.uniforms.dryPolish.value>0&&shader.uniforms.dryPolish.value<1)
+  assert.match(shader.fragmentShader,/gl_FragColor.a=1.-asphaltMask/)
+  assert.ok(renderProfile({quality:'Ultra'}).roadSteps>renderProfile({quality:'High'}).roadSteps)
+  assert.equal(renderProfile({quality:'Performance'}).roadSteps,0)
   assert.equal(shader.uniforms.desktopDetail.value,true)
   assert.equal(update('High',.3,0,false).mirror,true)
   assert.equal(shader.uniforms.raining.value,0)

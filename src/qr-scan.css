@@ -1,0 +1,14 @@
+#panel:has(.alapScan){padding:2dvh 3vw;background:linear-gradient(115deg,#081c1bcc,#091a1c66);backdrop-filter:blur(5px)}
+.alapScan{position:relative;inset:auto;width:min(92vw,350px);max-height:94dvh;overflow:auto;border:5px solid #212b31;background:radial-gradient(ellipse at top,#174448,#0b171e 62%);box-shadow:0 20px 100px #000b;border-radius:32px;color:#f3fdfb;padding:clamp(14px,3vh,26px);text-align:center}
+.alapScan header{display:flex;align-items:center;gap:10px;font-size:10px;font-weight:700;letter-spacing:2px;color:#82efd9}
+.alapScan header strong{font-size:20px;letter-spacing:0}
+.alapScan button[data-scan-close]{margin-left:auto;border:0;border-radius:50%;background:#fff1;color:white;width:32px;height:32px;padding:0;display:grid;place-items:center;font-size:22px}
+.alapScan #scanTitle{text-transform:none;margin:1.6vh 0 2.8vh;letter-spacing:-.4px;font:700 24px/1.15 'DM Sans Variable',sans-serif}
+.alapScan .codeView{width:min(52vw,34vh,208px);margin:auto;position:relative;padding:8px;border:1px solid #86efcd69;border-radius:16px}
+.alapScan canvas{display:block;position:static;width:100%;height:auto;border-radius:9px}
+.alapScan .codeView:after{content:"";position:absolute;left:2%;width:96%;top:6%;height:2px;background:#11e291;box-shadow:0 1px 10px #13ea9e;pointer-events:none;animation:alapLine 2.4s ease-in-out infinite alternate}
+@keyframes alapLine{to{top:94%}}
+@media(prefers-reduced-motion:reduce){.alapScan .codeView:after{display:none}}
+.alapScan p{font-size:15px;line-height:1.4;margin:2.6vh auto;color:#ccdcdf}
+.alapScan [data-scan-confirm]:hover{background:#95ffd2;color:#143936}
+.alapScan [data-scan-confirm]{width:100%;border:none;border-radius:14px;font-weight:800;font-size:16px;background:#78f0bf;color:#0c2b28;justify-content:center;padding:14px;white-space:normal}

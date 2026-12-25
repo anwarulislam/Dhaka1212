@@ -20,7 +20,7 @@ function transact(mode,op){
 export function saveChoice(g){
   const district=g.city.district(g.pos)
   return {location:Math.max(0,places.findIndex(v=>v.name===district)),persona:g.persona,
-    type:vehicles.includes(g.type)?g.type:'bike',walk:g.type==='foot'}
+    type:vehicles.includes(g.type)?g.type:'bike',walk:g.type==='foot'||g.type==='cycle'}
 }
 export function validWorld(data){
   const p=data?.choice
@@ -51,7 +51,7 @@ export function worldSaves(g,row,note){
     if(id&&data)return note(summary(data))+
       row('restore:'+id,'Restore this world','The current world will be backed up first.','Confirm')+
       (id!=='previous'?row('write:'+id,'Replace this save','Overwrite with the current world','Confirm'):'')
-    return note('Free roam saves on this device. Restores your district, character, vehicle type, belongings and neighbourhood history at a safe starting spot.')+
+    return note('Free roam saves on this device. Restores your district, character, vehicle type, belongings and neighbourhood history at a safe starting spot. Bicycle rentals end on restore and riders resume on foot.')+
       slots.map(k=>{
         const saved=records.find(a=>a.slot===k)
         if(k==='previous'&&!saved)return ''

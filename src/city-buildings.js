@@ -102,6 +102,8 @@ export function createBuildings(scene,city){
     const delta=lastX==null?Infinity:Math.hypot(x-lastX,z-lastZ)
     if(delta<=7.5&&quality===city.buildingQuality&&!queue.length)return
     const {radius,trim,goods}=visibility(city.buildingQuality)
+    // Tall buildings beyond the shop detail ring still cast across a junction.
+    const shadowReach=city.buildingQuality==='Performance'?trim:trim+53
     let relight=false
     if(delta>7.5||quality!==city.buildingQuality){
       const lead=travelLead(x,z,lastX,lastZ,elapsed)
@@ -115,7 +117,7 @@ export function createBuildings(scene,city){
           discard(tile);active.delete(key)
           continue
         }
-        if(tile.mesh){tile.mesh.visible=d<=radius;tile.mesh.castShadow=d<trim}
+        if(tile.mesh){tile.mesh.visible=d<=radius;tile.mesh.castShadow=d<shadowReach}
         if(tile.trim)tile.trim.visible=d<=trim
         if(tile.goods)tile.goods.visible=d<=goods
         if(tile.pending&&d>trim+8&&blockDistance(lead.x,lead.z,tile.ix,tile.iz)>trim)tile.pending=null
@@ -147,7 +149,7 @@ export function createBuildings(scene,city){
           building.delete(key)
           const ready=result.value
           active.set(key,ready)
-          if(ready.mesh)ready.mesh.castShadow=d<trim
+          if(ready.mesh)ready.mesh.castShadow=d<shadowReach
           if(d<88)relight=true
         }else{
           tile.pending??=detail(tile)

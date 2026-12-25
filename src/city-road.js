@@ -161,7 +161,8 @@ function terrain(scene,city,maps){
     geo.setIndex(indices);geo.computeVertexNormals()
     return geo
   }
-  return (pos,time,rebuildNow)=>{
+  return (pos,time,rebuildNow,flying=false)=>{
+    field.visible=!flying
     tick.value=time
     if(rebuildNow){
       field.position.set(pos.x,-.085,pos.z)
@@ -207,9 +208,9 @@ export function cityRoads(scene,city,[sky,...maps]){
         }
       }while(jumped||performance.now()<deadline)
     }
-    land(centre,g.time,refresh);metro(dt,g);cricket(dt,g)
+    land(centre,g.time,refresh,!!g.flight?.active);metro(dt,g);cricket(dt,g)
     waterOnRoad(g)
     access.visible=g.settings.quality!=='Performance'
-    asphalt(g.time,Math.max(rain,g.clock.wet*.7),g.settings.quality,g.settings.ultraPlus,rain)
+    asphalt(g.time,Math.max(rain,g.clock.roadFilm),g.settings.quality,g.settings.ultraPlus,rain,g.settings.road,g.pos.y)
   }
 }

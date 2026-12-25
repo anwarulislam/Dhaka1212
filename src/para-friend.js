@@ -18,7 +18,7 @@ export function createFriend(g,scene){
     body=null;badge.hidden=true
   }
   function update(dt,cam){
-    if(!link.connected||g.landmarks.remote){lift.reset();hide();return}
+    if(!link.connected||g.landmarks.remote||g.flight?.active){lift.reset();hide();return}
     if(g.time>=next){
       next=g.time+.08
       const {x,y,z}=g.pos
@@ -56,6 +56,7 @@ export function createFriend(g,scene){
       if(car.persona!==p.persona){
         car.obj.userData.setRider(true);car.obj.userData.setPersona(p.persona);car.persona=p.persona
       }
+      if(p.type==='cycle')car.obj.userData.pedalling=Math.abs(p.speed)>.6
       car.obj.userData.animate(p.speed,g.time,false,0,0)
     }
     if(lift.riding){lift.mirror(p,dt,cam,car);badge.hidden=true;return}

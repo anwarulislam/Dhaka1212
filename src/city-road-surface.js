@@ -52,7 +52,7 @@ const drops=`
 `
 
 export function networkSurface(diff,norm,rough,projection,wet,clock){
-  const strength={value:0},rain={value:0},plus={value:false}
+  const strength={value:0},polish={value:0},rain={value:0},plus={value:false}
   const lite=new T.MeshLambertMaterial({map:diff,color:0x898485})
   const physical=new T.MeshStandardMaterial({
     map:diff,normalMap:norm,normalScale:new T.Vector2(.442,.442),
@@ -60,28 +60,32 @@ export function networkSurface(diff,norm,rough,projection,wet,clock){
   })
   for(const material of [lite,physical]){
     const glossy=material===physical
-    material.name=glossy?'Asphalt • wet film and polished tyre tracks':'Asphalt • reduced reflections'
-    material.customProgramCacheKey=()=>glossy?'asphalt-pbr-1':'asphalt-lite-1'
+    material.name=glossy?'Asphalt • dry sheen, polished tracks and rain film':'Asphalt • reduced reflections'
+    material.customProgramCacheKey=()=>glossy?'asphalt-pbr-2':'asphalt-lite-1'
     material.onBeforeCompile=shader=>{
       Object.assign(shader.uniforms,{roadWet:wet,tar:{value:rough}})
       shader.vertexShader='attribute vec2 laneDist;varying vec2 laneDistMetres;\n'+shader.vertexShader
         .replace('#include <begin_vertex>','#include <begin_vertex>\n laneDistMetres=laneDist;')
       shader.fragmentShader=declarations+shader.fragmentShader.replace('#include <map_fragment>',surface)
       if(!glossy)return
-      Object.assign(shader.uniforms,{timeNow:clock,filmReflection:strength,raining:rain,desktopDetail:plus,
+      Object.assign(shader.uniforms,{timeNow:clock,filmReflection:strength,dryPolish:polish,raining:rain,desktopDetail:plus,
         roadMirror:projection.tDiffuse,mirrorMatrix:projection.textureMatrix})
       shader.vertexShader='uniform mat4 mirrorMatrix;varying vec4 mirrorCoord;\n'+shader.vertexShader
         .replace('#include <begin_vertex>','#include <begin_vertex>\n mirrorCoord=mirrorMatrix*vec4(position,1.);')
       shader.fragmentShader=`
         varying vec4 mirrorCoord;
         uniform sampler2D roadMirror;
-        uniform float timeNow,filmReflection,raining;
+        uniform float timeNow,filmReflection,dryPolish,raining;
         uniform bool desktopDetail;
         ${drops}
       `+shader.fragmentShader
         .replace('#include <roughnessmap_fragment>',`
           #include <roughnessmap_fragment>
-          float roughStone=.89-.134*track+.132*(grains-.5);
+          // Traffic wears the aggregate smooth. Keep the dry pattern tied to
+          // street space so it never swims with the camera or needs rain.
+          float polishPatch=smoothstep(.39,.86,.57*repaired+.43*mottled);
+          float wear=clamp(.28+.48*polishPatch+.33*track-.41*shoulder,0.,1.);
+          float roughStone=clamp(.84-.45*wear+.16*(grains-.58),.38,.9);
           roughnessFactor=mix(roughStone,.206+.098*grains,film);
         `)
         .replace('#include <normal_fragment_maps>',`
@@ -90,9 +94,14 @@ export function networkSurface(diff,norm,rough,projection,wet,clock){
           normal=normalize(mix(normal,smoothNormal,puddle*.912));
         `)
         .replace('#include <opaque_fragment>',`
-          if(filmReflection>.001){
+          // Direct specular already includes the directional shadow map.
+          // Keep that highlight on sunlit roads, out of building shadows.
+          outgoingLight+=reflectedLight.directSpecular*(.68*wear*(1.-film));
+          float asphaltMask=0.;
+          if(filmReflection>.001&&mirrorCoord.w>.01){
             vec2 addr=mirrorCoord.xy/max(.001,mirrorCoord.w);
-            vec2 distortion=(texture2D(normalMap,baseUV).rg-.5)*mix(.073,.008,puddle);
+            vec2 slope=texture2D(normalMap,baseUV).rg-.5;
+            vec2 distortion=slope*mix(.116-.06*wear,.008,puddle);
             if(puddle*raining>.018&&vViewPosition.z<29.){
               vec2 rings=waterRing(baseUV*8.4);
               if(desktopDetail)rings+=waterRing(baseUV.yx*9.7+19.3).yx*.61;
@@ -100,21 +109,39 @@ export function networkSurface(diff,norm,rough,projection,wet,clock){
             }
             vec2 coord=clamp(addr+distortion,.001,.999);
             vec3 lightFilm=texture2D(roadMirror,coord).rgb;
+            float spread=mix(.019-.012*wear,.001,puddle);
+            vec2 smear=vec2(.17,1.)*spread;
+            lightFilm=(lightFilm*2.+texture2D(roadMirror,coord+smear).rgb+
+                       texture2D(roadMirror,coord-smear).rgb)*.25;
             if(desktopDetail){
-              float spread=.001+.006*(1.-puddle);
-              lightFilm=(lightFilm*2.+texture2D(roadMirror,coord+vec2(0.,spread)).rgb+
-                         texture2D(roadMirror,coord-vec2(0.,spread)).rgb)*.25;
+              vec2 side=vec2(.52,-.18)*spread;
+              lightFilm=(lightFilm*4.+texture2D(roadMirror,coord+side).rgb+
+                         texture2D(roadMirror,coord-side).rgb)/6.;
             }
-            float glancing=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);
-            float fresnel=(.134+.245*glancing)*film+puddle*.189;
-            outgoingLight=mix(outgoingLight,min(lightFilm,vec3(3.58,2.97,2.66)),fresnel*filmReflection);
+            vec3 viewDir=normalize(vViewPosition);
+            float facing=clamp(dot(viewDir,mix(smoothNormal,normal,.29)),0.,1.);
+            float glancing=pow(1.-facing,2.7);
+            float fresnel=(.128+.315*glancing)*film+puddle*.206;
+            float gloss=dryPolish*(.044+.294*glancing)*wear*(1.-film);
+            float angleFade=1.-smoothstep(.64,.95,facing);
+            asphaltMask=(fresnel+gloss*angleFade)*filmReflection;
+            // Compress the reflected sky on dry stone. Bright vehicles and
+            // dark undercarriages keep their contrast against the aggregate.
+            vec3 bounced=mix(lightFilm/(1.+lightFilm*1.94),min(lightFilm,vec3(3.58,2.97,2.66)),film);
+            outgoingLight=mix(outgoingLight,bounced,asphaltMask);
           }
           #include <opaque_fragment>
+          // Store a local reflection weight for the near-field ray pass in
+          // the HDR target's spare alpha. Opaque geometry replaces this mask.
+          gl_FragColor.a=1.-asphaltMask;
+
         `)
     }
   }
-  return (quality,amount,fall,desktop)=>{
-    strength.value=quality==='Performance'?0:T.MathUtils.smoothstep(amount,.018,.14)
+  return (quality,amount,fall,desktop,mode='Polished')=>{
+    polish.value=mode==='Polished'?1:mode==='Natural'?.43:0
+    strength.value=quality==='Performance'||mode==='Off'?0:
+      polish.value>0?1:T.MathUtils.smoothstep(amount,.018,.14)
     rain.value=fall
     plus.value=desktop
     return {material:quality==='Performance'?lite:physical,mirror:strength.value>0}

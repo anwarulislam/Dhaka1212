@@ -42,7 +42,10 @@ test('calendar sun tracks east to west, casting aligned shadows through a lower 
   assert.ok(at(12).axis.y<at(12,'Dynamic',5).axis.y)
   assert.ok(at(17,'Sunset').shafts>.9)
   assert.equal(at(23,'Night').shafts,0)
-  assert.equal(at(12,'Daylight').shafts,0)
+  // A small residual shaft is only applied when the sun enters the lens.
+  const noon=at(12,'Daylight')
+  assert.ok(noon.shafts>0&&noon.shafts<.25)
+  assert.ok(noon.power>at(17,'Sunset').power)
 })
 
 test('rain softens the key light, leaves residual haze and reuses the original draw objects',()=>{
@@ -79,7 +82,25 @@ test('post pass follows the solar axis and keeps performance mode and interiors 
   assert.ok(sun.toArray().every(Number.isFinite))
   assert.equal(sun.z,0)
   assert.equal(uniforms.haze.value.w,0)
+  cam.near=.064;cam.far=1870;cam.updateProjectionMatrix()
+  draw({...g,city:true,flight:{active:true}})
+  assert.deepEqual(uniforms.planes.value.toArray(),[.064,1870])
+  assert.equal(uniforms.roadSteps.value,0)
+  draw({...g,city:true})
+  assert.ok(uniforms.roadSteps.value>0)
   calls=0
   g.settings.quality='Performance';draw(g)
   assert.equal(calls,1)
+})
+
+test('After rain keeps daylight and reflective tarmac independent of seasonal flooding',()=>{
+  const calendar=makeCalendar(Date.UTC(2026,11,25))
+  const game={settings:{weather:'After rain'},time:0}
+  const clearing=calendar.update(game,60)
+  assert.equal(clearing.clear,1)
+  assert.equal(clearing.rain,false)
+  assert.equal(clearing.wet,0)
+  assert.ok(clearing.roadFilm>.5)
+  game.settings.weather='Daylight'
+  assert.equal(calendar.update(game,0).roadFilm,0)
 })

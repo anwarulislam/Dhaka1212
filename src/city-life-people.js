@@ -322,7 +322,9 @@ export function createCrowd(scene,city,graph,random){
       }
     }else{
       b.position.copy(w.goal)
-      if(p.half===0&&b.children[0].castShadow&&city.surface(w.goal.x,w.goal.z,-.02))b.position.y=0
+      const detour=g.cycles?.avoid?.(b.position,p)
+      if(detour&&speed&&sqdist(x,z,b.position)>.000004)yaw=Math.atan2(x-b.position.x,z-b.position.z)
+      if(p.half===0&&b.children[0].castShadow&&city.surface(b.position.x,b.position.z,-.02))b.position.y=0
     }
     if(shelterYaw!==undefined)yaw=shelterYaw
     else if(call)yaw=Math.atan2(x-incident.x,z-incident.z)

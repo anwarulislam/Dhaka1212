@@ -38,6 +38,12 @@ export function setEntryDoor(car,side,fraction){
 }
 
 export function motorToggle(car,part,speed=0){
+  if(car?.type==='cycle'){
+    if(part!=='lights')return 'Unavailable on this bicycle'
+    const data=car.obj.userData
+    data.headlights=data.headlights==='on'?'off':data.headlights==='off'?'automatic':'on'
+    return 'Cycle lamp · '+data.headlights
+  }
   const state=control(car)
   if(!state)return 'Get in a vehicle first'
   if(part==='lights'&&car.type!=='rickshaw'){
