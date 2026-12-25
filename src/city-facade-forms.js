@@ -9,7 +9,7 @@ const pickBit=(a,k,i,n)=>hash(a.seed%8191+k*17,i*23+k)%n
 const veranda=a=>k=>'veranda'+(pickBit(a,k,3,3)===0?1:0)
 // Windows stay in one column from floor to floor. Only the light changes.
 const sash=(a,c,k)=>c.w<1.9||(a.seed+c.i)%7===3?'vent':(a.seed>>>c.i)%3===2?'slider2':pickBit(a,k,c.i,5)<2?'slider1':'slider0'
-const hood=(b,x,y,w,out,col)=>ledge(b,x,y,w,.1,out,col,'trim',true,false)
+const hood=(b,x,y,w,out,col)=>ledge(b,x,y,w,.1,out,col,'trim',false,false)
 
 function stairs(b,a,c,tex='jali'){
   const {h,floors,look}=a
@@ -70,7 +70,7 @@ export const forms={
     body(b,a){
       const {look:f,floors,h}=a,pale=f.variant===1?0xe4d9c6:brickTint
       // Slim fins carry the brick colour. Courses would not show at this width.
-      const fin=f.variant===1?0x9c6150:0xb06650
+      const fin=f.variant===1?0x8d5a4b:0x9c5e4b
       canopy(b,a,.7,white)
       const list=columns(a),stair=list.find(c=>c.type==='S')?.x
       for(const c of list){
@@ -91,7 +91,7 @@ export const forms={
           for(let k=0;k<floors;k++)b.panel(c.x,bay+k*step+.2,.33,c.w*.36,step-.4,'emerald',0xdfeceb)
         }
       }
-      for(let k=1;k<=floors;k++)ledge(b,0,bay+k*step-.13,a.w,.12,f.variant===0?.54:.3,white,'trim',true,false)
+      for(let k=1;k<=floors;k++)ledge(b,0,bay+k*step-.13,a.w,.12,f.variant===0?.54:.3,white,'trim',k===floors,false)
       for(const c of list.slice(1))if(c.i%2===a.seed%2)post(b,c.x-c.w/2,bay,.24,h-bay,.47,pale,'coursing')
       roofscape(b,a,{front:.62,tint:0xc9886f,stair})
     },
@@ -142,12 +142,13 @@ export const forms={
         for(let k=0;k<floors;k++){
           const y=bay+k*step
           if(!c.bow){b.panel(c.x,y,.003,c.w,step,sash(a,c,k),f.wall,.99,.94);hood(b,c.x,y+2.3,c.w*.7,.42,white);continue}
-          b.panel(c.x,y,.003,c.w,step,veranda(a)(k),f.wall,.92,.9)
-          const cw=c.w-.14,out=c.out
+          const cw=c.w-.14,out=c.out,closed=f.variant>1
+          if(!closed)b.panel(c.x,y,.003,c.w,step,veranda(a)(k),f.wall,.92,.9)
           bow(b,c.x,y-.2,cw,1.1,out,f.wall,skin(a))
           bow(b,c.x,y+.9,cw+.05,.11,out+.03,f.accent)
-          bowFloor(b,c.x,y-.2,cw,out,f.wall,false);bowFloor(b,c.x,y+.04,cw,out,0xb9a894,true)
-          if(f.variant>1)bow(b,c.x,y+1.01,cw-.06,step-1.2,out-.05,0xe9f0ee,'ribbon'+(pickBit(a,k,c.i,3)===0?1:0))
+          bowFloor(b,c.x,y-.2,cw,out,f.wall,false)
+          if(!closed)bowFloor(b,c.x,y+.04,cw,out,0xb9a894,true)
+          else bow(b,c.x,y+1.01,cw-.06,step-1.2,out-.05,0xe9f0ee,'ribbon'+(pickBit(a,k,c.i,3)===0?1:0))
         }
         if(c.bow){
           const y=bay+floors*step

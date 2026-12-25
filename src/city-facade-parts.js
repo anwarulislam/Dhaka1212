@@ -31,15 +31,13 @@ export function post(b,x,y,w,h,out,col,tex='trim',from=0){
   if(y<clear){h-=clear-y;y=clear}
   if(tex==='coursing'&&h>step*1.2){
     // Keep brick courses to scale: one storey of tile per storey of pier.
-    const n=Math.round(h/step),part=Math.min(1,w/2.8),side=Math.min(1,(out-from)/2.8)
-    for(let k=0;k<n;k++){
-      post(b,x,y+h*k/n,w,h/n,out,col,'coursing',from)
-      slice(b,tex,.1,.1+side*.9);slice(b,tex,.1,.1+side*.9,1);slice(b,tex,0,part,2)
-    }
-    return
-  }
+    // The narrow returns read as plain brick, so one quad each will do.
+    const n=Math.round(h/step),part=Math.min(1,w/2.8)
+    for(let k=0;k<n;k++){b.panel(x,y+h*k/n,out,w,h/n,tex,col);slice(b,tex,0,part)}
+    const [red,green,blue]=[16,8,0].map(i=>col>>i&255)
+    col=Math.round(red*.61)<<16|Math.round(green*.39)<<8|Math.round(blue*.33);tex='render'
+  }else b.panel(x,y,out,w,h,tex,col)
   const l=x-w/2,r=x+w/2,t=y+h
-  b.panel(x,y,out,w,h,tex,col)
   b.quad([l,y,from],[l,y,out],[l,t,out],[l,t,from],col,tex,.84)
   b.quad([r,y,out],[r,y,from],[r,t,from],[r,t,out],col,tex,.84)
 }
@@ -72,9 +70,10 @@ export function loggia(b,c,floors,deep,col,back,from=0){
 }
 // Projecting veranda with a solid parapet. Open to view from above as well.
 export function balcony(b,x,y,w,out,col,cap,tex='trim',high=.94){
-  const l=x-w/2,r=x+w/2,t=y+high
-  ledge(b,x,y-.16,w,high+.16,out,col,tex,false)
-  b.quad([l,y+.03,out],[r,y+.03,out],[r,y+.03,0],[l,y+.03,0],0xb9a894,'plaster',.8)
+  // Set flush in front of a loggia it needs no ends or floor of its own.
+  const l=x-w/2,r=x+w/2,t=y+high,flush=out<.3
+  ledge(b,x,y-.16,w,high+.16,out,col,tex,false,!flush)
+  if(!flush)b.quad([l,y+.03,out],[r,y+.03,out],[r,y+.03,0],[l,y+.03,0],0xb9a894,'plaster',.8)
   b.quad([r,y,out-.09],[l,y,out-.09],[l,t,out-.09],[r,t,out-.09],col,tex,.68)
   b.panel(x,t,out+.03,w+.06,.075,'trim',cap)
   b.quad([l,t+.075,out+.03],[r,t+.075,out+.03],[r,t+.075,out-.1],[l,t+.075,out-.1],cap,'trim')
