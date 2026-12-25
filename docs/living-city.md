@@ -1,6 +1,37 @@
-# The Living City · 0.16
+# The Living City · 0.17
 
 Choose **Explore Dhaka** on the title screen. Press **P → City life** to open the story, visit either end of the journey or choose one of 24 activities. Press **1**, **2** or **3** on the street to switch between Rafi, Nila and Babu. In a conversation the numbers select replies instead. **Esc** backs out.
+
+## Lane 12: a wedding
+
+Six people live and work on Lane 12, Tatibazar. They keep the same names, faces and hours for the whole world, and each one remembers which protagonist they met.
+
+| Who | Work | Usually found |
+| --- | --- | --- |
+| Jui · জুঁই | Florist, the bride | Flower stall, 07:00–13:00 and 14:00–20:00 |
+| Ratul · রাতুল | Maths tutor, the groom | Courtyard bench, 14:00–19:00 |
+| Hasib · হাসিব | Printer | Hand press, 09:00–13:00 and 14:00–20:00 |
+| Munir · মুনীর | Cook | Cooking fires, 10:00–21:30 |
+| Mita · মিতা | Tailor, Jui’s aunt | Sewing table, 09:00–13:00 and 14:00–20:00 |
+| Hannan · হান্নান | Bus conductor | Naya Bazar bus stop, 10:00–11:30 and 15:00–17:30 |
+
+**P → Lane 12** shows where everyone is now, when they will be back and a route to them. When someone is home, ring at 12/A. If they are asleep or at work, the phone or the doorbell says so.
+
+1. Start **Explore Dhaka**. Jui waves from the pavement beside the parked bike. Get off with **F** and press **E**. You can also start from **P → Lane 12**. She hands out cards from 08:00 to 18:30.
+2. Look closely at the card. The wedding is at 19:00 the next evening and goes ahead with or without you. **Rest until…** in P → Lane 12 moves to the next moment that matters.
+3. There are three ways to help. Do any, all or none.
+   - **The cards.** Fifty went out without the groom’s name. Catch Hannan at Naya Bazar and take the bundle to Ratul, or ask Hasib to print again overnight.
+   - **Dinner.** Mind Munir’s three fires between 10:30 and 16:30 on the day, or send your own kitchen’s crew and six portions. If neither happens, you can still carry plates that evening.
+   - **Ratul’s family.** From 15:00 on the day, ring Hannan and pick the way at three forks. Neighbours know which roads are bad, so ask around first.
+4. Go to the courtyard from 19:00. Carry plates, light the lanterns if the power fails and wish the couple well on the stage.
+5. The next day everyone has their own account of the evening. The invitation hangs framed by the tea corner, with the names of those who helped. If you own the Lane 12 house and it is empty, you can offer it to Jui and the couple move in as tenants.
+6. Suggest a family portrait to Jui. All six will be at Sadarghat Terminal between 15:30 and 18:30. Take the picture, or hand the camera over and join them. The print hangs beside the card.
+
+Time on the lane follows the game clock. Closing the game never costs you a deadline.
+
+## Tea that is really kept
+
+Open someone you have met in **P → Messages** and choose **Meet for tea at TSC**. The same page shows the time, a route and a way to call it off. They wait there in person for three hours. If you miss it they tell you, and you can make it up over tea.
 
 ## The Embroidered Sleeve
 

@@ -22,7 +22,7 @@ export const cast={
 // of the tea, rice, land and garage counters, so E stays unambiguous.
 export const spots={
   hook:{at:[-53.7,23.1],y:.09,look:[-51.4,20.2],name:'Haji Tea House',bn:'হাজী টি হাউস',far:true},
-  stall:{at:[-6.3,7.7],look:[0,7.7],name:'Flower stall',bn:'ফুলের দোকান',busy:'shop'},
+  stall:{at:[-6.3,7.7],look:[0,7.7],name:'Flower stall',bn:'ফুলের দোকান',busy:'shop',reach:3.5},
   stall2:{at:[-5.1,5.3],look:[-1,6.4],name:'Flower stall',bn:'ফুলের দোকান',busy:'ask'},
   press:{at:[6.35,7.4],look:[0,7.4],name:'Hand press',bn:'ছাপাখানা',busy:'shop',reach:3.5},
   deg:{at:[5.7,-2.6],look:[0,-2.3],name:'Cooking fires',bn:'রান্নার চুলা',busy:'shop',reach:3.5},

@@ -194,13 +194,15 @@ export function createCast(g,scene,host){
   }
   function near(rank){
     let best,score=Infinity
-    for(const p of people.values()){
+    // Whoever the player set out to find comes before someone standing beside them.
+    const wanted=g.waypoint?.resident
+    for(const [id,p] of people){
       const b=p.b
       if(!b.visible||p.hide&&p.path.length<2)continue
       const d=dist(b.position,g.pos)
       // Counters keep a customer back, and a posed group is spoken to from the camera.
       if(d>(p.path.length?1.8:spots[p.key]?.reach||2.9)||Math.abs(g.pos.y-b.position.y)>.55)continue
-      const n=rank(b.position)
+      const n=rank(b.position)-(id===wanted?1.4:0)
       if(n<score){score=n;best=b}
     }
     return best

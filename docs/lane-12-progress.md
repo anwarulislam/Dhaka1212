@@ -11,11 +11,11 @@ Branch `feature/living-stories-017`, baseline 9635548, plus the friendship repai
 | Story clock, memory protection | Done, f627893 |
 | Persistent cast, shared conversation interface | Done |
 | Tea at TSC: a real time, place and person | Done |
-| Wedding with helped, mixed and missed endings | Playable, each stage checked with key presses |
-| Morning after, keepsake, phone guidance | Playable |
-| Sadarghat portrait | Playable |
-| Full journeys, old saves, phone widths, Bangla, performance | In progress |
-| Mac package run, player guide, handoff | Not started |
+| Wedding with helped, mixed and missed endings | Done |
+| Morning after, keepsake, phone guidance | Done |
+| Sadarghat portrait | Done |
+| Full journeys, old saves, phone widths, Bangla, performance | Done |
+| Mac package run, player guide, handoff | MACSTATE |
 
 ## Where things are
 
@@ -43,10 +43,34 @@ Branch `feature/living-stories-017`, baseline 9635548, plus the friendship repai
 
 ## Checks
 
-- Baseline before changes: `npm test` 488 passing.
-- Now: `npm test` 530 passing, `vite build` passing, `git diff --check` clean.
-- Played with real key presses: the hook, card, cooking, serving with the power cut, road call (desktop and 390 px), ending, morning after, portrait, tea kept and missed.
+Automated
 
-## Next step
+- `npm test`: TESTS passing (488 before this work). `npm run build` passing. `git diff --check` clean.
+- `scripts/lane-check.mjs [url or app] [missed]` uses public controls only, in a throwaway profile, with two full restarts. Passed: helped by phone, never helped, 390 px in Bangla as Nila, Performance preset as Babu, and the packaged Mac app.
+- `scripts/lane-walk.mjs <url> <hero>` is one uninterrupted game on foot, about five minutes, with real keys. It reads positions from the running game to steer, so it needs the dev server. Card, bus chase, handing the bundle to Ratul, asking about the roads, cooking, road call, serving through the power cut, blessing, morning after, a run to Sadarghat, portrait, reload.
+- `scripts/sleeve-check.mjs` default, `red` and `missed`: all passed.
 
-`scripts/lane-check.mjs`: helped, mixed and ignored journeys, then the matrix in the commission's section 4.
+Edge cases checked in the browser
+
+- Reload in the middle of serving, with a plate in hand. The wedding resumes; plates already carried in that round start again.
+- Save slot, restore, then **Before last restore**: each world keeps its own wedding.
+- A 0.16 save with an old contact and a tenant: both kept.
+- A party booked for the player's own yard on the same evening waits, then carries on the next day.
+- Sending a kitchen crew, and trying to with an empty kitchen.
+- Offering the finished house, then finding the couple at that door.
+- Ringing 12/A at 22:00 and at 02:30.
+
+Frame cost against 0.16 on the same 90 m route, uncapped, 1280 × 720, Apple silicon
+
+| Scene | 0.16 median / p95 | 0.17 median / p95 | Animated bodies, mean |
+| --- | --- | --- | --- |
+| 17:00, ordinary day | 4.5–4.8 / 5.6–5.8 ms | 4.6–4.8 / 5.7–5.9 ms | 46 → 47 |
+| 19:30, full wedding | 4.7–4.8 / 5.9 ms | 5.2 / 6.2–6.3 ms | 44 → 46 |
+| 19:30, wedding, Performance | 2.7 / 3.6 ms | 3.0 / 3.7 ms | 29 → 27 |
+
+## Known limits
+
+- New lines are text only. No voices were recorded for the six.
+- The wedding is not shared over LAN. Each player has their own.
+- The packaging script asks the network for a checksum. For the local Mac check it was given the cached Electron runtime instead; the script itself is unchanged.
+- Windows and Intel Mac packages were not built or run.

@@ -65,7 +65,7 @@ test('married life moves home with the couple',()=>{
 })
 test('a customer standing back from a counter can still talk across it',()=>{
   // The nearest comfortable place in front of each counter, clear of its body.
-  for(const [name,front] of [['press',[3.2,7.4]],['deg',[2.6,-2.6]],['sew',[-3.1,-1.2]]]){
+  for(const [name,front] of [['stall',[-3.1,7.7]],['press',[3.2,7.4]],['deg',[2.6,-2.6]],['sew',[-3.1,-1.2]]]){
     const {at,reach}=spots[name];assert.ok(Math.hypot(at[0]-front[0],at[1]-front[1])<reach,name)
   }
   assert.ok(Object.values(spots).every(s=>!s.reach||s.reach<5.5))

@@ -187,6 +187,8 @@ export function createLane(g,scene){
   function rest(at){
     const s=nextWindow(w(),now())
     if(!s||s.at!==at)return false
+    // Whatever was being said is hours old by then.
+    g.alertTime=0
     until(at)
     if(s.key==='morning')g.health=100
     // The wedding's own headline is already up at the end.
@@ -402,6 +404,8 @@ export function createLane(g,scene){
           const rest=residents(where,now(),w()).filter(n=>n!==id&&!plan(n,now(),w()).asleep).slice(0,2)
           next.actions=[...next.actions.slice(0,-1).slice(0,4),...rest.map(n=>['call:'+n,cast[n].bn+' আছে?','Is '+cast[n].name+' in?']),next.actions.at(-1)]
         }
+        // Found them. The route has done its job.
+        if(g.waypoint?.resident===id)g.waypoint=g.target=null
         p.met|=1<<g.persona
         if(p.day!==g.clock.ordinal){p.day=g.clock.ordinal;p.bond=Math.min(9,p.bond+1)}
         save()

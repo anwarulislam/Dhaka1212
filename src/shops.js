@@ -489,7 +489,8 @@ export function createShops(g,scene,actors,renderer,cam){
       const s=nearest,d=distance(s.door,g.pos)
       const flat=d<3.25&&g.type==='foot'
       point.set(s.door.x,3.7,s.door.z).project(cam)
-      if(flat||point.z<1&&point.z>0&&Math.abs(point.x)<.89&&Math.abs(point.y)<1){
+      // A headline has the middle of the screen to itself.
+      if(flat||!(g.bannerTime>0)&&point.z<1&&point.z>0&&Math.abs(point.x)<.89&&Math.abs(point.y)<1){
         marker.hidden=false
         marker.style.left=flat?'50%':clamp((point.x+1)*50,13,87)+'%'
         marker.style.top=flat?'68%':clamp((1-point.y)*50,19,64)+'%'

@@ -6,11 +6,13 @@
 
 An original crime game with an open map of Dhaka and a separate fictional story district. A three-way robbery has gone wrong. Rafi has a passenger’s phone, Nila has a lead, and Babu has disappeared.
 
-## The Living City · 0.16
+## The Living City · 0.17
 
-In the local Web and Electron builds, choose **Explore Dhaka → P → City life → New Market**. Press **M** inside and find **Rupa**. The stitch you choose changes who you look for at Terminal 3. The same phone screen tracks 24 activities around Dhaka.
+Choose **Explore Dhaka** and look for **Jui** beside the parked bike. She’s getting married on Lane 12 tomorrow evening, and there is something wrong with the cards. Six neighbours run the wedding, with your help or without it, and remember who turned up. **P → Lane 12** shows where they all are.
 
-See the [Living City guide](docs/living-city.md) for the story, clothes, vehicles, assignments and saves. The [shop guide](docs/shops-and-produce.md) covers all 270 mapped doors and a fruit route from Kawran Bazar to a restaurant table. The hosted game and older downloads may differ from this checkout.
+For the earlier story, choose **P → City life → New Market**. Press **M** inside and find **Rupa**. The stitch you choose changes who you look for at Terminal 3. The same phone screen tracks 24 activities around Dhaka.
+
+See the [Living City guide](docs/living-city.md) for the wedding, the stories, clothes, vehicles, assignments and saves. The [shop guide](docs/shops-and-produce.md) covers all 270 mapped doors and a fruit route from Kawran Bazar to a restaurant table. The hosted game and older downloads may differ from this checkout.
 
 ## Flights, Chaka and table service · 0.15
 
