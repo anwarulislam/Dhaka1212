@@ -1,3 +1,4 @@
+import {createCityLife} from './city-life-guide.js'
 import {worldSaves} from './world-saves.js'
 import {busGuide} from './bus-guide.js'
 import {createAddaGames} from './adda-games.js'
@@ -6,6 +7,7 @@ import {bank,bondName,food,jobs,trades,transact,unitRate,remember,regionKey} fro
 import {profile,distance} from './foot-talk-life.js'
 import {streetCast} from './people-voices.js'
 import {homes,fleet} from './city-errands.js'
+import {garageQuote,removeSoldRide} from './moholla-play.js'
 import {motorToggle} from './motor-controls.js'
 import {nextOpening} from './dhaka-calendar.js'
 import './alap.css'
@@ -13,6 +15,7 @@ import './alap.css'
 const apps=[
   ['calls','আলাপ','Calls','#52daad','M5 3h4l1 5-2 2q1 4 6 6l2-2 5 1v4q0 2-3 2C10 21 3 14 3 6q0-3 2-3'],
   ['moholla','পাড়া','Neighbourhood','#f0b579','M3 10L12 3L21 10V21H3ZM9 21V14H15V21M5 8V3H8V6'],
+  ['living','নগরজীবন','City life','#f7c889','M3 21V8l5-3v16M8 10l8-6v17M16 10h5v11H2m9-11h2m-2 4h2m-2 4h2'],
   ['msg','বার্তা','Messages','#79c2ff','M3 4h18v13H9l-6 4V4m5 5h8m-8 4h5'],
   ['feed','আড্ডাবুক','Addabook','#b4a0fc','M12 8a3 3 0 1 0 0-.01M8 21v-4q0-6 4-6t4 6v4zM5 9v6M19 9v6'],
   ['news','২৪ ঘণ্টা','News','#ff9e72','M3 4h15v16H3zm15 4h3v10q0 2-2 2M7 9h7m-7 4h7m-7 3h4'],
@@ -35,13 +38,13 @@ const tk=n=>'৳'+n.toLocaleString('en-US')
 const row=(act,title,small='',right='›',disabled=false)=>'<button '+(disabled?'disabled':'')+' data-id="'+escape(act)+'"><span>'+escape(title)+(small?'<small>'+escape(small)+'</small>':'')+'</span><b>'+escape(right)+'</b></button>'
 const note=s=>'<p>'+escape(s)+'</p>'
 const sub=s=>'<h4>'+escape(s)+'</h4>'
-const sale=(v,state)=>Math.round(v[2]*(.69-(state.garage[v[0]]?.damage||0)*.38))
 const mapIds=['tatibazar','tsc','chawk','dmc','alia','sarobar','gulshan1','bashundhara-ra','uttara-sector','townhall','geneva','motijheel-bank','airport','terminal-3','airport-mosque','airport-rail','banani-rail','cantonment-rail','tejgaon-rail','bashundhara-city','jamuna','kamalapur-rail','farmgate-bridge','heritage-court','nsu','brac','sadar']
 const list=(xs,f)=>xs.map(f).join('')
 const menu=list(apps,([id,bn,name,color,shape])=>'<button data-id="'+id+'" aria-label="'+name+'"><i style="background:'+color+'"><svg viewBox="0 0 24 24"><path d="'+shape+'"/></svg></i><strong>'+bn+'</strong><small>'+name+'</small></button>')
 const feed=(lines)=>lines.map(note).join('')
 export function createAlap(g,scene){
   const api=createPara(g,scene)
+  const life=g.cityLife=createCityLife(g,{row,sub,note})
   const saves=worldSaves(g,row,note)
   const buses=busGuide(g,api,{row,sub,note})
   const busRow=row('buses','বাস রুট · Bus routes','Raida, Balaka, Victor Classic, Bihanga and BRTC','Ride / Drive')
@@ -96,15 +99,16 @@ export function createAlap(g,scene){
     page=detail=toast='';route=null;draw();poll=setInterval(refreshLink,500)
   }
   function content(){
-    const s=g.ledger,day=g.clock.ordinal,state=g.outings.portfolio,book=Object.values(s.book).reverse(),p=s.book[detail],local=profile(p?.id??0)
+    const s=g.ledger,day=g.clock.ordinal,state=g.outings.portfolio,book=Object.values(s.book).reverse(),p=s.book[detail],local=profile(p?.id??0,p?.trade)
     const c=g.clock,event=g.happenings?.notice||c.festival,zone=s.zones[regionKey(api.area())]
-    const contacts=list(book,r=>row('contact:'+r.key,profile(r.id).name+' · '+r.area,profile(r.id).job,bondName(r)))
+    const contacts=list(book,r=>row('contact:'+r.key,profile(r.id,r.trade).name+' · '+r.area,profile(r.id,r.trade).job,bondName(r)))
     const desk=api.busy?row('end',api.objective[0],api.objective[1],'End'):''
     const weather=(c.rain?'Rain':c.blackout?'Blackout':c.night?'Night':'Dry')+' · '+(event||c.season)
     if(!page)return '<div class="alap-lead"><strong>'+c.stamp+'</strong><span>'+escape(api.area())+'<small>'+escape(c.label+' · '+weather)+'</small></span></div>'+
       desk+(g.delivery?row('cancelJob','Cancel delivery',g.delivery.name,'×'):'')+
       '<div class="alap-icons">'+menu+'</div>'+
       '<div class="alap-brief">'+row('news',s.press[0]||event||'ঢাকার খবর · Dhaka today','২৪ ঘণ্টা   /   '+c.stamp)+'</div>'
+    if(page==='living'&&!buses.open)return life.content(detail)
     if(page==='msg'||page==='calls'){
       if(detail==='lan'){
         const link=g.friend.link
@@ -122,12 +126,12 @@ export function createAlap(g,scene){
       }
       if(p)return note(local.bn+'  ·  '+local.job+'  /  '+bondName(p)+'  '+p.bond+'/9')+
         note(p.offence?'Give them some space. Apologise in person.':local.hello[g.settings.subtitle==='বাংলা'?0:1])+
-        row('voice:'+p.key,'Voice message',local.work[1],'▶',p.offence)+
+        (p.trade?note(local.work[1]):row('voice:'+p.key,'Voice message',local.work[1],'▶',p.offence))+
         row('pin:'+p.key,'Last seen in '+p.area,'Mark their street','↗',!p.anchor)+
         row('gift:'+p.key,'Send tea money','Once per day · +1 trust',p.sent===day?'Sent':tk(25),p.offence||p.sent===day)+
         row('favor:'+p.key,'Ask for an introduction','Friend needed · +1 মামা connection',p.favour===day?'Done':'Call',p.offence||p.bond<3||p.favour===day)+
         row('dest:tsc','Meet at TSC','Accept the tea invitation','↗',p.offence)
-      if(page==='msg')return row('lan','Play with a friend','Two players · Same local network',g.friend.link.connected?'Live':'Beta')+sub('পাড়ার আড্ডা · Street chat')+feed(s.inbox.slice(0,6))+row('dest:tsc','Someone bring biscuits!','Tea at TSC · set route')+sub('People')+(contacts||note('Press E near a pedestrian and introduce yourself.'))
+      if(page==='msg')return (s.sleeve.visits.market||s.sleeve.visits.aunt?row('living','Rupa · The Embroidered Sleeve',g.sleeve.step):'')+row('lan','Play with a friend','Two players · Same local network',g.friend.link.connected?'Live':'Beta')+sub('পাড়ার আড্ডা · Street chat')+feed(s.inbox.slice(0,6))+row('dest:tsc','Someone bring biscuits!','Tea at TSC · set route')+sub('People')+(contacts||note('Press E near a pedestrian and introduce yourself.'))
       const types=new Set()
       return row('call','মামা সিস্টেম','Ask a connection to lower your heat',g.contacts+' left')+sub('People')+(contacts||note('Say hello to a neighbour with E to add them.'))+
         sub('Local directory')+list(stores.filter(b=>!types.has(b.kind)&&types.add(b.kind)),b=>row('shop:'+b.id,b.name,b.street,nextOpening(b,c)==null?'Directions':'Closed'))
@@ -170,7 +174,7 @@ export function createAlap(g,scene){
       const [id,label,n]=v,owned=state.rides.includes(id)
       if(s.impound[id])return row('release:'+id,label+' · Impounded','Pay to release from the yard',tk(s.impound[id].fine))
       return row('car:'+id,label,owned?Math.round(100-(state.garage[id]?.damage||0)*100)+'% condition':'Buy and collect',owned?'Drive':tk(n))+
-        (owned?row('sellCar:'+id,'Sell '+label,'Park it before selling',tk(sale(v,state))):'')
+        (owned?row('sellCar:'+id,'Sell '+label,'Park it before selling',tk(garageQuote(v,state))):'')
     })
     if(page==='camera')return row('photo','Street photography','Drag to frame · F to change filter')+row('selfie','Selfie','For a pair, ask a neighbour on foot','›',g.type!=='foot'||g.seat||g.outings?.shooting)+row('clip',recorder?'Save video now':'Record 15 seconds','Gameplay only · silent WebM',recorder?'Stop':'Rec')
     if(page==='saves')return saves.view(detail)
@@ -195,11 +199,15 @@ export function createAlap(g,scene){
     }
   }
   function dismiss(){
-    saves.reset();clearInterval(poll);g.peopleVoices.stop();gameRoom?.dismiss();g.moholla?.dismiss();playing=false;sheet=null
+    saves.reset();clearInterval(poll);g.peopleVoices.stop();gameRoom?.dismiss();g.moholla?.dismiss();g.cityGames?.dismiss();playing=false;sheet=null
   }
   function back(){
     if(!page)return false
     if(page==='saves')saves.reset()
+    if(page==='play'){
+      if(!g.cityGames.back()){g.cityGames.dismiss();page='living';draw()}
+      return true
+    }
     if(page==='moholla'){
       if(!g.moholla.back()){g.moholla.dismiss();page='';draw()}
       return true
@@ -261,6 +269,40 @@ export function createAlap(g,scene){
     }
     if(key==='lan'){detail='lan';connection=g.friend.link.connected;return draw()}
     if(key==='peer')return pair(id)
+    if(key==='play'){
+      page='play'
+      g.cityGames.render(sheet,()=>{page='living';draw()},close,id)
+      return
+    }
+    if(key==='season'){detail='eid';return draw()}
+    if(key==='giftbox'){toast=life.boxes(id);return draw(true)}
+    if(key==='business'){page='trade';detail=id;return draw()}
+    if(key==='sleeve'&&id==='note'){
+      const s=g.ledger.sleeve
+      g.mixer.update(g.settings,g,true)
+      if(s.photo)g.peopleVoices.speak('aunt',1)
+      else g.peopleVoices.speak('stitch',s.pattern==='red'?2:1)
+      toast=s.photo?'Old photograph · Blue flowers':g.sleeve.step
+      return draw(true)
+    }
+    if(key==='sleeve'||key==='tour'||key==='rooftop'){
+      if(api.busy||g.delivery||g.outings.busy||g.heat||g.knockedOut||g.landmarks.remote||g.friend.riding||g.takeover.busy){
+        toast='Finish your current trip and return to Dhaka first.'
+        return draw(true)
+      }
+      close()
+      if(key==='tour')return g.outings.start(id)
+      const site=g.landmarks.byId.get(key==='rooftop'?'chawk':id==='airport'?'terminal-3':'newmarket')
+      if(!g.fastTravel({...site.target,spot:key==='rooftop'?[10.52,19.5]:id==='airport'?[0,45.3]:undefined}))return
+      if(id==='market')g.bazaar.enter()
+      else if(key==='rooftop')g.alert('Take the stairs and walk straight to the far roof edge.',5)
+      return
+    }
+    if(key==='district'){
+      page='moholla'
+      g.moholla.render(sheet,()=>{g.moholla.dismiss();page='living';detail='';draw()},close,id)
+      return
+    }
     if(key==='moholla'){
       page=key
       g.moholla.render(sheet,()=>{g.moholla.dismiss();page='';draw()},close);return
@@ -276,9 +318,9 @@ export function createAlap(g,scene){
     if(key==='call'){close();return g.call()}
     if(key==='voice'&&p&&!p.offence){
       g.mixer.update(g.settings,g,true);g.peopleVoices.speak(streetCast[p.id],1)
-      toast=profile(p.id).work[g.settings.subtitle==='বাংলা'?0:1]
+      toast=profile(p.id,p.trade).work[g.settings.subtitle==='বাংলা'?0:1]
     }
-    if(key==='pin'&&p?.anchor)toast=go({...p.anchor,name:profile(p.id).name+' · '+p.area})
+    if(key==='pin'&&p?.anchor)toast=go({...p.anchor,name:profile(p.id,p.trade).name+' · '+p.area})
     if(key==='shop')toast=go(stores.find(b=>b.id===id)?.stop)
     if(key==='dest')toast=go(g.landmarks.byId.get(id)?.target)
     if(key==='happening')toast=go(g.happenings?.target)
@@ -286,8 +328,8 @@ export function createAlap(g,scene){
       if(g.cash<25)toast='Not enough cash'
       else{
         g.cash-=25;p.bond=Math.min(9,p.bond+1);p.sent=day
-        toast='Sent ৳25 to '+profile(p.id).name
-        remember(s.log,toast);remember(s.inbox,profile(p.id).name+' · চা আমার, বিল তোমার? Thanks for tea!')
+        toast='Sent ৳25 to '+profile(p.id,p.trade).name
+        remember(s.log,toast);remember(s.inbox,profile(p.id,p.trade).name+' · চা আমার, বিল তোমার? Thanks for tea!')
       }
     }
     if(key==='favor'&&p&&!p.offence&&p.bond>=3&&p.favour!==day){
@@ -343,12 +385,9 @@ export function createAlap(g,scene){
         if(key==='sellCar'&&owned){
           if(g.body.owned&&g.type===id)toast='Park and get out first'
           else{
-            const n=sale(v,state),cars=g.traffic.parked
-            for(let i=cars.length-1;i>=0;i--)if(cars[i].type===id&&cars[i].owned){
-              if(g.lastRide===cars[i])g.lastRide=null
-              cars[i].rig.removeFromParent();cars.splice(i,1)
-            }
-            g.cash+=n;state.rides.splice(state.rides.indexOf(id),1);delete state.garage[id]
+            const n=garageQuote(v,state)
+            removeSoldRide(g,id)
+            g.cash+=n
             toast='Sold · +'+tk(n);remember(s.log,toast);g.outings.save()
           }
         }else if(!owned&&g.cash<v[2])toast='Not enough cash'

@@ -46,12 +46,10 @@ function sign(){
   })
 }
 export function roller(front){
-  const sides=front.children.filter(m=>Math.abs(m.position.z-1.86)<.002&&m.isMesh&&m.geometry.type==='PlaneGeometry')
   let roller,label,fraction
   return (closed,dt,moved)=>{
     if(fraction==null||moved)fraction=closed?1:0
     fraction=T.MathUtils.clamp(fraction+(closed?dt:-dt)*.83,0,1)
-    for(const m of sides)m.visible=!closed
     if(!fraction){if(roller)roller.visible=false;return}
     if(!roller){
       shutter??=new T.MeshStandardMaterial({map:slats(),roughness:.54,metalness:.28})

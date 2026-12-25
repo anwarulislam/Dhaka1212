@@ -84,3 +84,14 @@ test('Terminal 3 has a transparent glass packet, finite transforms and a reduced
   shell.dispose()
   full.dispose()
 })
+
+import {reunionPath} from '../src/sleeve.js'
+test('both sleeve searches and Rupa’s walk back clear the canopy piers and trolley racks',()=>{
+  for(const side of [-1,1]){
+    for(let i=0;i<=525;i++){
+      const x=i*.04
+      for(const [u,v] of [[side*x,45.3],reunionPath(side,x)])
+        assert.equal(full.blocks.height(u,v,0,.34),0,'Blocked at '+[u,v])
+    }
+  }
+})

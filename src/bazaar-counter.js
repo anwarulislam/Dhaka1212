@@ -2,7 +2,8 @@ import {marketCast} from './people-voices.js'
 import {replies} from './people-lines.js'
 import {regulars,tip,supplier,handover} from './bazaar-favours.js'
 import {assetUrl} from './assets.js'
-import {counters,order,phoneBoard,readPass,riddles,solved,toggle} from './bazaar-stock.js'
+import {arrangeChoices,captionLine,counterSale} from './cinematic.js'
+import {counters,marketOffer,order,phoneBoard,readPass,riddles,solved,toggle} from './bazaar-stock.js'
 import {goods,benefit} from './neighbourhood.js'
 
 const stampKey='dhaka-biponi-1'
@@ -22,26 +23,26 @@ const english={
   cinema:[counters.cinema[2],'Eyes on the screen! The film is starting.','Keep your ticket.','How was the film? Come again!'],
   books:[counters.books[2],'You got it!','Have another guess.','I put the book in your bag.',...riddles.map(r=>r[1])]
 }
-export function createCounters(g,root,back,shutter,request){
+export function createCounters(g,root,back,shutter,request,trade){
   const el=root.querySelector('.bz-counter'), film=root.querySelector('.bz-film')
   const finder=root.querySelector('.bz-view')
-  const voices=g.peopleVoices,caption=root.querySelector('.bz-caption')
+  const voices=g.peopleVoices
   let lineIndex=0
   function speak(index){
     lineIndex=index
     const voice=shop.person?marketCast[shop.index]:shop.id
     voices.speak(voice,index)
-    if(shop.person)return // Shoppers have their own bilingual dialogue panel.
-    const bn=g.settings.subtitle==='বাংলা'
-    caption.querySelector('b').textContent=counters[voice][bn?1:0]
-    caption.querySelector('span').textContent=(bn?replies:english)[voice][index]
+    if(shop.person)return // Shoppers have their own bilingual dialogue.
+    const spoken=el.querySelector('.bz-words')
+    if(spoken)spoken.innerHTML=dialogue()
+  }
+  function dialogue(){
+    return captionLine(replies[shop.id][lineIndex],english[shop.id][lineIndex])
   }
   function update(dt){
-    // A packing request can replace the greeting in the order panel.
-    const inPanel=shop?.person||lineIndex===0&&!notice
-    caption.hidden=!shop||!voices.playing||!!inPanel||g.fitting.active
     return voices.sample(dt)
   }
+  let extra
   let pass=readPass(get(stampKey)), shop, mode, notice, bits, moves, seat, snack
   const day=()=>g.clock.ordinal
   const quiz=()=>riddles[day()%riddles.length]
@@ -67,7 +68,11 @@ export function createCounters(g,root,back,shutter,request){
       notice='Pack '+goods[key][1]+' for '+regulars[request()][0]+'.'
     }
     const waiting=shop.person&&request()===shop.index&&!g.outings.bag[regulars[shop.index][2]]
-    speak(shop.person&&pass.gifts[shop.index]===day()?3:waiting?2:0)
+    const done=shop.person&&pass.gifts[shop.index]===day()
+    extra=shop.person?g.sleeve.openMarket(shop.index,done):null
+    if(extra?.voice)voices.speak(...extra.voice)
+    else if(extra)voices.stop()
+    else speak(done?3:waiting||shop.index===0&&g.sleeve.state.promise?2:0)
     show()
   }
   function stopVideo(){
@@ -76,7 +81,7 @@ export function createCounters(g,root,back,shutter,request){
     film.replaceChildren();film.hidden=true
   }
   function clear(){
-    caption.hidden=true;voices.stop();stopVideo();el.hidden=finder.hidden=true;shop=null;mode=''
+    voices.stop();stopVideo();el.hidden=finder.hidden=true;shop=null;mode=''
   }
   function close(){
     if(mode==='film'||mode==='camera'||mode==='album'||mode==='repair'){
@@ -89,8 +94,8 @@ export function createCounters(g,root,back,shutter,request){
     clear();back()
   }
   function product(key){
-    const [bn,name,price]=goods[key]
-    return button('pack-'+key,name+' · '+bn+'<small>'+benefit(key)+'</small>','৳'+price,price>g.cash)
+    const [bn,name,price,left,delivery]=marketOffer(g,key)
+    return button('pack-'+key,name+' · '+bn+'<small>'+benefit(key)+'</small>',left?'৳'+price:'Sold out · '+delivery,!left||price>g.cash)
   }
   function details(){
     if(mode==='album')return '<img class="bz-print" alt="Your stall portrait">'+button('camera','Take another')+button('back','Return to counter')
@@ -99,10 +104,14 @@ export function createCounters(g,root,back,shutter,request){
       case 'salon':
         return button('fit',shop.id==='salon'?'Sit for a haircut':'Step into the fitting room',shop.id==='salon'?'৳60':'Try free')
       case 'fuchka':{
-        const [bn,name,price]=goods[snack]
+        const [bn,name,price,left,delivery]=marketOffer(g,snack)
+        const offer=left?'৳'+price:'Sold out · '+delivery
+        const tag=root.querySelector('.bz-price')
+        tag.textContent=bn+'  ·  '+offer
+        tag.dataset.left=left
         return '<div class="bz-tabs">'+['fuchka','chotpoti','sherbet'].map(k=>`<button data-deal="pick-${k}" aria-pressed="${k===snack}">${goods[k][1]}</button>`).join('')+'</div>'+
-          '<p>'+bn+' · '+benefit(snack)+'</p>'+button('eat-'+snack,'Have '+name+' here','৳'+price,price>g.cash)+
-          button('pack-'+snack,'Pack for later or share','৳'+price,price>g.cash)
+          '<p>'+bn+' · '+benefit(snack)+'</p>'+button('eat-'+snack,'Have '+name+' here',offer,!left||price>g.cash)+
+          button('pack-'+snack,'Pack for later or share',offer,!left||price>g.cash)
       }
       case 'phone':
         if(mode!=='repair')return button('repair','Run the light test',pass.repair===day()?'Practise':'+৳125')
@@ -125,29 +134,47 @@ export function createCounters(g,root,back,shutter,request){
     const [en,bn,key,ask,local,reply,thanks]=regulars[i]
     const bengali=g.settings.subtitle==='বাংলা'
     const done=pass.gifts[i]===day(),packed=g.outings.bag[key]>0
-    const words=lineIndex>1?(bengali?replies[marketCast[i]][lineIndex]:
-      lineIndex===2?'All right, I’ll wait right here.':'Good to see you again! How are you?'):
-      done?(bengali?thanks:reply):(bengali?local:ask)
+    const words=extra?.line||[replies[marketCast[i]][lineIndex],
+      [ask,reply,'All right, I’ll wait right here.','Good to see you again! How are you?'][lineIndex]]
     const [name,item]=goods[key],store=supplier(key)==='books'?'Puthighar · Upstairs':'Mamar Fuchka · Ground'
+    const s=g.sleeve.state
+    const label=(bn,en)=>bengali?bn:en
+    let choices=''
+    if(!i&&s.stage!=='book'){
+      if(s.stage==='choose'){
+        choices=button('stitch-blue',label('নীল ফুল','Blue flowers'))+
+          button('stitch-red',label('লাল লতা','Red vine'))
+      }else if(s.stage==='missed'){
+        choices=extra?.voice?.[1]===6?button('stitch-fit',label('হাতায় নকশা দিন','Embroider my sleeves'),'৳80',g.cash<80):
+          button('stitch-price',label('আমার জন্যও করবেন?','Could you make one for me?'))
+      }else if(['reunited','paid'].includes(s.stage)){
+        choices=button('stitch-wear',label('নকশা পরি','Wear the pattern'),'Free')
+      }else choices='<p>'+g.sleeve.step+' · P → City life</p>'
+    }else if(!done){
+      choices='<p>'+name+' · '+item+'<br>'+store+'</p>'+
+        (packed?button('give','Hand over '+item,'+৳'+tip(key)):button('fetch','I’ll bring it · Walk to stall','→'))
+    }
+    const job=['The Embroidered Sleeve','Porter','Tailor’s apprentice'][i]
+    if(i===1||i===2)choices+=button('work',label('কাজের কথা','Ask about '+(i===1?'deliveries':'stitching')))
     el.hidden=false
-    el.innerHTML=`<header><div><small>বাজারের আড্ডা</small><strong>${bengali?bn:en}</strong></div><b>৳${g.cash}</b></header>
-      <div class="bz-keeper">${replay}${words}</div>
-      ${done?'<p>'+notice+'</p>':'<p>'+name+' · '+item+'<br>'+store+'</p>'+
-        (packed?button('give','Hand over '+item,'+৳'+tip(key)):button('fetch','I’ll bring it · Walk to stall','→'))}
-      ${button('back',done?'See you tomorrow':'Maybe later')}`
+    el.innerHTML=`<header><div><small>${job||'বাজারের আড্ডা'}</small><strong>${bengali?bn:en}</strong></div><b>৳${g.cash}</b></header>
+      <div class="bz-keeper">${extra&&!extra.voice?'':replay}<b>${bengali?bn:en}</b><span class="bz-words" aria-live="polite">${captionLine(...words)}</span>${notice?'<em>'+notice+'</em>':''}</div>
+      ${choices}${button('back',label('আবার দেখা হবে','See you later'))}`
+    arrangeChoices(el,'header','.bz-keeper','button[data-deal]')
     el.scrollTop=0
   }
   function show(){
     if(shop.person)return shopper()
-    const bn=g.settings.subtitle==='বাংলা', [name,native,hello,local]=counters[shop.id]
+    const bn=g.settings.subtitle==='বাংলা', [name,native]=counters[shop.id]
     el.hidden=mode==='film'||portrait()
     finder.hidden=!portrait()
     if(el.hidden)return
     const image=saved.get(shop.id)||get(photoKey(shop.id))
     el.innerHTML=`<header><div><small>${shop.bn} · ${stampsText(pass)}</small><strong>${shop.name}</strong></div><b>৳${g.cash}</b></header>
-      <div class="bz-keeper">${replay}<b>${bn?native:name}</b> <span aria-live="polite">${notice||(bn?local:hello)}</span></div>
+      <div class="bz-keeper">${replay}<b>${bn?native:name}</b> <span class="bz-words" aria-live="polite">${dialogue()}</span>${notice?'<em>'+notice+'</em>':''}</div>
       ${details()}
       ${mode==='shop'?'<footer>'+button('camera','Portrait')+(image?button('album','View print'):'')+button('back','Done')+'</footer>':''}`
+    arrangeChoices(el,'header','.bz-keeper',mode==='repair'?null:'.counter-choices>button[data-deal]')
     if(mode==='album'&&image?.startsWith('data:image/jpeg;base64,'))el.querySelector('img').src=image
     el.scrollTop=0
   }
@@ -175,14 +202,29 @@ export function createCounters(g,root,back,shutter,request){
     if(!shop||g.fitting.active)return
     const [type,key]=action.split('-')
     if(type==='back')return close()
+    if(shop.person&&(type==='work'||type==='stitch'&&!shop.index)){
+      const cash=g.cash
+      extra=type==='work'?g.sleeve.askWork(shop.index,pass.gifts[shop.index]===day()):g.sleeve.marketLine(key)
+      if(type==='stitch'){
+        shop.person.userData.setEmbroidery(g.sleeve.state.pattern)
+        if(key==='blue'||key==='red')put('dhaka-sleeve-'+key,shutter())
+      }
+      if(cash>g.cash)counterSale(g,{cost:cash-g.cash,name:'Embroidery',venue:'Rupa · New Market'})
+      if(extra?.voice)voices.speak(...extra.voice)
+      notice=''
+      return shopper()
+    }
     if(type==='give'&&shop.person){
       if(handover(g,pass,shop.index)){
         notice='+৳'+tip(regulars[shop.index][2])+' · +12 followers'
-        put(stampKey,JSON.stringify(pass));g.outings.save();speak(1)
+        put(stampKey,JSON.stringify(pass));g.outings.save()
+        extra=shop.index===0?g.sleeve.marketLine('book'):null
+        if(extra)voices.speak(...extra.voice)
+        else speak(1)
       }
       return shopper()
     }
-    if(type==='replay')return speak(lineIndex)
+    if(type==='replay')return extra?(extra.voice&&voices.speak(...extra.voice)):speak(lineIndex)
     if(type==='read')return speak(4+day()%riddles.length)
     if(type==='camera'){voices.stop();mode='camera';notice=''}
     else if(type==='snap'&&portrait()){
@@ -200,10 +242,16 @@ export function createCounters(g,root,back,shutter,request){
       })
     }else if(type==='pick'){snack=key;speak({fuchka:2,chotpoti:3,sherbet:4}[key])}
     else if(type==='eat'||type==='pack'){
+      const paid=g.cash
       const result=order(g,g.outings.bag,key,type==='pack')
       if(!result)return
       notice=result.receipt||result.error
-      if(result.receipt){save();speak(shop.id==='books'?3:type==='pack'?5:1)}
+      if(result.receipt){
+        const cost=paid-g.cash
+        trade(key,cost)
+        counterSale(g,{name:goods[key][1],cost,venue:shop.name})
+        save();speak(shop.id==='books'?3:type==='pack'?5:1)
+      }
     }else if(type==='repair'){
       speak(2)
       bits=phoneBoard(day());moves=0;mode='repair';notice=''
@@ -227,6 +275,7 @@ export function createCounters(g,root,back,shutter,request){
     if(type==='pad'||type==='seat'||type==='pick')el.querySelector('[data-deal="'+action+'"]')?.focus({preventScroll:true})
   }
   finder.innerHTML=button('snap','Take portrait · E')+button('back','Back')
-  return {visit,close,clear,select,update,get speaking(){return voices.playing},get line(){return lineIndex},served:i=>pass.gifts[i]===day(),get mode(){return mode},get snack(){return snack},
+  function reload(){pass=readPass(get(stampKey))}
+  return {reload,visit,close,clear,select,update,get speaking(){return voices.playing},get line(){return lineIndex},served:i=>pass.gifts[i]===day(),get mode(){return mode},get snack(){return snack},
     get stamps(){return pass.stamps},get count(){return stampsText(pass)}}
 }

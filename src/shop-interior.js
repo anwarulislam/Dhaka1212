@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {outfitControl} from './human-geometry.js'
+import {floorPlan,shopShift} from './shop-shift.js'
 import {vestibule} from './shop-interior-details.js'
 import {shadowKey} from './shop-interior-light.js'
 import {createWalker} from './streetlife-people.js'
@@ -190,15 +192,26 @@ export function createShopInterior(kind,site) {
   const furnish=d.furnish||({tea:teaHouse,tech:byteBazaar,garage:mirpurMotors})[kind]
   const animate=furnish(k,d,scene)
   const displays=shopDisplays(kind)
-  merchandise(k,d,displays)
+  const arrange=merchandise(k,d,displays)
+  const move=floorPlan(k,d,site?.id?site:null)
   k.finish()
-  const keeper=createWalker(site?.keeperId??d.keeper,{portrait:true})
+  const keeper=createWalker(site?.portraitId??site?.keeperId??d.keeper,{portrait:true})
+  if(site?.tint){
+    const dye=outfitControl(keeper.children[0])
+    dye(site.tint)
+    k.own(dye)
+  }
   keeper.position.set(0,.04,-2.545)
   scene.add(keeper)
   const skeleton=keeper.children[0].skeleton
+  const shift=site?.id?shopShift(k,scene,site,keeper):null
+  function stock(items){
+    arrange(items)
+    shift?.receive(items)
+  }
   const eye=new T.Vector3(), focus=new T.Vector3()
-  let seconds=0,gesture=0
-  function update(dt,{x,z,yaw=0,talking=false,speech=0,shape,display},aspect=1.77778){
+  let seconds=0,gesture=0,fanTime=0
+  function update(dt,{x,z,yaw=0,talking=false,speech=0,shape,display,clock,customer,special},aspect=1.77778){
     seconds+=dt
     gesture=T.MathUtils.damp(gesture,talking?1:0,9,dt)
     k.feet.position.set(x,.006,z)
@@ -208,7 +221,9 @@ export function createShopInterior(kind,site) {
     const voice=T.MathUtils.clamp(speech,0,1)
     keeper.userData.serve({time:seconds,dt,attention:gesture,level:voice,focus:face*.24})
     keeper.userData.talk(voice,seconds,shape)
-    animate?.(seconds)
+    const power=shift?.update(dt,{x,z,talking,display,clock,customer})??1
+    fanTime+=dt*(power<.5?0:power)
+    animate?.(fanTime)
     const portrait=aspect<=.90
     k.feet.visible=!display
     if(display){
@@ -230,6 +245,10 @@ export function createShopInterior(kind,site) {
       eye.set(.09+x*.052,1.62,-1.03)
       focus.set(portrait?0:Math.min(1.36,.321*aspect),portrait?.96:1.43,-2.64)
       fov=portrait?70:48
+      if(special){
+        eye.set(.04,1.65,-.83)
+        focus.set(portrait?0:.28*aspect,portrait?.58:1.093,-2.38)
+      }
     }else{
       const sin=Math.sin(yaw),cos=Math.cos(yaw)
       const side=portrait?.395:.72
@@ -252,5 +271,5 @@ export function createShopInterior(kind,site) {
     skeleton.dispose()
     scene.clear()
   }
-  return {scene,camera,displays,update,dispose}
+  return {scene,camera,displays,keeper,move,stock,update,dispose}
 }

@@ -1,3 +1,4 @@
+import {quote,sell} from './shop-economy.js'
 import {diningHall} from './dining-hall.js'
 
 // Fictional businesses, deliberately sited beside playable roads. Rents,
@@ -35,6 +36,7 @@ const recipes={
   coffee:['Flat white','ফ্ল্যাট হোয়াইট','Double espresso with steamed milk',125,8,'coffee'],
   cold:['Iced coffee','আইসড কফি','Coffee, ice and condensed milk',135,9,'iced'],
   lassi:['Sweet lassi','মিষ্টি লাচ্ছি','Chilled yoghurt and rose water',75,12,'iced'],
+  juice:['Mango juice','আমের রস','Kawran mango, crushed ice and fresh mint',75,12,'iced'],
   lemon:['Lebu shorbot','লেবুর শরবত','Fresh lime, mint and black salt',45,6,'iced']
 }
 export const dishes=Object.fromEntries(Object.entries(recipes).map(([id,[name,bn,note,price,health,kind]])=>
@@ -45,10 +47,22 @@ const kitchen={
   mint:'fish khichuri paratha pitha coffee cold cha lemon',
   indigo:'khichuri kacchi singara pitha cold coffee lassi cha'
 }
-export function tableMenu(site){
+export function tableMenu(site,g){
   const list=kitchen[site.style].split(' ').map(id=>dishes[id])
   const special=dishes[site.special]
   if(!list.includes(special))list[special.drink?7:3]=special
-  return list.sort((a,b)=>Number(b.id===site.special)-Number(a.id===site.special))
+  if(site.id==='dine-mohammadpur')list[7]=dishes.juice
+  list.sort((a,b)=>Number(b.id===site.special)-Number(a.id===site.special))
+  return g?list.map(item=>({...item,...quote(g,site.id,item.id,item.price)})):list
+}
+
+// Validate the complete ticket first so a last-minute shortage can't take
+// a drink off the shelf, or earn a meal, without settling the matching bill.
+export function serveOrder(g,site,items){
+  if(!items.length||new Set(items.map(i=>i.id)).size!==items.length)return false
+  const menu=tableMenu(site,g)
+  if(items.some(i=>!menu.find(x=>x.id===i.id)?.left))return false
+  for(const item of items)sell(g,site.id,item.id,item.price)
+  return true
 }
 export const menuPayload=site=>'dhaka1212:menu/'+site.id.slice(5)

@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createLink,encodePose,decodePose,readInvite} from '../src/para-link.js'
+import {encodeAppearance,decodeAppearance} from '../src/appearance-link.js'
+import {decodeLift} from '../src/lift-link.js'
 
 const pose={x:38.5,y:0,z:-773,yaw:1.125,type:'bike',persona:2,speed:13.5}
 const description=[
@@ -21,6 +23,25 @@ test('pose packet round-trips finite numeric fields and discards extra data',()=
   }
   const yaw=decodePose(encodePose({...pose,yaw:40})).yaw
   assert.ok(Math.abs(Math.sin(yaw)-Math.sin(40))<1e-6)
+})
+
+test('cosmetic messages have fixed bounds, omit inventory and are ignored by v1 pose and lift readers',()=>{
+  const look={cut:3,hair:2,dye:0x078262,embroidery:'red'}
+  const data=encodeAppearance(1,{...look,owned:[0,1,3],patterns:['red','blue'],cash:10})
+  assert.equal(data.byteLength,12)
+  assert.deepEqual(decodeAppearance(data),{...look,persona:1})
+  assert.equal(decodePose(data),null)
+  assert.equal(decodeLift(data),null)
+  assert.equal(decodeAppearance(encodePose(pose)),null)
+  assert.deepEqual(decodeAppearance(encodeAppearance(0,{})),{cut:0,hair:0,dye:null,embroidery:null,persona:0})
+  for(const bad of [null,{cut:4},{hair:'2'},{hair:1.5},{dye:0x1000000},{embroidery:'custom'}]){
+    assert.equal(encodeAppearance(0,bad),null)
+  }
+  for(const offset of [0,4,5,6,7,8]){
+    const copy=data.slice(0)
+    new DataView(copy).setUint8(offset,255)
+    assert.equal(decodeAppearance(copy),null)
+  }
 })
 
 test('malformed, non-finite and out-of-range data is never accepted',()=>{
@@ -130,4 +151,33 @@ test('pending ICE gathering rejects on timeout and can be explicitly cancelled',
   link.close()
   await assert.rejects(pending2,/closed/)
   assert.equal(link.state,'offline')
+})
+
+test('optional appearance follows its own persona, repeats after packet loss, and expires on disconnect',async t=>{
+  const link=simulate(t),look={cut:1,hair:2,dye:0x123456,embroidery:'blue'}
+  let now=1200
+  t.mock.method(performance,'now',()=>now)
+  await link.host();await link.accept(response)
+  const {channel}=Peer.latest,messages=[]
+  channel.send=data=>messages.push(data)
+  link.send(pose,null,look)
+  assert.deepEqual(messages.map(v=>v.byteLength),[28,12])
+  channel.receive(messages[0])
+  assert.deepEqual(link.other,pose)
+  assert.equal(link.appearance,null)
+  now+=100
+  link.send(pose,null,look)
+  assert.equal(messages.length,3)
+  now+=1000
+  link.send(pose,null,look)
+  assert.equal(messages.length,5)
+  channel.receive(messages.at(-1))
+  assert.deepEqual(link.appearance,{...look,persona:2})
+  channel.receive(encodePose({...pose,persona:0}))
+  channel.receive(messages.at(-1))
+  assert.equal(link.appearance,null)
+  channel.receive(encodePose(pose))
+  assert.deepEqual(link.appearance,{...look,persona:2})
+  link.close()
+  assert.equal(link.appearance,null)
 })

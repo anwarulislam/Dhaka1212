@@ -6,6 +6,12 @@
 
 An original crime game with an open map of Dhaka and a separate fictional story district. A three-way robbery has gone wrong. Rafi has a passenger’s phone, Nila has a lead, and Babu has disappeared.
 
+## The Living City · 0.16
+
+In the local Web and Electron builds, choose **Explore Dhaka → P → City life → New Market**. Press **M** inside and find **Rupa**. The stitch you choose changes who you look for at Terminal 3. The same phone screen tracks 24 activities around Dhaka.
+
+See the [Living City guide](docs/living-city.md) for the story, clothes, vehicles, assignments and saves. The [shop guide](docs/shops-and-produce.md) covers all 270 mapped doors and a fruit route from Kawran Bazar to a restaurant table. The hosted game and older downloads may differ from this checkout.
+
 ## Flights, Chaka and table service · 0.15
 
 In the Web and Electron development build, open **Explore Dhaka → M** and choose **Flying club**, **Bicycle hire** or **Restaurants & coffee**. Fly from Shahjalal, rent a চাকা bicycle, or sit down at one of 14 restaurants. **Settings → Weather → After rain** shows sunlight on wet asphalt. See the [free-roam guide](docs/sky-and-streets.md) for controls, graphics and limitations.

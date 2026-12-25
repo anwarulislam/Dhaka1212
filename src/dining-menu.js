@@ -2,7 +2,7 @@ import {dishArt} from './dining-art.js'
 import {tableMenu} from './dining-sites.js'
 
 export function menuBook(g,place,submit,close){
-  const {site,number}=place,items=tableMenu(site),house=items[0],picked=new Map()
+  const {site,number}=place,items=tableMenu(site,g),house=items.find(item=>item.left),picked=new Map()
   items.sort((a,b)=>Number(a.drink)-Number(b.drink))
   const total=()=>[...picked.values()].reduce((sum,i)=>sum+i.price,0)
   let root,cursor=0
@@ -11,13 +11,14 @@ export function menuBook(g,place,submit,close){
     const column=drink=>{
       const rows=items.filter(i=>i.drink===drink).map(i=>{
         const index=items.indexOf(i)
-        return '<button class="dn-item" data-dish="'+i.id+'" aria-pressed="false"><span class="dn-marker">'+ (index+1)+'</span>'+dishArt(i)+'<span><b>'+i.name+'</b><span lang="bn">'+i.bn+'</span><small>'+i.note+'</small></span><strong>৳'+i.price+'</strong></button>'
+        const offer=i.left?'৳'+i.price:'Sold out · '+i.delivery
+        return '<button class="dn-item" data-dish="'+i.id+'" '+(i.left?'':'disabled')+' aria-pressed="false"><span class="dn-marker">'+ (index+1)+'</span>'+dishArt(i)+'<span><b>'+i.name+'</b><span lang="bn">'+i.bn+'</span><small>'+i.note+'</small></span><strong>'+offer+'</strong></button>'
       }).join('')
       return '<section><h3>'+(drink?'Coffee & drinks <span>পানীয়</span>':'From the kitchen <span>খাবার</span>')+'</h3>'+rows+'</section>'
     }
     root.innerHTML='<article class="dn-book '+(site.digital?'dn-phone':'dn-paper')+'" aria-label="Table menu">'+
       '<header><div><span>'+site.district+' &nbsp; / &nbsp; Table '+number+' &nbsp; / &nbsp; '+(site.digital?'QR MENU':'MENU CARD')+'</span><h2>'+site.name+' <em>'+site.bn+'</em></h2></div><button class="dn-close" aria-label="Close menu">×</button></header>'+
-      '<div class="dn-lead">House pick &nbsp; <b>'+house.name+'</b> &nbsp; · &nbsp; '+house.note+'</div>'+
+      '<div class="dn-lead">'+(house?'House pick &nbsp; <b>'+house.name+'</b> &nbsp; · &nbsp; '+house.note:'Fresh supplies on the way')+'</div>'+
       '<div class="dn-pages">'+column(false)+column(true)+'</div>'+
       '<footer><div><strong class="dn-bill"></strong><span class="dn-balance"></span></div><button class="dn-order">Order</button></footer></article>'
     root.querySelector('.dn-close').onclick=close
@@ -43,6 +44,7 @@ export function menuBook(g,place,submit,close){
   function choose(index){
     cursor=index
     const item=items[index]
+    if(!item?.left){paint();return}
     if(picked.get(item.drink)===item)picked.delete(item.drink)
     else picked.set(item.drink,item)
     paint()

@@ -3,7 +3,7 @@ import {createLoader} from './kawran-loader.js'
 import {boishakh,printWorkshop} from './boishakh.js'
 import {createRally} from './rally.js'
 import {cityGuide} from './city-guide.js'
-import {offer,debit,savePrint,places,capacity,goods,snackOffer,shareSnack} from './neighbourhood.js'
+import {offer,debit,savePrint,album,places,capacity,goods,snackOffer,shareSnack} from './neighbourhood.js'
 import {createRoofHop} from './roof-hop.js'
 import {createAmbulanceRun} from './ambulance-run.js'
 import {createIftar} from './chawk-iftar.js'
@@ -13,7 +13,10 @@ import {createEvents} from './street-events.js'
 import {createFerry} from './river-service.js'
 import {createTransit} from './transit.js'
 import {campusIdentity} from './landmark-crowd.js'
-import {tours,itinerary,snacks,bookChoices,homes,produce,price,fleet,readLife} from './city-errands.js'
+import {tours,itinerary,snacks,bookChoices,homes,produce,price,fleet,readLife,consignment,dispatchChoice} from './city-errands.js'
+import {streetDust,rideStorage,condition} from './ride-condition.js'
+import {assignmentScene} from './assignment-scene.js'
+import {remember} from './para-life.js'
 import {startGame} from './courtyard-games.js'
 import './outings.css'
 const money=n=>'৳'+n.toLocaleString('en-US')
@@ -40,6 +43,7 @@ export function createOutings(g,scene,cam,panel){
   const iftar=createIftar(g,scene)
   const hop=g.roofHop=createRoofHop(g)
   const ambulance=createAmbulanceRun(g,scene)
+  const assignments=assignmentScene(scene)
   const tower=buildingLift(g,scene,sites.get('gulshan'))
   const apartments=createHomes(g,scene)
   const events=g.events=createEvents(g,scene)
@@ -49,15 +53,15 @@ export function createOutings(g,scene,cam,panel){
   const guide=cityGuide(g,cam,sites,{open,close:()=>close(),show,option,save,go,blocked,note:v=>{notice=v},get:()=>state,here})
   const rally=g.rally=createRally(g,scene,{get:()=>state,save,open,close:()=>close(),blocked,show,option})
   function recordRide(car){
-    if(!car?.owned)return
-    const {paint,damage,tune,tyres}=car
-    state.garage[car.type]={paint,damage,tune,tyres}
+    const garage=state&&rideStorage(state,car)
+    if(!garage)return
+    garage[car.type]=condition(car)
+    if(car.starter)garage[car.type].swatch=car.swatch
     save()
   }
   const busy=()=>!!(active||rally.active||transit.active||ferry.active||events.active)
   function save(){
     g.saveWallet()
-    try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}
   }
   function reset(){
     quiet();rally.reset();loader.reset();hop.reset();ambulance.reset();transit.reset();ferry.reset();events.reset()
@@ -65,7 +69,7 @@ export function createOutings(g,scene,cam,panel){
     try{raw=localStorage.getItem(storageKey)}catch{}
     state=readLife(raw)
     state.stamps=[...new Set(state.stamps)].filter(id=>sites.get(id)?.university)
-    guide.reset();active=person=lastPlace=task=null
+    guide.reset();assignments.clear();g.exposure=active=person=lastPlace=task=null
     notice='';page='near';since=seen=0
   }
   function open(section){
@@ -198,7 +202,20 @@ export function createOutings(g,scene,cam,panel){
   }
   function update(dt){
     rally.update(dt)
-    loader.update(dt,active,step,task);fair(active?.id==='boishakh')
+    const car=g.body
+    if(g.type!=='foot'&&car?.obj?.userData.setDirt&&Math.abs(g.speed)>.01){
+      const old=car.dirt||0
+      car.dirt=streetDust(old,g.speed,dt,g.clock.wet)
+      car.obj.userData.setDirt(car.dirt)
+      const garage=rideStorage(state,car)
+      if(garage){
+        // Keep the live garage exact without rewriting local storage each frame.
+        if(!garage[car.type]||Math.floor(20*old)!==Math.floor(20*car.dirt))recordRide(car)
+        else garage[car.type].dirt=car.dirt
+      }
+    }
+    assignments.update(g,task,active?.round)
+    loader.update(dt,active,step,task);fair(active?.id==='boishakh'||active?.id==='rare')
     iftar(dt,active?.id==='rush')
     apartments.update(dt,state);tower.update(state)
     events.update(dt,!rally.active&&!g.landmarks.remote&&!active&&!ferry.active&&!transit.active&&!state.cargo)
@@ -228,6 +245,7 @@ export function createOutings(g,scene,cam,panel){
     if(state.staff&&(since+=dt)>120){since=0;g.cash+=75;save();g.post('Chawk Bazar • Your stall earned ৳75')}
   }
   function cancel(){
+    assignments.clear()
     rally.reset()
     loader.reset()
     ambulance.reset()
@@ -242,6 +260,14 @@ export function createOutings(g,scene,cam,panel){
     let title=tabs[page]||'Dhaka',caption='Free roam',note=''
     if(rally.render(page)||guide.render(page,board))return
     guide.rowsFor(page,rows)
+    if(page==='assignment'&&active&&task){
+      const choice=dispatchChoice(task,active.round)
+      const report=task.kind==='report'
+      for(const [i,[headline,detail]] of choice.answers.entries())rows.push(option('dispatch-'+i,headline,detail,report?'File':'Give'))
+      show(choice.title,active.name,choice.note,rows,report?'<div class="prints evidence"></div>':'')
+      if(report)album(board,sites,['farmgate'])
+      return
+    }
     if(page==='sky'){
       title='Lake & Sky';caption='Lift';note=task?.kind==='officeLift'?task.label:'Select your floor.'
       for(const [i,[y,label,description]] of levels.entries()){
@@ -327,7 +353,7 @@ export function createOutings(g,scene,cam,panel){
       }
       for(const [id,label,cost] of fleet){
         const owned=state.rides.includes(id)
-        rows.push(option('ride-'+id,owned?'Collect '+label:label,owned?[Math.round(100-(state.garage[id]?.damage||0)*100)+'% condition',state.garage[id]?.tune?'Tuned':'',state.garage[id]?.tyres?'Monsoon tyres':'',state.garage[id]?.paint?'Custom paint':''].filter(Boolean).join(' · '):'Buy permanent access and take the keys.',owned?'Drive':money(cost),blocked()||!owned&&g.cash<cost))
+        rows.push(option('ride-'+id,owned?'Collect '+label:label,owned?[Math.round(100-(state.garage[id]?.damage||0)*100)+'% condition',Math.round(100-(state.garage[id]?.dirt||0)*100)+'% clean',state.garage[id]?.tune?'Tuned':'',state.garage[id]?.tyres?'Monsoon tyres':'',state.garage[id]?.paint?'Custom paint':''].filter(Boolean).join(' · '):'Buy permanent access and take the keys.',owned?'Drive':money(cost),blocked()||!owned&&g.cash<cost))
       }
     }else if(page==='stats'){
       title='Journal';caption='Records'
@@ -353,6 +379,7 @@ export function createOutings(g,scene,cam,panel){
       rows.push(option('tip','Any local tips?','Ask about an activity nearby.'))
       rows.push(option('tea','Share a cup of tea','Raise your health and get to know '+name+'.','৳15',g.cash<15))
       const snack=snackOffer(state,person,g.clock.ordinal)
+      if(snack.flowers)rows.push(option('give-'+snack.flowers,'Gift '+goods[snack.flowers][1],snack.description,'From bag'))
       if(snack.item)rows.push(option('give-'+snack.item,'Offer '+goods[snack.item][1],snack.description,snack.item===snack.favourite?'+1 connection':'From bag'))
       else rows.push(option('taste','Food from your bag',snack.description,'Daily',true))
       if(site.id==='tsc')rows.push(option('play-carrom','Play carrom','Six strokes at the courtyard board.','Play',blocked()))
@@ -436,7 +463,7 @@ export function createOutings(g,scene,cam,panel){
     if(blocked()||state.cargo)return false
     const site=sites.get(id)
     if(!site)return false
-    if(!at(id)||g.type!=='foot'||g.pos.y>1)g.fastTravel(site.target)
+    if(!at(id)||g.type!=='foot'||g.pos.y>1)return !!g.fastTravel(site.target)
     return true
   }
   function reward(id,amount,title){
@@ -448,21 +475,30 @@ export function createOutings(g,scene,cam,panel){
   function setStop(){
     task=active.stops[step]
     if(!task){
-      const {id,pay,penalty,name}=active
+      const {id,pay,penalty,name,round}=active
+      if(id==='investigation'){
+        const {short}=consignment(round)
+        const headline='Nila reports from Farmgate · '+short+(short===1?' crate':' crates')+' unaccounted for'
+        remember(g.ledger.press,headline)
+        g.post(headline)
+      }
       cancel();reward(id,Math.max(95,pay-penalty),name)
       if(id==='shift')g.playLine?.('farah',4)
       if(id==='book')g.playLine?.('iqbal',3)
       return
     }
+    assignments.update(g,task,active.round)
     g.waypoint=g.target=task;g.pathTime=0
     g.alert(task.label+'  ·  '+task.name,3)
   }
   function start(id){
     const tour=tours.find(t=>t.id===id)
-    if(!tour||!go(tour.start))return
+    if(!tour||g.alap?.busy||g.friend?.riding||g.roofHop?.active||!go(tour.start))return false
     const round=state.wins[id]||0
     step=0;active={...tour,began:g.time,round,stops:itinerary(id,sites,round),penalty:0}
-    if(id==='ambulance'&&!ambulance.start(active.stops)){cancel();return}
+    if(id==='ambulance'&&!ambulance.start(active.stops)){cancel();return false}
+    if(id==='investigation'){g.persona=1;g.playLine?.('nila',3)}
+    if(id==='relief')g.exposure='Monsoon'
     if(active.stops[0].kind==='photo'){g.persona=1;g.playLine('nila',tour.start==='curzon'?1:0)}
     if(id==='shift'){g.calendar.skip(g.time,21);g.playLine?.('farah',0)}
     if(id==='rush'){g.calendar.skip(g.time,(g.clock.sunset-tour.limit*.5)/60);g.playLine?.('babu',0)}
@@ -472,6 +508,7 @@ export function createOutings(g,scene,cam,panel){
     if(id==='courier')g.calendar.skip(g.time,5.75)
     if(id==='book')g.playLine?.('nila',2)
     setStop()
+    return true
   }
   function next(){
     step++
@@ -483,6 +520,10 @@ export function createOutings(g,scene,cam,panel){
       return
     }
     if(!task||g.type!=='foot'||distance(g.pos,task)>3.3||Math.abs(g.pos.y-task.y)>1.2)return
+    if(active.id==='investigation'&&g.persona!==1)return g.alert('Switch to Nila · 2')
+    if(task.kind==='dispatch')g.banner('কারওয়ান বাজার · Dispatch note',consignment(active.round).issued+' crates sent · Count the delivery at Farmgate',5)
+    if(task.kind==='supplies')g.banner('দুই পরিবারের জন্য · Two parcels','Dry food and bedding · Follow the route to the first shelter',5)
+    if(task.kind==='report'||task.kind==='relief')return open('assignment')
     if(task.kind==='print')return open('press')
     if(task.kind==='loader'&&!loader.interact(task,active))return
     if(task.kind==='officeLift'){
@@ -534,8 +575,9 @@ export function createOutings(g,scene,cam,panel){
   }
   function takePhoto(yaw){
     if(task?.kind!=='photo'||g.type!=='foot'||distance(g.pos,task)>4.5)return false
+    if(active.id==='investigation'&&g.persona!==1){g.alert('Switch to Nila · 2');return false}
     if(!correctLight()){g.alert('Go to the marker and press E to wait for '+task.light);return false}
-    if(Math.cos(yaw-task.yaw)<(task.light?.98:.78)){g.alert('Turn toward the building and try again.');return false}
+    if(Math.cos(yaw-task.yaw)<(task.light||task.shoot ? .98 : .78)){g.alert('Face the marked subject and try again.');return false}
     savePrint(task.site,g.canvas,g.clock)
     g.exposure=null
     if(!state.photos.includes(task.site))state.photos.push(task.site)
@@ -544,6 +586,15 @@ export function createOutings(g,scene,cam,panel){
   }
   function select(id){
     if(rally.select(id))return
+    if(page==='assignment'&&/^dispatch-[0-2]$/.test(id)&&active&&task){
+      const choice=dispatchChoice(task,active.round)
+      if(!choice?.answers[Number(id.at(-1))]?.[2]){
+        notice=(task.kind==='report'?'Check the photograph again.':'Ask what the family needs.')+' · −৳25'
+        active.penalty+=25
+        return open('assignment')
+      }
+      close();next();return
+    }
     if(id==='exhibit'&&here()?.remote){
       const a=here(),[x,y,z]=a.gallery
       g.waypoint=g.target={...a.world([x,z]),y,name:a.subject,exhibit:true,activity:true};g.pathTime=0
@@ -697,6 +748,7 @@ export function createOutings(g,scene,cam,panel){
       const tips=tours.filter(t=>t.start===site.id)
       if(gift){
         notice=name+(gift==='favourite'?' · আমার সবচেয়ে পছন্দের! · +1 connection':' · ধন্যবাদ! · Thanks for sharing.')
+        if(gift==='flowers')notice=name+' · ফুলগুলো খুব সুন্দর! · I’ll put these by my window.'
         if(gift==='favourite')g.contacts++
       }else if(id==='favour'&&contact>=3&&state.favours[key]!==g.clock.ordinal){
         if(person.role==='medic'){g.health=100;notice=name+' · You’re all patched up.'}
@@ -744,8 +796,8 @@ export function createOutings(g,scene,cam,panel){
     if(g.waypoint?.place)return places.find(a=>a.id===g.waypoint.place)?.hint
     return state?.cargo?'Carry the crate to another market · G → Trade':''
   }
-  return {reset,update,render,prompt,interact,cancel,recordRide,blocked:(x,z)=>rally.blocked(x,z)||tower.blocked(x,z)||events.blocked?.(x,z),stand:guide.stand,seated:guide.seated,
-    get portfolio(){return state},get carryingBag(){return Object.values(state.bag).some(n=>n>0)},get bag(){return state.bag},save,
+  return {reset,update,render,prompt,interact,cancel,recordRide,start,blocked:(x,z)=>rally.blocked(x,z)||tower.blocked(x,z)||events.blocked?.(x,z),stand:guide.stand,seated:guide.seated,
+    get portfolio(){return state},get carryingBag(){return active?.id==='relief'&&step>0||Object.values(state.bag).some(n=>n>0)},get bag(){return state.bag},save,
     getHair:i=>state.hair[i]||0,
     setHair(i,index){
       if(!Number.isInteger(index)||index<0||index>2||!g.playerActors[i])return

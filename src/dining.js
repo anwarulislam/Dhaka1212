@@ -1,5 +1,6 @@
 import {tables,chairOffset} from './dining-hall.js'
-import {tableMenu,menuPayload} from './dining-sites.js'
+import {counterSale} from './cinematic.js'
+import {tableMenu,menuPayload,serveOrder} from './dining-sites.js'
 import {tableService} from './dining-service.js'
 import {menuBook} from './dining-menu.js'
 
@@ -63,8 +64,8 @@ export function createDining(g,scene,actors,cam,panel){
   }
   function submit(ids){
     if(!menu||!seated()||order||!Array.isArray(ids)||!ids.length||ids.length>2)return false
-    const items=tableMenu(place.site).filter(item=>ids.includes(item.id))
-    if(items.length!==ids.length||new Set(items.map(i=>i.drink)).size!==items.length)return false
+    const items=tableMenu(place.site,g).filter(item=>ids.includes(item.id))
+    if(items.length!==ids.length||items.some(i=>!i.left)||new Set(items.map(i=>i.drink)).size!==items.length)return false
     items.sort((a,b)=>Number(a.drink)-Number(b.drink))
     const cost=items.reduce((sum,item)=>sum+item.price,0)
     if(g.cash<cost)return false
@@ -82,7 +83,9 @@ export function createDining(g,scene,actors,cam,panel){
     // Settle on consumption. Aborted visits never retain a meal benefit
     // or charge. Re-check the balance after any simultaneous job payout.
     if(g.cash<bill.cost){g.alert('Not enough cash for this order');return}
+    if(!serveOrder(g,place.site,bill.items))return g.alert('Kitchen sold out · Please choose again')
     g.cash-=bill.cost
+    counterSale(g,{...bill,venue:place.site.name+' · '+place.number})
     const old=g.health??100
     g.health=Math.min(100,old+bill.items.reduce((n,i)=>n+i.health,0))
     if(bill.items.some(i=>i.drink))g.energyUntil=Math.max(g.energyUntil||0,g.time+95)

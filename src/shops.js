@@ -1,10 +1,16 @@
+import {specials,specialCounter} from './shop-specials.js'
+import {shelfList,sell} from './shop-economy.js'
+import {createProduce} from './shop-produce.js'
+import {captionLine,counterSale,arrangeChoices,selectReply} from './cinematic.js'
+import {tradeScene} from './counter-trade.js'
 import {roller} from './poth-market.js'
 import {shoppingBag,carryingBag} from './poth-state.js'
 import {newLedger} from './para-life.js'
 import {nextOpening} from './dhaka-calendar.js'
 import {Vector3} from 'three'
 import {createWalker} from './streetlife.js'
-import {shopSites,purchase,finishes,swatches,deliveryOffer,unavailable,loadWallet,saveWallet} from './shop-stock.js'
+import {shopSites,purchase,finishes,swatches,deliveryOffer,unavailable,loadWallet} from './shop-stock.js'
+import {autosaveWorld} from './world-saves.js'
 import {storefront} from './shopfront.js'
 import {createShopInterior} from './shop-interior.js'
 import {lines} from './shop-lines.js'
@@ -37,13 +43,16 @@ export function createShops(g,scene,actors,renderer,cam){
   hud.appendChild(business)
   const find=key=>business.querySelector('.'+key)
   const marker=find('store-marker'),tag=find('nameplate'),visit=find('visit'),counter=find('counter'),talk=find('clerk'),gear=find('equipment')
-  const voices=shopVoices(g,find('live-caption'))
+  const trade=tradeScene()
+  const produce=createProduce(g,scene,renderer,cam,business)
+  const live=find('live-caption'),voices=shopVoices(g,live)
   const sites=shopSites(g.city)
   // One reusable facade per chain. Every district has its own real parcel.
   const fronts=new Map(),visible=new Map()
   const point=new Vector3()
+  let special=null
   let repeat=false,buyer,walking=false,chat=false,barter=false
-  let current=null,shop=null,room,nearest,ride,lastSave='',lastTick,notice,job,selected=0
+  let current=null,shop=null,room,nearest,ride,saveFailed=false,lastTick,notice,job,selected=0
   const sides=find('browse-sides')
   let body,yaw,localTime,talking=false,display=null
   const text=(el,value)=>{if(el.innerHTML!==value)el.innerHTML=value}
@@ -57,10 +66,13 @@ export function createShops(g,scene,actors,renderer,cam){
       g.ledger.lastDay=g.clock.ordinal
       g.ledger.lastMinute=Math.floor(g.clock.minute)
     }
-    const data=saveWallet(g)
-    if(data!==lastSave){
-      try{localStorage.setItem(wallet,data)}catch{}
-      lastSave=data
+    try{
+      autosaveWorld(g)
+      if(saveFailed)g.alert('Autosave resumed')
+      saveFailed=false
+    }catch{
+      if(!saveFailed)g.alert('Autosave unavailable · Check storage or use P → Saves',5)
+      saveFailed=true
     }
   }
   window.addEventListener('pagehide',save)
@@ -71,10 +83,10 @@ export function createShops(g,scene,actors,renderer,cam){
     let ledger
     try{ledger=JSON.parse(data)?.ledger}catch{}
     g.ledger=newLedger(ledger);g.mealQueued=null
-    Object.assign(g,{visited:[],outfits:[null,null,null]},loadWallet(data,500),{lastRide:null,delivery:null,energyUntil:0})
+    Object.assign(g,{supply:{},visited:[],outfits:[null,null,null]},loadWallet(data,500),{lastRide:null,delivery:null,energyUntil:0})
     actors.forEach((a,i)=>a.userData.setOutfit(g.outfits[i]))
     marker.hidden=gear.hidden=visit.hidden=true
-    nearest=null;lastTick=-1;lastSave='';lastPass=-10
+    nearest=null;lastTick=-1;saveFailed=false;lastPass=-10
   }
   function closed(site){
     const hour=nextOpening(site,g.clock)
@@ -112,7 +124,9 @@ export function createShops(g,scene,actors,renderer,cam){
     if(opening!=null){
       if(g.outings?.busy)return g.alert('Closed · Finish your activity before waiting')
       g.calendar.skip(g.time,opening)
-      g.alert(nearest.name+' · Open now')
+      g.clock=g.calendar.update(g,0)
+      g.alert(nearest.name+' · '+(closed(nearest)||'Open now'))
+      save()
       transition()
       return
     }
@@ -142,6 +156,7 @@ export function createShops(g,scene,actors,renderer,cam){
     body.position.set(0,0,2.35);body.rotation.y=0
     const customer=g.ledger.merchants[site.id]
     barter=!!(customer?.orders>=3&&customer.bad<g.clock.ordinal-1)
+    room.stock(shelfList(g,shop,barter))
     yaw=localTime=0;selected=0;talking=false
     notice=greeting();job=deliveryOffer(g,shop)
     business.style.setProperty('--store',shop.color)
@@ -154,7 +169,10 @@ export function createShops(g,scene,actors,renderer,cam){
     transition()
   }
   function leave(silent=false){
+    if(produce.inside)return produce.leave()
     if(!current)return
+    special?.dispose();special=null
+    trade.clear()
     g.clearKeys()
     voices.stop()
     scene.add(body);body.position.copy(g.pos);body.rotation.y=g.yaw;body.visible=true
@@ -169,81 +187,136 @@ export function createShops(g,scene,actors,renderer,cam){
     }
     save()
   }
-  function line(index){return lines[shop.kind][index][g.settings.subtitle==='বাংলা'?2:3]}
+  function line(index){return captionLine(...lines[shop.kind][index].slice(2))}
   function greeting(){
     if(!repeat)return line(0)
-    const bn=g.settings.subtitle==='বাংলা'
     const h=g.ledger?.merchants[shop.id]
-    if(h?.bad&&h.bad>=g.clock.ordinal-1)return bn?'সেদিন দোকানের সামনে কী কাণ্ডটাই না করলেন! আজকে দরদাম নাই।':'After that trouble outside my door? No discounts today.'
-    if(h?.orders>=3)return bn?'নিয়মিত খদ্দের, আপনার জন্য দাম কম।':'A regular! I saved your usual discount.'
-    if(g.rep>=600)return bn?'আপনাকে তো খবরে দেখেছি!':'I’ve seen you in the news!'
-    const regular=bn?'আবার এলেন! ':'Welcome back! '
-    return regular+(shop.kind==='garage'&&ride&&!bn?'How is the '+ride.type+' running?':line(0))
+    if(h?.bad&&h.bad>=g.clock.ordinal-1)return captionLine('সেদিন দোকানের সামনে কী কাণ্ডটাই না করলেন! আজকে দরদাম নাই।','After that trouble outside my door? No discounts today.')
+    if(h?.orders>=3)return captionLine('নিয়মিত খদ্দের, আপনার জন্য দাম কম।','A regular! I saved your usual discount.')
+    if(g.rep>=600)return captionLine('আপনাকে তো খবরে দেখেছি!','I’ve seen you in the news!')
+    if(shop.kind==='garage'&&ride)return captionLine('আবার এলেন! গাড়ি কেমন চলছে?','Welcome back! How is the '+ride.type+' running?')
+    const [,,bn,en]=lines[shop.kind][0]
+    return captionLine('আবার এলেন! '+bn,'Welcome back! '+en)
   }
-  function menuStock(){
-    if(!barter)return shop
-    return {...shop,stock:shop.stock.map(([id,name,price,desc])=>[id,name,Math.round(price*.9),desc])}
+  function availability(id,info){
+    return info.left?unavailable(g,shop.kind,id,ride):'Sold out · '+info.delivery
+  }
+  function stockNote(note,info){
+    if(!Number.isFinite(info.left))return note
+    return note+' · '+(info.left?info.left+' left':'Delivery '+info.delivery)
+  }
+  function customer(index){
+    if(talking)return false
+    const items=shelfList(g,shop).filter(([, , , ,q])=>q.left&&Number.isFinite(q.left))
+    if(!items.length)return false
+    const [id,,price]=items[index%items.length]
+    if(!sell(g,shop.id,id,price))return false
+    room.stock(shelfList(g,shop,barter))
+    save()
+    return true
   }
   function purchaseMenu(){
     if(!talking)return
-    const oldScroll=counter.scrollTop
+    const oldScroll=counter.hidden?0:counter.querySelector('.counter-choices')?.scrollTop||0
+    function arrange(){
+      arrangeChoices(counter,'.check-head','.clerk-line,.shelf-note','.stock,.conversation button')
+      counter.append(live)
+      const list=counter.querySelector('.counter-choices')
+      list.scrollTop=oldScroll
+    }
+    if(special){
+      counter.innerHTML=special.render()
+      arrange()
+      return
+    }
     const bn=g.settings.subtitle==='বাংলা'
     counter.classList.toggle('receipt',notice.includes('Paid ')||notice.includes('Short by')||notice.includes('Already wearing'))
-    const items=menuStock().stock
-    const itemButtons=items.map(([id,name,price,description])=>{
-      const lock=unavailable(g,shop.kind,id,ride)
-      return `<button class="stock" data-buy="${id}" ${lock?'disabled':''}><span><strong>${name}</strong><small>${description}</small></span><b>${lock||money(price)}</b></button>`
+    const items=shelfList(g,shop,barter)
+    room.stock(items)
+    const extra=specials[shop.kind]
+    const more=extra?'<button class="stock" data-special="open"><span>'+extra[0]+'</span><b>Browse</b></button>':''
+    const empty=items.find(i=>!i[4].left&&(!display||display.id===i[0]))
+    const wait=empty&&!g.outings.busy?'<button class="stock" data-restock><span>Wait for delivery</span><b>'+empty[4].delivery+'</b></button>':''
+    const itemButtons=items.map(([id,name,price,description,info])=>{
+      const lock=availability(id,info)
+      return `<button class="stock" data-buy="${id}" ${lock?'disabled':''}><span><strong>${name}</strong><small>${stockNote(description,info)}</small></span><b>${lock||money(price)}</b></button>`
     }).join('')
     const palette=shop.kind==='tailor'?swatches:finishes
     const paint=shop.kind==='tailor'||shop.kind==='garage'&&ride?.obj.userData.setPaint?`<div class="colors">${palette.map(([name,color],i)=>`<button style="--paint:#${color.toString(16).padStart(6,'0')}" data-paint="${i}" aria-label="${name}" aria-pressed="${selected===i}"></button>`).join('')}${palette[selected][0]}</div>`:''
     counter.classList.toggle('inspecting',!!display)
     if(display){
-      const [id,name,cost,benefit]=items.find(item=>item[0]===display.id)
-      const lock=unavailable(g,shop.kind,id,ride)
+      const [id,name,cost,benefit,info]=items.find(item=>item[0]===display.id)
+      const lock=availability(id,info)
       counter.innerHTML=`<div class="check-head"><div><small>${shop.name} · ${display.bn}</small><strong>${name}</strong></div><b>${money(g.cash)}</b></div>
-        <div class="shelf-note">${display.note}</div>
-        <div class="balance">${benefit}</div>
+        <div class="shelf-note"><b>${display.bn} · ${lock||money(cost)}</b><span>${display.note}</span></div>
+        <div class="balance">${stockNote(benefit,info)}</div>
         ${id==='paint'||id==='dye'?paint:''}
         ${shop.kind==='tailor'?'<button class="stock" data-try><strong>Fitting room · পোশাক</strong><b>Try on</b></button>':''}
         <button class="stock shelf-pay" data-buy="${id}" ${lock?'disabled':''}><strong>${barter?'Buy · 10% off':'Buy'}</strong><b>${lock||money(cost)}</b></button>
-        <div class="shelf-receipt" aria-live="polite">${notice}</div>
+        ${wait}<div class="shelf-receipt" aria-live="polite">${notice}</div>
         <div class="shop-actions"><button data-clerk>Meet ${shop.keeper}</button><button data-back>Done</button></div>`
-      counter.scrollTop=oldScroll
+      arrange()
       return
     }
-    counter.innerHTML=`<div class="check-head"><div><small>${shop.bn}</small><strong>${shop.name}</strong></div><b>${money(g.cash)}</b></div>
+    counter.innerHTML=`<div class="check-head"><div><small>${shop.bn} / ${shop.area}</small><strong>${shop.name}</strong></div><b>${money(g.cash)}</b></div>
       <div class="clerk-line" data-store="${shop.area}" aria-live="polite"><b>${shop.keeper}</b> <span>${notice}</span></div>
-      <div class="balance">${shop.kind==='garage'?(ride?ride.type+'  •  Condition '+Math.round(100-100*(ride.damage||0))+'%':'Park your ride by the door'):'Health '+Math.ceil(g.health)+' / 100  •  Connections '+g.contacts}</div>
+      <div class="balance">${shop.kind==='garage'?(ride?ride.type+'  •  Condition '+Math.round(100-100*(ride.damage||0))+'% · '+Math.round(100-100*(ride.dirt||0))+'% clean':'Park your ride by the door'):'Health '+Math.ceil(g.health)+' / 100  •  Connections '+g.contacts}</div>
       ${chat?`<div class="conversation">
         <button data-question="local">${bn?'এলাকার খবর কী?':'What’s happening nearby?'}</button>
         <button data-question="discount">${bn?'দামটা একটু কমাবেন?':'Can you do a better price?'}</button>
         <button data-question="work">${bn?'কিছু পাঠাবেন?':'Anything to deliver?'}</button>
         ${shop.kind==='hotel'?'':'<button data-question="special">'+(bn?'ভালো কী আছে?':'What do you recommend?')+'</button>'}
         <button data-question="hello">${bn?'কেমন আছেন?':'Say hello'}</button>
-      </div>`:(shop.kind==='tailor'?'<button class="stock" data-try><span><strong>Fitting room · পোশাক</strong><small>Try on cuts and colours in the mirror</small></span><b>Preview</b></button>':'')+itemButtons+paint}
+      </div>`:(shop.kind==='tailor'?'<button class="stock" data-try><span><strong>Fitting room · পোশাক</strong><small>Try on cuts and colours in the mirror</small></span><b>Preview</b></button>':'')+itemButtons+paint+more+wait}
       <div class="shop-actions"><button data-tip>${chat?'Shop':'Talk'}</button>${job?`<button data-job>Deliver ${job.metres} m · +${money(job.pay)}</button>`:''}<button data-back>Done</button></div>`
-    counter.scrollTop=oldScroll
+    arrange()
   }
   function browse(open,shelf=null){
+    special?.dispose();special=null
     g.clearKeys();walking=false;chat=false;talking=open;counter.hidden=!open
     hud.classList.toggle('browsing',open)
     display=shelf;body.visible=!display
     if(display){
       voices.stop()
       body.rotation.y=-display.side*Math.PI/2
-      notice='';purchaseMenu();counter.scrollTop=0
+      notice='';purchaseMenu();counter.querySelector('.counter-choices').scrollTop=0
       return
     }
     if(open){
-      notice=greeting();purchaseMenu();counter.scrollTop=0
+      notice=greeting();purchaseMenu();counter.querySelector('.counter-choices').scrollTop=0
       body.rotation.y=0
       voices.exchange(shop,0,0)
     }else voices.stop()
   }
   counter.onclick=e=>{
+    if(produce.inside)return produce.click(e)
     const button=e.target.closest('button')
     if(!button||button.disabled||!talking)return
     const data=button.dataset
+    if('restock' in data&&!g.outings.busy){
+      const empty=shelfList(g,shop).find(i=>!i[4].left)
+      if(!empty)return
+      g.calendar.skip(g.time,empty[4].next/60)
+      g.clock=g.calendar.update(g,0)
+      save()
+      if(nextOpening(shop,g.clock)!=null){
+        leave()
+        return g.alert('Shop closed during delivery · Return during opening hours')
+      }
+      notice=captionLine('মাল এসে গেছে।','Fresh delivery · '+g.clock.stamp)
+      voices.stop();purchaseMenu()
+      return
+    }
+    if(data.special){
+      if(data.special==='open'){
+        voices.stop();trade.clear()
+        special=specialCounter(g,shop,room,barter)
+      }else if(data.special==='close'){
+        special?.dispose();special=null
+      }else special?.select(data.special)
+      purchaseMenu()
+      return
+    }
     if('back' in data)return browse(false)
     if('clerk' in data){browse(false);advanceToCounter();return}
     if('try' in data&&shop.kind==='tailor'){
@@ -266,7 +339,7 @@ export function createShops(g,scene,actors,renderer,cam){
       g.post('City Courier • Take the parcel to '+job.name+' for '+money(job.pay)+'.')
       leave();return
     }
-    if('tip' in data){chat=!chat;notice=chat?(g.settings.subtitle==='বাংলা'?'কী জানতে চান?':'What would you like to know?'):greeting()}
+    if('tip' in data){chat=!chat;notice=chat?captionLine('কী জানতে চান?','What would you like to know?'):greeting()}
     if(data.question){
       const regular=(g.ledger.merchants[shop.id]?.bad||0)<g.clock.ordinal-1&&(repeat||g.persona===2||g.drops>=2||g.perks.includes('guide'))
       const [q,a]={local:[1,1],discount:[2,regular?2:3],work:[3,4],special:[4,5],hello:[0,0]}[data.question]
@@ -276,13 +349,17 @@ export function createShops(g,scene,actors,renderer,cam){
     }
     if('paint' in data){selected=Number(data.paint);if(display)notice=''}
     if(data.buy){
-      const result=purchase(g,menuStock(),data.buy,ride,selected)
+      const result=purchase(g,shop,data.buy,ride,selected,barter)
       notice=result.error||'ধন্যবাদ! '+result.name+'  ·  Paid '+money(result.cost)
       if(!result.error){
         if(data.buy==='dye'||data.buy==='original')body.userData.setOutfit(g.outfits[g.persona])
-        if(shop.kind==='hotel')g.applySettings()
+        if(shop.kind==='hotel'){g.applySettings();g.clock=g.calendar.update(g,0)}
         if(['dispatch','atlas','gift'].includes(data.buy))job=deliveryOffer(g,shop)
-        if(!display)voices.exchange(shop,5,6)
+        if(!display){
+          trade.start(room.scene,room.keeper,data.buy,result.cost)
+          voices.exchange(shop,5,6)
+        }
+        counterSale(g,result)
         const history=g.ledger.merchants[shop.id]??={orders:0,bad:0,spent:0}
         shoppingBag(g,data.buy)
         history.orders++;history.spent+=result.cost;history.day=g.clock.ordinal
@@ -294,15 +371,18 @@ export function createShops(g,scene,actors,renderer,cam){
     purchaseMenu()
   }
   function input(code){
+    if(produce.inside)return produce.input(code)
+    if(code==='Escape'&&special){special.dispose();special=null;purchaseMenu();return}
     if(code==='Escape'){if(talking)browse(false);else leave();return}
     if(talking&&code!=='KeyE'){
+      if(selectReply(counter,code))return
       const choices=[...counter.querySelectorAll('button:enabled')]
       const index=choices.indexOf(document.activeElement)
       const previous=['ArrowUp','ArrowLeft','KeyW','KeyA'].includes(code)
       if(previous||['ArrowDown','ArrowRight','KeyS','KeyD','Tab'].includes(code)){
         const next=index<0?(previous?choices.length-1:0):(index+(previous?-1:1)+choices.length)%choices.length
         choices[next].focus()
-      }else if(index>=0&&(code==='Enter'||code==='Space'))choices[index].click()
+      }else if(code==='Enter'||code==='Space')(choices[index]||choices[0])?.click()
       return
     }
     if(!talking&&room.displays.length&&(code==='KeyQ'||code==='KeyR')){
@@ -335,6 +415,7 @@ export function createShops(g,scene,actors,renderer,cam){
   }
   let questionAge=0
   function frame(dt){
+    if(produce.inside)return produce.frame(dt)
     localTime+=dt
     const p=body.position,x=p.x,z=p.z
     const key=code=>Number(g.keys.has(code))
@@ -344,8 +425,7 @@ export function createShops(g,scene,actors,renderer,cam){
     if((v||h||walking)&&!talking){
       const a=walking?Math.atan2(p.x-walking.x,p.z-walking.z):yaw+Math.atan2(h,v)
       body.rotation.y+=Math.atan2(Math.sin(a-body.rotation.y),Math.cos(a-body.rotation.y))*(1-Math.exp(-dt*17))
-      p.x=clamp(p.x-Math.sin(a)*dt*1.85,-2.54,2.54)
-      p.z=clamp(p.z-Math.cos(a)*dt*1.85,-.85,2.6)
+      room.move(p,-Math.sin(a)*dt*1.85,-Math.cos(a)*dt*1.85)
     }
     body.userData.travel(Math.hypot(p.x-x,p.z-z),dt,localTime)
     body.userData.activity?.({time:localTime,dt,carry:carryingBag(g)?'bag':null})
@@ -354,8 +434,8 @@ export function createShops(g,scene,actors,renderer,cam){
     text(talk,'<kbd>E</kbd> '+(walking?'Stop':shelf?'Inspect · '+shelf.bn:close()?'Talk to '+shop.keeper:p.z>2.5&&Math.abs(p.x)<1.2?'Leave shop':'Approach counter'))
     const speaking=voices.update(dt)
     questionAge=speaking?.player?questionAge+dt:0
-    room.update(dt,{x:p.x,z:p.z,yaw,talking,display,speech:speaking&&!speaking.player?speaking.level:0,shape:speaking&&!speaking.player?speaking.shape:undefined},cam.aspect)
-    if(speaking?.player){
+    room.update(dt,{x:p.x,z:p.z,yaw,talking,display,customer,special,clock:g.clock,speech:speaking&&!speaking.player?speaking.level:0,shape:speaking&&!speaking.player?speaking.shape:undefined},cam.aspect)
+    if(speaking?.player&&!trade.active){
       body.userData.social({time:localTime,gesture:'ask',elapsed:questionAge,
         attention:1,accent:speaking.shape?.accent??speaking.level})
       body.userData.talk(speaking.level,localTime,speaking.shape)
@@ -365,12 +445,14 @@ export function createShops(g,scene,actors,renderer,cam){
       c.lookAt(p.x-(portrait?0:.3*cam.aspect),portrait?.98:1.41,p.z)
       c.updateMatrixWorld()
     }
+    trade.update(dt)
     renderer.setRenderTarget(null);renderer.render(room.scene,room.camera)
     g.mixer.update(g.settings,g,true)
   }
   let lastPass=-10
   const recorded=new WeakMap()
   function street(dt,driven){
+    produce.street(dt)
     nearest=null
     if(g.health>0&&g.health<35&&g.perks.includes('kit')){
       g.health+=45;g.perks=g.perks.filter(p=>p!=='kit')
@@ -393,6 +475,10 @@ export function createShops(g,scene,actors,renderer,cam){
         f.group.position.set(s.wall.x,.13,s.wall.z);f.group.rotation.y=s.yaw;f.branch=s
       }
       const shut=nextOpening(s,g.clock)!=null
+      const hoursStamp=g.clock.ordinal+g.clock.festival+shut
+      if(moved||f.hoursStamp!==hoursStamp){
+        f.hoursStamp=hoursStamp;f.hours(s,g.clock,shut)
+      }
       f.roller??=roller(f.group)
       f.roller(shut,dt,moved)
       f.update(!shut&&!driven&&d2<3.25**2,dt)
@@ -443,6 +529,6 @@ export function createShops(g,scene,actors,renderer,cam){
       save()
     }
   }
-  return {sites,reset,save,leave,prompt,interact,frame,street,input,cancel,turn(v){if(!talking)yaw+=v},
-    get carryingBag(){return carryingBag(g)},get inside(){return !!current},get talking(){return talking},get active(){return current}}
+  return {sites,reset,save,leave,prompt,interact,frame,street,input,cancel,produceAction:produce.action,pinFruit:produce.pin,turn(v){if(!talking)yaw+=v},
+    get carryingBag(){return carryingBag(g)},get inside(){return !!current||produce.inside},get talking(){return talking||produce.inside},get active(){return current}}
 }

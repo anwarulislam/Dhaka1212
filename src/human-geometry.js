@@ -476,5 +476,6 @@ export function outfitControl(mesh,state) {
     sync()
   }
   set.sync=sync
+  set.dispose=()=>dyed?.dispose()
   return set
 }

@@ -70,7 +70,8 @@ export function appraisal(type,ride){
   if(!ride)return 0
   const health=1-Math.max(0,Math.min(1,Number(ride.damage)||0))
   const bonus=(ride.tune?.12:0)+(ride.tyres?.083:0)+(ride.paint===0x136979?.066:0)
-  return Math.round(base*(.632+.541*health+bonus))
+  const cleaning=Math.round(Math.max(0,Math.min(1,Number(ride.dirt)||0))*60)
+  return Math.round(base*(.632+.541*health+bonus))-cleaning
 }
 export function nextService(ride){
   if(!ride)return
@@ -78,6 +79,7 @@ export function nextService(ride){
   if(!ride.tyres)return ['Monsoon tyres',32,'tyres',true]
   if(!ride.tune)return ['Tune the engine',42,'tune',true]
   if(ride.paint!==0x136979)return ['Turquoise respray',25,'paint',0x136979]
+  if(ride.dirt>0)return ['Wash the bodywork',45,'dirt',0]
 }
 export function rent(m,day){
   if(!m.tenant||!m.lastRent||day<=m.lastRent)return 0

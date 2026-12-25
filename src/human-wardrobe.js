@@ -1,5 +1,6 @@
 import {uniform} from './human-uniforms.js'
 import {cutCloth,panjabi} from './human-tailoring.js'
+import {embroider} from './sleeve-embroidery.js'
 import {courier,streetwear} from './human-gear.js'
 import { anatomy } from './human-anatomy.js'
 import { PI,TAU,sin,cos,sat,smooth,mix,shade,skin,metal,glass,cloth,print,leather,jamdani,khadi,check,denim } from './human-geometry.js'
@@ -311,7 +312,7 @@ function torso(b,look) {
     })
   }
   b.blend=null;b.joint=1
-  if(!hero&&!look.uniform)streetwear(b,look,at)
+  if(!hero&&!look.uniform&&!cut)streetwear(b,look,at)
   if(woman&&!look.uniform)dupatta(b,look)
   if(look.uniform)uniform(b,look,at)
 }
@@ -387,15 +388,17 @@ function arm(b,look,s,armBone,elbow,wrist) {
     [1,smooth(1.287,1.437,py)*smooth(.271,.153,s*px)]
   b.kind=cut?look.sleeve:id===2?print:rolled?leather:id===3||id===9&&!look.uniform||id===13&&look.uniform?check:woman&&!(look.uniform&&id===7)||id===12?khadi:cloth
   b.dye=look.campus?2:hero&&(!cut||look.sleeve!==cloth)
+  const thickness=rolled?.015:short?.013:.008
   b.grid(look.detail?28:10,look.detail?37:12,(u,v)=>{
     const y=mix(lower,1.432,v)
-    const weight=(rolled?.015:short?.013:.008)*smooth(1.438,1.24,y)
+    const weight=thickness*smooth(1.438,1.24,y)
     const q=.952+.077*cos(5*TAU*u)+.062*cos(131*y+4*u)
     const cuff=cross(u*TAU,y,weight)
     if(v===1){cuff[0]=x-s*.033;cuff[2]=0}
     b.point(...cuff,shade(cut?look.sleeve!==cloth?0xf8f9f8:0xffefda:id===2?0xffefda:woman&&hero?0xfaf2ea:shirt,q),u*1.17,y*2.86)
   },false,true)
   b.dye=false
+  if(look.embroidery)embroider(b,cross,thickness,look.embroidery)
   if(look.detail){
     b.kind=rolled?leather:cloth
     b.grid(24,5,(u,v)=>{

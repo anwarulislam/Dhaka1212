@@ -20,15 +20,20 @@ export function actorPresence(group,mesh,joints,look){
   const cloth=new Vector4(0,0,0,0),traits=new Vector4(0,0,0,0),wind=new Vector4(0,0,0,0)
   const dye=outfitControl(mesh,{cloth,traits,wind})
   const motion=user.motion={state:'idle',gait:'idle',gaitSince:0,ground:null,firstPerson:false,speed:0,stride:0,rain:false,wet:0,mud:0}
-  if(look.hero||look.campus)user.setOutfit=dye
+  if(look.hero||look.campus)user.setOutfit=value=>{
+    user.dye=value??null
+    dye(value)
+  }
+  if(look.hero||look.campus)user.disposeDye=dye.dispose
   let last,time=-Infinity,first=false,local
   const eye=new Vector3()
   if(look.hero){
-    user.conditions=({dt=0,rain=false,ground=null,firstPerson=false}={})=>{
-      first=motion.firstPerson=!!firstPerson
+    user.conditions=({dt=0,rain=false,ground=null,firstPerson=false,helmet=false,sheltered=false}={})=>{
+      motion.firstPerson=!!firstPerson
+      first=motion.firstPerson||helmet
       motion.ground=ground
       raining=motion.rain=!!rain
-      updateWeather(dt)
+      updateWeather(dt,sheltered)
       cloth.x=first?mesh.geometry.userData.headStart:0
       dye.sync()
     }
@@ -46,11 +51,12 @@ export function actorPresence(group,mesh,joints,look){
       return target
     }
   }
-  function updateWeather(dt){
+  function updateWeather(dt,sheltered=false){
     const t=MathUtils.clamp(dt,0,.25)
-    motion.wet=MathUtils.damp(motion.wet,motion.rain?1:0,motion.rain?.78:.094,t)
+    const exposed=motion.rain&&!sheltered
+    motion.wet=MathUtils.damp(motion.wet,exposed?1:0,exposed?.78:.094,t)
     const steps=sat(motion.speed/1.7)
-    motion.mud=MathUtils.damp(motion.mud,motion.rain?1:0,motion.rain?.34*steps:.021*(1+steps),t)
+    motion.mud=MathUtils.damp(motion.mud,exposed?1:0,exposed?.34*steps:.021*(1+steps),t)
     cloth.y=motion.wet;cloth.z=motion.mud
   }
   // A route seed follows the resident, even after a pooled street rig is

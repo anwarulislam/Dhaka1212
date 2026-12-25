@@ -22,22 +22,28 @@ export function createFriend(g,scene){
     if(g.time>=next){
       next=g.time+.08
       const {x,y,z}=g.pos
-      link.send({x,y,z,yaw:g.yaw,speed:g.speed,type:g.type,persona:g.persona},lift.packet())
+      link.send({x,y,z,yaw:g.yaw,speed:g.speed,type:g.type,persona:g.persona},lift.packet(),g.playerActors[g.persona].userData)
     }
     const p=link.other
-    if(!p||p.type==='speedboat'){lift.leave();hide();return}
-    if(lift.driver()){hide();return}
+    if(!p||p.type==='speedboat'){lift.driver();lift.leave();hide();return}
     const distance=Math.hypot(p.x-g.pos.x,p.z-g.pos.z)
-    if(distance>125){lift.leave();hide();return}
+    if(distance>125){lift.driver();lift.leave();hide();return}
     const foot=p.type==='foot',key=foot?p.persona:p.type
+    // A single remote wardrobe per character supplies the walker, the
+    // driver's skeleton and a passenger seat during a shared ride.
+    if(!cache.has(p.persona)){
+      const actor=createWalker(p.persona)
+      actor.visible=false
+      scene.add(actor);cache.set(p.persona,{actor})
+    }
+    const source=cache.get(p.persona).actor,user=source.userData,look=link.appearance
+    user.setTailoring(look?.cut??0,look?.hair??0,look?.embroidery??null)
+    if(user.dye!==(look?.dye??null))user.setOutfit(look?.dye??null)
+    user.conditions({dt,rain:g.rain,sheltered:!foot&&p.type!=='bike'&&p.type!=='cycle'})
+    if(lift.driver(source)){hide();return}
     if(!cache.has(key)){
-      if(foot){
-        const actor=createWalker(p.persona)
-        scene.add(actor);cache.set(key,{actor})
-      }else{
-        const car=automobile(scene,p.type,0x168478,true,p.x,p.z,p.yaw)
-        cache.set(key,{actor:car.rig,car})
-      }
+      const car=automobile(scene,p.type,0x168478,true,p.x,p.z,p.yaw)
+      cache.set(key,{actor:car.rig,car})
     }
     const {actor,car}=cache.get(key)
     if(body!==actor){
@@ -50,11 +56,10 @@ export function createFriend(g,scene){
     const a=p.yaw-body.rotation.y
     body.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*mix
     if(foot){
-      body.userData.conditions?.({dt,rain:g.rain})
       body.userData.travel(Math.min(.32,d*mix),dt,g.time)
     }else{
       if(car.persona!==p.persona){
-        car.obj.userData.setRider(true);car.obj.userData.setPersona(p.persona);car.persona=p.persona
+        car.obj.userData.setRider(true);car.obj.userData.setPersona(p.persona,source);car.persona=p.persona
       }
       if(p.type==='cycle')car.obj.userData.pedalling=Math.abs(p.speed)>.6
       car.obj.userData.animate(p.speed,g.time,false,0,0)

@@ -1,21 +1,8 @@
-import {createWalker} from './streetlife.js'
+import {seatedFare} from './vehicles.js'
+import {releaseSeat} from './ride-pose.js'
 
-const seats={
-  sedan:[-.41,-.29,-.19],bike:[0,.045,.6],cng:[-.21,-.13,.49],
-  rickshaw:[-.14,-.03,.71],bus:[-.912,.65,-2.872]
-}
+const seats=['sedan','bike','cng','rickshaw','bus']
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
-function sit(actor,type){
-  actor.userData.idle(0)
-  actor.scale.setScalar(type==='bus'?.96:.9)
-  actor.position.set(...seats[type])
-  for(const b of actor.children[0].skeleton.bones){
-    if(b.name.endsWith('Thigh'))b.rotation.x=1.51
-    if(b.name.endsWith('Shin'))b.rotation.x=-1.54
-    if(b.name.endsWith('UpperArm'))b.rotation.x=.45
-    if(b.name.endsWith('Forearm'))b.rotation.x=.81
-  }
-}
 export function createLift(g,link){
   let offer=false,riding='',seat,model,silent=true,view=0
   const runs=g.city.busNetwork.runs
@@ -24,12 +11,12 @@ export function createLift(g,link){
     !g.shops.inside&&!g.knockedOut&&!g.takeover.busy&&!g.seat&&!g.traffic.patrol.detained
   function request(){
     if(offer){offer=false;clearSeat();return 'Passenger invitation withdrawn'}
-    if(!available()||!Object.hasOwn(seats,g.type)||Math.abs(g.speed)>1)return 'Park your vehicle on the street first'
+    if(!available()||!seats.includes(g.type)||Math.abs(g.speed)>1)return 'Park your vehicle on the street first'
     offer=true
     return 'Lift offered · Your friend can board on foot with E'
   }
   function packet(){
-    if(offer&&(!available()||!Object.hasOwn(seats,g.type)))offer=false
+    if(offer&&(!available()||!seats.includes(g.type)))offer=false
     if(!offer&&!riding){
       if(silent)return
       silent=true;return {mode:0}
@@ -43,7 +30,7 @@ export function createLift(g,link){
   function prompt(){
     if(riding)return ['E','Get off · C to change view']
     const p=link.other
-    if(p&&link.lift?.mode===1&&Object.hasOwn(seats,p.type)&&Math.abs(p.speed)<1.45&&
+    if(p&&link.lift?.mode===1&&seats.includes(p.type)&&Math.abs(p.speed)<1.45&&
       g.type==='foot'&&available()&&gap(g.pos,p)<6)return ['E','Ride with your friend']
   }
   function interact(){
@@ -53,11 +40,15 @@ export function createLift(g,link){
     g.clearKeys();g.takeover.cancelTransition?.();g.combat.reset(g.health)
     g.alert('Riding together · C camera · E get off')
   }
-  function clearSeat(){seat?.removeFromParent();seat=null;model=null}
-  function attach(car,id){
-    if(seat&&model===car.obj)return
-    clearSeat();model=car.obj;seat=createWalker(id)
-    sit(seat,car.type);model.add(seat)
+  function clearSeat(){releaseSeat(seat);seat=null;model=null}
+  function attach(car,id,source){
+    if(!seat||model!==car.obj||seat.userData.id!==id){
+      clearSeat();model=car.obj
+      const {sprung,chassis}=model.userData.motor
+      seat=seatedFare(car.type,id,chassis.material,source)
+      sprung.add(seat)
+    }
+    seat.userData.ride(g.time,g.speed)
   }
   function leave(){
     if(!riding)return
@@ -75,7 +66,9 @@ export function createLift(g,link){
     g.pos.copy(pos);g.yaw=g.camYaw=yaw;g.speed=p.speed
     car.rig.visible=true
     if(lift.line)car.obj.userData.setBusService?.(runs[lift.line-1].board)
-    attach(car,g.persona)
+    const actor=g.playerActors[g.persona]
+    actor.userData.conditions({dt,rain:g.rain,sheltered:car.type!=='bike'})
+    attach(car,g.persona,actor)
     for(const c of g.traffic.drivers){
       const q=lift.slots.get(c.id)
       c.rig.visible=!!q&&gap(q,p)<160
@@ -94,9 +87,9 @@ export function createLift(g,link){
     cam.lookAt(pos.x,riding==='bus'?1.91:.95,pos.z)
     cam.updateMatrixWorld()
   }
-  function driver(){
+  function driver(source){
     const p=link.other
-    if(offer&&link.lift?.mode===2&&p&&gap(g.pos,p)<36){attach(g.body,p.persona);return true}
+    if(offer&&link.lift?.mode===2&&p?.type==='foot'&&gap(g.pos,p)<36){attach(g.body,p.persona,source);return true}
     if(!riding)clearSeat()
   }
   function reset(){offer=false;leave();clearSeat()}

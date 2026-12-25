@@ -1,3 +1,4 @@
+import {newSupply,shelfList,sell} from './shop-economy.js'
 import {branches} from './shop-branches.js'
 import {goods,stalls} from './neighbourhood.js'
 
@@ -20,7 +21,8 @@ const sites=[
      ['repair','Workshop service',110,'Restore engine condition and acceleration.'],
      ['tune','Engine tune',550,'Quicker acceleration and a higher top speed.'],
      ['tyres','Monsoon tyres',260,'Keep full grip and braking power in rain.'],
-     ['paint','Custom respray',220,'Choose a new finish for your ride.']
+     ['paint','Custom respray',220,'Choose a new finish for your ride.'],
+     ['wash','Hand wash',45,'Clear the mud and road dust.']
    ]},
   {kind:'pharmacy',district:3,name:'Shapla Pharmacy',bn:'শাপলা ফার্মেসি',color:'#64e4ac',keeper:'Farah',
    stock:[
@@ -60,6 +62,21 @@ const sites=[
    ]}
 ]
 const keepers=[12,4,9,7,13,11,6,5,8]
+// The catalogue keeps a chain's standard uniform and base prices. Local
+// keepers have a stable name, face and dyed garment at each address.
+const localNames=[
+  ['Jamal','Farid','Arif','Mizan','Kabir','Naim','Amir','Zahid','Sohag','Selim','Anwar','Shahid','Kamal','Tariq','Anis'],
+  ['Afia','Tithi','Sonia','Rina','Sadia','Rumi','Neela','Mim','Nusrat','Mahi','Shila','Faria','Rekha','Puja','Laboni']
+]
+const families=['Ali','Chowdhury','Sen','Rahman','Karim','Das','Khan','Haque','Ahmed','Sarker','Bose','Miah','Kabir','Hasan','Roy','Hossain','Saha','Aziz']
+function localKeeper(i,district){
+  const female=[4,6,7,8,11].includes(keepers[i])
+  const actors=female?[4,6,7,8,11]:[3,5,9,10,12,13]
+  const seed=district+i*30
+  const name=localNames[+female][seed%15]+' '+families[Math.floor(seed/15)]
+  const tint=[0x4d7c69,0xa25133,0x633b60,0x196381,0x8e3553,0x866633,0x315774][(district*13+i)%7]
+  return {keeper:name,portraitId:actors[(district+i*3)%actors.length],tint}
+}
 const cache=new WeakMap()
 export function shopSites(city){
   if(cache.has(city))return cache.get(city)
@@ -72,7 +89,7 @@ export function shopSites(city){
       const door=along(1.87),stop={...along(offset),yaw:yaw-Math.PI/2,name:shop.name,shop:id}
       const area=city.district(stop)
       const street=city.nearest(stop.x,stop.z).edge.name||area
-      result.push({...shop,id,primary,district,wall:{x,z},keeperId:keepers[i],door,stop,yaw,street,area})
+      result.push({...shop,id,primary,district,wall:{x,z},keeperId:keepers[i],...(!primary&&localKeeper(i,district)),door,stop,yaw,street,area})
     }
   }
   result.sort((a,b)=>Number(b.primary)-Number(a.primary))
@@ -96,14 +113,15 @@ export function loadWallet(raw,start=1250){
     const saved=JSON.parse(raw)
     for(const key of ['cash','contacts','rep','drops'])
       if(Number.isSafeInteger(saved?.[key])&&saved[key]>=0)state[key]=saved[key]
+    if(saved?.supply)state.supply=newSupply(saved.supply)
     if(Array.isArray(saved?.outfits))state.outfits=[0,1,2].map(i=>outfitColors.has(saved.outfits[i])?saved.outfits[i]:null)
     if(Array.isArray(saved?.visited))state.visited=[...new Set(saved.visited.filter(id=>typeof id==='string'&&/^[a-z]+(-[0-9]{1,2})?$/.test(id)))].slice(0,branches.length)
     state.perks=['dispatch','scanner','dashcam','kit','atlas','guide','gift','lining','roadwork','wraps'].filter(p=>Array.isArray(saved?.perks)&&saved.perks.includes(p))
   }catch{}
   return state
 }
-export function saveWallet({cash,contacts,rep,perks,drops,outfits,visited,ledger}){
-  return JSON.stringify({cash,contacts,rep,perks,drops,outfits,visited,ledger})
+export function saveWallet({cash,contacts,rep,perks,drops,outfits,visited,ledger,supply}){
+  return JSON.stringify({cash,contacts,rep,perks,drops,outfits,visited,ledger,supply})
 }
 export function unavailable(g,kind,id,ride){
   if(g.perks.includes(id))return kind==='tech'?'Installed':'Owned'
@@ -112,6 +130,7 @@ export function unavailable(g,kind,id,ride){
   if(kind==='garage'){
     if(!ride)return 'Park a vehicle outside first'
     if(id==='repair'&&!ride.damage)return 'No damage'
+    if(id==='wash'&&!ride.dirt)return 'Already clean'
     if((id==='tune'||id==='repair')&&ride.type==='rickshaw')return 'Engine required'
     if(ride[id]===true)return 'Fitted'
     if(id==='paint'&&!ride.obj.userData.setPaint)return 'Finish unavailable'
@@ -119,10 +138,11 @@ export function unavailable(g,kind,id,ride){
   if(id==='chai'&&g.health>=100)return 'Full health'
   return ''
 }
-export function purchase(g,shop,id,ride,paint=0){
-  const item=shop.stock.find(s=>s[0]===id)
+export function purchase(g,shop,id,ride,paint=0,barter=false){
+  const item=shelfList(g,shop,barter).find(s=>s[0]===id)
   if(!item)return {error:'Not in stock'}
-  const [,name,cost]=item
+  const [,name,cost,,stock]=item
+  if(!stock.left)return {error:'Sold out · Delivery '+stock.delivery}
   const reason=unavailable(g,shop.kind,id,ride)
   if(reason)return {error:reason}
   if(cost>g.cash)return {error:'Short by ৳'+(cost-g.cash)+'. Ask for a delivery job.'}
@@ -142,18 +162,20 @@ export function purchase(g,shop,id,ride,paint=0){
   }
   else if(shop.kind==='garage'){
     if(id==='repair')ride.damage=0
+    else if(id==='wash'){ride.dirt=0;ride.obj.userData.setDirt?.(0)}
     else if(id==='paint'){
       if(!finishes[paint])return {error:'Choose a colour'}
       ride.paint=finishes[paint][1];ride.obj.userData.setPaint(ride.paint)
     }else ride[id]=true
-    g.outings?.recordRide(ride)
   }else if(id==='contact')g.contacts++
   else {
     const [health,boost]={chai:[15,0],singara:[35,120],tehari:[100,300],care:[100,0],saline:[0,90],rosh:[20,60],doi:[50,180],shake:[30,240]}[id]
     g.health=Math.min(100,g.health+health)
     if(boost)g.energyUntil=Math.max(g.energyUntil||0,g.time)+boost
   }
+  sell(g,shop.id,id,cost)
   g.cash-=cost
+  if(shop.kind==='garage')g.outings?.recordRide(ride)
   return {name,cost}
 }
 export function deliveryOffer(g,shop){

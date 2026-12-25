@@ -63,6 +63,7 @@ export function injury(){
   }
   return {
     impact,clear(){remaining=0},
+    get active(){return remaining>0},
     get side(){return side},
     advance(dt){
       remaining=Math.max(0,remaining-dt)

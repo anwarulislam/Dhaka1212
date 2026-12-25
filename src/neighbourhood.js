@@ -48,11 +48,30 @@ export const goods={
   design:['নকশা','Pattern book',70,0,0],
   indigo:['নীল','Indigo cotton',140,0,0,0x26459a],
   red:['আলতা','Vermilion dye',110,0,0,0xb32934],
-  teal:['ফিরোজা','Turquoise cotton',130,0,0,0x078677]
+  teal:['ফিরোজা','Turquoise cotton',130,0,0,0x078677],
+  mango:['পাকা আম','Ripe mango',36,23,35],
+  greenmango:['কাঁচা আম','Green mango',26,15,20],
+  banana:['কলা','Banana',13,17,40],
+  guava:['পেয়ারা','Guava',20,20,25],
+  riverbook:['নদীর চিঠি','Letters from the River',56,0,0],
+  kitebook:['লাল ঘুড়ি','The Red Kite',56,0,0],
+  busbook:['শেষ বাস','The Last Bus',56,0,0],
+  roses:['গোলাপ','Red roses',60,0,0],
+  marigolds:['গাঁদা','Marigold bouquet',30,0,0],
+  jasmine:['বেলি','Jasmine bouquet',45,0,0],
+  bouquet:['ফুলের তোড়া','Mixed bouquet',45,0,0]
 }
 export const stalls={modhu:['tea','lunch','fuchka'],hakim:['tea','chotpoti','sherbet'],food:['jilapi','haleem','kebab','sherbet','dates','feast'],canteen:['tea','chotpoti','fuchka','lunch'],
   spices:['masala','sherbet','feast'],bindery:['memoir','design'],fabric:['indigo','red','teal'],pharmacy:['bandage','aid','salt'],dining:['biryani','borhani','kebab']}
+export const books={
+  riverbook:'At the ghat, Ma tied a blue thread to my wrist. “Follow the river home.” Years later I found the same blue thread around every letter she had sent me.',
+  kitebook:'Everyone on our roof claimed the red kite. Only my little brother knew the truth. He had written his name inside the tail, where the wind would read it.',
+  busbook:'The last bus stopped outside the bakery. Nobody got on. The conductor held out a paper bag, and a boy on the pavement smiled. His father had remembered the bread.'
+}
+export const bouquets=['roses','marigolds','jasmine','bouquet']
 export function benefit(key){
+  if(books[key])return 'Read an excerpt or swap at Boi Ghor'
+  if(bouquets.includes(key))return 'Gift to a friend at a campus or landmark'
   const [,,price,hp,energy,dye]=goods[key]
   if(dye)return 'Change your current character’s outfit colour'
   if(key==='masala')return 'Adds 25 health to a street snack. You can also offer it to a local.'
@@ -62,6 +81,8 @@ export function benefit(key){
 export function useItem(g,bag,key){
   const [label,,price,hp,energy,dye]=goods[key]
   if(!bag[key])return false
+  if(books[key])return books[key]
+  if(bouquets.includes(key))return benefit(key)
   if(key==='masala')return 'Use with a street snack.'
   let text=label+' · '+benefit(key)
   if(dye){
@@ -103,23 +124,24 @@ const favourites={
   seller:['masala','kebab','haleem','sherbet'],
   visitor:['jilapi','biryani','kebab','fuchka']
 }
-const treats=[...new Set(Object.values(favourites).flat()),'sweets','feast']
+const treats=[...new Set(Object.values(favourites).flat()),'sweets','feast','mango','greenmango','banana','guava']
 export function snackOffer(state,person,day){
   const choices=favourites[person.role]||favourites.visitor
   const favourite=choices[(person.seed>>>8)%choices.length]
   const memory=state.meals[person.key]
   const done=memory?.day===day
   const item=done?null:state.bag[favourite]>0?favourite:treats.find(id=>state.bag[id]>0)
-  const hint=memory&&treats.includes(memory.item)?'Last shared · '+goods[memory.item][1]+'. ':''
+  const flowers=done?null:bouquets.find(id=>state.bag[id]>0)
+  const hint=memory&&(treats.includes(memory.item)||bouquets.includes(memory.item))?'Last shared · '+goods[memory.item][1]+'. ':''
   const label=person.name+'’s favourite · '+goods[favourite][1]
-  return {item,favourite,description:hint+(done?'Come back tomorrow.':label)}
+  return {item,flowers,favourite,description:hint+(done?'Come back tomorrow.':label)}
 }
 export function shareSnack(state,person,day,item){
   const offer=snackOffer(state,person,day)
-  if(!item||offer.item!==item)return
+  if(!item||offer.item!==item&&offer.flowers!==item)return
   state.bag[item]--
   state.meals[person.key]={day,item}
-  return item===offer.favourite?'favourite':'shared'
+  return item===offer.flowers?'flowers':item===offer.favourite?'favourite':'shared'
 }
 export function closestPlace(g,site){
   if(!site||g.type!=='foot')return
@@ -133,9 +155,10 @@ export function guidePoint(a,sites){
 export function savePrint(site,canvas,clock){
   // Store small contact prints separately so full storage cannot discard progress.
   try{
-    const image=document.createElement('canvas');image.width=352;image.height=198
-    const scale=Math.max(352/canvas.width,198/canvas.height)
-    image.getContext('2d').drawImage(canvas,(352-canvas.width*scale)/2,(198-canvas.height*scale)/2,canvas.width*scale,canvas.height*scale)
+    const image=document.createElement('canvas')
+    const scale=Math.min(352/canvas.width,456/canvas.height)
+    image.width=Math.round(canvas.width*scale);image.height=Math.round(canvas.height*scale)
+    image.getContext('2d').drawImage(canvas,0,0,image.width,image.height)
     localStorage.setItem('dhaka-print-'+site,JSON.stringify({image:image.toDataURL('image/jpeg',.78),stamp:clock.label+' · '+clock.stamp}))
   }catch{}
 }

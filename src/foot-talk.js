@@ -21,6 +21,8 @@ const present=(a,g)=>a.visible&&a.userData.local&&!a.userData.protected&&!a.user
 
 // Prefer the person in front, especially when two walkers pass each other.
 function neighbour(g){
+  const traveller=g.sleeve?.near()
+  if(traveller)return traveller
   let choice,score=Infinity
   for(const b of g.traffic.walkers){
     if(!present(b,g))continue
@@ -59,7 +61,8 @@ export function createFootTalk(g,cam,actors){
   panel.id='foot-talk';tag.id='foot-errand'
   panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true')
   panel.setAttribute('aria-labelledby','foot-name')
-  panel.innerHTML=`<div class="ft-sheet">
+  panel.innerHTML=`<img class="ft-photo" alt="Rupa at New Market wearing blue flowers on her sleeves" hidden>
+  <div class="ft-sheet">
     <div class="ft-place"></div>
     <header><strong id="foot-name"></strong><span class="ft-job"></span>
       <button type="button" data-action="leave"><kbd>Esc</kbd> Leave</button></header>
@@ -82,7 +85,8 @@ export function createFootTalk(g,cam,actors){
     const walker=neighbour(g)
     if(!walker)return null
     const m=walker.userData.local
-    g.peopleVoices?.warm?.(streetCast[m.id])
+    g.peopleVoices?.warm?.(m.role||streetCast[m.id])
+    if(m.role==='aunt'&&g.sleeve.returning)return ['E','Runa · Waiting for Rupa']
     return ['E',(m.offence?'Make peace with ':'Talk to ')+m.name]
   }
   function endErrand(){
@@ -107,7 +111,8 @@ export function createFootTalk(g,cam,actors){
   function close(){
     if(!chat)return
     g.peopleVoices?.stop()
-    const {m,walker,hero,wasVisible,fov,obstructions}=chat
+    const {m,walker,hero,wasVisible,fov,obstructions,pair}=chat
+    pair?.other.userData.detail(false)
     if(hero)hero.visible=wasVisible
     for(const body of obstructions)body.visible=true
     if(m===walker.userData.local){
@@ -119,11 +124,20 @@ export function createFootTalk(g,cam,actors){
     hud.classList.remove('ft-active')
     g.clearKeys?.()
   }
-  function show(line,actions,gesture='talk'){
+  function arrivalDialogue(role,action){
+    const next=g.sleeve.dialogue(role,action)
+    if(next.close)return close()
+    show(next.line,next.actions,next.gesture,next.voice)
+  }
+  function show(line,actions,gesture='talk',voice){
     Object.assign(chat,{actions,lineTime:0,gesture})
-    g.peopleVoices?.speak(streetCast[chat.m.id],streetCue(chat.m,line[0]))
+    if(voice)g.peopleVoices?.speak(...voice)
+    else g.peopleVoices?.speak(streetCast[chat.m.id],streetCue(chat.m,line[0]))
     find('.ft-line b').textContent=line[0]
     find('.ft-line span').textContent=line[1]
+    const photo=find('.ft-photo')
+    photo.hidden=voice?.[0]!=='aunt'||voice[1]!==1
+    if(!photo.hidden)photo.src=g.sleeve.print()
     const bn=g.settings.subtitle==='বাংলা'
     list.replaceChildren(...actions.map(([action,bangla,english],i)=>{
       const el=document.createElement('button')
@@ -171,30 +185,38 @@ export function createFootTalk(g,cam,actors){
     const m=walker.userData.local,hero=actors?.[g.persona]
     g.stopPlaceVoice?.()
     g.clearKeys?.();g.hideMarkers?.();g.speed=0
-    const spot=!errand&&g.time>=cooldown&&!m.helped&&findBag(g,walker)
+    const spot=!m.role&&!errand&&g.time>=cooldown&&!m.helped&&findBag(g,walker)
     const bones=walker.children[0].skeleton
     // Only hide a bystander caught between the lens and this resident.
     // The simulation is frozen until close() restores the street.
     const obstructions=[],p=walker.position
-    const yaw=Math.atan2(p.x-g.pos.x,p.z-g.pos.z),dx=-Math.sin(yaw),dz=-Math.cos(yaw)
-    for(const body of g.traffic.walkers){
+    const pair=m.role==='aunt'?g.sleeve.pair:null
+    const yaw=pair?pair.yaw+Math.PI:Math.atan2(p.x-g.pos.x,p.z-g.pos.z)
+    const dx=-Math.sin(yaw),dz=-Math.cos(yaw)
+    const others=m.role?[...g.traffic.walkers,...g.landmarks.people.map(p=>p.actor).filter(Boolean)]:g.traffic.walkers
+    for(const body of others){
       if(body===walker||!body.visible)continue
       const x=body.position.x-p.x,z=body.position.z-p.z
       const along=dx*x+dz*z
-      if(along>0&&along<1.87&&Math.abs(x*dz-z*dx)<.41){
+      if(along>0&&along<(pair?3:1.87)&&Math.abs(x*dz-z*dx)<(pair?1.6:.41)){
         body.visible=false;obstructions.push(body)
       }
     }
-    chat={walker,m,hero,spot,wasVisible:hero?.visible,fov:cam.fov,time:0,
+    chat={walker,m,hero,spot,pair,wasVisible:hero?.visible,fov:cam.fov,time:0,
       head:bones.getBoneByName('head'),chest:bones.getBoneByName('chest'),obstructions}
     if(hero)hero.visible=false
     m.portrait(true)
+    pair?.other?.userData.detail(true)
     hud.classList.add('ft-active')
     panel.hidden=false
     find('.ft-place').textContent='পথের আড্ডা  /  '+g.city.district(g.pos)
     find('#foot-name').textContent=m.name+'  ·  '+m.bn
     find('.ft-job').textContent=m.job
-    if(errand?.found){
+    if(m.role){
+      find('.ft-place').textContent='আগমন  /  Terminal 3 · Arrivals'
+      find('.ft-job').textContent=m.job+' · '+m.routine
+      arrivalDialogue(m.role)
+    }else if(errand?.found){
       endErrand()
       m.helped=true;m.greeted=true;cooldown=g.time+75
       g.alap?.meet(m,'help',walker.position)
@@ -202,13 +224,17 @@ export function createFootTalk(g,cam,actors){
       g.post(m.name+' • Someone went back down the street for my lost bag. +15 followers.')
       menu([thanks[0],thanks[1]+'  +15 followers'],'happy')
     }else if(errand)show(follow,[['leave','খুঁজছি','Keep looking'],['cancel','থাক','Give up']])
-    else menu(greeting(m),m.offence?'upset':'greet')
+    else menu(greeting(m,g),m.offence?'upset':'greet')
     return true
   }
   function choose(action){
     if(!chat)return
     const {m,walker,spot}=chat
     if(action==='leave')return close()
+    if(action==='driver'){
+      close();g.alert('Farid · Follow the taxi sign on the right');return
+    }
+    if(m.role)return arrivalDialogue(m.role,action)
     if(action==='selfie'){close();g.photo.start(true,walker);return}
     if(action==='portrait'){
       close()
@@ -274,26 +300,35 @@ export function createFootTalk(g,cam,actors){
     return true
   }
   function update(){
-    if(!errand||chat)return
+    if(chat)return
+    if(!errand){
+      const marker=!blocked(g)&&g.sleeve?.marker()
+      tag.hidden=!marker
+      if(marker)pointTo(...marker)
+      return
+    }
     const {walker,m,spot,until,found}=errand
     if(blocked(g)||g.time>=until||!present(walker,g)||walker.userData.local!==m||m.offence||distance(g.pos,walker.position)>38){
       endErrand()
       if(!blocked(g))g.alert(m.name+' has moved on.',2)
       return
     }
-    const dest=found?walker.position:spot,d=distance(g.pos,dest)
+    const dest=found?walker.position:spot
     if(found)carry()
+    pointTo(dest,found?'Return to '+m.name:'Red bag')
+  }
+  function pointTo(dest,name){
     tag.hidden=false
     const angle=Math.atan2(g.pos.x-dest.x,g.pos.z-dest.z)
     tag.firstChild.style.transform='rotate('+delta(angle,g.camYaw)+'rad)'
-    const label=(found?'Return to '+m.name:'Red bag')+' · '+Math.round(d)+' m'
+    const label=name+' · '+Math.round(distance(g.pos,dest))+' m'
     if(tag.lastChild.textContent!==label)tag.lastChild.textContent=label
   }
   function frame(dt){
     if(!chat)return
-    const {walker:b,m,head,chest,gesture}=chat
+    const {walker:b,m,head,chest,gesture,pair}=chat
     const t=chat.time+=dt,a=chat.lineTime+=dt
-    const p=b.position,yaw=Math.atan2(p.x-g.pos.x,p.z-g.pos.z)
+    const p=b.position,yaw=pair?pair.yaw+Math.PI+pair.side*.53:Math.atan2(p.x-g.pos.x,p.z-g.pos.z)
     b.rotation.y+=delta(b.rotation.y,yaw)*(1-Math.exp(-dt*9.3))
     const time=g.time+t+m.seed
     const speech=g.peopleVoices?.sample(dt)
@@ -311,11 +346,24 @@ export function createFootTalk(g,cam,actors){
     const dx=-Math.sin(yaw),dz=-Math.cos(yaw)
     const vertical=cam.aspect<1
     const eye=p.y+b.userData.eyeHeight*b.scale.y
+    if(pair){
+      const {other,side}=pair
+      other.userData.idle(time+1)
+      other.userData.social({time,attention:1,gesture:'happy',elapsed:a,focus:side*.3})
+      other.rotation.y+=delta(other.rotation.y,pair.yaw+Math.PI-side*.53)*(1-Math.exp(-dt*9.3))
+      const x=(p.x+other.position.x)/2,z=(p.z+other.position.z)/2
+      const range=Math.max(1.91,1.98/cam.aspect)
+      cam.position.set(x+range*Math.sin(pair.yaw),eye+.02,z+range*Math.cos(pair.yaw))
+      cam.fov=vertical?52:42;cam.updateProjectionMatrix()
+      cam.lookAt(x,eye-range*(vertical?.16:.119),z)
+      return
+    }
     const range=(vertical?1.6:1.32)+.07*Math.exp(-t*3)
     cam.position.set(p.x+range*dx,eye+.022,p.z+range*dz)
     cam.fov=vertical?52:42;cam.updateProjectionMatrix()
     const shift=vertical?0:Math.min(.57,.187*cam.aspect)
     cam.lookAt(p.x+dz*shift,eye-(vertical?.413:.18),p.z-dx*shift)
   }
-  return {prompt,interact,input,frame,reset,close,update,get active(){return !!chat}}
+  const arrivals=()=>!chat&&!errand&&!blocked(g)&&g.sleeve?.near()
+  return {prompt,interact,input,frame,reset,close,update,arrivals,get active(){return !!chat}}
 }

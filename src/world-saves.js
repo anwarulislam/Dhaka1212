@@ -2,6 +2,37 @@ import {places} from './city.js'
 import {saveWallet} from './shop-stock.js'
 
 const walletKey='dhaka-free-wallet-v1',lifeKey='dhaka-outings-v1'
+const extras={tailoring:'dhaka-tailoring-v1',market:'dhaka-biponi-1'}
+export function restoreWorld(data,storage=localStorage){
+  const writes=[]
+  function include(key,value){
+    if(typeof value!=='string'&&value!==null)return
+    const before=storage.getItem(key)
+    if(before!==value)writes.push([key,value,before])
+  }
+  include(walletKey,data.wallet)
+  include(lifeKey,data.life)
+  for(const [field,key] of Object.entries(extras)){
+    // Legacy slots predate these fields. Leave their existing closet intact.
+    include(key,data[field])
+  }
+  // Release space first. If a larger record exceeds quota, roll the other
+  // records back so that a debit and the item bought stay together.
+  const growth=([,after,before])=>(after?.length||0)-(before?.length||0)
+  writes.sort((a,b)=>growth(a)-growth(b))
+  const apply=(key,value)=>value===null?storage.removeItem(key):storage.setItem(key,value)
+  let i=0
+  try{
+    for(;i<writes.length;i++)apply(...writes[i])
+  }catch(error){
+    while(i>0){i--;apply(writes[i][0],writes[i][2])}
+    throw error
+  }
+}
+export function autosaveWorld(g,storage=localStorage){
+  restoreWorld({wallet:saveWallet(g),life:JSON.stringify(g.outings?.portfolio),
+    tailoring:g.fitting?.serialize()},storage)
+}
 const slots=['1','2','3','previous']
 const vehicles=['sedan','bus','cng','rickshaw','bike']
 function transact(mode,op){
@@ -20,6 +51,7 @@ function transact(mode,op){
 export function saveChoice(g){
   const district=g.city.district(g.pos)
   return {location:Math.max(0,places.findIndex(v=>v.name===district)),persona:g.persona,
+    ...(g.body?.owned&&vehicles.includes(g.type)?{owned:true,color:g.body.paint}:{}),
     type:vehicles.includes(g.type)?g.type:'bike',walk:g.type==='foot'||g.type==='cycle'}
 }
 export function validWorld(data){
@@ -38,6 +70,8 @@ export function worldSaves(g,row,note){
     !g.heat&&!g.knockedOut&&!g.friend.link.connected&&!g.landmarks.remote&&!g.poth?.carrying
   async function store(slot){
     const data={version:1,slot,date:Date.now(),wallet:saveWallet(g),life:JSON.stringify(g.outings.portfolio),choice:saveChoice(g),stamp:g.clock.stamp}
+    data.tailoring=g.fitting.serialize()
+    data.market=localStorage.getItem(extras.market)
     if(!validWorld(data))throw Error('Invalid save')
     await transact('readwrite',s=>s.put(data))
     records=[...records.filter(a=>a.slot!==slot),data]
@@ -75,13 +109,7 @@ export function worldSaves(g,row,note){
         g.saveWallet()
         await store('previous')
         if(seq!==revision||!ok())return
-        const previous=records.find(r=>r.slot==='previous')
-        try{
-          localStorage.setItem(walletKey,data.wallet);localStorage.setItem(lifeKey,data.life)
-        }catch{
-          localStorage.setItem(walletKey,previous.wallet);localStorage.setItem(lifeKey,previous.life)
-          throw Error('Storage is full')
-        }
+        restoreWorld(data)
         finish('',data.choice)
         return
       }

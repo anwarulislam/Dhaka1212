@@ -46,7 +46,7 @@ const connections={
 const meals={
   'airport-rail':[27,0,'Platform tea',15],
   chawk:[18.5,28.12,'Rose sherbet',40],
-  townhall:[-5.6,-11.48,'Fresh fruit',18],geneva:[-1.9,-11.48,'Seekh kebab',55],
+  geneva:[-1.9,-11.48,'Seekh kebab',55],
   sarobar:[-17.1,7.45,'Lake tea',15],gulshan1:[4,-8.3,'Bakery breakfast',65],
   'cox-bazar':[19,15,'Mango pickle',22]
 }
@@ -123,6 +123,8 @@ export function createNeighborhoodLife(g,byId){
     const [x,z]=a.local(g.pos.x,g.pos.z)
     const near=(u,v,r=2.25)=>Math.hypot(x-u,z-v)<r
     const up=g.pos.y>2
+    const stall=!up&&g.shops?.produceAction?.(a,x,z)
+    if(stall)return stall
     const transport=label=>({label,run:()=>g.openActivities('transit')})
     const checkin=a.id==='terminal-3'&&up&&near(21,-20.3,4.2)||
       a.id==='airport'&&up&&near(Math.sign(x)*54,1,4)

@@ -188,9 +188,12 @@ export function kawran(b){
         b.beam(-3.29,3.19,6.26,-3.29,4.79,-5.31,.079,brown)
         b.cyl(-3.29,0,5.53,.071,3.41,brown,.071,8,'wood')
         b.sign(0,2.13,-2.794,5.31,.931,['তাজা সবজি','মায়ের দোয়া আড়ত','আলু পেঁয়াজ','শাহী মশলা','ফলের আড়ত'][i],dyes[i],chalk)
-        for(let j=0;j<2;j++)produce(b,-1.38+j*2.78,4.97,i+j)
-        grainSacks(b,i)
-        b.person(1.52,2.54)
+        for(let j=0;j<2;j++){
+          if(s<0&&i===4&&j===1)b.solid(1.4,0,4.97,2.53,.76,1.73,brown,'wood')
+          else produce(b,-1.38+j*2.78,4.97,i+j)
+        }
+        grainSacks(b,i,s<0&&i===4?-.91:1.49)
+        b.person(s<0&&i===4?-1.67:1.52,2.54)
         b.box(-.04,3.33,3.17,1.13,.089,.18,light,'light')
       })
     }

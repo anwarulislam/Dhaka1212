@@ -1,3 +1,4 @@
+import {startingRide,condition} from './ride-condition.js'
 import {motorCamera,motorToggle,motorImpact} from './motor-controls.js'
 import {makeCalendar,weatherOptions} from './dhaka-calendar.js'
 import * as T from 'three'
@@ -92,6 +93,10 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     const [{createFootTalk},{createFitting},{createBazaar},{createPeopleVoices}]=await Promise.all([
       import('./foot-talk.js'),import('./fitting.js'),import('./bazaar.js'),import('./people-voices.js')
     ])
+    const {createSleeve}=await import('./sleeve.js')
+    const {createCityGames}=await import('./city-games.js')
+    g.cityGames=createCityGames(g,scene)
+    g.sleeve=createSleeve(g,scene)
     g.peopleVoices=createPeopleVoices(g)
     g.footTalk=createFootTalk(g,cam,actors)
     g.fitting=createFitting(g,renderer)
@@ -123,6 +128,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       if(g.takeover.busy)return null
       if(g.friend.lift.prompt())return g.friend.lift.prompt()
       if(g.alap.busy)return g.alap.prompt()
+      if(g.footTalk.arrivals())return g.footTalk.prompt()
       const offer=nearby()?.prompt()||g.stands.prompt()||g.poth.prompt()||g.moholla.prompt()||g.market.prompt()||g.happenings.prompt()||g.landmarks.prompt?.()
       if(offer)return offer
       const job=g.outings.prompt()
@@ -137,6 +143,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.interact=()=>{
       if(g.friend.lift.prompt())return g.friend.lift.interact()
       if(g.alap.busy)return g.alap.interact()
+      if(g.footTalk.arrivals()){g.alap.stopChat();return g.footTalk.interact()}
       const place=nearby()
       if(place)return place.interact()
       if(g.stands.prompt())return g.stands.interact()
@@ -193,7 +200,8 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   const floorAt=(x,z)=>g.transit?.platformHeight??g.landmarks?.height(x,z)??(g.city?.surface(x,z,0)?0:g.city?.surface(x,z,2.44)?.13:null)
   const mount=c=>{
     g.exiting=false;look=tilt=0;g.camYaw=c.yaw;g.motion=suspension();driven=c;c.obj.visible=true;g.type=c.type;g.body=c;g.speed=0;g.yaw=c.yaw;g.pos.copy(c.pos)
-    c.obj.userData.setRider(true);c.obj.userData.setPersona(g.persona)
+    c.obj.userData.setRider(true);c.obj.userData.setPersona(g.persona,actors[g.persona])
+    g.cityGames?.mount(c)
     c.rig.visible=true
   }
   function unmount(animate=false){
@@ -221,11 +229,12 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(!spot)spot=metro?g.city.nearest(g.pos.x,g.pos.z):closest(g.pos)
     g.exiting=false;look=tilt=0;g.camYaw=g.yaw
     driven.obj.userData.setRider(false)
+    driven.obj.userData.releaseOccupant?.()
     driven.obj.rotation.z=driven.obj.rotation.x=0;driven.obj.userData.animate(0,g.time,false,0,0)
     driven.rig.visible=true;traffic.parked.push(driven)
     g.pos.set(spot.x,metro?g.city.driveway(spot.x,spot.z,g.pos.y,.26,true)??0:0,spot.z);g.alert('On foot  ·  WASD to move  ·  J to punch',2.4)
     if(door)g.camYaw=g.yaw=door.yaw
-    if(metro&&driven.type!=='cycle')g.lastRide=driven
+    if(metro&&driven.type!=='cycle'){g.lastRide=driven;g.outings?.recordRide(driven)}
     if(animate&&driven.type!=='cycle')g.takeover.transition?.(driven,false,g.pos,g.yaw)
     driven=null;g.type='foot';g.body=foot;g.speed=0
   }
@@ -242,9 +251,10 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       car.pos.set(a.x,0,a.z);car.rig.position.copy(car.pos);car.rig.rotation.y=car.yaw=yaw
     }else car=automobile(scene,type,owned?.paint??color,true,a.x,a.z,yaw)
     if(owned){
-      car.owned=true
-      car.damage=owned.damage||0;car.tune=!!owned.tune;car.tyres=!!owned.tyres;car.paint=owned.paint
+      const status=condition(owned)
+      Object.assign(car,status,{owned:true,paint:status.paint??color})
     }
+    car.obj.userData.setDirt?.(car.dirt||0)
     mount(car);g.lastRide=car;g.immunity=2;clear();return true
   }
   g.nearCar=metro?()=>g.takeover.target()?.car:()=>traffic.parked.filter(c=>dist(c.pos,g.pos)<2.6+c.l*.38).sort((a,b)=>dist(a.pos,g.pos)-dist(b.pos,g.pos))[0]
@@ -377,7 +387,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(g.onBoat)disembark()
     g.fitting?.close();g.bazaar?.leave(true);g.footTalk?.reset();g.peopleVoices?.stop()
     g.takeover.reset();g.shops?.leave(true);g.heist.reset();g.combat.reset();mixer.reset();clear();train?.dispose();train=null;look=0;tilt=0;lookTime=0;walkDistance=0
-    if(driven){scene.remove(driven.rig);driven.rig.children[1].geometry.dispose()}
+    if(driven){driven.obj.userData.releaseOccupant?.();scene.remove(driven.rig);driven.rig.children[1].geometry.dispose()}
     traffic.reset()
     const saved=story?JSON.parse(localStorage.getItem('dhaka-story')||'null'):null
     Object.assign(g,{story,onBoat:false,viewfinder:false,evidence:null,step:0,beat:null,speed:0,yaw:0,time:0,arrest:0,heat:0,pursuit:0,radio:1,rep:120,contacts:2,cash:1250,persona:0,line:null,talkTime:0,alertTime:0,bannerTime:0,timer:0,race:0,nextTea:0,pathTime:0,waypoint:null,target:null,immunity:1,shake:0,onTrain:false,posts:['Dhaka Desk • Three childhood friends linked to the robbery at Kazi Group.','Radio 1212 • Night racing returns to Hatirjheel. Look for the chequered flag.']})
@@ -386,7 +396,13 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(choice)g.persona=choice.persona
     const vehicle=saved?.type&&saved.type!=='foot'?saved.type:choice?.type||'bike'
     const start=metro?g.city.spawn(choice?.location??0):saved?.step?saved:starts[choice?.location]??starts[0]
-    mount(automobile(scene,vehicle,choice?.color??0xd21f16,true,start.x,start.z,start.yaw))
+    const savedRide=metro?startingRide(g.outings.portfolio,vehicle,choice):null
+    const ride=automobile(scene,vehicle,savedRide?.paint??choice?.color??0xd21f16,true,start.x,start.z,start.yaw)
+    if(savedRide){
+      Object.assign(ride,savedRide,{paint:savedRide.paint??ride.paint})
+      ride.obj.userData.setDirt?.(ride.dirt)
+    }
+    mount(ride)
     if(choice?.walk||saved?.type==='foot')unmount()
     g.camYaw=g.yaw
     if(story)g.beginStep()
@@ -439,7 +455,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(g.onTrain)return
     if(g.onBoat){if(code==='KeyR')disembark();return}
     if(/^Digit[123]$/.test(code)){
-      g.persona=+code.at(-1)-1;driven?.obj.userData.setPersona(g.persona)
+      g.persona=+code.at(-1)-1;driven?.obj.userData.setPersona(g.persona,actors[g.persona])
       if(!driven)people(0)
       const p=characters[g.persona]
       g.alert(p.name+'  ·  '+p.ability)
@@ -851,6 +867,11 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       hud(dt);return
     }
     environment(dt)
+    if(driven){
+      const u=actors[g.persona].userData
+      u.motion.speed=0
+      u.conditions({dt,rain:g.rain,sheltered:!['bike','cycle','rickshaw'].includes(g.type)})
+    }
     if(metro){
       g.flight.update(dt)
       g.cycles.update(dt)
@@ -904,7 +925,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     people(dt);camera(dt);g.rally?.camera(cam);g.takeover.camera(cam)
     effects(dt,g,driven);updateWorld(dt,g);g.combat.update(dt);g.roofHop?.pose(actors[g.persona]);if(g.seat&&!g.seat.bench&&!g.dining?.seated)g.outings.seated(actors[g.persona]);g.takeover.update(dt)
     g.dining?.update(dt)
-    g.poth?.update(dt);g.moholla?.update(dt);g.market?.update(dt);g.friend?.update(dt,cam);g.alap?.streetChat(dt);g.footTalk?.update(dt);g.shops?.street(dt,driven);hud(dt)
+    g.poth?.update(dt);g.moholla?.update(dt);g.market?.update(dt);g.friend?.update(dt,cam);g.alap?.streetChat(dt);g.sleeve?.update(dt);g.footTalk?.update(dt);g.shops?.street(dt,driven);hud(dt)
     mixer.update(settings,g,true)
     render(g)
   }

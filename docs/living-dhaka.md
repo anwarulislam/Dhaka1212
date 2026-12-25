@@ -39,7 +39,7 @@ This build adds free-roam systems to the browser and Electron game. Choose **Exp
 
 Use two devices on the same trusted network. Both players open **P → Messages → Play with a friend**. The host creates an invitation, the second player pastes it and creates an answer, and the host pastes the answer and connects. Exchange these codes privately. They may include local network addresses. Close Alap on both devices to resume play and stream positions. Pin a friend’s last reported location through the same menu.
 
-This opt-in preview shares character, position, heading, vehicle type and speed through a WebRTC data channel. It has no public lobby, relay, microphone, camera or cloud save. Progress, shops, traffic and collisions stay local. No shared missions or economy are implemented. Poses expire after six seconds of inactivity. Pauses, private interiors and remote trips can hide the other player. Disconnect in the link menu or return to the main menu.
+This opt-in preview shares character, position, heading, vehicle type and speed through a WebRTC data channel. Updated peers also see the current garment, dye, hair and sleeve embroidery. Older peers show default outfits. Each player keeps a private wardrobe, wallet and save. During a lift the passenger sees nearby traffic from the driver's game. There is no public lobby, relay, microphone, camera or cloud save. Poses expire after six seconds of inactivity. Pauses, private interiors and remote trips can hide the other player. Disconnect in the link menu or return to the main menu.
 
 ## Wishlist coverage and remaining work
 

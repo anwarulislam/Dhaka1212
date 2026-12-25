@@ -361,7 +361,7 @@ export function cityMap(canvas,info,g){
   $('hereRoad').textContent=city.nearest(g.pos.x,g.pos.z).edge.name||'Dhaka'
   const locked=!!g.delivery||g.outings?.busy||g.alap?.busy
   const area=$('shopArea'),destination=$('destination')
-  info.textContent='Choose a district to see its shops   ·   Drag to pan   ·   Scroll to zoom   ·   M to resume'
+  info.textContent='Choose a district for walk-in shops · Unmarked shop signs are scenery · Drag to pan · Scroll to zoom · M to resume'
   const landmarks=g.landmarks?.sites||[]
   const extras=new Map()
   for(const point of g.flight?.targets||[])extras.set('fly-'+point.kind,{...point,flight:point.kind})

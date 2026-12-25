@@ -45,6 +45,7 @@ export function buildingLift(g,scene,site){
       scene.add(garage)
     }
     if(paint!==tint){paint=tint;car.userData.setPaint(tint)}
+    car.userData.setDirt(state.garage.sedan?.dirt||0)
   }
   function blocked(x,z){
     if(!shown)return false

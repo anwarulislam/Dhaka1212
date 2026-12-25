@@ -8,7 +8,7 @@ Kloppenheim 06 (Pure Sky) by Greg Zaal and Jarod Guest
 https://polyhaven.com/a/kloppenheim_06_puresky
 
 Three.js is licensed under MIT. See three.txt.
-Anton, Barlow Condensed, Noto Sans Bengali and DM Sans are licensed
+Anton, Barlow Condensed, Caveat, Noto Sans Bengali and DM Sans are licensed
 under the SIL Open Font License. See the accompanying notices.
 
 The title illustration was generated for this game using OpenAI image

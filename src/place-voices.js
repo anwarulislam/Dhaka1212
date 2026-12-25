@@ -1,3 +1,4 @@
+import {captionLine} from './cinematic.js'
 import {spaceAudio} from './place-audio.js'
 import {assetUrl} from './assets.js'
 import {expressionMeter} from './viseme.js'
@@ -143,6 +144,11 @@ export function wireSpeech(g){
   const caption=document.createElement('div')
   caption.className='voice-cue';caption.hidden=true
   document.body.appendChild(caption)
+  function subtitles(name,bn,en){
+    caption.innerHTML='<b></b>'+captionLine(bn,en)
+    caption.firstChild.textContent=name
+    caption.hidden=false
+  }
   let output,timeout,analyser,window,pcm,local=false,serial=0
   function end(){
     serial++
@@ -164,8 +170,7 @@ export function wireSpeech(g){
     const key=localVoice(person),token=serial
     local=true
     g.speakingSite=person.site.id
-    caption.textContent=person.name+'  ·  '+(g.settings.subtitle==='বাংলা'?replies:guestLines)[key][index]
-    caption.hidden=false
+    subtitles(person.name,replies[key][index],guestLines[key][index])
     const playing=await g.peopleVoices?.speak(key,index)
     if(token===serial)timeout=setTimeout(end,playing?Math.max(1800,cues[key][index][1]*1000+250):2700)
   }
@@ -186,8 +191,7 @@ export function wireSpeech(g){
     g.speakingSite=speakers[key]||key==='iqbal'?g.landmarks.current?.id:null
     g.mixer.areaSpeaking=true
     const label=speakers[key]||key[0].toUpperCase()+key.slice(1)
-    caption.textContent=label+'  ·  '+(g.settings.subtitle==='বাংলা'?dialogue:english)[key][i]
-    caption.hidden=false
+    subtitles(label,dialogue[key][i],english[key]?.[i])
     voice.src=assetUrl('audio/places/'+key+'-'+i+'.mp3')
     voice.volume=g.settings.voices/100
     voice.play().catch(()=>{})

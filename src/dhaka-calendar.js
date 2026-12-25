@@ -35,8 +35,12 @@ export function makeCalendar(epoch=Date.now()){
   const origin=Math.floor((epoch+6*3600000)/day)
   let last,forecast,offset=14*60+30,wet=0
   function update(g,dt){
-    const minute=(offset+g.time*.5)%1440
-    const ord=origin+Math.floor((offset+g.time*.5)/1440)
+    // Cancelling fractional play time after a skip can land a few floating
+    // point units before the requested opening or delivery, even at midnight.
+    const elapsed=offset+g.time*.5,nearest=Math.round(elapsed)
+    const total=Math.abs(elapsed-nearest)<1e-8?nearest:elapsed
+    const minute=total%1440
+    const ord=origin+Math.floor(total/1440)
     if(last!==ord){forecast=schedule(ord*day);last=ord}
     const mode=g.exposure||g.settings.weather,dynamic=mode==='Dynamic'
     const rain=mode==='Monsoon'||(dynamic&&forecast.showers.some(([a,b])=>minute>=a&&minute<b))
@@ -69,11 +73,16 @@ export function makeCalendar(epoch=Date.now()){
 // Fictional neighbourhood hours. The original nine branches, pharmacies
 // and hotels stay available on late shifts, regardless of the calendar.
 const trading={tea:[5,23],books:[9,20],tech:[10,21],garage:[8,20],tailor:[9,21],bakery:[6,22],gym:[6,23]}
-export function nextOpening(site,clock){
+export function tradingHours(site,clock){
   const hours=trading[site.kind]
-  if(!clock||!hours||site.primary)return null
+  if(!hours||site.primary)return null
   const [open,end]=hours
-  const close=clock.ramadan||clock.eid?Math.min(end+2,24):end
+  return [open,clock?.ramadan||clock?.eid?Math.min(end+2,24):end]
+}
+export function nextOpening(site,clock){
+  const hours=tradingHours(site,clock)
+  if(!clock||!hours)return null
+  const [open,close]=hours
   // Only participating branches lower their shutters. Essentials, flagship
   // counters and enough open food sellers remain available on hartal days.
   if(clock.hartal&&clock.hour>=8&&clock.hour<15){

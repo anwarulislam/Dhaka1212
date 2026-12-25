@@ -149,7 +149,7 @@ export function createCampusCrowd(g,scene){
     for(const p of list){
       const key=keyOf(p.a,p)
       const identity=actors.get(key)?.identity??campusIdentity(p.a,p)
-      if(!visible(g,p,identity.seed)){p.live=null;continue}
+      if(!visible(g,p,identity.seed)){p.live=p.actor=null;continue}
       let state=actors.get(key)
       if(!state){
         state=newActor(g,p,identity)
@@ -158,7 +158,7 @@ export function createCampusCrowd(g,scene){
       }
       state.seen=now
       state.person=p
-      p.live=state.live
+      p.live=state.live;p.actor=state.actor
       state.actor.visible=true
       current.push(state)
     }

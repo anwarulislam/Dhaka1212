@@ -8,8 +8,10 @@ import {ambulance,vanMarkings} from './vehicle-ambulance.js'
 import * as THREE from 'three';
 import {heroMaterial,body as BODY} from './vehicle-detail.js';
 import {createCycleVehicle} from './cycle-model.js';
-import {sportBike,alloy} from './vehicle-streetbike.js';
+import {sportBike,alloy,stem} from './vehicle-streetbike.js';
 import {buildRider,helmet} from './vehicle-rider.js';
+import {driverPose} from './vehicle-occupant.js'
+import {borrowLook,releaseSeat} from './ride-pose.js'
 import {setEntryDoor} from './motor-controls.js'
 
 // All dimensions in metres. One shared texture sheet keeps hand-painted details
@@ -783,8 +785,9 @@ function seatedDriver(sprung,pedal) {
     if(id===current)return
     current=id
     const visible=actor?.visible??true
-    if(actor){sprung.remove(actor);actor.traverse(m=>m.skeleton?.dispose())}
+    releaseSeat(actor)
     actor=createWalker(id)
+    actor.name='Driver '+(crew[id]??'service')
     actor.visible=visible
     sprung.add(actor)
     const mesh=actor.children[0]
@@ -805,7 +808,7 @@ function seatedDriver(sprung,pedal) {
     pose(phase)
   }
   change(pedal?6:10)
-  return {change,pose,show(on){actor.visible=on}}
+  return {change,pose,show(on){actor.visible=on},dress(source){borrowLook(actor,source)}}
 }
 
 let openCabin
@@ -825,7 +828,20 @@ const fareSeats={
   bus:[-.912,1.512,-2.872,.934],bike:[0,1.006,.542,.955],rickshaw:[-.09,.913,.741,.982],
   cng:[-.223,.753,.317,.898],sedan:[-.374,.658,-.236,.816]
 }
-function seatedFare(type,id,surface){
+function addHelmet(actor,id,surface,pillion){
+  if(!hats.has(id)){
+    const g=new Parts()
+    helmet(g,crew[id])
+    hats.set(id,g.finish().translate(0,-1.527,.207))
+  }
+  const shell=new THREE.Mesh(hats.get(id),surface)
+  shell.name=pillion?'Pillion helmet':'Rider helmet'
+  shell.scale.setScalar(1.045)
+  shell.castShadow=shell.receiveShadow=true
+  actor.getObjectByName('head').add(shell)
+}
+
+export function seatedFare(type,id,surface,source){
   const [x,y,z,scale]=fareSeats[type],bike=type==='bike'
   const actor=createWalker(id),mesh=actor.children[0]
   const bone=name=>mesh.skeleton.getBoneByName(name)
@@ -833,24 +849,7 @@ function seatedFare(type,id,surface){
   mesh.scale.setScalar(scale)
   actor.position.set(x,y-.91*scale,z)
   const chest=bone('chest'),head=bone('head')
-  if(bike){
-    if(!hats.has(id)){
-      const g=new Parts()
-      helmet(g,crew[id])
-      // Hide hair beneath the shell. Only shorten this rider's draw range,
-      // keeping clothes and skinning buffers shared with the on-foot hero.
-      const source=mesh.geometry,body=new THREE.BufferGeometry()
-      for(const [name,attribute] of Object.entries(source.attributes))body.setAttribute(name,attribute)
-      const end=source.index.array.findIndex(i=>i>=source.userData.headStart)
-      body.setIndex(source.index);body.setDrawRange(0,end-end%3)
-      hats.set(id,{body,shell:g.finish().translate(0,-1.527,.207)})
-    }
-    mesh.geometry=hats.get(id).body
-    const shell=new THREE.Mesh(hats.get(id).shell,surface)
-    shell.name='Pillion helmet'
-    shell.scale.setScalar(1.077)
-    head.add(shell)
-  }
+  if(bike)addHelmet(actor,id,surface,true)
   for(const s of sides){
     const key=s>0?'right':'left'
     const thigh=bike?1.13:type==='rickshaw'?1.93:type==='sedan'?1.826:1.546
@@ -866,6 +865,7 @@ function seatedFare(type,id,surface){
   }
   actor.userData.id=id
   actor.userData.ride=(time,speed)=>{
+    borrowLook(actor,source,bike)
     const tip=(bike?-.232:-.033)+.014*Math.sin(time*2.41)
     chest.rotation.set(tip,0,Math.sin(time*3.2)*.0011*speed)
     head.rotation.set(-tip*.81+.02*Math.sin(time*4.7),.161*Math.sin(time*1.43),.028*Math.sin(time*1.17))
@@ -885,9 +885,9 @@ export function createVehicle(type,color,hero=false) {
   const key=type+'-'+(bike||type==='sedan'||type==='bus'?body:0)+'-'+hero;
   if(!library.has(key)) {
     const g=new Parts(hero), headlights=new Parts(),brake=new Parts(), wheels=[], flash=[];
-    let fork;
+    let fork,bar;
     if(hero&&!bike)g.wheels=wheels;
-    if(bike&&hero)fork=sportBike(g,headlights,brake,wheels);
+    if(bike&&hero)({fork,bar}=sportBike(g,headlights,brake,wheels));
     else if(bike) motorcycle(g,headlights,brake,body,wheels);
     else if(type==='cng') auto(g,headlights,brake);
     else if(type==='bus') busShell(g,headlights,brake,wheel);
@@ -905,7 +905,7 @@ export function createVehicle(type,color,hero=false) {
     const shape=shadeModel(type+'-'+hero,g.finish(),type==='bus'?11:van?6.3:type==='sedan'||police?5.4:3.6);
     library.set(key,{
       body:g.pedals?crank(shape,g.pedals):shape,lights:headlights.pos.length?headlights.finish():null,
-      rear:brake.finish(),windows:g.panes?.finish(),wheels,fork,flash:flash.map(f=>f.finish())
+      rear:brake.finish(),windows:g.panes?.finish(),wheels,fork,bar,flash:flash.map(f=>f.finish())
     });
   }
   const geo=library.get(key);
@@ -926,11 +926,19 @@ export function createVehicle(type,color,hero=false) {
     m.rotation.order='YXZ';m.position.set(x,y,z);return {m,r,front:z<0};
   });
   const fork=geo.fork?mesh(geo.fork,surface,true,group):null;
+  const bar=geo.bar?mesh(geo.bar,surface,true):null
+  if(bar){bar.name='Handlebars';bar.position.z=stem}
   if(hero||type==='bus'){
-    group.userData.setPaint=value=>{
-      const finish=heroMaterial(vehicleMaterial(),value);
-      group.traverse(m=>{if(m.material?.name==='Automotive finishes')m.material=finish});
-    };
+    let tone=color,dirt=0
+    function refinish(){
+      const finish=heroMaterial(vehicleMaterial(),tone,dirt)
+      for(const part of [chassis,bar,fork,...wheels.map(w=>w.m)])if(part)part.material=finish
+    }
+    group.userData.setPaint=value=>{tone=value;refinish()}
+    group.userData.setDirt=amount=>{
+      const level=Math.round(8*THREE.MathUtils.clamp(amount,0,1))
+      if(dirt!==level){dirt=level;refinish()}
+    }
   }
   const driver=hero&&(type==='rickshaw'||type==='cng')?seatedDriver(sprung,type==='rickshaw'):null;
   const glass=geo.windows?mesh(geo.windows,cabinGlass(vehicleMaterial())):null
@@ -942,21 +950,36 @@ export function createVehicle(type,color,hero=false) {
   }
   const passenger=bike?mesh(pilot('rafi',hero),surface,true):null;
   let lastTime=null,phase=0,travel=0,turn=0,dip=0;
-  let rider=true,inside=false,hired=false,persona=0,fare
+  let rider=true,inside=false,hired=false,persona=0,fare,source,player
   function occupant(){
     const show=rider&&(!inside||hired)
-    if(wheelman)wheelman.visible=show
-    if(passenger)passenger.visible=show
+    if(wheelman)wheelman.visible=show&&(!player||hired)
+    if(passenger)passenger.visible=show&&(!player||hired)
+    if(player)player.visible=show&&!hired
     driver?.show(show)
     if(fare)fare.visible=rider&&hired&&!inside
   }
   function assignSeats(){
-    if(wheelman)wheelman.geometry=personAtWheel(hired?3:persona)
-    if(driver)driver.change(hired?(type==='rickshaw'?6:10):persona)
-    if(passenger)passenger.geometry=pilot(hired?'cholo':crew[persona],hero)
+    if(driver){
+      driver.change(hired?(type==='rickshaw'?6:10):persona)
+      if(source&&!hired)driver.dress(source)
+    }
+    if(source&&!driver&&!hired){
+      if(!player){
+        player=createWalker(persona)
+        player.name='Driver '+crew[persona]
+        if(bike)addHelmet(player,persona,chassis.material,false)
+        player.userData.ride=driverPose(player,type)
+        sprung.add(player)
+      }
+      borrowLook(player,source,bike)
+    }else{
+      if(wheelman)wheelman.geometry=personAtWheel(hired?3:persona)
+      if(passenger)passenger.geometry=pilot(hired?'cholo':crew[persona],hero)
+    }
     if(hired&&fare?.userData.id!==persona){
-      if(fare){sprung.remove(fare);fare.children[0].skeleton.dispose()}
-      fare=seatedFare(type,persona,chassis.material)
+      releaseSeat(fare)
+      fare=seatedFare(type,persona,chassis.material,source)
       sprung.add(fare)
     }
     occupant()
@@ -979,8 +1002,19 @@ export function createVehicle(type,color,hero=false) {
       if(hire!==hired){hired=hire;inside=on;assignSeats()}
       else if(inside!==on){inside=on;occupant()}
     }}
-  group.userData.setPersona=name=>{
-    persona=Math.max(0,crew.indexOf(typeof name==='number'?crew[name]:String(name).toLowerCase()))
+  // Ambient traffic continues to use its batched models. Only the occupied
+  // vehicle borrows the player's look and owns an extra animated skeleton.
+  function releaseOccupant(){
+    releaseSeat(player);releaseSeat(fare)
+    player=fare=source=null
+    if(driver)driver.change(type==='rickshaw'?6:10)
+  }
+  if(hero)group.userData.releaseOccupant=releaseOccupant
+  group.userData.setPersona=(name,wearer)=>{
+    const next=Math.max(0,crew.indexOf(typeof name==='number'?crew[name]:String(name).toLowerCase()))
+    if(persona!==next||source!==wearer)releaseOccupant()
+    persona=next
+    source=hero?wearer:null
     assignSeats()
   };
   const moveDoors=type==='bus'?installBus(group.userData,sprung,chassis,hero):null
@@ -1004,6 +1038,7 @@ export function createVehicle(type,color,hero=false) {
       if(fork){
         fork.rotation.y=turn
         fork.position.set(.708*Math.sin(turn),0,.708*(Math.cos(turn)-1))
+        bar.rotation.y=turn
       }
       sprung.position.y=-dip+(.0037*Math.sin(travel*2.5)+.002*Math.sin(travel*6.9))*spin
       sprung.rotation.x=-dip*(bike?1.14:.48)
@@ -1014,7 +1049,12 @@ export function createVehicle(type,color,hero=false) {
       chassis.morphTargetInfluences[0]=Math.cos(phase)-1;
       chassis.morphTargetInfluences[1]=-Math.sin(phase);
     }
-    if(passenger) {
+    if(player?.visible){
+      borrowLook(player,source,bike)
+      player.userData.ride(time,speed,turn,brake,dt)
+    }
+    if(driver&&source&&!hired)driver.dress(source)
+    if(passenger?.visible) {
       const target=THREE.MathUtils.smoothstep(speed,3,24);
       passenger.morphTargetInfluences[0]+=(target-passenger.morphTargetInfluences[0])*(1-Math.exp(-dt*4));
 

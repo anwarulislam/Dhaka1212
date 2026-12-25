@@ -1,7 +1,7 @@
 {
   "name": "dhaka-1212",
   "private": true,
-  "version": "0.15.0",
+  "version": "0.16.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -21,6 +21,7 @@
     "@fontsource-variable/noto-sans-bengali": "^5.3.1",
     "@fontsource/anton": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/caveat": "^5.3.1",
     "jsqr": "^1.4.0",
     "qrcode-generator": "^2.0.4",
     "three": "^0.182.0"

@@ -34,3 +34,9 @@
 .alap textarea{width:100%;border:1px solid #ffffff38;border-radius:12px;color:white;background:#02101b88;font:12px/1.45 monospace;user-select:text;resize:none;padding:10px;min-height:66px}
 .alap textarea::placeholder{color:#abc1c8}
 .alap-peer{position:absolute;pointer-events:none;top:0;left:0;background:#115345db;color:#e8fff7;border:1px solid #8bf3d4a3;padding:5px 10px;border-radius:12px;font-size:13px;font-weight:700}
+.stitch-story{position:relative;overflow:hidden;padding:14px 15px;margin:4px 0 10px;border:1px solid #ecd5a040;border-radius:18px;background:linear-gradient(125deg,#274a53,#133039)}
+.stitch-story::after{content:'';position:absolute;inset:5px;pointer-events:none;border:1px dashed #ffd79265;border-radius:14px}
+.alap .stitch-story small{color:#fad194;font-weight:700;margin:0 0 7px}
+.alap .stitch-story strong{display:block;font-size:19px;line-height:1.13}
+.alap .stitch-story p{margin:7px 0 0;padding:0;background:transparent;color:#dae9e6;font-size:13px}
+.stitch-story img{float:right;width:32%;margin:4px 1px 5px 10px;border:3px solid #fcf0d7;border-bottom-width:9px;transform:rotate(3deg)}

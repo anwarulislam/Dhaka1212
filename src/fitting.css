@@ -108,3 +108,11 @@ body.fitting-open #hud { visibility:hidden }
   .fitting { font-size:12px }
   .fit-options button { min-height:44px }
 }
+.fitting [data-fn="stitch"] {
+  flex-shrink:0; margin-top:1vh; min-height:32px; padding:.45em; border:1px dashed var(--brass);
+  border-radius:5px; color:var(--brass); font-weight:700; font-size:.94em
+}
+@media(max-height:490px) and (orientation:landscape){
+  .fit-panel:has([data-fn="stitch"]:not([hidden])) { justify-content:safe center; overflow-y:auto; touch-action:pan-y }
+  .fit-panel:has([data-fn="stitch"]:not([hidden])) .fit-summary { margin:.42em 0 }
+}

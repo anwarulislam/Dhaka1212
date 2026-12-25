@@ -259,6 +259,7 @@ export function createTransit(g,scene,cam){
     const tip=round((bus?120:job.rate*.38)*job.comfort/100)
     const amount=bus?job.revenue+tip:job.rate+tip
     g.cash+=bus?tip:amount
+    if(bus)g.cityLife?.complete('bus')
     g.rep+=bus?22:12
     g.saveWallet()
     if(!bus)g.playLine?.('passenger',1)

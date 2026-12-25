@@ -79,7 +79,7 @@ function pastry(b,item){
 function drink(b,item,empty){
   const mug=item.kind==='coffee'
   const color=mug?green:0x8ab2ad
-  const full={coffee:0xcb8848,cha:0xb66623,lassi:0xfdd99a,lemon:0xc7cf5d,cold:0xac633a}[item.id]
+  const full={coffee:0xcb8848,cha:0xb66623,lassi:0xfdd99a,juice:0xffa81d,lemon:0xc7cf5d,cold:0xac633a}[item.id]
   const r=mug?.042:.032
   const layers=[[-.046,0,0],[-.046,.024,.024],[-.039,.026,.026],[-.035,.026,.026,0,0,mug||empty?color:full],
     [.021,r,r,0,0,mug||empty?color:full],[.026,r,r],[.039,r,r],[.041,r-.002,r-.002,0,0,white],[.036,r-.004,r-.004],[.012,r-.006,r-.006],[-.036,.017,.017],[-.036,0,0]]
@@ -92,7 +92,7 @@ function drink(b,item,empty){
   if(empty)return
   disc(b,0,.025,0,r-.003,.004,full)
   if(item.kind==='iced'){
-    if(item.id==='lemon')garnish(b,.002,.032,-.007,.016)
+    if(item.id==='lemon'||item.id==='juice')garnish(b,.002,.032,-.007,.016)
     for(let k=0;k<3;k++)b.box(Math.cos(2*k)*.014,.029,Math.sin(2*k)*.014,.015,.008,.014,item.id==='cold'?0xefbc89:0xffefb1)
   }else{
     band(b,0,.029,0,r-.007,.002,0xffd693)

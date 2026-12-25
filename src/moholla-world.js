@@ -52,7 +52,7 @@ export function district(g,scene){
       const units=g.ledger.units,ride=g.outings.portfolio.garage[m.vehicle]
       const guest=g.ledger.book[m.guest]
       const event=m.party||m.partyDay===g.clock.ordinal
-      const k=[m.lot,m.tenant,units.tong?.level,units.tong?.staff,units.kitchen?.level,units.kitchen?.staff,m.party,m.partyStep,event,m.vehicle,ride?.paint,!!ride].join('/')
+      const k=[m.lot,m.tenant,units.tong?.level,units.tong?.staff,units.kitchen?.level,units.kitchen?.staff,m.party,m.partyStep,event,m.vehicle,ride?.paint,Math.round((ride?.dirt||0)*8),!!ride].join('/')
       if(k!==revision||site!==yard){
         const view=event&&!m.party?{...m,party:m.lastParty,partyStep:3}:m
         show(yard,k,0,(b,cast)=>lane(b,view,units,ride,cast,guest?3+guest.id:6))
@@ -64,6 +64,7 @@ export function district(g,scene){
         }
         const car=rides.get(m.vehicle)
         car.userData.setPaint?.(ride?.paint??offers[m.vehicle].paint)
+        car.userData.setDirt?.(ride?.dirt??.8)
         chunk.node.add(car)
       }
     }else if(a?.home&&g.pos.y>3&&eligible(g,a.home)){

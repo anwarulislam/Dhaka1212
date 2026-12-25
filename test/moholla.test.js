@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {newLedger,settle,unitRate,trades} from '../src/para-life.js'
 import {newMoholla,homesAt,appraisal,offers} from '../src/moholla-state.js'
-import {findAction,locations,partyPoints,yard,service,business,motor,lease,project,exam,invite,meet,gathering,furnishing} from '../src/moholla-play.js'
+import {findAction,locations,partyPoints,yard,service,business,motor,lease,project,exam,invite,meet,gathering,furnishing,garageQuote,removeSoldRide} from '../src/moholla-play.js'
+import {condition,startingRide} from '../src/ride-condition.js'
+import {fleet,readLife} from '../src/city-errands.js'
 import {homeExtras,lane} from '../src/moholla-places.js'
 import {readCity} from '../src/city.js'
 import {sitesFor} from '../src/landmarks.js'
@@ -90,6 +92,46 @@ test('A used engine, tyres and paint carry into the existing garage and resale',
   motor(g,'sell');motor(g,'sell');motor(g,'buy')
   assert.equal(m.flips,1);assert.equal(g.cash,5000-offers.bike.cost-167+expected)
   assert.deepEqual(g.outings.portfolio.rides,[])
+})
+test('Alap quotes Lane 12 prices after driving or restoring and counts a used sale only once',()=>{
+  for(const [type,offer] of Object.entries(offers)){
+    const {g,here,m}=world()
+    m.vehicle=type
+    here(locations.garage);motor(g,'buy')
+    const model=fleet.find(v=>v[0]===type)
+    const p=g.outings.portfolio=readLife(JSON.stringify(g.outings.portfolio))
+    const saved=startingRide(p,type,{owned:true})
+    assert.equal(saved.used,true)
+    p.garage[type]=condition(saved)
+    assert.equal(garageQuote(model,p),appraisal(type,p.garage[type]))
+    assert.ok(garageQuote(model,p)<offer.cost)
+    motor(g,'service')
+    assert.equal(garageQuote(model,p),appraisal(type,p.garage[type]))
+    let removed=0
+    const starter={type,starter:true}
+    g.lastRide={...saved,type,rig:{removeFromParent(){removed++}}}
+    g.traffic.parked.push(starter,g.lastRide)
+    removeSoldRide(g,type);removeSoldRide(g,type)
+    assert.equal(m.flips,1);assert.equal(removed,1)
+    assert.deepEqual(g.traffic.parked,[starter])
+    assert.equal(g.lastRide,null)
+    assert.equal(p.garage[type],undefined)
+    assert.deepEqual(p.rides,[])
+  }
+})
+test('Ordinary vehicles keep their Alap value and earn no used vehicle credit in either garage',()=>{
+  const {g,here,m}=world(),p=g.outings.portfolio
+  here(locations.garage)
+  for(const model of fleet){
+    const [type,,cost]=model
+    p.rides.push(type)
+    p.garage[type]={damage:.25,dirt:.9}
+    assert.equal(garageQuote(model,p),Math.round(cost*(.69-.25*.38)))
+    if(type==='bike')motor(g,'sell')
+    else removeSoldRide(g,type)
+    assert.equal(m.flips,0)
+    assert.deepEqual(p.rides,[])
+  }
 })
 test('Curzon students attend before the test and cannot farm repeat payouts',()=>{
   const {g,here,m}=world(),a=byId.get('curzon')

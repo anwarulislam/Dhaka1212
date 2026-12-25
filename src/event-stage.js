@@ -19,7 +19,7 @@ function warnings(b){
   }
 }
 
-function flowerArch(b){
+export function flowerArch(b){
   for(const s of sides){
     const x=s*.99
     b.box(x,1.29,0,.1,2.58,.097,0x77502b)

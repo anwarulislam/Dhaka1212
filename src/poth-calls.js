@@ -23,7 +23,7 @@ export function createCalls(g){
       next=g.time+13
       const contact=callerFor(g)
       if(!contact)return
-      const s=g.ledger.poth,who=profile(contact.id)
+      const s=g.ledger.poth,who=profile(contact.id,contact.trade)
       const home=pocket(s,contact.area)
       const stories=districtStories(contact.anchor)
       let index=(g.clock.ordinal+contact.id)%3

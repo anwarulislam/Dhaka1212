@@ -107,9 +107,9 @@ function body(id,portrait,campus=false,close=false,style=0) {
 // including its Blender occlusion, facial weights and detailed hair strands.
 // Keeping just the current combination live avoids a full mesh cache for
 // every permutation of hero, hairstyle and garment.
-function refit({geo,look,sides,faceStart,faceIndex},cut){
-  const cloth=new HumanMesh(true)
-  addClothes(cloth,{...look,cut},sides)
+function refit({geo,look,sides,faceStart,faceIndex},cut,embroidery){
+  const cloth=new HumanMesh(look.detail)
+  addClothes(cloth,{...look,cut,embroidery},sides)
   const next=cloth.geometry()
   next.userData.headStart=next.attributes.position.count
   fingers(next,sides,look)
@@ -447,6 +447,8 @@ export function createWalker(index=0,{portrait=false,campus=false}={}) {
   group.add(mesh)
   group.userData.eyeHeight=(look.woman?1.61:1.617)*look.scale
   const presence=actorPresence(group,mesh,joints,look)
+  const pattern=value=>value==='blue'||value==='red'?value:null
+  group.userData.embroidery=null
   if(look.hero){
     group.userData.board=settleDriver.bind(null,joints,sides,look,reach)
     group.userData.handle=state=>{
@@ -464,31 +466,49 @@ export function createWalker(index=0,{portrait=false,campus=false}={}) {
     const user=group.userData
     user.hair=user.cut=0
     user.setHair=(style=0)=>user.setTailoring(user.cut,style)
-    user.setTailoring=(cut=0,style=user.hair)=>{
+    user.setEmbroidery=value=>user.setTailoring(user.cut,user.hair,pattern(value))
+    user.setTailoring=(cut=0,style=user.hair,embroidery=user.embroidery)=>{
+      embroidery=pattern(embroidery)
       if(![1,2,3].includes(cut))cut=0
       if(style!==1&&style!==2)style=0
-      if(user.cut===cut&&user.hair===style)return
+      if(user.cut===cut&&user.hair===style&&user.embroidery===embroidery)return
       const variant='style'+style+'-'+index
       if(style&&!cache.has(variant))cache.set(variant,body(index,portrait,campus,false,style))
       const source=cache.get(style?variant:key)
-      const next=cut?refit(source,cut):source.geo
-      if(user.cut)mesh.geometry.dispose()
+      const next=cut||embroidery?refit(source,cut,embroidery):source.geo
+      if(user.cut||user.embroidery)mesh.geometry.dispose()
       mesh.geometry=next
       if(user.motion.firstPerson)user.conditions({firstPerson:true,rain:user.motion.rain,ground:user.motion.ground})
       user.cut=cut
       user.hair=style
+      user.embroidery=embroidery
+    }
+  }else{
+    // The same shopper may move between street and conversation detail.
+    // Keep both versions shareable without changing another visitor.
+    let base=key
+    group.userData.setEmbroidery=value=>{
+      const stitch=group.userData.embroidery=pattern(value)
+      const cut=group.userData.cut||0
+      const source=cache.get(base)
+      if(!stitch&&!cut){mesh.geometry=source.geo;return}
+      const variant=base+'-'+cut+'-'+stitch
+      if(!cache.has(variant))cache.set(variant,refit(source,cut,stitch))
+      mesh.geometry=cache.get(variant)
+    }
+    if(campus)group.userData.setTailoring=cut=>{
+      group.userData.cut=[1,2,3].includes(cut)?cut:0
+      group.userData.setEmbroidery(group.userData.embroidery)
+    }
+    if(!portrait)group.userData.detail=close=>{
+      base=close?(campus?'close':'passer')+index:key
+      if(close&&!cache.has(base))cache.set(base,body(index,false,campus,true))
+      group.userData.setEmbroidery(group.userData.embroidery)
     }
   }
-  if(portrait)group.userData.serve=counterGesture(joints,sides,look,reach)
+  if(portrait)group.userData.serve=counterGesture(joints,sides,look,reach,group.userData)
   if(campus||!portrait)group.userData.social=state=>converse(joints,sides,look,state)
-  if(!look.hero&&!portrait){
-    group.userData.streetPose=streetPose.bind(null,joints,sides,look)
-    group.userData.detail=close=>{
-      const high=(campus?'close':'passer')+index
-      if(close&&!cache.has(high))cache.set(high,body(index,false,campus,true))
-      mesh.geometry=close?cache.get(high).geo:geo
-    }
-  }
+  if(!look.hero&&!portrait)group.userData.streetPose=streetPose.bind(null,joints,sides,look)
   group.userData.talk=(amplitude,seconds,shape)=>speak(joints,look,amplitude,seconds,shape)
   let balance,poseTime=0
   group.userData.fight=motion=>{
@@ -502,8 +522,8 @@ export function createWalker(index=0,{portrait=false,campus=false}={}) {
     }else if(balance)balance=null
   }
   let tea,activity
-  if(look.hero)group.userData.activity=state=>{
-    if(!activity&&state?.seat==null&&!state?.carry&&state?.eat==null)return
+  if(look.hero||!portrait)group.userData.activity=state=>{
+    if(!activity&&state?.seat==null&&!state?.carry&&!state?.gesture&&state?.eat==null)return
     activity??=actorActivity(group,joints,sides,look,reach)
     activity.apply(state)
   }

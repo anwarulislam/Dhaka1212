@@ -183,18 +183,19 @@ export function createCycleVehicle(Parts,material){
     if(rider){rider.actor.visible=state;if(!state)rider.hideHead(false)}
     lastTime=null
   }
-  user.setPersona=id=>{
-    if(rider?.id!==id){
+  user.setPersona=(id,source)=>{
+    if(rider?.id!==id||rider.source!==source){
       rider?.dispose()
-      rider=cyclist(id)
+      rider=cyclist(id,source)
       obj.add(rider.actor)
       rider.pose(0,0,phase,steer,0,stand)
     }
     rider.actor.visible=occupied
   }
   user.dressCycle=(...args)=>rider?.dress(...args)
+  user.releaseOccupant=()=>{rider?.dispose();rider=null}
   user.disposeCycle=()=>{
-    rider?.dispose();rider=null
+    user.releaseOccupant()
     for(const child of obj.children)if(child.material?.blending===T.AdditiveBlending)child.material.dispose()
   }
   user.cycleCamera=(cam,{active,look=0,tilt=0,rear=false})=>{

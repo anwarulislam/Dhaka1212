@@ -9,6 +9,22 @@ import {seatSample,spoonSample} from './actor-capture.js'
 // origins at their grips, so the same objects work across different builds.
 const templates=new Map()
 const craft={
+  phone(b){
+    b.box(0,.033,0,.078,.153,.013,0x192432)
+    b.box(0,.033,.007,.068,.138,.002,0x92dcdc)
+    b.box(0,.085,.009,.059,.017,.001,0x196667)
+    for(let i=0;i<4;i++)b.box(i%2?.008:-.008,.058-i*.021,.009,.042,.013,.001,i%2?0xf4f0da:0x309f98)
+    b.box(.021,.091,-.007,.023,.023,.006,0x35424e)
+  },
+  hem(b){
+    // A folded length of cotton with a contrasting selvedge.
+    for(let i=0;i<10;i++){
+      const x=i*.026-.032,point=(u,y)=>[u,y,.011*sin(u*112)+y*.18]
+      for(const [top,bottom,dye] of [[.012,0,0xffbd58],[0,-.164,0x8f234e],[-.164,-.18,0xf6ab53],[-.18,-.202,0xb83946]]){
+        b.quad(point(x,top),point(x+.026,top),point(x+.026,bottom),point(x,bottom),dye)
+      }
+    }
+  },
   bag(b){
     const cyan=0x176d70,gold=0xe7bd62
     b.box(0,-.233,0,.159,.291,.285,cyan)
@@ -107,6 +123,8 @@ export function actorActivity(group,joints,sides,look,reach){
   function show(kind,parent){
     if(!held.has(kind)){
       const item=prop(kind)
+      item.layers.mask=group.children[0].layers.mask
+      if(kind==='phone')item.castShadow=false
       parent.add(item)
       held.set(kind,item)
     }
@@ -115,7 +133,7 @@ export function actorActivity(group,joints,sides,look,reach){
     return item
   }
   function hide(){for(const item of held.values())item.visible=false}
-  function grip(side,item,point,pitch,yaw,curl=1){
+  function grip(side,item,point,pitch,yaw,curl=1,weight=1){
     const {s,arm,elbow,wrist,thumb,knuckle,tips}=side
     const hand=joints[wrist]
     palm.setFromEuler(angle.set(pitch,yaw,0,'YXZ'))
@@ -125,12 +143,39 @@ export function actorActivity(group,joints,sides,look,reach){
       item.quaternion.copy(palm).invert().multiply(orientation)
     }
     point.sub(offset.applyQuaternion(palm))
-    reach(joints[arm],joints[elbow],hand,s,point.x,1+point.y,point.z,1,.16)
+    reach(joints[arm],joints[elbow],hand,s,point.x,1+point.y,point.z,weight,.16)
     inverse.copy(joints[arm].quaternion).multiply(joints[elbow].quaternion).invert()
-    hand.quaternion.copy(inverse).multiply(palm)
-    joints[thumb].rotation.x=-.648*curl
-    joints[knuckle].rotation.z=-s*1.21*curl
-    joints[tips].rotation.z=-s*1.38*curl
+    hand.quaternion.slerp(inverse.multiply(palm),weight)
+    const a=joints[thumb].rotation,b=joints[knuckle].rotation,c=joints[tips].rotation
+    a.x=mix(a.x,-.648*curl,weight)
+    b.z=mix(b.z,-s*1.21*curl,weight)
+    c.z=mix(c.z,-s*1.38*curl,weight)
+  }
+  function gesture(kind,t,w){
+    const shift=sin(t*5)
+    if(kind==='phone'){
+      const screen=show(kind,joints[right.wrist])
+      orientation.setFromEuler(angle.set(-.54,-.23,.05))
+      grip(right,screen,at.set(.082,.235+.009*shift,-.357),1.93,.53,.64,w)
+      joints[right.thumb].rotation.y+=.28*sin(13*t)*w
+      head.rotation.y-=.125*w
+    }else if(kind==='hem'){
+      const fabric=show(kind,joints[left.wrist])
+      const pull=.5+.5*sin(t*7)
+      orientation.setFromEuler(angle.set(.13,.03,.04*shift))
+      grip(left,fabric,at.set(-.097,.234,-.35),1.59,-.69,.45,w)
+      grip(right,null,at.set(.034+.094*pull,.236+.082*pull,-.348+.024*pull),1.67,1.05,.52,w)
+    }else if(kind==='collar'){
+      grip(right,null,at.set(-.045,.388+.017*shift,look.woman?-.211:-.151),2.08,1.32,.36,w)
+      head.rotation.z-=.107*w
+    }else if(kind==='brow'){
+      grip(left,null,at.set(-.038+.053*shift,.651,-.147),2.33,-1.12,.12,w)
+      head.rotation.z+=.055*w
+      return
+    }
+    head.rotation.x-=(kind==='collar'?.14:.36)*w
+    chest.rotation.x-=.04*w
+    for(const gaze of look.gaze)joints[gaze].rotation.x-=.16*w
   }
   function carryItem(kind,t){
     if(kind==='backpack'){
@@ -186,7 +231,7 @@ export function actorActivity(group,joints,sides,look,reach){
     at.sub(offset.set(0,.007,.144).applyQuaternion(orientation))
     grip(right,spoon,at,1.02+.4*lift,.92,.79)
   }
-  function apply({time=0,dt=1/60,seat=null,carry=null,eat:elapsed=null}={}){
+  function apply({time=0,dt=1/60,seat=null,carry=null,eat:elapsed=null,gesture:action,weight=1}={}){
     hide()
     const seated=Number.isFinite(seat)&&seat>.05
     if(seated)height=Math.max(.29,Math.min(.72,seat))
@@ -212,6 +257,9 @@ export function actorActivity(group,joints,sides,look,reach){
     }else if(carry){
       carryItem(carry,time)
       if(!seated)motion.state='carry'
+    }else if(action&&weight>0){
+      gesture(action,time,sat(weight))
+      motion.state=action
     }
   }
   return {apply,hide}

@@ -1,6 +1,6 @@
 import {Vector3,Quaternion,Euler} from 'three'
 import {createWalker} from './streetlife-people.js'
-import {tailoredMaterial} from './human-geometry.js'
+import {limb,borrowLook,releaseSeat} from './ride-pose.js'
 
 // The same crank, fork and grips drive both the mechanical parts and rider.
 export const crank=.168,hubY=.306,hubZ=.08,axle=.55
@@ -12,27 +12,7 @@ export function gripPoint(target,s,steer){
   return target.set(x*Math.cos(steer)+d*Math.sin(steer),1.083,d*Math.cos(steer)-x*Math.sin(steer)-axle)
 }
 
-// Solve in the upper joint's parent frame. The bind vectors matter on this
-// rig: elbows taper outwards, and the wrist is slightly forward of the elbow.
-function limb(root,mid,end,pole){
-  const a=mid.position.length(),b=end.position.length()
-  const u=new Vector3(),bend=new Vector3(),axis=new Vector3(),inv=new Quaternion()
-  const restA=mid.position.clone().normalize(),restB=end.position.clone().normalize()
-  return (target,rotation)=>{
-    u.subVectors(target,root.position)
-    const length=Math.min(a+b-.0001,Math.max(Math.abs(a-b)+.0001,u.length()))
-    u.normalize()
-    const reach=(length*length+a*a-b*b)/(2*length)
-    bend.copy(pole).addScaledVector(u,-pole.dot(u)).normalize()
-      .multiplyScalar(Math.sqrt(Math.max(0,a*a-reach*reach))).addScaledVector(u,reach)
-    root.quaternion.setFromUnitVectors(restA,axis.copy(bend).normalize())
-    inv.copy(root.quaternion).invert()
-    mid.quaternion.setFromUnitVectors(restB,u.multiplyScalar(length).sub(bend).normalize().applyQuaternion(inv))
-    end.quaternion.multiplyQuaternions(root.quaternion,mid.quaternion).invert().multiply(rotation)
-  }
-}
-
-export function cyclist(id){
+export function cyclist(id,source){
   const actor=createWalker(id),mesh=actor.children[0],scale=mesh.scale.x
   const bone=name=>mesh.skeleton.getBoneByName(name)
   const pelvis=bone('pelvis'),chest=bone('chest'),head=bone('head')
@@ -46,7 +26,8 @@ export function cyclist(id){
   let rain=false,firstPerson=false,brake=0,bell=0
   const user=actor.userData
   function pose(time,dt,phase,steer,pace,stand,braking=false,ringing=false){
-    user.conditions({dt,rain,firstPerson})
+    if(source)borrowLook(actor,source,false,firstPerson)
+    else user.conditions({dt,rain,firstPerson})
     user.idle(time)
     user.motion.state='pedal'
     brake+=(+braking-brake)*(1-Math.exp(-dt*20))
@@ -86,6 +67,7 @@ export function cyclist(id){
     }
   }
   function dress(outfit,cut,hair,wet){
+    if(source)return
     rain=!!wet
     user.setTailoring(cut,hair)
     user.setOutfit(outfit)
@@ -93,13 +75,11 @@ export function cyclist(id){
   function hideHead(state){
     if(firstPerson===state)return
     firstPerson=state
-    user.conditions({rain,firstPerson})
+    if(source)borrowLook(actor,source,false,firstPerson)
+    else user.conditions({rain,firstPerson})
   }
   function dispose(){
-    actor.removeFromParent()
-    user.setTailoring(0,0)
-    if(mesh.material!==tailoredMaterial())mesh.material.dispose()
-    mesh.skeleton.dispose()
+    releaseSeat(actor)
   }
-  return {actor,id,pose,dress,hideHead,dispose}
+  return {actor,id,source,pose,dress,hideHead,dispose}
 }

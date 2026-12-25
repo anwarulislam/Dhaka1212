@@ -45,9 +45,10 @@ export function market(b,a){
       b.box(aisle,3.6,z,5.6,4.6,6.1,brick,'brick')
       b.box(aisle-2.81*s,4.5,z,.08,2.38,4.65,0x334747,'darkglass')
       for(let k=-4;k<=4;k++)b.box(aisle-2.96*s,4.4,z+k*.51,.06,2.52,.04,steel,'metal')
-      b.person((narrow?1.31:4.2)*s,z-.34,s*1.4)
+      if(narrow||s<0||i!==0)b.person((narrow?1.31:4.2)*s,z-.34,s*1.4)
       if(!narrow)b.with(2.13*s,0,z,0,()=>{
         b.solid(0,0,0,1.44,.76,3.04,wood,'wood')
+        if(s>0&&i===0)return // Live stock at the Town Hall fruit stand
         for(let u=0;u<4;u++)for(let v=0;v<8;v++)b.ball((u-1.5)*.33,.76+.048*Math.sin(u+v),(v-3.5)*.34,.16,.163,.172,[0xe58c32,green,red,0xd69e61][i])
       })
     }

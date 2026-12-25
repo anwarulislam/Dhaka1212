@@ -86,10 +86,10 @@ export function neighbourhoodMenu(g){
         '<div class="m-ops m-choices">'+many(stockTypes,id=>button('choose:'+id,offers[id].title,type===id))+'</div>'+
         (g.ledger.impound[type]?line('Impounded','Open the Garage app to release this ride.'):car?
           line(offers[type].title+' · '+Math.round(100-car.damage*100)+'% condition',
-            ['Owned',car.tyres?'Monsoon tyres':'',car.tune?'Tuned':'',car.paint===0x136979?'Custom paint':''].filter(Boolean).join('  ·  '),
+            ['Owned',Math.round(100-(car.dirt||0)*100)+'% clean',car.tyres?'Monsoon tyres':'',car.tune?'Tuned':'',car.paint===0x136979?'Custom paint':''].filter(Boolean).join('  ·  '),
             button('drive','Drive',!at)+button('sell',sale?'Confirm '+tk(value):'Sell '+tk(value),!at))+
           (job?line('Workshop',job[0],button('service',tk(job[1]),!at||g.cash<job[1])):line('All upgrades installed')):
-          line(offers[type].title+'  ·  56% condition',m.bought===d?'Come back tomorrow.':'Includes registration and keys.',button('buy',tk(offers[type].cost),!at||m.bought===d)))+
+          line(offers[type].title+'  ·  56% condition · 20% clean',m.bought===d?'Come back tomorrow.':'Includes registration and keys.',button('buy',tk(offers[type].cost),!at||m.bought===d)))+
           line(at?'At the garage':'Visit the garage on foot',m.flips+' sold through Lane 12')
     }
     if(tab==='home')return '<p>Press E at the stove to cook khichuri for ৳22. Step inside the tiled washroom for a shower and an energy boost. Use the table to pass half an hour.</p>'+
@@ -120,7 +120,7 @@ export function neighbourhoodMenu(g){
       m.partyDay===d?line('Celebration complete','The courtyard is still open. Book another gathering tomorrow.'):
       line('Host a family gathering','Serve a tray, welcome the guests and light the lamps. Earn a connection and 30 rep.',
         button('book:wedding','Wedding · ৳120',g.cash<120)+button('book:eid','Eid · ৳45',!g.clock.eid||g.cash<45))+
-      heading('Invite a street friend')+(pals.length?many(pals,p=>line(profile(p.id).name,profile(p.id).job+'  ·  '+p.area,
+      heading('Invite a street friend')+(pals.length?many(pals,p=>line(profile(p.id,p.trade).name,profile(p.id,p.trade).job+'  ·  '+p.area,
         button('guest:'+p.key,guest===p.key?'Invited':'Add guest',guest===p.key))):'<p>Greet people in the street to invite someone. You can also host without a guest. Eid lunches open during Eid.</p>'))
   }
   function draw(hold=false){
@@ -190,7 +190,8 @@ export function neighbourhoodMenu(g){
     if(op==='book')message=gathering(g,id,guest)
     draw(true)
   }
-  function render(root,onExit,onClose){
+  function render(root,onExit,onClose,selected){
+    if(pages.some(a=>a[0]===selected))tab=selected
     sheet=root;exit=onExit;close=onClose||exit
     if(settle(g.ledger,g.clock))g.saveWallet()
     draw()

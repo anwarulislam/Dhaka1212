@@ -1,6 +1,6 @@
 import {createWalker} from './streetlife-people.js'
 import {fittingStudio} from './fitting-studio.js'
-import {wardrobe,fittingStock,fit,quote} from './fitting-stock.js'
+import {wardrobe,fittingStock,fit,quote,grantEmbroidery} from './fitting-stock.js'
 import './fitting.css'
 
 const storage='dhaka-tailoring-v1'
@@ -42,6 +42,7 @@ export function createFitting(g,renderer){
       </div>
       <div class="fit-bal"><span></span><b></b></div>
       <div class="fit-options" aria-label="Styles"></div>
+      <button data-fn="stitch" hidden></button>
       <p class="fit-summary" aria-live="polite"></p>
       <button data-fn="buy"></button>
       <div class="fit-help"><kbd>↑</kbd><kbd>↓</kbd> Try on <kbd>Enter</kbd> Confirm <kbd>Esc</kbd> Back</div>
@@ -50,12 +51,22 @@ export function createFitting(g,renderer){
   const find=s=>ui.querySelector(s)
   const button=key=>find('[data-fn="'+key+'"]')
   const stage=find('.fit-stage'),list=find('.fit-options'),buy=button('buy')
-  let closet=wardrobe(),mode,persona,selected,initial,options,onClose
+  let closet=wardrobe(),mode,persona,selected,initial,options,onClose,stitch
   let room,actor,drag,walking,compare,angle,target,zoom,zoomTarget,time,phase
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   function dress(model,i=g.persona){
-    model.userData.setTailoring(closet[i].wearing,g.outings.getHair(i))
+    model.userData.setTailoring(closet[i].wearing,g.outings.getHair(i),closet[i].embroidery??null)
     model.userData.setOutfit(g.outfits[i])
+  }
+  const serialize=()=>JSON.stringify(closet)
+  function save(){
+    g.saveWallet()
+  }
+  function reward(pattern,i=g.persona){
+    if(!grantEmbroidery(closet,i,pattern))return false
+    save()
+    dress(g.playerActors[i],i)
+    return true
   }
   function reset(){
     close()
@@ -65,23 +76,26 @@ export function createFitting(g,renderer){
     g.playerActors.forEach(dress)
   }
   const selection=index=>quote(mode,persona,index,closet,g.outings.getHair(persona),g.cash)
+  const stitched=()=>stitch!==(closet[persona].embroidery??null)
   function preview(){
     const index=compare?initial:selected
     actor.userData.setTailoring(mode==='cloth'?index:closet[persona].wearing,
-      mode==='salon'?index:g.outings.getHair(persona))
+      mode==='salon'?index:g.outings.getHair(persona),compare?(closet[persona].embroidery??null):stitch)
     const item=selection(selected)
     find('.fit-bal b').textContent=cash(g.cash)
     find('.fit-label strong').textContent=names[persona]
     find('.fit-label span').textContent=(compare?'Before · ':'')+options[index][1]
-    button('compare').disabled=selected===initial
+    button('compare').disabled=selected===initial&&!stitched()
+    button('stitch').hidden=mode!=='cloth'||!closet[persona].patterns
+    button('stitch').textContent='B  ·  Sleeves  /  '+(stitch==='blue'?'Blue flowers':stitch==='red'?'Red vine':'Plain')+'   ↻'
     for(const [key,value] of Object.entries({walk:walking,compare,zoom:!!zoomTarget})){
       button(key).setAttribute('aria-pressed',String(value))
     }
     for(const row of list.children)row.setAttribute('aria-pressed',String(+row.dataset.index===selected))
     find('.fit-summary').textContent=compare?'Showing your current look.':item.short?'Short by '+cash(item.short):
       mode==='salon'?'Each new cut costs ৳60.':g.outfits[persona]?'Your tailor’s dye carries over.':'Wear purchased outfits again for free.'
-    buy.disabled=!compare&&(item.wearing||!!item.short)
-    buy.textContent=compare?'Back to preview':item.wearing?'Currently worn':item.short?'Insufficient cash':
+    buy.disabled=!compare&&(item.wearing&&!stitched()||!!item.short)
+    buy.textContent=compare?'Back to preview':item.wearing?(stitched()?'Wear sleeves':'Currently worn'):item.short?'Insufficient cash':
       item.owned?'Wear outfit':(mode==='salon'?'Get haircut':'Buy & wear')+'   ·   '+cash(item.cost)
   }
   function open(type,callback){
@@ -92,6 +106,7 @@ export function createFitting(g,renderer){
     const salon=mode==='salon'
     zoom=zoomTarget=salon?1:0
     initial=selected=salon?g.outings.getHair(persona):closet[persona].wearing
+    stitch=closet[persona].embroidery??null
     angle=target=Math.PI+(salon?.48:.2)
     options=fittingStock(mode,persona)
     room.show(mode)
@@ -120,9 +135,9 @@ export function createFitting(g,renderer){
     room.scene.remove(actor)
     // The base rig and dye-free material are shared. Only dispose objects
     // constructed for this visit, including a private replacement garment.
-    actor.userData.setTailoring(0,0)
+    actor.userData.setTailoring(0,0,null)
     const mesh=actor.children[0]
-    if(g.outfits[persona]!=null)mesh.material.dispose()
+    actor.userData.disposeDye()
     mesh.skeleton.dispose()
     actor=drag=mode=null
     ui.hidden=true
@@ -143,15 +158,23 @@ export function createFitting(g,renderer){
       case 'right': target+=Math.PI/4;return
       case 'zoom': zoomTarget=1-zoomTarget;break
       case 'walk': walking=!walking;break
-      case 'compare': compare=!compare&&selected!==initial;break
+      case 'compare': compare=!compare&&(selected!==initial||stitched());break
+      case 'stitch': {
+        if(button('stitch').hidden)return
+        compare=false
+        const order=[null,...closet[persona].patterns]
+        stitch=order[(order.indexOf(stitch)+1)%order.length]
+        break
+      }
       case 'close': return close()
       case 'next': return choose(selected+1)
       case 'prev': return choose(selected-1)
       case 'buy':
         if(compare){compare=false;break}
-        if(fit(g,closet,mode,persona,selected)){
+        if((stitched()&&selected===initial)||fit(g,closet,mode,persona,selected)){
           if(mode==='cloth'){
-            try{localStorage.setItem(storage,JSON.stringify(closet))}catch{}
+            if(stitched())closet[persona].embroidery=stitch
+            save()
           }
           dress(g.playerActors[persona],persona)
           return close(true)
@@ -166,7 +189,7 @@ export function createFitting(g,renderer){
     const n=Number(code.replace(/^Digit/,''))
     if(n>=1&&n<=options.length)return choose(n-1)
     act(({ArrowLeft:'left',ArrowRight:'right',KeyA:'left',KeyD:'right',ArrowUp:'prev',ArrowDown:'next',
-      KeyW:'prev',KeyS:'next',KeyZ:'zoom',Space:'walk',KeyC:'compare',Enter:'buy',KeyE:'buy',Escape:'close'})[code])
+      KeyW:'prev',KeyS:'next',KeyZ:'zoom',Space:'walk',KeyC:'compare',KeyB:'stitch',Enter:'buy',KeyE:'buy',Escape:'close'})[code])
   }
   ui.onclick=e=>{
     const el=e.target.closest('button')
@@ -209,5 +232,5 @@ export function createFitting(g,renderer){
     renderer.render(scene,camera)
     g.mixer?.update(g.settings,g,true)
   }
-  return {open,close,reset,frame,input,dress,get active(){return !!mode}}
+  return {open,close,reset,frame,input,dress,serialize,grantEmbroidery:reward,get active(){return !!mode}}
 }

@@ -10,7 +10,7 @@ export function createPhoto(g,cam,canvas,render,subject){
   const effects=[['Natural','none'],['Golden hour','sepia(.32) saturate(1.32) contrast(1.08)'],['Noir','grayscale(1) contrast(1.2)'],['Monsoon','saturate(.68) hue-rotate(9deg) contrast(1.14)']]
   // Posing only moves render rigs while the world is frozen. Restore them
   // before normal collision and crowd simulation resume.
-  let selfie,friend,filter=0
+  let selfie,friend,staged,photographer,filter=0
   const posed=[]
   function pose(actor,side){
     posed.push({actor,point:actor.position.clone(),angle:actor.rotation.y})
@@ -32,6 +32,12 @@ export function createPhoto(g,cam,canvas,render,subject){
     dist=g.type==='foot'?3.66:Math.max(4.77,g.body.l*1.56)
     fov=37;ev=0;
     if(g.outings?.shooting){yaw=g.outings.shooting.yaw+(g.outings.shooting.light?.44:0);pitch=-.08;height=2.4;fov=65}
+    if(staged){
+      pitch=.04;height=staged.shoot==='crates'?.79:1.46
+      dist=Math.max(staged.shoot==='crates'?3.6:4.18,(staged.shoot==='family'?4:3.18)/cam.aspect)
+      fov=50
+      portraitFocus.set(staged.x-3.45*Math.sin(staged.yaw),staged.y,staged.z-3.45*Math.cos(staged.yaw))
+    }
     if(selfie){
       yaw=g.yaw+Math.PI-.22;pitch=.16;height=friend&&cam.aspect<1?1.14:1.44
       dist=friend?(cam.aspect<1?Math.max(2.05,1.34/cam.aspect):1.14):1.23;fov=57
@@ -42,19 +48,21 @@ export function createPhoto(g,cam,canvas,render,subject){
   function frame(){
     if(!open||!dirty)return
     dirty=false
-    const {x,y,z}=selfie?portraitFocus:g.pos,dx=Math.sin(yaw),dz=Math.cos(yaw)
+    const {x,y,z}=selfie||staged?portraitFocus:g.pos,dx=Math.sin(yaw),dz=Math.cos(yaw)
     let r=dist*Math.cos(pitch)
-    while(!selfie&&r>.82&&!(g.city?g.landmarks?.find(x+dx*r,z+dz*r)||g.city.surface(x+dx*r,z+dz*r,2.78)||g.city.footpaths?.canStand(x+dx*r,z+dz*r)||cricketGround(x+dx*r,z+dz*r,true):accessible(x+dx*r,z+dz*r,10.6)))r-=.085
+    while(!selfie&&!staged&&r>.82&&!(g.city?g.landmarks?.find(x+dx*r,z+dz*r)||g.city.surface(x+dx*r,z+dz*r,2.78)||g.city.footpaths?.canStand(x+dx*r,z+dz*r)||cricketGround(x+dx*r,z+dz*r,true):accessible(x+dx*r,z+dz*r,10.6)))r-=.085
     focus.set(x,y+height,z)
     cam.position.set(x+dx*r,Math.max(.16,y+height+dist*Math.sin(pitch)),z+dz*r)
     cam.lookAt(focus);cam.fov=fov;cam.updateProjectionMatrix()
     canvas.style.filter=effects[filter][1]
     render(ev)
     const challenge=g.outings?.shooting
-    const cue=challenge?.light?(Math.cos(yaw-challenge.yaw)>=.98?'Framed · Enter to save':Math.sin(yaw-challenge.yaw)>0?'Drag right → to frame':'← Drag left to frame')+'   /   ':''
+    const cue=challenge?.light||staged?(Math.cos(yaw-challenge.yaw)>=.98?'Framed · Enter to save':Math.sin(yaw-challenge.yaw)>0?'Drag right → to frame':'← Drag left to frame')+'   /   ':''
     bar.querySelector('small').textContent=cue+'F · '+effects[filter][0]+'  /  '+(g.landmarks?.remote?.name||(g.city?g.city.district(g.pos):district(g.pos)))+'   /   '+Math.round(cam.getFocalLength())+' mm   /   '+(ev>0?'+':'')+ev.toFixed(1)+' EV'
   }
   function close(){
+    if(photographer)photographer.visible=true
+    photographer=staged=null
     for(const {actor,point,angle} of posed){
       actor.position.copy(point);actor.rotation.y=angle
     }
@@ -68,6 +76,12 @@ export function createPhoto(g,cam,canvas,render,subject){
     bar.querySelector('button').onclick=save;bar.querySelector('button:last-child').onclick=close
     open=true;g.clearKeys();g.mixer.update(g.settings,g,false)
     subject()
+    const task=g.outings?.shooting
+    if(task?.shoot&&g.type==='foot'&&Math.hypot(task.x-g.pos.x,task.z-g.pos.z)<=4.5){
+      staged=task
+      photographer=g.playerActors[g.persona]
+      photographer.visible=false
+    }
     hud.hidden=true;bar.hidden=false
     reset()
     if(selfie){
@@ -82,7 +96,7 @@ export function createPhoto(g,cam,canvas,render,subject){
       const good=g.outings.takePhoto(yaw)
       canvas.animate([{filter:'brightness(5)'},{filter:'none'}],{duration:235})
       close()
-      if(!good&&!g.outings.shooting?.light)g.alert('Face the building from the marked spot and try again.')
+      if(!good&&!g.outings.shooting?.light&&!g.outings.shooting?.shoot)g.alert('Face the building from the marked spot and try again.')
       return
     }
     const link=document.createElement('a')

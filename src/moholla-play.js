@@ -152,6 +152,7 @@ function host(g){
     p.bond=Math.min(9,p.bond+2);p.last='celebration'
   }
   const message=m.party==='eid'?'ঈদ মোবারক!':'শুভ বিবাহ!'
+  g.cityLife?.complete(m.party==='wedding'?'party':'eid')
   m.lastParty=m.party;m.party='';m.partyStep=0;m.partyDay=g.clock.ordinal
   g.contacts++
   return conclusion(g,message+'  ·  +1 connection  ·  +30 rep',0,30)
@@ -169,6 +170,25 @@ export function exam(g,choice){
   return conclusion(g,m.lesson===3?'Certificate earned  ·  Better tips at Lane 12':'Passed  ·  '+t[0],m.lesson===3?180:75,10)
 }
 
+// A Lane 12 purchase keeps the same market value when sold from the phone.
+// Showroom vehicles keep their original Alap resale terms.
+export function garageQuote([type,,cost],state){
+  const car=state.garage[type]
+  if(car?.used===true&&Object.hasOwn(offers,type))return appraisal(type,car)
+  return Math.round(cost*(.69-(car?.damage||0)*.38))
+}
+export function removeSoldRide(g,type){
+  const p=g.outings.portfolio,index=p.rides.indexOf(type)
+  if(index<0)return
+  const parked=g.traffic.parked
+  for(let i=parked.length-1;i>=0;i--)if(parked[i].type===type&&parked[i].owned){
+    if(g.lastRide===parked[i])g.lastRide=null
+    parked[i].rig.removeFromParent();parked.splice(i,1)
+  }
+  if(p.garage[type]?.used===true)g.ledger.moholla.flips++
+  p.rides.splice(index,1)
+  delete p.garage[type]
+}
 export function motor(g,op){
   const m=g.ledger.moholla,type=m.vehicle,v=offers[type],p=g.outings.portfolio
   if(!localAt(g,locations.garage,4.8))return 'Visit the Lane 12 garage on foot'
@@ -178,7 +198,7 @@ export function motor(g,op){
     if(owned)return 'This vehicle is already in your garage'
     if(m.bought===g.clock.ordinal)return 'Next used vehicle tomorrow'
     if(g.cash<v.cost)return 'Short by ৳'+(v.cost-g.cash)
-    p.rides.push(type);p.garage[type]={damage:.44,tune:false,tyres:false,paint:v.paint}
+    p.rides.push(type);p.garage[type]={used:true,damage:.44,dirt:.8,tune:false,tyres:false,paint:v.paint}
     m.bought=g.clock.ordinal
     const label=conclusion(g,'Bought a used '+v.title,-v.cost)
     g.outings.save()
@@ -188,8 +208,8 @@ export function motor(g,op){
   if(op==='drive'){
     return g.collectRide(type,car.paint,g.pos,car)?'Keys ready':'Unable to collect this ride'
   }
-  const parked=g.traffic.parked.filter(v=>v.type===type&&v.owned)
   if(op==='service'){
+    const parked=g.traffic.parked.filter(v=>v.type===type&&v.owned)
     const job=nextService(car)
     if(!job)return 'All upgrades installed'
     const [message,cost,key,value]=job
@@ -198,19 +218,15 @@ export function motor(g,op){
       for(const body of parked){
         body[key]=value
         if(key==='paint')body.obj.userData.setPaint?.(value)
+        if(key==='dirt')body.obj.userData.setDirt?.(value)
       }
     })
     g.outings.save()
     return label
   }
   if(op!=='sell')return 'Choose a service'
-  for(const body of parked){
-    if(g.lastRide===body)g.lastRide=null
-    body.rig.removeFromParent()
-    g.traffic.parked.splice(g.traffic.parked.indexOf(body),1)
-  }
   const price=appraisal(type,car)
-  p.rides.splice(p.rides.indexOf(type),1);delete p.garage[type];m.flips++
+  removeSoldRide(g,type)
   const label=conclusion(g,'Sold · '+v.title,price)
   g.outings.save()
   return label

@@ -169,9 +169,7 @@ export function createCycles(g,scene){
     if(!api.rental)return
     if(g.lastRide===api.rental)g.lastRide=null
     if(g.body===api.rental){
-      const actor=g.playerActors[g.persona].userData
       const rider=api.rental.obj.userData
-      rider.dressCycle(g.outfits[g.persona],actor.cut,actor.hair,g.rain)
       rider.ring=g.keys.has('KeyH')
     }
   }

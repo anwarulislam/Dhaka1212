@@ -1,6 +1,7 @@
 // Two peers, no server discovery or relays. The invite includes ICE details
 // and a DTLS fingerprint. Exchange it privately with the intended player.
 import {encodeLift,decodeLift} from './lift-link.js'
+import {encodeAppearance,decodeAppearance} from './appearance-link.js'
 const types=['foot','bike','sedan','rickshaw','cng','bus','police','ambulance','speedboat','cycle']
 const label='dhaka-pose-v1'
 const bytes=7*4
@@ -133,7 +134,13 @@ export function createLink(){
       const pose=decodePose(event.data)
       if(pose){session.pose=pose;session.last=performance.now();return}
       const lift=decodeLift(event.data)
-      if(lift){session.lift=lift;session.at=performance.now()}
+      if(lift){session.lift=lift;session.at=performance.now();return}
+      const look=decodeAppearance(event.data)
+      if(look&&look.persona===session.pose?.persona){
+        const now=performance.now()
+        const prior=session.wardrobe[look.persona]
+        if(!prior||now-prior.at>=350)session.wardrobe[look.persona]={look,at:now}
+      }
     },options)
     update()
   }
@@ -141,7 +148,7 @@ export function createLink(){
     stop('offline')
     if(!globalThis.RTCPeerConnection)throw Error('WebRTC is unavailable on this device.')
     const pc=new RTCPeerConnection({iceServers:[],iceCandidatePoolSize:0})
-    const session=current={pc,controller:new AbortController(),sent:-Infinity}
+    const session=current={pc,controller:new AbortController(),sent:-Infinity,wardrobe:[]}
     state='gathering'
     const options={signal:session.controller.signal}
     pc.addEventListener('connectionstatechange',()=>{
@@ -182,7 +189,7 @@ export function createLink(){
         throw error instanceof DOMException?Error('Answer rejected. Exchange fresh codes.'):error
       }
     },
-    send(pose,lift){
+    send(pose,lift,wearing){
       const channel=current?.channel
       if(channel?.readyState!=='open'||channel.bufferedAmount>bytes*3)return false
       const now=performance.now()
@@ -192,10 +199,18 @@ export function createLink(){
       try{
         channel.send(data);current.sent=now
         if(lift)channel.send(encodeLift(lift))
+        if(wearing&&(pose.persona!==current.hero||now-current.lastLook>1000)){
+          const packet=encodeAppearance(pose.persona,wearing)
+          if(packet){
+            channel.send(packet)
+            current.hero=pose.persona;current.lastLook=now
+          }
+        }
         return true
       }catch{return false}
     },
     get lift(){return current?.lift&&performance.now()-current.at<2500?current.lift:null},
+    get appearance(){return current?.wardrobe[current.pose?.persona]?.look??null},
     get other(){return current?.pose&&performance.now()-current.last<=6000?current.pose:null},
     get connected(){return state==='connected'&&current?.channel?.readyState==='open'},
     get state(){return state},

@@ -2,11 +2,14 @@ import {demandAt} from './line-demand.js'
 import {scheduler} from './para-scheduler.js'
 import {laneOffset} from './transit-traffic.js'
 import {createWalker} from './streetlife.js'
+import {seatedFare} from './vehicles.js'
+import {releaseSeat} from './ride-pose.js'
 import {streetCast} from './people-voices.js'
 import {distance} from './foot-talk-life.js'
 import {recordPerson,remember,regionKey,settle,food,jobs} from './para-life.js'
 
 const yawTo=(a,b)=>Math.atan2(a.x-b.x,a.z-b.z)
+const traveller=8
 const fares={bike:[15,.05,13],sedan:[40,.12,15],cng:[27,.08,10],rickshaw:[12,.055,6]}
 export function itinerary(g,stop){
   const points=g.city.route(g.pos,stop).slice(1,-1)
@@ -53,6 +56,7 @@ export function createPara(g,scene){
     g.saveWallet()
   }
   function meet(m,event,pos){
+    m.heroes=(m.heroes||0)|(1<<g.persona)
     const p=recordPerson(g.ledger,m,event,g.clock,area(),pos)
     if(event==='hit')incident('fight')
     if(event==='save'||event==='help')remember(g.ledger.inbox,m.name+' · '+(event==='help'?'ব্যাগটা পেয়ে বাঁচলাম! Thanks for finding my bag!':'টিএসসিতে দেখা হবে? Tea at TSC?'))
@@ -69,6 +73,7 @@ export function createPara(g,scene){
   function drop(){
     if(g.waypoint?.alap)pin(null)
     if(walker)walker.visible=false
+    releaseSeat(job?.passenger)
     job=meal=null
     if(!ride)return
     const car=ride.car
@@ -177,6 +182,16 @@ export function createPara(g,scene){
     const spec=jobs.find(j=>j[0]===id)
     if(id==='bus')return g.transit.startBus()
     if(!spec)return 'Unknown job'
+    if(id==='pickup'){
+      if(!['sedan','cng'].includes(g.type))return 'Bring a sedan or CNG first'
+      if(g.friend?.lift?.offered||g.friend?.riding)return 'End the shared lift or withdraw the invitation first'
+      const terminal=g.landmarks.byId.get('terminal-3')
+      const drop=g.landmarks.byId.get(g.ledger.fares%2?'gulshan':'banani')
+      const stops=[{...terminal.road,name:'Terminal 3 · pickup road'},{...drop.road,name:drop.name}]
+      job={spec,stops,car:g.body,start:g.time,damage:g.body.damage||0,index:0,base:Math.round(270+distance(...stops)*.11)}
+      flag(stops[0],stops[0].name)
+      return
+    }
     if(!['food','beat'].includes(id)&&g.type!==id)return 'Bring a '+spec[2].toLowerCase()+' first'
     const picks=g.shops.sites.map(s=>({s,d:distance(g.pos,s.stop)})).filter(p=>p.d>85&&p.d<2600)
     picks.sort((a,b)=>a.d-b.d)
@@ -213,12 +228,21 @@ export function createPara(g,scene){
     const {spec,car,stops,start,damage,base}=job
     if(!['beat','food'].includes(spec[0])&&g.body!==car)return g.alert('Return to your '+spec[2])
     if(++job.index<stops.length){
+      if(spec[0]==='pickup'){
+        // The fare belongs to this car even if its driver briefly steps out.
+        if(walker)walker.visible=false
+        const {sprung,chassis}=car.obj.userData.motor
+        job.passenger=seatedFare(car.type,traveller,chassis.material)
+        job.passenger.name='Airport traveller'
+        sprung.add(job.passenger)
+      }
       const p=stops[job.index]
       flag(p,p.name);g.alert(p.name+' · Follow the amber route')
       return
     }
     const stars=Math.max(1,5-Math.floor(Math.max(0,g.time-start-90*stops.length)/55)-Math.ceil(Math.max(0,(car.damage||0)-damage)*9))
     const pay=Math.round((base+45*(stops.length-2))*(.5+stars/10))
+    if(spec[0]==='pickup')g.cityLife.complete('pickup')
     g.cash+=pay;g.rep+=stars;g.ledger.fares++;g.ledger.ratings+=stars
     remember(g.ledger.log,'+৳'+pay+' · '+spec[1]+' · '+stars+'★')
     g.post(spec[1]+' · '+stars+'★ in '+area())
@@ -239,7 +263,7 @@ export function createPara(g,scene){
     if(!banter){
       nextChat=g.time+4
       if(g.peopleVoices.playing||g.mixer.chatting)return
-      const nearby=g.traffic.walkers.filter(w=>w.visible&&w.userData.local&&!w.userData.local.offence&&!w.userData.local.path.half&&distance(w.position,g.pos)<14)
+      const nearby=g.traffic.walkers.filter(w=>w.visible&&w.userData.local&&!w.userData.local.area&&!w.userData.local.offence&&!w.userData.local.path.half&&distance(w.position,g.pos)<14)
       const a=nearby[0],b=nearby.slice(1).find(w=>distance(w.position,a.position)<5)
       if(!b)return
       const pair=[a,b].map(who=>({who,m:who.userData.local}))
@@ -267,15 +291,16 @@ export function createPara(g,scene){
     if(!g.clock)return
     if(g.knockedOut||g.traffic.patrol.detained||g.heat&&job)drop()
     if(ride)cruise(dt)
-    if(job||meal){
-      if(!walker){walker=createWalker(8);scene.add(walker)}
+    if(job?.passenger)job.passenger.userData.ride(g.time,g.body===job.car?g.speed:0)
+    else if(job||meal){
+      if(!walker){walker=createWalker(traveller);scene.add(walker)}
       const p=meal?.curb||job.stops[job.index],left=meal?Math.max(0,meal.ready-g.time):0
       walker.visible=distance(g.pos,p)<70&&(!job||job.index===0||['food','beat'].includes(job.spec[0]))
       if(walker.visible){
         walker.position.set(p.x-(meal?.along||0)*left*1.4,.045,p.z-(meal?.across||0)*left*1.4)
         walker.rotation.y=left?yawTo(walker.position,p):yawTo(p,g.pos)
         walker.userData.travel(left?dt*1.4:0,dt,g.time)
-        walker.userData.activity?.({dt,time:g.time,carry:meal?'parcel':null})
+        walker.userData.activity?.({dt,time:g.time,carry:meal?'parcel':job?.spec[0]==='pickup'?'luggage':null})
       }
     }
     if(ride||job||meal){

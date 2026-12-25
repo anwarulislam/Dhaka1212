@@ -7,6 +7,7 @@ export const trades=[
   ['cloth','গার্মেন্টস','Garment workshop',3700,127,254,7,19,'tailor'],
   ['ghat','নদী বাণিজ্য','River freight',5100,190,349,5,18,'books'],
   ['dairy','দুধের খামার','Dairy farm',750,26,58,5,18,'tea'],
+  ['dispatch','কুরিয়ার','Courier company',840,32,79,6,22,'tech'],
   ['autos','গাড়ির হাট','Used car lot',6500,255,435,10,21,'garage']
 ]
 export const food=[
@@ -22,11 +23,15 @@ export const jobs=[
   ['rickshaw','Rickshaw fare','Rickshaw',78,'Passenger'],
   ['bus','Local bus shift','Bus',250,'Commuters'],
   ['food','Lunch deliveries','Any ride or on foot',85,'Meal'],
+  ['pickup','Airport pickup','Sedan or CNG',270,'Traveller'],
   ['beat','Neighbourhood patrol','Any ride or on foot',175,'Patrol']
 ]
 export const int=(n,max=1e8)=>Number.isSafeInteger(n)&&n>=0?Math.min(max,n):0
 const text=(s,n=70)=>typeof s==='string'?s.replace(/[<>]/g,'').slice(0,n):''
 const pairs=(o,limit)=>Object.entries(o&&typeof o==='object'?o:{}).filter(([k,v])=>v&&typeof v==='object'&&/^[\w.-]{1,60}$/.test(k)&&!(k in Object.prototype)).slice(-limit)
+import {readGames} from './city-games-state.js'
+import {streetTrades} from './street-districts.js'
+import {readSleeve} from './sleeve-story.js'
 import {newPoth} from './poth-state.js'
 import {newMoholla} from './moholla-state.js'
 export function newLedger(raw={}){
@@ -35,19 +40,23 @@ export function newLedger(raw={}){
     log:[],inbox:[],press:[],lastDay:int(raw.lastDay),lastMinute:int(raw.lastMinute,1439),events:{},lease:{},loyalty:int(raw.loyalty),injury:int(raw.injury,3)}
   for(const [key,p] of pairs(raw.book,160)){
     const id=int(p.id,10)
-    state.book[key]={id,key,bond:int(p.bond,9),offence:['hit','tease'].includes(p.offence)?p.offence:null,
+    state.book[key]={id,key,heroes:int(p.heroes,7),gossip:int(p.gossip),trade:Object.hasOwn(streetTrades,p.trade)?p.trade:null,bond:int(p.bond,9),offence:['hit','tease'].includes(p.offence)?p.offence:null,
       helped:!!p.helped,greeted:!!p.greeted,day:int(p.day),sent:int(p.sent),last:text(p.last,24),area:text(p.area),
       met:int(p.met),favour:int(p.favour),anchor:Number.isFinite(p.anchor?.x)&&Number.isFinite(p.anchor?.z)?{x:p.anchor.x,z:p.anchor.z}:null}
   }
   for(const [k,v] of pairs(raw.impound,8))if(['bike','rickshaw','sedan','cng','bus'].includes(k))state.impound[k]={day:int(v.day),fine:int(v.fine,5000)}
   for(const [k,v] of pairs(raw.merchants,300))state.merchants[k]={orders:int(v.orders),day:int(v.day),bad:int(v.bad),spent:int(v.spent)}
   for(const [k,v] of pairs(raw.zones,96))state.zones[k]={good:int(v.good,99),bad:int(v.bad,99),day:int(v.day)}
-  for(const [k,v] of pairs(raw.units,7))if(trades.some(t=>t[0]===k)){
+  for(const [k,v] of pairs(raw.units,trades.length))if(trades.some(t=>t[0]===k)){
     state.units[k]={till:int(v.till),stock:int(v.stock,48),staff:int(v.staff,3),last:int(v.last),sold:int(v.sold),level:int(v.level,3)||1}
   }
   for(const k of ['chawk','gulshan','newmarket','dhanmondi'])if(raw.lease?.[k])state.lease[k]=int(raw.lease[k])
   for(const k of ['log','inbox','press'])if(Array.isArray(raw[k]))state[k]=raw[k].slice(0,24).map(x=>text(x,185)).filter(Boolean)
   for(const [k,v] of pairs(raw.events,40))state.events[k]={day:int(v.day),score:int(v.score)}
+  state.games=readGames(raw.games)
+  state.completed=Array.isArray(raw.completed)?[...new Set(raw.completed.filter(id=>['kite','umpire','paint','concert','fish','bus','eid','pickup','shortcut','party'].includes(id)))]:[]
+  state.boxes={stock:int(raw.boxes?.stock,6),sold:int(raw.boxes?.sold,6),day:int(raw.boxes?.day)}
+  state.sleeve=readSleeve(raw.sleeve)
   state.poth=newPoth(raw.poth)
   state.moholla=newMoholla(raw.moholla)
   state.damage={}
@@ -65,7 +74,7 @@ export function personKey(m){
 }
 export function restorePerson(state,m){
   const p=state.book[personKey(m)]
-  if(p)for(const field of ['greeted','helped','offence'])m[field]=p[field]
+  if(p)for(const field of ['greeted','helped','offence','heroes','gossip'])m[field]=p[field]
   return p
 }
 export function recordPerson(state,m,event,clock,area,pos){
@@ -77,7 +86,7 @@ export function recordPerson(state,m,event,clock,area,pos){
   if(event==='hit')r.bond-=3
   if(event==='apology'&&!m.offence)r.bond=Math.min(2,r.bond+1)
   r.bond=Math.max(0,Math.min(9,r.bond))
-  Object.assign(r,{greeted:m.greeted,helped:m.helped,offence:m.offence,day,last:event,area,anchor:{x:pos.x,z:pos.z}})
+  Object.assign(r,{heroes:m.heroes||0,gossip:m.gossip||0,trade:m.area||null,greeted:m.greeted,helped:m.helped,offence:m.offence,day,last:event,area,anchor:{x:pos.x,z:pos.z}})
   delete data[key];data[key]=r
   const keys=Object.keys(data)
   if(keys.length>160)delete data[keys[0]]
@@ -91,8 +100,8 @@ export function recordPerson(state,m,event,clock,area,pos){
 export const bondName=p=>p?.offence?'Upset':p?.bond>=6?'Close friend':p?.bond>=3?'Friend':p?.bond?'Neighbour':'New face'
 // Work shifts are staggered by street and occupation. A night nurse keeps
 // different hours to a day student even when they share a sidewalk.
-export function routine(id,seed,clock){
-  const shift=[8,9,11,15,6,9,5,14,20,10,8][id],hour=(clock.minute/60-shift+24+(seed%9-4)*.095)%24
+export function routine(id,seed,clock,start){
+  const shift=start??[8,9,11,15,6,9,5,14,20,10,8][id],hour=(clock.minute/60-shift+24+(seed%9-4)*.095)%24
   if(hour<3.5)return 'On shift'
   if(hour<4.4)return clock.ramadan&&clock.minute<clock.sunset?'Taking a break':'Meal break'
   if(hour<8)return 'On shift'

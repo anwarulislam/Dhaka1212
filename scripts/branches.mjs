@@ -1,4 +1,4 @@
-// node scripts/branches.mjs [http://127.0.0.1:1212/ | mac]
+// node scripts/branches.mjs [http://127.0.0.1:1212/ | mac] [electron]
 // Exercise normal menus and movement in a fresh profile. Only read the wallet.
 import {chromium,_electron} from 'playwright-core'
 import {mkdir,mkdtemp,rm} from 'node:fs/promises'
@@ -8,12 +8,15 @@ import assert from 'node:assert/strict'
 await mkdir('tmp',{recursive:true})
 const base=process.argv[2]||'http://127.0.0.1:1212/'
 const mac=base==='mac'
+const desktop=!mac&&process.argv[3]==='electron'
 const profile=await mkdtemp(resolve('tmp/branch-profile-'))
 const browser=mac?await _electron.launch({
   executablePath:resolve('release/DHAKA 1212-darwin-arm64/DHAKA 1212.app/Contents/MacOS/DHAKA 1212'),
   args:['--user-data-dir='+profile,'--mute-audio']
+}):desktop?await _electron.launch({
+  args:[resolve('scripts/branches-desktop.cjs'),'--user-data-dir='+profile,'--mute-audio']
 }):await chromium.launch({channel:'chrome',args:['--enable-gpu','--mute-audio',...(process.platform==='darwin'?['--use-angle=metal']:[])]})
-const p=mac?await browser.firstWindow():await browser.newPage({viewport:{width:1440,height:850}})
+const p=mac||desktop?await browser.firstWindow():await browser.newPage({viewport:{width:1440,height:850}})
 const errors=[]
 const voices=new Set()
 p.setDefaultTimeout(18000)
@@ -25,7 +28,7 @@ p.on('response',response=>{
 const wallet=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('dhaka-free-wallet-v1')))
 const key=k=>p.keyboard.press(k)
 const pay=async()=>Number((await p.innerText('[data-job]')).split('৳').at(-1).replaceAll(',',''))
-const shot=name=>p.screenshot({path:'tmp/branch-'+name+'.jpg',quality:90})
+const shot=name=>p.screenshot({path:'tmp/branch-'+(mac||desktop?'desktop-':'')+name+'.jpg',quality:90})
 const tour=[
   ['garage','Mirpur Motors','paint',220],
   ['tea','Haji Tea House','singara',35],
@@ -54,6 +57,10 @@ async function visit(id,name,product,price){
   }else await p.waitForSelector('.store-marker.enter')
   const player=['Rafi','Nila','Babu'][visited.length%3]
   await key(String(visited.length%3+1))
+  if((await p.textContent('.store-marker')).includes('Closed')){
+    await key('e')
+    await p.waitForFunction(()=>document.querySelector('.store-marker').textContent.includes('Enter'))
+  }
   await key('e')
   await p.waitForSelector('.visit .clerk')
   visited.push(id)
@@ -92,13 +99,15 @@ async function visit(id,name,product,price){
     await p.click('[data-paint="2"]')
     assert.equal(await p.getAttribute('[data-paint="2"]','aria-pressed'),'true')
   }
+  const posted=Number((await p.innerText('[data-buy='+product+'] b')).replace('৳','').replaceAll(',',''))
+  assert.ok(posted>=price*.72&&posted<=price*1.25,'posted price for '+product)
   if(product==='singara'){
     await key('ArrowDown')
     assert.ok(await p.locator('[data-buy=singara]').evaluate(el=>document.activeElement===el))
     await key('Enter')
   }else await p.click('[data-buy='+product+']')
   const state=await wallet()
-  cash-=price
+  cash-=posted
   assert.equal(state.cash,cash,product+' payment')
   if(product==='zine')assert.equal(state.rep,150)
   if(product==='dye')assert.deepEqual(state.outfits,[null,null,0xf6e6cc])

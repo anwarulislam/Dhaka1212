@@ -20,7 +20,7 @@ function hot(item){
 }
 function cold(item){
   const lime=item.id==='lemon',coffee=item.id==='cold'
-  const drink=lime?'#b6ce5a':coffee?'#ae5c2c':'#fdd2a1'
+  const drink=item.id==='juice'?'#ffab29':lime?'#b6ce5a':coffee?'#ae5c2c':'#fdd2a1'
   const art=spot(36,36,23,'#7daba6')+spot(36,35,21,'#f4ffff')+spot(36,35,19,drink)
   let ice=''
   for(let i=0;i<6;i++)ice+=turn(i*60,path('M30 19Q30 18 41 19L40 29L31 28Z',coffee?'#edaa73':'#fff0c1','#ffffff88'))

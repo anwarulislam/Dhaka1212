@@ -38,7 +38,7 @@ function extendIndex(joints,{knuckle,tips,index,indexTip},amount){
 // different points on its near edge. While speaking, one palm turns up to
 // make an offer and the other stays low, with slower follow-through at the
 // wrist. Keep this state on the individual actor even for shared models.
-export function counterGesture(joints,sides,look,reach){
+export function counterGesture(joints,sides,look,reach,keeper){
   const {id,w,scale}=look
   const dominant=(id%5===1||id%5===4)?-1:1
   let voice=0,silence=1,age=0,phrase=0,emphasis=0
@@ -65,8 +65,11 @@ export function counterGesture(joints,sides,look,reach){
       const {s,arm,elbow,wrist}=limb
       const lead=s===side
       const offer=lead?beat(phase,.03,.52,1.58):.81*beat(phase,1.13,1.68,2.70)
-      const accent=emphasis*offer
-      const turn=emphasis*(lead?beat(phase,.18,.65,1.56):beat(phase,1.26,1.84,2.68))
+      // Meet the cash with the right palm, then present the parcel with the left.
+      const exchange=keeper?.exchange??0
+      const extend=s>0?beat(exchange,.03,.62,1.05):beat(exchange,.43,.99,1.66)
+      const accent=Math.max(extend,emphasis*offer)
+      const turn=Math.max(extend,emphasis*(lead?beat(phase,.18,.65,1.56):beat(phase,1.26,1.84,2.68)))
       const settle=.5+.5*cos(time*.72+id+s*1.35)
       const stagger=dominant===s?1:0
       const x=s*((.172+.049*settle)*w+.054*accent-.043*listener*stagger)
