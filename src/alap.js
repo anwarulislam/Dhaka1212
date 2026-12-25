@@ -36,7 +36,7 @@ const row=(act,title,small='',right='›',disabled=false)=>'<button '+(disabled?
 const note=s=>'<p>'+escape(s)+'</p>'
 const sub=s=>'<h4>'+escape(s)+'</h4>'
 const sale=(v,state)=>Math.round(v[2]*(.69-(state.garage[v[0]]?.damage||0)*.38))
-const mapIds=['tatibazar','tsc','chawk','dmc','alia','sarobar','gulshan1','bashundhara-ra','uttara-sector','townhall','geneva','motijheel-bank','airport','bashundhara-city','jamuna','kamalapur-rail','farmgate-bridge','heritage-court','nsu','brac','sadar']
+const mapIds=['tatibazar','tsc','chawk','dmc','alia','sarobar','gulshan1','bashundhara-ra','uttara-sector','townhall','geneva','motijheel-bank','airport','terminal-3','airport-mosque','airport-rail','banani-rail','cantonment-rail','tejgaon-rail','bashundhara-city','jamuna','kamalapur-rail','farmgate-bridge','heritage-court','nsu','brac','sadar']
 const list=(xs,f)=>xs.map(f).join('')
 const menu=list(apps,([id,bn,name,color,shape])=>'<button data-id="'+id+'" aria-label="'+name+'"><i style="background:'+color+'"><svg viewBox="0 0 24 24"><path d="'+shape+'"/></svg></i><strong>'+bn+'</strong><small>'+name+'</small></button>')
 const feed=(lines)=>lines.map(note).join('')

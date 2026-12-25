@@ -106,6 +106,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     const [{createMoholla},{createPoth}]=await Promise.all([import('./moholla.js'),import('./poth.js')])
     g.moholla=createMoholla(g,scene);g.poth=createPoth(g,scene,renderer)
     g.prompt=()=>{
+      if(g.transit?.riding)return g.transit.prompt()
       if(g.takeover.busy)return null
       if(g.friend.lift.prompt())return g.friend.lift.prompt()
       if(g.alap.busy)return g.alap.prompt()
@@ -201,7 +202,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     driven.obj.userData.setRider(false)
     driven.obj.rotation.z=driven.obj.rotation.x=0;driven.obj.userData.animate(0,g.time,false,0,0)
     driven.rig.visible=true;traffic.parked.push(driven)
-    g.pos.set(spot.x,0,spot.z);g.alert('On foot  ·  WASD to move  ·  J to punch',2.4)
+    g.pos.set(spot.x,metro?g.city.driveway(spot.x,spot.z,g.pos.y,.26,true)??0:0,spot.z);g.alert('On foot  ·  WASD to move  ·  J to punch',2.4)
     if(door)g.camYaw=g.yaw=door.yaw
     if(metro)g.lastRide=driven
     if(animate)g.takeover.transition?.(driven,false,g.pos,g.yaw)
@@ -265,7 +266,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(g.outings?.busy){g.alert('Finish your activity or cancel it in G');return}
     if(g.delivery){g.alert('Finish the delivery or cancel it on your phone');return}
     if(g.heat>0){g.alert('Lose the police to fast travel');return}
-    clear();g.takeover.reset();g.combat.reset(g.health)
+    clear();g.takeover.reset();g.combat.reset(g.health);g.bannerTime=0
     const destination=g.landmarks.byId.get(point.landmark)
     if(destination?.remote&&!g.landmarks.remote){
       g.toFoot()
@@ -291,9 +292,9 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(point.landmark){
       const site=g.landmarks.byId.get(point.landmark)
       if(driven)unmount()
-      const {x,z}=site.entry
+      const {x,z}=point.spot?site.world(point.spot):site.entry
       g.pos.set(x,g.landmarks.height(x,z,0)??0,z)
-      g.camYaw=g.yaw=site.yaw
+      g.camYaw=g.yaw=site.yaw+(point.turn||0)
     }
     if(point.shop&&!driven){
       const s=g.shops.sites.find(a=>a.id===point.shop)
@@ -302,6 +303,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     }
     g.exiting=false;g.waypoint=null;g.pathTime=0;g.target=null
     panel('');g.frame(0);g.alert((point.landmark?point.name:g.city.district(g.pos))+'  ·  '+(a.edge.name||'Dhaka'))
+    return true
   }
   let moored
   g.board=()=>{
@@ -379,7 +381,12 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(g.bazaar?.inside)return g.bazaar.input(code)
     if(g.footTalk?.active)return g.footTalk.input(code)
     if(g.shops?.inside){g.shops.input(code);return}
-    if(g.transit?.riding){if(code==='KeyC')g.transit.view();if(code==='KeyE')g.transit.interact();return}
+    if(g.transit?.riding){
+      if(code==='KeyC')g.transit.view()
+      if(code==='KeyQ')g.transit.next()
+      if(code==='KeyE')g.transit.interact()
+      return
+    }
     if(traffic.patrol?.detained&&code!=='KeyB')return
     if(g.alap?.busy&&code==='KeyE'&&!g.alap.prompt())return g.alert(g.alap.objective[1])
     if(g.alap?.riding&&!['KeyE','KeyC','KeyQ'].includes(code))return
@@ -504,6 +511,10 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     const roadWidth=(driven?8.07:10.18)-radius
     const open=(X,Z)=>{
       if(g.transit?.onPlatform)return g.transit.walkable(X,Z)
+      if(driven&&metro){
+        if(g.city.driveway(X,Z,g.pos.y,radius)!==undefined)return true
+        if(g.pos.y>.43)return false
+      }
       if(driven&&metro&&(g.city.strikeBlocked||g.city.constructionBlocked)){
         const a=g.city.surface(X,Z)
         if(a&&a.t>.25&&a.t<.75&&(g.city.strikeBlocked?.(a.edge)||g.city.constructionBlocked?.(a.edge))){
@@ -538,15 +549,25 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       if(Math.hypot(g.pos.x-x,g.pos.z-z)<fast*dt*.7){crash(fast,false);g.speed*=.25}
       if(obstructed(nextX,nextZ,g.closed,radius)&&g.alertTime<0)g.alert('Road closed  ·  Follow the detour')
     }
-    if(driven)driven.pos.copy(g.pos)
+    const prevY=g.pos.y
+    if(driven){
+      if(metro){
+        g.pos.y=g.city.driveway(g.pos.x,g.pos.z,prevY,radius)??0
+        if(g.pos.y>0){
+          const ahead=g.city.driveway(g.pos.x-1.6*sin,g.pos.z-1.6*cos,g.pos.y,radius)
+          if(ahead!==undefined)driven.obj.rotation.x+=Math.atan((ahead-g.pos.y)/1.6)
+        }
+      }
+      driven.pos.copy(g.pos)
+    }
     else walkDistance+=Math.hypot(g.pos.x-x,g.pos.z-z)
     body.yaw=g.yaw
     if(driven&&g.immunity<=0){
       for(const c of [...traffic.parked,...traffic.lake,...traffic.drivers,...(metro?traffic.cops:[])]){
-        if(!c.rig.visible||!overlap(body,c))continue
+        if(!c.rig.visible||Math.abs(g.pos.y-c.pos.y)>2.2||!overlap(body,c))continue
         const approaching=(g.pos.x-x)*(c.pos.x-x)+(g.pos.z-z)*(c.pos.z-z)
         if(approaching<0||fast<.35)continue
-        g.pos.set(x,0,z);body.pos.copy(g.pos);c.braked=.85
+        g.pos.set(x,prevY,z);body.pos.copy(g.pos);c.braked=.85
         crash(fast,true)
         g.speed*=-.12;g.yaw=prevYaw;g.immunity=Math.max(.26,g.immunity);break
       }

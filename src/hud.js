@@ -58,7 +58,7 @@ export function createHud(g,scene,camera,panel){
     $('health').firstChild.textContent=g.blocking?'Guard':g.combo?'Hit × '+g.combo:'HP '+Math.ceil(g.health)
     $('health').lastChild.firstChild.style.width=g.health+'%'
     $('damage').style.opacity=g.hitFlash||0
-    $('mountButton').hidden=!display||!!g.friend?.riding||!!g.alap?.riding||!!g.traffic?.patrol?.detained||!!g.landmarks?.remote||!!g.seat||foot&&g.pos.y>1||g.onFerry||g.transit?.riding||g.heist.busy||g.knockedOut||g.takeover.busy
+    $('mountButton').hidden=!display||!!g.friend?.riding||!!g.alap?.riding||!!g.traffic?.patrol?.detained||!!g.landmarks?.remote||!!g.seat||foot&&g.pos.y>1&&!g.city?.driveway?.(g.pos.x,g.pos.z,g.pos.y,.26,true)||g.onFerry||g.transit?.riding||g.heist.busy||g.knockedOut||g.takeover.busy
     const mountText=foot?(g.city?g.takeover.target()?.label||'Find a vehicle':g.nearCar()?'Enter '+g.nearCar().type:'Find a vehicle'):g.exiting?'Braking…':'Exit vehicle'
     if($('mountButton').dataset.action!==mountText){
       $('mountButton').dataset.action=mountText
@@ -79,7 +79,7 @@ export function createHud(g,scene,camera,panel){
     const speed=Math.abs(g.speed)*3.6
     html('speed',g.type==='foot'?'<span>On foot</span>':'<strong>'+Math.round(speed).toString().padStart(2,'0')+'</strong><div><b style="width:'+Math.min(100,speed/1.17)+'%"></b></div>'+(g.onBoat||g.type==='rickshaw'?'':(g.motion.gear||'R')+' &nbsp; / &nbsp; ')+g.type+' &nbsp; <span>KM/H</span>')
     if(g.friend?.riding)html('speed','<span>Passenger</span>')
-    if(g.onFerry||g.transit?.riding)html('speed',g.onFerry?'<strong>'+Math.round(speed)+'</strong><span>KM/H · River</span>':g.transit?.express?'<span>Intercity</span>':'<span>MRT LINE 6</span>')
+    if(g.onFerry||g.transit?.riding)html('speed',g.onFerry?'<strong>'+Math.round(speed)+'</strong><span>KM/H · River</span>':g.transit?.service?'<span>'+g.transit.service+'</span>':g.transit?.express?'<span>Intercity</span>':'<span>MRT LINE 6</span>')
     const b=g.beat
     let sub=g.delivery?'City Courier':g.onBoat?'River run':g.heist?.active?'Heist':b?'Chapter 0'+b.chapter:g.race?'Time trial':g.waypoint?'Navigation':'Free roam'
     let title=g.onBoat?'Sadarghat Express':g.heist?.active?g.heist.title:b?b.name:g.race?'Hatirjheel sprint':g.waypoint?district(g.waypoint):'ঢাকা ১২১২'
@@ -111,7 +111,7 @@ export function createHud(g,scene,camera,panel){
       title='Wheelie · '+Math.floor(g.motion.wheelieDistance)+' m';objective='Best · '+Math.floor(Math.max(g.ledger?.wheelie||0,g.motion.bestWheelie||0))+' m'
     }
     if(g.outings?.objective){
-      sub='Activity';title=g.outings.title
+      sub='Activity';title=g.transit?.service||g.outings.title
       objective=g.outings.objective
     }
     if(g.heat&&b?.clear)objective='Evade police or press B to call a connection.'
@@ -127,7 +127,7 @@ export function createHud(g,scene,camera,panel){
     $('prompt').classList.toggle('tap-interact',!!(g.city&&visiblePrompt&&prompt[0]==='E'))
     if(!g.traffic?.patrol?.detained&&g.canHit&&foot&&!g.viewfinder&&(!prompt||prompt[0]==='F'))html('prompt','<kbd>J</kbd> Punch &nbsp; <kbd>K</kbd> Block')
     const actions=g.rally?.run?.phase==='race'&&!foot?'<kbd>W A S D</kbd> Drive <kbd>Shift</kbd> Boost <kbd>E</kbd> Focus <kbd>R</kbd> Recover':foot?'<kbd>W A S D</kbd> Walk <kbd>Shift</kbd> Sprint <kbd>J</kbd> Punch <kbd>K</kbd> Block':'<kbd>W A S D</kbd> Drive <kbd>Space</kbd> Brake'
-    html('hints',g.friend?.riding?'<kbd>C</kbd> View <kbd>E</kbd> Get off':g.ferry?.swimming?'<kbd>WASD</kbd> Swim <kbd>Space</kbd> Dive <kbd>Shift</kbd> Crawl <kbd>E</kbd> Dock':g.ferry?.cruise?'<kbd>C</kbd> Deck view <kbd>W S</kbd> Walk <kbd>A D</kbd> Turn <kbd>E</kbd> Arrive':g.transit?.onPlatform?'<kbd>W A S D</kbd> Walk <kbd>E</kbd> Board <kbd>G</kbd> Direction <kbd>R</kbd> Street':g.landmarks?.remote?'<kbd>G</kbd> Campus passport <kbd>R</kbd> Return to Dhaka':g.seat?'<kbd>E</kbd> Stand up':g.onFerry?'<kbd>W A S D</kbd> Pilot <kbd>Shift</kbd> Boost <kbd>C</kbd> View <kbd>E</kbd> Dock':g.transit?.riding?'<kbd>C</kbd> View <kbd>E</kbd> Arrive':g.onBoat?'<kbd>W A S D</kbd> Pilot <kbd>Shift</kbd> Boost <kbd>Space</kbd> Brake <kbd>R</kbd> Leave':actions+(g.city?' <kbd>G</kbd> Activities <kbd>P</kbd> Alap':'')+' <kbd>1 2 3</kbd> Switch <kbd>M</kbd> Map <kbd>Esc</kbd> Pause')
+    html('hints',g.friend?.riding?'<kbd>C</kbd> View <kbd>E</kbd> Get off':g.ferry?.swimming?'<kbd>WASD</kbd> Swim <kbd>Space</kbd> Dive <kbd>Shift</kbd> Crawl <kbd>E</kbd> Dock':g.ferry?.cruise?'<kbd>C</kbd> Deck view <kbd>W S</kbd> Walk <kbd>A D</kbd> Turn <kbd>E</kbd> Arrive':g.transit?.onPlatform?'<kbd>W A S D</kbd> Walk <kbd>E</kbd> Board <kbd>G</kbd> Direction <kbd>R</kbd> Street':g.landmarks?.remote?'<kbd>G</kbd> Campus passport <kbd>R</kbd> Return to Dhaka':g.seat?'<kbd>E</kbd> Stand up':g.onFerry?'<kbd>W A S D</kbd> Pilot <kbd>Shift</kbd> Boost <kbd>C</kbd> View <kbd>E</kbd> Dock':g.transit?.connection?.via?.length?'<kbd>C</kbd> View <kbd>Q</kbd> Exit at next stop <kbd>E</kbd> Arrive':g.transit?.riding?'<kbd>C</kbd> View <kbd>E</kbd> Arrive':g.onBoat?'<kbd>W A S D</kbd> Pilot <kbd>Shift</kbd> Boost <kbd>Space</kbd> Brake <kbd>R</kbd> Leave':actions+(g.city?' <kbd>G</kbd> Activities <kbd>P</kbd> Alap':'')+' <kbd>1 2 3</kbd> Switch <kbd>M</kbd> Map <kbd>Esc</kbd> Pause')
   }
   g.bindHud=()=>{
     miniTime=0

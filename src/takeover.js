@@ -27,7 +27,7 @@ export function vehicleTarget(g){
   let best=null,rank=Infinity
   const p=g.pos
   function consider(car,occupied){
-    if(!car.rig.visible||occupied&&(!car.active||Math.abs(car.speed)>4.4||seat[car.type]===undefined))return
+    if(!car.rig.visible||Math.abs((p.y||0)-(car.pos.y||0))>1.45||occupied&&(!car.active||Math.abs(car.speed)>4.4||seat[car.type]===undefined))return
     const x=p.x-car.pos.x,z=p.z-car.pos.z
     if(x*x+z*z>(car.l*.5+3.2)**2)return
     const c=Math.cos(car.yaw),s=Math.sin(car.yaw)

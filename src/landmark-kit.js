@@ -55,7 +55,8 @@ function boards(group,signs){
   const positions=[],uv=[],indices=[]
   for(const [i,s] of signs.entries()){
     const col=i%columns,row=Math.floor(i/columns),x=col*cw,y=row*ch
-    ctx.fillStyle=css(s.bg);ctx.fillRect(x,y,cw,ch+1)
+    if(s.bg==='transparent')ctx.clearRect(x,y,cw,ch)
+    else{ctx.fillStyle=css(s.bg);ctx.fillRect(x,y,cw,ch+1)}
     ctx.fillStyle=css(s.fg);ctx.textAlign='center';ctx.textBaseline='middle'
     const lines=String(s.label).split('\n')
     ctx.font='700 '+Math.floor(ch*.68/lines.length)+'px "Noto Sans Bengali Variable","Noto Sans Bengali","DM Sans Variable",sans-serif'
@@ -70,7 +71,7 @@ function boards(group,signs){
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices)
   const map=new T.CanvasTexture(paper);map.anisotropy=4;map.colorSpace=T.SRGBColorSpace
-  const m=new T.Mesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide,toneMapped:false}))
+  const m=new T.Mesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide,toneMapped:false,alphaTest:.35}))
   m.userData.board=true;group.add(m)
 }
 export function compileSite(site,draw=true){
@@ -151,6 +152,7 @@ export function compileSite(site,draw=true){
       const len=dir.length()
       batch('cyl/100/8',(x+a)*.5,(y+b)*.5,(z+e)*.5,r,len,r,col,'plain',0,new T.Quaternion().setFromUnitVectors(up,dir.normalize()))
     },
+    foliage(x,y,z,w,h,d,col,yaw=0){batch('foliage',x,y,z,w,h,d,col,'plain',yaw)},
     tree(x,z,h=8){
       rectangle(0,x,0,z,h*.045,h*.7,h*.045)
       if(!draw)return

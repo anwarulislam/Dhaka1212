@@ -12,7 +12,7 @@ export function expressMetres(t){
   const early=s<6?2*s*s:24*(s-3)
   return seconds<=duration*.5?early:24*(duration-6)-early
 }
-function coach(b){
+export function coach(b,local=false){
   b.box(0,-.15,0,3.23,.15,14,0x4d5553,'tile')
   b.box(0,-.54,0,2.98,.39,13.9,ink,'metal')
   b.box(0,2.56,0,3.38,.16,14,white,'metal')
@@ -57,9 +57,30 @@ function coach(b){
       }
     }
     b.box(s*.44,2.474,0,.096,.053,12.73,lamp,'light')
-    b.with(s*1.705,0,0,s*Math.PI*.5,()=>b.sign(0,2.24,0,4.8,.4,'বাংলাদেশ রেলওয়ে   •   কক্সবাজার',green,cream))
+    b.with(s*1.705,0,0,s*Math.PI*.5,()=>b.sign(0,2.24,0,4.8,.4,local?'বাংলাদেশ রেলওয়ে   •   ঢাকা লোকাল':'বাংলাদেশ রেলওয়ে   •   কক্সবাজার',green,cream))
   }
-  b.sign(0,2.35,-6.778,2.12,.26,'কক্সবাজার   •   COX’S BAZAR',ink,lamp)
+  b.sign(0,2.35,-6.778,2.12,.26,local?'ঢাকা লোকাল   •   DHAKA LOCAL':'কক্সবাজার   •   COX’S BAZAR',ink,lamp)
+}
+export function furnishCoach(car,people){
+  const wheels=new T.InstancedMesh(new T.CylinderGeometry(.353,.353,.104,20),new T.MeshStandardMaterial({color:0x262322}),8)
+  let ix=0
+  for(const x of [-.86,.86])for(const z of [-5.7,-4.3,4.3,5.7])
+    wheels.setMatrixAt(ix++,new T.Matrix4().makeRotationZ(Math.PI*.5).setPosition(x,-.442,z))
+  car.add(wheels)
+  for(const [id,x,n] of [[6,-1.21,-4],[9,.67,-2],[5,.67,1],[8,-1.21,2],[11,-.67,2],[10,1.21,4],[7,-1.21,-1]]){
+    const p=createWalker(id);car.add(p)
+    p.position.set(x,-.334,n*1.16-.04);p.scale.setScalar(.91)
+    p.userData.idle(.1)
+    for(const b of p.children[0].skeleton.bones){
+      if(b.name.endsWith('Thigh'))b.rotation.x=1.54
+      if(b.name.endsWith('Shin'))b.rotation.x=-1.49
+      if(b.name.endsWith('UpperArm'))b.rotation.x=.59
+      if(b.name.endsWith('Forearm'))b.rotation.x=.68
+    }
+    people.push(p)
+  }
+  const light=new T.PointLight(0xffdfac,5.8,11,1.4)
+  light.position.set(0,2.34,0);car.add(light)
 }
 function countryside(b,i){
   b.box(0,-1.11,0,165,.104,48.04,0x879247,'grass')
@@ -101,25 +122,7 @@ export function makeExpress(g,scene,cam){
       adjacent.position.z=14.46*s
       root.add(adjacent)
     }
-    const wheels=new T.InstancedMesh(new T.CylinderGeometry(.353,.353,.104,20),new T.MeshStandardMaterial({color:0x262322}),8)
-    let ix=0
-    for(const x of [-.86,.86])for(const z of [-5.7,-4.3,4.3,5.7])
-      wheels.setMatrixAt(ix++,new T.Matrix4().makeRotationZ(Math.PI*.5).setPosition(x,-.442,z))
-    car.add(wheels)
-    for(const [id,x,n] of [[6,-1.21,-4],[9,.67,-2],[5,.67,1],[8,-1.21,2],[11,-.67,2],[10,1.21,4],[7,-1.21,-1]]){
-      const p=createWalker(id);car.add(p)
-      p.position.set(x,-.334,n*1.16-.04);p.scale.setScalar(.91)
-      p.userData.idle(.1)
-      for(const b of p.children[0].skeleton.bones){
-        if(b.name.endsWith('Thigh'))b.rotation.x=1.54
-        if(b.name.endsWith('Shin'))b.rotation.x=-1.49
-        if(b.name.endsWith('UpperArm'))b.rotation.x=.59
-        if(b.name.endsWith('Forearm'))b.rotation.x=.68
-      }
-      people.push(p)
-    }
-    const light=new T.PointLight(0xffdfac,5.8,11,1.4)
-    light.position.set(0,2.34,0);car.add(light)
+    furnishCoach(car,people)
   }
   function start(){
     if(g.cash<165){g.alert('Express ticket costs ৳165');return}

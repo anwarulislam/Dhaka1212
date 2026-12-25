@@ -34,7 +34,7 @@ export function campusIdentity(site,person){
   }
   if(id==='banani'&&(host||person.y>20&&site.local(person.x,person.z)[1]<-8))role='staff'
   if(id==='alia'&&!host&&seed%3===1)body=12
-  if(['minar','library','sadar','lalbagh','gulshan','airport','kamalapur-rail','motijheel-bank'].includes(id)&&host)role='staff'
+  if(['minar','library','sadar','lalbagh','gulshan','airport','terminal-3','airport-rail','kamalapur-rail','motijheel-bank'].includes(id)&&host)role='staff'
   const female=[4,7,8,11].includes(body)
   const shirt=role==='medic'?host?0xeff3f7:0x65b7ae:body===12?0xede7d6:tops[seed%tops.length]
   return {key,seed,body,role,female,shirt,scale:.948+(seed>>>18)%111*.001}

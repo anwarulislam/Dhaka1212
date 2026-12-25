@@ -1,4 +1,6 @@
 import {compileSite,updateLandmarkLight} from './landmark-kit.js'
+import {onRail} from './gateway-network.js'
+import {createApproach} from './gateway-approach.js'
 import {banani} from './banani.js'
 import {createCampusCrowd} from './landmark-crowd.js'
 import {sites as residences} from './residences.js'
@@ -62,7 +64,9 @@ export function createLandmarks(g,scene){
       }
   }
   const around=(a,b)=>cells.get(Math.floor(a/200)*10000+Math.floor(b/200))
-  city.reserved=(x,z,r=0)=>around(x,z)?.some(a=>a.contains(x,z,r)||a.path(x,z,r))
+  const approach=createApproach(scene,g)
+  city.driveway=approach.driveway
+  city.reserved=(x,z,r=0)=>approach.nearDrive(x,z,r)||onRail(x,z,r)||around(x,z)?.some(a=>a.contains(x,z,r)||a.path(x,z,r))
   let remote
   function visit(site){
     life.reset()
@@ -76,6 +80,7 @@ export function createLandmarks(g,scene){
     const existing=active.get(a)
     if(existing?.distant===distant)return existing
     const chunk=compileSite(a,distant?'shell':true)
+    if(!distant)a.prepare?.(chunk)
     existing?.dispose()
     active.set(a,chunk);scene.add(chunk.node)
     return chunk
@@ -83,7 +88,14 @@ export function createLandmarks(g,scene){
   // undefined means outside all sites. null means a wall or unsafe drop.
   function height(x,z,previous=g.pos.y,r=.24){
     const a=find(x,z)
-    if(!a)return remote?null:undefined
+    if(!a?.contains(x,z,.2)){
+      const road=approach.driveway(x,z,previous,r,true)
+      if(road!==undefined)return road
+    }
+    if(!a){
+      if(approach.blocked(x,z,previous,r))return null
+      return remote?null:undefined
+    }
     const [u,v]=a.local(x,z),level=life.floor(a,u,v,previous)
     if(level!==undefined)return level
     if(previous<.35&&a.gathering?.blocks.height(u,v,0,r)===null)return null
@@ -100,6 +112,7 @@ export function createLandmarks(g,scene){
   }
   let current,lastX,lastZ,quality,queue=[]
   function stream(p){
+    approach.update(p)
     const delta=Math.hypot(p.x-lastX,p.z-lastZ)
     if(!(delta<5)||quality!==g.settings.quality){
       lastX=p.x;lastZ=p.z;quality=g.settings.quality
@@ -135,6 +148,14 @@ export function createLandmarks(g,scene){
     city.buildingQuality=g.settings.quality
     const p=g.pos
     stream(p)
+    if(g.transit?.connection?.train){
+      // The simulated road layer is flat. Keep traffic off the train path
+      // where the mapped elevated highway passes above the railway.
+      for(const w of g.traffic.walkers)if(w.visible&&onRail(w.position.x,w.position.z))w.visible=false
+      for(const car of [...g.traffic.drivers,...g.traffic.parked]){
+        if(car.rig.visible&&onRail(car.pos.x,car.pos.z,0))car.rig.visible=false
+      }
+    }
     const place=find(p.x,p.z)
     g.room=null
     if(place){
@@ -160,5 +181,5 @@ export function createLandmarks(g,scene){
     }
     updateCrowd(dt,list)
   }
-  return {sites,campuses,visit,clearance,prompt:life.prompt,interact:life.interact,get remote(){return remote},byId,update,stream,find,height,portrait:(dt,who,t)=>updateCrowd(dt,list,who,t),get current(){return current},get people(){return list}}
+  return {sites,campuses,visit,clearance,floorplan:a=>active.get(a)?.blocks.elements,prompt:life.prompt,interact:life.interact,get remote(){return remote},byId,update,stream,find,height,portrait:(dt,who,t)=>updateCrowd(dt,list,who,t),get current(){return current},get people(){return list}}
 }

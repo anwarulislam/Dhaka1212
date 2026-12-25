@@ -1,3 +1,4 @@
+import {createJourney} from './gateway-journey.js'
 import {makeExpress} from './intercity.js'
 import {linePath} from './bus-network.js'
 import {rivalETA,checkPassengers} from './transit-compete.js'
@@ -17,7 +18,7 @@ const near=(g,stop)=>dist(g.pos,stop)<11
 
 export function createTransit(g,scene,cam){
   const stations=stationsFor(g.city)
-  const express=makeExpress(g,scene,cam)
+  const express=makeExpress(g,scene,cam),link=createJourney(g,scene,cam)
   const atRail=()=>g.landmarks.current?.id==='kamalapur-rail'
   const camera=trainCamera(scene,cam),queue=riders(scene)
   let job,ride,platform,showTrain,seq=0
@@ -82,11 +83,12 @@ export function createTransit(g,scene,cam){
       card('rail-'+stop.index,stop.name+'  ·  '+pay(ticketFare(s.index,stop.index)),
         s.name+' → '+stop.bn+'  ·  '+Math.abs(s.index-stop.index)+(Math.abs(s.index-stop.index)===1?' stop':' stops')+'  ·  Single ticket')
     ):[card('metro','Metro Rail  ·  MRT 6','Visit '+closest().name+' ticket desk. Ride between Shewrapara and Pallabi.')]
-    return [atRail()?card('express','কক্সবাজার এক্সপ্রেস · ৳165','Board from Kamalapur · C for four views · E for arrival'):card('express-visit','Kamalapur · Cox’s Bazar Express','Visit the station, then board from Transport or the ticket desk.'),...tickets,card('metro-platform','MRT 6  ·  Walk the platform',
+    const links=link.options(),district=c=>c.id.startsWith('link-area-')
+    return [...links.filter(c=>!district(c)),atRail()?card('express','কক্সবাজার এক্সপ্রেস · ৳165','Board from Kamalapur · C for four views · E for arrival'):card('express-visit','Kamalapur · Cox’s Bazar Express','Visit the station, then board from Transport or the ticket desk.'),...tickets,card('metro-platform','MRT 6  ·  Walk the platform',
       'Take the lift at '+closest().name+'. Watch the train arrive and walk to the open doors.'),
       card('shift-bus','লোকাল বাস  ·  Local bus','Take a four-stop shift. Pull over for passengers and earn cash for each stop.'),
       ...['bike','cng','rickshaw'].map(type=>card('shift-'+type,transportTypes[type]+'  ·  মামা, যাবেন?',
-        'Collect a passenger, negotiate the fare and drive smoothly for a tip. Vehicle provided.'))]
+        'Collect a passenger, negotiate the fare and drive smoothly for a tip. Vehicle provided.')),...links.filter(district)]
   }
   function moveToGate(s){
     g.toFoot();g.clearKeys()
@@ -117,7 +119,7 @@ export function createTransit(g,scene,cam){
     moveToGate(at)
     g.banner(at.name,'MRT 6  ·  '+at.bn)
   }
-  function view(){if(express.active)return express.view();if(ride)ride.exterior=!ride.exterior}
+  function view(){if(link.current)return link.view();if(express.active)return express.view();if(ride)ride.exterior=!ride.exterior}
   function railUpdate(dt){
     const r=ride
     r.t+=dt
@@ -202,6 +204,7 @@ export function createTransit(g,scene,cam){
     boarding()
   }
   function select(id){
+    if(link.current)return
     if(express.active){if(id==='rail-arrive')express.arrive();return}
     if(ride){if(id==='rail-camera')view();else if(id==='rail-arrive')alight(ride.to);return}
     if(platform){
@@ -213,6 +216,7 @@ export function createTransit(g,scene,cam){
     }
     if(!canWork(g)||(!job&&g.outings?.busy)){g.alert('Finish your current job or lose the police first.');return}
     if(job){if(id==='driver-current')marker();else negotiate(id);return}
+    if(id.startsWith('link-'))return link.select(id.slice(5))
     if(id==='express-visit')return g.fastTravel(g.landmarks.byId.get('kamalapur-rail').target)
     if(id==='express'&&atRail()){g.toFoot();return express.start()}
     if(id==='metro-platform')return boardPlatform(closest())
@@ -226,6 +230,7 @@ export function createTransit(g,scene,cam){
     if(id.startsWith('shift-')&&Object.hasOwn(transportTypes,id.slice(6)))start(id.slice(6))
   }
   function cancel(){
+    if(link.current)return link.arrive()
     if(express.active){express.reset();return}
     if(ride){alight(ride.from,true);return}
     if(platform){
@@ -239,7 +244,7 @@ export function createTransit(g,scene,cam){
     if(g.target?.transit)g.target=null
     job=null;g.pathTime=0
   }
-  function reset(){express.reset();camera(null);ride=null;leavePlatform();cancel();seq=0}
+  function reset(){link.reset();express.reset();camera(null);ride=null;leavePlatform();cancel();seq=0}
   function deliver(){
     const bus=job.type==='bus'
     const tip=round((bus?120:job.rate*.38)*job.comfort/100)
@@ -270,6 +275,7 @@ export function createTransit(g,scene,cam){
     marker()
   }
   function prompt(){
+    if(link.current)return ['E','Arrive at '+link.current.to]
     if(express.active)return ['E','Arrive at Cox’s Bazar']
     if(platform){
       if(platform.exit(g.pos))return ['E','Take the lift to street level']
@@ -287,6 +293,7 @@ export function createTransit(g,scene,cam){
     return ['E',job.state==='drop'?'Drop off '+job.guest:'Agree a fare']
   }
   function interact(){
+    if(link.current)return link.arrive()
     if(express.active)return express.arrive()
     if(platform){
       if(platform.exit(g.pos))return cancel()
@@ -308,6 +315,7 @@ export function createTransit(g,scene,cam){
     }
   }
   function objective(){
+    if(link.current)return link.hint
     if(express.active)return express.hint
     if(platform){
       const [u,v]=platform.local(g.pos.x,g.pos.z)
@@ -326,6 +334,7 @@ export function createTransit(g,scene,cam){
     return job.state==='drop'?job.guest+'  ·  '+pay(job.rate)+' fare  ·  E to drop off'+suffix:'Pick up '+job.guest+' and press E to negotiate.'
   }
   function update(dt){
+    if(link.current)return link.update(dt)
     if(express.active)return express.update(dt)
     if(ride)railUpdate(dt)
     if(platform){
@@ -372,11 +381,12 @@ export function createTransit(g,scene,cam){
     start('bus',run?{run,stop}:null)
     if(!job)return 'No open bay here · try another stop'
   }
-  return {options,select,prompt,interact,update,cancel,reset,view,startBus,
+  return {options,select,next:link.next,prompt,interact,update,cancel,reset,view,startBus,
     path:()=>job?.run&&job.stops[job.index]===g.waypoint?linePath(job.run,g.pos,g.waypoint):null,
     walkable:(x,z)=>!!platform&&platform.walkable(x,z),
     get platformHeight(){return platform?platformHeight:undefined},
     get onPlatform(){return !!platform},
-    get active(){return !!(ride||job||platform||express.active)},get riding(){return !!ride||express.active},get express(){return express.active},
+    get connection(){return link.current},get service(){return link.current?link.label:null},
+    get active(){return !!(ride||job||platform||express.active||link.current)},get riding(){return !!ride||express.active||!!link.current},get express(){return express.active},
     get objective(){return objective()},get train(){return ride||platform}}
 }

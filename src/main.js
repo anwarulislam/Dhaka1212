@@ -230,7 +230,7 @@ window.addEventListener('keydown',e=>{
     if(game.shops?.inside||game.bazaar?.inside||game.footTalk?.active||game.fitting?.active){game.input(code,true);return}
     if((game.takeover.busy||game.roofHop?.active)&&code!=='Escape')return
     if(game.ferry?.active&&code!=='Escape'){game.input(code,true);return}
-    if((game.transit?.riding||game.friend?.riding)&&code!=='Escape'){if(['KeyC','KeyE'].includes(code))game.input(code,true);return}
+    if((game.transit?.riding||game.friend?.riding)&&code!=='Escape'){if(['KeyC','KeyE'].includes(code)||code==='KeyQ'&&game.transit?.connection)game.input(code,true);return}
     if(code==='KeyL')game.photo.start()
     else if(code==='Escape')panel('pause')
     else if(code==='KeyM')panel('map')

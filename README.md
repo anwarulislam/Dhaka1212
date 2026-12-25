@@ -6,6 +6,12 @@
 
 An original crime game with an open map of Dhaka and a separate fictional story district. A three-way robbery has gone wrong. Rafi has a passenger’s phone, Nila has a lead, and Babu has disappeared.
 
+## Shahjalal and the railway · 0.14
+
+In the Web and Electron development build, choose **Explore Dhaka → M → Airport & railway**. Walk into Terminal 3 and take the escalator to the aircraft gallery, or press **E** at the kerb for a free shuttle to Biman Bandar station. Walk through the station to Platform 1 and press **E** for a train. **C** changes the view, **Q** exits at the next intermediate station and **E** takes you to your destination.
+
+The [free-roam guide](docs/airport.md) covers the other terminals, mosque, flyover, stations and city bus transfers. The buildings and routes are adapted for play.
+
 ## Old Dhaka · 0.13
 
 The Web and Electron development build starts in **Tatibazar**. Try the silversmiths’ commission, visit **P → Neighbourhood**, or use **P → Rides → Bus routes** to ride Raida, Balaka, Victor Classic, Bihanga or BRTC. **P → Saves** has three local snapshots. The [free-roam guide](docs/immersion.md) covers the 55 development items, locations, controls, bus references and limitations.

@@ -256,8 +256,8 @@ export function createOutings(g,scene,cam,panel){
     }else if(page==='transit'){
       if(!ferry.active)rows.push(...transit.options())
       if(!transit.active)rows.push(...ferry.options())
-      caption='MRT 6  /  Streets'
-      note='Start a driving shift or take the train.'
+      caption='Rail  /  Airport  /  Streets'
+      note='C changes your view. E finishes the ride. Set a pin in M for a feeder bus.'
     }else if(page==='street'){
       caption='Local calls';note='Meet a neighbour at the amber marker.'
       for(const s of events.options())rows.push(option('event-'+s.id,s.label,s.description,'+'+money(s.reward),blocked()))

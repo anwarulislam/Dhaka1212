@@ -1,4 +1,7 @@
 import {corridor} from './metro-corridor.js'
+import {concourses,facilityIcons} from './gateway-map.js'
+import {stopTarget} from './gateway-network.js'
+import {drives} from './gateway-paths.js'
 import {places} from './city.js'
 import {clamp,dist} from './routes.js'
 import {symbol} from './map.js'
@@ -13,10 +16,17 @@ function path(p,line){
   p.moveTo(line[0],line[1])
   for(let j=2;j<line.length;j+=2)p.lineTo(line[j],line[j+1])
 }
+function drawApproach(path){
+  for(const line of drives){
+    path.moveTo(line[0].x,line[0].z)
+    for(const p of line)path.lineTo(p.x,p.z)
+  }
+}
 function features(city){
   if(objects.has(city))return objects.get(city)
   const roads=city.data.types.map(()=>new Path2D()),water=new Path2D(),land=new Path2D(),rails=new Path2D()
   for(const {start:a,end:b,rank} of city.segments){roads[rank].moveTo(a.x,a.z);roads[rank].lineTo(b.x,b.z)}
+  drawApproach(roads[2])
   for(const p of city.data.water)path(water,p)
   for(const p of city.data.green)path(land,p)
   for(const p of city.data.rails)path(rails,p)
@@ -67,6 +77,7 @@ function mapBase(c,g,x,z,scale,angle,w,h,mini=false){
     const l=lines[e.rank]
     l.moveTo(e.start.x,e.start.z);l.lineTo(e.end.x,e.end.z)
   }
+  if(visible&&z-r< -8900&&z+r> -10500)drawApproach(lines[2])
   for(let pass=0;pass<2;pass++)for(let i=0;i<6;i++){
     const width=Math.max([.83,1.8,2.6,3.45,4.15,4.4][i]/scale,widths[i])
     let col=segmentColors[i]
@@ -75,6 +86,7 @@ function mapBase(c,g,x,z,scale,angle,w,h,mini=false){
     if(!pass&&i===0&&scale<.55)continue
     stroke(c,lines[i],pass?col:INK,width+(pass?0:Math.max(1.7/scale,1.1)))
   }
+  concourses(c,g,x,z,scale,r,mini)
   if(scale>.1){
     c.setLineDash([4/scale,2.7/scale])
     stroke(c,atlas.metro,'#18665e',Math.max(1.9/scale,3.1))
@@ -177,7 +189,7 @@ function drawPins(c,pins,size,scale,w,h,hero){
 }
 export function cityMini(canvas,g){
   const c=canvas.getContext('2d')
-  const scale=220/(g.type==='foot'?66:108+Math.abs(g.speed)*1.9)
+  const scale=220/(g.transit?.connection?157:g.type==='foot'?66:108+Math.abs(g.speed)*1.9)
   const angle=g.type==='foot'?g.camYaw:g.yaw
   c.save();c.beginPath();c.arc(220,220,220,0,2*Math.PI);c.clip()
   const campus=g.landmarks?.remote
@@ -200,6 +212,16 @@ export function cityMini(canvas,g){
   const shade=c.createRadialGradient(220,220,100,220,220,220)
   shade.addColorStop(0,'#03171b11');shade.addColorStop(1,'#001116be')
   c.fillStyle=shade;c.fillRect(0,0,440,440)
+  const link=g.transit?.connection
+  if(link){
+    const line=link.line,end=line.length-1
+    const at=Math.round(link.at/line[end].at*end),part=[project(g.pos)]
+    for(let i=at;i>=0&&i<=end&&Math.abs(i-at)<170;i+=link.sign){
+      if((line[i].at-link.end)*link.sign>0)break
+      part.push(project(line[i]))
+    }
+    routeLine(c,part,true)
+  }
   if(g.waypoint&&g.path?.length)routeLine(c,[[220,220],...g.path.slice(1,26).map(project)],true)
   const near=[]
   for(const car of g.traffic.parked){
@@ -222,6 +244,7 @@ export function cityMini(canvas,g){
       shopIcon(c,220+(x-220)*k,220+(y-220)*k,shop,1.23)
     }
   }
+  facilityIcons(c,g,project)
   if(g.rally?.rival){
     const [x,y]=project(g.rally.rival),d=Math.max(1,Math.hypot(x-220,y-220)/192)
     badge(c,220+(x-220)/d,220+(y-220)/d,INK,12)
@@ -316,7 +339,8 @@ export function cityMap(canvas,info,g){
     const districts=places.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('')
     const others=primary?'':'<optgroup label="Other flagships">'+labels(flagships.filter(s=>!kinds.includes(s)),true)+'</optgroup>'
     const options=list=>list.map(s=>'<option value="visit-'+s.id+'">'+s.name+'</option>').join('')
-    const visits='<optgroup label="Landmarks">'+options(landmarks.filter(s=>!s.university))+'</optgroup><optgroup label="Private universities">'+options(landmarks.filter(s=>s.university))+'</optgroup>'
+    const hub=s=>s.gateway||s.id.endsWith('-rail')
+    const visits='<optgroup label="Airport & railway">'+options([{id:'t1',name:'Shahjalal · Terminal 1'},{id:'t2',name:'Shahjalal · Terminal 2'},...landmarks.filter(hub)])+'</optgroup><optgroup label="Landmarks">'+options(landmarks.filter(s=>!s.university&&!hub(s)))+'</optgroup><optgroup label="Private universities">'+options(landmarks.filter(s=>s.university))+'</optgroup>'
     destination.innerHTML='<option value="">Choose a destination</option>'+visits+'<optgroup label="Walk-in shops">'+labels(kinds,primary)+'</optgroup>'+others+'<optgroup label="Districts">'+districts+'</optgroup>'
     destination.value=selected
     const seen=(primary?shops:kinds).filter(s=>visited.has(s.id)).length
@@ -382,7 +406,7 @@ export function cityMap(canvas,info,g){
   function redraw(){if(!needDraw){needDraw=true;requestAnimationFrame(draw)}}
   function set(point){
     if(locked){info.textContent='Finish the current job first.';return}
-    g.waypoint=point?{x:point.x,z:point.z,yaw:point.yaw,shop:point.shop,landmark:point.landmark,name:point.name}:null
+    g.waypoint=point?{x:point.x,z:point.z,yaw:point.yaw,shop:point.shop,landmark:point.landmark,spot:point.spot,name:point.name}:null
     route=point?city.route(g.pos,g.waypoint):[]
     g.pathTime=0;update();redraw()
   }
@@ -411,7 +435,8 @@ export function cityMap(canvas,info,g){
   destination.onchange=e=>{
     if(!e.target.value)return
     const shop=byId.get(e.target.value)
-    const p=shop?.stop||g.landmarks?.byId.get(e.target.value.replace('visit-',''))?.target||city.spawn(+e.target.value)
+    const terminal=['visit-t1','visit-t2'].includes(e.target.value)?stopTarget(g,e.target.value.slice(6)):null
+    const p=terminal||shop?.stop||g.landmarks?.byId.get(e.target.value.replace('visit-',''))?.target||city.spawn(+e.target.value)
     if(shop?.primary&&String(shop.district)!==area.value)menu('primary',shop.id)
     x=(g.pos.x+p.x)/2;z=(g.pos.z+p.z)/2
     scale=clamp(Math.min(w/(Math.abs(g.pos.x-p.x)+700),h/(Math.abs(g.pos.z-p.z)+700))*.77,scaleMin,.9)

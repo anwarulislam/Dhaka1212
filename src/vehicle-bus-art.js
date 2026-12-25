@@ -4,6 +4,8 @@ import * as T from 'three'
 // Hand drawn fleet schemes. A single atlas covers both flanks and every
 // board on a bus. Direction is baked into the text, never a flipped decal.
 const schemes={
+  shuttle:['#005379','#ecd594','#4cbaac','#e7f6ef'],
+  feeder:['#096455','#ffa64b','#abd1bc','#ffffff'],
   raida:['#126348','#fbd43f','#cf3825','#ece8ce'],
   balaka:['#b82b20','#fa912d','#782b2a','#f3ecd7'],
   bihanga:['#1d7041','#e9e9d2','#94b740','#103c2a'],
