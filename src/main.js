@@ -74,6 +74,7 @@ document.addEventListener('click',e=>{if(e.target.closest('button'))mixer.effect
 $('mute').onclick=()=>{settings.mute=!settings.mute;applySettings()}
 $('fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 function menu(){
+  game?.friend?.close();game?.alap?.stopChat();game?.saveWallet?.()
   game?.footTalk?.reset();game?.rally?.reset()
   mixer.reset();screen='menu';dialog='';$('panel').hidden=$('hud').hidden=true
   $('menu').hidden=$('utilities').hidden=false
@@ -140,14 +141,16 @@ $('free').onclick=()=>launch(false)
 $('districtPlay').onclick=()=>launch(false,null,false)
 $('garage').onclick=openGarage
 $('settings').onclick=()=>panel('settings')
-const keys=[['W A S D','Drive or walk'],['← →','Turn camera on foot'],['J / Click','Punch'],['K','Hold to block'],['Shift','Sprint / boost'],['Space','Handbrake / jump in landmark grounds'],['F','Enter / exit / pull out driver'],['E','Interact'],['1 2 3','Switch character'],['G','Activities and transport'],['M','City map'],['P','Phone / news'],['C','Cycle camera'],['Q','Look back'],['L','Photo mode'],['R','Recover on road'],['H','Horn'],['T','Toggle radio'],['B','Call a connection'],['V','Weather'],['Drag','Look around'],['Esc','Pause / back']]
+const keys=[['W A S D','Drive or walk'],['← →','Turn camera on foot'],['J / Click','Punch'],['Z','Pick up / throw'],['Y','Sit on a campus bench'],['X','Grapple / release'],['A A / D D','Dodge'],['K','Hold to block'],['Shift','Sprint / boost'],['Space','Handbrake / jump in landmark grounds'],['F','Enter / exit / pull out driver'],['E','Interact'],['1 2 3','Switch character'],['G','Activities and transport'],['M','City map'],['P','আলাপ · Alap phone'],['O U I Y','Doors / boot / bonnet / windows'],['N','Headlights'],['W + X','Bike wheelie'],['C','Cycle camera'],['Q','Look back'],['L','Photo mode'],['R','Recover on road'],['H','Horn'],['T','Toggle radio'],['B','Call a connection'],['V','Weather'],['Drag','Look around'],['Esc','Pause / back']]
 function button(id,name,sym,primary=false){return '<button data-id="'+id+'" class="'+(primary?'primary':'')+'"><i>'+icon(sym)+'</i>'+name+'</button>'}
 function panel(name){
+  if(name==='activities'&&game?.alap?.busy)return game.alert('Finish your Alap route first · P')
   if(name==='map'&&game?.landmarks?.remote)return game.openActivities('stats')
   if((game?.shops?.inside||game?.bazaar?.inside||game?.fitting?.active)&&screen==='play')return
   if(name&&game?.footTalk?.active)game.footTalk.close()
   if(game?.traffic?.patrol?.detained&&['phone','activities','map'].includes(name))return
   if(game?.takeover.busy&&['phone','map'].includes(name))return
+  if(dialog==='phone')game?.alap?.dismiss()
   if(dialog==='activities'&&name!=='activities'&&game?.outings?.companion)game.stopPlaceVoice?.()
   game?.clearKeys()
   dialog=name
@@ -156,6 +159,7 @@ function panel(name){
   mixer.update(settings,game,screen==='play'&&!name)
   if(!name)return
   let body='',title=name,wide=false
+  if(name==='phone'&&game?.alap)return game.alap.render(sheet,()=>panel(''))
   if(name==='activities'&&game?.outings){
     game.outings.render(sheet,()=>panel(''));return
   }
@@ -164,7 +168,7 @@ function panel(name){
     body='<nav>'+button('resume','Resume','play',true)+(game.outings?button('activities','Activities','map'):'')+(!game.onBoat&&!game.onTrain&&!game.heist.busy&&!game.viewfinder&&!game.takeover.busy?button('photo','Photo mode','camera'):'')+button('map','City map','map')+button('phone','Phone','phone')+button('settings','Settings & controls','gear')+button('menu','Main menu','back')+'</nav>'
   }else if(name==='settings'){
     wide=true
-    body='<div class="grid">'+[['volume','Master volume'],['music','Music volume'],['quality','Graphics',['Performance','High','Ultra']],['weather','Weather',['Dynamic','Sunset','Monsoon','Night','Daylight']],['festival','Festival',['Calendar','Ramadan','Eid','Boishakh']],['subtitle','Subtitles',['English','বাংলা']],['camera','Camera',['Chase','Wide','Hood']],['voices','Voice volume'],['mute','Sound',['On','Muted']]].map(([k,label,opt])=>'<label>'+label+(opt?'<select id="'+k+'">'+opt.map(v=>'<option '+((k==='mute'?(settings.mute?'Muted':'On'):settings[k])===v?'selected':'')+'>'+v+'</option>').join('')+'</select>':'<input id="'+k+'" type="range" min="0" max="100" value="'+settings[k]+'">')+'</label>').join('')+'</div><small>Controls</small><div class="grid">'+keys.map(([k,v])=>'<div class="instruction">'+v+'<kbd>'+k+'</kbd></div>').join('')+'</div>'
+    body='<div class="grid">'+[['volume','Master volume'],['music','Music volume'],['quality','Graphics',['Performance','High','Ultra']],['weather','Weather',['Dynamic','Sunset','Monsoon','Night','Daylight']],['festival','Festival',['Calendar','Ramadan','Eid','Boishakh','Eid-ul-Adha','Book Fair','Hartal','Cricket']],['subtitle','Subtitles',['English','বাংলা']],['camera','Camera',['Chase','Wide','Hood','Cockpit','First person']],['voices','Voice volume'],['mute','Sound',['On','Muted']]].map(([k,label,opt])=>'<label>'+label+(opt?'<select id="'+k+'">'+opt.map(v=>'<option '+((k==='mute'?(settings.mute?'Muted':'On'):settings[k])===v?'selected':'')+'>'+v+'</option>').join('')+'</select>':'<input id="'+k+'" type="range" min="0" max="100" value="'+settings[k]+'">')+'</label>').join('')+'</div><small>Controls</small><div class="grid">'+keys.map(([k,v])=>'<div class="instruction">'+v+'<kbd>'+k+'</kbd></div>').join('')+'</div>'
     if(screen==='menu'&&localStorage.getItem('dhaka-story'))body+='<button class="option" data-id="restart">Restart story</button>'
   }else if(name==='restart'){
     title='Start over?';body='<p>This replaces your story checkpoint. Your settings will stay the same.</p><nav>'+button('new','Start new story','play',true)+button('settings','Cancel','back')+'</nav>'
@@ -200,8 +204,9 @@ window.addEventListener('keydown',e=>{
   if(screen==='garage'){garage.key(e);return}
   if(screen==='play'&&game.photo.active){e.preventDefault();if(!e.repeat||['KeyW','KeyS','KeyA','KeyD','Equal','Minus'].includes(code))game.photo.input(code);return}
   if(dialog){
-    if(e.target.tagName==='INPUT'&&code!=='Escape')return
+    if(['INPUT','TEXTAREA'].includes(e.target.tagName)&&code!=='Escape')return
     if(dialog==='activities'&&!e.repeat&&game.outings.input(e)){e.preventDefault();return}
+    if(dialog==='phone'&&code==='Escape'&&game?.alap?.back())return
     if(code==='Escape'||(dialog==='map'&&code==='KeyM')||(dialog==='phone'&&code==='KeyP')){e.preventDefault();back()}
     return
   }

@@ -40,10 +40,11 @@ export function gaitClock(group,scale,pose){
   let last=-Infinity,yaw=0,speed=0,turn=0,phase=0,amount=0
   // Two different responses to a change of pace create a short, signed
   // impulse for the shoulders without disturbing planted shoe positions.
-  const feet={angle:[0,0],lift:[0,0],swing:-1,drive:0}
+  const feet={angle:[0,0],lift:[0,0],swing:-1,drive:0,group,scale}
   let intent=0,momentum=0
   return (distance,dt,time,seed=0)=>{
     const heading=group.rotation.y
+    feet.ground=group.userData.motion?.ground
     const travel=distance/(scale*group.scale.x)
     const velocity=dt>0?Math.min(9,Math.abs(travel)/dt):0
     const reset=time<last||time-last>.25||!dt
@@ -140,6 +141,7 @@ export function gaitFeet(joints,sides,look,phase,speed,amount,run,feet){
   // phase between each pair of contacts, with the rear knee folding early.
   const contact=mix(.586-.03*smooth(1.72,2.55,speed),.619/length,run)
   const front=mix(.396*contact*length,.214,run)
+  let support=-Infinity
   for(let i=0;i<2;i++){
     const side=sides[i].s
     const f=((phase/TAU+(i===0?.5:0))%1+1)%1
@@ -158,7 +160,24 @@ export function gaitFeet(joints,sides,look,phase,speed,amount,run,feet){
     const twist=feet?.angle[i]||0
     const x=relaxed*cos(twist)+rest*sin(twist),z=rest*cos(twist)-relaxed*sin(twist)
     plant(joints,i,mix(x,width,amount),mix(z,-foot,amount),-side*mix(.142,.048,amount)+twist,pitch,clearance+(feet?.lift[i]||0))
+    if(feet?.ground){
+      // Probe a heel and forefoot separately. A step edge is a hard
+      // support, not a ramp. Ignore gaps and walls outside a single riser.
+      const {group,ground}=feet,scale=feet.scale*group.scale.x
+      const p=group.position,yaw=group.rotation.y,sole=soles[i]
+      const wx=p.x+scale*(sole.x*cos(yaw)+sole.z*sin(yaw))
+      const wz=p.z+scale*(sole.z*cos(yaw)-sole.x*sin(yaw))
+      const hy=ground(wx+.052*scale*sin(yaw),wz+.052*scale*cos(yaw))
+      const ty=ground(wx-.139*scale*sin(yaw),wz-.139*scale*cos(yaw))
+      const height=Math.max(Number.isFinite(hy)?hy:-Infinity,Number.isFinite(ty)?ty:-Infinity)
+      if(Math.abs(height-p.y)<.32){
+        const delta=(height-p.y)/scale
+        sole.y+=delta+Math.abs(delta)*bell*.38
+        if(airborne[i]<.5)support=Math.max(support,delta)
+      }
+    }
   }
+  if(Number.isFinite(support))joints[0].position.y+=support
   solve(joints,sides)
 }
 
@@ -195,11 +214,11 @@ export function dismount(joints,sides,look,doorSide,height,time){
 
 // Foot contacts are world-grounded even when a shorter actor sits on the
 // same bench. One shoe rests slightly behind the knee, the other forward.
-export function seatFeet(joints,sides,look){
+export function seatFeet(joints,sides,look,weight=1){
   const spread=(look.woman?.101:look.large?.183:.143)*look.w
   for(let i=0;i<2;i++){
     const s=sides[i].s
-    plant(joints,i,s*spread,-.368-.068*s,-.14*s,0,0)
+    plant(joints,i,s*spread,-.368-.068*s,-.14*s,0,0,weight)
   }
   solve(joints,sides)
 }

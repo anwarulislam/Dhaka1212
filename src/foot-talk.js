@@ -1,3 +1,4 @@
+import {bondName,personKey} from './para-life.js'
 import * as T from 'three'
 import {answer,distance,findBag,greeting,suggestions} from './foot-talk-life.js'
 import {clamp,delta} from './routes.js'
@@ -146,6 +147,11 @@ export function createFootTalk(g,cam,actors){
     const choices=m.offence?[apologise]:topics.slice()
     if(!m.offence&&m.greeted)choices[0]=['hello','কাজ কেমন চলছে?','Ask about work']
     if(!m.offence&&spot&&!m.helped)choices.push(['favour','সাহায্য লাগবে?','Offer help'])
+    if(!m.offence&&m.greeted){
+      choices.push(['contact','নম্বর রাখুন','Save to Alap'],['selfie','একটা ছবি?','Take a selfie'])
+    }
+    const book=g.ledger?.book[personKey(m)]
+    find('.ft-job').textContent=[m.job,m.routine,bondName(book)].filter(Boolean).join(' · ')
     show(line,choices,gesture)
   }
   function interact(){
@@ -187,6 +193,7 @@ export function createFootTalk(g,cam,actors){
     if(errand?.found){
       endErrand()
       m.helped=true;m.greeted=true;cooldown=g.time+75
+      g.alap?.meet(m,'help',walker.position)
       g.rep+=15;g.saveWallet?.()
       g.post(m.name+' • Someone went back down the street for my lost bag. +15 followers.')
       menu([thanks[0],thanks[1]+'  +15 followers'],'happy')
@@ -198,6 +205,11 @@ export function createFootTalk(g,cam,actors){
     if(!chat)return
     const {m,walker,spot}=chat
     if(action==='leave')return close()
+    if(action==='selfie'){close();g.photo.start(true,walker);return}
+    if(action==='contact'){
+      g.alap?.meet(m,'save',walker.position)
+      close();g.alert(m.name+' · Saved to Alap · P for messages');return
+    }
     if(action==='cancel'){endErrand();close();return}
     if(action==='favour'){
       show(offer,[['accept','খুঁজে দেখছি','Find the red bag'],['back','পরে','Maybe later']])
@@ -218,7 +230,11 @@ export function createFootTalk(g,cam,actors){
       g.target=g.waypoint={...place.point};g.pathTime=0
       menu(['এই যে, ম্যাপে দাগ দিয়ে দিলাম।','Marked on your map  ·  '+place.name],'point')
     }else if(action==='back')menu(['আর কিছু?','Anything else?'])
-    else menu(answer(m,action,g),action==='tease'?'upset':action==='hello'?'greet':'talk')
+    else {
+      const line=answer(m,action,g)
+      g.alap?.meet(m,action,walker.position)
+      menu(line,action==='tease'?'upset':action==='hello'?'greet':'talk')
+    }
   }
   panel.onclick=e=>{
     const button=e.target.closest('[data-action]')

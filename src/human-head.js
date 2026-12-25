@@ -174,7 +174,7 @@ export function addHead(b,look) {
         const a=TAU*u,h=(t-.5)*PI,ix=radius*cos(a)*cos(h),iy=radius*sin(h),iz=radius*sin(a)*cos(h)
         const rim=smooth(5,12,Math.abs(ix))
         const q=(.693+.023*rand())*(1-.31*smooth(-1,7,iy)-.25*rim)
-        b.point(...p([ex+ix,ey+iy,iz]),shade(0xf5e6d5,q*(1+rim*.13),q,q))
+        b.point(...p([ex+ix,ey+iy,iz]),shade(0xf5e6d5,q*(1+rim*.13),q,q),ix/radius,5+iy/radius)
       },true,true)
       b.joint=look.gaze[s<0?1:0]
       const irisRadius=(woman?6.89:6.72)+.11*sin(id*2.7)
@@ -183,8 +183,10 @@ export function addHead(b,look) {
         const spoke=.19*sin(17*a+.47*t)+.13*cos(11*a)+.08*sin(23*a)
         const irides=[0x4b3022,0x593525,0x55301a,0x603a24]
         const c=j<5?0x080705:j>=9?0x211612:shade(irides[id%4],
-          (1.04+spoke+rand()*.24)*(1-.32*smooth(-1,4,y))*(j===5?1.06:1))
-        b.point(...p([ex+x,ey+y,at(x,y)+.383]),c)
+          (1.13+spoke+rand()*.24)*(1-.38*smooth(-1,4,y))*(j===5?1.06:1))
+        // Iris UVs carry a signed disk coordinate, so the limbal ring and
+        // radial fibres follow the globe independently of the waterline.
+        b.point(...p([ex+x,ey+y,at(x,y)+.383+.135*(1-t*t)]),c,x/irisRadius,2+y/irisRadius)
       },true,true)
       oval(ex-1.752,ey+1.573,radius+.48,.734,.726,.39,0xfff5d8,7)
       oval(ex+.75,ey+.824,radius+.495,.23,.24,.173,0xefceae,6)
@@ -307,10 +309,11 @@ export function addHead(b,look) {
           const rim=bottom?-2.31:-1.98
           b.grid(6,5,(u,v)=>{
             const X=x+width*(u-.5),edge=1-Math.cos(PI*(u-.5))
-            const y=lipsY+rim+(bottom?-1:1)*(.48*edge+v*6.47+.16*i+.12*sin(x))
+            const wear=.14*sin(id*7.13+i*2.1+sign)+.11*(u-.5)*sign
+            const y=lipsY+rim+(bottom?-1:1)*(.48*edge+v*6.47+.16*i+.12*sin(x)+wear)
             const z=(bottom?23.31:24.29)-.014*X*X+.23*(woman?1:0)-.28*edge+.21*sin(PI*v)
-            const shadow=(bottom?.39:.69)*(.99-.112*i)*(.88+.12*sin(v*PI)-.171*edge)
-            b.point(...p([X,y,z]),shade(0xedd9c5,shadow))
+            const shadow=(bottom?.46:.74)*(.99-.112*i)*(.85+.15*sin(v*PI)-.194*edge)
+            b.point(...p([X,y,z]),shade(0xedd9c5,shadow,shadow*(1-.061*age),shadow*(1-.134*age)),u,v+7)
           },false,bottom)
           cursor+=width+.053
         }

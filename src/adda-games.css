@@ -1,0 +1,49 @@
+#panel:has(.adda){padding:2.5dvh 3vw;align-items:safe center;background:radial-gradient(ellipse at 40% 70%,#193834c9,#051217e8)}
+body:has(#panel:not([hidden]) .adda) #hud{visibility:hidden}
+.adda{--team:#90f1ca;width:min(94vw,69rem);padding:clamp(1rem,2vw,2rem);background:#0b1b22;border:1px solid #aac8c83d;border-radius:1.35rem;box-shadow:0 1rem 7rem #001216aa}
+.adda header,.adda aside{display:flex;gap:.7rem}
+.adda header{justify-content:space-between;align-items:center;border-bottom:1px solid #deffea2b;padding-bottom:.7rem}
+.adda h2{font-size:clamp(1.75rem,4.1vw,3.5rem);margin:.17em 0 0}
+.adda small{font:700 .91rem/1.25 var(--head);letter-spacing:.09em;text-transform:uppercase;color:var(--team)}
+.adda p,.adda-list span{font-size:.95rem;line-height:1.5;color:#c0d8d8}
+.adda button{display:flex;align-items:center;justify-content:center;font-weight:700;border-radius:.65rem;padding:.65rem 1.1rem;background:#20373f}
+.adda-list{display:grid;grid-template-columns:repeat(3,1fr);gap:.78rem}
+.adda-list button{display:grid;grid-template-columns:1fr auto;text-align:left;position:relative;padding:0 0 .92rem;overflow:hidden;border:1px solid #bddfd229;background:#10272e;min-width:0}
+.adda-list button:hover,.adda-list button:focus-visible{outline:2px solid var(--team);color:white}
+.adda-list canvas{grid-column:1/-1;display:block;width:100%;height:clamp(5rem,15dvh,11rem);object-fit:cover}
+.adda-list button div{padding:0 .85rem}
+.adda-list strong{display:block;font:700 1.75rem/1.2 var(--head);margin:.14rem 0}
+.adda-list span{font-size:.8rem}
+.adda-list b{position:absolute;top:.58rem;right:.58rem;border-radius:1.4rem;padding:.31rem .65rem;background:#071a23ef;font-size:.95rem;color:var(--team)}
+.adda-match{display:grid;grid-template-columns:minmax(0,2.23fr) minmax(16rem,1fr);gap:1.3rem;margin-top:1rem}
+.adda-court{position:relative;isolation:isolate;align-self:center}
+.adda-court canvas{display:block;touch-action:none;border-radius:.9rem;cursor:crosshair;width:100%;aspect-ratio:20/11}
+.adda-overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:.7rem;background:#0a151ebf;border-radius:.9rem}
+.adda-overlay strong{font:700 clamp(1.7rem,3.6vw,3.5rem)/1 var(--head)}
+.adda-overlay button{justify-self:center;background:var(--team);color:#09202b;min-width:9rem}
+.adda aside{justify-content:center;flex-direction:column}
+.adda aside b{font:700 clamp(1.3rem,2vw,2rem)/1.1 var(--head);white-space:pre-wrap}
+.adda aside p{margin:.45rem 0}
+.adda output{font-size:.94rem;line-height:1.32;color:#ffc769;font-variant-numeric:tabular-nums}
+.adda-actions{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.adda-actions button{padding:.7rem .5rem;font-size:.96rem;gap:.42rem;justify-content:start}
+.adda-actions button:disabled{opacity:.55;pointer-events:none}
+.adda-actions :only-child{font:700 .88rem var(--head);background:#11242c;padding:.22rem .49rem;color:var(--team);border-radius:.3rem}
+@media(max-width:730px) and (orientation:portrait){
+  .adda-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .adda-list canvas{height:9dvh}
+  .adda-list strong{font-size:1.4rem}
+  .adda-list button div{padding:0 .58rem}
+  .adda-match{grid-template-columns:1fr}
+  .adda-actions button{min-height:43px}
+}
+@media(max-height:530px) and (orientation:landscape){
+  .adda{padding:.72rem}
+  .adda header{padding-bottom:.35rem}
+  .adda h2{font-size:1.47rem}
+  .adda aside,.adda-match{gap:.45rem}
+  .adda-match{margin-top:.45rem;grid-template-columns:1.78fr 1fr}
+  .adda aside p{font-size:.83rem;line-height:1.24;margin:0}
+  .adda-actions button{padding:.42rem}
+  .adda aside small{display:none}
+}

@@ -28,7 +28,7 @@ function network(city){
   function onward(prev,type,random){
     let next,weight=0
     for(const edge of links(prev.b)){
-      if(city?.flooded?.(edge)||edge===prev.edge||edge.width<4.5||type==='bus'&&edge.width<8.5)continue
+      if(city?.flooded?.(edge)||city?.strikeBlocked?.(edge)||edge===prev.edge||edge.width<4.5||type==='bus'&&edge.width<8.5)continue
       const q=lane(edge,key(edge.end)===key(prev.b))
       const alignment=q.dx*prev.dx+q.dz*prev.dz
       if(alignment<-.59)continue
@@ -373,6 +373,7 @@ export function createCityLife(scene,city){
   function update(dt,g){
     const p=g.pos
     period=trafficPeriod(g.clock)
+    if(period==='normal'&&g.districtPulse?.commuters>8)period='rush'
     if(g.body?.stock)g.body.stock=false
     for(const c of parked){
       c.rig.visible=d2(p,c.pos)<73**2

@@ -4,7 +4,11 @@
 
 [**Play DHAKA 1212 in your browser**](https://games.anwar.bd/dhaka-1212/) · [Watch the new free roam preview](https://games.anwar.bd/explore.mp4) · [Watch shop gameplay](https://games.anwar.bd/gameplay.mp4) · [Browse games](https://games.anwar.bd/)
 
-An original single-player crime game with an open map of Dhaka and a separate fictional story district. A three-way robbery has gone wrong. Rafi has a passenger’s phone, Nila has a lead, and Babu has disappeared.
+An original crime game with an open map of Dhaka and a separate fictional story district. A three-way robbery has gone wrong. Rafi has a passenger’s phone, Nila has a lead, and Babu has disappeared.
+
+## Living Dhaka · 0.12
+
+The Web and Electron development build adds **আলাপ / Alap** on **P**, first-person and cockpit views on **C**, new destinations, seasonal activities, local businesses, persistent street contacts and an optional two-player LAN preview. Read the [controls, tour and implementation status](docs/living-dhaka.md). The hosted release can differ from this checkout.
 
 ## Play online
 

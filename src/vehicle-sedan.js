@@ -19,7 +19,7 @@ function shoulder(z){
   return [[w-.11,arch,z],[w-.016,arch,z],[w-.006,arch+.016,z],[w-.004,low,z],[w-.014,(ridge+low)/2,z],[w,ridge,z],[w-.002,h-.125,z],[w-.008,h-.116,z],[w-.017,h-.112,z],[w-.021,h-.107,z],[w-.022,h-.083,z],[w-.044,h-.047,z],[w-.079,h-.023,z],[w-.146,h-.008,z],[w-.197,h-.006,z],[w-.236,h-.014,z],[w*.52,h-.002,z],[0,h,z]]
 }
 function hull(g,col) {
-  const rows=[]
+  const rows=[-1.275,-.98,.128,.986,1.639]
   for(let z=-2.27;z<=2.27;z+=.042)rows.push(z)
   for(let s of sides) {
     for(let d of [-.398,-.387,-.383,-.377,-.367,.367,.377,.383,.387,.398])rows.push(s*1.386+d)
@@ -29,7 +29,21 @@ function hull(g,col) {
     const profile=shoulder(z)
     return [...profile,...mirrored(profile.slice(0,-1).reverse(),-1)]
   })
+  const base=g.indices.length,n=rings[0].length
   g.skin(rings,col,true)
+  // A longitudinal ring has 17 edges from the sill to the centre line.
+  // Separate at the shut lines, preserving common normals along each seam.
+  for(let j=0;j<rings.length-1;j++){
+    const z=(rows[j]+rows[j+1])*.5
+    const at=edge=>base+6*(j*n+edge)
+    if(z< -1.275)g.tag('bonnet',at(14),at(20))
+    if(z>1.639)g.tag('boot',at(15),at(19))
+    if(z>-.98&&z<.128){
+      g.tag('right',at(0),at(14))
+      g.tag('left',at(20),at(34))
+    }
+    if(z>-.98&&z<.986)g.tag('parcel',at(14),at(20))
+  }
   g.box(0,.272,0,1.337,.201,3.984,black)
   for(let s of sides) {
     for(let q of sides) {
@@ -50,12 +64,18 @@ function hull(g,col) {
       pipe(g,profile.map(([x,y,z],i)=>[s*(x+.004),y,z+(i>9?.017:0)]),.0056,black,5)
     }
     for(let z of [-.019,.861]) {
+      const start=g.indices.length
       const x=xAt(z),y=throat(z)-.178
       g.oval(s*(x-.003),y,z,.011,.031,.084,carbon,14,8)
       rounded(g,'z',[[s*(x-.012),y,z-.087,.013,.007],[s*(x+.017),y,z-.064,.017,.014],[s*(x+.022),y,z+.048,.015,.013],[s*(x-.007),y,z+.087,.014,.009]],nickel,10,.783,2)
+      if(z<0)g.tag(s>0?'right':'left',start)
     }
     pipe(g,line(14,u=>{const z=-2.026+.951*u;return [s*(outer(z)-.202),throat(z)-.006,z]}),.004,black,5)
   }
+}
+export function wind(u,t){
+  const a=2*u-1
+  return [a*(.833-.189*t),.884+t*.533+.05*Math.sin(t*Math.PI)-.044*a*a,-1.288+.695*t+.133*a*a*(1-t)]
 }
 function glazing(g,col,police){
   const roofLine=z=>1.456-.079*(z-.079)*(z-.079)
@@ -64,10 +84,6 @@ function glazing(g,col,police){
     return [r*(.654-.032*(t-.4)**2),roofLine(z)-.034*r*r-.015*Math.pow(r,8),z]
   }
   sheet(g,roof,24,19,police?0xf0f1e7:col)
-  const wind=(u,t)=>{
-    const a=2*u-1
-    return [a*(.833-.189*t),.884+t*.533+.05*Math.sin(t*Math.PI)-.044*a*a,-1.288+.695*t+.133*a*a*(1-t)]
-  }
   const rear=(u,t)=>{
     const a=2*u-1
     return [a*(.802-.165*t),.966+t*.444+.024*Math.sin(t*Math.PI)-.052*a*a,1.678-.889*t-.153*a*a*(1-t)]
@@ -99,17 +115,23 @@ function glazing(g,col,police){
       p[1]+=Math.sin(u*Math.PI)*(.026*t+.017)
       return p
     }
-    sheet(g.panes,side,26,12,glass)
+    const door=s>0?'right':'left'
+    g.panes.panel(door+'Glass',()=>sheet(g.panes,(u,t)=>side(.49*u,t),13,12,glass))
+    g.panes.panel(door+'Rear',()=>sheet(g.panes,(u,t)=>side(.49+.51*u,t),13,12,glass))
     sheet(g,(u,t)=>between(side(u,1),roof(edge,u),t),18,4,col)
     const point=(u,t,r=.006)=>{
       const p=side(u,t)
       p[0]+=r*s;return p
     }
     // Dark weather strips and rubber quarter window surrounds.
-    const lower=line(30,u=>point(u,0,.003))
+    for(const [start,end] of [[0,.065],[.065,.482],[.482,1]]){
+      const from=g.indices.length
+      const lower=line(Math.ceil(30*(end-start)),u=>point(start+u*(end-start),0,.003))
+      pipe(g,lower,.019,black,7)
+      pipe(g,lower.map(([x,y,z])=>[x+s*.012,y+.018,z]),.008,nickel,7)
+      if(start===.065)g.tag(door,from)
+    }
     const upper=line(30,u=>point(u,1,.01))
-    pipe(g,lower,.019,black,7)
-    pipe(g,lower.map(([x,y,z])=>[x+s*.012,y+.018,z]),.008,nickel,7)
     pipe(g,upper,.029,col,8)
     pipe(g,upper.map(([x,y,z])=>[x+s*.019,y-.031,z]),.009,chromeEdge,7)
     const pillars=[.49]
@@ -121,6 +143,7 @@ function glazing(g,col,police){
     sheet(g,(u,t)=>point(.872+u*.127-.099*t*(1-u),.014+t*.986,.013),9,11,col)
     pipe(g,line(11,t=>point(.874-.096*t,t,.014)),.012,black,6)
     pipe(g,line(11,t=>point(.027,t,.017)),.025,col,8)
+    const from=g.indices.length
     const mirror=mirrored([[.773,.913,-.854],[.89,.915,-.861],[.954,.95,-.882]],s)
     pipe(g,mirror,.029,trim,10,6)
     rounded(g,'z',[[s*.945,.961,-.945,.057,.034],[s*.972,.956,-.886,.109,.065],[s*.971,.95,-.83,.103,.053]],col,20,.641)
@@ -128,9 +151,14 @@ function glazing(g,col,police){
     g.loft('z',[[s*.975,.948,-.819,.1,.048],[s*.975,.948,-.815,.096,.044]],color(19,0x728694),18,.622)
     pipe(g,mirrored([[.979,.946,-.942],[1.038,.94,-.923],[1.077,.945,-.883]],s),.006,chrome)
     if(police){
-      g.box(s*.907,.584,0,.014,.23,1.923,0x0b2d3e)
-      g.box(s*.909,.722,0,.014,.026,1.907,0xd0a257)
-      badge(g,s*.919,.583,0,.898,.206,5,s)
+      g.box(s*.907,.584,-.417,.014,.23,1.078,0x0b2d3e)
+      g.box(s*.909,.722,-.417,.014,.026,1.078,0xd0a257)
+      badge(g,s*.919,.583,-.417,.898,.206,5,s)
+    }
+    g.tag(door,from)
+    if(police){
+      g.box(s*.907,.584,.546,.014,.23,.828,0x0b2d3e)
+      g.box(s*.909,.722,.546,.014,.026,.828,0xd0a257)
     }
   }
 }
@@ -190,7 +218,7 @@ function bumpers(g,lights,brakes,col){
   }
   g.box(0,.749,2.284,.629,.027,.021,silver)
   g.box(0,.689,2.284,.472,.007,.014,trim)
-  rounded(g,'z',[[0,.891,2.114,.71,.017],[0,.921,2.186,.782,.024],[0,.926,2.223,.691,.017]],col,24,.54)
+  g.panel('boot',()=>rounded(g,'z',[[0,.891,2.114,.71,.017],[0,.921,2.186,.782,.024],[0,.926,2.223,.691,.017]],col,24,.54))
   // Embossed trunk badge, seam around the boot lid, reversing sensors and high stop light.
   g.oval(0,.829,2.281,.069,.036,.009,nickel,20,6)
   g.oval(0,.829,2.29,.054,.028,.006,black,20,6)
@@ -217,12 +245,47 @@ export function sportsSedan(g,lights,brakes,col,police,flash,wheel) {
   }
 }
 
-// Only the section of the cabin above the belt line needs to be rendered.
-// Cushions have their own piping, compression ridges and head restraint posts.
+export function steeringWheel(g,x,y,z,r,tilt){
+  g.panel('wheel',()=>{
+    const at=(u,v,w=0)=>[x+u*r,y+r*(v*Math.cos(tilt)-w*Math.sin(tilt)),z+r*(v*Math.sin(tilt)+w*Math.cos(tilt))]
+    const rim=(a,k=1)=>at(k*Math.cos(a),k*Math.sin(a))
+    const leather=color(23,0x29282a)
+    pipe(g,line(48,t=>rim(t*tau)),r*.105,leather,10)
+    pipe(g,line(44,t=>rim(t*tau,.915)),r*.012,bronze,4)
+    pipe(g,line(5,t=>rim(Math.PI*(.476+.048*t))),r*.109,color(23,0xe19636),8)
+    for(const a of [0,Math.PI,1.5*Math.PI]){
+      const polar=(u,v,w)=>at(u*Math.cos(a)-v*Math.sin(a),u*Math.sin(a)+v*Math.cos(a),w)
+      g.rod(polar(.12,0,-.09),polar(.93,0,-.018),r*.21,black,8,r*.105)
+      for(const s of sides)g.rod(polar(.247,s*.167,.011),polar(.912,s*.089,.057),r*.026,nickel,6)
+      if(a!==1.5*Math.PI)for(let i=0;i<3;i++)g.rod(polar(.49+i*.112,0,.056),polar(.49+i*.112,0,.083),r*.036,i===1?nickel:steel,6)
+    }
+    g.rod(at(0,0,-.36),at(0,0,.109),r*.312,leather,22,r*.421)
+    g.rod(at(0,0,.11),at(0,0,.148),r*.423,carbon,22,r*.381)
+    g.rod(at(0,0,.148),at(0,0,.164),r*.17,nickel,20)
+    g.rod(at(0,0,.165),at(0,0,.169),r*.135,black,20)
+    for(const n of [-1,0,1])g.rod(at(n*.069-.025,-.072,.175),at(n*.069+.025,.072,.175),r*.016,bronze)
+  })
+}
+
 function cockpit(g){
   const hide=color(23,0x342e2d),rim=color(23,0x665349),dash=color(25,0x18191c)
   g.loft('z',[[0,.863,-1.21,.789,.021],[0,.909,-1.014,.744,.037],[0,.922,-.766,.76,.044],
-    [0,.908,-.56,.749,.051],[0,.893,.03,.768,.059],[0,.96,1.384,.751,.035],[0,.967,1.598,.695,.017]],dash,16,.247)
+    [0,.87,-.674,.752,.078],[0,.794,-.63,.731,.079]],dash,16,.247)
+  g.loft('z',[[0,.96,.886,.742,.046],[0,.96,1.384,.751,.035],[0,.967,1.598,.695,.017]],dash,16,.247)
+  // Stitched dash, recessed vents, pod and quarter-turn climate controls.
+  g.box(0,.779,-.692,1.47,.174,.149,dash)
+  g.rod([-.712,.887,-.628],[.701,.887,-.628],.006,bronze)
+  for(const x of [-.622,-.077,.077,.649]){
+    g.box(x,.846,-.619,.139,.064,.023,steel)
+    g.box(x,.846,-.612,.133,.058,.022,black)
+    for(let i=-2;i<=2;i++)g.box(x,.846+i*.01,-.598,.117,.003,.01,carbon)
+    g.box(x,.846,-.592,.028,.006,.009,nickel)
+  }
+  for(const x of [-.098,0,.098]){
+    g.rod([x,.749,-.634],[x,.749,-.585],.032,nickel,16)
+    g.rod([x,.749,-.587],[x,.749,-.574],.029,carbon,18)
+    g.box(x,.769,-.573,.003,.011,.003,white)
+  }
   g.box(0,.964,1.187,1.364,.091,.398,hide)
   for(const s of sides){
     const x=.377*s
@@ -237,14 +300,22 @@ function cockpit(g){
         [x,top,z+.018,w*.79,.039]],hide,14,.52,2)
       for(let k of sides)pipe(g,line(10,t=>[x+k*w*.917,bottom+.106+.067*Math.cos(t*tau),z+.046*Math.sin(t*tau)]),.0034,rim,4)
     }
-    g.box(s*.722,.948,.223,.037,.104,1.786,dash)
+    g.box(s*.75,.914,.607,.059,.104,.953,dash)
+    g.panel(s>0?'right':'left',()=>{
+      g.box(s*.822,.542,-.418,.091,.638,1.063,dash)
+      g.box(s*.802,.862,-.422,.099,.084,1.076,dash)
+      g.box(s*.776,.711,-.42,.034,.224,1.037,hide)
+      g.box(s*.754,.793,-.427,.014,.008,1.03,bronze)
+      g.box(s*.73,.571,-.381,.114,.069,.59,rim)
+      g.box(s*.748,.721,-.637,.036,.034,.114,nickel)
+      g.rod([s*.785,.403,-.739],[s*.759,.403,-.739],.107,black,20)
+    })
     g.rod([s*.697,.927,.199],[s*.621,1.288,.155],.021,black)
   }
-  g.oval(.39,.938,-.708,.211,.087,.213,dash,18,6)
-  g.rod([.388,.953,-.69],[.388,1.028,-.509],.05,black,10)
-  const rimPoint=t=>[.388+.157*Math.cos(t),1.023+.147*Math.sin(t),-.533-.046*Math.sin(t)]
-  pipe(g,line(21,k=>rimPoint(tau*k)),.016,hide,8)
-  for(let q of [0,Math.PI,1.5*Math.PI])g.rod([.388,1.023,-.533],rimPoint(q),.023,black,7,.014)
+  g.loft('z',[[.388,.949,-.968,.165,.034],[.388,.985,-.825,.197,.104],[.388,.997,-.714,.187,.097],[.388,.974,-.692,.18,.068]],dash,24,.36)
+  g.rod([.388,.902,-.69],[.388,.991,-.531],.043,black,12)
+  for(const s of sides)g.rod([.388,.95,-.619],[.388+s*.199,.996,-.628],.009,black,7,.014)
+  steeringWheel(g,.388,.996,-.511,.153,-.309)
   g.rod([0,1.356,-.63],[0,1.272,-.603],.013,black)
   rounded(g,'z',[[0,1.267,-.626,.132,.034],[0,1.267,-.602,.144,.04],[0,1.267,-.584,.132,.036]],dash,12,.542,2)
   g.box(0,1.268,-.581,.252,.058,.008,nickel)
@@ -254,8 +325,8 @@ function cockpit(g){
 }
 
 export function cabinDriver(g,persona){
-  const skin=color(24,[0x91553b,0x9f6348,0x784531][persona]),hair=color(24,0x181616)
-  const coat=color(24,[0x26272b,0xceb693,0x123b35][persona])
+  const skin=color(24,[0x91553b,0x9f6348,0x784531,0x935231][persona]),hair=color(24,persona===3?0x403634:0x181616)
+  const coat=color(24,[0x26272b,0xceb693,0x123b35,0x238480][persona])
   const x=.389,w=persona===1?.907:persona===2?1.073:1
   g.loft('y',[[x,.881,-.215,.182*w,.119],[x,1.032,-.211,.217*w,.111],[x,1.101,-.207,.226*w,.095],
     [x,1.143,-.21,.126,.076],[x,1.164,-.217,.082,.069]],coat,14,.72)
@@ -265,6 +336,11 @@ export function cabinDriver(g,persona){
   g.oval(x,1.293,-.228,.103,.094,.126,hair,14,8)
   g.oval(x+.021,1.325,-.287,.094,.043,.072,hair,14,6)
   g.oval(x,1.22,-.351,.017,.026,.018,skin)
+  if(persona===3){
+    g.oval(x,1.334,-.254,.103,.049,.119,color(24,0xd8ded3),14,8)
+    g.oval(x,1.317,-.363,.084,.008,.069,color(24,0x164f41),12,6)
+    g.rod([x-.168,1.12,-.318],[x+.146,.868,-.341],.019,black)
+  }
   if(persona===1){
     g.oval(x,1.184,-.137,.094,.136,.066,hair,14,6)
     g.rod([x-.081,1.143,-.236],[x+.116,1.132,-.243],.039,color(17,0xb3302f),10)
@@ -279,4 +355,52 @@ export function cabinDriver(g,persona){
     g.rod([x+s*.243,.939,-.373],[x+s*.157,1.044,-.529],.052,coat,9,.037)
     g.oval(x+s*.149,1.064,-.542,.039,.036,.045,skin,9,5)
   }
+}
+
+// The engine, boot lining and lower cabin can only be seen through a
+// released panel. They are generated once when someone first opens one.
+export function lowerCabin(g){
+  const lining=color(24,0x363336),hide=color(23,0x403631)
+  g.box(0,.367,.075,1.569,.084,2.14,lining)
+  g.box(0,.568,-.968,1.614,.392,.064,black)
+  g.box(0,.665,.988,1.508,.51,.08,hide)
+  g.box(0,.535,.735,1.499,.197,.456,hide)
+  for(const s of sides){
+    const x=.377*s
+    rounded(g,'y',[[x,.389,-.315,.208,.207],[x,.513,-.315,.246,.232],[x,.592,-.315,.219,.223]],hide,12,.45)
+    rounded(g,'y',[[x,.491,-.214,.239,.081],[x,.72,-.162,.261,.092],[x,.892,-.109,.246,.079]],hide,12,.48)
+    for(let i=-2;i<3;i++)g.rod([x+i*.066,.568,-.283],[x+i*.066,.886,-.193],.012,lining)
+    g.box(s*.792,.268,-.422,.118,.135,1.093,carbon)
+    g.box(s*.8,.337,-.422,.068,.008,.69,nickel)
+    g.box(s*.786,.557,.159,.093,.639,.074,black)
+  }
+  g.box(0,.509,-.174,.232,.276,.865,carbon)
+  g.rod([0,.632,-.388],[0,.787,-.355],.018,steel,10)
+  g.oval(0,.78,-.355,.039,.047,.048,black)
+  // Felt-lined luggage well, spare wheel cover and release strap.
+  g.box(0,.515,1.948,1.382,.074,.635,lining)
+  for(const s of sides){
+    g.box(s*.627,.708,1.947,.089,.377,.649,black)
+    g.box(0,.724,1.947+s*.302,1.21,.36,.041,black)
+  }
+  g.rod([0,.546,1.949],[0,.57,1.949],.258,black,32)
+  g.box(0,.573,2.158,.16,.014,.035,steel)
+  // Twin cam cover, plenum, induction hose, leads, battery and filler cap.
+  g.box(0,.484,-1.789,1.387,.161,.997,black)
+  g.box(0,.71,-1.757,.629,.249,.418,steel)
+  g.box(0,.835,-1.706,.672,.071,.345,carbon)
+  for(let i=-1;i<3;i++){
+    const x=.133*i-.07
+    g.box(x,.874,-1.714,.086,.009,.194,nickel)
+    pipe(g,[[x,.737,-1.865],[x,.743,-2.018],[x,.647,-2.08],[x,.575,-2.082]],.043,nickel,8,8)
+    pipe(g,[[x,.868,-1.562],[x,.867,-1.476],[x*.48,.718,-1.396]],.012,rubber,6,6)
+  }
+  g.box(-.482,.689,-1.735,.266,.195,.374,carbon)
+  for(let i=0;i<7;i++)g.box(-.483,.793,-1.862+.042*i,.22,.016,.014,rubber)
+  g.rod([-.391,.748,-1.69],[-.26,.781,-1.69],.057,rubber,12)
+  g.box(.475,.702,-1.722,.236,.207,.35,black)
+  for(const s of sides)g.box(.475+s*.071,.824,-1.835,.048,.037,.052,s>0?0xb9271b:nickel)
+  g.rod([.492,.559,-2.057],[.492,.744,-2.057],.078,0xb2b196,12)
+  g.rod([.492,.744,-2.057],[.492,.778,-2.057],.042,0xefaa27,12)
+  for(const s of sides)g.box(s*.638,.691,-1.773,.079,.267,.901,black)
 }

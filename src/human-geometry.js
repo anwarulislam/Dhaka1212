@@ -214,8 +214,7 @@ let material
 export function tailoredMaterial(){
   if(material)return material
   material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.86})
-  if(typeof document==='undefined')return material
-  const pattern=prints()
+  const pattern=typeof document==='undefined'?null:prints()
   const pixels=new Uint8Array(256*256*4),rand=rng(1728)
   const hairs=Float32Array.from({length:256},()=>rand()*147+34)
   for(let j=0;j<256;j++)for(let i=0;i<256;i++){
@@ -230,11 +229,35 @@ export function tailoredMaterial(){
   grain.magFilter=T.LinearFilter;grain.minFilter=T.LinearMipmapLinearFilter;grain.generateMipmaps=true;grain.needsUpdate=true
   material.onBeforeCompile=shader=>{
     shader.uniforms.outfitDye={value:new T.Color(0)};shader.uniforms.printAtlas={value:pattern};shader.uniforms.tailoringGrain={value:grain}
-    shader.vertexShader='attribute float surface; varying float surfaceId; varying vec3 textile; varying vec2 textileUV;\n'+shader.vertexShader
-      .replace('#include <begin_vertex>','#include <begin_vertex>\n surfaceId=surface; textile=position; textileUV=uv;')
-    shader.fragmentShader='uniform vec3 outfitDye; uniform sampler2D printAtlas; uniform sampler2D tailoringGrain; varying float surfaceId; varying vec3 textile; varying vec2 textileUV;\n'+shader.fragmentShader
+    const common='uniform vec4 actorCloth; uniform vec4 actorTraits; uniform vec4 actorWind; varying float surfaceId; varying vec3 textile; varying vec2 textileUV; varying float hiddenHead;\n'
+    for(const name of ['actorCloth','actorTraits','actorWind'])shader.uniforms[name]={value:new T.Vector4(0,0,0,0)}
+    shader.vertexShader=common+'attribute float surface;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        surfaceId=surface; textile=position; textileUV=uv;
+        // Keep the full actor in the shadow pass. Only this wearer's
+        // colour pass cuts the skull and its attached accessories.
+        hiddenHead=actorCloth.x>0. && float(gl_VertexID)>=actorCloth.x ? 1. : 0.;
+        float textileKind=mod(surface,16.);
+        float stride=actorWind.w;
+        float loose=1.-.69*actorCloth.y;
+        if(textileKind==9. && actorCloth.w>0.){
+          float tips=smoothstep(.22,1.,textileUV.y);
+          float drift=sin(actorCloth.w*3.1+3.*textileUV.x);
+          transformed.x+=tips*loose*(.0018*drift+.009*actorWind.y);
+          transformed.z+=tips*loose*(.005*actorWind.x+.0017*sin(stride+drift)*actorWind.z);
+        }else if(textileKind==0. || textileKind>=6.){
+          float hem=smoothstep(.66,.92,position.y)*(1.-smoothstep(.92,1.18,position.y));
+          float phase=2.*stride-8.*position.y+6.*position.x;
+          float air=loose*hem*actorWind.x;
+          transformed.z+=air*(.012+.008*sin(phase)+.006*actorWind.z);
+          transformed.x+=air*(.007*cos(phase)+.021*actorWind.y);
+        }
+      `)
+    shader.fragmentShader=common+'uniform vec3 outfitDye; uniform sampler2D printAtlas; uniform sampler2D tailoringGrain;\n'+shader.fragmentShader
       .replace('#include <color_fragment>',`
         #include <color_fragment>
+        if(hiddenHead>.5)discard;
         vec2 grainCoord=vec2(textile.x + textile.z*.62, textile.y-textile.z*.69);
         vec4 coarse=texture2D(tailoringGrain,grainCoord*.67)-.5;
         vec4 fine=texture2D(tailoringGrain,grainCoord*5.8)-.5;
@@ -247,6 +270,23 @@ export function tailoredMaterial(){
         float groomMask=1.-step(.45,abs(fabric-9.));
         float hairMask=1.-step(.45,abs(fabric-4.))+groomMask;
         float denimMask=1.-step(.45,abs(fabric-12.));
+        float iris=glassMask*step(.9,textileUV.y)*(1.-step(3.1,textileUV.y));
+        float sclera=glassMask*step(3.9,textileUV.y);
+        float enamel=skinMask*step(6.99,textileUV.y);
+        if(iris>.5){
+          vec2 disk=textileUV-vec2(0.,2.);
+          float radius=length(disk);
+          float visible=smoothstep(.43,.56,radius)*(1.-smoothstep(.78,.97,radius));
+          float a=atan(disk.y,disk.x+.00001);
+          float fibre=sin(51.*a+4.*radius)+.58*cos(79.*a-radius);
+          float detail=1.-smoothstep(.055,.13,length(fwidth(disk)));
+          diffuseColor.rgb*=1.+visible*(.18+fibre*.29*detail);
+          diffuseColor.rgb+=visible*vec3(.019,.009,.003);
+        }
+        if(sclera>.5){
+          float corner=smoothstep(.38,.87,abs(textileUV.x));
+          diffuseColor.rgb*=1.+vec3(.027,-.13,-.08)*corner;
+        }
         if((fabric>5.5 && fabric<11.5 && groomMask<.5)||fabric>12.5){
           float tile=floor(fabric+.5)-(fabric>12.5?7.:6.);
           vec2 uv=(fract(textileUV)*.986+.007+vec2(mod(tile,3.),2.-floor(tile/3.)))/3.;
@@ -270,6 +310,23 @@ export function tailoredMaterial(){
         // Fade the waves below two pixels per thread to avoid moire in
         // the moving street camera. No extra texture or material binding.
         float cotton=1.-clamp(skinMask+leatherMask+metalMask+glassMask+hairMask,0.,1.);
+        float person=actorTraits.w;
+        if(person>0.){
+          float wardrobe=cotton*step(.85,textile.y)*step(surfaceId,15.5);
+          vec3 ink=actorTraits.rgb*actorTraits.rgb;
+          float value=dot(diffuseColor.rgb,vec3(.24,.61,.15));
+          diffuseColor.rgb=mix(diffuseColor.rgb,ink*(.09+value*1.64),wardrobe*.66);
+          diffuseColor.rgb*=1.+skinMask*(person-.5)*vec3(.44,.51,.52);
+          diffuseColor.rgb+=hairMask*vec3(.087,.079,.066)*smoothstep(.84,1.,person);
+        }
+        // Water collects first at the shoulders, crown and ankles. The
+        // drying front and mud spatters follow bind positions through IK.
+        float wet=actorCloth.y;
+        float soaked=wet*clamp(.59+.24*smoothstep(1.12,1.41,textile.y)+.2*(1.-smoothstep(.12,.44,textile.y))+.34*coarse.g,0.,1.);
+        diffuseColor.rgb*=1.-soaked*(.48*cotton+.28*hairMask+.16*leatherMask+.087*skinMask);
+        float spatter=(1.-smoothstep(.026,.198,textile.y))*(.48+.48*coarse.r+.39*fine.b);
+        float mud=actorCloth.z*clamp(spatter,0.,.88);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.111,.064,.033)*(1.+coarse.r-.38*wet),mud);
         vec2 yarn=grainCoord*vec2(2875.,3040.);
         vec2 band=1.-smoothstep(vec2(1.2),vec2(3.14),fwidth(yarn));
         vec2 thread=band*sin(yarn+coarse.rg*.46);
@@ -280,7 +337,7 @@ export function tailoredMaterial(){
           strands=texture2D(tailoringGrain,vec2(textileUV.x,textileUV.y*.08)).b-.5;
           diffuseColor.rgb*=1.+1.03*strands;
         }
-        diffuseColor.rgb*=1.+(grain*.29+coarse.r*.094)*(1.+1.34*leatherMask)+denimMask*(.61*coarse.a+.24*coarse.g);
+        diffuseColor.rgb*=1.+(grain*.29+coarse.r*.094)*(1.+1.34*leatherMask-.71*glassMask)+denimMask*(.61*coarse.a+.24*coarse.g);
         diffuseColor.rgb*=1.+skinMask*vec3(.064,-.075,-.103)*coarse.g;
         // Skin oil favours the brow and bridge. Use bind-space positions
         // so fine pigment and roughness never slide over the moving skin.
@@ -297,18 +354,26 @@ export function tailoredMaterial(){
           *(1.-smoothstep(.005,.012,abs(textile.y-1.542)))
           *(1.-smoothstep(-.109,-.096,textile.z));
         float freckles=face*smoothstep(.27,.48,coarse.r)*smoothstep(.31,.48,fine.g);
-        diffuseColor.rgb*=1.-freckles*vec3(.27,.34,.32);
+        // Directional lip grooves, mottled sun exposure and small pores.
+        // Attenuate beyond the portrait range so skin does not sparkle.
+        float pores=face*(1.-smoothstep(.0012,.0025,length(fwidth(textile))));
+        float ridges=mouth*sin(4400.*textile.x+1.7*fine.g)*pores;
+        float stain=pores*smoothstep(.09,.37,coarse.b)*smoothstep(.14,.44,fine.b);
+        diffuseColor.rgb*=1.-(freckles+.55*stain)*vec3(.27,.34,.32)+.043*ridges;
       `)
       .replace('#include <roughnessmap_fragment>',`
         #include <roughnessmap_fragment>
         roughnessFactor=clamp(.83-skinMask*.254-metalMask*.59-glassMask*.69-leatherMask*.31-hairMask*.18-oil*.107+grain*.143+coarse.r*.115-strands*.343-mouth*.201,.13,.94);
+        roughnessFactor=max(.105,roughnessFactor-soaked*(.29*cotton+.32*hairMask+.16*skinMask+.22*leatherMask)+.042*ridges+.13*mud);
+        roughnessFactor=mix(roughnessFactor,.26,enamel);
+        roughnessFactor=mix(roughnessFactor,.105,iris);
       `).replace('#include <metalnessmap_fragment>',`
         #include <metalnessmap_fragment>
-        metalnessFactor=metalMask*.72+glassMask*.26;
+        metalnessFactor=metalMask*.72+glassMask*.26*(1.-iris-sclera);
       `).replace('#include <normal_fragment_maps>',`
         #include <normal_fragment_maps>
         vec3 fibre=vec3(fine.rg+coarse.rg*.49,0.);
-        normal=normalize(normal+(fibre-normal*dot(fibre,normal))*(.084+.109*leatherMask+.09*denimMask-.039*face+warp));
+        normal=normalize(normal+(fibre-normal*dot(fibre,normal))*(.084+.109*leatherMask+.09*denimMask-.039*face+.032*pores+warp-.077*glassMask));
       `).replace('#include <opaque_fragment>',`
         // A soft warm bounce in the skin's grazing angles keeps lower lids,
         // ears and fingers readable under the cool light of shop windows.
@@ -325,32 +390,47 @@ export function tailoredMaterial(){
           vec3 reflection=reflect(-normalize(vViewPosition),normal);
           float sky=smoothstep(-.11,.36,reflection.y);
           float glint=pow(max(0.,dot(reflection,normalize(vec3(.37,.4,.82)))),18.);
-          outgoingLight+=vec3(.032,.051,.068)*sky+glint*vec3(.28,.247,.217);
+          float catchlight=pow(max(0.,dot(reflection,normalize(vec3(-.29,.47,.84)))),168.);
+          outgoingLight+=vec3(.022,.033,.044)*sky+glint*vec3(.17,.15,.12)+catchlight*vec3(.85,.79,.67);
         }
         #include <opaque_fragment>
       `)
   }
-  material.customProgramCacheKey=()=> 'human-tailoring-v10'
+  material.customProgramCacheKey=()=> 'human-tailoring-v11'
   return material
 }
 
 // Each wearer owns at most one dye uniform. All poses share the geometry,
 // atlas textures and shader program, including undyed copies in the garage.
-export function outfitControl(mesh) {
+export function outfitControl(mesh,state) {
   const base=mesh.material
   let dyed
   const pigment=new T.Color()
-  return value=>{
-    if(value==null){mesh.material=base;return}
+  const sync=()=>{
+    if(!pigment.getHex()&&!state?.cloth.x&&!state?.cloth.y&&!state?.cloth.z&&!state?.traits.w&&!state?.cloth.w){
+      mesh.material=base
+      return
+    }
     if(!dyed){
       dyed=base.clone()
       dyed.onBeforeCompile=shader=>{
         base.onBeforeCompile(shader)
         shader.uniforms.outfitDye={value:pigment}
+        if(state){
+          shader.uniforms.actorCloth={value:state.cloth}
+          shader.uniforms.actorTraits={value:state.traits}
+          shader.uniforms.actorWind={value:state.wind}
+        }
       }
       dyed.customProgramCacheKey=base.customProgramCacheKey
     }
-    pigment.setHex(value||0x010101)
     mesh.material=dyed
   }
+  pigment.setHex(0)
+  const set=value=>{
+    pigment.setHex(value==null?0:(value||0x010101))
+    sync()
+  }
+  set.sync=sync
+  return set
 }

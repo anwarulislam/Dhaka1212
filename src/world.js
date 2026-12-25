@@ -185,28 +185,40 @@ function pavement(scene){
 export function atmosphere(scene,env){
   scene.environment=env;env.mapping=T.EquirectangularReflectionMapping
   scene.fog=new T.FogExp2(0xffc69a,.009)
-  const u={hdr:uniform(env),weather:uniform(0),night:uniform(0),clearDay:uniform(0)}
+  // The disc, warm scattering, cast shadows and the optional post pass all
+  // share the same solar direction. No additional shells or shadow maps.
+  const sunDirection=new V(-.027,.172,-1).normalize(),targetSun=new V()
+  const solar=scene.userData.solar={direction:sunDirection,shafts:0,groundMist:0}
+  const u={hdr:uniform(env),weather:uniform(0),night:uniform(0),clearDay:uniform(0),
+    solarAxis:uniform(sunDirection),horizon:uniform(scene.fog.color),mist:uniform(0)}
   const sky=new T.Mesh(new T.SphereGeometry(425,48,32),new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,uniforms:u,
     vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:`
     uniform sampler2D hdr;
-    uniform float weather,night,clearDay;
+    uniform float weather,night,clearDay,mist;
+    uniform vec3 solarAxis,horizon;
     varying vec3 dir;
     void main(){
       vec3 n=normalize(dir);
       vec2 uv=vec2(atan(n.z,n.x)*.159155+.5,asin(n.y)*.31831+.5);
       vec3 clouds=min(vec3(1.7),texture2D(hdr,uv).rgb);
       float low=1.-smoothstep(.04,.67,n.y);
-      float d=distance(n,normalize(vec3(-.027,.172,-1.)));
-      vec3 air=mix(vec3(.13,.31,.51),vec3(1.73,.84,.38),low);
+      float d=distance(n,solarAxis);
+      float scatter=max(0.,1.-d*.79);
+      vec3 air=mix(vec3(.13,.25,.49),vec3(1.12,.59,.41)+vec3(.68,.22,.015)*scatter,low);
       vec3 day=air*(.62+clouds*.92)+vec3(1.,.48,.12)*(.076/(d+.01)+.21*max(0.,1.-d*1.5));
-      day+=vec3(9.,5.5,2.1)*(1.-smoothstep(.037,.039,d));
       vec3 midday=mix(vec3(.055,.253,.585),vec3(1.19,1.41,1.61),pow(low,3.))*(.62+clouds*.83);
       day=mix(day,midday+vec3(.82,.74,.51)*(.042/(d+.016)),clearDay);
-      vec3 rain=vec3(.28,.37,.45)*(.59+clouds*.37);
+      // Bright cloud base along a rainy horizon, darker overhead.
+      vec3 rain=mix(vec3(.116,.172,.225),vec3(.33,.435,.54),low)*(.66+clouds*.39);
       vec3 dusk=vec3(.017,.032,.087)*(.3+low*1.7+clouds*.32);
-      gl_FragColor=vec4(mix(mix(day,rain,weather),dusk,night),1.);
+      vec3 sky=mix(mix(day,rain,weather),dusk,night);
+      float veil=1.-smoothstep(-.035,.095+mist*.36+weather*.095,n.y);
+      sky=mix(sky,horizon,veil*(.72+.22*mist));
+      float disc=1.-smoothstep(.015,.018,d);
+      sky+=mix(vec3(7.5,4.3,1.5),vec3(8.,7.1,5.7),clearDay)*disc*(1.-mist*.83)*(1.-weather)*(1.-smoothstep(.18,.36,night));
+      gl_FragColor=vec4(sky,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`
@@ -231,24 +243,46 @@ export function atmosphere(scene,env){
   scene.add(lines)
   const warm=new T.Color(0xffc494),cloud=new T.Color(0x9cb2c1),dark=new T.Color(0x182843)
   const clearSky=new T.Color(0xd4e5ed),bounce=new T.Color(0xc4dbfa),sunlit=new T.Color(0xffe3b7)
-  let rain=0,night=0,clear=0
+  const milk=new T.Color(0xe5ded1),blue=new T.Color(0x88a1d5),overcast=new T.Color(0xd2deee)
+  let rain=0,night=0,clear=0,mist=0
   return (dt,g)=>{
     const p=g.pos,k=dt===0?1:1-Math.exp(-dt*1.6)
     rain=smooth(rain,+g.rain,k);night=smooth(night,g.clock?.dark??+g.night,k)
-    // Settle into late afternoon before monsoon and night in free roam.
     const sun=g.clock?.clear??+(g.settings.weather==='Daylight')
     clear=smooth(clear,sun,k)
+    const clock=g.clock
+    let haze=0
+    if((g.exposure||g.settings.weather)==='Dynamic'&&Number.isFinite(clock?.sunset)){
+      // Same symmetric solar day as dhaka-calendar.js. In map axes +X is
+      // east, +Z south. Winter sun follows a lower arc across the city.
+      const rise=1440-clock.sunset,age=clock.minute-rise
+      const arc=Math.PI*T.MathUtils.clamp(age/(clock.sunset-rise),0,1)
+      const winter=(1125-clock.sunset)/90
+      targetSun.set(Math.cos(arc),.132+Math.sin(arc),.04+winter*.72).normalize()
+      const fogSeason=clock.season==='Winter'?1:clock.season==='Late autumn'?.42:0
+      haze=fogSeason*T.MathUtils.smoothstep(age,-130,-15)*(1-T.MathUtils.smoothstep(age,30,172))
+      haze=Math.max(haze,(clock.wet||0)*.32)*(1-rain)
+    }else{
+      // Fixed postcard views also serve story camera and photo tasks.
+      targetSun.set(-.027+.39*sun,.172+.82*sun,-1+.50*sun).normalize()
+    }
+    sunDirection.lerp(targetSun,k).normalize()
+    mist=smooth(mist,haze,k)
+    u.mist.value=mist
+    solar.shafts=(1-T.MathUtils.smoothstep(night,.18,.36))*(1-rain)*(1-clear)*(1-.56*mist)
+    solar.groundMist=(mist*.24+rain*.088)*(1-.58*night)
     u.weather.value=rain;u.night.value=night;u.clearDay.value=clear
     g.daylight=clear
-    sky.position.copy(p);scene.fog.color.copy(warm).lerp(clearSky,clear).lerp(cloud,rain).lerp(dark,night)
-    scene.fog.density=(g.city?.00675:.0081)-clear*.0015+rain*.005+night*.0019
-    hemi.color.set(0xfff3e4).lerp(bounce,clear*.83).lerp(cloud,rain).lerp(new T.Color(0x88a1d5),night)
-    hemi.intensity=1.84+.38*rain-.65*night-(g.blackout?.62:0)
-    light.color.set(0xffbd7c).lerp(sunlit,clear)
-    light.intensity=(3.8+clear*.19-rain*3.18)*(1-night*.95)
-    light.position.set(Math.round(p.x)-24+clear*60,61+clear*38,Math.round(p.z)-98+clear*48)
+    sky.position.copy(p);scene.fog.color.copy(warm).lerp(clearSky,clear).lerp(milk,mist*.86).lerp(cloud,rain).lerp(dark,night)
+    // Exp2 leaves the shop and first junction clear even at peak fog.
+    scene.fog.density=(g.city?.00675:.0081)-clear*.0015+rain*.006+night*.0019+mist*.0085
+    hemi.color.set(0xfff3e4).lerp(bounce,clear*.83).lerp(overcast,mist*.6).lerp(cloud,rain).lerp(blue,night)
+    hemi.intensity=1.84+.38*rain+.24*mist-.65*night-(g.blackout?.62:0)
+    light.color.set(0xffbd7c).lerp(sunlit,clear).lerp(overcast,rain)
+    light.intensity=(3.8+clear*.19-rain*3.18)*(1-night*.95)*(1-.56*mist)
     light.target.position.set(Math.round(p.x),0,Math.round(p.z))
-    scene.environmentIntensity=.78-rain*.32-night*.48
+    light.position.copy(light.target.position).addScaledVector(sunDirection,116)
+    scene.environmentIntensity=Math.max(.19,.78-rain*.32-night*.48-mist*.06)
     bulb.intensity=g.type==='foot'?0:10+rain*66+night*257
     const sx=Math.sin(g.yaw),sz=Math.cos(g.yaw)
     const nose=(g.body?.l??2)*.53

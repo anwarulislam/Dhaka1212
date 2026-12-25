@@ -46,6 +46,9 @@ const back=async()=>{
 }
 try{
   if(!mac)await p.goto(base,{waitUntil:'domcontentloaded',timeout:60000})
+  // Existing v0.11 wallets retain their balance. The fresh ৳500 path is
+  // covered separately by living-city.mjs.
+  await p.evaluate(()=>localStorage.setItem('dhaka-free-wallet-v1',JSON.stringify({cash:1250})))
   await p.click('#free')
   await p.waitForSelector('#hud',{timeout:90000})
   await go('tea')

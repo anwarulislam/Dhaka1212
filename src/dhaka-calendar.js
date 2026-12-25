@@ -16,6 +16,7 @@ export function schedule(date){
   const m=d.getUTCMonth(),w=d.getUTCDay(),q=d.getUTCDate()
   const moon=lunar.formatToParts(d)
   const month=+moon.find(v=>v.type==='month').value,dom=+moon.find(v=>v.type==='day').value
+  const adha=month===12&&dom>=9&&dom<=12
   const ramadan=month===9,eid=(month===10&&dom<=3)||(month===12&&dom>=9&&dom<=12)
   const label=dow[w]+' '+q+' '+months[m],rainy=roll(ord,6821)<wetDays[m]/30.44
   const showers=[]
@@ -24,7 +25,7 @@ export function schedule(date){
     showers.push([at,at+25+roll(ord,903+i)*(wetDays[m]>10?160:50)])
   }
   const daylight=Math.cos((m-5)*Math.PI/6)
-  return {label,boishakh:m===3&&q===14,month:m,friday:w===5,eid,ramadan,season:yearPart[m],showers,
+  return {label,adha,bookFair:m===1,boishakh:m===3&&q===14,month:m,friday:w===5,eid,ramadan,season:yearPart[m],showers,
     sunrise:360-45*daylight,sunset:1080+45*daylight,
     outage:roll(ord,831)<.29?1170+roll(ord,152)*192:-100}
 }
@@ -49,10 +50,16 @@ export function makeCalendar(epoch=Date.now()){
     const eid=festival==='Eid'||(festival==='Calendar'&&forecast.eid)
     const ramadan=festival==='Ramadan'||(festival==='Calendar'&&forecast.ramadan)
     const boishakh=festival==='Boishakh'||(festival==='Calendar'&&forecast.boishakh)
-    return {ordinal:ord,boishakh,minute,hour,rain,night:dark>.5,dark,clear:dusk,blackout,eid,ramadan,wet,friday:forecast.friday,
-      stamp,season:forecast.season,label:forecast.label,sunset:forecast.sunset,festival:boishakh?'Boishakh':eid?'Eid':ramadan?'Ramadan':''}
+    const adha=festival==='Eid-ul-Adha'||festival==='Calendar'&&forecast.adha
+    const bookFair=festival==='Book Fair'||festival==='Calendar'&&forecast.bookFair
+    const hartal=festival==='Hartal'||festival==='Calendar'&&!eid&&!ramadan&&!boishakh&&roll(ord,8335)<.08&&hour>=8&&hour<15
+    const victory=festival==='Cricket'||festival==='Calendar'&&roll(ord,497)<.135&&hour>=18&&hour<22
+    return {ordinal:ord,boishakh,adha,bookFair,hartal,victory,minute,hour,rain,night:dark>.5,dark,clear:dusk,blackout,eid:eid||adha,ramadan,wet,friday:forecast.friday,
+      stamp,season:forecast.season,label:forecast.label,sunset:forecast.sunset,festival:boishakh?'Boishakh':adha?'Eid-ul-Adha':eid?'Eid':ramadan?'Ramadan':hartal?'Hartal':victory?'Cricket':bookFair?'Book Fair':''}
   }
-  return {update,skip(time,hour){offset+=((hour*60-(offset+time*.5)%1440)+1440)%1440},reset(){offset=870;wet=0;last=null}}
+  return {update,restore(ledger){
+    if(ledger?.lastDay>=origin&&ledger.lastDay<=origin+366)offset=(ledger.lastDay-origin)*1440+ledger.lastMinute
+  },skip(time,hour){offset+=((hour*60-(offset+time*.5)%1440)+1440)%1440},reset(){offset=870;wet=0;last=null}}
 }
 
 // Fictional neighbourhood hours. The original nine branches, pharmacies
@@ -63,6 +70,12 @@ export function nextOpening(site,clock){
   if(!clock||!hours||site.primary)return null
   const [open,end]=hours
   const close=clock.ramadan||clock.eid?Math.min(end+2,24):end
+  // Only participating branches lower their shutters. Essentials, flagship
+  // counters and enough open food sellers remain available on hartal days.
+  if(clock.hartal&&clock.hour>=8&&clock.hour<15){
+    const offset={books:0,tech:1,garage:2,tailor:3,gym:4}[site.kind]
+    if(offset!=null&&((site.district??0)+offset)%3!==0)return 15
+  }
   if(clock.hour<open||clock.hour>=close)return open
   if(clock.friday&&clock.minute>=750&&clock.minute<840)return 14
   return null

@@ -90,8 +90,8 @@ export const finishes=[['Chilli',0xd12212],['Jade',0x007a64],['Pearl',0xf4f2e9],
 export function newWallet(){
   return {cash:1250,contacts:2,rep:120,perks:[],drops:0}
 }
-export function loadWallet(raw){
-  const state=newWallet()
+export function loadWallet(raw,start=1250){
+  const state={...newWallet(),cash:start}
   try{
     const saved=JSON.parse(raw)
     for(const key of ['cash','contacts','rep','drops'])
@@ -102,8 +102,8 @@ export function loadWallet(raw){
   }catch{}
   return state
 }
-export function saveWallet({cash,contacts,rep,perks,drops,outfits,visited}){
-  return JSON.stringify({cash,contacts,rep,perks,drops,outfits,visited})
+export function saveWallet({cash,contacts,rep,perks,drops,outfits,visited,ledger}){
+  return JSON.stringify({cash,contacts,rep,perks,drops,outfits,visited,ledger})
 }
 export function unavailable(g,kind,id,ride){
   if(g.perks.includes(id))return kind==='tech'?'Installed':'Owned'

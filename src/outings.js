@@ -745,7 +745,7 @@ export function createOutings(g,scene,cam,panel){
     return state?.cargo?'Carry the crate to another market · G → Trade':''
   }
   return {reset,update,render,prompt,interact,cancel,recordRide,blocked:(x,z)=>rally.blocked(x,z)||tower.blocked(x,z)||events.blocked?.(x,z),stand:guide.stand,seated:guide.seated,
-    get bag(){return state.bag},save,
+    get portfolio(){return state},get carryingBag(){return Object.values(state.bag).some(n=>n>0)},get bag(){return state.bag},save,
     getHair:i=>state.hair[i]||0,
     setHair(i,index){
       if(!Number.isInteger(index)||index<0||index>2||!g.playerActors[i])return

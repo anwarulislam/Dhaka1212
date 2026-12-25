@@ -180,7 +180,7 @@ export function createStreetProps(scene,city,graph){
       const along=(i)=>a+step*(i+.25)
       const point=(t,offset)=>({x:e.start.x+t*dx+side*dz*(e.width*.5+offset),z:e.start.z+t*dz-side*dx*(e.width*.5+offset)})
       let prev
-      const isOpen=p=>!city.surface(p.x,p.z,.14)&&!closestPier(p.x,p.z,4.6)
+      const isOpen=p=>!city.reserved?.(p.x,p.z,2.25)&&!city.surface(p.x,p.z,.14)&&!closestPier(p.x,p.z,4.6)
       for(let i=0;i<count;i++){
         const t=along(i),p=point(t,.53)
         if(isOpen(p)&&!doorway(p,1.98)){

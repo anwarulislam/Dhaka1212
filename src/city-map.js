@@ -303,7 +303,7 @@ export function cityMap(canvas,info,g){
   view.appendChild(control)
   $('here').textContent=here
   $('hereRoad').textContent=city.nearest(g.pos.x,g.pos.z).edge.name||'Dhaka'
-  const locked=!!g.delivery||g.outings?.busy
+  const locked=!!g.delivery||g.outings?.busy||g.alap?.busy
   const area=$('shopArea'),destination=$('destination')
   info.textContent='Choose a district to see its shops   ·   Drag to pan   ·   Scroll to zoom   ·   M to resume'
   const landmarks=g.landmarks?.sites||[]
@@ -335,6 +335,7 @@ export function cityMap(canvas,info,g){
     $('travel').disabled=!point||g.heat>0||g.knockedOut||locked
     $('clearRoute').disabled=!point||locked
     if(g.outings?.busy)$('travel').textContent='Activity in progress'
+    else if(g.alap?.busy)$('travel').textContent='Alap route in progress'
     else if(g.delivery)$('travel').textContent='Delivery in progress'
     else if(g.heat>0)$('travel').textContent='Lose police first'
   }

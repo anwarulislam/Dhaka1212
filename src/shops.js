@@ -1,3 +1,4 @@
+import {newLedger} from './para-life.js'
 import {nextOpening} from './dhaka-calendar.js'
 import {Vector3} from 'three'
 import {createWalker} from './streetlife.js'
@@ -50,6 +51,10 @@ export function createShops(g,scene,actors,renderer,cam){
   }
   function save(){
     if(!g.perks)return
+    if(g.ledger&&g.clock){
+      g.ledger.lastDay=g.clock.ordinal
+      g.ledger.lastMinute=Math.floor(g.clock.minute)
+    }
     const data=saveWallet(g)
     if(data!==lastSave){
       try{localStorage.setItem(wallet,data)}catch{}
@@ -61,7 +66,10 @@ export function createShops(g,scene,actors,renderer,cam){
     let data
     try{data=localStorage.getItem(wallet)}catch{}
     if(buyer)buyer.visible=false
-    Object.assign(g,{visited:[],outfits:[null,null,null]},loadWallet(data),{lastRide:null,delivery:null,energyUntil:0})
+    let ledger
+    try{ledger=JSON.parse(data)?.ledger}catch{}
+    g.ledger=newLedger(ledger);g.mealQueued=null
+    Object.assign(g,{visited:[],outfits:[null,null,null]},loadWallet(data,500),{lastRide:null,delivery:null,energyUntil:0})
     actors.forEach((a,i)=>a.userData.setOutfit(g.outfits[i]))
     marker.hidden=gear.hidden=visit.hidden=true
     nearest=null;lastTick=-1;lastSave='';lastPass=-10
@@ -95,6 +103,7 @@ export function createShops(g,scene,actors,renderer,cam){
       cancel();save();return
     }
     if(g.heat)return g.alert('Lose the police before going inside')
+    if(g.alap?.busy)return g.alert('Finish your Alap route first · P')
     if(g.delivery)return g.alert('Deliver your parcel first  ·  P to cancel')
     if(g.fighting)return g.alert('Step away from the fight first')
     const opening=nextOpening(nearest,g.clock)
@@ -129,6 +138,8 @@ export function createShops(g,scene,actors,renderer,cam){
     body=actors[g.persona]
     room.scene.add(body);body.visible=true
     body.position.set(0,0,2.35);body.rotation.y=0
+    const customer=g.ledger.merchants[site.id]
+    barter=!!(customer?.orders>=3&&customer.bad<g.clock.ordinal-1)
     yaw=localTime=0;selected=0;talking=false
     notice=greeting();job=deliveryOffer(g,shop)
     business.style.setProperty('--store',shop.color)
@@ -145,6 +156,8 @@ export function createShops(g,scene,actors,renderer,cam){
     g.clearKeys()
     voices.stop()
     scene.add(body);body.position.copy(g.pos);body.rotation.y=g.yaw;body.visible=true
+    if(g.mealQueued&&!silent){g.eatAt=g.time;g.meal=g.mealQueued}
+    g.mealQueued=null
     current=null;talking=false;visit.hidden=counter.hidden=true
     hud.classList.remove('indoors','browsing')
     if(!silent){
@@ -158,6 +171,9 @@ export function createShops(g,scene,actors,renderer,cam){
   function greeting(){
     if(!repeat)return line(0)
     const bn=g.settings.subtitle==='বাংলা'
+    const h=g.ledger?.merchants[shop.id]
+    if(h?.bad&&h.bad>=g.clock.ordinal-1)return bn?'সেদিন দোকানের সামনে কী কাণ্ডটাই না করলেন! আজকে দরদাম নাই।':'After that trouble outside my door? No discounts today.'
+    if(h?.orders>=3)return bn?'নিয়মিত খদ্দের, আপনার জন্য দাম কম।':'A regular! I saved your usual discount.'
     if(g.rep>=600)return bn?'আপনাকে তো খবরে দেখেছি!':'I’ve seen you in the news!'
     const regular=bn?'আবার এলেন! ':'Welcome back! '
     return regular+(shop.kind==='garage'&&ride&&!bn?'How is the '+ride.type+' running?':line(0))
@@ -236,7 +252,7 @@ export function createShops(g,scene,actors,renderer,cam){
       })
     }
     if('job' in data&&job){
-      if(g.outings?.busy){notice='Finish your current activity first.';purchaseMenu();return}
+      if(g.outings?.busy||g.alap?.busy){notice='Finish your current activity first.';purchaseMenu();return}
       g.delivery={...job,until:g.time+job.limit}
       if(!buyer){
         buyer=createWalker(11);buyer.userData.protected=true;scene.add(buyer)
@@ -250,7 +266,7 @@ export function createShops(g,scene,actors,renderer,cam){
     }
     if('tip' in data){chat=!chat;notice=chat?(g.settings.subtitle==='বাংলা'?'কী জানতে চান?':'What would you like to know?'):greeting()}
     if(data.question){
-      const regular=repeat||g.persona===2||g.drops>=2||g.perks.includes('guide')
+      const regular=(g.ledger.merchants[shop.id]?.bad||0)<g.clock.ordinal-1&&(repeat||g.persona===2||g.drops>=2||g.perks.includes('guide'))
       const [q,a]={local:[1,1],discount:[2,regular?2:3],work:[3,4],special:[4,5],hello:[0,0]}[data.question]
       notice=line(a)
       if(data.question==='discount'&&regular){barter=true;chat=false}
@@ -265,6 +281,9 @@ export function createShops(g,scene,actors,renderer,cam){
         if(shop.kind==='hotel')g.applySettings()
         if(['dispatch','atlas','gift'].includes(data.buy))job=deliveryOffer(g,shop)
         if(!display)voices.exchange(shop,5,6)
+        const history=g.ledger.merchants[shop.id]??={orders:0,bad:0,spent:0}
+        history.orders++;history.spent+=result.cost;history.day=g.clock.ordinal
+        if(['chai','singara','tehari'].includes(data.buy))g.mealQueued=data.buy
         g.post(shop.name+' • '+result.name+'  −'+money(result.cost))
         save()
       }

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {personKey,restorePerson,routine} from './para-life.js'
 import {districtStyle} from './district.js'
 import {campusGear} from './human-campus.js'
 import {awning,toAwning,injury} from './human-street.js'
@@ -32,6 +33,7 @@ function at(w){
 export function createCrowd(scene,city,graph,random){
   const shadow=new T.MeshBasicMaterial({map:decalTexture('#141108',.37),transparent:true,depthWrite:false,opacity:.79})
   const foot=new T.PlaneGeometry(.95,.61).rotateX(-Math.PI/2)
+  let game
   const people=Array.from({length:40},(_,i)=>{
     const slot=residentSlot(i)
     const body=slot===7?createWalker(4,{campus:true}):createWalker(3+slot)
@@ -43,7 +45,10 @@ export function createCrowd(scene,city,graph,random){
     body.userData.impact=motion=>{
       hurt.impact(motion)
       const local=body.userData.local
-      if(local&&(motion.hit>.03||motion.fall>.25))local.offence='hit'
+      if(local&&local.offence!=='hit'&&(motion.hit>.03||motion.fall>.25)){
+        local.offence='hit'
+        game?.alap?.meet(local,'hit',body.position)
+      }
     }
     const shade=new T.Mesh(foot,shadow);shade.position.y=.019
     body.add(shade);scene.add(body)
@@ -88,6 +93,11 @@ export function createCrowd(scene,city,graph,random){
     // Meshes are pooled. A new route means a new person, while turning
     // around on the same pavement preserves introductions and grievances.
     const local=w.body.userData.local=passerby(w.i,p)
+    if(game?.ledger)restorePerson(game.ledger,local)
+    const seed=(Math.imul((p.edgeId||0)+1,1453)+local.id*11+(p.side||0))>>>0
+    w.body.userData.setVariant?.(seed)
+    local.key=personKey(local)
+    local.scheduleAt=-1;local.seedStreet=seed
     local.portrait=enabled=>{
       local.umbrella=w.cover>.62
       w.body.userData.detail(enabled||w.detail)
@@ -115,11 +125,13 @@ export function createCrowd(scene,city,graph,random){
     const start=g.type==='foot'?clamp(walk.length*.5+sign*(near.distance-.61),.4,walk.length-.4):walk.length*.5-sign*.76
     // Rotate the cast on every arrival, including the first three pedestrians.
     const offset=(e.id*7)%people.length
+    walk.edgeId=e.id;walk.side=0
     assign(people[offset],walk,start,-sign,g.type==='foot'?1.8:.63)
     for(const s of [1,-1]){
       const m=e.width*.5+1.4
       const q=path(e.start.x+dz*m*sign*s,e.start.z-dx*m*sign*s,dx,dz,e.length)
       const nearT=clamp(t+forward*(s===1?2:6),.3,e.length-.3)
+      q.edgeId=e.id;q.side=sign*s
       if(!city.surface(q.x+q.dx*nearT,q.z+q.dz*nearT,.1))
         assign(people[(offset+(s===1?1:2))%people.length],q,nearT,-forward,s===1?4.8:1.7)
     }
@@ -151,6 +163,8 @@ export function createCrowd(scene,city,graph,random){
       if(walkers.some(a=>a.visible&&sqdist(x,z,a.position)<
         ((a.userData.local?.seed-w.i)%11===0?14**2:2.1**2)))continue
       if(city.surface(x,z,.2))continue
+      p.edgeId=e.id;p.side=p.half?0:Math.sign((x-e.start.x)*dz-(z-e.start.z)*dx)
+      if(people.some(o=>o.body.visible&&o.body.userData.local?.key===personKey({id:residentSlot(w.i),path:p})))continue
       assign(w,p,station,random()<.5?-1:1,random()<.3?random()*6:0)
       return
     }
@@ -185,9 +199,17 @@ export function createCrowd(scene,city,graph,random){
     if(w.engaged){w.engaged=false;w.returning=true;at(w)}
     const pain=w.hurt.advance(dt)
     const local=b.userData.local
+    if(g.clock&&local.scheduleAt<g.time){
+      local.routine=routine(local.id,local.seedStreet,g.clock)
+      local.scheduleAt=g.time+2
+    }
+    if(!p.half&&!w.returning&&!local.waiting&&local.routine==='At home'&&d2(g.pos,b.position)>29**2&&!pain&&!b.userData.witness){
+      b.visible=false;return
+    }
     if(!p.half&&!w.returning&&(local.waiting||local.pauseUntil>g.time)&&!(b.userData.witness?.until>g.time)){
       w.pace=0
-      const yaw=Math.atan2(x-g.pos.x,z-g.pos.z)
+      const lookAt=local.listening||g.pos
+      const yaw=Math.atan2(x-lookAt.x,z-lookAt.z)
       b.rotation.y+=delta(b.rotation.y,yaw)*(1-Math.exp(-dt*7.2))
       b.userData.travel(0,dt,g.time+w.i,w.i*.149)
       b.userData.streetPose(g.time+w.i,w.cover,w.shield,pain,w.hurt.side,delta(b.rotation.y,yaw),!!pain)
@@ -233,7 +255,9 @@ export function createCrowd(scene,city,graph,random){
         if((d2(g.pos,b.position)<.98**2&&ahead(g.pos)>.05)||(p.half&&passing(w,g))){
           w.wait=.35
         }else{
-          const hurry=rain?(w.i%3===0?1.65:1.15):1
+          const hurry=rain?(w.i%3===0?1.65:1.15):
+            local.routine==='Commuting'||local.routine==='Going home'?1.28:
+            local.routine==='Shopping'||local.routine==='Meeting friends'?.76:1
           // Accelerate after a pause and shorten the last steps before
           // a turn. Cross the road at speed until reaching the kerb.
           const left=w.dir===1?p.length-w.t:w.t
@@ -247,7 +271,7 @@ export function createCrowd(scene,city,graph,random){
         if(w.t<0||w.t>p.length){
           w.dir*=-1
           w.t=clamp(w.t,0,p.length)
-          w.wait=(p.half?9:.57)+random()*3.1
+          w.wait=(p.half?9:local.routine==='Meal break'?13:local.routine==='On shift'?6:.57)+random()*3.1
         }
       }
       at(w)
@@ -288,13 +312,16 @@ export function createCrowd(scene,city,graph,random){
     if(call)recording(b,incident,g.time)
   }
   function update(dt,g,edges,jump){
+    game=g
     phone.visible=false
     if(jump){reset();onArrival(g)}
     tick-=dt
     const refresh=tick<=0
     if(refresh)tick=.33
     const zone=districtStyle(g.pos.x,g.pos.z)
-    const limit=g.settings?.quality==='Performance'?20:g.eid||zone==='old'?40:zone==='mirpur'?35:zone==='gulshan'?21:31
+    const baseline=g.settings?.quality==='Performance'?20:g.eid||zone==='old'?40:zone==='mirpur'?35:zone==='gulshan'?21:31
+    const activity=g.districtPulse?.demand
+    const limit=g.settings?.quality==='Performance'||g.eid?baseline:Math.min(40,baseline+(activity==='Quiet'?-6:activity==='Busy'?4:0))
     // Keep distant meshes to the light street version. Promote only one
     // new face per frame, retaining the same skeleton and clothing.
     const budget=g.settings?.quality==='Performance'?0:2

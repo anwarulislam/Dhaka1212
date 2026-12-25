@@ -2,12 +2,12 @@ import {transportArt} from './vehicle-livery.js'
 import {cabinGlass} from './vehicle-finish.js'
 import {autoDetails,busDetails,carvedCab,busCab,threeWheelerCab} from './vehicle-public.js'
 import {createWalker} from './streetlife-people.js'
-import {sportsSedan,cabinDriver} from './vehicle-sedan.js'
+import {sportsSedan,cabinDriver,steeringWheel,lowerCabin} from './vehicle-sedan.js'
 import {ambulance,vanMarkings} from './vehicle-ambulance.js'
 import * as THREE from 'three';
 import {heroMaterial,body as BODY} from './vehicle-detail.js';
 import {sportBike,alloy} from './vehicle-streetbike.js';
-import {buildRider} from './vehicle-rider.js';
+import {buildRider,helmet} from './vehicle-rider.js';
 
 // All dimensions in metres. One shared texture sheet keeps hand-painted details
 // and solid surfaces in the same draw call, including on the small traffic LOD.
@@ -97,6 +97,16 @@ class Parts {
   constructor(detail=false) {
     this.hero=detail; this.pos=[];this.indices=[];this.colors=[];this.uv=[];
   }
+  // Leave traffic batched. The driver can detach just these triangles from
+  // the shared, already shaded body when a hinge or steering column moves.
+  tag(name,start,end=this.indices.length) {
+    (this.ranges??=[]).push({name,start,end})
+  }
+  panel(name,build) {
+    const start=this.indices.length
+    build()
+    this.tag(name,start)
+  }
   add(xyz,color,tile=15,u=.5,v=.5) {
     const slot=color>>>24;
     const i=this.pos.length/3, c=col(slot?color&0xffffff:color);
@@ -171,6 +181,7 @@ class Parts {
   }
   finish() {
     const geom=new THREE.BufferGeometry();
+    if(this.ranges)geom.userData.ranges=this.ranges
     for(const [name,data,n] of [['position',this.pos,3],['color',this.colors,3],['uv',this.uv,2]])
       geom.setAttribute(name,new THREE.Float32BufferAttribute(data,n));
     geom.setIndex(this.indices);geom.computeVertexNormals();geom.computeBoundingSphere();
@@ -569,7 +580,7 @@ function auto(g,lamps,stop) {
     g.box(0,.616,-.306,.462,.092,.349,0x543326)
     g.box(0,.716,-.099,.441,.311,.091,0x4c3128)
     g.rod([0,.617,-.728],[0,.896,-.715],.018,IRON,8)
-    g.rod([-.302,.89,-.722],[.302,.89,-.722],.019,IRON,8)
+    g.panel('bar',()=>g.rod([-.302,.89,-.722],[.302,.89,-.722],.019,IRON,8))
   }
   g.box(0,.611,.514,1.119,.135,.414,0x523127);
   for(let s of sides) {
@@ -605,7 +616,7 @@ function localBus(g,lamps,stop,body) {
   g.box(0,.467,0,1.787,.466,8.984,IRON);
   const inset=g.hero?.556:0
   g.loft('y',[[0,.976,inset,1.185,4.748-inset],[0,1.468,inset,1.214,4.79-inset],[0,2.763,.023+inset,1.191,4.731-inset],[0,2.957,.023,1.13,4.698],[0,3.048,.023,1.012,4.54]],cream,20,.215);
-  if(g.hero){g.panes=new Parts();busCab(g,lamps,body)}
+  if(g.hero){g.panes=new Parts();busCab(g,lamps,body);steeringWheel(g,.565,1.617,-4.332,.198,-.652)}
   g.box(0,.71,-4.107,2.385,.722,1.217,body);
   g.box(0,.71,-.11,2.413,.722,4.528,body);
   g.box(0,.71,4.065,2.385,.722,1.376,body);
@@ -858,6 +869,72 @@ function seatedDriver(sprung,pedal) {
   return {change,pose,show(on){actor.visible=on}}
 }
 
+let openCabin
+function inserts(){
+  if(!openCabin){
+    const g=new Parts()
+    lowerCabin(g)
+    openCabin=g.finish()
+  }
+  return openCabin
+}
+
+const crew=['rafi','nila','babu'],hats=new Map()
+// Hip position and sitting scale for each type of hired ride. The player
+// keeps their on-foot face and clothing, with the original driver in front.
+const fareSeats={
+  bike:[0,1.006,.542,.955],rickshaw:[-.09,.913,.741,.982],
+  cng:[-.223,.753,.317,.898],sedan:[-.374,.658,-.236,.816]
+}
+function seatedFare(type,id,surface){
+  const [x,y,z,scale]=fareSeats[type],bike=type==='bike'
+  const actor=createWalker(id),mesh=actor.children[0]
+  const bone=name=>mesh.skeleton.getBoneByName(name)
+  actor.name='Passenger '+crew[id]
+  mesh.scale.setScalar(scale)
+  actor.position.set(x,y-.91*scale,z)
+  const chest=bone('chest'),head=bone('head')
+  if(bike){
+    if(!hats.has(id)){
+      const g=new Parts()
+      helmet(g,crew[id])
+      // Hide hair beneath the shell. Only shorten this rider's draw range,
+      // keeping clothes and skinning buffers shared with the on-foot hero.
+      const source=mesh.geometry,body=new THREE.BufferGeometry()
+      for(const [name,attribute] of Object.entries(source.attributes))body.setAttribute(name,attribute)
+      const end=source.index.array.findIndex(i=>i>=source.userData.headStart)
+      body.setIndex(source.index);body.setDrawRange(0,end-end%3)
+      hats.set(id,{body,shell:g.finish().translate(0,-1.527,.207)})
+    }
+    mesh.geometry=hats.get(id).body
+    const shell=new THREE.Mesh(hats.get(id).shell,surface)
+    shell.name='Pillion helmet'
+    shell.scale.setScalar(1.077)
+    head.add(shell)
+  }
+  for(const s of sides){
+    const key=s>0?'right':'left'
+    const thigh=bike?1.13:type==='rickshaw'?1.93:type==='sedan'?1.826:1.546
+    const shin=bike?-.604:type==='rickshaw'?.685:type==='sedan'?.677:-.126
+    bone(key+'Thigh').rotation.set(thigh,0,(bike?.381:.066)*s,'ZXY')
+    bone(key+'Shin').rotation.x=shin-thigh
+    bone(key+'Foot').rotation.x=-shin+(bike?-.28:0)
+    bone(key+'UpperArm').rotation.set(bike?.378:.093,.035*s,-.049*s)
+    bone(key+'Forearm').rotation.set(bike?.766:.989,.289*s,.026*s)
+    bone(key+'Hand').rotation.set(-.06,.328*s,-.068*s)
+    bone(key+'Knuckles').rotation.z=-s*.37
+    bone(key+'Fingers').rotation.z=-s*.46
+  }
+  actor.userData.id=id
+  actor.userData.ride=(time,speed)=>{
+    const tip=(bike?-.232:-.033)+.014*Math.sin(time*2.41)
+    chest.rotation.set(tip,0,Math.sin(time*3.2)*.0011*speed)
+    head.rotation.set(-tip*.81+.02*Math.sin(time*4.7),.161*Math.sin(time*1.43),.028*Math.sin(time*1.17))
+  }
+  actor.userData.ride(0,0)
+  return actor
+}
+
 /** Local origin is the ground at the vehicle's center. Forward is -Z. */
 export function createVehicle(type,color,hero=false) {
   color??=type==='cng'?0x07814c:type==='rickshaw'?0xc8233f:0xc92327;
@@ -878,6 +955,7 @@ export function createVehicle(type,color,hero=false) {
       flash.push(new Parts(),new Parts());
       if(hero)g.panes=new Parts();
       ambulance(g,headlights,brake,body,flash,wheel)
+      if(hero)steeringWheel(g,.472,1.308,-1.727,.172,-.406)
     }
     else if(type==='rickshaw') pedalCab(g,brake);
     else {
@@ -900,7 +978,7 @@ export function createVehicle(type,color,hero=false) {
   }
   const surface=hero?heroMaterial(vehicleMaterial(),color):vehicleMaterial();
   const chassis=mesh(geo.body,surface,true);
-  if(geo.lights)mesh(geo.lights,runningLamps);
+  const lamps=geo.lights?mesh(geo.lights,runningLamps):null;
   const stop=mesh(geo.rear,redLamp);
   const beacons=geo.flash.map((geom,i)=>mesh(geom,flashLamp[i]));
   const wheels=geo.wheels.map(({x=0,y,z,r,geom})=>{
@@ -915,7 +993,7 @@ export function createVehicle(type,color,hero=false) {
     };
   }
   const driver=hero&&(type==='rickshaw'||type==='cng')?seatedDriver(sprung,type==='rickshaw'):null;
-  if(geo.windows)mesh(geo.windows,cabinGlass(vehicleMaterial()))
+  const glass=geo.windows?mesh(geo.windows,cabinGlass(vehicleMaterial())):null
   const wheelman=geo.windows&&type!=='cng'?mesh(personAtWheel(0),surface):null
   if(wheelman&&type==='bus'){wheelman.scale.setScalar(1.18);wheelman.position.set(.107,.397,-3.702)}
   if(van){
@@ -924,20 +1002,44 @@ export function createVehicle(type,color,hero=false) {
   }
   const passenger=bike?mesh(pilot('rafi',hero),surface,true):null;
   let lastTime=null,phase=0,travel=0,turn=0,dip=0;
-  group.userData.setRider=shown=>{if(wheelman)wheelman.visible=!!shown;if(passenger)passenger.visible=!!shown;driver?.show(!!shown);};
+  let rider=true,inside=false,hired=false,persona=0,fare
+  function occupant(){
+    const show=rider&&(!inside||hired)
+    if(wheelman)wheelman.visible=show
+    if(passenger)passenger.visible=show
+    driver?.show(show)
+    if(fare)fare.visible=rider&&hired&&!inside
+  }
+  function assignSeats(){
+    if(wheelman)wheelman.geometry=personAtWheel(hired?3:persona)
+    if(driver)driver.change(hired?(type==='rickshaw'?6:10):persona)
+    if(passenger)passenger.geometry=pilot(hired?'cholo':crew[persona],hero)
+    if(hired&&fare?.userData.id!==persona){
+      if(fare){sprung.remove(fare);fare.children[0].skeleton.dispose()}
+      fare=seatedFare(type,persona,chassis.material)
+      sprung.add(fare)
+    }
+    occupant()
+  }
+  group.userData.setRider=shown=>{rider=!!shown;occupant()}
+  if(hero)group.userData.motor={sprung,chassis,glass,lamps,stop,fork,inserts,
+    setInside(on,asPassenger){
+      const hire=!!asPassenger&&!!fareSeats[type]
+      if(hire!==hired){hired=hire;inside=on;assignSeats()}
+      else if(inside!==on){inside=on;occupant()}
+    }}
   group.userData.setPersona=name=>{
-    const type=typeof name==='number'?['rafi','nila','babu'][name]:String(name).toLowerCase();
-    if(wheelman)wheelman.geometry=personAtWheel(Math.max(0,['rafi','nila','babu'].indexOf(type)))
-    if(driver)driver.change(Math.max(0,['rafi','nila','babu'].indexOf(type)))
-    if(passenger) passenger.geometry=pilot(type==='nila'||type==='babu'?type:'rafi',hero);
+    persona=Math.max(0,crew.indexOf(typeof name==='number'?crew[name]:String(name).toLowerCase()))
+    assignSeats()
   };
   group.userData.animate=(speed=0,time=0,brake=false,steer=0,compression=0)=>{
+    if(fare?.visible)fare.userData.ride(time,speed)
     stop.material=brake?brakeLamp:redLamp;
     if(police||van) for(let i=0;i<2;i++)beacons[i].material=(!group.parent?.userData.routine&&(!van||wheelman?.visible)&&(Math.floor(time*7)&1)===i)?flashLamp[i]:surface;
     const dt=lastTime==null?0:Math.max(0,Math.min(.1,time-lastTime));lastTime=time;
     if(hero){
       travel+=speed*dt;
-      const load=THREE.MathUtils.clamp(compression,0,1)
+      const load=THREE.MathUtils.clamp(compression,-.4,1)
       const brakeForce=brake?THREE.MathUtils.clamp(Math.abs(speed)*.14,0,1):0
       const spin=THREE.MathUtils.clamp(Math.abs(speed)/5,0,1)
       turn+=(-THREE.MathUtils.clamp(steer,-1,1)*(.405-.275*spin)-turn)*(1-Math.exp(-dt*14))

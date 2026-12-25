@@ -305,7 +305,6 @@ export function busCab(g,lamps,paint){
   g.box(0,2.767,-4.649,2.251,.212,.198,paint)
   g.box(.566,1.658,-3.804,.541,.646,.174,color(23,0x352622))
   g.rod([.565,1.311,-4.492],[.565,1.614,-4.317],.059,steel,9)
-  pipe(g,points(22,t=>[.565+.197*Math.cos(t*tau),1.617+.145*Math.sin(t*tau),-4.332-.138*Math.sin(t*tau)]),.019,black,8)
   for(let s of sides){
     const wind=(u,t)=>[s*(.022+1.043*u),1.393+t*1.231,-4.803+u*u*.02+.018*t*t]
     sheet(g.panes,wind,11,8,glass)

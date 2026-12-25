@@ -6,8 +6,9 @@ import {sites as du} from './landmark-du.js'
 import {sites as old} from './landmark-old.js'
 import {sites as universities,remoteSites} from './landmark-uni.js'
 import {sites as districts} from './landmark-districts.js'
+import {neighborhoods,coast,createNeighborhoodLife} from './neighborhoods.js'
 
-export function sitesFor(city,sources=[...du,...old,...universities,...districts,banani,...residences]){
+export function sitesFor(city,sources=[...du,...old,...universities,...districts,banani,...residences,...neighborhoods]){
   return sources.map(source=>{
     const site={yaw:0,...source}
     const {x,z,yaw,w,d}=site,s=Math.sin(yaw),c=Math.cos(yaw)
@@ -28,17 +29,27 @@ export function sitesFor(city,sources=[...du,...old,...universities,...districts
       const u=a-site.entry.x,v=b-site.entry.z
       if(Math.abs(u)+Math.abs(v)>2*Math.sqrt(len)+8+extra)return false
       const t=Math.min(1,Math.max(0,(dx*u+dz*v)/(len||1)))
-      return (u-t*dx)**2+(v-t*dz)**2<(extra+2.3)**2
+      return (u-t*dx)**2+(v-t*dz)**2<(extra+(site.access||2.3))**2
     }
     return site
   })
+}
+// Separate enter and leave thresholds prevent geometry churn when the camera
+// hovers along a neighborhood boundary. 'shell' skips interiors and signage.
+export function landmarkLevel(distance,quality,previous){
+  const limit=quality==='Performance'?142:quality==='Ultra'?295:238
+  const close=quality==='Performance'?66:quality==='Ultra'?114:82
+  if(distance>limit+55)return 'unload'
+  if(distance>limit)return 'hidden'
+  return distance<close+(previous==='full'?28:0)?'full':'shell'
 }
 export function createLandmarks(g,scene){
   const city=g.city,sites=sitesFor(city)
   // A regional visit shares a single off-map scene slot. Only its selected
   // campus exists in the collision grid and scene graph for this visit.
-  const all=sites.concat(sitesFor(city,remoteSites)),campuses=all.filter(s=>s.university)
+  const all=sites.concat(sitesFor(city,[...remoteSites,coast])),campuses=all.filter(s=>s.university)
   const byId=new Map(all.map(s=>[s.id,s]))
+  const life=createNeighborhoodLife(g,byId)
   const active=new Map(),updateCrowd=createCampusCrowd(g,scene)
   const cells=new Map()
   for(const a of sites){
@@ -54,24 +65,29 @@ export function createLandmarks(g,scene){
   city.reserved=(x,z,r=0)=>around(x,z)?.some(a=>a.contains(x,z,r)||a.path(x,z,r))
   let remote
   function visit(site){
+    life.reset()
     remote=site?.remote?site:null
     lastX=lastZ=undefined;current=null;list=[]
   }
   function find(x,z){
     if(remote)return remote.contains(x,z)?remote:undefined
     return around(x,z)?.find(a=>a.contains(x,z,.2))||around(x,z)?.find(a=>a.path(x,z))}
-  function load(a){
-    if(!active.has(a)){
-      const chunk=compileSite(a)
-      active.set(a,chunk);scene.add(chunk.node)
-    }
-    return active.get(a)
+  function load(a,distant=false){
+    const existing=active.get(a)
+    if(existing?.distant===distant)return existing
+    const chunk=compileSite(a,distant?'shell':true)
+    existing?.dispose()
+    active.set(a,chunk);scene.add(chunk.node)
+    return chunk
   }
   // undefined means outside all sites. null means a wall or unsafe drop.
   function height(x,z,previous=g.pos.y,r=.24){
     const a=find(x,z)
     if(!a)return remote?null:undefined
-    return load(a).blocks.height(...a.local(x,z),previous,r)
+    const [u,v]=a.local(x,z),level=life.floor(a,u,v,previous)
+    if(level!==undefined)return level
+    if(previous<.35&&a.gathering?.blocks.height(u,v,0,r)===null)return null
+    return load(a).blocks.height(u,v,previous,r)
   }
   function clearance(site,x,z,y,r){
     const [px,pz]=site.local(x,z)
@@ -82,32 +98,47 @@ export function createLandmarks(g,scene){
     }
     return true
   }
-  let current,lastX,lastZ
+  let current,lastX,lastZ,quality,queue=[]
   function stream(p){
-    if(Math.hypot(p.x-lastX,p.z-lastZ)<5)return
-    lastX=p.x;lastZ=p.z
-    const limit=g.settings.quality==='Performance'?133:218
-    for(const a of all){
-      const d=(remote?a!==remote:a.remote)?Infinity:Math.hypot(p.x-a.x,p.z-a.z)-a.radius
-      if(d<limit){
-        const chunk=load(a)
-        chunk.node.visible=true
-        for(const mesh of chunk.node.children)mesh.castShadow=d<60&&!mesh.userData.board
-      }else if(active.has(a)){
-        const chunk=active.get(a)
-        if(d>limit+55){chunk.dispose();active.delete(a)}
-        else chunk.node.visible=false
+    const delta=Math.hypot(p.x-lastX,p.z-lastZ)
+    if(!(delta<5)||quality!==g.settings.quality){
+      lastX=p.x;lastZ=p.z;quality=g.settings.quality
+      queue=[]
+      // Regional visits occupy one dedicated slot. Avoid iterating the whole
+      // national directory or allocating a mesh for an unselected destination.
+      const nearby=new Set(active.keys())
+      if(remote)nearby.add(remote)
+      else for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)
+        for(const site of around(p.x+i*200,p.z+j*200)||[])nearby.add(site)
+      for(const a of nearby){
+        const old=active.get(a)
+        const d=(remote?a!==remote:a.remote)?Infinity:a.path(p.x,p.z)?0:Math.hypot(p.x-a.x,p.z-a.z)-a.radius
+        const level=landmarkLevel(d,quality,old&&!old.distant?'full':'shell')
+        if(level==='unload'){old?.dispose();active.delete(a)}
+        else if(level==='hidden'){if(old)old.node.visible=false}
+        else queue.push({a,d,distant:level==='shell'})
       }
+      queue.sort((a,b)=>b.d-a.d)
+    }
+    const end=performance.now()+1.45
+    while(queue.length){
+      if(queue.at(-1).d>58&&performance.now()>end)break
+      const {a,d,distant}=queue.pop(),chunk=load(a,distant)
+      chunk.node.visible=true
+      for(const mesh of chunk.node.children)mesh.castShadow=d<60&&!mesh.userData.board
     }
   }
   let list=[],last=-5
   function update(dt){
     updateLandmarkLight(g)
+    city.wallWetness=g.clock?.wet??+!!g.rain
+    city.buildingQuality=g.settings.quality
     const p=g.pos
     stream(p)
     const place=find(p.x,p.z)
     g.room=null
     if(place){
+      life.update(place,load(place),dt)
       const [x,z]=place.local(p.x,p.z)
       for(const r of active.get(place)?.rooms||[]){
         const dx=x-r.center[0],dz=z-r.center[2]
@@ -117,8 +148,8 @@ export function createLandmarks(g,scene){
     if(place!==current||g.time-last>.7||dt===0||last>g.time){
       current=place;last=g.time;list=[]
       for(const [a,chunk] of active){
-        if(!chunk.node.visible)continue
-        const agents=a.home?[]:[{...a.host,yaw:a.yaw,y:0,host:true},...[...chunk.people,...(a.iftarPeople||[])].map(v=>({...v,...a.world([v.x,v.z]),yaw:a.yaw+v.yaw}))]
+        if(!chunk.node.visible||chunk.distant)continue
+        const agents=a.home?[]:[{...a.host,yaw:a.yaw,y:0,host:true},...[...chunk.people,...(a.iftarPeople||[]),...(a.gathering?.people||[])].map(v=>({...v,...a.world([v.x,v.z]),yaw:a.yaw+v.yaw}))]
         for(const person of agents){
           const d=Math.hypot(p.x-person.x,p.z-person.z)
           if(d<58)list.push({...person,a,d})
@@ -129,5 +160,5 @@ export function createLandmarks(g,scene){
     }
     updateCrowd(dt,list)
   }
-  return {sites,campuses,visit,clearance,get remote(){return remote},byId,update,stream,find,height,portrait:(dt,who,t)=>updateCrowd(dt,list,who,t),get current(){return current},get people(){return list}}
+  return {sites,campuses,visit,clearance,prompt:life.prompt,interact:life.interact,get remote(){return remote},byId,update,stream,find,height,portrait:(dt,who,t)=>updateCrowd(dt,list,who,t),get current(){return current},get people(){return list}}
 }

@@ -11,7 +11,8 @@ export function createFinish(renderer,scene,cam){
     image:{value:null},depthMap:{value:null},bloom:{value:null},
     pixel:{value:new T.Vector2()},sunUV:{value:new T.Vector3()},
     lens:{value:new T.Vector2()},planes:{value:new T.Vector2(cam.near,cam.far)},
-    focusDistance:{value:0},night:{value:0},rain:{value:0}
+    focusDistance:{value:0},night:{value:0},rain:{value:0},
+    haze:{value:new T.Vector4()},worldY:{value:new T.Vector4()}
   }
   const vertexShader='varying vec2 tc; void main(){tc=uv;gl_Position=vec4(position.xy,0.,1.);}'
   const prelude=`
@@ -50,9 +51,9 @@ export function createFinish(renderer,scene,cam){
       gl_FragColor=vec4(color,1.);
     }`)
   const display=shader(`
+    uniform vec4 haze,worldY;
     vec3 pointAt(vec2 uv){float d=distanceAt(uv);return vec3((uv*2.-1.)*lens,-1.)*d;}
-    float occlusion(){
-      vec3 p=pointAt(tc);
+    float occlusion(vec3 p){
       vec3 n=normalize(cross(dFdx(p),dFdy(p)));
       if(p.z< -45.||p.z>-.4)return 0.;
       vec2 radius=min(vec2(.03),vec2(-.31/p.z)/lens);
@@ -76,11 +77,12 @@ export function createFinish(renderer,scene,cam){
         soft+=texture2D(bloom,tc+tap*5.2).rgb*.071;
         soft+=texture2D(bloom,tc+tap*13.).rgb*.0315;
       }
-      rgb*=1.-occlusion();
+      vec3 p=pointAt(tc);
+      rgb*=1.-occlusion(p);
       if(focusDistance>0.){
         // Depth-aware disk blur. Reject near taps behind silhouette boundaries
         // so a passing bike retains crisp edges against bright shop windows.
-        float z=distanceAt(tc);
+        float z=-p.z;
         float coc=clamp(1.-focusDistance/z-.135,0.,1.);
         vec2 radius=coc*pixel*min(18.,.005/pixel.y)*clamp(.334/lens.y,.7,2.1);
         if(coc>.04){
@@ -95,6 +97,14 @@ export function createFinish(renderer,scene,cam){
           }
           rgb/=weight;
         }
+      }
+      // Thin street-level mist. Reuse the existing depth reconstruction
+      // and sample the air halfway along the ray, leaving the sky, distant
+      // Exp2 fog, reading range and nearby faces alone.
+      if(haze.w>0.001){
+        float height=worldY.w+.5*dot(worldY.xyz,p);
+        float layer=(1.-smoothstep(1.8,8.,height))*smoothstep(14.,64.,-p.z);
+        rgb=mix(rgb,haze.rgb,layer*haze.w*(1.-smoothstep(72.,165.,-p.z)));
       }
       rgb+=soft*(.135+.2*night);
       float lum=dot(rgb,vec3(.2126,.7152,.0722));
@@ -130,11 +140,25 @@ export function createFinish(renderer,scene,cam){
     renderer.setRenderTarget(target);renderer.render(scene,cam)
     const f=Math.tan(cam.fov*Math.PI/360)
     u.lens.value.set(f*cam.aspect,f)
-    sun.set(-.027,.172,-1).transformDirection(cam.matrixWorldInverse)
-    u.sunUV.value.set(.5-.5*sun.x/(sun.z*f*cam.aspect),.5-.5*sun.y/(sun.z*f),sun.z<-.64?1:0)
+    const solar=scene.userData.solar
+    if(solar?.groundMist&&scene.fog&&!g.room){
+      const {r,g:green,b}=scene.fog.color,e=cam.matrixWorld.elements
+      u.haze.value.set(r,green,b,solar.groundMist)
+      u.worldY.value.set(e[1],e[5],e[9],e[13])
+    }else u.haze.value.w=0
+    if(solar)sun.copy(solar.direction)
+    else sun.set(-.027,.172,-1)
+    sun.transformDirection(cam.matrixWorldInverse)
+    // Fade shafts as the sun leaves the frame. Projecting a side-on sun
+    // divides by zero, and put a flash across the lens when turning.
+    if(sun.z<-.5){
+      const x=.5-.5*sun.x/(sun.z*f*cam.aspect),y=.5-.5*sun.y/(sun.z*f)
+      const edge=Math.max(Math.abs(x-.5),Math.abs(y-.5))
+      u.sunUV.value.set(x,y,1-T.MathUtils.smoothstep(edge,.47,.61))
+    }else u.sunUV.value.set(.5,.5,0)
     u.night.value+=((+g.night)-u.night.value)*.076
     u.rain.value+=((+g.rain)-u.rain.value)*.076
-    u.sunUV.value.z*=(1-u.night.value)*(1-u.rain.value)*(1-(g.daylight||0))
+    u.sunUV.value.z*=solar?.shafts??(1-u.night.value)*(1-u.rain.value)*(1-(g.daylight||0))
     renderer.setRenderTarget(glare);quad.material=highlights;renderer.render(screen,projection)
     renderer.setRenderTarget(null);quad.material=display;renderer.render(screen,projection)
   }

@@ -81,46 +81,50 @@ export function createBuildings(scene,city){
     tile.release()
     dispose(tile.mesh);dispose(tile.trim);dispose(tile.goods)
   }
-  let lastX,lastZ,queue=[]
+  let lastX,lastZ,quality,queue=[]
   function update(dt,time,blackout,pos){
-    material.userData.lighting(blackout)
+    material.userData.lighting(blackout,city.wallWetness)
     shopLights.adjust(blackout)
     if(!pos)return
     const {x,z}=pos
     const delta=lastX==null?Infinity:Math.hypot(x-lastX,z-lastZ)
     const jump=delta>78
-    if(delta>7.5){
+    const low=city.buildingQuality==='Performance',ultra=city.buildingQuality==='Ultra'
+    const radius=low?167:ultra?288:237,trim=low?45:ultra?91:70,goods=low?33:ultra?61:48
+    if(delta>7.5||quality!==city.buildingQuality){
+      quality=city.buildingQuality
       lastX=x;lastZ=z
       queue=[]
       for(const [key,tile] of active){
         const d=blockDistance(x,z,tile.ix,tile.iz)
-        if(d>265){
+        if(d>radius+28){
           discard(tile);active.delete(key)
           continue
         }
-        if(tile.mesh){tile.mesh.visible=d<=237;tile.mesh.castShadow=d<68}
-        if(tile.trim)tile.trim.visible=d<=70
-        if(tile.goods)tile.goods.visible=d<=48
+        if(tile.mesh){tile.mesh.visible=d<=radius;tile.mesh.castShadow=d<trim}
+        if(tile.trim)tile.trim.visible=d<=trim
+        if(tile.goods)tile.goods.visible=d<=goods
         // Abandon a partially prepared detail pass when turning away.
-        if(tile.pending&&d>78)tile.pending=null
-        if(tile.ready&&d>110){
+        if(tile.pending&&d>trim+8)tile.pending=null
+        if(tile.ready&&d>trim+40){
           dispose(tile.trim);dispose(tile.goods)
           tile.trim=null;tile.goods=null;tile.ready=false
         }
       }
       const u=Math.floor(x/CELL),v=Math.floor(z/CELL)
-      for(let ix=u-3;ix<=u+3;ix++)for(let iz=v-3;iz<=v+3;iz++){
+      const sweep=Math.ceil(radius/CELL)
+      for(let ix=u-sweep;ix<=u+sweep;ix++)for(let iz=v-sweep;iz<=v+sweep;iz++){
         const d=blockDistance(x,z,ix,iz)
-        if(d>237)continue
+        if(d>radius)continue
         const key=iz*10000+ix
         const current=active.get(key)
-        if(!current||(!current.ready&&d<=78))queue.push({ix,iz,key,d})
+        if(!current||(!current.ready&&d<=trim+8))queue.push({ix,iz,key,d})
       }
       queue.sort((a,b)=>b.d-a.d)
     }
     if(!queue.length){if(delta>7.5)shopLights.paint(active,x,z);return}
-    // On a teleport finish all shells before drawing. While driving, bake
-    // at most a few milliseconds of new cells per frame in nearest order.
+    // Finish the immediate skyline first on teleport. Spread distant cells
+    // across subsequent frames, prioritizing streets nearest the player.
     const deadline=performance.now()+1.1
     do{
       const {ix,iz,key,d}=queue.at(-1)
@@ -128,20 +132,20 @@ export function createBuildings(scene,city){
       if(!tile){
         tile=bake(ix,iz)
         active.set(key,tile)
-        if(tile.mesh)tile.mesh.castShadow=d<68
+        if(tile.mesh)tile.mesh.castShadow=d<trim
       }
-      if(d<=78&&!tile.ready){
+      if(d<=trim+8&&!tile.ready){
         // Keep the shell visible while authoring the close-up mesh, then
         // install the entire block at once. Finishing nearby lots takes
         // priority over beginning the next distant tile.
         tile.pending??=detail(tile)
         if(!tile.pending.next().done)continue
         tile.pending=null
-        if(tile.trim)tile.trim.visible=d<=70
-        if(tile.goods)tile.goods.visible=d<=48
+        if(tile.trim)tile.trim.visible=d<=trim
+        if(tile.goods)tile.goods.visible=d<=goods
       }
       queue.pop()
-    }while(queue.length&&(jump||queue.at(-1).d<55||performance.now()<deadline))
+    }while(queue.length&&((jump&&queue.at(-1).d<130)||queue.at(-1).d<48||performance.now()<deadline))
     if(delta>7.5||!queue.length)shopLights.paint(active,x,z)
     shopLights.adjust(blackout)
   }

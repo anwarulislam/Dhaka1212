@@ -31,6 +31,10 @@ const work=[
 ]
 export const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 export const residentSlot=i=>(i*7+2)%profiles.length
+export function profile(id){
+  const [name,bn,job,...hello]=profiles[id]
+  return {name,bn,job,hello,work:work[id]}
+}
 export function passerby(i,path){
   const id=residentSlot(i)
   const [name,bn,job,...hello]=profiles[id]
