@@ -65,7 +65,7 @@ export function createGames(g){
       const w=game.w,list=forks(w),i=Math.min(w.route.length,2),fork=list[i],done=w.route.length===3
       const chips=list.map((f,n)=>{
         const pick=f.options[w.route[n]]
-        return '<li class="'+(n<w.route.length?pick.verdict:n===w.route.length?'now':'')+'"><b>'+(bn()?f.bn:f.place)+'</b><small>'+(pick?(pick.cost===5?'clear':'+'+pick.cost+' min'):f.time)+'</small></li>'
+        return '<li class="'+(n<w.route.length?pick.verdict:n===w.route.length?'now':'')+'"><b>'+(bn()?f.bn:f.place)+'</b><small>'+(pick?(pick.cost===5?bn()?'খালি':'clear':'+'+pick.cost+(bn()?' মিনিট':' min')):f.time)+'</small></li>'
       }).join('')
       const map='<ol class="road"><li class="'+(w.route.length?'good':'')+'"><b>'+(bn()?'মিরপুর ১২':'Mirpur 12')+'</b><small>15:00</small></li>'+chips+'<li class="'+(done?w.delay<=20?'good':w.delay<=60?'slow':'bad':'')+'"><b>'+(bn()?'১২ নম্বর গলি':'Lane 12')+'</b><small>'+(done?w.delay<=20?'18:40':w.delay<=60?'19:20':'20:30':'?')+'</small></li></ol>'
       if(done){

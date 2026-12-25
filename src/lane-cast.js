@@ -124,7 +124,7 @@ export function createCast(g,scene,host){
       const p=people.get(id)
       let next=plan(id,now,w)
       if(visitor?.id===id){
-        if(g.time>visitor.until&&!g.footTalk.active){visitor=null;p&&hide(p)}
+        if((jump||g.time>visitor.until)&&!g.footTalk.active){visitor=null;p&&hide(p)}
         else next={...next,home:false,away:false}
       }
       const target=!next.away&&!next.home||p?.b.visible
@@ -198,8 +198,8 @@ export function createCast(g,scene,host){
       const b=p.b
       if(!b.visible||p.hide&&p.path.length<2)continue
       const d=dist(b.position,g.pos)
-      // A posed group is spoken to from where the camera stands.
-      if(d>(p.path.length?1.8:p.key==='ghat'?5.2:2.9)||Math.abs(g.pos.y-b.position.y)>.55)continue
+      // Counters keep a customer back, and a posed group is spoken to from the camera.
+      if(d>(p.path.length?1.8:spots[p.key]?.reach||2.9)||Math.abs(g.pos.y-b.position.y)>.55)continue
       const n=rank(b.position)
       if(n<score){score=n;best=b}
     }

@@ -24,9 +24,9 @@ export const spots={
   hook:{at:[-53.7,23.1],y:.09,look:[-51.4,20.2],name:'Haji Tea House',bn:'হাজী টি হাউস',far:true},
   stall:{at:[-6.3,7.7],look:[0,7.7],name:'Flower stall',bn:'ফুলের দোকান',busy:'shop'},
   stall2:{at:[-5.1,5.3],look:[-1,6.4],name:'Flower stall',bn:'ফুলের দোকান',busy:'ask'},
-  press:{at:[6.35,7.4],look:[0,7.4],name:'Hand press',bn:'ছাপাখানা',busy:'shop'},
-  deg:{at:[5.7,-2.6],look:[0,-2.3],name:'Cooking fires',bn:'রান্নার চুলা',busy:'shop'},
-  sew:{at:[-6.2,-1.2],look:[0,-1.2],name:'Sewing table',bn:'সেলাইয়ের টেবিল',busy:'shop'},
+  press:{at:[6.35,7.4],look:[0,7.4],name:'Hand press',bn:'ছাপাখানা',busy:'shop',reach:3.5},
+  deg:{at:[5.7,-2.6],look:[0,-2.3],name:'Cooking fires',bn:'রান্নার চুলা',busy:'shop',reach:3.5},
+  sew:{at:[-6.2,-1.2],look:[0,-1.2],name:'Sewing table',bn:'সেলাইয়ের টেবিল',busy:'shop',reach:3.3},
   bench:{at:[3.75,-5.35],look:[2.42,-6.01],name:'Courtyard bench',bn:'উঠানের বেঞ্চ',busy:'point'},
   addaR:{at:[-6.1,3.0],look:[-7.0,4.0],name:'Tea corner',bn:'চায়ের আড্ডা',busy:'talk'},
   addaH:{at:[-7.9,3.7],look:[-6.8,3.9],name:'Tea corner',bn:'চায়ের আড্ডা',busy:'talk'},
@@ -41,7 +41,7 @@ export const spots={
   door:{at:[-9.2,-8.6],look:[-8.4,-4],name:'12/A',bn:'১২/এ'},
   flat:{at:[15.1,-.9],look:[13.4,2],name:'Jui & Ratul’s home',bn:'জুঁই-রাতুলের বাসা'},
   stand:{world:{x:921.6,z:5072.9},yaw:-2.1,name:'Naya Bazar bus stop',bn:'নয়াবাজার স্টপ',busy:'ask'},
-  ghat:{world:null,name:'Sadarghat Terminal',bn:'সদরঘাট টার্মিনাল',busy:'happy'}
+  ghat:{world:null,reach:5.2,name:'Sadarghat Terminal',bn:'সদরঘাট টার্মিনাল',busy:'happy'}
 }
 export const knock={door:[-9.2,-7.2],flat:[14.7,.75]}
 const s=(spot,bn,en,more)=>({spot,doing:[bn,en],...more})

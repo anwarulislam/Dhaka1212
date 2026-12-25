@@ -53,7 +53,7 @@ export function createLane(g,scene){
   function context(id){
     const s=w(),minute=now(),t=s.met?times(s):{},p=lane().people[id],bit=1<<g.persona
     const c={w:s,now:minute,t,day:g.clock.ordinal,persona:g.persona,state:phase(s,minute),
-      first:!(p.met&bit),today:dateFor(minute)===g.clock.ordinal,crew:crew(),
+      first:!(p.met&bit),today:dateFor(minute)===g.clock.ordinal,crew:!!g.ledger.units.kitchen,
       roadOpen:s.met&&s.guests==='waiting'&&minute>=t.road&&minute<t.roadEnd,
       person:n=>lane().people[n],card,
       act:(action,value)=>{const ok=act(s,action,now(),g.persona,value);if(ok)save();return ok},
@@ -189,7 +189,8 @@ export function createLane(g,scene){
     if(!s||s.at!==at)return false
     until(at)
     if(s.key==='morning')g.health=100
-    g.banner(stampOf(at),({chase:'Hannan is at Naya Bazar',fire:'Munir is lighting the fires',road:'Ratul’s family are on the road',ceremony:'The guests are arriving',end:'The last guests go home',morning:'The morning after',portrait:'The family are at Sadarghat'})[s.key],4)
+    // The wedding's own headline is already up at the end.
+    if(s.key!=='end')g.banner(stampOf(at),({chase:'Hannan is at Naya Bazar',fire:'Munir is lighting the fires',road:'Ratul’s family are on the road',ceremony:'The guests are arriving',morning:'The morning after',portrait:'The family are at Sadarghat'})[s.key],4)
     return true
   }
   function crossed(at){return before&&before<at&&now()>=at}
@@ -211,7 +212,7 @@ export function createLane(g,scene){
     }
     if(crossed(t.fire)&&s.food==='none')ring('Munir · চুলা ধরালাম। Fires are lit. Come and help before 16:30')
     if(crossed(t.road)&&s.guests==='waiting')ring('Hannan · বরযাত্রী উঠেছে! Ratul’s family are on the bus. Which way?')
-    if(crossed(t.ceremony-60))ring('Mita · আসছেন তো? The guests arrive at seven, Lane 12')
+    if(crossed(t.ceremony-60)&&now()<t.ceremony)ring('Mita · আসছেন তো? The guests arrive at seven, Lane 12')
   }
   function ring(text){inbox(text);g.alert(text+(text.startsWith('Hannan')?'  ·  P, Lane 12':''),6)}
   function outcome(s){

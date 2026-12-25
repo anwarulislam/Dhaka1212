@@ -103,6 +103,19 @@ test('route facts: each fork has one right road, one free clue per protagonist',
     w.facts=1;assert.equal(knows(w,0,0).by,'ratul')
   }
 })
+test('everything the lane remembers survives a save, for every protagonist',()=>{
+  for(const persona of [0,1,2]){
+    const lane=fresh(start,persona),w=lane.wedding,t=times(w)
+    act(w,'spot',start,persona);act(w,'cook',t.fire,persona,3);best(w,t.road,persona)
+    assert.equal(act(w,'serve',t.ceremony+20,persona,8),true)
+    assert.equal(act(w,'attend',t.ceremony+20,persona),true)
+    assert.equal(act(w,'bless',t.ceremony+40,persona),true)
+    assert.ok(w.seen>7,'came to the ceremony')
+    assert.deepEqual(copy(lane),lane)
+    advanceWedding(w,t.end);act(w,'told',t.end+700,persona,'jui');act(w,'portrait',t.end+700,persona)
+    assert.deepEqual(copy(lane),lane)
+  }
+})
 test('damaged saves load as a playable story',()=>{
   for(const raw of [null,7,{wedding:4,people:[]},{wedding:{met:start,date:9,cards:'gold',guests:{},route:'x',ending:'?',served:-3},people:{jui:{bond:99,met:900}}},
     {wedding:{met:start,date:D+1,cards:'press',print:-4,food:'cooked',cook:44,ending:'full',portrait:'taken'}}]){

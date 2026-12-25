@@ -334,7 +334,7 @@ export function createAlap(g,scene){
         if(g.lane.context('hannan').roadOpen){close();g.lane.openRoad();return}
         toast=g.lane.find('hannan').line[1]
       }else if(what==='blank'){
-        g.lane.context('jui').act('spot');toast='Catch Hannan’s bus, or ask Hasib to print again.'
+        g.lane.context('jui').act('spot');toast=g.lane.page.toast()
       }else{page='lane';detail=what||''}
       return draw()
     }

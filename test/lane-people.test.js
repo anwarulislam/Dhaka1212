@@ -63,6 +63,13 @@ test('married life moves home with the couple',()=>{
   assert.equal(plan('jui',t+22*60,w).spot,'flat');assert.equal(plan('mita',t+22*60,w).spot,'door')
   assert.equal(plan('ratul',t+19*60,w).spot,'stall2')
 })
+test('a customer standing back from a counter can still talk across it',()=>{
+  // The nearest comfortable place in front of each counter, clear of its body.
+  for(const [name,front] of [['press',[3.2,7.4]],['deg',[2.6,-2.6]],['sew',[-3.1,-1.2]]]){
+    const {at,reach}=spots[name];assert.ok(Math.hypot(at[0]-front[0],at[1]-front[1])<reach,name)
+  }
+  assert.ok(Object.values(spots).every(s=>!s.reach||s.reach<5.5))
+})
 test('cast places never cover a Lane 12 counter',()=>{
   const counters=[[locations.tea,3.1],[locations.rice,3.1],[locations.land,2.38],[locations.garage,2.49]]
   for(const [name,s] of Object.entries(spots)){

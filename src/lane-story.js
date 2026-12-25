@@ -43,7 +43,9 @@ export function readLane(raw){
     w.food=pick(v.food,meals);w.cook=w.food==='cooked'?Math.max(1,count(v.cook,3)):w.food==='staff'?2:0
     w.guests=pick(v.guests,parties);w.delay=count(v.delay,600)
     w.route=Array.isArray(v.route)?v.route.slice(0,3).filter(n=>[0,1,2].includes(n)):[]
-    for(const k of ['cardsBy','foodBy','guestsBy','servedBy','seen','blessed','portraitBy','portraitIn'])w[k]=count(v[k])&7
+    for(const k of ['cardsBy','foodBy','guestsBy','servedBy','blessed','portraitBy','portraitIn'])w[k]=count(v[k])&7
+    // Who had a card, then who came to the ceremony.
+    w.seen=count(v.seen)&63
     w.served=count(v.served,8);w.ending=pick(v.ending,endings);w.told=count(v.told)&63
     if(w.ending){
       w.home=pick(v.home,['','roof','flat'])||'roof'
@@ -82,7 +84,7 @@ export function chaseEnd(w){
 export const times=w=>{
   const o=w.date*day
   return {chase:chaseEnd(w),press:o+at(10),fire:o+at(10,30),fireEnd:o+at(16,30),road:o+at(15),roadEnd:o+at(18),
-    dress:o+at(16,30),ceremony:o+at(19),end:o+at(21,30),clear:o+day+at(12),morning:o+day+at(8)}
+    dress:o+at(16,30),ceremony:o+at(19),end:o+at(21,30),clear:o+day+at(12),morning:o+day+at(10)}
 }
 export const portraitTime=w=>[w.portraitDay*day+at(15,30),w.portraitDay*day+at(18,30)]
 // ahead: the player has not met the couple. on: the wedding will go ahead.
