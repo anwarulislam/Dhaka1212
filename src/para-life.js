@@ -84,7 +84,10 @@ export function recordPerson(state,m,event,clock,area,pos){
   if(event==='help')r.bond+=3
   if(event==='tease')r.bond--
   if(event==='hit')r.bond-=3
-  if(event==='apology'&&!m.offence)r.bond=Math.min(2,r.bond+1)
+  // A sincere apology can repair one lost point. It cannot turn a
+  // stranger into a friend or reduce a close friendship to two points.
+  const repaired=event==='apology'&&!m.offence?r.offence:null
+  if(repaired&&r.bond>0)r.bond++
   r.bond=Math.max(0,Math.min(9,r.bond))
   Object.assign(r,{heroes:m.heroes||0,gossip:m.gossip||0,trade:m.area||null,greeted:m.greeted,helped:m.helped,offence:m.offence,day,last:event,area,anchor:{x:pos.x,z:pos.z}})
   delete data[key];data[key]=r
@@ -93,7 +96,7 @@ export function recordPerson(state,m,event,clock,area,pos){
   const zone=state.zones[regionKey(area)]??={good:0,bad:0,day}
   if(event==='help')zone.good=Math.min(99,zone.good+2)
   if(event==='hit')zone.bad=Math.min(99,zone.bad+2)
-  if(event==='apology')zone.bad=Math.max(0,zone.bad-1)
+  if(repaired==='hit')zone.bad=Math.max(0,zone.bad-1)
   zone.day=day
   return r
 }

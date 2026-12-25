@@ -100,3 +100,32 @@ test('ordered rides use road distance and offset to the left even through repeat
   assert.equal(lane.length,2);assert.ok(lane.every(p=>p.x<0&&Number.isFinite(p.z)))
   assert.equal(itinerary({city:{route:()=>[]},pos:start},end),null)
 })
+
+test('apologising to a close friend repairs one point once, even after a reload',()=>{
+  let s=newLedger()
+  const m={id:0,greeted:true,path:{edgeId:315,side:1}}
+  const write=action=>recordPerson(s,m,action,clock,'Old Dhaka',{x:2,z:4})
+  for(let day=1;day<=8;day++)recordPerson(s,m,'hello',{ordinal:day},'Old Dhaka',{x:2,z:4})
+  m.offence='tease'
+  assert.equal(write('tease').bond,7)
+  s=newLedger(JSON.parse(JSON.stringify(s)))
+  m.offence=null
+  assert.equal(write('apology').bond,8)
+  assert.equal(write('apology').bond,8)
+  m.offence='hit'
+  assert.equal(write('hit').bond,5)
+  m.offence=null
+  assert.equal(write('apology').bond,6)
+  assert.equal(s.zones.OldDhaka.bad,1)
+})
+
+test('teasing a stranger cannot farm friendship or erase someone else’s incident',()=>{
+  const s=newLedger()
+  s.zones.OldDhaka={bad:1,good:0,day:clock.ordinal}
+  const m={id:0,path:{edgeId:315,side:1},offence:'tease'}
+  const write=action=>recordPerson(s,m,action,clock,'Old Dhaka',{x:2,z:4})
+  assert.equal(write('tease').bond,0)
+  m.offence=null
+  assert.equal(write('apology').bond,0)
+  assert.equal(s.zones.OldDhaka.bad,1)
+})
