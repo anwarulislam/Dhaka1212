@@ -1,6 +1,6 @@
 # DHAKA 1212 · Old Dhaka · 0.13
 
-Web and Electron free roam. Choose **Explore Dhaka**. The original story district and Unreal experiment are separate.
+Choose **Explore Dhaka** for free roam on the web or in Electron. The original story district is separate.
 
 ## A first visit
 
