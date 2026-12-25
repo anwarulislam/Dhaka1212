@@ -1,6 +1,6 @@
 // Local X runs along the storefront. Local Z points out to the pavement.
-// Permanent faces and silhouette belong to the long-range shells. Railings,
-// raised mouldings, wiring on the wall, stock and foliage stream in closer.
+// This file identifies the parcels of three districts and fits out their
+// ground floors. Storeys above the shops belong to city-facade-forms.js.
 import {random} from './city-build-plots.js'
 
 const bay=4.36,step=3.12
@@ -73,44 +73,15 @@ function edge(b,x,y,w,h,d,col,tex='trim',z=0){
   b.quad([l,y,z],[r,y,z],[r,y,d],[l,y,d],col,tex,.56)
 }
 
-function heritage(b,a){
-  const {seed,w,n,h,wall,trim,floors,kind}=a
-  const span=w/n,brick=seed%5===2,patina=seed%2===1
-  const balcony=kind!=='tenement',out=balcony?.99:.38
-  for(let k=0;k<floors;k++){
-    const y=bay+k*step
-    for(let j=0;j<n;j++){
-      const x=(j+.5)*span-w/2
-      const type=brick?1:(seed+k*3+j)%3===2?2:0
-      b.panel(x,y,.002,span,step,balcony?'heritage'+type:'facade'+(seed+2*j+5*k)%15,brick?pearl:kind==='house'&&seed%3===2?0xd7be9f:wall,.99,.81)
-    }
-    edge(b,0,y-.076,w,.18,out,patina?stone:trim,'plaster')
-    edge(b,0,y+.082,w,.074,out+.06,patina?trim:stone)
-  }
-  b.box(0,h+.08,.061,w,.83,.28,stone,'arcade')
-  edge(b,0,h-.18,w,.23,out+.13,stone,'plaster')
-  edge(b,0,h+.049,w,.104,out+.19,trim)
-  edge(b,0,h+.88,w,.106,.36,stone)
-  if(seed%3===0)for(let i=0;i<4;i++)edge(b,0,h+.92+.17*i,Math.min(4.75,w*.65)-i*.88,.175,.29,wall,'plaster')
-  // Painted pilasters, with an open gallery on selected plots.
-  const neck=seed%3===2&&balcony?.76:.187
-  for(let j=0;j<=n;j++){
-    const x=(j-n/2)*(w-.24)/n
-    edge(b,x,bay,.204,h-bay,neck,stone,'stripe',neck>.6?.578:.001)
-    edge(b,x,h,.262,1.2,.275,stone,'plaster')
-    edge(b,x,h+1.14,.325,.17,.295,trim)
-  }
-}
-
 // Keep a clear bay for a playable store, including its projecting sign.
 function canopy(a,draw){
   if(!a.storeWidth)return draw(0,a.w)
   const w=(a.w-a.storeWidth)/2
   for(const s of [-1,1])draw(s*(a.w-w)/2,w)
 }
-function courtyard(b,a){
-  const {w,n,seed,h,floors,wall,glass,trim}=a
-  const span=w/n,screen=seed%3===0,side=seed%2?1:-1
+// Recessed lobby and shaded forecourt of a Gulshan plot.
+export function forecourt(b,a){
+  const {w,seed,glass,trim}=a
   // A continuous canopy provides shade above the recessed lobby.
   const count=Math.max(3,Math.floor(w/3.13)|1),p=w/count
   for(let j=0;j<count;j++){
@@ -130,119 +101,23 @@ function courtyard(b,a){
     b.box(0,3.125,1.551,width,1.424,.208,onyx)
     b.panel(0,3.15,1.662,width-.063,1.374,'front'+a.logo)
   }
-  const rim=glass?trim:pearl
-  for(const s of [-1,1])edge(b,s*(w/2-.39),.124,.774,4.406,.51,rim,glass?'trim':'battens',-.32)
-  for(let k=0;k<floors;k++){
-    const y=bay+k*step
-    for(let j=0;j<n;j++){
-      const x=(j+.5)*span-w*.5
-      const type=(seed+j+Math.floor(k/(seed%3+1)))%4
-      b.panel(x,y,.004,span,step,'glazing'+type,wall,glass?1:.86,glass?.95:.68)
-    }
-    const balcony=!glass||seed%4===1&&k%3===0
-    edge(b,0,y,w,balcony?.235:.1,balcony?1.29:.185,balcony?pearl:rim)
-    if(balcony){
-      const width=w*.734
-      b.panel(-side*w*.119,y+.233,1.204,width,1.039,'glassRail',0x9cb4bb)
-      if(!glass||k%2===1)b.panel(-side*w*.266,y-.314,1.34,width*.46,.96,'leaves',0xbfd995)
-    }
-  }
-  b.box(0,h-.061,.53,w+.075,.65,1.968,pearl)
-  b.box(0,h+.593,.455,w+.075,.132,1.821,trim)
-  for(const s of [-1,1]){
-    const x=s*(w/2-.225)
-    edge(b,x,bay,.449,h-bay+.2,glass?.52:1.32,rim)
-  }
-  if(screen||!glass){
-    const width=Math.min(w*.193,3.24)
-    edge(b,side*(w*.5-width*.5-.34),bay,width,h-bay+.079,1.329,pearl,'battens')
-  }else{
-    for(let j=1;j<n;j++)edge(b,(j-n*.5)*span,bay,.164,h-bay+.137,.445,trim)
-  }
+  for(const s of [-1,1])edge(b,s*(w/2-.39),.124,.774,4.406,.51,glass?trim:pearl,glass?'trim':'battens',-.32)
 }
 
-function textiles(b,a){
-  const {seed,w,n,floors,wall,trim,factory,h}=a
-  const span=w/n,balcony=!factory&&seed%5!==1
-  const unfinished=seed%4===1
-  for(let k=0;k<floors;k++){
-    const y=bay+k*step
-    for(let j=0;j<n;j++){
-      const type=unfinished&&k===floors-1?0:factory?seed%3===0?0:2:1
-      const x=(j+.5)*span-w/2
-      b.panel(x,y,.003,span,step,'garment'+type,type?wall:pearl,.97,.83)
-    }
-    edge(b,0,y-.026,w,.21,balcony?1.05:.42,trim,'plaster')
-    if(balcony)b.panel(0,y+.18,1.025,w,.99,'rail',0xb6c7bf)
-  }
-  for(let j=0;j<=n;j++){
-    const x=(j-n*.5)*(w-.34)/n
-    edge(b,x,bay,.34,h-bay+.625,balcony?.994:.268,factory?0xcebdab:wall,'plaster',balcony?.718:0)
-  }
-  b.box(0,h+.14,.035,w,.59,.32,wall,'concrete')
-  edge(b,0,h+.73,w,.123,.35,trim)
+// Garment floors and coaching centres advertise across the first storey.
+export function millBoard(b,a){
+  const {seed,w,factory,storeWidth}=a
+  if(seed%3===2&&!factory)return
   const sign=factory?20+seed%2:seed%3===0?23:19
-  if(seed%3!==2||factory){
-    const size=Math.min(w*.85,factory?10.5:8.44),depth=balcony?1.163:.476
-    const x=seed%2?(w-size)*.38:-(w-size)*.41
-    b.box(x,bay+.224,depth,size,size*.25,.13,iron)
-    b.panel(x,bay+.262,depth+.077,size-.097,size*.25-.074,'front'+sign)
-  }
-  if(unfinished){
-    // A new rooftop slab waiting for the next concrete pour.
-    for(const s of [-1,1])for(const d of [-.56,-a.d*.72]){
-      const x=s*(w*.476-.17)
-      b.box(x,h+.14,d,.355,1.24,.39,0xaaa799,'concrete')
-      for(const q of [-1,1])b.panel(x+.115*q,h+1.37,d,.039,.96+q*.15,'trim',iron)
-    }
-  }
-}
-
-export function upperStoreys(b,a){
-  if(a.old)heritage(b,a)
-  else if(a.upscale)courtyard(b,a)
-  else textiles(b,a)
-}
-
-function historicTrim(b,f,a,rnd){
-  const {w,n,trim,h,seed,floors,kind}=a
-  const span=w/n,balcony=kind!=='tenement'
-  const depth=balcony?.974:.353
-  for(let k=0;k<floors;k++){
-    const y=bay+k*step
-    for(let j=0;j<n;j++){
-      const x=(j+.5)*span-w/2
-      if(balcony){
-        b.panel(x,y+.111,depth,span-.063,.917,'castIron')
-        b.box(x,y+1.03,depth,span-.043,.061,.084,trim)
-        if(rnd()<.34)b.panel(x,y+.23,depth+.071,span*.67,.96,'leaves')
-        else if(rnd()<.48)b.panel(x,y+.091,depth+.085,span*.75,1.22,'cloth',seed%3===0?0xf2b1a0:seed%3===1?0xa3badf:pearl)
-        if(k===0||seed%2===0){
-          edge(b,x-span*.5+.132,y+step-.455,.33,.397,depth+.087,stone,'plaster',depth-.268)
-          b.panel(x,y+step-.39,.026,span-.31,.27,'arcade',0xcdad83)
-        }
-      }else{
-        edge(b,x,y+step-.62,span*.79,.14,.66,0xb18b61,'concrete')
-        b.panel(x,y+.19,.067,span*.8,.94,'rail')
-      }
-    }
-  }
-  if(seed%3!==0){
-    const x=w*.5-.272
-    b.box(x,3.73,.48,.113,h-3.52,.12,0xa3947f)
-    for(let i=0;i<floors;i++)b.box(x,bay+step*i+.48,.321,.159,.069,.519,iron)
-  }
-  if(seed%2===0){
-    const x=-w*.336
-    f.box(x,h+.07,-.71,.046,4.67,.056,iron)
-    for(let j=0;j<3;j++)f.box(x,h+3.36+.29*j,-.71,1.59,.041,.047,iron)
-  }
-  alleyServices(f,a)
+  const size=Math.min(w*.62,factory?8.4:6.2),x=(seed%2?1:-1)*(w-size)*.41
+  if(storeWidth&&Math.abs(x)-size/2<storeWidth/2+.3)return
+  b.box(x,bay+.224,1.2,size,size*.25,.13,iron)
+  b.panel(x,bay+.262,1.277,size-.097,size*.25-.074,'front'+sign)
 }
 
 // All frontage details share the existing near-field shop goods batch.
 // They stay on the columns and plinths, outside the open walking strip.
-function alleyServices(f,a){
+export function alleyServices(f,a){
   const {seed,w,shops,home,storeWidth}=a
   if(home||w<5)return
   const s=seed%2?1:-1,u=s*(w*.5-.186)
@@ -276,8 +151,8 @@ function alleyServices(f,a){
   }
 }
 
-function luxuryTrim(b,f,a,rnd){
-  const {w,n,seed,h,glass,floors,trim}=a
+export function forecourtDetail(b,f,a){
+  const {w,glass,trim}=a
   for(const s of [-1,1]){
     b.box(.172*s,1.073,-.219,.045,.797,.112,bronze)
     b.box((w*.5-.311)*s,.3,.54,.036,2.9,.049,0xffd194,'lamp')
@@ -328,68 +203,14 @@ function luxuryTrim(b,f,a,rnd){
     f.box(x,3.32,1.156,.169,.055,.23,0xffdd94,'lamp')
   }
   canopy(a,(x,span)=>b.box(x,3.38,1.52,span,.035,.03,0xffca7f,'lamp'))
-  if(glass){
-    const side=seed%2?1:-1
-    if(seed%3===0){
-      for(let j=0;j<5;j++){
-        const x=side*(w*.486-.37-.296*j)
-        edge(b,x,bay,.11,h-bay+.276,1.532,bronze,'trim',1.307)
-      }
-    }else{
-      for(let j=0;j<n;j++){
-        const x=w*((j+.5)/n-.5)
-        edge(b,x,bay,.072,h-bay,.23,trim)
-      }
-    }
-    for(let i=1;i<floors;i+=4){
-      const y=bay+i*step
-      if(seed%4!==1)b.panel(0,y,.197,w,.047,'lamp',seed%2?0x80d1eb:0xffc47d)
-    }
-  }
-  for(let i=0;i<floors;i++){
-    if(glass&&(seed%4!==1||i%3!==0))continue
-    const y=bay+i*step
-    edge(b,0,y+1.242,w,.046,1.257,trim,'trim',1.193)
-    for(let j=1;j<Math.ceil(w/2);j++)b.panel(w*(j/Math.ceil(w/2)-.5),y+.199,1.234,.044,1.05,'trim',onyx)
-    if(rnd()<.51)b.panel((seed%2?1:-1)*w*.226,y-.257,1.367,Math.min(w*.247,3.5),.84,'leaves',0x9eae76)
-  }
 }
 
-function millTrim(b,f,a,rnd){
-  const {w,seed,h,n,factory,floors,trim}=a
-  const balcony=!factory&&seed%5!==1
-  const side=seed%2?1:-1,x=(w*.5-.61)*side
-  for(let i=0;i<floors;i++){
-    const y=bay+i*step
-    if(i!==0&&balcony){
-      const u=(rnd()-.5)*w*.58
-      if(rnd()<.77)b.panel(u,y+.111,1.112,Math.min(w*.411,3.8),1.166,rnd()<.68?'cloth':'sportswear',seed%3?pearl:0xadcad4)
-      if(rnd()<.54)b.panel(-u,y+.068,1.092,Math.min(w*.218,2.9),.836,'leaves')
-    }else if(i!==0&&factory)edge(b,0,y+2.676,w-.13,.107,.746,trim)
-    if(rnd()<(factory?.79:.5)){
-      b.box(x,y+.411,.358,.84,.604,.67,0xcfcab5)
-      b.panel(x,y+.421,.709,.802,.575,'ac')
-    }
-  }
-  // Downpipes and separate power leads for the compressor stack.
-  for(const s of [-1,1])b.box(x+.394*s,3.928,.211,.082,h-3.85,.126,0x918778)
-  if(w>9&&seed%5===1){
-    const x=side*(w*.5-1.64)
-    b.box(x,7.782,1.064,3.16,2.274,.145,iron)
-    b.panel(x,7.812,1.156,3.069,2.216,seed%2?'clinic':'cricketClub')
-  }
-  for(const shop of a.shops)if(!shop.shut&&shop.label===16){
-    const {x,sw}=shop
+// Jerseys hang in the open bays of Mirpur's sports shops.
+export function jerseys(b,f,a){
+  for(const {x,sw,shut,label} of a.shops)if(!shut&&label===16){
     b.panel(x,1.208,-.161,sw*.906,1.46,'sportswear')
     f.box(x,2.629,-.202,sw*.963,.038,.051,iron)
   }
-}
-
-export function closeDetail(b,f,a){
-  const rnd=random(a.seed^59842)
-  if(a.old)historicTrim(b,f,a,rnd)
-  else if(a.upscale)luxuryTrim(b,f,a,rnd)
-  else millTrim(b,f,a,rnd)
 }
 
 // Fabric awnings hang from a pair of brackets. A second plane finishes the

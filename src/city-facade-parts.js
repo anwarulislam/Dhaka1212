@@ -1,0 +1,224 @@
+// Building parts shared by every facade family. Everything here draws into
+// the caller's batch in local metres: X along the footpath, Z out to the
+// street. Faces nobody can see are left out to pay for the extra depth.
+import {random} from './city-build-plots.js'
+
+export const bay=4.36,step=3.12
+export const white=0xfaf6ec,iron=0x3d3a35,concrete=0xc6c2b7,shadow=0x6f675b
+
+export const blend=(a,b,t)=>{
+  let c=0
+  for(const s of [16,8,0])c|=Math.round((a>>s&255)*(1-t)+(b>>s&255)*t)<<s
+  return c
+}
+
+// A slab, band or canopy fixed to the wall, optionally open at the top.
+export function ledge(b,x,y,w,h,out,col,tex='trim',top=out>.3,ends=true,from=0){
+  const l=x-w/2,r=x+w/2,t=y+h
+  b.panel(x,y,out,w,h,tex,col)
+  b.quad([l,y,from],[r,y,from],[r,y,out],[l,y,out],col,tex,.56)
+  if(top)b.quad([l,t,out],[r,t,out],[r,t,from],[l,t,from],col,tex,.97)
+  if(!ends)return
+  b.quad([l,y,from],[l,y,out],[l,t,out],[l,t,from],col,tex,.86)
+  b.quad([r,y,out],[r,y,from],[r,t,from],[r,t,out],col,tex,.86)
+}
+// Column, fin or pilaster. Its ends disappear into slabs.
+export function post(b,x,y,w,h,out,col,tex='trim',from=0){
+  if(tex==='coursing'&&h>step*1.2){
+    // Keep brick courses to scale: one storey of tile per storey of pier.
+    const n=Math.round(h/step),part=Math.min(1,w/2.8),side=Math.min(1,(out-from)/2.8)
+    for(let k=0;k<n;k++){
+      post(b,x,y+h*k/n,w,h/n,out,col,'coursing',from)
+      slice(b,tex,.1,.1+side*.9);slice(b,tex,.1,.1+side*.9,1);slice(b,tex,0,part,2)
+    }
+    return
+  }
+  const l=x-w/2,r=x+w/2,t=y+h
+  b.panel(x,y,out,w,h,tex,col)
+  b.quad([l,y,from],[l,y,out],[l,t,out],[l,t,from],col,tex,.84)
+  b.quad([r,y,out],[r,y,from],[r,t,from],[r,t,out],col,tex,.84)
+}
+// Box standing on a roof or slab, without an underside.
+export function crate(b,x,y,z,w,h,d,col,tex='trim',cap=tex){
+  const l=x-w/2,r=x+w/2,k=z-d/2,f=z+d/2,t=y+h
+  b.panel(x,y,f,w,h,tex,col)
+  b.quad([r,y,k],[l,y,k],[l,t,k],[r,t,k],col,tex,.9)
+  b.quad([l,y,k],[l,y,f],[l,t,f],[l,t,k],col,tex,.88)
+  b.quad([r,y,f],[r,y,k],[r,t,k],[r,t,f],col,tex,.88)
+  b.quad([l,t,f],[r,t,f],[r,t,k],[l,t,k],col,cap,.97)
+}
+// Show only part of a tile so that a motif continues across a curved face.
+export function slice(b,tex,from,to,back=0){
+  const [u0,,u1]=b.tiles[tex],n=b.uv.length-back*8,l=u0+(u1-u0)*from,r=u0+(u1-u0)*to
+  b.uv[n-8]=l;b.uv[n-6]=r;b.uv[n-4]=r;b.uv[n-2]=l
+}
+
+// Recessed veranda. One pair of returns serves the whole stack.
+export function loggia(b,c,floors,deep,col,back,from=0){
+  const l=c.x-c.w/2,r=c.x+c.w/2,y=bay+from*step,t=bay+floors*step
+  b.quad([l,y,0],[l,y,-deep],[l,t,-deep],[l,t,0],col,'plaster',.7)
+  b.quad([r,y,-deep],[r,y,0],[r,t,0],[r,t,-deep],col,'plaster',.7)
+  for(let k=from;k<floors;k++){
+    const v=bay+k*step
+    b.panel(c.x,v,-deep,c.w,step,back(k),col,.86,.8)
+    b.quad([l,v+.03,0],[r,v+.03,0],[r,v+.03,-deep],[l,v+.03,-deep],0xb9a894,'plaster',.8)
+    b.quad([l,v+step-.12,-deep],[r,v+step-.12,-deep],[r,v+step-.12,0],[l,v+step-.12,0],col,'plaster',.45)
+  }
+}
+// Projecting veranda with a solid parapet. Open to view from above as well.
+export function balcony(b,x,y,w,out,col,cap,tex='trim',high=.94){
+  const l=x-w/2,r=x+w/2,t=y+high
+  ledge(b,x,y-.16,w,high+.16,out,col,tex,false)
+  b.quad([l,y+.03,out],[r,y+.03,out],[r,y+.03,0],[l,y+.03,0],0xb9a894,'plaster',.8)
+  b.quad([r,y,out-.09],[l,y,out-.09],[l,t,out-.09],[r,t,out-.09],col,tex,.68)
+  b.panel(x,t,out+.03,w+.06,.075,'trim',cap)
+  b.quad([l,t+.075,out+.03],[r,t+.075,out+.03],[r,t+.075,out-.1],[l,t+.075,out-.1],cap,'trim')
+}
+// The same with an open metal railing.
+export function railing(b,x,y,w,out,col,tex,tint,tall=.98){
+  const l=x-w/2,r=x+w/2,t=y+tall
+  ledge(b,x,y-.16,w,.2,out,col,'trim',true)
+  b.panel(x,y+.03,out-.03,w,tall,tex,tint)
+  b.quad([l,y+.03,0],[l,y+.03,out],[l,t,out],[l,t,0],tint,tex,.9)
+  b.quad([r,y+.03,out],[r,y+.03,0],[r,t,0],[r,t,out],tint,tex,.9)
+}
+// Security grille closing a veranda from parapet to slab.
+export function cage(b,x,y,w,h,out,tint,tex,sides=true){
+  b.panel(x,y,out,w,h,tex,tint)
+  if(!sides)return
+  const l=x-w/2,r=x+w/2,t=y+h
+  b.quad([l,y,0],[l,y,out],[l,t,out],[l,t,0],tint,tex,.9);slice(b,tex,0,.42)
+  b.quad([r,y,out],[r,y,0],[r,t,0],[r,t,out],tint,tex,.9);slice(b,tex,0,.42)
+}
+// A bowed balcony or window. Points follow a flattened ellipse.
+const arc=[0,.05,.2,.5,.8,.95,1].map(t=>[t,(1-Math.abs(2*t-1)**2.6)**.5])
+export function bow(b,x,y,w,h,out,col,tex='trim',dim=1){
+  for(let i=1;i<arc.length;i++){
+    const [s,p]=arc[i-1],[t,q]=arc[i]
+    b.quad([x+(s-.5)*w,y,p*out],[x+(t-.5)*w,y,q*out],[x+(t-.5)*w,y+h,q*out],[x+(s-.5)*w,y+h,p*out],col,tex,dim*(i===1||i===6?.86:1))
+    slice(b,tex,s,t)
+  }
+}
+export function bowFloor(b,x,y,w,out,col,up){
+  // Two trapezia follow the curve closely enough from the footpath.
+  const at=i=>[x+(arc[i][0]-.5)*w,y,arc[i][1]*out]
+  for(const [i,j,k,l] of [[0,1,5,6],[1,2,4,5]]){
+    if(up)b.quad(at(j),at(k),at(l),at(i),col,'plaster',.82)
+    else b.quad(at(i),at(l),at(k),at(j),col,'plaster',.52)
+  }
+}
+
+// Divide the frontage into structural bays from left to right.
+const sizes={V:1.14,W:1,S:.76}
+export function columns(a){
+  const {bays}=a.look
+  let total=0,x=-a.w/2
+  for(const type of bays)total+=sizes[type]
+  return [...bays].map((type,i)=>{
+    const w=a.w*sizes[type]/total
+    x+=w
+    return {type,i,w,x:x-w/2}
+  })
+}
+export const equal=(w,n)=>Array.from({length:n},(_,i)=>({i,w:w/n,x:(i+.5)*w/n-w/2}))
+// Paint on a freshly decorated front hides the stains of an older one.
+export const skin=a=>a.look.fresh>.42?'trim':'render'
+
+// Foundations, rear and side walls. Owners rarely paint the party walls, so
+// many flanks stay in raw cement or brick behind a coloured front.
+const raw=0xe2ded3
+export function carcass(b,a){
+  const {w,d,h,floors,look,glass,seed}=a
+  b.box(0,-.112,.693,w,.228,1.74,0x8f867b,'concrete')
+  const l=-w/2,r=w/2,z=-d,y=-.39
+  const styles=glass?['offices','offices']:
+    [['party','party'],['cement','party'],['flats','party'],['redbrick','redbrick']][look.flank]
+  const painted=glass||look.flank===2
+  const tint=look.flank===3&&!glass?0xe9dfd2:painted?look.wall:raw
+  // A solid flank reaches the ground, so only the storeys carry windows.
+  b.quad([r,y,z],[l,y,z],[l,bay,z],[r,bay,z],tint,'render',.82,.55)
+  const across=w>15?2:1
+  for(let k=0;k<floors;k++)for(let j=0;j<across;j++){
+    const v=bay+k*step,u=r-j*w/across,q=u-w/across
+    b.quad([u,v,z],[q,v,z],[q,v+step,z],[u,v+step,z],tint,k%2&&look.flank===0?'cement':styles[0],.86)
+  }
+  b.quad([l,h,0],[r,h,0],[r,h,z],[l,h,z],0xa49e90,'plaster')
+  b.panel(0,y,-2.57,w,bay-y,'concrete',0x605248)
+  for(const s of [-1,1]){
+    const x=r*s,A=s===1?0:z,B=s===1?z:0
+    if(a.mirpur&&a.commons===s){club(b,a,x,A,B,s,tint);continue}
+    b.quad([x,y,A],[x,y,B],[x,bay,B],[x,bay,A],tint,'render',.95,.62)
+    const style=styles[(s+1)/2^seed&1],parts=d>13?2:1
+    for(let k=0;k<floors;k++)for(let j=0;j<parts;j++){
+      const v=bay+k*step,p=A+(B-A)*j/parts,q=A+(B-A)*(j+1)/parts
+      b.quad([x,v,p],[x,v,q],[x,v+step,q],[x,v+step,p],tint,style,.93)
+    }
+  }
+}
+// The cricket club advertises on the wall overlooking the practice ground.
+function club(b,a,x,A,B,s,tint){
+  const {h}=a,y=-.39,steel=0x403933
+  b.quad([x,y,A],[x,y,B],[x,h,B],[x,h,A],tint,'concrete',.98,.67)
+  const left=A*.909+B*.091,right=A*.091+B*.909
+  const height=Math.min(Math.abs(left-right)*.625,h-.81),v=.57
+  const board=(offset,bottom,top,tex,col)=>{
+    const u=x+s*offset
+    b.quad([u,bottom,left],[u,bottom,right],[u,top,right],[u,top,left],col,tex)
+  }
+  board(.039,v,v+height,'cricketClub',0xf7f2db)
+  board(.045,v+height,v+height+.117,'trim',steel)
+  board(.045,v-.141,v,'trim',steel)
+  for(const q of [left,right])b.box(x+s*.079,v-.16,q,.097,height+.342,.105,steel)
+  for(let u=bay+step*2;u+step<h+.1;u+=step)board(.026,u,u+step,'garment1',tint)
+}
+
+// Roofs carry most of the skyline: parapets, stair heads, tanks on stands,
+// tin sheds and the starter bars of the storey somebody means to add.
+export function roofscape(b,a,{front=.86,tint=a.look.wall,cap=white,stair}={}){
+  const {w,h,d,look,seed}=a,rnd=random(seed^0x51ab3d),r=w/2,edge=front>.3?.82:.3
+  for(const s of [-1,1]){
+    const x=s*r,A=s===1?0:-d,B=s===1?-d:0
+    b.quad([x,h,A],[x,h,B],[x,h+edge,B],[x,h+edge,A],raw,'render',.96)
+    const u=x-s*.13
+    b.quad([u,h,B],[u,h,A],[u,h+edge,A],[u,h+edge,B],raw,'render',.7)
+    b.quad([Math.max(x,u),h+edge,0],[Math.max(x,u),h+edge,-d],[Math.min(x,u),h+edge,-d],[Math.min(x,u),h+edge,0],raw,'render')
+  }
+  b.quad([r,h,-d],[-r,h,-d],[-r,h+edge,-d],[r,h+edge,-d],raw,'render',.9)
+  b.quad([-r,h,-d+.13],[r,h,-d+.13],[r,h+edge,-d+.13],[-r,h+edge,-d+.13],raw,'render',.7)
+  if(front){
+    b.box(0,h-.1,.02,w,front+.1,.18,tint,skin(a))
+    b.box(0,h+front,.03,w+.04,.09,.28,cap)
+  }
+  if(d<4.6)return
+  const side=stair??look.turn*w*.24
+  const sw=Math.min(3.3,w*.46),sd=Math.min(3.8,d*.42),sz=stair===undefined?-d*.56:-sd/2+.18
+  if(look.roof!==4||stair!==undefined){
+    // Stair head, with a thin overhanging slab and a metal door.
+    crate(b,side,h,sz,sw,2.5,sd,look.roof%2?raw:tint,look.roof%2?'render':skin(a))
+    b.box(side,h+2.5,sz,sw+.5,.13,sd+.5,raw,'render')
+    b.panel(side,h+.04,sz+sd/2+.012,.86,2,'shopDoor',0x8b9a97)
+  }
+  const x=-Math.sign(side||1)*w*.24,z=-d*(.3+rnd()*.2)
+  if(look.roof===1||look.roof===5){
+    // Rectangular cast tank on short columns.
+    for(const s of [-1,1])for(const t of [-1,1])b.box(x+s*.82,h,z+t*.55,.24,1,.24,raw,'render')
+    b.box(x,h+1,z,2.2,1.35,1.7,raw,'render')
+  }else if(look.roof!==3){
+    crate(b,x,h,z,1.9,.55,1.9,0x8d877c,'concrete')
+    b.lathe(x,h+.55,z,[[0,.8],[1.45,.8],[1.72,.5],[1.76,.012]],[0x2d3134,0x3c6f9c,0xdcdad0][look.fresh*3|0],'tank',7)
+  }
+  if(look.roof===2&&d>7){
+    // Lean-to in corrugated tin over the washing lines.
+    const l=-r+.3,q=r-.3,k=-d+.4,f=-d*.55
+    b.quad([l,h+2.05,f],[q,h+2.05,f],[q,h+2.6,k],[l,h+2.6,k],0x9aa9a8,'sheet')
+    b.quad([q,h+2.05,f],[l,h+2.05,f],[l,h+2.6,k],[q,h+2.6,k],0x9aa9a8,'sheet',.5)
+    for(const s of [-1,1])b.box(s*(r-.5),h,f+.15,.09,2.06,.09,iron)
+  }
+  if(look.roof===4||look.roof===3){
+    for(const s of [-1,1])for(const t of [.3,d-.4])starter(b,s*(r-.32),h,-t,.9+rnd()*.5)
+  }
+}
+export function starter(b,x,y,z,high=1.1){
+  crate(b,x,y,z,.32,.62,.32,concrete,'concrete')
+  for(const s of [-1,1])b.box(x+s*.1,y+.62,z+s*.09,.03,high,.03,0x6d4734)
+}
