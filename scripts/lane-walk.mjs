@@ -76,6 +76,8 @@ async function rest(key_){
 }
 // Follow the amber route the phone drew, keeping to the pavement.
 async function follow(limit=240){
+  // The map draws the route a moment after the pin.
+  await page.waitForFunction(()=>watch.path?.length>1,null,{timeout:4000}).catch(()=>{})
   const until=Date.now()+limit*1000;let kerb=-1,line=0,best=Infinity,idle=0
   while(Date.now()<until){
     // Dithering at a wide junction: make for the middle of the road further on.

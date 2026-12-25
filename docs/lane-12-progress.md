@@ -47,14 +47,14 @@ Automated
 
 - `npm test`: 532 passing (488 before this work). `npm run build` passing. `git diff --check` clean.
 - `scripts/lane-check.mjs [url or app] [missed]` uses public controls only, in a throwaway profile, with two full restarts. Passed in Chrome and in the packaged Apple silicon app, helped by phone and never helped. Also passed at 390 px in Bangla as Nila, and on Performance as Babu.
-- `scripts/lane-walk.mjs <url> <hero>` is one uninterrupted game on foot, about five minutes, with real keys. It reads positions from the running game to steer, so it needs the dev server. Card, bus chase, handing the bundle to Ratul, asking about the roads, cooking, road call, serving through the power cut, blessing, morning after, a run to Sadarghat, portrait, reload.
+- `scripts/lane-walk.mjs <url> <hero>` is one uninterrupted game on foot, about seven minutes, with real keys. It reads positions from the running game to steer, so it needs the dev server. Card, bus chase, handing the bundle to Ratul, asking about the roads, cooking, road call, serving through the power cut, blessing, morning after, a run to Sadarghat, portrait, reload.
 - `scripts/sleeve-check.mjs` default, `red` and `missed`: all passed.
 
 Edge cases checked in the browser
 
 - Reload in the middle of serving, with a plate in hand. The wedding resumes; plates already carried in that round start again.
 - Save slot, restore, then **Before last restore**: each world keeps its own wedding.
-- A 0.16 save with an old contact and a tenant: both kept.
+- Saves written by the 0.16 code, with a tenant, a booked party, a kitchen and an old contact, load with every field unchanged.
 - A party booked for the player's own yard on the same evening waits, then carries on the next day.
 - Sending a kitchen crew, and trying to with an empty kitchen.
 - Offering the finished house, then finding the couple at that door.
