@@ -50,7 +50,7 @@ export function lampSpill(scene,group,type,width,length){
   return (brake,speed,active)=>{
     const dim=1-T.MathUtils.smoothstep(scene.environmentIntensity,.24,.78)
     const mode=group.userData.headlights
-    beams[0].material.opacity=mode==='off'?0:mode==='on'?.28+.68*dim:.78*dim
+    beams[0].material.opacity=mode==='off'?0:mode==='on'?.18+.31*dim:.38*dim
     beams[1].material.opacity=(brake?1.22:.26)*(.36+.74*dim)
     for(const b of beams){
       b.visible=active&&b.material.opacity>.035

@@ -1,4 +1,7 @@
 import * as T from 'three'
+import {networkSurface} from './city-road-surface.js'
+import {renderProfile} from './render-profile.js'
+import {frameSun} from './render-contacts.js'
 import {assetUrl} from './assets.js'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
@@ -37,7 +40,7 @@ export function roads(scene,diff,norm,rough,metro=false) {
   const oldPosition=new T.Vector3(Infinity,0,0),oldTurn=new T.Quaternion()
   let last=-1,full=false
   road.onBeforeRender=(r,s,c)=>{
-    if(ref.value<=0)return
+    if(ref.value<=0){last=-1;return}
     // A stationary camera can reuse the projected reflection between
     // updates. Never reuse a projection during riding or photo orbits.
     if(metro&&!full&&clock.value>=last&&clock.value-last<.072&&
@@ -87,38 +90,22 @@ export function roads(scene,diff,norm,rough,metro=false) {
       #include <opaque_fragment>
     `)
   }
-  if(metro){
-    const compile=road.material.onBeforeCompile
-    road.material.customProgramCacheKey=()=>'dhaka-network'
-    road.material.onBeforeCompile=shader=>{
-      compile(shader)
-      const a=shader.fragmentShader.indexOf('vec2 r=abs(mod(street')
-      const b=shader.fragmentShader.indexOf('float damp=',a)
-      // Local street mesh carries distance from the centre and gutter,
-      // independent of the repeating physical asphalt texture.
-      shader.vertexShader='attribute vec2 laneDist;varying vec2 asphaltDist;\n'+shader.vertexShader.replace('mirrorUv=proj','asphaltDist=laneDist;mirrorUv=proj')
-      shader.fragmentShader='varying vec2 asphaltDist;\n'+shader.fragmentShader.slice(0,a)+`
-        float paint=0.;
-        float track=abs(asphaltDist.x);
-        float edge=asphaltDist.y-track;
-        float broad=texture2D(tar,vMapUv*.183).r;
-        float grain=texture2D(tar,vMapUv*1.71).r;
-        float band=abs(mod(track+.02,3.4)-1.7);
-        float tyre=1.-smoothstep(.08,.47,abs(band-.76));
-        float drain=1.-smoothstep(.01,1.22,edge);
-        float f=clamp((broad-.57)*3.+.6,0.,1.);
-        diffuseColor.rgb*=vec3(1.82,1.91,2.06)*(.81+grain*.34+f*.18);
-        diffuseColor.rgb*=1.-.18*tyre*(.44+f)-.53*drain;
-        diffuseColor.rgb+=vec3(.022,.017,.011)*drain*(1.-grain)*1.7;
-        float damp=texture2D(tar,vMapUv*.314).r*.78+broad*.83+grain*.39;
-        float pool=smoothstep(1.34,1.54,damp+wet*.24-drain*.07);
-        diffuseColor.rgb*=1.-pool*.31-wet*.28;
-      `+shader.fragmentShader.slice(shader.fragmentShader.indexOf('#include <color_fragment>',b))
-      shader.fragmentShader=shader.fragmentShader.replace('(.026+pool*.205+grazing*.159+wet*.187)','(.012+pool*.146+grazing*.061+wet*.275)')
+  const network=metro?networkSurface(diff,norm,rough,u,wet,clock):null
+  scene.add(road)
+  const tick=(t,w,quality,plus=false,rain=w)=>{
+    wet.value=w;clock.value=t;ref.value=quality==='Performance'?0:1;full=quality==='Ultra'
+    if(network){
+      const layer=network(quality,w,rain,plus)
+      road.material=layer.material
+      ref.value=+layer.mirror
+    }
+    const rt=road.getRenderTarget()
+    const width=renderProfile({quality,ultraPlus:plus}).reflectionWidth
+    if(rt.width!==width){
+      rt.setSize(width,width*9/16)
+      last=-1
     }
   }
-  scene.add(road)
-  const tick=(t,w,quality)=>{wet.value=w;clock.value=t;ref.value=quality==='Performance'?0:1;full=quality==='Ultra'}
   tick.road=road
   return tick
 }
@@ -188,7 +175,7 @@ export function atmosphere(scene,env){
   // The disc, warm scattering, cast shadows and the optional post pass all
   // share the same solar direction. No additional shells or shadow maps.
   const sunDirection=new V(-.027,.172,-1).normalize(),targetSun=new V()
-  const solar=scene.userData.solar={direction:sunDirection,shafts:0,groundMist:0}
+  const solar=scene.userData.solar={direction:sunDirection,shafts:0,groundMist:0,direct:1,night:0}
   const u={hdr:uniform(env),weather:uniform(0),night:uniform(0),clearDay:uniform(0),
     solarAxis:uniform(sunDirection),horizon:uniform(scene.fog.color),mist:uniform(0)}
   const sky=new T.Mesh(new T.SphereGeometry(425,48,32),new T.ShaderMaterial({
@@ -213,6 +200,14 @@ export function atmosphere(scene,env){
       // Bright cloud base along a rainy horizon, darker overhead.
       vec3 rain=mix(vec3(.116,.172,.225),vec3(.33,.435,.54),low)*(.66+clouds*.39);
       vec3 dusk=vec3(.017,.032,.087)*(.3+low*1.7+clouds*.32);
+      if(night>.01&&n.y>.025){
+        float separation=distance(n,normalize(vec3(.275,.368,-.813)));
+        float veil=1.-smoothstep(.27,1.72,clouds.r*.8);
+        vec3 silver=vec3(.62,.784,1.);
+        dusk+=silver*veil*(.041/(.021+separation*4.)+.269*exp(-separation*12.));
+        dusk+=silver*(1.-smoothstep(.019,.021,separation))*2.8*veil;
+        dusk=mix(dusk,vec3(.087,.102,.16)*(.49+clouds*.33),weather);
+      }
       vec3 sky=mix(mix(day,rain,weather),dusk,night);
       float veil=1.-smoothstep(-.035,.095+mist*.36+weather*.095,n.y);
       sky=mix(sky,horizon,veil*(.72+.22*mist));
@@ -228,7 +223,7 @@ export function atmosphere(scene,env){
   const light=new T.DirectionalLight(0xffbd7c,3.2)
   light.castShadow=true
   Object.assign(light.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:230})
-  light.shadow.mapSize.set(2048,2048);light.shadow.normalBias=.024;light.shadow.bias=-.00019
+  light.shadow.mapSize.set(2048,2048);light.shadow.normalBias=.021;light.shadow.bias=-.000135
   light.shadow.radius=2
   scene.add(hemi,light,light.target)
   const bulb=new T.SpotLight(0xffdaad,0,29,.43,.76,1.5)
@@ -278,12 +273,14 @@ export function atmosphere(scene,env){
     scene.fog.density=(g.city?.00675:.0081)-clear*.0015+rain*.006+night*.0019+mist*.0085
     hemi.color.set(0xfff3e4).lerp(bounce,clear*.83).lerp(overcast,mist*.6).lerp(cloud,rain).lerp(blue,night)
     hemi.intensity=1.84+.38*rain+.24*mist-.65*night-(g.blackout?.62:0)
-    light.color.set(0xffbd7c).lerp(sunlit,clear).lerp(overcast,rain)
-    light.intensity=(3.8+clear*.19-rain*3.18)*(1-night*.95)*(1-.56*mist)
-    light.target.position.set(Math.round(p.x),0,Math.round(p.z))
-    light.position.copy(light.target.position).addScaledVector(sunDirection,116)
+    light.color.set(0xffbd7c).lerp(sunlit,clear).lerp(overcast,rain).lerp(blue,night)
+    light.intensity=(3.8+clear*.19-rain*3.33)*(1-night*.912)*(1-.56*mist)
+    solar.direct=(1-night)*(1-rain*.91)*(1-mist*.68)
+    solar.night=night
+    frameSun(light,sunDirection,p,renderProfile(g.settings).shadows)
     scene.environmentIntensity=Math.max(.19,.78-rain*.32-night*.48-mist*.06)
-    bulb.intensity=g.type==='foot'?0:10+rain*66+night*257
+    const lamps=g.body?.obj?.userData?.headlights
+    bulb.intensity=g.type==='foot'||lamps==='off'?0:(lamps==='on'?54:4)+rain*32+night*137
     const sx=Math.sin(g.yaw),sz=Math.cos(g.yaw)
     const nose=(g.body?.l??2)*.53
     bulb.position.set(p.x-sx*nose,1.05,p.z-sz*nose)
@@ -314,7 +311,7 @@ export async function buildWorld(scene,report){
   const river=buildRiver(scene),industry=buildIndustry(scene),lake=buildLake(scene,...maps)
   return (dt,g)=>{
     const w=air(dt,g)
-    asphalt(g.time,w,g.settings.quality)
+    asphalt(g.time,w,g.settings.quality,g.settings.ultraPlus)
     for(const update of [city,street,river,industry,lake])update?.(dt,g.time,g.blackout,g.pos,g.eid?2:1,g.night)
   }
 }

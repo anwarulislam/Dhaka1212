@@ -27,6 +27,8 @@ export const jobs=[
 export const int=(n,max=1e8)=>Number.isSafeInteger(n)&&n>=0?Math.min(max,n):0
 const text=(s,n=70)=>typeof s==='string'?s.replace(/[<>]/g,'').slice(0,n):''
 const pairs=(o,limit)=>Object.entries(o&&typeof o==='object'?o:{}).filter(([k,v])=>v&&typeof v==='object'&&/^[\w.-]{1,60}$/.test(k)&&!(k in Object.prototype)).slice(-limit)
+import {newPoth} from './poth-state.js'
+import {newMoholla} from './moholla-state.js'
 export function newLedger(raw={}){
   if(!raw||typeof raw!=='object')raw={}
   const state={bank:int(raw.bank),book:{},impound:{},merchants:{},zones:{},units:{},ratings:int(raw.ratings),fares:int(raw.fares),wheelie:int(raw.wheelie),
@@ -46,6 +48,10 @@ export function newLedger(raw={}){
   for(const k of ['chawk','gulshan','newmarket','dhanmondi'])if(raw.lease?.[k])state.lease[k]=int(raw.lease[k])
   for(const k of ['log','inbox','press'])if(Array.isArray(raw[k]))state[k]=raw[k].slice(0,24).map(x=>text(x,185)).filter(Boolean)
   for(const [k,v] of pairs(raw.events,40))state.events[k]={day:int(v.day),score:int(v.score)}
+  state.poth=newPoth(raw.poth)
+  state.moholla=newMoholla(raw.moholla)
+  state.damage={}
+  for(const [k,v] of pairs(raw.damage,120))if(/^fruit-\d{1,6}-\d{1,4}$/.test(k))state.damage[k]={day:int(v.day)}
   return state
 }
 export function remember(array,line){

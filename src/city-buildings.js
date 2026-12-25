@@ -3,8 +3,9 @@ import * as T from 'three'
 import {CityBlock as Block,districtAtlas,streetMaterial} from './city-build-textures.js'
 import {makeAtlas} from './arch-atlas.js'
 import {design,shell,trim} from './city-build-facades.js'
-import {cityBackdrop,loadFootprints} from './city-build-footprints.js'
-import {frontages,CELL,random} from './city-build-plots.js'
+import {backdropSteps,loadFootprints} from './city-build-footprints.js'
+import {frontages,random} from './city-build-plots.js'
+import {visibility,blockDistance,blockPlan,travelLead} from './city-build-stream.js'
 import {shopSites} from './shop-stock.js'
 export {loadFootprints}
 
@@ -23,11 +24,6 @@ function dispose(mesh){
   mesh.geometry.dispose()
 }
 
-function blockDistance(x,z,ix,iz){
-  const dx=Math.max(0,Math.abs(x-(ix+.5)*CELL)-CELL*.5)
-  const dz=Math.max(0,Math.abs(z-(iz+.5)*CELL)-CELL*.5)
-  return Math.sqrt(dx*dx+dz*dz)
-}
 export function createBuildings(scene,city){
   painted??=districtAtlas(makeAtlas(random(27512719)))
   const {map,tiles}=painted
@@ -42,13 +38,16 @@ export function createBuildings(scene,city){
   const material=streetMaterial(scene,map)
   const footpaths=city.footpaths=pedestrianSpace(city)
   const active=new Map(),shopLights=doorstepLights(scene)
-  function bake(ix,iz){
+  function* bake(ix,iz){
     const lots=frontages(city,ix,iz).filter(lot=>!city.reserved?.(lot.x-lot.fx*lot.d/2,lot.z-lot.fz*lot.d/2,Math.max(lot.d,lot.w)*.55)||
       stores.get(Math.round(lot.x))?.some(({wall})=>Math.abs(wall.x-lot.x)<.1&&Math.abs(wall.z-lot.z)<.1)).map(design)
     const b=new Block(tiles)
     const rings=[]
-    cityBackdrop(b,city,ix,iz,rings)
+    yield
+    yield* backdropSteps(b,city,ix,iz,rings)
+    let count=0
     for(const lot of lots){
+      if(++count%3===0)yield
       // Playable stores are centred on their host parcel. Split the existing
       // shop bays around that entrance before baking signs, stalls and lights.
       if(stores.get(Math.round(lot.x))?.some(({wall})=>Math.abs(wall.x-lot.x)<.1&&Math.abs(wall.z-lot.z)<.1)){
@@ -61,6 +60,7 @@ export function createBuildings(scene,city){
       shell(b,lot)
       if(lot.storeWidth&&!lot.upscale)b.box(0,0,-.11,lot.storeWidth,4.36,.32,lot.trim,'plaster')
     }
+    yield
     const name='Dhaka '+ix+' / '+iz
     const mesh=geometry(scene,b,material,name,false)
     return {name,lots,mesh,ix,iz,release:footpaths.register(lots,rings)}
@@ -71,30 +71,44 @@ export function createBuildings(scene,city){
       trim(b,f,a)
       yield
     }
-    tile.trim=geometry(scene,b,material,tile.name+' balconies and storefronts',true)
-    tile.goods=geometry(scene,f,material,tile.name+' shop goods',false)
-    if(tile.goods)tile.goods.layers.set(1)
-    if(tile.trim)tile.trim.layers.set(1)
+    // Typed-array conversion plus bounding spheres can dominate a dense
+    // market tile. Stage off-scene so each mesh has its own time slice and
+    // neither gets GPU allocations if this work is cancelled mid-pass.
+    const staging=new T.Group()
+    const balconies=geometry(staging,b,material,tile.name+' balconies and storefronts',true)
+    if(balconies&&f.pos.length)yield
+    const goods=geometry(staging,f,material,tile.name+' shop goods',false)
+    for(const mesh of [balconies,goods]){
+      if(!mesh)continue
+      mesh.layers.set(1)
+      scene.add(mesh)
+    }
+    tile.trim=balconies
+    tile.goods=goods
     tile.ready=true
   }
   function discard(tile){
     tile.release()
     dispose(tile.mesh);dispose(tile.trim);dispose(tile.goods)
   }
-  let lastX,lastZ,quality,queue=[]
+  const building=new Map()
+  let lastX,lastZ,quality,queue=[],elapsed=0,settling=0
   function update(dt,time,blackout,pos){
     material.userData.lighting(blackout,city.wallWetness)
     shopLights.adjust(blackout)
     if(!pos)return
     const {x,z}=pos
+    elapsed+=dt
     const delta=lastX==null?Infinity:Math.hypot(x-lastX,z-lastZ)
-    const jump=delta>78
-    const low=city.buildingQuality==='Performance',ultra=city.buildingQuality==='Ultra'
-    const radius=low?167:ultra?288:237,trim=low?45:ultra?91:70,goods=low?33:ultra?61:48
+    if(delta<=7.5&&quality===city.buildingQuality&&!queue.length)return
+    const {radius,trim,goods}=visibility(city.buildingQuality)
+    let relight=false
     if(delta>7.5||quality!==city.buildingQuality){
+      const lead=travelLead(x,z,lastX,lastZ,elapsed)
+      if(delta>78)settling=16
       quality=city.buildingQuality
-      lastX=x;lastZ=z
-      queue=[]
+      lastX=x;lastZ=z;elapsed=0
+      relight=true
       for(const [key,tile] of active){
         const d=blockDistance(x,z,tile.ix,tile.iz)
         if(d>radius+28){
@@ -104,53 +118,55 @@ export function createBuildings(scene,city){
         if(tile.mesh){tile.mesh.visible=d<=radius;tile.mesh.castShadow=d<trim}
         if(tile.trim)tile.trim.visible=d<=trim
         if(tile.goods)tile.goods.visible=d<=goods
-        // Abandon a partially prepared detail pass when turning away.
-        if(tile.pending&&d>trim+8)tile.pending=null
+        if(tile.pending&&d>trim+8&&blockDistance(lead.x,lead.z,tile.ix,tile.iz)>trim)tile.pending=null
         if(tile.ready&&d>trim+40){
           dispose(tile.trim);dispose(tile.goods)
           tile.trim=null;tile.goods=null;tile.ready=false
         }
       }
-      const u=Math.floor(x/CELL),v=Math.floor(z/CELL)
-      const sweep=Math.ceil(radius/CELL)
-      for(let ix=u-sweep;ix<=u+sweep;ix++)for(let iz=v-sweep;iz<=v+sweep;iz++){
-        const d=blockDistance(x,z,ix,iz)
-        if(d>radius)continue
-        const key=iz*10000+ix
-        const current=active.get(key)
-        if(!current||(!current.ready&&d<=trim+8))queue.push({ix,iz,key,d})
-      }
-      queue.sort((a,b)=>b.d-a.d)
+      queue=blockPlan(active,x,z,quality,lead)
+      // Partial geometry has no GPU resources or footpath entries. Retain
+      // useful generators across replans, abandon them on a district jump.
+      for(const key of building.keys())if(!queue.some(task=>task.key===key))building.delete(key)
     }
-    if(!queue.length){if(delta>7.5)shopLights.paint(active,x,z);return}
-    // Finish the immediate skyline first on teleport. Spread distant cells
-    // across subsequent frames, prioritizing streets nearest the player.
-    const deadline=performance.now()+1.1
-    do{
-      const {ix,iz,key,d}=queue.at(-1)
-      let tile=active.get(key)
-      if(!tile){
-        tile=bake(ix,iz)
-        active.set(key,tile)
-        if(tile.mesh)tile.mesh.castShadow=d<trim
-      }
-      if(d<=trim+8&&!tile.ready){
-        // Keep the shell visible while authoring the close-up mesh, then
-        // install the entire block at once. Finishing nearby lots takes
-        // priority over beginning the next distant tile.
-        tile.pending??=detail(tile)
-        if(!tile.pending.next().done)continue
-        tile.pending=null
-        if(tile.trim)tile.trim.visible=d<=trim
-        if(tile.goods)tile.goods.visible=d<=goods
-      }
-      queue.pop()
-    }while(queue.length&&((jump&&queue.at(-1).d<130)||queue.at(-1).d<48||performance.now()<deadline))
-    if(delta>7.5||!queue.length)shopLights.paint(active,x,z)
-    shopLights.adjust(blackout)
+    // Do not force an entire 130 m ring of balconies, inventory and distant
+    // blocks into a single teleport frame. Briefly boost the rebuild budget,
+    // then resume incremental updates even when the camera is stationary.
+    const budget=settling>0?(dt>.034?1.7:3.2):1.1
+    if(settling>0)settling--
+    if(queue.length){
+      const deadline=performance.now()+budget
+      do{
+        const {ix,iz,key,d,detail:decorating}=queue.at(-1)
+        const tile=active.get(key)
+        if(!decorating){
+          let work=building.get(key)
+          if(!work){work=bake(ix,iz);building.set(key,work)}
+          const result=work.next()
+          if(!result.done)continue
+          building.delete(key)
+          const ready=result.value
+          active.set(key,ready)
+          if(ready.mesh)ready.mesh.castShadow=d<trim
+          if(d<88)relight=true
+        }else{
+          tile.pending??=detail(tile)
+          if(!tile.pending.next().done)continue
+          tile.pending=null
+          if(tile.trim)tile.trim.visible=d<=trim
+          if(tile.goods)tile.goods.visible=d<=goods
+        }
+        queue.pop()
+      }while(queue.length&&(queue.at(-1).immediate||performance.now()<deadline))
+    }
+    if(relight){
+      shopLights.paint(active,x,z)
+      shopLights.adjust(blackout)
+    }
   }
   update.dispose=()=>{
     for(const tile of active.values())discard(tile)
+    building.clear();queue.length=0
     active.clear();material.dispose();shopLights.dispose()
   }
   return update

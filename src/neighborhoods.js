@@ -1,6 +1,7 @@
 import {mall,lift,escalator} from './neighborhood-malls.js'
 import {station,airport} from './neighborhood-transit.js'
 import {quarter,market,lake,courtyard,footbridge} from './neighborhood-streets.js'
+import {tatibazar,silverOrder} from './old-dhaka.js'
 export {coast} from './neighborhood-coast.js'
 
 // Nearby public frontages selected against the local OpenStreetMap graph.
@@ -11,6 +12,7 @@ function plot(id,name,bn,x,z,yaw,w,d,build,extras={}){
   return {id,name,bn,x,z,yaw,w,d,build,spawn:[0,d/2-1.6],meet:[-2.55,d/2-3.3],...extras}
 }
 export const neighborhoods=[
+  plot('tatibazar','Tatibazar · Silversmiths’ Lane','তাঁতীবাজার • স্যাকরা গলি',867.2374,5243.5413,-1.5055624,49,27,tatibazar,{spawn:[5,13.3],meet:[-1.06,8.08],weathered:true}),
   plot('gulshan1','Gulshan 1 · Café arcade','গুলশান ১ • ক্যাফে',1593,-2227,3.119,44,40,quarter),
   plot('bashundhara-ra','Bashundhara R/A · Student mess','বসুন্ধরা • ছাত্রাবাস',3728,-6561,-1.571,58,42,quarter),
   plot('sarobar','Dhanmondi · Rabindra Sarobar','রবীন্দ্র সরোবর',-2356,1650,-1.032,52,34,lake,{spawn:[0,11.75],meet:[-3.6,12.5]}),
@@ -33,6 +35,7 @@ const connections={
   'bashundhara-city':[11,20.3,'Night coach',90,95,440]
 }
 const meals={
+  chawk:[18.5,28.12,'Rose sherbet',40],
   townhall:[-5.6,-11.48,'Fresh fruit',18],geneva:[-1.9,-11.48,'Seekh kebab',55],
   sarobar:[-17.1,7.45,'Lake tea',15],gulshan1:[4,-8.3,'Bakery breakfast',65],
   'cox-bazar':[19,15,'Mango pickle',22]
@@ -104,6 +107,7 @@ export function createNeighborhoodLife(g,byId){
     const [x,z]=a.local(g.pos.x,g.pos.z)
     const near=(u,v,r=2.25)=>Math.hypot(x-u,z-v)<r
     const up=g.pos.y>2
+    if(a.id==='tatibazar')return silverOrder(g,x,z)
     if(a.mall&&near(lift.x,lift.z,1.7))
       return {label:up?'Lift to ground floor':'Lift to food court and cinema',run(){
         ride={site:a,from:up?lift.rise:0,to:up?0:lift.rise,t:0,y:g.pos.y}
@@ -116,6 +120,7 @@ export function createNeighborhoodLife(g,byId){
         const {stamp,wait}=scheduleAt(minute,interval)
         return {label:mode+' '+stamp+'  ·  Cox’s Bazar  ৳'+fare,run(){
           if(g.cash<fare)return g.alert('You need ৳'+fare+' for a ticket')
+          if(mode==='Express'&&g.transit)return g.transit.select('express')
           if(!g.fastTravel(byId.get('cox-bazar').target))return
           g.cash-=fare
           g.calendar?.skip(g.time,(minute+wait+travel)/60)

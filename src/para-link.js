@@ -1,5 +1,6 @@
 // Two peers, no server discovery or relays. The invite includes ICE details
 // and a DTLS fingerprint. Exchange it privately with the intended player.
+import {encodeLift,decodeLift} from './lift-link.js'
 const types=['foot','bike','sedan','rickshaw','cng','bus','police','ambulance','speedboat']
 const label='dhaka-pose-v1'
 const bytes=7*4
@@ -130,7 +131,9 @@ export function createLink(){
     channel.addEventListener('error',()=>stop('failed'),options)
     channel.addEventListener('message',event=>{
       const pose=decodePose(event.data)
-      if(pose){session.pose=pose;session.last=performance.now()}
+      if(pose){session.pose=pose;session.last=performance.now();return}
+      const lift=decodeLift(event.data)
+      if(lift){session.lift=lift;session.at=performance.now()}
     },options)
     update()
   }
@@ -179,15 +182,20 @@ export function createLink(){
         throw error instanceof DOMException?Error('Answer rejected. Exchange fresh codes.'):error
       }
     },
-    send(pose){
+    send(pose,lift){
       const channel=current?.channel
       if(channel?.readyState!=='open'||channel.bufferedAmount>bytes*3)return false
       const now=performance.now()
       if(now-current.sent<40)return false
       const data=encodePose(pose)
       if(!data)return false
-      try{channel.send(data);current.sent=now;return true}catch{return false}
+      try{
+        channel.send(data);current.sent=now
+        if(lift)channel.send(encodeLift(lift))
+        return true
+      }catch{return false}
     },
+    get lift(){return current?.lift&&performance.now()-current.at<2500?current.lift:null},
     get other(){return current?.pose&&performance.now()-current.last<=6000?current.pose:null},
     get connected(){return state==='connected'&&current?.channel?.readyState==='open'},
     get state(){return state},

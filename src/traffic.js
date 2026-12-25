@@ -37,8 +37,25 @@ export function automobile(scene,type,color,hero,x,z,yaw){
     // only its render group near the player. Hysteresis prevents rapid swaps
     // while vehicles cruise beside the player at nearly the same speed.
     let close=false,near=null,spill,animation
-    const radius=type==='bus'?29:type==='sedan'||type==='police'?23:16
+    const radius=type==='bus'?35:type==='sedan'||type==='police'?23:16
     const paint=type==='cng'?0x067e4d:type==='rickshaw'?0xbd1a40:color
+    if(type==='bus'){
+      const d=obj.userData
+      d.busService=source.userData.busService
+      d.busOpening=false
+      d.setBusService=service=>{
+        if(d.busService===service)return
+        d.busService=service
+        source.userData.setBusService(service)
+        near?.userData.setBusService(service)
+      }
+      d.setBusDoors=open=>{
+        d.busOpening=!!open
+        near?.userData.setBusDoors(open)
+      }
+      d.setEntryDoor=(side,f)=>near?.userData.setEntryDoor(side,f)
+      Object.defineProperty(d,'busDoors',{get:()=>near?.userData.busDoors||0})
+    }
     obj.name=source.name+' traffic'
     obj.userData.animate=(speed,time,brake,steer,load)=>{
       animation={speed,time,brake,steer,load}
@@ -53,6 +70,11 @@ export function automobile(scene,type,color,hero,x,z,yaw){
       close=!close
       if(!near){
         near=createVehicle(type,paint,true)
+        if(type==='bus'){
+          near.userData.setBusService(obj.userData.busService)
+          near.userData.setBusDoors(obj.userData.busOpening)
+          if(obj.userData.busOpening)near.userData.setEntryDoor(-1,1)
+        }
         spill=lampSpill(scene,near,type,w,l)
         obj.add(near)
       }

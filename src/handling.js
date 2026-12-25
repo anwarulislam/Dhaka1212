@@ -8,7 +8,7 @@ const tuning={
   ambulance:[3.13,.58,7.3,17.8,[.28,.48,.73,1.22]],
   police:[2.77,.61,9.8,22,[.28,.51,.76,1.22]],
   cng:[1.88,.58,6.9,17,[.39,.71,1.25]],
-  bus:[5.15,.68,5.35,13,[.31,.53,.78,1.19]],
+  bus:[5.602,.68,5.35,13,[.31,.53,.78,1.19]],
   rickshaw:[1.86,.62,4.2,10,[1.25]]
 }
 export function suspension(){
@@ -19,6 +19,11 @@ export function drive(s,body,speed,{throttle,turn,boost,brake,rain,courier,stunt
   const bike=body.type==='bike',pedal=body.type==='rickshaw',bus=body.type==='bus'
   const [base,lock,power,stopping,gears]=tuning[body.type]??tuning.sedan
   const wear=clamp(body.damage||0,0,1)
+  // The door interlock holds the service brake until boarding has ended.
+  if(bus&&Math.abs(speed)<1.1&&body.obj?.userData?.busDoors>.08){
+    throttle=0
+    brake=true
+  }
   const engine=(body.tune?1.19:1)*(1-wear*.43)
   const fast=Math.abs(speed),v=fast/body.max,reverse=throttle*speed<0
   const braking=brake||reverse

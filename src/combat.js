@@ -1,5 +1,6 @@
 import {streetBall} from './freedom-ball.js'
 import {nearbySeat} from './freedom-seats.js'
+import {punchSample} from './actor-capture.js'
 
 // Distances are in metres. Every strike owns one contact instant, even if a
 // slow render crosses both the wind-up and contact in a single frame.
@@ -19,7 +20,8 @@ function punch(pose,start,move,time){
   const phase=(time-start)/move.contact
   const extend=ease((phase-.49)/.51)*(1-ease((phase-1.05)/.73))
   pose.wind=ease(phase/.44)*(1-ease((phase-.42)/.43))
-  pose.strike=extend
+  pose.boxing=punchSample(phase)
+  pose.strike=extend*.68+pose.boxing.extension*.32
   pose.step=ease(phase)*(1-ease((phase-1.15)/.78))
   pose.side=move.side;pose.hook=move.hook||0
 }
@@ -139,6 +141,7 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
     s.side=player?.move.side??1
     s.next=g.time+.655;s.attack=null;s.until=g.time+8.6
     s.shove=vehicle?Math.min(10,2.6+Math.abs(g.speed)*.29):s.health>0?1.04:3.16
+    s.force=vehicle?.95+Math.abs(g.speed)*.051:.68+damage*.009
     s.yaw=vehicle?g.yaw+(g.speed<0?Math.PI:0):toward(g.pos,obj.position)
     obj.rotation.y=toward(obj.position,g.pos)
     if(s.health<=0)s.knockdown=g.time
@@ -153,7 +156,7 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
   }
   function driveBy(dt){
     const speed=Math.abs(g.speed)
-    if(speed<3.7||!g.body)return
+    if(speed<3.7||!g.body||g.alap?.riding||g.friend?.riding)return
     const dir=Math.sign(g.speed),sn=Math.sin(g.yaw),cs=Math.cos(g.yaw)
     const front=g.body.l*.5+.26,side=g.body.w*.5+.226
     for(const obj of crowd){
@@ -356,7 +359,7 @@ export function createCombat(g,scene,actors,isWalkable=()=>true){
     if(s.knockdown!=null){
       const elapsed=t-s.knockdown
       obj.userData.idle(t)
-      obj.userData.fight({hit:stagger(age),side:s.side,fall:fall(elapsed),rising:elapsed>1.02})
+      obj.userData.fight({hit:stagger(age),side:s.side,fall:fall(elapsed),rising:elapsed>1.02,force:s.force})
       if(elapsed>1.65){
         s.knockdown=null;s.kind='flee';s.until=t+2.46;s.health=100
         s.attack=null

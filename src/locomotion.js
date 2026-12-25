@@ -135,7 +135,7 @@ function solve(joints,sides){
     c.quaternion.copy(target)
   }
 }
-export function gaitFeet(joints,sides,look,phase,speed,amount,run,feet){
+export function gaitFeet(joints,sides,look,phase,speed,amount,run,feet,capture){
   const length=stride(speed)
   // A walk has two periods of double support. A run has a distinct flight
   // phase between each pair of contacts, with the rear knee folding early.
@@ -159,7 +159,13 @@ export function gaitFeet(joints,sides,look,phase,speed,amount,run,feet){
     const rest=side*(look.id===0?-.047:look.id===1?.038:-.031)
     const twist=feet?.angle[i]||0
     const x=relaxed*cos(twist)+rest*sin(twist),z=rest*cos(twist)-relaxed*sin(twist)
-    plant(joints,i,mix(x,width,amount),mix(z,-foot,amount),-side*mix(.142,.048,amount)+twist,pitch,clearance+(feet?.lift[i]||0))
+    const swing=bell*amount*smooth(.005,.033,clearance)
+    const k=7+i*3
+    const spread=capture?capture[k+2]*.18*swing:0
+    const reach=capture?capture[k+1]*.18*swing:0
+    const rise=capture?capture[k]*.22*swing:0
+    plant(joints,i,mix(x,width,amount)+spread,mix(z,-foot,amount)-reach,-side*mix(.142,.048,amount)+twist,
+      pitch,Math.max(clearance*.84,clearance+rise)+(feet?.lift[i]||0))
     if(feet?.ground){
       // Probe a heel and forefoot separately. A step edge is a hard
       // support, not a ramp. Ignore gaps and walls outside a single riser.

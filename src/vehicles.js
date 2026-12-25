@@ -1,6 +1,7 @@
+import {busShell,installBus} from './vehicle-bus.js'
 import {transportArt} from './vehicle-livery.js'
 import {cabinGlass} from './vehicle-finish.js'
-import {autoDetails,busDetails,carvedCab,busCab,threeWheelerCab} from './vehicle-public.js'
+import {autoDetails,carvedCab,threeWheelerCab} from './vehicle-public.js'
 import {createWalker} from './streetlife-people.js'
 import {sportsSedan,cabinDriver,steeringWheel,lowerCabin} from './vehicle-sedan.js'
 import {ambulance,vanMarkings} from './vehicle-ambulance.js'
@@ -8,6 +9,7 @@ import * as THREE from 'three';
 import {heroMaterial,body as BODY} from './vehicle-detail.js';
 import {sportBike,alloy} from './vehicle-streetbike.js';
 import {buildRider,helmet} from './vehicle-rider.js';
+import {setEntryDoor} from './motor-controls.js'
 
 // All dimensions in metres. One shared texture sheet keeps hand-painted details
 // and solid surfaces in the same draw call, including on the small traffic LOD.
@@ -281,6 +283,15 @@ function wheel(g,x,y,z,r,w,style='car') {
   g.loft('x',[ring(-1,.80),ring(-.77,.99),ring(.77,.99),ring(1,.80)],RUBBER,n);
   g.loft('x',[ring(.96*sign,.66),ring(1.035*sign,.68),ring(1.043*sign,.59)].sort((a,b)=>a[0]-b[0]),SILVER,n);
   const edge=x+sign*w*.526;
+  if(r>.43){
+    g.rod([edge,y,z],[edge+sign*.006,y,z],r*.57,IRON,n)
+    g.rod([edge,y,z],[edge+sign*.026,y,z],r*.248,SILVER,10)
+    for(let i=0;i<8;i++){
+      const cy=y+r*.457*Math.sin(i*tau/8),cz=z+r*.457*Math.cos(i*tau/8)
+      g.rod([edge,cy,cz],[edge+sign*.013,cy,cz],r*.072,NIGHT,5)
+    }
+    return
+  }
   g.rod([edge,y,z],[edge+sign*.006,y,z],r*.57,IRON,n);
   for(let i=0;i<6;i++) {
     const t=i*tau/6,a=t+.18;
@@ -610,79 +621,6 @@ function auto(g,lamps,stop) {
   }
 }
 
-function localBus(g,lamps,stop,body) {
-  const cream=0xe6ddbc;
-  busDetails(g,lamps,body);
-  g.box(0,.467,0,1.787,.466,8.984,IRON);
-  const inset=g.hero?.556:0
-  g.loft('y',[[0,.976,inset,1.185,4.748-inset],[0,1.468,inset,1.214,4.79-inset],[0,2.763,.023+inset,1.191,4.731-inset],[0,2.957,.023,1.13,4.698],[0,3.048,.023,1.012,4.54]],cream,20,.215);
-  if(g.hero){g.panes=new Parts();busCab(g,lamps,body);steeringWheel(g,.565,1.617,-4.332,.198,-.652)}
-  g.box(0,.71,-4.107,2.385,.722,1.217,body);
-  g.box(0,.71,-.11,2.413,.722,4.528,body);
-  g.box(0,.71,4.065,2.385,.722,1.376,body);
-  g.box(0,.44,4.733,2.422,.188,.154,IRON);
-  g.box(0,.44,-4.733,2.422,.188,.154,IRON);
-  g.box(0,1.196,-4.773,2.277,.177,.085,body);
-  g.box(0,.921,4.764,2.299,.747,.078,body);
-  g.box(0,.804,-4.727,1.182,.538,.117,NIGHT);
-  for(let i=0;i<5;i++)g.box(0,.642+i*.091,-4.792,1.152,.021,.023,IRON);
-  for(let i=0;i<6;i++)g.box(0,.914+i*.071,4.805,1.382,.039,.017,NIGHT);
-  if(!g.hero)g.box(0,2.014,-4.737,2.245,1.382,.12,NIGHT);
-  g.box(0,2.032,4.733,2.245,1.221,.12,NIGHT);
-  g.decal(0,2.04,4.803,2.158,1.094,11);
-  g.decal(0,2.036,4.815,1.181,.589,39);
-  g.decal(0,2.785,4.758,1.87,.226,12);
-  g.decal(0,2.827,-4.756,1.851,.263,14,-1);
-  g.decal(0,1.211,-4.825,1.795,.215,7,-1);
-  g.decal(0,.72,4.818,.401,.227,2);
-  if(!g.hero)g.decal(0,.817,-4.812,.42,.224,2,-1);
-  for(let s of sides) {
-    for(let z of [-2.932,2.765]) {
-      wheel(g,s*1.002,.507,z,.51,.348);
-      g.box(s*1.163,1.063,z,.108,.11,1.297,body);
-      g.box(s*1.064,.598,z+.621,.181,.699,.089,body);
-      g.box(s*1.064,.598,z-.621,.181,.699,.089,body);
-    }
-    if(!g.hero)g.decal(s*.541,2.018,-4.803,1.036,1.234,11,-1);
-    g.decal(s*.531,2.383,-4.816,1.001,.419,6,-1);
-    g.rod([s*.962,1.42,-4.823],[s*.07,1.769,-4.823],.019,NIGHT);
-    g.rod([s*1.063,2.657,-4.656],[s*1.44,2.551,-4.707],.026,IRON);
-    g.box(s*1.438,2.312,-4.693,.189,.457,.144,NIGHT);
-    g.box(s*1.438,2.312,-4.616,.155,.42,.016,SILVER);
-    g.box(s*1.119,1.983,0,.195,1.253,9.12,NIGHT);
-    for(let i=0;i<9;i++) {
-      const z=-4.012+i*1.003;
-      g.quad([s*1.221,1.539,z+s*.468],[s*1.221,1.539,z-s*.468],[s*1.221,2.557,z-s*.468],[s*1.221,2.557,z+s*.468],WHITE,32+(i*7+(s>0?2:0))%4);
-      g.box(s*1.226,2.224,z,.033,.031,.968,IRON);
-      g.box(s*1.224,2.374,z,.022,.298,.033,IRON);
-    }
-    g.box(s*1.218,1.543,0,.03,.039,9.189,SILVER);
-    g.box(s*1.218,2.634,0,.039,.066,9.38,body);
-    g.box(s*1.218,1.212,0,.033,.344,9.411,body);
-    if(!g.hero)for(let j=0;j<2;j++){
-      const h=1.12+j*.121;
-      g.quad([s*1.233,h,-4.61],[s*1.233,h-.313,4.65],[s*1.233,h-.181,4.65],[s*1.233,h+.099,-4.61],j?0xffc126:0xc4272a);
-    }
-    g.quad([s*1.254,.488,s*1.816],[s*1.254,.488,-s*1.816],[s*1.254,1.031,-s*1.816],[s*1.254,1.031,s*1.816],WHITE,36);
-    g.box(s*.873,.811,-4.746,.438,.294,.069,IRON);
-    for(let j=0;j<2;j++) lamps.rod([s*(.784+j*.179),.823,-4.779],[s*(.784+j*.179),.823,-4.807],.079,0xffefc1,10);
-    lamps.box(s*.996,1.024,-4.783,.179,.076,.052,AMBER);
-    g.box(s*.945,.931,4.803,.239,.611,.064,NIGHT);
-    stop.box(s*.946,.84,4.838,.181,.346,.024,WHITE);
-    lamps.box(s*.946,1.125,4.838,.181,.108,.024,AMBER);
-    g.rod([s*.836,3.094,-3.916],[s*.836,3.094,3.883],.023,IRON);
-    for(let i=0;i<10;i++)g.box(s*.418,3.073,-3.876+i*.86,.842,.046,.048,IRON);
-  }
-  for(let z of [-3.923,3.963]) {
-    g.box(-1.233,1.424,z,.047,2.208,1.132,NIGHT);
-    for(let s of sides) {
-      g.box(-1.26,1.417,z+s*.257,.021,2.134,.483,cream);
-      g.box(-1.277,1.731,z+s*.257,.019,1.328,.402,GLASS);
-    }
-    g.box(-1.239,.324,z,.147,.042,1.12,SILVER);
-  }
-}
-
 function pedalCab(g,stop) {
   const shell=g.hero?BODY:0xbd1a40;
   for(let s of sides)wheel(g,s*.554,.316,.669,.316,.052,'pedal');
@@ -883,7 +821,7 @@ const crew=['rafi','nila','babu'],hats=new Map()
 // Hip position and sitting scale for each type of hired ride. The player
 // keeps their on-foot face and clothing, with the original driver in front.
 const fareSeats={
-  bike:[0,1.006,.542,.955],rickshaw:[-.09,.913,.741,.982],
+  bus:[-.912,1.512,-2.872,.934],bike:[0,1.006,.542,.955],rickshaw:[-.09,.913,.741,.982],
   cng:[-.223,.753,.317,.898],sedan:[-.374,.658,-.236,.816]
 }
 function seatedFare(type,id,surface){
@@ -941,7 +879,7 @@ export function createVehicle(type,color,hero=false) {
   const group=new THREE.Group();
   group.name='Dhaka '+type;
   const bike=type==='bike',police=type==='police',van=type==='ambulance';
-  const body=police?0x20556e:hero?BODY:color;
+  const body=police?0x20556e:hero||type==='bus'?BODY:color;
   const key=type+'-'+(bike||type==='sedan'||type==='bus'?body:0)+'-'+hero;
   if(!library.has(key)) {
     const g=new Parts(hero), headlights=new Parts(),brake=new Parts(), wheels=[], flash=[];
@@ -950,7 +888,7 @@ export function createVehicle(type,color,hero=false) {
     if(bike&&hero)fork=sportBike(g,headlights,brake,wheels);
     else if(bike) motorcycle(g,headlights,brake,body,wheels);
     else if(type==='cng') auto(g,headlights,brake);
-    else if(type==='bus') localBus(g,headlights,brake,body);
+    else if(type==='bus') busShell(g,headlights,brake,wheel);
     else if(van){
       flash.push(new Parts(),new Parts());
       if(hero)g.panes=new Parts();
@@ -976,7 +914,7 @@ export function createVehicle(type,color,hero=false) {
     m.castShadow=m.receiveShadow=shadow;
     parent.add(m);return m;
   }
-  const surface=hero?heroMaterial(vehicleMaterial(),color):vehicleMaterial();
+  const surface=hero||type==='bus'?heroMaterial(vehicleMaterial(),color):vehicleMaterial();
   const chassis=mesh(geo.body,surface,true);
   const lamps=geo.lights?mesh(geo.lights,runningLamps):null;
   const stop=mesh(geo.rear,redLamp);
@@ -986,7 +924,7 @@ export function createVehicle(type,color,hero=false) {
     m.rotation.order='YXZ';m.position.set(x,y,z);return {m,r,front:z<0};
   });
   const fork=geo.fork?mesh(geo.fork,surface,true,group):null;
-  if(hero){
+  if(hero||type==='bus'){
     group.userData.setPaint=value=>{
       const finish=heroMaterial(vehicleMaterial(),value);
       group.traverse(m=>{if(m.material?.name==='Automotive finishes')m.material=finish});
@@ -994,7 +932,7 @@ export function createVehicle(type,color,hero=false) {
   }
   const driver=hero&&(type==='rickshaw'||type==='cng')?seatedDriver(sprung,type==='rickshaw'):null;
   const glass=geo.windows?mesh(geo.windows,cabinGlass(vehicleMaterial())):null
-  const wheelman=geo.windows&&type!=='cng'?mesh(personAtWheel(0),surface):null
+  const wheelman=geo.windows&&type!=='cng'?mesh(personAtWheel(type==='bus'?3:0),surface):null
   if(wheelman&&type==='bus'){wheelman.scale.setScalar(1.18);wheelman.position.set(.107,.397,-3.702)}
   if(van){
     sprung.add(vanMarkings())
@@ -1022,6 +960,17 @@ export function createVehicle(type,color,hero=false) {
     occupant()
   }
   group.userData.setRider=shown=>{rider=!!shown;occupant()}
+  if(hero&&(type==='sedan'||police)){
+    const car={type,obj:group,l:4.55}
+    group.userData.setEntryDoor=(side,fraction)=>setEntryDoor(car,side,fraction)
+  }
+  if(hero&&bike)group.userData.tipBike=(side,fraction)=>{
+    const f=Number.isFinite(fraction)?THREE.MathUtils.clamp(fraction,0,1):0
+    const a=1.265*f
+    group.rotation.z=(side<0?1:-1)*a
+    // The ground contact transfers from the tyre to a handlebar end.
+    group.position.y=Math.max(.084*Math.sin(a),.41*Math.sin(a)-.966*Math.cos(a))
+  }
   if(hero)group.userData.motor={sprung,chassis,glass,lamps,stop,fork,inserts,
     setInside(on,asPassenger){
       const hire=!!asPassenger&&!!fareSeats[type]
@@ -1032,11 +981,13 @@ export function createVehicle(type,color,hero=false) {
     persona=Math.max(0,crew.indexOf(typeof name==='number'?crew[name]:String(name).toLowerCase()))
     assignSeats()
   };
+  const moveDoors=type==='bus'?installBus(group.userData,sprung,chassis,hero):null
   group.userData.animate=(speed=0,time=0,brake=false,steer=0,compression=0)=>{
     if(fare?.visible)fare.userData.ride(time,speed)
     stop.material=brake?brakeLamp:redLamp;
     if(police||van) for(let i=0;i<2;i++)beacons[i].material=(!group.parent?.userData.routine&&(!van||wheelman?.visible)&&(Math.floor(time*7)&1)===i)?flashLamp[i]:surface;
     const dt=lastTime==null?0:Math.max(0,Math.min(.1,time-lastTime));lastTime=time;
+    moveDoors?.(dt,time,speed,steer)
     if(hero){
       travel+=speed*dt;
       const load=THREE.MathUtils.clamp(compression,-.4,1)

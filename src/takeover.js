@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {createWalker} from './streetlife-people.js'
 import {swingDoor} from './takeover-door.js'
+import {vehicleMotion} from './actor-boarding.js'
 
 const seat={sedan:-.21,cng:-.34,rickshaw:-.11,bike:.14,bus:-3.96}
 const driverLook={bike:13,cng:10,sedan:9,rickshaw:6,bus:5}
@@ -98,6 +99,7 @@ function poseHero(hero,t,side){
 // drivers are recycled; the moving traffic fleet keeps its original size.
 export function createTakeover(g,scene,actors,walkable=()=>true){
   const displaced=[]
+  const motion=vehicleMotion(g,actors,walkable)
   let shot=null
   const target=()=>shot?null:vehicleTarget(g)
   function blocked(x,z){
@@ -128,6 +130,7 @@ export function createTakeover(g,scene,actors,walkable=()=>true){
     driver.userData.street=false
   }
   function reset(){
+    motion.finish()
     if(shot){
       shot.hinge?.close()
       shot.car.obj.userData.setRider(false)
@@ -171,7 +174,9 @@ export function createTakeover(g,scene,actors,walkable=()=>true){
     const front=(start.x-car.pos.x)*Math.sin(car.yaw)+(start.z-car.pos.z)*Math.cos(car.yaw)<-car.l*.5
     const actor=driverFor(car)
     shot={...space,car,actor,seatPos,start,corner:front?corner:null,offset,elapsed:0,
-      hinge:swingDoor(car,side),yaw:g.yaw}
+      hinge:car.obj.userData.setEntryDoor?{
+        open:t=>car.obj.userData.setEntryDoor(side,t),close:()=>car.obj.userData.setEntryDoor(side,0)
+      }:swingDoor(car,side),yaw:g.yaw}
     car.pendingTheft=true
     g.speed=0;g.clearKeys?.()
     g.heat=Math.min(3,g.heat+1);g.pursuit=0
@@ -189,6 +194,7 @@ export function createTakeover(g,scene,actors,walkable=()=>true){
   }
   function update(dt){
     if(!g.city)return
+    motion.frame(dt)
     for(const a of displaced){
       if(!a.visible||a===shot?.actor||a.userData.engaged)continue
       if(dist(g.pos,a.position)>36)retire(a)
@@ -228,7 +234,7 @@ export function createTakeover(g,scene,actors,walkable=()=>true){
     }
   }
   function camera(cam){
-    if(!shot)return
+    if(!shot)return motion.camera(cam)
     const {car,side,elapsed,offset}=shot
     const z=seat[car.type]
     const t=smooth(0,1.42+offset,elapsed)
@@ -245,5 +251,7 @@ export function createTakeover(g,scene,actors,walkable=()=>true){
     cam.fov=cam.aspect<1?76:55
     cam.updateProjectionMatrix();cam.updateMatrixWorld()
   }
-  return {start,mounted,blocked,target,reset,update,camera,get busy(){return !!shot}}
+  return {start,mounted,blocked,target,reset,update,camera,transition:motion.begin,
+    cancelTransition:motion.finish,accident:motion.accident,get phase(){return motion.phase},
+    get busy(){return !!shot||motion.crash}}
 }

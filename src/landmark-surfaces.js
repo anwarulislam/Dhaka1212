@@ -94,6 +94,7 @@ const finish=`
   vec3 clearance=vRoom.xyz-abs(vInterior);
   float depth=min(clearance.x,clearance.z);
   float indoors=step(.1,vRoom.w)*smoothstep(-.17,.12,min(depth,clearance.y+.15));
+  bool aged=vRoom.w<-.5;
   if(t>.5&&t<6.5){
     // A faded patch at the base of street walls, rain drips from the
     // cornice, and low-contrast mineral dust on rough masonry.
@@ -112,7 +113,7 @@ const finish=`
       vec2 edge=min(fract(course),1.-fract(course));
       vec2 fw=fwidth(course);
       vec2 joints=smoothstep(vec2(0.),fw+vec2(.027,.065),edge);
-      float damaged=(.71*wear.a+.21*wear.g+.08*wear.r)+.12*foot;
+      float damaged=(.71*wear.a+.21*wear.g+.08*wear.r)+.12*foot+(aged?.079:0.);
       exposed=scale*smoothstep(.761,.799,damaged)*(1.-indoors);
       vec3 clay=vec3(.345,.102,.051)*(.79+.34*lhash(floor(course)));
       diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.31,.257,.183),clay,min(joints.x,joints.y)),exposed);
@@ -127,6 +128,21 @@ const finish=`
     }
     if(t<4.5){
       diffuseColor.rgb*=1.-wall*scale*max(0.,trace+.45*stain)*.156;
+      if(aged&&scale>.1){
+        // Sodium salts wick into the lower courses and brighten the torn
+        // edge above a darker, mossy base. Use local metres and a second
+        // frequency to avoid repeating the same outline on adjacent bays.
+        vec4 grime=texture2D(uSitePatina,p*.296+vec2(seed*.41,seed+.29));
+        float level=1.-smoothstep(.0,1.24,vMetric.z+(grime.a-.5)*.53+stain*.68);
+        float line=1.-smoothstep(.046,.13,abs(level-.29));
+        float streaks=clamp(trace*1.27+grime.b*.54,0.,1.);
+        vec3 tone=mix(vec3(.54,.49,.47),vec3(.32,.389,.27),grime.a);
+        vec3 dirt=mix(vec3(.91),tone,wall*level);
+        dirt*=1.-wall*(.66*recess+.24*streaks+.23*grime.g+.26*level);
+        dirt*=.83+.23*grime.a+.18*stain+.24*mottle+.175*speck;
+        diffuseColor.rgb*=mix(vec3(1.),max(dirt,vec3(.15)),scale);
+        diffuseColor.rgb+=wall*scale*line*vec3(.052,.043,.028)*grime.g;
+      }
       wet=uSiteWeather.y*(.19+.72*floorMask)*(.66+.46*wear.a)*(1.-indoors);
       diffuseColor.rgb*=1.-.27*wet;
     }

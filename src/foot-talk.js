@@ -1,6 +1,6 @@
 import {bondName,personKey} from './para-life.js'
 import * as T from 'three'
-import {answer,distance,findBag,greeting,suggestions} from './foot-talk-life.js'
+import {answer,districtStories,distance,findBag,greeting,suggestions} from './foot-talk-life.js'
 import {clamp,delta} from './routes.js'
 import {streetCast,streetCue} from './people-voices.js'
 import './foot-talk.css'
@@ -150,6 +150,10 @@ export function createFootTalk(g,cam,actors){
     if(!m.offence&&m.greeted){
       choices.push(['contact','নম্বর রাখুন','Save to Alap'],['selfie','একটা ছবি?','Take a selfie'])
     }
+    if(!m.offence&&m.greeted&&g.poth){
+      choices.push(['district','এই পাড়ার গল্প','Neighbourhood stories'])
+      if(!m.path.half)choices.push(['portrait','আমার ছবি তুলবেন?','Take my picture for Alap'])
+    }
     const book=g.ledger?.book[personKey(m)]
     find('.ft-job').textContent=[m.job,m.routine,bondName(book)].filter(Boolean).join(' · ')
     show(line,choices,gesture)
@@ -206,6 +210,23 @@ export function createFootTalk(g,cam,actors){
     const {m,walker,spot}=chat
     if(action==='leave')return close()
     if(action==='selfie'){close();g.photo.start(true,walker);return}
+    if(action==='portrait'){
+      close()
+      if(g.poth?.portrait(walker))g.alert('Look this way  ·  Picture in 1.5 s',1.5)
+      return
+    }
+    if(action==='district'){
+      const stories=districtStories(g.pos)
+      const choices=stories.map((s,i)=>['story'+i,s.bn,s.name])
+      show(['আর কিছু?','Anything else?'],[...choices,['back','ফিরি','Back']],'ask')
+      return
+    }
+    if(/^story[0-2]$/.test(action)){
+      const index=Number(action.at(-1))
+      menu(districtStories(g.pos)[index].line,'point')
+      g.poth?.heard(index)
+      return
+    }
     if(action==='contact'){
       g.alap?.meet(m,'save',walker.position)
       close();g.alert(m.name+' · Saved to Alap · P for messages');return

@@ -1,3 +1,4 @@
+import {demandAt} from './line-demand.js'
 import {scheduler} from './para-scheduler.js'
 import {laneOffset} from './transit-traffic.js'
 import {createWalker} from './streetlife.js'
@@ -27,6 +28,7 @@ export function leftLane(city,path,car){
   })
   return points.map((p,i)=>{
     const a=lanes[Math.max(0,i-1)],b=lanes[i]||a
+    if(p.bay)return {x:p.bay.x,z:p.bay.z,bay:p.bay}
     return {x:p.x+(a.x+b.x)/2,z:p.z+(a.z+b.z)/2}
   })
 }
@@ -81,7 +83,8 @@ export function createPara(g,scene){
   }
   const stopRide=()=>{const end=ride?.name;drop();g.alert(end?'নেমে গেলেন  ·  '+area():'Route cancelled')}
   function hire(route,type){
-    if(!route||!fares[type])return 'Choose a destination'
+    const bus=type==='bus'&&route?.board
+    if(!route||(!fares[type]&&!bus))return 'Choose a destination'
     if(blocked())return 'Finish your activity and return to street level'
     const n=route.cost[type]
     if(n>g.cash)return 'Not enough cash'
@@ -93,7 +96,12 @@ export function createPara(g,scene){
       g.mountVehicle(car);loan.delete(type)
     }else if(!g.collectRide(type,0x268778))return 'Cannot board here'
     const points=leftLane(g.city,route.points,g.body)
-    ride={...route,points,car:g.body,index:1,speed:fares[type][2],wait:0}
+    if(bus){
+      g.body.service=route.board
+      g.body.obj.userData.setBusService?.(route.board)
+      g.body.obj.userData.setBusDoors?.(true);g.playLine?.('conductor',0)
+    }
+    ride={...route,points,car:g.body,index:1,speed:bus?11:fares[type][2],wait:0,depart:g.time+(bus?2:0)}
     const start=points[0]
     g.pos.set(start.x,0,start.z);g.body.pos.copy(g.pos)
     g.camYaw=g.yaw=g.body.yaw=g.body.rig.rotation.y=yawTo(start,points[1])
@@ -105,8 +113,11 @@ export function createPara(g,scene){
   function cruise(dt){
     const a=ride,car=a.car
     if(g.body!==car||g.heat||g.knockedOut)return stopRide()
+    if(g.time<a.depart){car.obj.userData.animate(0,g.time,true,0,0);return}
+    if(a.depart&&a.board){car.obj.userData.setBusDoors?.(false);a.depart=0;a.here=null}
     const dest=a.points[a.index],d=distance(dest,g.pos)
     let targetSpeed=Math.min(a.speed,3+d*.65)
+    if(dest.bay)targetSpeed=Math.min(targetSpeed,Math.sqrt(6*d)+.44)
     const dx=-Math.sin(g.yaw),dz=-Math.cos(g.yaw)
     for(const other of g.traffic.drivers){
       if(!other.active)continue
@@ -115,6 +126,13 @@ export function createPara(g,scene){
       if(along<=0||along>22||Math.abs(cross)>(other.w+car.w)*.5+.3)continue
       const gap=along-(other.l+car.l)*.5-1
       targetSpeed=Math.min(targetSpeed,Math.max(0,gap*.96))
+    }
+    for(const walker of g.traffic.walkers||[]){
+      if(!walker.visible||walker.position.y>.16)continue
+      const x=walker.position.x-g.pos.x,z=walker.position.z-g.pos.z
+      const along=x*dx+z*dz,cross=x*dz-z*dx
+      if(along<=0||along>19||Math.abs(cross)>car.w*.5+.43)continue
+      targetSpeed=Math.min(targetSpeed,Math.max(0,(along-car.l*.5-1.6)*1.48))
     }
     a.wait=targetSpeed<.4?a.wait+dt:0
     if(a.wait>5)targetSpeed=1
@@ -133,6 +151,14 @@ export function createPara(g,scene){
       if(step<n)break
       step-=n
       if(++a.index===a.points.length){stopRide();g.banner('পৌঁছে গেছি',a.name,3);break}
+      if(p.bay){
+        g.speed=0;a.here=p.bay;a.wait=0
+        a.depart=g.time+(demandAt(g,a.board,p.bay)?.dwell??4)
+        car.obj.userData.setBusDoors?.(true)
+        g.alert(p.bay.bn+' · '+p.bay.name+' · E to get off',2.8)
+        g.playLine?.('conductor',1)
+        break
+      }
     }
   }
   function order(id){
@@ -149,6 +175,7 @@ export function createPara(g,scene){
   function shift(id){
     if(blocked())return 'Finish your activity and return to street level'
     const spec=jobs.find(j=>j[0]===id)
+    if(id==='bus')return g.transit.startBus()
     if(!spec)return 'Unknown job'
     if(!['food','beat'].includes(id)&&g.type!==id)return 'Bring a '+spec[2].toLowerCase()+' first'
     const picks=g.shops.sites.map(s=>({s,d:distance(g.pos,s.stop)})).filter(p=>p.d>85&&p.d<2600)
@@ -161,7 +188,7 @@ export function createPara(g,scene){
       if(path.length>1)stops.push(s.stop)
     }
     if(!stops.length)return 'Move nearer to the city'
-    if(id!=='bus'&&id!=='beat')stops.splice(1)
+    if(id!=='beat')stops.splice(1)
     const start=g.city.nearest(g.pos.x,g.pos.z)
     const from={x:start.x,z:start.z,name:'Pick up · '+spec[4]}
     job={spec,stops:[from,...stops],car:g.body,start:g.time,damage:g.body.damage||0,index:0,base:Math.round((spec[3]+distance(from,stops[0])*.19)*(g.districtPulse?.fare||1))}
@@ -272,9 +299,13 @@ export function createPara(g,scene){
     districts.reset();drop();stopChat();lastSave=wake=0;lastDamage=-20;nextChat=10
   }
   return {update,reset,streetChat,stopChat,pin,meet,incident,hospital,news,shift,order,hire,area,prompt,interact,stopRide,
+    busPath:()=>ride?.board?[g.pos,...ride.points.slice(ride.index)]:null,
     get busy(){return busy()},get riding(){return !!ride},get carrying(){return job?.spec[0]==='food'&&job.index>0},
     get objective(){
-      if(ride)return [ride.name,'Passenger · C camera · E to get off']
+      if(ride){
+        const next=ride.board&&ride.points.slice(ride.index).find(p=>p.bay)?.bay
+        return [ride.board?ride.board.name+' → '+ride.name:ride.name,'Passenger · '+(ride.here?'At '+ride.here.name:next?'Next · '+next.name:'C camera')+' · E to get off']
+      }
       if(meal)return [meal.f[1],g.time<meal.ready?'Courier arriving · '+Math.ceil(meal.ready-g.time)+' s':'Meet your courier · E to eat']
       if(job)return [job.spec[1],job.stops[job.index].name+' · Stop and press E']
       return null

@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {renderProfile} from './render-profile.js'
+import {lampSlots,localLightShader} from './render-contacts.js'
 import {createRenderBudget} from './render-budget.js'
 
 // Composite in linear light, before the display transform. Performance mode
@@ -7,11 +9,13 @@ export function createFinish(renderer,scene,cam){
   let target,glare,level
   const budget=createRenderBudget()
   const screen=new T.Scene(),projection=new T.OrthographicCamera(-1,1,1,-1,0,1)
+  const lamps=lampSlots()
   const sun=new T.Vector3(),size=new T.Vector2(),u={
     image:{value:null},depthMap:{value:null},bloom:{value:null},
     pixel:{value:new T.Vector2()},sunUV:{value:new T.Vector3()},
     lens:{value:new T.Vector2()},planes:{value:new T.Vector2(cam.near,cam.far)},
     focusDistance:{value:0},night:{value:0},rain:{value:0},
+    streetLamp:{value:lamps.lights},streetCount:{value:0},traceSteps:{value:0},sunView:{value:new T.Vector4()},
     haze:{value:new T.Vector4()},worldY:{value:new T.Vector4()}
   }
   const vertexShader='varying vec2 tc; void main(){tc=uv;gl_Position=vec4(position.xy,0.,1.);}'
@@ -53,8 +57,8 @@ export function createFinish(renderer,scene,cam){
   const display=shader(`
     uniform vec4 haze,worldY;
     vec3 pointAt(vec2 uv){float d=distanceAt(uv);return vec3((uv*2.-1.)*lens,-1.)*d;}
-    float occlusion(vec3 p){
-      vec3 n=normalize(cross(dFdx(p),dFdy(p)));
+    ${localLightShader}
+    float occlusion(vec3 p,vec3 n){
       if(p.z< -45.||p.z>-.4)return 0.;
       vec2 radius=min(vec2(.03),vec2(-.31/p.z)/lens);
       vec2 d=vec2(.91,.41);
@@ -78,7 +82,9 @@ export function createFinish(renderer,scene,cam){
         soft+=texture2D(bloom,tc+tap*13.).rgb*.0315;
       }
       vec3 p=pointAt(tc);
-      rgb*=1.-occlusion(p);
+      vec3 n=normalize(cross(dFdx(p),dFdy(p)));
+      rgb=cityLight(p,n,rgb);
+      rgb*=1.-occlusion(p,n);
       if(focusDistance>0.){
         // Depth-aware disk blur. Reject near taps behind silhouette boundaries
         // so a passing bike retains crisp edges against bright shop windows.
@@ -141,14 +147,19 @@ export function createFinish(renderer,scene,cam){
     const f=Math.tan(cam.fov*Math.PI/360)
     u.lens.value.set(f*cam.aspect,f)
     const solar=scene.userData.solar
+    const e=cam.matrixWorld.elements
+    u.worldY.value.set(e[1],e[5],e[9],e[13])
+    const factor=g.blackout||g.room?0:solar?.night||0
+    u.streetCount.value=lamps.update(scene.userData.streetLamps,cam,factor)
+    u.traceSteps.value=g.room?0:renderProfile(g.settings).contact
     if(solar?.groundMist&&scene.fog&&!g.room){
-      const {r,g:green,b}=scene.fog.color,e=cam.matrixWorld.elements
+      const {r,g:green,b}=scene.fog.color
       u.haze.value.set(r,green,b,solar.groundMist)
-      u.worldY.value.set(e[1],e[5],e[9],e[13])
     }else u.haze.value.w=0
     if(solar)sun.copy(solar.direction)
     else sun.set(-.027,.172,-1)
     sun.transformDirection(cam.matrixWorldInverse)
+    u.sunView.value.set(sun.x,sun.y,sun.z,solar?.direct??0)
     // Fade shafts as the sun leaves the frame. Projecting a side-on sun
     // divides by zero, and put a flash across the lens when turning.
     if(sun.z<-.5){

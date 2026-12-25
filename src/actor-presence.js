@@ -6,11 +6,20 @@ import {outfitControl,rng,sat} from './human-geometry.js'
 const dyes=[0x14685f,0xc39b42,0xae4456,0x56477b,0x536636,0x596e96,0xaa6038,
   0x2b486a,0x94504f,0x157e93,0x812848,0x855530,0xbd9a73,0x377456,0xb35b31,0x768bad]
 let raining=false
+// Overlapping bands prevent a noisy velocity sample at a stride boundary
+// from restarting the transition. The action layer can temporarily mask it.
+export function nextGait(previous,amount,speed,drive=0){
+  if(amount<.045)return 'idle'
+  if(drive<(previous==='brake'?-.12:-.25))return 'brake'
+  if(speed>(previous==='run'?3.34:3.6))return 'run'
+  if(speed>(previous==='jog'?2.43:2.58))return 'jog'
+  return 'walk'
+}
 export function actorPresence(group,mesh,joints,look){
   const user=group.userData
   const cloth=new Vector4(0,0,0,0),traits=new Vector4(0,0,0,0),wind=new Vector4(0,0,0,0)
   const dye=outfitControl(mesh,{cloth,traits,wind})
-  const motion=user.motion={state:'idle',ground:null,firstPerson:false,speed:0,stride:0,rain:false,wet:0,mud:0}
+  const motion=user.motion={state:'idle',gait:'idle',gaitSince:0,ground:null,firstPerson:false,speed:0,stride:0,rain:false,wet:0,mud:0}
   if(look.hero||look.campus)user.setOutfit=dye
   let last,time=-Infinity,first=false,local
   const eye=new Vector3()
@@ -70,9 +79,13 @@ export function actorPresence(group,mesh,joints,look){
     time=seconds
     motion.speed=speed*amount
     motion.stride=phase
-    motion.state=amount<.045?'idle':feet?.drive<-.25?'brake':speed>3.6?'run':speed>2.58?'jog':'walk'
+    motion.state=nextGait(motion.gait,amount,speed,feet?.drive)
+    if(motion.state!==motion.gait){
+      motion.gait=motion.state
+      motion.gaitSince=seconds
+    }
     cloth.x=first?mesh.geometry.userData.headStart:0
     cloth.w=seconds
-    wind.set(amount*sat(speed/6),turn,feet?.drive||0,phase)
+    wind.set(amount*sat(speed/6),turn,motion.gait==='brake'?Math.min(-.24,feet?.drive||0):feet?.drive||0,phase)
   }
 }

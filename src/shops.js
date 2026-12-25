@@ -1,3 +1,5 @@
+import {roller} from './poth-market.js'
+import {shoppingBag,carryingBag} from './poth-state.js'
 import {newLedger} from './para-life.js'
 import {nextOpening} from './dhaka-calendar.js'
 import {Vector3} from 'three'
@@ -282,6 +284,7 @@ export function createShops(g,scene,actors,renderer,cam){
         if(['dispatch','atlas','gift'].includes(data.buy))job=deliveryOffer(g,shop)
         if(!display)voices.exchange(shop,5,6)
         const history=g.ledger.merchants[shop.id]??={orders:0,bad:0,spent:0}
+        shoppingBag(g,data.buy)
         history.orders++;history.spent+=result.cost;history.day=g.clock.ordinal
         if(['chai','singara','tehari'].includes(data.buy))g.mealQueued=data.buy
         g.post(shop.name+' • '+result.name+'  −'+money(result.cost))
@@ -345,6 +348,7 @@ export function createShops(g,scene,actors,renderer,cam){
       p.z=clamp(p.z-Math.cos(a)*dt*1.85,-.85,2.6)
     }
     body.userData.travel(Math.hypot(p.x-x,p.z-z),dt,localTime)
+    body.userData.activity?.({time:localTime,dt,carry:carryingBag(g)?'bag':null})
     const shelf=atDisplay(room.displays,p)
     sides.hidden=!room.displays.length||!!walking||!!shelf||Math.abs(Math.sin(yaw*.5))>.42
     text(talk,'<kbd>E</kbd> '+(walking?'Stop':shelf?'Inspect · '+shelf.bn:close()?'Talk to '+shop.keeper:p.z>2.5&&Math.abs(p.x)<1.2?'Leave shop':'Approach counter'))
@@ -384,10 +388,14 @@ export function createShops(g,scene,actors,renderer,cam){
     for(const [kind,{s,d2}] of visible){
       if(!fronts.has(kind))fronts.set(kind,storefront(scene,s))
       const f=fronts.get(kind)
-      if(f.branch!==s){
+      const moved=f.branch!==s
+      if(moved){
         f.group.position.set(s.wall.x,.13,s.wall.z);f.group.rotation.y=s.yaw;f.branch=s
       }
-      f.update(!driven&&d2<3.25**2,dt)
+      const shut=nextOpening(s,g.clock)!=null
+      f.roller??=roller(f.group)
+      f.roller(shut,dt,moved)
+      f.update(!shut&&!driven&&d2<3.25**2,dt)
       f.mat.opacity=g.photo.active?0:.63+Math.sin(g.time*3)*.22
     }
     marker.hidden=true
@@ -436,5 +444,5 @@ export function createShops(g,scene,actors,renderer,cam){
     }
   }
   return {sites,reset,save,leave,prompt,interact,frame,street,input,cancel,turn(v){if(!talking)yaw+=v},
-    get inside(){return !!current},get talking(){return talking},get active(){return current}}
+    get carryingBag(){return carryingBag(g)},get inside(){return !!current},get talking(){return talking},get active(){return current}}
 }

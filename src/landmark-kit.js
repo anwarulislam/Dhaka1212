@@ -208,6 +208,9 @@ export function compileSite(site,draw=true){
     const centers=new Float32Array(list.length*4),sizes=new Float32Array(list.length*4)
     for(let i=0;i<list.length;i++){
       const [mat,col,t]=list[i];mesh.setMatrixAt(i,mat);mesh.setColorAt(i,color.set(col));ids[i]=t
+      // Negative room size is an outdoor marker. The old market lanes
+      // reuse the same shader and instancing layout as clean new buildings.
+      if(site.weathered)sizes[i*4+3]=-1
       for(const r of rooms){
         const [cx,cy,cz]=r.center,x=mat.elements[12]-cx,y=mat.elements[13]-cy,z=mat.elements[14]-cz
         if(Math.abs(y)>r.h+.24||Math.abs(x*r.c-z*r.s)>r.w+.25||Math.abs(z*r.c+x*r.s)>r.d+.25)continue

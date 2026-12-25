@@ -1,7 +1,7 @@
 {
   "name": "dhaka-1212",
   "private": true,
-  "version": "0.12.0",
+  "version": "0.13.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -16,6 +16,7 @@
     "test:site": "node scripts/check-arcade.mjs"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/noto-sans-bengali": "^5.3.1",
     "@fontsource/anton": "^5.3.1",

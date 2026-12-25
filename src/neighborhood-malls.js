@@ -166,8 +166,76 @@ export function mall(b,a){
     b.sign(11,1.85,19,5.12,.87,'COX’S BAZAR  /  COACH',green,white)
     b.solid(11,0,18.85,5.1,1.84,.47,green)
   }
+  shoppingArcade(b,large,accent)
   atrium(b,accent)
   cinema(b)
   shop(b,0,-20.84,0,0,'ঢাকা • উপহার',green,'books')
   shop(b,0,-20.84,4.8,0,'পপকর্ন',red)
+}
+
+// Shallow tenant displays, overhead lights and a diagonal canopy frame
+// reuse the mall's existing atlas and instanced surface batches.
+function shoppingArcade(b,large,accent){
+  const night=0x25323b,brushed=0x9c9489
+  for(const s of sides){
+    b.box(s*10.13,4.92,17.97,13.34,.302,.182,brass,'metal')
+    b.box(s*10.13,4.881,18.063,13.34,.054,.065,lamp,'light')
+    for(let i=0;i<7;i++){
+      const x=s*(1.2+i*2.426)
+      b.beam(x,7.182,13.36,x,5.231,17.77,.073,brushed)
+      b.box(x,4.78,15.73,.087,.229,4.56,night,'metal')
+      b.box(x,4.712,15.453,.063,.068,3.336,lamp,'light')
+    }
+    // These shallow displays sit on the exterior side of the existing
+    // ground floor wall, behind the planted verge and the main seats.
+    for(let i=0;i<4;i++){
+      const x=s*(6.43+4.03*i)
+      const bg=[0x26575c,0x793d4c,0x3e3e50,0x875b36][(s<0?i:3-i)]
+      b.box(x,.182,13.246,3.687,2.988,.115,night,'metal')
+      b.box(x,.247,13.318,3.56,2.787,.06,bg,'plain')
+      b.box(x,.232,13.392,3.61,.146,.39,brushed,'metal')
+      b.box(x,2.784,13.431,3.58,.059,.19,lamp,'light')
+      const label=(s<0?['খাদি  •  পাঞ্জাবি','জামদানি','দেশি নকশা','শাড়ি উৎসব']:['বইঘর','মোবাইল','উপহার','কফি ঘর'])[i]
+      b.sign(x,2.82,13.521,3.62,.592,label,night,cream)
+      if(b.distant)continue
+      for(let j=-2;j<=2;j++){
+        const u=x+j*.596
+        if(s<0){
+          const fabric=[0x48726d,0xc58050,0xa43f37,0xc89841,0x415c70][(i+j+2)%5]
+          b.box(u,.497,13.417,.567,2.131,.072,fabric)
+          for(const y of [.569,.681,2.419])b.box(u,y,13.461,.562,.036,.017,brass,'metal')
+          b.box(u+.181,.486,13.442,.065,2.134,.034,cream)
+        }else{
+          for(let k=0;k<3;k++){
+            const y=.434+k*.797
+            b.box(u,y,13.428,.593,.048,.241,wood,'wood')
+            if(i===1){
+              b.box(u,y+.056,13.481,.289,.512,.048,night,'metal')
+              b.box(u,y+.111,13.506,.246,.441,.007,0x39607f,'glass')
+            }else{
+              const n=i?2:4
+              for(let t=0;t<n;t++)b.box(u-.292+(t+.5)*.586/n,y+.054,13.414,.545/n,.314+((i+k+t+j+3)%3)*.091,.173,
+                [red,cream,green,brass][(i+j+k+t+4)%4])
+            }
+          }
+        }
+      }
+    }
+    b.box(19.61*s,4.608,13.661,.451,4.939,.317,accent,'metal')
+    b.box(19.61*s,4.701,13.847,.085,4.788,.083,lamp,'light')
+  }
+  if(large){
+    for(let i=-3;i<=3;i++){
+      const x=i*5.7
+      b.box(x,10.32,15.074,.146,10.44,.216,brushed,'metal')
+      for(const side of sides)b.box(x+side*2.12,10.26,15.155,.068,10.388,.079,lamp,'light')
+    }
+  }else{
+    for(let i=0;i<26;i++){
+      const angle=2*Math.PI*i/26
+      b.box(-10+12.15*Math.sin(angle),23.72,-5+12.15*Math.cos(angle),.127,44.31,.261,brushed,'metal',angle)
+    }
+    b.cyl(-10,68.16,-5,12.28,1.2,accent,12.28,32,'metal')
+    b.cyl(-10,69.34,-5,11.89,.216,lamp,11.89,32,'light')
+  }
 }

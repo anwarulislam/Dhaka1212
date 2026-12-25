@@ -3,6 +3,7 @@ import {Batch} from './streetlife-geometry.js'
 import {PI,TAU,sin,cos,sat,smooth,mix,rng} from './human-geometry.js'
 import {seatFeet} from './locomotion.js'
 import {speak} from './human-expression.js'
+import {seatSample,spoonSample} from './actor-capture.js'
 
 // One immutable, vertex-coloured template per prop. The templates have their
 // origins at their grips, so the same objects work across different builds.
@@ -158,18 +159,21 @@ export function actorActivity(group,joints,sides,look,reach){
     }
   }
   function eat(t){
+    const sample=spoonSample(t)
     const lift=smooth(.45,1.32,t)*smooth(2.3,1.55,t)
     const dip=smooth(0,.35,t)*smooth(.61,.4,t)
     const bite=smooth(1.12,1.36,t)*smooth(1.68,1.49,t)
     const chew=smooth(1.55,1.77,t)*smooth(3,2.64,t)
     const jaw=bite*.84+chew*(.26+.23*sin(18*t))
-    head.rotation.x-=.22-.13*lift
+    chest.rotation.x-=sample.bend*.63
+    chest.rotation.z+=sample.roll
+    head.rotation.x-=.22-.13*lift+sample.head*.27
     head.rotation.y*=.33
     for(const eye of look.gaze)joints[eye].rotation.x-=.28*(1-lift)
     speak(joints,look,jaw,t,{closed:0,round:0,wide:.15,accent:.03})
     const bowl=show('bowl',joints[left.wrist])
     orientation.identity()
-    grip(left,bowl,at.set(-.086,.239+.047*lift,-.362),1.27,-.42,.44)
+    grip(left,bowl,at.set(-.086,.239+.03*lift+.017*sample.lift,-.362),1.27,-.42,.44)
     // Head and wrist targets share chest space. Move the tip of the
     // spoon to the moving lip, then remove the bite before withdrawing.
     const spoon=show('spoon',joints[right.wrist]),food=show('bite',spoon)
@@ -188,15 +192,17 @@ export function actorActivity(group,joints,sides,look,reach){
     if(seated)height=Math.max(.29,Math.min(.72,seat))
     settle=sat(settle+(seated?1:-1)*Math.min(.1,dt)*2.5)
     if(settle){
-      const w=smooth(0,1,settle)
+      const sample=seatSample(settle,!seated)
+      const w=mix(smooth(0,1,settle),sample.seat,.79)
       const breath=sin(1.8*time+.8*look.id)
       hips.position.lerp(at.set(0,height/look.scale+.105,.018),w)
       hips.rotation.set(0,hips.rotation.y*(1-w),hips.rotation.z*(1-w))
       seatFeet(joints,sides,look,w)
-      chest.rotation.x-=.129*w+.15*sin(w*PI)
-      head.rotation.x+=.112*w
+      chest.rotation.x-=.129*w+.58*sample.fold
+      chest.rotation.z-=sample.lean
+      head.rotation.x+=.112*w-.114*sample.head
       for(const {s,arm,elbow,wrist} of sides){
-        reach(joints[arm],joints[elbow],joints[wrist],s,.159*look.w*s,1.033+.009*breath,-.24,w,.16)
+        reach(joints[arm],joints[elbow],joints[wrist],s,.159*look.w*s,1.033+.009*breath,-.24-.34*sample.reach,w,.16)
         joints[wrist].rotation.x+=.56*w
       }
       motion.state=seated?'sit':'rise'

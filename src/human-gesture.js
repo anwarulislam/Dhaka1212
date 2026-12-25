@@ -105,6 +105,17 @@ export function socialGesture(joints,sides,look,reach,state){
   const nodWeight=activity*nod
   const chest=joints[1],head=joints[2]
   const cadence=sin(time*1.28+.76*id)
+  // A genuine smile lifts the cheek and lower lid. Follow the syllables
+  // through the mouth corners without taking over the lip closure.
+  const smile=delight+.55*wave
+  if(smile>0)for(let i=0;i<2;i++){
+    const lip=joints[look.corners[i]],cheek=joints[look.cheeks[i]]
+    lip.position.x+=smile*(i?1:-1)*.003
+    lip.position.y+=smile*(i?.0042:.0037)
+    cheek.position.y+=smile*.0029
+    joints[look.lowerLids[i]].rotation.x+=smile*.056
+    joints[look.brows[i]].position.y+=smile*(i?.0007:.0015)
+  }
   const browse=calm?attention*beat(phase,.25,1.23,2.44):0
   head.rotation.y+=focus*.31-.17*directions*lead+.069*recoil*sin(elapsed*12.1)
   head.rotation.x+=.041*curious-.054*delight-.061*nodWeight+.035*recoil-.06*wave-.21*browse

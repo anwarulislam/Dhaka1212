@@ -3,7 +3,7 @@ import {campusGear} from './human-campus.js'
 
 const twoPi=2*Math.PI
 const campuses=new Set(['curzon','tsc','arts','library','alia','charukala','modhu','hakim'])
-const markets=new Set(['nilkhet','newmarket','kawran','sadar','chawk','townhall','geneva','jamuna','bashundhara-city','cox-bazar'])
+const markets=new Set(['tatibazar','nilkhet','newmarket','kawran','sadar','chawk','townhall','geneva','jamuna','bashundhara-city','cox-bazar'])
 const hosts={tsc:3,curzon:10,arts:4,library:11,dmc:7,alia:12,chawk:6,nsu:8,brac:3,aiub:7,iub:10,uiu:4,
   doyel:5,minar:7,nilkhet:13,newmarket:11,lalbagh:9,sadar:6,kawran:5,farmgate:3,gulshan:4,mirpur:10}
 const tops=[0xb15137,0x168176,0x76485a,0x48718f,0xd69948,0xb0b39f,0x465355,0xe5bd87,0x557059,0x52859b,0x9f4c54,0x363e58,0xb87646]

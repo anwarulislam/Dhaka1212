@@ -3,6 +3,7 @@ import {Batch} from './streetlife-geometry.js'
 import {mix,sin,cos,smooth,PI,sat} from './human-geometry.js'
 import {seatFeet} from './locomotion.js'
 import {speak} from './human-expression.js'
+import {glassSample} from './actor-capture.js'
 
 // Cut facets, a thick glass base, a rolled lip and a ring of foam. The
 // liquid and the glints are opaque to avoid sorting against the fingers.
@@ -48,13 +49,14 @@ export function teaBreak(joints,sides,look,reach){
     const t=seconds%8
     const lift=smooth(.49,1.86,t)*smooth(4.04,2.81,t)
     const drink=smooth(1.83,2.23,t)*smooth(2.82,2.58,t)
+    const sip=glassSample(sat((t-.49)/3.55))
     const beat=sin(seconds*3.18+look.id)
     const say=sat(speech)*(1-smooth(.57,.98,lift))
     hips.position.set(0,.45/look.scale+.105,.01)
     hips.rotation.set(0,0,0)
     seatFeet(joints,sides,look)
     chest.rotation.set(-.144-.018*beat-.093*lift,-.06+.084*lift,.028*cos(seconds*1.32))
-    head.rotation.set(.135-.089*lift+.132*drink-.086*say*beat,
+    head.rotation.set(.135-.089*lift+.073*drink-.096*sip.pitch*lift-.086*say*beat,
       (.116*sin(seconds*1.86)+.052)*(1-lift),-.027+.026*beat)
     for(const index of look.gaze)joints[index].rotation.x-=.18*lift*(1-drink)
     speak(joints,look,say,seconds)
@@ -66,7 +68,7 @@ export function teaBreak(joints,sides,look,reach){
     // Pin the near edge of the glass to the lip in chest space. Invert
     // the forearm after solving the elbow, keeping the glass upright on
     // the way up. No scene matrix reads, including during vehicle exits.
-    orientation.setFromEuler(angle.set(.025+.48*drink,0,0))
+    orientation.setFromEuler(angle.set(.025+.36*drink+.12*sip.raise*lift,0,0))
     rim.set(0,look.woman?.029:.026,look.woman?-.098:-.103)
       .applyQuaternion(head.quaternion).add(head.position)
     rim.sub(offset.set(0,.04,.031).applyQuaternion(orientation))

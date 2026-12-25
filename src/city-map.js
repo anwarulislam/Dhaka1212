@@ -278,7 +278,7 @@ export function cityMap(canvas,info,g){
   const [west,north,east,south]=city.data.bounds
   const scaleMin=.048
   let x=clamp(g.pos.x,-1300,500),z=clamp(g.pos.z,north+4140,south-4310),scale=.144
-  let drag,click,needDraw=false,route=g.waypoint?city.route(g.pos,g.waypoint):[]
+  let drag,click,needDraw=false,route=g.waypoint?g.transit?.path?.()||g.alap?.busPath?.()||city.route(g.pos,g.waypoint):[]
   const $=id=>view.querySelector('#'+id)
   const shops=g.shops?.sites||[],flagships=shops.filter(s=>s.primary)
   const byId=new Map(shops.map(s=>[s.id,s]))

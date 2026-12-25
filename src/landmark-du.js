@@ -348,9 +348,10 @@ function tsc(b){
     for(const z of [-7.7,7.7])quad(b,r(inner,z),r(outer,z),top(outer,z),top(inner,z),slab)
     for(let j=1;j<=7;j++)b.box(s*span*j,13.69,0,.23,.05+j*.17,13.45,slab)
   }
+  studentArcade(b,span)
   b.sign(0,2.96,6.45,10.82,.87,'ছাত্র-শিক্ষক কেন্দ্র · ঢাকা বিশ্ববিদ্যালয়',0x213d54,ivory)
   b.sign(-17.25,1.99,5.95,4.39,1.08,'জনতা ব্যাংক',0x25507b,ivory)
-  b.sign(12.32,3.05,6.36,4.28,.91,'চলচ্চিত্র সংসদ',0x86492b,ivory)
+  b.sign(12.32,2.536,6.568,4.28,.81,'চলচ্চিত্র সংসদ',0x86492b,ivory)
   b.sign(2,2.71,-6.47,7.5,.96,'ঢাকা বিশ্ববিদ্যালয়  •  টি এস সি',0x184541,ivory,pi)
   // Brick vault seen from the lawn. The roof is a parabola extruded on
   // its axis, with a deep overhang and visible fascia at both gable ends.
@@ -659,4 +660,92 @@ function doyel(b){
       }
     }
   })
+}
+
+// Student-built noticeboards, ceramic murals and folded concrete brise-soleil
+// tucked inside the TSC grid. The shaded entrance and both gallery floors
+// retain the same clearances as the walkable collision plan.
+function studentArcade(b,span){
+  const cool=0x226e80,hot=0xb84027,deep=0x193f45,gold=0xf2ae42
+  const scripts=['আবৃত্তি  •  আজ সন্ধ্যা ৬টা','ছবি উৎসব','বিতর্ক  /  নবীনবরণ','পাঠচক্র','নাট্য উৎসব','রক্তদান কর্মসূচি']
+  // Alpona petals and an original sunrise-and-river composition. Use
+  // flat triangles for the coloured inlays rather than extra materials.
+  function river(s,x,z){
+    b.with(x,0,z,0,()=>{
+      b.box(0,.136,0,4.43,.98,.065,deep,'tile')
+      const at=(i,h,d=.039)=>[(i-8)*.27,h+.045*Math.sin(i*.84+s),d]
+      for(let i=0;i<16;i++){
+        for(let j=0;j<3;j++){
+          const h=.248+j*.071
+          quad(b,at(i,h),at(i+1,h),at(i+1,h+.052),at(i,h+.052),[cool,ivory,clay][j])
+        }
+        const t=pi*2*i/16,u=t+pi/8
+        const petal=(a,r)=>[s*1.26+Math.sin(a)*r,.757+Math.cos(a)*r,.046]
+        b.tri(petal(t,0),petal(t,.246),petal(u,.246),gold)
+        b.tri(petal(t,.246),petal(t+.18,.336),petal(u,.246),i%2?ivory:hot)
+      }
+      const a=(x,y)=>[x*s,y,.049]
+      quad(b,a(-1.52,.55),a(.51,.55),a(.19,.416),a(-1.25,.416),charcoal)
+      b.tri(a(-.48,1.04),a(-1.2,.59),a(-.48,.59),hot)
+      b.tri(a(-.45,1.04),a(.23,.59),a(-.45,.59),ivory)
+      for(let i=-5;i<=5;i++)b.box(i*.392,.14,.052,.011,.965,.003,0x97765c)
+    })
+  }
+  for(const s of sides){
+    const x=s*20.9
+    // Recessed projecting shade blades cap each of the two upper galleries.
+    for(const y of [7.05,10.86]){
+      b.box(x,y,5.82,28.9,.117,1.87,0xd6d4c6,'stone')
+      b.box(x,y-.052,6.688,28.92,.19,.144,ivory)
+      for(let i=0;i<6;i++){
+        const u=s*(i+1.5)*span
+        b.box(u,y-.093,5.49,1.8,.065,.11,0xffdfa2,'light')
+      }
+    }
+    if(b.distant)continue
+    for(let i=0;i<6;i++){
+      const u=s*(i+1.5)*span
+      if(i%2===0)river(s,u,5.701)
+      else{
+        b.box(u,.159,5.688,4.361,.935,.04,deep,'tile')
+        for(let j=-4;j<=4;j++){
+          const left=[u+j*.486-.23,.612,5.71],right=[u+j*.486+.23,.612,5.71]
+          b.tri(left,right,[u+j*.486,.261,5.71],j%2?cool:hot)
+          b.tri(right,left,[u+j*.486,.957,5.71],j%2?ivory:gold)
+        }
+      }
+      b.box(u,3.484,6,4.62,.13,1.01,stone,'stone')
+      b.box(u,3.4,6.294,2.4,.107,.121,0xffde9e,'light')
+      if(i===1||i===4){
+        b.box(u+1.41,1.29,6.12,1.49,1.79,.087,bronze,'wood')
+        for(let k=0;k<3;k++){
+          const label=scripts[(i+k+(s>0?1:3))%6]
+          b.sign(u+1.41,1.44+k*.491,6.171,1.34,.433,label,[hot,deep,cool][k],ivory)
+        }
+      }
+      for(const y of [5.1,8.93]){
+        for(let q=-1;q<=1;q++)b.box(u+q*1.29,y,5.374,.071,1.81,1.33,0xc9cfbc,'plaster',s*.39)
+      }
+    }
+    // Prints stitched to the inner reveals at either side of the passage.
+    const face=-s*pi/2
+    b.with(s*6.453,0,-1.29,face,()=>{
+      b.box(0,.713,0,5.22,1.83,.076,bronze,'wood')
+      for(let i=-2;i<=2;i++){
+        const tint=[0x244a41,0x9c352b,0x343c73,0x82476e,0xb77932][i+2]
+        b.box(i*1.014,.78,.044,.972,1.669,.034,ivory)
+        b.sign(i*1.014,1.84,.076,.931,.566,scripts[i+2],tint,ivory)
+        for(let j=0;j<6;j++)b.box(i*1.014,1.061+j*.11,.075,.76-.063*((i+4+j)%3),.04,.015,j===0?tint:bronze)
+      }
+    })
+  }
+  for(let i=-2;i<=2;i++){
+    const z=i*2.35
+    b.box(0,3.477,z,12.81,.19,.25,0x989b8c)
+    for(const s of sides)b.box(2.91*s,3.366,z,2.72,.094,.15,0xffdda4,'light')
+  }
+  b.room(0,0,0,12.91,3.7,11,3,.78)
+  b.sign(-2.26,2.695,-4.8,4.39,.59,'← ক্যাফেটেরিয়া',deep,ivory)
+  b.sign(2.28,2.695,-4.8,4.39,.59,'মিলনায়তন →',deep,ivory)
+  for(const x of [-4.38,0,4.38])b.box(x,3.255,-4.8,.045,.42,.041,steel)
 }

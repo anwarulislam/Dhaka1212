@@ -94,6 +94,9 @@ export function streetBall(g,scene,actors,{free,hit}){
       p.y+=velocity.y*h
       ball.rotation.x-=velocity.z*h*.95
       ball.rotation.z+=velocity.x*h*.95
+      if(!contact&&g.market?.hit(p,Math.atan2(-velocity.x,-velocity.z),velocity.length())){
+        contact=true;velocity.multiplyScalar(-.24);velocity.y=1.1
+      }
       if(!contact&&p.y>base+.17){
         for(const actor of crowd){
           if(!actor.visible||!actor.parent||actor.userData.protected)continue

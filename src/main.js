@@ -1,4 +1,5 @@
 import './style.css'
+import {desktopRenderer,graphicsOptions,displayQuality,selectQuality} from './render-profile.js'
 import {Mixer} from './audio.js'
 
 const $=id=>document.getElementById(id)
@@ -21,6 +22,8 @@ const paths={
 function icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[name]+'</svg>'}
 document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon))
 const mixer=new Mixer(),settings=Object.assign({volume:80,music:65,voices:95,mute:false,quality:'High',weather:'Dynamic',subtitle:'English',camera:'Chase'},JSON.parse(localStorage.getItem('dhaka-settings')||'{}'))
+const desktop=desktopRenderer()
+selectQuality(settings,displayQuality(settings),desktop)
 let game,screen='menu',dialog='',selected=0
 const menuButtons=[...$('choices').children]
 const fonts=Promise.all([document.fonts.load('400 300px Anton'),document.fonts.load('800 60px "Noto Sans Bengali"','বাংলা')])
@@ -168,7 +171,8 @@ function panel(name){
     body='<nav>'+button('resume','Resume','play',true)+(game.outings?button('activities','Activities','map'):'')+(!game.onBoat&&!game.onTrain&&!game.heist.busy&&!game.viewfinder&&!game.takeover.busy?button('photo','Photo mode','camera'):'')+button('map','City map','map')+button('phone','Phone','phone')+button('settings','Settings & controls','gear')+button('menu','Main menu','back')+'</nav>'
   }else if(name==='settings'){
     wide=true
-    body='<div class="grid">'+[['volume','Master volume'],['music','Music volume'],['quality','Graphics',['Performance','High','Ultra']],['weather','Weather',['Dynamic','Sunset','Monsoon','Night','Daylight']],['festival','Festival',['Calendar','Ramadan','Eid','Boishakh','Eid-ul-Adha','Book Fair','Hartal','Cricket']],['subtitle','Subtitles',['English','বাংলা']],['camera','Camera',['Chase','Wide','Hood','Cockpit','First person']],['voices','Voice volume'],['mute','Sound',['On','Muted']]].map(([k,label,opt])=>'<label>'+label+(opt?'<select id="'+k+'">'+opt.map(v=>'<option '+((k==='mute'?(settings.mute?'Muted':'On'):settings[k])===v?'selected':'')+'>'+v+'</option>').join('')+'</select>':'<input id="'+k+'" type="range" min="0" max="100" value="'+settings[k]+'">')+'</label>').join('')+'</div><small>Controls</small><div class="grid">'+keys.map(([k,v])=>'<div class="instruction">'+v+'<kbd>'+k+'</kbd></div>').join('')+'</div>'
+    body='<div class="grid">'+[['volume','Master volume'],['music','Music volume'],['quality','Graphics',graphicsOptions(desktop)],['weather','Weather',['Dynamic','Sunset','Monsoon','Night','Daylight']],['festival','Festival',['Calendar','Ramadan','Eid','Boishakh','Eid-ul-Adha','Book Fair','Hartal','Cricket']],['subtitle','Subtitles',['English','বাংলা']],['camera','Camera',['Chase','Wide','Hood','Cockpit','First person']],['voices','Voice volume'],['mute','Sound',['On','Muted']]].map(([k,label,opt])=>'<label>'+label+(opt?'<select id="'+k+'">'+opt.map(v=>'<option '+((k==='mute'?(settings.mute?'Muted':'On'):k==='quality'?displayQuality(settings):settings[k])===v?'selected':'')+'>'+v+'</option>').join('')+'</select>':'<input id="'+k+'" type="range" min="0" max="100" value="'+settings[k]+'">')+'</label>').join('')+'</div><small>Controls</small><div class="grid">'+keys.map(([k,v])=>'<div class="instruction">'+v+'<kbd>'+k+'</kbd></div>').join('')+'</div>'
+    if(desktop)body=body.replace('<small>Controls</small>','<p>Ultra+ · 4096 px shadows, sharper wet reflections, longer street detail and contact shading. For powerful desktop GPUs.</p><small>Controls</small>')
     if(screen==='menu'&&localStorage.getItem('dhaka-story'))body+='<button class="option" data-id="restart">Restart story</button>'
   }else if(name==='restart'){
     title='Start over?';body='<p>This replaces your story checkpoint. Your settings will stay the same.</p><nav>'+button('new','Start new story','play',true)+button('settings','Cancel','back')+'</nav>'
@@ -180,7 +184,11 @@ function panel(name){
     body=game.feed()+'<nav>'+(game.delivery?button('cancelJob','Cancel delivery','close'):'')+button('call','Call a connection','phone',true)+button('resume','Back to the street','back')+'</nav>'
   }
   sheet.innerHTML='<div class="sheet '+(wide?'wide':'')+'"><header><div><small>DHAKA &nbsp;1212</small><h2>'+title+'</h2></div><button class="round" aria-label="Back" data-id="back">'+icon('close')+'</button></header>'+body+'</div>'
-  sheet.querySelectorAll('input,select').forEach(el=>el.oninput=()=>{settings[el.id]=el.id==='mute'?el.value==='Muted':el.type==='range'?+el.value:el.value;applySettings()})
+  sheet.querySelectorAll('input,select').forEach(el=>el.oninput=()=>{
+    if(el.id==='quality')selectQuality(settings,el.value,desktop)
+    else settings[el.id]=el.id==='mute'?el.value==='Muted':el.type==='range'?+el.value:el.value
+    applySettings()
+  })
   if(name==='map'&&game.city)sheet.firstChild.classList.add('atlasSheet')
   if(name==='map')game.drawMap($('cityMap'),$('mapInfo'))
   sheet.querySelectorAll('button[data-id]').forEach(btn=>btn.onclick=()=>{
@@ -222,7 +230,7 @@ window.addEventListener('keydown',e=>{
     if(game.shops?.inside||game.bazaar?.inside||game.footTalk?.active||game.fitting?.active){game.input(code,true);return}
     if((game.takeover.busy||game.roofHop?.active)&&code!=='Escape')return
     if(game.ferry?.active&&code!=='Escape'){game.input(code,true);return}
-    if(game.transit?.riding&&code!=='Escape'){if(['KeyC','KeyE'].includes(code))game.input(code,true);return}
+    if((game.transit?.riding||game.friend?.riding)&&code!=='Escape'){if(['KeyC','KeyE'].includes(code))game.input(code,true);return}
     if(code==='KeyL')game.photo.start()
     else if(code==='Escape')panel('pause')
     else if(code==='KeyM')panel('map')

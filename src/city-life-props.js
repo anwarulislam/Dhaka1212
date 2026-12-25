@@ -97,6 +97,7 @@ export function createStreetProps(scene,city,graph){
   const glowPositions=new T.BufferAttribute(new Float32Array(72*3),3)
   const glowMesh=new T.Points(new T.BufferGeometry().setAttribute('position',glowPositions),glow)
   glowMesh.frustumCulled=false;scene.add(glowMesh)
+  scene.userData.streetLamps=glowMesh
   const displayNames=streetNames(scene),all=[]
   function instances(batch,material,n,cast=false){
     const geo=batch instanceof Batch?batch.geometry():batch

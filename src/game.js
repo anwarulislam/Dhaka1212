@@ -73,7 +73,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   const walkable=(x,z)=>{
     if(!metro)return accessible(x,z,9.97)&&!obstructed(x,z,g.closed,.26)
     if(g.transit?.onPlatform)return g.transit.walkable(x,z)
-    if(g.outings?.blocked?.(x,z))return false
+    if(g.moholla?.blocked(x,z)||g.outings?.blocked?.(x,z))return false
     const y=g.landmarks.height(x,z)
     if(y!==undefined)return y!==null
     return g.pos.y<.64&&(g.ferry?.walkable(x,z)||!!g.city.surface(x,z,2.44)||cricketGround(x,z)||g.city.footpaths.canStand(x,z))
@@ -99,10 +99,17 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.friend=createFriend(g,scene)
     g.happenings=createParaEvents(g,scene)
     g.alap=createAlap(g,scene)
+    const {createMarketPhysics}=await import('./market-physics.js')
+    g.market=createMarketPhysics(g,scene)
+    const {createBusStands}=await import('./bus-stands.js')
+    g.stands=createBusStands(g,scene,panel)
+    const [{createMoholla},{createPoth}]=await Promise.all([import('./moholla.js'),import('./poth.js')])
+    g.moholla=createMoholla(g,scene);g.poth=createPoth(g,scene,renderer)
     g.prompt=()=>{
       if(g.takeover.busy)return null
+      if(g.friend.lift.prompt())return g.friend.lift.prompt()
       if(g.alap.busy)return g.alap.prompt()
-      const offer=g.happenings.prompt()||g.landmarks.prompt?.()
+      const offer=g.stands.prompt()||g.poth.prompt()||g.moholla.prompt()||g.market.prompt()||g.happenings.prompt()||g.landmarks.prompt?.()
       if(offer)return offer
       const job=g.outings.prompt()
       if(job)return job
@@ -114,7 +121,12 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       return choice?['F',choice.label]:null
     }
     g.interact=()=>{
+      if(g.friend.lift.prompt())return g.friend.lift.interact()
       if(g.alap.busy)return g.alap.interact()
+      if(g.stands.prompt())return g.stands.interact()
+      if(g.poth.prompt())return g.poth.interact()
+      if(g.moholla.prompt())return g.moholla.interact()
+      if(g.market.prompt())return g.market.interact()
       if(g.happenings.prompt())return g.happenings.interact()
       if(g.landmarks.prompt?.())return g.landmarks.interact()
       if(g.outings.prompt())return g.outings.interact()
@@ -163,7 +175,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     c.obj.userData.setRider(true);c.obj.userData.setPersona(g.persona)
     c.rig.visible=true
   }
-  function unmount(){
+  function unmount(animate=false){
     motorCamera(driven,cam,{active:false})
     if(Math.abs(g.speed)>1){
       g.exiting=true
@@ -192,6 +204,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.pos.set(spot.x,0,spot.z);g.alert('On foot  ·  WASD to move  ·  J to punch',2.4)
     if(door)g.camYaw=g.yaw=door.yaw
     if(metro)g.lastRide=driven
+    if(animate)g.takeover.transition?.(driven,false,g.pos,g.yaw)
     driven=null;g.type='foot';g.body=foot;g.speed=0
   }
   g.mountVehicle=mount;g.playerActors=actors
@@ -244,6 +257,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.saveWallet()
   }
   g.fastTravel=point=>{
+    if(g.friend?.riding)return g.alert('Leave your friend’s vehicle with E')
     if(g.alap?.busy)return g.alert('End your route in Alap · P')
     if(g.roofHop?.active)return false
     g.outings?.stand()
@@ -327,6 +341,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     mixer.update(settings,g,true)
   }
   g.reset=(story,choice)=>{
+    g.market?.reset();g.moholla?.reset();g.poth?.reset()
     g.friend?.close();g.happenings?.reset();g.alap?.reset()
     if(driven)motorCamera(driven,cam,{active:false})
     if(g.onBoat)disembark()
@@ -351,9 +366,15 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   g.input=(code,down)=>{
     if(g.heist.busy){g.heist.input(code,down);return}
     if(g.ferry?.active){g.ferry.input(code,down);return}
+    if(g.friend?.riding){
+      if(down&&code==='KeyC')g.friend.lift.view()
+      if(down&&code==='KeyE')g.friend.lift.leave()
+      return
+    }
     if(!down){g.keys.delete(code);return}
     if(g.roofHop?.active)return
     if(g.knockedOut||g.takeover.busy)return
+    if(['KeyE','KeyF','KeyG','KeyJ','KeyX','KeyY','KeyZ','KeyC','Digit1','Digit2','Digit3'].includes(code))g.takeover.cancelTransition?.()
     if(g.fitting?.active)return g.fitting.input(code)
     if(g.bazaar?.inside)return g.bazaar.input(code)
     if(g.footTalk?.active)return g.footTalk.input(code)
@@ -400,12 +421,12 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(code==='KeyH')mixer.effect('horn')
     if(code==='KeyR')g.recover()
     if(code==='KeyF'){
-      if(driven)unmount()
+      if(driven)unmount(true)
       else {
         if(metro&&g.takeover.start())return
         const car=g.nearCar()
         if(!car)return g.alert('Move closer to a parked vehicle')
-        traffic.parked.splice(traffic.parked.indexOf(car),1);mount(car);g.takeover.mounted(car)
+        traffic.parked.splice(traffic.parked.indexOf(car),1);g.takeover.transition?.(car,true,g.pos,g.yaw);mount(car);g.takeover.mounted(car)
       }
     }
     if(code==='KeyC'&&g.type==='foot'){
@@ -424,6 +445,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   }
   function crash(v,trafficHit){
     if(v<5||g.immunity>0)return
+    g.poth?.crash(v,trafficHit)
     g.rally?.impact()
     g.immunity=1.15;g.shake=Math.min(.15,v*.008);mixer.effect('crash')
     if(metro&&driven&&driven.type!=='rickshaw'&&v>=11){
@@ -432,6 +454,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       g.outings?.recordRide(driven)
       if(driven.damage>.45)g.alert('Engine damaged  ·  Visit Mirpur Motors')
     }
+    if(metro&&driven?.type==='bike'&&v>=12&&!g.alap?.riding&&!g.outings?.busy&&!g.rally?.active)g.takeover.accident?.(driven,v)
     if(v>=9&&trafficHit){
       g.heat=Math.min(3,g.heat+1);g.rep+=25;g.pursuit=0
       g.post(characters[g.persona].name+' • A traffic collision goes viral. +25 followers.')
@@ -470,7 +493,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
         if(first())g.yaw=g.camYaw
         else g.yaw+=delta(g.yaw,heading)*(1-Math.exp(-dt*23))
       }else if(rot){g.yaw=g.camYaw;heading=g.yaw}
-      const target=moving?(boost?((g.energyUntil>g.time?8.3:6.8)*(g.perks?.includes('roadwork')?1.1:1)):2.55)*(g.blocking?.58:1):0
+      const target=moving?(g.poth?.carrying?1.8:boost?((g.energyUntil>g.time?8.3:6.8)*(g.perks?.includes('roadwork')?1.1:1)):2.55)*(g.blocking?.58:1):0
       g.speed=lerp(Math.abs(g.speed),target,1-Math.exp(-dt*(moving?16:32)))
       if(g.speed<.01)g.speed=0
     }
@@ -481,10 +504,10 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     const roadWidth=(driven?8.07:10.18)-radius
     const open=(X,Z)=>{
       if(g.transit?.onPlatform)return g.transit.walkable(X,Z)
-      if(driven&&metro&&g.city.strikeBlocked){
+      if(driven&&metro&&(g.city.strikeBlocked||g.city.constructionBlocked)){
         const a=g.city.surface(X,Z)
-        if(a&&a.t>.25&&a.t<.75&&g.city.strikeBlocked(a.edge)){
-          if(!(g.warningUntil>g.time)){g.alert('Hartal · Follow the diversion');g.warningUntil=g.time+3}
+        if(a&&a.t>.25&&a.t<.75&&(g.city.strikeBlocked?.(a.edge)||g.city.constructionBlocked?.(a.edge))){
+          if(!(g.warningUntil>g.time)){g.alert(g.city.constructionBlocked?.(a.edge)?'Road works · Follow the diversion':'Hartal · Follow the diversion');g.warningUntil=g.time+3}
           g.speed=0;return false
         }
       }
@@ -530,7 +553,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     }
     if(driven){
       driven.yaw=g.yaw;driven.rig.rotation.y=g.yaw
-      if(g.exiting&&Math.abs(g.speed)<=1)unmount()
+      if(g.exiting&&Math.abs(g.speed)<=1)unmount(true)
     }else if(metro){
       g.pos.y=g.transit?.platformHeight??g.landmarks.height(g.pos.x,g.pos.z)??(g.city.surface(g.pos.x,g.pos.z,0)?0:(g.ferry?.walkable(g.pos.x,g.pos.z)||g.city.surface(g.pos.x,g.pos.z,2.44))?.13:-.02)
     }else{
@@ -550,7 +573,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
         a.userData.conditions?.({dt,rain:g.rain,ground:metro?floorAt:null,firstPerson:first()})
         a.userData.travel(walkDistance,dt,g.time)
         a.userData.activity?.({time:g.time,dt,seat:g.seat?.height??(g.seat?.45:null),
-          carry:g.delivery||g.alap?.carrying?'parcel':g.alap?.pack==='none'?null:g.alap?.pack||(g.outings?.carryingBag?'bag':null),
+          carry:g.poth?.carrying||g.delivery||g.alap?.carrying?'parcel':g.alap?.pack==='none'?null:g.alap?.pack||(g.outings?.carryingBag||g.shops?.carryingBag?'bag':null),
           eat:g.eatAt!=null&&g.time-g.eatAt<3?g.time-g.eatAt:null})
       }
       const npc=friends[i]
@@ -571,6 +594,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   }
   let elevation=0,canopyX=Infinity,canopyZ=Infinity
   const canopies=[]
+  let busObstacles=[],probeX=Infinity,probeZ=Infinity,busOffset=0
   function camera(dt){
     const slow=g.type==='foot',bus=g.type==='bus'
     const hood=!slow&&settings.camera==='Hood',wide=settings.camera==='Wide'
@@ -595,7 +619,25 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
         for(let u=.32;u<distance;u+=.17)if(!free(u)){distance=Math.max(.36,u-.15);height=Math.min(height,1.59+distance*.18);break}
       }else while(distance>1.18&&!free(distance)){distance-=.24;height+=.027}
     }
-    const shoulder=slow&&!hood?(g.fighting?.93:.55):0
+    // Keep a light pole out of the middle of the passenger view. Reuse
+    // the already-streamed pole centres instead of casting into the city.
+    if(bus&&metro&&!hood&&!cab&&g.city.streetProps){
+      if((p.x-probeX)**2+(p.z-probeZ)**2>36){
+        busObstacles=[];probeX=p.x;probeZ=p.z
+        for(const edge of g.city.nearby(p.x,p.z,28))for(const a of g.city.streetProps(edge)){
+          if(a.type==='pole'||a.type==='tree')busObstacles.push(a)
+        }
+      }
+      let amount=0
+      for(const a of busObstacles){
+        const x=a.x-p.x,z=a.z-p.z,n=x*dx+z*dz,k=x*dz-z*dx
+        if(n<3.9||n>distance+1.5||Math.abs(k)>1.85)continue
+        const move=Math.sign(-k||1)*(1.85-Math.abs(k))*Math.min(1.8,distance/n)
+        if(Math.abs(move)>Math.abs(amount))amount=move
+      }
+      busOffset=lerp(busOffset,amount,1-Math.exp(-dt*9))
+    }else busOffset=0
+    const shoulder=slow&&!hood?(g.fighting?.93:.55):busOffset
     if(!hood){height+=tilt*distance*.55;distance*=Math.cos(tilt*.68)}
     if(slow&&metro&&p.y<.45&&g.city.streetProps&&height>1.76){
       // A street cart's canopy is lower than the chase camera. Cache a
@@ -688,6 +730,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     render(g,g.photo.focus)
     renderer.toneMappingExposure=exposure
   },()=>{
+    g.takeover.cancelTransition?.()
     if(driven){motorCamera(driven,cam,{active:false,passenger:!!g.alap?.riding});driven.rig.visible=true}
     else {
       actors.forEach((actor,i)=>actor.visible=i===g.persona)
@@ -751,8 +794,12 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     }
     environment(dt)
     if(metro){
+      if(g.friend.riding){
+        g.friend.update(dt,cam)
+        if(g.friend.riding){updateWorld(dt,g);hud(dt);mixer.update(settings,g,true);render(g);return}
+      }
       const riding=g.transit?.riding||g.ferry?.active
-      g.happenings.update(dt);g.alap.update(dt)
+      g.stands.update();g.happenings.update(dt);g.alap.update(dt)
       g.outings.update(dt)
       if(riding&&(g.transit?.riding||g.ferry?.active)){
         actors.forEach(a=>a.visible=false)
@@ -785,7 +832,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.progress(dt)
     people(dt);camera(dt);g.rally?.camera(cam);g.takeover.camera(cam)
     effects(dt,g,driven);updateWorld(dt,g);g.combat.update(dt);g.roofHop?.pose(actors[g.persona]);if(g.seat&&!g.seat.bench)g.outings.seated(actors[g.persona]);g.takeover.update(dt)
-    g.friend?.update(dt,cam);g.alap?.streetChat(dt);g.footTalk?.update(dt);g.shops?.street(dt,driven);hud(dt)
+    g.poth?.update(dt);g.moholla?.update(dt);g.market?.update(dt);g.friend?.update(dt,cam);g.alap?.streetChat(dt);g.footTalk?.update(dt);g.shops?.street(dt,driven);hud(dt)
     mixer.update(settings,g,true)
     render(g)
   }

@@ -4,9 +4,11 @@ import {shadows} from './human-occlusion.js'
 import * as T from 'three'
 import {HumanMesh,tailoredMaterial,mix,smooth,sat,PI,cos,sin} from './human-geometry.js'
 import {actorPresence} from './actor-presence.js'
+import {settleDriver} from './actor-boarding.js'
 import {walkCycle,runCycle} from './actor-motion.js'
+import {gaitSample} from './actor-capture.js'
 import {actorActivity} from './actor-activity.js'
-import {armFall} from './actor-fall.js'
+import {limbFall} from './actor-fall.js'
 import {freedomPose} from './freedom-motion.js'
 import {rigFace,skinFace,relaxFace,speak} from './human-expression.js'
 import {gaitClock,gaitFeet,guardFeet,dismount} from './locomotion.js'
@@ -143,7 +145,7 @@ function capturedArm(arm,elbow,phase,s,run,amount){
   arm.rotation.z+=amount*.56*channel(2)
   elbow.rotation.x=mix(elbow.rotation.x,channel(1)-.064,amount*.68)
 }
-function pose(joints,sides,look,phase,speed,travel,time,turn=0,feet=null){
+function pose(joints,sides,look,phase,speed,travel,time,turn=0,feet=null,row){
   const run=smooth(2.55,3.93,speed),sprint=run*travel,rest=1-travel
   const pace=sat(speed/2.55),effort=smooth(3.4,7.2,speed)
   const clock=time+look.id*.781
@@ -167,7 +169,14 @@ function pose(joints,sides,look,phase,speed,travel,time,turn=0,feet=null){
   const twist=(.11+.019*pace+.043*run)*cos(phase-.075+.42*run)*travel
   hips.position.set(sway,.899+rest*.003*breath+travel*(height-.899),rest*.009*shift)
   hips.rotation.set(0,twist+.066*bodyLanguage*rest,roll)
-  gaitFeet(joints,sides,look,phase,speed,travel,run,feet)
+  const capture=travel>.001?gaitSample(row,phase,run):null
+  if(capture){
+    hips.position.y+=capture[0]*travel*.42
+    hips.position.x+=capture[2]*travel*.19
+    hips.rotation.y+=travel*(capture[6]*.29-.43*twist)
+    hips.rotation.z+=travel*capture[5]*.48
+  }
+  gaitFeet(joints,sides,look,phase,speed,travel,run,feet,capture)
   // The thorax counter-rotates the pelvis while the eyes stay on course.
   const lean=turn*(.049+.104*travel+.053*sprint)
   const pitch=.032+rest*(.017*bodyLanguage+.008*shift)+travel*(.014+.038*pace+.078*run+.066*effort)+drive*.092
@@ -181,6 +190,12 @@ function pose(joints,sides,look,phase,speed,travel,time,turn=0,feet=null){
   head.rotation.set(pitch*.78-.013+.012*rest*cos(clock*1.38)+.017*travel*sin(2*phase-1.15),
     .86*twist+.168*turn+rest*(glance+.045*sin(clock*.657)+.022*bodyLanguage)+.62*travel*(1-run)*glance,
     -lean*.82-weight*.67+.018*rest*sin(clock*.849)+.022*travel*sin(phase-.72))
+  if(capture){
+    chest.rotation.x-=capture[1]*.66*travel
+    chest.rotation.z+=(capture[4]*.58-capture[5]*.34)*travel
+    head.rotation.x+=(capture[1]-capture[3])*.6*travel
+    head.rotation.z-=capture[4]*.54*travel
+  }
   relaxFace(joints,look,time)
   if(look.tail){
     const [tie,end]=look.tail
@@ -291,7 +306,7 @@ function reach(upper,elbow,hand,s,x,y,z,strength,flared){
 const wristTarget=new T.Vector3(),spine=new T.Quaternion()
 function fightPose(joints,sides,look,{
   guard=0,block=0,wind=0,strike=0,hook=0,side=-1,hit=0,fall=0,walk=0,step=0,lunge=.20,
-  time=0,parry=0,rising=false
+  time=0,parry=0,rising=false,boxing=null
 }={}){
   const weight=Math.max(guard,hit,fall)
   if(!weight)return
@@ -320,6 +335,12 @@ function fightPose(joints,sides,look,{
     mix(chest.rotation.z,-.095*side*strike+.16*side*hit+.031*bob,weight)*(1-fall))
   head.rotation.set(mix(head.rotation.x,.058+.119*strike-.084*block+.345*hit,weight)-fall*.252,
     mix(head.rotation.y,-twist*.85+.366*side*hit,weight),head.rotation.z*(1-weight))
+  if(boxing){
+    hips.rotation.y-=side*boxing.turn*.28*base
+    chest.rotation.z+=side*boxing.shoulder*.18*base
+    chest.rotation.x-=boxing.lean*.52*base
+    head.rotation.y+=side*boxing.turn*.31*base
+  }
   if(planted>.001)guardFeet(joints,sides,look,planted,step,block,lunge,fall)
   const w=look.w
   for(const {s,arm,elbow,wrist,knuckle,tips,thumb} of sides){
@@ -329,7 +350,7 @@ function fightPose(joints,sides,look,{
     // Aim at a common target in front of the character. The shoulder pivots
     // into a cross, while the hook travels around the opponent's guard.
     const x=s*(mix((.166-.068*tuck)*w,.039-.096*hook,go)+.127*pull+.219*arc+.161*hit)
-    const y=1.401+.017*tuck+.077*go-.108*pull-.179*hit-.063*parry+.007*bob
+    const y=1.401+.017*tuck+.077*go-.108*pull-.179*hit-.063*parry+.007*bob+(lead&&boxing?.arm?boxing.arm*.23:0)
     const z=-.349+(s===1?.067:0)-.045*tuck-.473*go+.102*pull-step*lunge+.029*parry
     wristTarget.set(x,y,z).sub(hips.position).applyQuaternion(spine.copy(hips.quaternion).invert())
       .sub(chest.position).applyQuaternion(spine.copy(chest.quaternion).invert())
@@ -427,7 +448,11 @@ export function createWalker(index=0,{portrait=false,campus=false}={}) {
   group.userData.eyeHeight=(look.woman?1.61:1.617)*look.scale
   const presence=actorPresence(group,mesh,joints,look)
   if(look.hero){
-    group.userData.handle=state=>freedomPose(joints,sides,look,reach,state)
+    group.userData.board=settleDriver.bind(null,joints,sides,look,reach)
+    group.userData.handle=state=>{
+      group.userData.motion.state=state.kind
+      freedomPose(joints,sides,look,reach,state)
+    }
     group.userData.handsUp=time=>{
       joints[2].rotation.x-=.125
       for(const {arm,elbow,wrist,s,knuckle,tips} of sides){
@@ -469,8 +494,9 @@ export function createWalker(index=0,{portrait=false,campus=false}={}) {
   group.userData.fight=motion=>{
     group.userData.impact?.(motion)
     fightPose(joints,sides,look,motion)
+    if(motion?.guard||motion?.hit)group.userData.motion.state=motion.hit?'hit':motion.strike?'strike':motion.wind?'wind':motion.block?'block':'guard'
     if(motion?.fall>0){
-      balance??=armFall(joints,sides)
+      balance??=limbFall(joints,sides)
       balance(poseTime,motion)
       group.userData.motion.state=motion.rising?'recover':'fall'
     }else if(balance)balance=null
@@ -483,12 +509,13 @@ export function createWalker(index=0,{portrait=false,campus=false}={}) {
   }
   // Conversations, tea and in-place gait previews have no steering input.
   // Both the skeleton and garment shader need a finite turn in those poses.
+  const row=new Float32Array(13)
   const move=(phase,speed,amount,time,turn=0,feet=null)=>{
     poseTime=time
     tea?.hide()
     activity?.hide()
     presence(phase,speed,amount,time,turn,feet)
-    pose(joints,sides,look,phase,speed,amount,time,turn,feet)
+    pose(joints,sides,look,phase,speed,amount,time,turn,feet,row)
     if(group.userData.motion.firstPerson){
       for(const {s,arm,elbow,wrist} of sides){
         const stride=amount*s*cos(phase)

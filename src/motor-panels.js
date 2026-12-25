@@ -110,7 +110,7 @@ export function createPanels(car,motor){
   const spindle=new T.Vector3(x,y,z),axis=new T.Vector3(0,-Math.sin(tilt),Math.cos(tilt))
   const hinge=new T.Vector3()
   const pose={doors:0,windows:0,boot:0,bonnet:0}
-  const sources=[chassis,lamps,motor.fork].filter(Boolean).map(mesh=>[mesh,mesh.geometry])
+  const sources=[chassis,lamps,motor.fork,motor.livery].filter(Boolean).map(mesh=>[mesh,mesh.geometry])
   let broken,pieces,side=1,additions
   function remove(){
     if(!pieces)return
@@ -158,7 +158,7 @@ export function createPanels(car,motor){
     }
   }
   function update(dt,open,inside,steer){
-    let moving=false
+    let moving=!!motor.entryAngle
     if(sedan)for(const key in pose){
       const target=open[key]?1:0
       const step=dt*(key==='windows'?1.52:2.18)
@@ -185,11 +185,12 @@ export function createPanels(car,motor){
     pivot(pieces.boot,hinge.set(0,.968,1.639),xAxis,-1.283*fraction('boot'))
     for(const s of [-1,1]){
       const name=s<0?'left':'right',door=pieces[name]
-      pivot(door,hinge.set(s*.84,.51,-.98),yAxis,s*motor.doorAngle)
+      const angle=1.034*Math.max(doors,motor.entrySide===s?motor.entryAngle:0)
+      pivot(door,hinge.set(s*.84,.51,-.98),yAxis,s*angle)
       for(const suffix of ['Glass','Rear']){
         const window=pieces[name+suffix]
         window.material=glass.material;window.visible=lower<.96
-        if(suffix==='Glass')pivot(window,hinge,yAxis,s*1.034*doors)
+        if(suffix==='Glass')pivot(window,hinge,yAxis,s*angle)
         window.scale.y=1-lower;window.position.y=.869*lower
       }
     }

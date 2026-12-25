@@ -1,3 +1,5 @@
+import {makeExpress} from './intercity.js'
+import {linePath} from './bus-network.js'
 import {rivalETA,checkPassengers} from './transit-compete.js'
 import {automobile} from './traffic.js'
 import {dist} from './routes.js'
@@ -15,6 +17,8 @@ const near=(g,stop)=>dist(g.pos,stop)<11
 
 export function createTransit(g,scene,cam){
   const stations=stationsFor(g.city)
+  const express=makeExpress(g,scene,cam)
+  const atRail=()=>g.landmarks.current?.id==='kamalapur-rail'
   const camera=trainCamera(scene,cam),queue=riders(scene)
   let job,ride,platform,showTrain,seq=0
   const terminus=sign=>sign>0?stations.at(-1):stations[0]
@@ -56,6 +60,7 @@ export function createTransit(g,scene,cam){
     return g.type==='foot'&&dist(s.gate,g.pos)<5?s:null
   }
   function options(){
+    if(express.active)return [card('rail-arrive','Finish journey','Arrive at Cox’s Bazar')]
     if(platform)return platformOptions()
     if(ride)return [
       card('rail-camera',ride.exterior?'Inside the train':'Outside the train','C  ·  Switch between a window seat and a tracking shot.'),
@@ -77,7 +82,7 @@ export function createTransit(g,scene,cam){
       card('rail-'+stop.index,stop.name+'  ·  '+pay(ticketFare(s.index,stop.index)),
         s.name+' → '+stop.bn+'  ·  '+Math.abs(s.index-stop.index)+(Math.abs(s.index-stop.index)===1?' stop':' stops')+'  ·  Single ticket')
     ):[card('metro','Metro Rail  ·  MRT 6','Visit '+closest().name+' ticket desk. Ride between Shewrapara and Pallabi.')]
-    return [...tickets,card('metro-platform','MRT 6  ·  Walk the platform',
+    return [atRail()?card('express','কক্সবাজার এক্সপ্রেস · ৳165','Board from Kamalapur · C for four views · E for arrival'):card('express-visit','Kamalapur · Cox’s Bazar Express','Visit the station, then board from Transport or the ticket desk.'),...tickets,card('metro-platform','MRT 6  ·  Walk the platform',
       'Take the lift at '+closest().name+'. Watch the train arrive and walk to the open doors.'),
       card('shift-bus','লোকাল বাস  ·  Local bus','Take a four-stop shift. Pull over for passengers and earn cash for each stop.'),
       ...['bike','cng','rickshaw'].map(type=>card('shift-'+type,transportTypes[type]+'  ·  মামা, যাবেন?',
@@ -112,7 +117,7 @@ export function createTransit(g,scene,cam){
     moveToGate(at)
     g.banner(at.name,'MRT 6  ·  '+at.bn)
   }
-  function view(){if(ride)ride.exterior=!ride.exterior}
+  function view(){if(express.active)return express.view();if(ride)ride.exterior=!ride.exterior}
   function railUpdate(dt){
     const r=ride
     r.t+=dt
@@ -138,11 +143,12 @@ export function createTransit(g,scene,cam){
     const stop=job.stops[job.index]
     g.waypoint=stop;g.target=stop;g.pathTime=0
   }
-  function start(type){
+  function start(type,selected){
     const bus=type==='bus',sample=++seq
     const all=[...g.traffic.parked,...g.traffic.drivers.filter(c=>c.active)]
     if(g.type!=='foot')all.push(g.body)
-    const run=streetRun(g.city,g.pos,type,g.yaw,sample,p=>all.every(c=>dist(c.pos,p)>(c.l*.5+(bus?6:2.3))))
+    const clear=p=>all.every(c=>dist(c.pos,p)>(c.l*.5+(bus?6:2.3)))
+    const run=bus?g.city.busNetwork.pickRun(g.pos,clear,selected):streetRun(g.city,g.pos,type,g.yaw,sample,clear)
     if(!run){g.alert('No free pickup bay here. Try a larger road.');return}
     const {x,z,yaw}=run.start
     g.clearKeys()
@@ -157,12 +163,15 @@ export function createTransit(g,scene,cam){
     }
     g.immunity=1.8
     const guest=guests[(sample-1)%guests.length]
-    job={type,guest,vehicle:g.body,stops:run.stops,index:0,load:0,group:bus?2:1,
+    if(bus){
+      g.body.service=run.run.board;g.body.obj.userData.setBusService?.(g.body.service)
+    }
+    job={type,guest,run:run.run,vehicle:g.body,stops:run.stops,index:0,load:0,group:bus?2:1,
       state:'pickup',revenue:0,comfort:100,announced:false,boarded:0,lastSpeed:0,
       fare:quoteFare(type,run.stops[1].metres,sample,g.rain),asked:false}
     job.rivalAt=g.time+rivalETA(job);job.nextCue=g.time+2
     marker()
-    g.banner(bus?'Local bus  ·  লোকাল বাস':guest+'  ·  '+transportTypes[type],
+    g.banner(bus?run.run.board.bn+' · '+run.run.board.name+' → '+run.run.board.to:guest+'  ·  '+transportTypes[type],
       'Stop at the first marker and press E',2.6)
     if(bus){
       const district=g.city.district(g.pos)
@@ -170,6 +179,7 @@ export function createTransit(g,scene,cam){
     }
   }
   function boarding(){
+    job.vehicle.obj.userData.setBusDoors?.(true)
     job.state='board';job.boarded=0
     g.speed=0;g.clearKeys()
   }
@@ -192,6 +202,7 @@ export function createTransit(g,scene,cam){
     boarding()
   }
   function select(id){
+    if(express.active){if(id==='rail-arrive')express.arrive();return}
     if(ride){if(id==='rail-camera')view();else if(id==='rail-arrive')alight(ride.to);return}
     if(platform){
       if(id==='platform-exit')cancel()
@@ -202,6 +213,8 @@ export function createTransit(g,scene,cam){
     }
     if(!canWork(g)||(!job&&g.outings?.busy)){g.alert('Finish your current job or lose the police first.');return}
     if(job){if(id==='driver-current')marker();else negotiate(id);return}
+    if(id==='express-visit')return g.fastTravel(g.landmarks.byId.get('kamalapur-rail').target)
+    if(id==='express'&&atRail()){g.toFoot();return express.start()}
     if(id==='metro-platform')return boardPlatform(closest())
     if(id==='metro'){
       const station=closest()
@@ -213,18 +226,20 @@ export function createTransit(g,scene,cam){
     if(id.startsWith('shift-')&&Object.hasOwn(transportTypes,id.slice(6)))start(id.slice(6))
   }
   function cancel(){
+    if(express.active){express.reset();return}
     if(ride){alight(ride.from,true);return}
     if(platform){
       const stop=platform.station
       leavePlatform();moveToGate(stop)
       return
     }
+    job?.vehicle.obj.userData.setBusDoors?.(false)
     queue.clear()
     if(g.waypoint?.transit)g.waypoint=null
     if(g.target?.transit)g.target=null
     job=null;g.pathTime=0
   }
-  function reset(){camera(null);ride=null;leavePlatform();cancel();seq=0}
+  function reset(){express.reset();camera(null);ride=null;leavePlatform();cancel();seq=0}
   function deliver(){
     const bus=job.type==='bus'
     const tip=round((bus?120:job.rate*.38)*job.comfort/100)
@@ -239,6 +254,7 @@ export function createTransit(g,scene,cam){
     g.banner(title,'Earned '+pay(amount)+'  ·  Tip '+pay(tip),3.45)
   }
   function boarded(){
+    job.vehicle.obj.userData.setBusDoors?.(false)
     const bus=job.type==='bus'
     if(bus){
       g.playLine?.('conductor',[2,3,4][job.index%3])
@@ -254,6 +270,7 @@ export function createTransit(g,scene,cam){
     marker()
   }
   function prompt(){
+    if(express.active)return ['E','Arrive at Cox’s Bazar']
     if(platform){
       if(platform.exit(g.pos))return ['E','Take the lift to street level']
       if(ready())return ['E','Board toward '+terminus(platform.sign).name]
@@ -270,6 +287,7 @@ export function createTransit(g,scene,cam){
     return ['E',job.state==='drop'?'Drop off '+job.guest:'Agree a fare']
   }
   function interact(){
+    if(express.active)return express.arrive()
     if(platform){
       if(platform.exit(g.pos))return cancel()
       if(ready())return g.openActivities('transit')
@@ -290,6 +308,7 @@ export function createTransit(g,scene,cam){
     }
   }
   function objective(){
+    if(express.active)return express.hint
     if(platform){
       const [u,v]=platform.local(g.pos.x,g.pos.z)
       if(platform.exit(g.pos))return 'Lift  ·  E to exit  ·  G for platform options'
@@ -303,10 +322,11 @@ export function createTransit(g,scene,cam){
     if(g.body!==job.vehicle)return 'Return to your '+transportTypes[job.type]+' or cancel in Activities.'
     if(job.state==='board')return 'Passengers boarding. Hold at the kerb.'
     const suffix='  ·  Comfort '+round(job.comfort)+'%'
-    if(job.type==='bus')return 'Local bus '+(job.index+1)+'/4 · '+(job.state==='drop'?'Finish at E':job.group+' waiting · '+(job.missed?'Rival arrived':Math.max(0,Math.ceil(job.rivalAt-g.time))+'s lead'))+suffix
+    if(job.type==='bus')return job.run.board.name+' · '+job.stops[job.index].name+' '+(job.index+1)+'/4 · '+(job.state==='drop'?'Finish at E':job.group+' waiting · '+(job.missed?'Rival arrived':Math.max(0,Math.ceil(job.rivalAt-g.time))+'s lead'))+suffix
     return job.state==='drop'?job.guest+'  ·  '+pay(job.rate)+' fare  ·  E to drop off'+suffix:'Pick up '+job.guest+' and press E to negotiate.'
   }
   function update(dt){
+    if(express.active)return express.update(dt)
     if(ride)railUpdate(dt)
     if(platform){
       platform.advance(dt)
@@ -347,10 +367,16 @@ export function createTransit(g,scene,cam){
     }
     queue.update(job,g)
   }
-  return {options,select,prompt,interact,update,cancel,reset,view,
+  function startBus(run,stop){
+    if(!canWork(g)||g.outings.busy||job||ride||platform||g.alap.busy||g.landmarks.remote||g.seat||g.pos.y>.5)return 'Finish your activity and return to the street'
+    start('bus',run?{run,stop}:null)
+    if(!job)return 'No open bay here · try another stop'
+  }
+  return {options,select,prompt,interact,update,cancel,reset,view,startBus,
+    path:()=>job?.run&&job.stops[job.index]===g.waypoint?linePath(job.run,g.pos,g.waypoint):null,
     walkable:(x,z)=>!!platform&&platform.walkable(x,z),
     get platformHeight(){return platform?platformHeight:undefined},
     get onPlatform(){return !!platform},
-    get active(){return !!(ride||job||platform)},get riding(){return !!ride},
+    get active(){return !!(ride||job||platform||express.active)},get riding(){return !!ride||express.active},get express(){return express.active},
     get objective(){return objective()},get train(){return ride||platform}}
 }

@@ -1,6 +1,7 @@
 // Public street elevations and hand-built interiors, in metres. The long axes
 // follow the hospital and madrasa wings in the offline Dhaka footprint data.
 import {pharmacy,spiceHall,archive} from './landmark-rooms.js'
+import {attar,marketLane,shade,plantedPot} from './old-dhaka-craft.js'
 const iron=0x495354, white=0xf6f3e1, cream=0xe1d9c3, stone=0xb0a999, green=0x145642,
   ruby=0xad2531, brass=0xd4ab61, ochre=0xf6c458, leaf=0x64814a, ink=0x213637, brown=0x703e2d
 const sides=[-1,1],pi=Math.PI
@@ -10,7 +11,7 @@ export const sites=[
   {id:'alia',name:'Dhaka Alia',bn:'সরকারি মাদ্রাসা-ই-আলিয়া',
    x:-564,z:4081,yaw:-.271,w:112,d:58,spawn:[0,28.2],meet:[2,20],build:alia},
   {id:'chawk',name:'Chawk Bazar',bn:'চকবাজার',
-   x:-460,z:4887.3,yaw:1.464,w:47,d:82,spawn:[-7,38],meet:[-4.5,35],build:chawk}
+   x:-460,z:4887.3,yaw:1.464,w:47,d:82,spawn:[-7,38],meet:[-4.5,35],build:chawk,weathered:true}
 ]
 
 function crowd(b,list){
@@ -518,16 +519,26 @@ function stand(b,x,z,i,yaw=0,label=shopNames[i%shopNames.length],food=''){
     b.box(0,2.7,.51,.74,.091,.16,0xffdfaa,'light')
   })
 }
-function merchantHouse(b,x,z,rot,i,count=3){
+function merchantHouse(b,x,z,rot,i,count=3,open=false){
   b.with(x,0,z,rot,()=>{
     const tint=[0xd7a582,0xd4cec1,0xa9a47c,0xd1927b,0xc89b67][i%5]
-    b.solid(0,0,-3.8,7.43,3.6*count,7.6,tint,i%3?'plaster':'brick')
-    b.box(0,0,.069,6.68,3.31,.18,ink,'darkglass')
-    b.box(0,2.47,.2,7.13,1.07,.32,cloth[i%6])
-    b.sign(0,2.48,.38,7,1.04,shopNames[i%10],cloth[i%6],white)
-    for(let j=0;j<9;j++){
-      const x=(j-4)*.674
-      for(let k=0;k<4;k++)b.box(x,.21+.54*k,.218,.614,.46,.21,cloth[(k*j+i+2)%6])
+    const start=open?3.6:0
+    b.solid(0,start,-3.8,7.43,3.6*count-start,7.6,tint,i%3?'plaster':'brick')
+    if(open)attar(b)
+    else{
+      b.box(0,0,.069,6.68,3.31,.18,ink,'darkglass')
+      b.box(0,2.47,.2,7.13,1.07,.32,cloth[i%6])
+      b.sign(0,2.48,.38,7,1.04,shopNames[i%10],cloth[i%6],white)
+      for(let j=0;j<9;j++){
+        const x=(j-4)*.674
+        for(let k=0;k<4;k++)b.box(x,.21+.54*k,.218,.614,.46,.21,cloth[(k*j+i+2)%6])
+      }
+      if(!b.distant&&i%3)shade(b,0,2.54,.23,7,1.23,cloth[i%6],i%2)
+    }
+    if(!b.distant){
+      b.box(3.26,.14,.24,.094,count*3.63,.101,0x8b7464,'metal')
+      for(let f=1;f<count;f++)b.box(3.26,3.6*f+.28,.24,.172,.095,.169,iron,'metal')
+      if(i%2)plantedPot(b,-1.36,3.854,.64,1.254)
     }
     for(let f=1;f<count;f++){
       const y=f*3.6
@@ -605,11 +616,12 @@ function kiteWorkshop(b){
 }
 const lightGold=0xffcf72
 function chawk(b){
-  b.box(0,-.07,0,46.9,.15,81.8,0x807164,'plaster')
+  b.box(0,-.07,0,46.9,.15,81.8,0x807164,'stone')
+  marketLane(b)
   masjid(b)
   for(let i=0;i<6;i++)merchantHouse(b,-18.75+7.5*i,-32.8,0,i,3+i%4)
   for(let i=0;i<4;i++)merchantHouse(b,-15,-28.7+i*7.44,pi/2,6+i,4+i%3)
-  for(let i=0;i<3;i++)merchantHouse(b,14.9,20.72+i*7.4,-pi/2,i+3,3+i%3)
+  for(let i=0;i<3;i++)merchantHouse(b,14.9,20.72+i*7.4,-pi/2,i+3,3+i%3,i===1)
   // Walkable warehouse roof. The flight is clear of the market counters below.
   spiceHall(b)
   b.box(15,4.62,-6.9,15.4,.18,34.15,stone)

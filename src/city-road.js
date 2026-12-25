@@ -1,3 +1,5 @@
+import {pavingMaterial,roadFittings,utilityMaterial} from './city-road-fittings.js'
+import {renderProfile} from './render-profile.js'
 import {floodLayer} from './monsoon.js'
 import * as T from 'three'
 import {assetUrl} from './assets.js'
@@ -22,15 +24,15 @@ function set(object,geo){
 }
 // Stream one complete replacement at a time. Retain the old road surface
 // while generating the next one so curbs, markings and asphalt swap together.
-export function* districtMesh(city,centre){
-  const deck=new Batch(),marks=new Batch(),paving=new Batch(),rail=new Batch()
+export function* districtMesh(city,centre,profile=renderProfile({})){
+  const deck=new Batch(),marks=new Batch(),paving=new Batch(),rail=new Batch(),fittings=new Batch()
   const junctions=new Set(),distances=[]
   let stepCount=0
-  for(const edge of city.nearby(centre.x,centre.z,315)){
+  for(const edge of city.nearby(centre.x,centre.z,profile.roadRadius+9)){
     if(++stepCount%6===0)yield
     const {start:a,end:b,length:l,rank}=edge,w=edge.width*.5
     const depth=projection(centre.x,centre.z,edge).distance
-    if(depth>306)continue
+    if(depth>profile.roadRadius)continue
     const u=edge.dx/l,v=edge.dz/l
     const pt=(s,t,y)=>[a.x+u*s-v*t,y,a.z+v*s+u*t]
     const surface=(batch,s,t,i,j,y,col)=>batch.quad(pt(s,i,y),pt(s,j,y),pt(t,j,y),pt(t,i,y),col)
@@ -75,6 +77,7 @@ export function* districtMesh(city,centre){
       const k=Math.max(0,Math.min(1,(qx*e.dx+qz*e.dz)/(e.length**2)))
       return (qx-k*e.dx)**2+(qz-k*e.dz)**2<(e.width*.5+.36)**2
     })
+    if(depth<profile.details)roadFittings(fittings,pt,edge,start,l-end,free)
     const style=districtStyle((a.x+b.x)*.5,(a.z+b.z)*.5)
     const n=Math.ceil(l/(depth<90?1.32:4)),step=l/n
     for(const side of [-1,1]){
@@ -88,7 +91,7 @@ export function* districtMesh(city,centre){
           :((i+edge.id)%2?0x363e40:0xebbd6c)
         const shade=[0x81776b,0x82796e,0x897e70,0x84796d][(i*3+edge.id)%4]
         surface(paving,s,e,t,out,.128,style==='gulshan'?(i%2?0xc2c1ba:0xbec0ba):style==='old'?(i%3?0x937461:0xa0846e):style==='mirpur'?0xb29981:shade)
-        if(depth<95){
+        if(depth<profile.details){
           paving.quad(pt(s,t,-.06),pt(s,t,.14),pt(e,t,.14),pt(e,t,-.06),tint)
           surface(paving,s,e,t,t+side*.18,.14,tint)
           surface(paving,s,s+.016,t,out,.134,0x332e2a)
@@ -126,7 +129,7 @@ export function* districtMesh(city,centre){
   yield
   const markings=marks.geometry()
   yield
-  return {geo,sidewalk,markings,railing:rail.geometry()}
+  return {geo,sidewalk,markings,railing:rail.geometry(),fittings:fittings.geometry()}
 }
 function terrain(scene,city,maps){
   const field=mesh(scene,new T.MeshLambertMaterial({color:0x80705a,map:maps[0]}))
@@ -176,7 +179,7 @@ export function cityRoads(scene,city,[sky,...maps]){
   const marks=mesh(scene,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,opacity:.63,depthWrite:false}))
   const grit=maps[2].clone()
   grit.repeat.set(1,1);grit.needsUpdate=true
-  const walk=mesh(scene,new T.MeshLambertMaterial({vertexColors:true,map:grit,color:new T.Color(1.6,1.6,1.6),side:T.DoubleSide}))
+  const walk=mesh(scene,pavingMaterial(grit)),access=mesh(scene,utilityMaterial())
   const bank=mesh(scene,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
   const land=terrain(scene,city,maps),metro=createMetro(scene,grit),cricket=createCricket(scene,grit)
   const waterOnRoad=floodLayer(scene,city,maps[1])
@@ -184,10 +187,10 @@ export function cityRoads(scene,city,[sky,...maps]){
   return (dt,g)=>{
     const rain=weather(dt,g),p=g.pos
     const delta=centre?(p.x-centre.x)**2+(p.z-centre.z)**2:Infinity
-    const jumped=delta>74**2
+    const jumped=delta>74**2||centre?.plus!==!!g.settings.ultraPlus
     if(jumped||!pending&&delta>46**2){
-      const target={x:p.x,z:p.z}
-      pending={target,build:districtMesh(city,target)}
+      const target={x:p.x,z:p.z,plus:!!g.settings.ultraPlus}
+      pending={target,build:districtMesh(city,target,renderProfile(g.settings))}
     }
     let refresh=false
     if(pending){
@@ -197,7 +200,7 @@ export function cityRoads(scene,city,[sky,...maps]){
       do{
         const {value,done}=pending.build.next()
         if(done){
-          set(asphalt.road,value.geo);set(marks,value.markings)
+          set(asphalt.road,value.geo);set(marks,value.markings);set(access,value.fittings)
           set(walk,value.sidewalk);set(bank,value.railing)
           centre=pending.target;pending=null;refresh=true
           break
@@ -206,6 +209,7 @@ export function cityRoads(scene,city,[sky,...maps]){
     }
     land(centre,g.time,refresh);metro(dt,g);cricket(dt,g)
     waterOnRoad(g)
-    asphalt(g.time,Math.max(rain,g.clock.wet*.7),g.settings.quality)
+    access.visible=g.settings.quality!=='Performance'
+    asphalt(g.time,Math.max(rain,g.clock.wet*.7),g.settings.quality,g.settings.ultraPlus,rain)
   }
 }

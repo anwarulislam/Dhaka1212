@@ -138,3 +138,16 @@ export function findBag(g,walker){
     if(best)return best
   }
 }
+
+// All twelve lines map verbatim to the eleven street voice reels. Topic
+// labels and the English subtitle are UI, never substituted speech.
+const districtTopics={
+  old:[['চকবাজার','Chawk queues'],['শাঁখারীবাজার','Old lanes'],['ঘুড়ি','Rooftop kites']],
+  mirpur:[['ক্রিকেট','Cricket'],['দশ নম্বর','Mirpur 10'],['বেনারসি পল্লি','Sari shopping']],
+  gulshan:[['কফি','Cafés'],['লেক','The lake'],['অফিস','Rush hour']],
+  central:[['ফার্মগেট','Farmgate buses'],['টিএসসি','TSC tea'],['কারওয়ান বাজার','Kawran Bazar']]
+}
+export function districtStories(pos){
+  const id=districtStyle(pos.x,pos.z)
+  return districtTopics[id].map(([bn,name],i)=>({bn,name,line:streets[id][i]}))
+}

@@ -16,15 +16,17 @@ Adaptations for DHAKA 1212 include character-specific sculpting, mesh
 extraction, retopology, shading, hand pose, skinning, and game LODs. The
 hair, facial details, wardrobe, props and procedural poses are generated locally.
 
-Walk and run arm animation
+Character animation
 
 The data used in this project was obtained from mocap.cs.cmu.edu.
 The database was created with funding from NSF EIA-0196217.
 
-Carnegie Mellon University Graphics Lab recordings 02_01 (walk) and
-02_03 (run/jog), via the 60 Hz source skeleton conversion by codepawl.
-The game uses phase-aligned, quantized shoulder and elbow curves from
-one stride of each recording, retargeted by scripts/bake-actor-motion.mjs.
+Carnegie Mellon University Graphics Lab recordings 02_01 (walk),
+02_03 (run/jog), 02_05 (punch), 143_18 (sit down and get up),
+79_42 (eating soup) and 13_09 (drink), via the 60 Hz source skeleton
+conversion by codepawl. The game uses short retargeted, quantized
+movement curves with authored hand and foot contacts. Regeneration
+scripts are scripts/bake-actor-motion.mjs and scripts/bake-actor-body.mjs.
 CMU permits inclusion in commercial products and prohibits direct resale
 of the motion data, including converted data.
 

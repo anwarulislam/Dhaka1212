@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {shopping} from './poth-market.js'
+import {station,stations} from './poth-state.js'
 import {personKey,restorePerson,routine} from './para-life.js'
 import {districtStyle} from './district.js'
 import {campusGear} from './human-campus.js'
@@ -82,6 +84,7 @@ export function createCrowd(scene,city,graph,random){
     }
   }
   function assign(w,p,t,sign,wait=0){
+    shopping(w,false)
     w.t=t;w.path=p;w.dir=sign;w.wait=wait
     w.shelter=null;w.seek=w.cover=w.shield=0;w.hurt.clear()
     w.gear(false,false,false)
@@ -98,6 +101,7 @@ export function createCrowd(scene,city,graph,random){
     w.body.userData.setVariant?.(seed)
     local.key=personKey(local)
     local.scheduleAt=-1;local.seedStreet=seed
+    if(!p.half&&p.length>8)local.stations=stations(seed,p.length)
     local.portrait=enabled=>{
       local.umbrella=w.cover>.62
       w.body.userData.detail(enabled||w.detail)
@@ -192,6 +196,7 @@ export function createCrowd(scene,city,graph,random){
   function advance(w,dt,g){
     const b=w.body,p=w.path,x=b.position.x,z=b.position.z
     if(b.userData.engaged){
+      shopping(w,false)
       w.engaged=true;w.pace=0;w.gear(false,false,false)
       w.shelter=null;w.cover=w.shield=0
       return
@@ -200,19 +205,30 @@ export function createCrowd(scene,city,graph,random){
     const pain=w.hurt.advance(dt)
     const local=b.userData.local
     if(g.clock&&local.scheduleAt<g.time){
-      local.routine=routine(local.id,local.seedStreet,g.clock)
+      const next=routine(local.id,local.seedStreet,g.clock)
+      if(local.routine!==next){
+        const changed=local.routine!=null
+        local.routine=next
+        local.bought=next==='Shopping'&&local.seedStreet%2===0
+        local.doneAt=undefined
+        local.stop=station(local)
+        if(changed)w.wait=0
+      }
       local.scheduleAt=g.time+2
     }
-    if(!p.half&&!w.returning&&!local.waiting&&local.routine==='At home'&&d2(g.pos,b.position)>29**2&&!pain&&!b.userData.witness){
+    const atDoor=local.stop!=null&&Math.abs(local.stop-w.t)<.21
+    if(!p.half&&!w.returning&&!local.waiting&&local.routine==='At home'&&(atDoor||local.stop==null||d2(g.pos,b.position)>56**2)&&d2(g.pos,b.position)>29**2&&!pain&&!b.userData.witness){
       b.visible=false;return
     }
-    if(!p.half&&!w.returning&&(local.waiting||local.pauseUntil>g.time)&&!(b.userData.witness?.until>g.time)){
+    shopping(w,false)
+    if((!p.half||local.cameraUntil>g.time)&&!w.returning&&(local.waiting||local.pauseUntil>g.time)&&!(b.userData.witness?.until>g.time)){
       w.pace=0
       const lookAt=local.listening||g.pos
       const yaw=Math.atan2(x-lookAt.x,z-lookAt.z)
       b.rotation.y+=delta(b.rotation.y,yaw)*(1-Math.exp(-dt*7.2))
       b.userData.travel(0,dt,g.time+w.i,w.i*.149)
       b.userData.streetPose(g.time+w.i,w.cover,w.shield,pain,w.hurt.side,delta(b.rotation.y,yaw),!!pain)
+      if(local.cameraUntil>g.time)recording(b,{until:local.cameraUntil},g.time)
       return
     }
     // Someone who was struck remembers even after returning to their route.
@@ -250,6 +266,20 @@ export function createCrowd(scene,city,graph,random){
       }
     }else if(!w.returning){
       w.wait-=dt
+      if(!react&&!reacting&&!rain&&local.stop!=null){
+        if(atDoor){
+          // Face the shopfront while collecting an order. Shift workers
+          // keep making short trips between their post and the corner.
+          shelterYaw=Math.atan2(-p.dz*p.side,p.dx*p.side)
+          if(local.routine==='At home')w.wait=1
+          else if(!local.doneAt)local.doneAt=g.time+(local.routine==='Meal break'?17:9+local.seedStreet%7)
+          else if(g.time>=local.doneAt){
+            if(local.routine==='Shopping')local.bought=true
+            local.doneAt=local.stop=undefined
+          }
+          if(local.doneAt)w.wait=1
+        }else if(w.wait<=0)w.dir=Math.sign(local.stop-w.t)
+      }
       if(w.wait<=0){
         const ahead=q=>(q.x-b.position.x)*p.dx*w.dir+(q.z-b.position.z)*p.dz*w.dir
         if((d2(g.pos,b.position)<.98**2&&ahead(g.pos)>.05)||(p.half&&passing(w,g))){
@@ -310,6 +340,7 @@ export function createCrowd(scene,city,graph,random){
       b.userData.streetPose(g.time+w.i,w.cover,w.shield,pain,w.hurt.side,focus,wary)
     }
     if(call)recording(b,incident,g.time)
+    else if(!wary&&local.bought&&w.cover<.1&&d2(g.pos,b.position)<34**2)shopping(w,true)
   }
   function update(dt,g,edges,jump){
     game=g

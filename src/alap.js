@@ -1,3 +1,5 @@
+import {worldSaves} from './world-saves.js'
+import {busGuide} from './bus-guide.js'
 import {createAddaGames} from './adda-games.js'
 import {createPara,itinerary} from './para-world.js'
 import {bank,bondName,food,jobs,trades,transact,unitRate,remember,regionKey} from './para-life.js'
@@ -10,6 +12,7 @@ import './alap.css'
 
 const apps=[
   ['calls','আলাপ','Calls','#52daad','M5 3h4l1 5-2 2q1 4 6 6l2-2 5 1v4q0 2-3 2C10 21 3 14 3 6q0-3 2-3'],
+  ['moholla','পাড়া','Neighbourhood','#f0b579','M3 10L12 3L21 10V21H3ZM9 21V14H15V21M5 8V3H8V6'],
   ['msg','বার্তা','Messages','#79c2ff','M3 4h18v13H9l-6 4V4m5 5h8m-8 4h5'],
   ['feed','আড্ডাবুক','Addabook','#b4a0fc','M12 8a3 3 0 1 0 0-.01M8 21v-4q0-6 4-6t4 6v4zM5 9v6M19 9v6'],
   ['news','২৪ ঘণ্টা','News','#ff9e72','M3 4h15v16H3zm15 4h3v10q0 2-2 2M7 9h7m-7 4h7m-7 3h4'],
@@ -23,6 +26,7 @@ const apps=[
   ['trade','ব্যবসা','Businesses','#5dd8c5','M5 11v9h14v-9M2 10l2-6h16l2 6q-3 4-5 0-3 4-5 0-3 4-5 0-3 4-5 0'],
   ['games','খেলা','Games','#ddabfa','M6 7h12q2 0 3 6t-2 6l-4-4H9l-4 4q-4 0-2-6t3-6M8 10v4m-2-2h4m6-1h.1m2 2h.1'],
   ['city','শহর','Explore','#8cd5f3','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15'],
+  ['saves','সংরক্ষণ','Saves','#f2c386','M4 3H16L21 8V21H3V3H4M7 3V9H15V3M7 21V13H17V21'],
   ['kit','সঙ্গী','My kit','#f9a5a3','M9 5V3h6v2M4 20V11q0-6 8-6t8 6v9zM8 20v-5h8v5M9 10h6'],
   ['auto','গাড়ি','Controls','#a2dac3','M3 12a9 9 0 1 1 18 0 9 9 0 1 1-18 0M3 10l9 3 9-3m-9 3v8']
 ]
@@ -32,12 +36,15 @@ const row=(act,title,small='',right='›',disabled=false)=>'<button '+(disabled?
 const note=s=>'<p>'+escape(s)+'</p>'
 const sub=s=>'<h4>'+escape(s)+'</h4>'
 const sale=(v,state)=>Math.round(v[2]*(.69-(state.garage[v[0]]?.damage||0)*.38))
-const mapIds=['tsc','chawk','dmc','alia','sarobar','gulshan1','bashundhara-ra','uttara-sector','townhall','geneva','motijheel-bank','airport','bashundhara-city','jamuna','kamalapur-rail','farmgate-bridge','heritage-court','nsu','brac','sadar']
+const mapIds=['tatibazar','tsc','chawk','dmc','alia','sarobar','gulshan1','bashundhara-ra','uttara-sector','townhall','geneva','motijheel-bank','airport','bashundhara-city','jamuna','kamalapur-rail','farmgate-bridge','heritage-court','nsu','brac','sadar']
 const list=(xs,f)=>xs.map(f).join('')
 const menu=list(apps,([id,bn,name,color,shape])=>'<button data-id="'+id+'" aria-label="'+name+'"><i style="background:'+color+'"><svg viewBox="0 0 24 24"><path d="'+shape+'"/></svg></i><strong>'+bn+'</strong><small>'+name+'</small></button>')
 const feed=(lines)=>lines.map(note).join('')
 export function createAlap(g,scene){
   const api=createPara(g,scene)
+  const saves=worldSaves(g,row,note)
+  const buses=busGuide(g,api,{row,sub,note})
+  const busRow=row('buses','বাস রুট · Bus routes','Raida, Balaka, Victor Classic, Bihanga and BRTC','Ride / Drive')
   let sheet,close,page='',detail='',route,toast='',places,stores,gameRoom,playing=false,clips,recorder,timeout
   gameRoom=createAddaGames(g)
   let pairing='',codeText='',poll,connection=''
@@ -55,6 +62,7 @@ export function createAlap(g,scene){
   async function pair(mode){
     const {link}=g.friend
     const value=sheet.querySelector('.alap-in')?.value.trim()
+    if(mode==='offer'){toast=g.friend.lift.request();draw();return}
     if(mode==='off'){g.friend.close();pairing=codeText=toast='';return draw()}
     if(mode==='locate'){
       const point=link.other
@@ -81,7 +89,7 @@ export function createAlap(g,scene){
     if(sheet&&page==='msg'&&detail==='lan')draw()
   }
   function render(parent,exit){
-    sheet=parent;close=exit
+    buses.reset();sheet=parent;close=exit
     api.stopChat();clearInterval(poll)
     places=mapIds.map(id=>g.landmarks.byId.get(id)).filter(Boolean)
     stores=[...g.shops.sites].sort((a,b)=>distance(g.pos,a.stop)-distance(g.pos,b.stop))
@@ -103,7 +111,9 @@ export function createAlap(g,scene){
         const paste='<textarea class="alap-in" spellcheck="false" aria-label="Peer code" placeholder="Paste '+(pairing==='host'?'answer':'invitation')+' here"></textarea>'
         const out='<textarea readonly class="alap-out" aria-label="My code" spellcheck="false">'+escape(codeText)+'</textarea>'
         return sub('Two players · LAN preview')+'<p data-peer-state>'+escape(link.state)+'</p>'+
-          (link.connected?note('Go back to the street together. Look for a green name above your friend. Traffic and money stay on each device.')+row('peer:locate','Pin friend on my map','Last position','↗'):
+          (link.connected?note('Ride together by inviting a friend. They can press E near your parked vehicle. While sharing, the driver controls traffic. Each wallet stays private.')+
+            row('peer:offer',g.friend.lift.offered?'Withdraw invitation':'Offer a lift','Park, invite your friend, then return to street play')+
+            row('peer:locate','Pin friend on my map','Last position','↗'):
           note('Use the same local network. Only exchange codes with someone you trust. Codes can contain network addresses. Friends see your game position and character.')+
           (!pairing?row('peer:host','1 · Create invitation','Host creates a code and sends it privately')+sub('Or join a friend')+paste+row('peer:join','2 · Create answer'):
           pairing==='working'?note('Preparing a local connection…'):pairing==='connecting'?note('Waiting for your friend…'):
@@ -122,9 +132,9 @@ export function createAlap(g,scene){
       return row('call','মামা সিস্টেম','Ask a connection to lower your heat',g.contacts+' left')+sub('People')+(contacts||note('Say hello to a neighbour with E to add them.'))+
         sub('Local directory')+list(stores.filter(b=>!types.has(b.kind)&&types.add(b.kind)),b=>row('shop:'+b.id,b.name,b.street,nextOpening(b,c)==null?'Directions':'Closed'))
     }
-    if(page==='feed')return note(g.rep+' followers · '+api.area()+' · '+(zone?.bad>zone?.good?'Under suspicion':zone?.good?'Friendly':'New face'))+
+    if(page==='feed')return (g.poth?.photoCard?.()||'')+note(g.rep+' followers · '+api.area()+' · '+(zone?.bad>zone?.good?'Under suspicion':zone?.good?'Friendly':'New face'))+
       row('post','Check in at '+(g.landmarks.current?.name||api.area()),'Share with your in-game followers','Post')+feed([...new Set([...s.press,...g.posts])])
-    if(page==='news')return note(c.label+' · '+c.stamp+' · '+weather)+(g.happenings?.target?row('happening','Today’s gathering',event,'Route'):'')+
+    if(page==='news')return (g.poth?.photoCard?.()||'')+note(c.label+' · '+c.stamp+' · '+weather)+(g.happenings?.target?row('happening','Today’s gathering',event,'Route'):'')+
       note(c.hartal?'Hartal · Expect shop closures.':c.rain?'Wet braking distances · watch for waterlogging.':c.blackout?'Load shedding · lookout for dark crossings.':'Road desk · '+g.traffic.drivers.filter(d=>d.active).length+' moving vehicles in the surrounding streets.')+
       (g.districtPulse?sub('Neighbourhood watch')+note(g.districtPulse.crew+' · '+g.districtPulse.area+' · '+g.districtPulse.demand+' streets · Fares ×'+g.districtPulse.fare.toFixed(2)):'')+
       sub('City desk')+feed(s.press.length?s.press:g.posts)
@@ -142,14 +152,15 @@ export function createAlap(g,scene){
         row('expand:'+id,'Open another branch','More customers and storage',tk(cost*b.level),b.level===3)
         :row('open:'+id,'Start business','Includes 8 units of stock',tk(cost)))+(vendor?row('shop:'+vendor.id,'Visit local supplier',vendor.name,'↗'):'')
     }
+    if(buses.open)return buses.render()
     if(page==='ride'&&route)return note(route.name+' · '+Math.round(route.length)+' m · E to get off')+list(Object.entries(route.cost),([k,n])=>row('hireRide:'+k,fleet.find(v=>v[0]===k)[1],'Passenger ride',tk(n)))
     if(page==='city'||page==='ride'){
       const travel=page==='ride'
-      return desk+(travel&&g.waypoint&&!api.busy?row('to:map','Map pin',g.waypoint.name||'Selected destination','↗'):'')+sub(travel?'Choose your stop':'Set a walking or driving route')+
+      return desk+(travel?busRow:'')+(travel&&g.waypoint&&!api.busy?row('to:map','Map pin',g.waypoint.name||'Selected destination','↗'):'')+sub(travel?'Choose your stop':'Set a walking or driving route')+
         list(places,v=>row((travel?'to:':'dest:')+v.id,v.name,v.bn,Math.ceil(distance(v.target,g.pos))+' m'))
     }
     if(page==='food')return desk+note('Meet your courier on the street in 8 seconds. Cancelling forfeits payment.')+list(food,([id,bn,en,n,hp,sec])=>row('meal:'+id,bn+' · '+en,'+'+hp+' HP · Sprint '+sec+' s',tk(n),api.busy))
-    if(page==='work')return desk+(g.districtPulse?note(g.districtPulse.crew+' · '+g.districtPulse.demand+' · Current fares ×'+g.districtPulse.fare.toFixed(2)):'')+note(s.fares?s.fares+' shifts · '+(s.ratings/s.fares).toFixed(1)+'★ average':'Bring your vehicle. Stop at each pin and press E. Ratings reward careful, prompt driving.')+
+    if(page==='work')return desk+busRow+(g.districtPulse?note(g.districtPulse.crew+' · '+g.districtPulse.demand+' · Current fares ×'+g.districtPulse.fare.toFixed(2)):'')+note(s.fares?s.fares+' shifts · '+(s.ratings/s.fares).toFixed(1)+'★ average':'Bring your vehicle. Stop at each pin and press E. Ratings reward careful, prompt driving.')+
       list(jobs,([id,label,type,n])=>row('job:'+id,label,type,tk(n)+'+',api.busy))+
       row('activities','More work','Ambulance, reporting, trading and more')
     if(page==='home')return (state.homes.includes('chawk')?'':row('rent','Old Dhaka room','Rent until midnight',state.rentDay===day?'Visit':tk(90)))+
@@ -162,6 +173,7 @@ export function createAlap(g,scene){
         (owned?row('sellCar:'+id,'Sell '+label,'Park it before selling',tk(sale(v,state))):'')
     })
     if(page==='camera')return row('photo','Street photography','Drag to frame · F to change filter')+row('selfie','Selfie','For a pair, ask a neighbour on foot','›',g.type!=='foot'||g.seat||g.outings?.shooting)+row('clip',recorder?'Save video now':'Record 15 seconds','Gameplay only · silent WebM',recorder?'Stop':'Rec')
+    if(page==='saves')return saves.view(detail)
     if(page==='kit')return note('Best wheelie · '+s.wheelie+' m  /  Health · '+Math.ceil(g.health)+'%')+
       (s.injury?row('treat','Treat lingering injury','Health cap −'+s.injury*5+' · Improves overnight',tk(s.injury*55)):'')+
       sub('Carry on foot')+list(['backpack','luggage','bag','none'],v=>row('pack:'+v,v,'',(api.pack||'none')===v?'✓':'Equip'))
@@ -183,10 +195,16 @@ export function createAlap(g,scene){
     }
   }
   function dismiss(){
-    clearInterval(poll);g.peopleVoices.stop();gameRoom?.dismiss();playing=false;sheet=null
+    saves.reset();clearInterval(poll);g.peopleVoices.stop();gameRoom?.dismiss();g.moholla?.dismiss();playing=false;sheet=null
   }
   function back(){
     if(!page)return false
+    if(page==='saves')saves.reset()
+    if(page==='moholla'){
+      if(!g.moholla.back()){g.moholla.dismiss();page='';draw()}
+      return true
+    }
+    if(buses.open){buses.back();toast='';draw();return true}
     if(playing&&gameRoom?.back())return true
     if(playing){gameRoom.dismiss();playing=false}
     toast=''
@@ -225,9 +243,28 @@ export function createAlap(g,scene){
     toast=''
     if(key==='back'){if(!back())close();return}
     if(key==='exit')return close()
-    if(key==='today'){page=detail='';route=null;return draw()}
+    if(key==='today'){saves.reset();buses.reset();page=detail='';route=null;return draw()}
+    if(key==='buses'||buses.open){
+      toast=buses.act(key,id,go,close)||''
+      if(sheet)draw()
+      return
+    }
+    if(key==='slot'){detail=id;return draw()}
+    if(['saves','write','restore'].includes(key)){
+      page='saves';detail=''
+      saves.act(key,id,(info,choice)=>{
+        if(!sheet||page!=='saves')return
+        if(choice){close();g.reset(false,choice);g.alert('World restored');return}
+        toast=info;draw()
+      })
+      return draw()
+    }
     if(key==='lan'){detail='lan';connection=g.friend.link.connected;return draw()}
     if(key==='peer')return pair(id)
+    if(key==='moholla'){
+      page=key
+      g.moholla.render(sheet,()=>{g.moholla.dismiss();page='';draw()},close);return
+    }
     if(key==='games'){
       page=key;playing=true
       gameRoom.render(sheet,()=>{gameRoom.dismiss();playing=false;page='';draw()});return
@@ -334,6 +371,6 @@ export function createAlap(g,scene){
     if(!sheet)return
     g.saveWallet();draw(!route)
   }
-  Object.assign(api,{render,back,dismiss})
+  Object.assign(api,{render,back,dismiss,atStop(p){page='ride';buses.atStop(p);draw()}})
   return api
 }

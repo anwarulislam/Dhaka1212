@@ -189,7 +189,7 @@ function navigate(city,from,to){
       for(let it=current;it;it=it.parent)path.push(point(it.node))
       return path.concat(point(s),point(from)).reverse()
     }
-    for(const e of p.links)if(!city.flooded?.(e)&&!city.strikeBlocked?.(e))push(p===e.start?e.end:e.start,current.cost+e.length*(1+Math.max(0,2-e.rank)*.09),current)
+    for(const e of p.links)if(!city.flooded?.(e)&&!city.strikeBlocked?.(e)&&!city.constructionBlocked?.(e))push(p===e.start?e.end:e.start,current.cost+e.length*(1+Math.max(0,2-e.rank)*.09),current)
   }
   return []
 }
