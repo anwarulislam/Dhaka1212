@@ -34,16 +34,18 @@ import {streetTrades} from './street-districts.js'
 import {readSleeve} from './sleeve-story.js'
 import {newPoth} from './poth-state.js'
 import {newMoholla} from './moholla-state.js'
+import {aliases,personName} from './people-names.js'
 export function newLedger(raw={}){
   if(!raw||typeof raw!=='object')raw={}
   const state={bank:int(raw.bank),book:{},impound:{},merchants:{},zones:{},units:{},ratings:int(raw.ratings),fares:int(raw.fares),wheelie:int(raw.wheelie),
     log:[],inbox:[],press:[],lastDay:int(raw.lastDay),lastMinute:int(raw.lastMinute,1439),events:{},lease:{},loyalty:int(raw.loyalty),injury:int(raw.injury,3)}
-  for(const [key,p] of pairs(raw.book,160)){
+  for(const [key,p] of pairs(raw.book,480)){
     const id=int(p.id,10)
-    state.book[key]={id,key,heroes:int(p.heroes,7),gossip:int(p.gossip),trade:Object.hasOwn(streetTrades,p.trade)?p.trade:null,bond:int(p.bond,9),offence:['hit','tease'].includes(p.offence)?p.offence:null,
+    state.book[key]={id,key,alias:int(p.alias,aliases),heroes:int(p.heroes,7),gossip:int(p.gossip),trade:Object.hasOwn(streetTrades,p.trade)?p.trade:null,bond:int(p.bond,9),offence:['hit','tease'].includes(p.offence)?p.offence:null,
       helped:!!p.helped,greeted:!!p.greeted,day:int(p.day),sent:int(p.sent),last:text(p.last,24),area:text(p.area),
       met:int(p.met),favour:int(p.favour),anchor:Number.isFinite(p.anchor?.x)&&Number.isFinite(p.anchor?.z)?{x:p.anchor.x,z:p.anchor.z}:null}
   }
+  trimBook(state.book)
   for(const [k,v] of pairs(raw.impound,8))if(['bike','rickshaw','sedan','cng','bus'].includes(k))state.impound[k]={day:int(v.day),fine:int(v.fine,5000)}
   for(const [k,v] of pairs(raw.merchants,300))state.merchants[k]={orders:int(v.orders),day:int(v.day),bad:int(v.bad),spent:int(v.spent)}
   for(const [k,v] of pairs(raw.zones,96))state.zones[k]={good:int(v.good,99),bad:int(v.bad,99),day:int(v.day)}
@@ -74,12 +76,27 @@ export function personKey(m){
 }
 export function restorePerson(state,m){
   const p=state.book[personKey(m)]
-  if(p)for(const field of ['greeted','helped','offence','heroes','gossip'])m[field]=p[field]
+  if(p){
+    for(const field of ['greeted','helped','offence','heroes','gossip'])m[field]=p[field]
+    Object.assign(m,personName(p.id,p.alias),{alias:p.alias||0})
+  }
   return p
+}
+// The phone keeps 160 street contacts. Forget the oldest passing hello
+// first, so an afternoon of greetings can't push out a close friend.
+const limit=160
+const weight=p=>(p.bond||0)+(p.helped?3:0)+(p.offence?1:0)
+export function trimBook(book,...keep){
+  const all=Object.keys(book)
+  for(let extra=all.length-limit;extra>0;extra--){
+    let drop
+    for(const key of Object.keys(book))if(!keep.includes(key)&&(!drop||weight(book[key])<weight(book[drop])))drop=key
+    delete book[drop]
+  }
 }
 export function recordPerson(state,m,event,clock,area,pos){
   const day=clock.ordinal,key=personKey(m),data=state.book
-  const r=data[key]||{key,id:m.id,bond:0,met:0,sent:0,favour:0}
+  const r=data[key]||{key,id:m.id,alias:m.alias||0,bond:0,met:0,sent:0,favour:0}
   if(event==='hello'&&r.met!==day){r.met=day;r.bond++}
   if(event==='help')r.bond+=3
   if(event==='tease')r.bond--
@@ -91,8 +108,7 @@ export function recordPerson(state,m,event,clock,area,pos){
   r.bond=Math.max(0,Math.min(9,r.bond))
   Object.assign(r,{heroes:m.heroes||0,gossip:m.gossip||0,trade:m.area||null,greeted:m.greeted,helped:m.helped,offence:m.offence,day,last:event,area,anchor:{x:pos.x,z:pos.z}})
   delete data[key];data[key]=r
-  const keys=Object.keys(data)
-  if(keys.length>160)delete data[keys[0]]
+  trimBook(data,key,state.moholla?.guest,state.meeting?.key)
   const zone=state.zones[regionKey(area)]??={good:0,bad:0,day}
   if(event==='help')zone.good=Math.min(99,zone.good+2)
   if(event==='hit')zone.bad=Math.min(99,zone.bad+2)

@@ -1,5 +1,6 @@
 import {streetDistrict,localTrade,topicsAt} from './street-districts.js'
 import {nextOpening} from './dhaka-calendar.js'
+import {aliasFor,personName} from './people-names.js'
 
 // The names follow the same eleven wardrobe slots as createCrowd. Keep a
 // resident's memories on their route, never on the recycled skinned mesh.
@@ -35,10 +36,13 @@ export function profile(id,area){
   const [name,bn,job,...hello]=profiles[id]
   return {name,bn,job,hello,work:work[id],...localTrade(id,area)}
 }
+// A saved contact, under the name this player learnt on the street.
+export const known=p=>({...profile(p?.id??0,p?.trade),...personName(p?.id??0,p?.alias)})
 export function passerby(i,path){
   const id=residentSlot(i)
   const area=path?streetDistrict(path):undefined
-  return {id,...profile(id,area),path,seed:i,offence:null,greeted:false,gossip:0,waiting:false,helped:false,pauseUntil:0}
+  const alias=aliasFor(id,path)
+  return {id,...profile(id,area),...personName(id,alias),alias,path,seed:i,offence:null,greeted:false,gossip:0,waiting:false,helped:false,pauseUntil:0}
 }
 
 export function localNews(g,m){

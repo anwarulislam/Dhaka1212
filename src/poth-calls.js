@@ -1,4 +1,4 @@
-import {districtStories,profile} from './foot-talk-life.js'
+import {districtStories,known} from './foot-talk-life.js'
 import {remember} from './para-life.js'
 import {pocket} from './poth-state.js'
 import {streetCast,streetCue} from './people-voices.js'
@@ -23,7 +23,7 @@ export function createCalls(g){
       next=g.time+13
       const contact=callerFor(g)
       if(!contact)return
-      const s=g.ledger.poth,who=profile(contact.id,contact.trade)
+      const s=g.ledger.poth,who=known(contact)
       const home=pocket(s,contact.area)
       const stories=districtStories(contact.anchor)
       let index=(g.clock.ordinal+contact.id)%3

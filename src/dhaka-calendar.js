@@ -65,8 +65,14 @@ export function makeCalendar(epoch=Date.now()){
     return {ordinal:ord,boishakh,adha,bookFair,hartal,victory,minute,hour,rain,night:dark>.5,dark,clear:dusk,blackout,eid:eid||adha,ramadan,wet,roadFilm,friday:forecast.friday,
       stamp,season:forecast.season,label:forecast.label,sunset:forecast.sunset,festival:boishakh?'Boishakh':adha?'Eid-ul-Adha':eid?'Eid':ramadan?'Ramadan':hartal?'Hartal':victory?'Cricket':bookFair?'Book Fair':''}
   }
+  // Resume at the saved time of day. The date only moves when the save falls
+  // outside today's calendar. Returns that move in days for open stories.
   return {update,restore(ledger){
-    if(ledger?.lastDay>=origin&&ledger.lastDay<=origin+366)offset=(ledger.lastDay-origin)*1440+ledger.lastMinute
+    const from=ledger?.lastDay
+    if(!from)return 0
+    const to=from>=origin&&from<=origin+366?from:origin
+    offset=(to-origin)*1440+(ledger.lastMinute||0)
+    return to-from
   },skip(time,hour){offset+=((hour*60-(offset+time*.5)%1440)+1440)%1440},reset(){offset=870;wet=0;last=null}}
 }
 

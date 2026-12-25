@@ -1,6 +1,7 @@
 import {startingRide,condition} from './ride-condition.js'
 import {motorCamera,motorToggle,motorImpact} from './motor-controls.js'
 import {makeCalendar,weatherOptions} from './dhaka-calendar.js'
+import {resumeStories} from './story-clock.js'
 import * as T from 'three'
 import {cricketGround} from './cricket.js'
 import {createTakeover} from './takeover.js'
@@ -391,7 +392,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     traffic.reset()
     const saved=story?JSON.parse(localStorage.getItem('dhaka-story')||'null'):null
     Object.assign(g,{story,onBoat:false,viewfinder:false,evidence:null,step:0,beat:null,speed:0,yaw:0,time:0,arrest:0,heat:0,pursuit:0,radio:1,rep:120,contacts:2,cash:1250,persona:0,line:null,talkTime:0,alertTime:0,bannerTime:0,timer:0,race:0,nextTea:0,pathTime:0,waypoint:null,target:null,immunity:1,shake:0,onTrain:false,posts:['Dhaka Desk • Three childhood friends linked to the robbery at Kazi Group.','Radio 1212 • Night racing returns to Hatirjheel. Look for the chequered flag.']})
-    g.landmarks?.visit();returnPoint=null;g.shops?.reset();g.calendar?.reset();g.calendar?.restore(g.ledger);g.eatAt=null;g.clock=null;g.outings?.reset();g.fitting?.reset()
+    g.landmarks?.visit();returnPoint=null;g.shops?.reset();g.calendar?.reset();if(g.calendar)resumeStories(g.ledger,g.calendar);g.eatAt=null;g.clock=null;g.outings?.reset();g.fitting?.reset()
     if(saved)for(const key of ['step','cash','rep','contacts','persona','evidence'])g[key]=saved[key]
     if(choice)g.persona=choice.persona
     const vehicle=saved?.type&&saved.type!=='foot'?saved.type:choice?.type||'bike'

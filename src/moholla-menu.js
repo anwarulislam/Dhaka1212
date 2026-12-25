@@ -1,7 +1,7 @@
 import {courses,employees,furniture,neighbours,offers,rent,appraisal,nextService,upgrades,stockTypes,eligible} from './moholla-state.js'
 import {yard,locations,partySteps,localAt,business,motor,lease,furnishing,gathering,invite} from './moholla-play.js'
 import {trades,unitRate,settle} from './para-life.js'
-import {profile} from './foot-talk-life.js'
+import {known} from './foot-talk-life.js'
 import {homes} from './city-errands.js'
 
 const pages=[
@@ -120,7 +120,7 @@ export function neighbourhoodMenu(g){
       m.partyDay===d?line('Celebration complete','The courtyard is still open. Book another gathering tomorrow.'):
       line('Host a family gathering','Serve a tray, welcome the guests and light the lamps. Earn a connection and 30 rep.',
         button('book:wedding','Wedding · ৳120',g.cash<120)+button('book:eid','Eid · ৳45',!g.clock.eid||g.cash<45))+
-      heading('Invite a street friend')+(pals.length?many(pals,p=>line(profile(p.id,p.trade).name,profile(p.id,p.trade).job+'  ·  '+p.area,
+      heading('Invite a street friend')+(pals.length?many(pals,p=>line(known(p).name,known(p).job+'  ·  '+p.area,
         button('guest:'+p.key,guest===p.key?'Invited':'Add guest',guest===p.key))):'<p>Greet people in the street to invite someone. You can also host without a guest. Eid lunches open during Eid.</p>'))
   }
   function draw(hold=false){

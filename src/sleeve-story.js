@@ -1,3 +1,4 @@
+import {nowMinute} from './story-clock.js'
 // State survives travelling, closing a conversation, changing heroes and
 // restoring a slot. Only a specific choice or an elapsed promise advances it.
 const stages=['book','choose','ready','search','found','reunited','missed','paid']
@@ -12,7 +13,7 @@ export function readSleeve(raw){
     deadline:value(raw?.deadline),extended:!!raw?.extended,photo:!!raw?.photo,
     promise:!!raw?.promise,wearers:value(raw?.wearers)&7,clue:!!raw?.clue}
 }
-export const nowMinute=clock=>clock.ordinal*1440+Math.floor(clock.minute)
+export {nowMinute}
 export const stitchName=pattern=>pattern==='blue'?'Blue flowers':'Red vine'
 export const gate=pattern=>pattern==='blue'?'Taxi':'Bus'
 export function progress(s,action,clock,persona=0){

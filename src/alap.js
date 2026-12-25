@@ -4,7 +4,7 @@ import {busGuide} from './bus-guide.js'
 import {createAddaGames} from './adda-games.js'
 import {createPara,itinerary} from './para-world.js'
 import {bank,bondName,food,jobs,trades,transact,unitRate,remember,regionKey} from './para-life.js'
-import {profile,distance} from './foot-talk-life.js'
+import {known,distance} from './foot-talk-life.js'
 import {streetCast} from './people-voices.js'
 import {homes,fleet} from './city-errands.js'
 import {garageQuote,removeSoldRide} from './moholla-play.js'
@@ -99,9 +99,9 @@ export function createAlap(g,scene){
     page=detail=toast='';route=null;draw();poll=setInterval(refreshLink,500)
   }
   function content(){
-    const s=g.ledger,day=g.clock.ordinal,state=g.outings.portfolio,book=Object.values(s.book).reverse(),p=s.book[detail],local=profile(p?.id??0,p?.trade)
+    const s=g.ledger,day=g.clock.ordinal,state=g.outings.portfolio,book=Object.values(s.book).reverse(),p=s.book[detail],local=known(p)
     const c=g.clock,event=g.happenings?.notice||c.festival,zone=s.zones[regionKey(api.area())]
-    const contacts=list(book,r=>row('contact:'+r.key,profile(r.id,r.trade).name+' · '+r.area,profile(r.id,r.trade).job,bondName(r)))
+    const contacts=list(book,r=>row('contact:'+r.key,known(r).name+' · '+r.area,known(r).job,bondName(r)))
     const desk=api.busy?row('end',api.objective[0],api.objective[1],'End'):''
     const weather=(c.rain?'Rain':c.blackout?'Blackout':c.night?'Night':'Dry')+' · '+(event||c.season)
     if(!page)return '<div class="alap-lead"><strong>'+c.stamp+'</strong><span>'+escape(api.area())+'<small>'+escape(c.label+' · '+weather)+'</small></span></div>'+
@@ -318,9 +318,9 @@ export function createAlap(g,scene){
     if(key==='call'){close();return g.call()}
     if(key==='voice'&&p&&!p.offence){
       g.mixer.update(g.settings,g,true);g.peopleVoices.speak(streetCast[p.id],1)
-      toast=profile(p.id,p.trade).work[g.settings.subtitle==='বাংলা'?0:1]
+      toast=known(p).work[g.settings.subtitle==='বাংলা'?0:1]
     }
-    if(key==='pin'&&p?.anchor)toast=go({...p.anchor,name:profile(p.id,p.trade).name+' · '+p.area})
+    if(key==='pin'&&p?.anchor)toast=go({...p.anchor,name:known(p).name+' · '+p.area})
     if(key==='shop')toast=go(stores.find(b=>b.id===id)?.stop)
     if(key==='dest')toast=go(g.landmarks.byId.get(id)?.target)
     if(key==='happening')toast=go(g.happenings?.target)
@@ -328,8 +328,8 @@ export function createAlap(g,scene){
       if(g.cash<25)toast='Not enough cash'
       else{
         g.cash-=25;p.bond=Math.min(9,p.bond+1);p.sent=day
-        toast='Sent ৳25 to '+profile(p.id,p.trade).name
-        remember(s.log,toast);remember(s.inbox,profile(p.id,p.trade).name+' · চা আমার, বিল তোমার? Thanks for tea!')
+        toast='Sent ৳25 to '+known(p).name
+        remember(s.log,toast);remember(s.inbox,known(p).name+' · চা আমার, বিল তোমার? Thanks for tea!')
       }
     }
     if(key==='favor'&&p&&!p.offence&&p.bond>=3&&p.favour!==day){
