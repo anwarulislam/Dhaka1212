@@ -3,7 +3,8 @@
 // Runs A B, B A, A B ... on a fresh page each time, one at a time, and
 // reports each side's spread plus the change per matched pair. Give the same
 // address twice to calibrate. WARM=1 repeats every route on the same page and
-// reports only the second pass. SIZE=1920x1080 and TOUCH=3 change the page.
+// reports only the second pass. SIZE=1920x1080 and TOUCH=3 change the page,
+// THROTTLE=4 slows the page's processor. That is emulation, not a phone.
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {launch,page,record,rank,spread} from './perf-kit.mjs'
 
@@ -15,6 +16,7 @@ const browser=await launch(),runs=[]
 const one=async(side,address,route,round)=>{
   const {page:p,errors}=await page(browser,{address,quality,width,height,touch})
   try{
+    if(process.env.THROTTLE)await (await p.context().newCDPSession(p)).send('Emulation.setCPUThrottlingRate',{rate:+process.env.THROTTLE})
     if(process.env.WARM)await record(p,route)
     const r=await record(p,route)
     if(r.lost||errors.length)throw Error('The page failed: '+(errors[0]||'graphics context lost'))
@@ -57,4 +59,4 @@ for(const route of routes.split(',')){
   for(const m of ['geometries','textures','heap'])line(m,r=>r.memory[m])
 }
 mkdirSync('tmp/performance/runs',{recursive:true})
-writeFileSync(`tmp/performance/runs/${name}-${quality}.json`,JSON.stringify({a,b,quality,width,height,touch,warm:!!process.env.WARM,runs}))
+writeFileSync(`tmp/performance/runs/${name}-${quality}.json`,JSON.stringify({a,b,quality,width,height,touch,warm:!!process.env.WARM,throttle:+process.env.THROTTLE||1,runs}))
