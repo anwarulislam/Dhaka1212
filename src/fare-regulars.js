@@ -501,10 +501,11 @@ export function createRegulars(g,scene,engine){
     }
     return best
   }
+  const offered=ride=>ride.moved<ride.metres*.8
   function tag(range){
     const j=engine.job,r=aboard(j?.regular)
     // Her way, beside the map's. The driver chooses with the handlebars.
-    if(r?.ride.via&&j.state==='drop'&&!r.ride.followed&&r.ride.moved<r.ride.metres*.8)return [r.ride.via,L('রওশনের রাস্তা · পলাশী','Rowshan’s way · Polashi')]
+    if(r?.ride.via&&j.state==='drop'&&!r.ride.followed&&offered(r.ride))return [r.ride.via,L('রওশনের রাস্তা · পলাশী','Rowshan’s way · Polashi')]
     if(quiet())return null
     const n=nearest(range)
     if(!n)return null
@@ -558,7 +559,7 @@ export function createRegulars(g,scene,engine){
     if(job.state==='alight')return L(name+' নামছেন।',name+' is getting down.')
     const fare=' · ৳'+num(job.rate),comfort=' · '+L('আরাম ','Comfort ')+num(Math.round(job.comfort))+'%'
     if(ride.deadline)return ride.late?L('লঞ্চ ছেড়ে গেছে','The launch has left')+fare+comfort:L('লঞ্চ ছাড়বে ','Launch leaves ')+num(stampOf(ride.deadline))+' · '+L('এখন ','now ')+num(g.clock.stamp)+(ride.bet?' · '+L('বাজি','Wager'):'')+fare
-    if(ride.via)return ride.followed?L('পলাশীর রাস্তায় এলেন','You took her way by Polashi')+fare+comfort:L('সবুজ তীর রওশনের রাস্তা, হলুদ দাগ ম্যাপের','Green arrow: her way. Marked route: the map’s')+fare
+    if(ride.via&&(ride.followed||offered(ride)))return ride.followed?L('পলাশীর রাস্তায় এলেন','You took her way by Polashi')+fare+comfort:L('সবুজ তীর রওশনের রাস্তা, হলুদ দাগ ম্যাপের','Green arrow: her way. Marked route: the map’s')+fare
     if(ride.id==='shefali')return ride.woken?L('ঘুম ভেঙে গেছে','She’s awake now')+fare+comfort:L('ঘুমাচ্ছেন · আরাম ৫০%-এর নিচে গেলে জাগবেন','Asleep · Below 50% she wakes')+comfort
     return name+' → '+L(job.stops[1].bn,job.stops[1].name)+fare+comfort
   }
