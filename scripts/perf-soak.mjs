@@ -12,6 +12,15 @@ let requests=0
 try{
   const {page:p,errors}=await page(browser,{address,quality:'High'})
   p.on('request',r=>{if(/portraits\//.test(r.url()))requests++})
+  // Every change of the adaptive picture size makes a new half-float target.
+  await p.evaluate(()=>{
+    window.sizes=[]
+    const gl=g.renderer.getContext()
+    for(const name of ['texStorage2D','texImage2D']){
+      const f=gl[name]
+      gl[name]=function(...a){if(a[2]===gl.RGBA16F&&a[3]>gl.drawingBufferWidth*.45)sizes.push(a[3]);return f.apply(this,a)}
+    }
+  })
   const cdp=await p.context().newCDPSession(p)
   await cdp.send('HeapProfiler.enable')
   for(let cycle=0;Date.now()-began<minutes*60000;cycle++){
@@ -29,7 +38,7 @@ try{
     const heap=(await cdp.send('Runtime.getHeapUsage')).usedSize
     const row={cycle,quality,minute:+((Date.now()-began)/60000).toFixed(1),heapMB:+(heap/1048576).toFixed(1),
       ...await p.evaluate(()=>{const {memory,programs}=g.renderer.info;return {geometries:memory.geometries,textures:memory.textures,programs:programs.length}}),
-      portraits:requests,gap:spread(gaps),work:spread(work),over50:gaps.filter(v=>v>50).length}
+      portraits:requests,sizes:(await p.evaluate(()=>sizes.splice(0))).join(' '),gap:spread(gaps),work:spread(work),over50:gaps.filter(v=>v>50).length}
     out.push(row);console.log(JSON.stringify(row))
     if(errors.length)throw Error(errors.join('\n'))
   }

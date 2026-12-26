@@ -2,16 +2,18 @@
 // node scripts/perf-trace.mjs http://127.0.0.1:5520/ High start,ride [name]
 // Every WebGL call is timed and a sampling profiler runs, so read the shares
 // and the counts here, never the frame rate. perf-compare.mjs measures speed.
+// SIZE, TOUCH and THROTTLE work as they do there; SLOW=40 raises the bar.
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {launch,page,record,spread} from './perf-kit.mjs'
 
 const [address='http://127.0.0.1:5520/',quality='High',routes='start,ride',name='trace']=process.argv.slice(2)
-const slow=Number(process.env.SLOW||20)
+const slow=Number(process.env.SLOW||20),touch=process.env.TOUCH?{dpr:+process.env.TOUCH}:false,[width,height]=(process.env.SIZE||'1280x720').split('x').map(Number)
 const browser=await launch(),out=[]
 try{
-  const {page:p,errors}=await page(browser,{address,quality,traced:true})
+  const {page:p,errors}=await page(browser,{address,quality,traced:true,touch,width,height})
   const cdp=await p.context().newCDPSession(p)
+  if(process.env.THROTTLE)await cdp.send('Emulation.setCPUThrottlingRate',{rate:+process.env.THROTTLE})
   await cdp.send('Profiler.enable')
   await cdp.send('Profiler.setSamplingInterval',{interval:250})
   for(const route of routes.split(',')){
