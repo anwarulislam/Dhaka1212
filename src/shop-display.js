@@ -44,6 +44,7 @@ function pastry(k){
 // Products use local horizontal, vertical and depth coordinates. Positive
 // depth faces the customer, on either side of the same aisle.
 export function merchandise(k,d,displays){
+  const labels=new Map()
   const ink=0x1b2029,brass=0xdeae53,white=0xffefda,chrome=0xafbfc4
   for(const {side:s,z,id,bn} of displays){
     const pos=(u,y,v)=>[s*(3.069-v),1.135+y,z+s*u]
@@ -60,11 +61,14 @@ export function merchandise(k,d,displays){
     box(0,-.009,-.18,.789,.018,.79,d.trim,k.metal)
     k.shadow(...pos(0,.002,0),.45,.78)
     box(0,-.121,.202,.61,.158,.024,d.case)
-    label(0,-.121,.217,.588,.139,print(bn,d.bg,d.fg))
+    const map=print(bn,d.bg,d.fg)
+    label(0,-.121,.217,.588,.139,map)
+    labels.set(id,{bn,map})
     for(const sign of [-1,1]){
       box(sign*.335,-.277,-.21,.043,.353,.049,d.trim,k.metal)
       box(sign*.335,-.422,-.294,.044,.065,.198,d.trim,k.metal)
     }
+    k.article(id)
     if(id==='atlas'||id==='zine'||id==='saline'){
       const atlas=id==='atlas',packet=id==='saline'
       const cover=k.texture(384,512,(c,w,h)=>{
@@ -85,11 +89,13 @@ export function merchandise(k,d,displays){
         }
       })
       for(const u of [-.146,.146]){
+        k.article(id,Number(u>0))
         box(u,.18,0,.267,.36,.05,white)
         label(u,.18,.026,.267,.36,cover)
       }
     }else if(id==='lining'){
       for(let i=0;i<5;i++){
+        k.article(id,i)
         const y=.039+i*.075
         box(0,y,0,.529,.074,.294,i%2?0xe6c492:0x403545)
         box(.117,y,.133,.034,.072,.042,brass)
@@ -111,9 +117,11 @@ export function merchandise(k,d,displays){
         }
       })
     }else if(id==='singara'||id==='rosh'||id==='chai'){
+      k.article()
       cyl(0,.021,0,.21,.034,white)
       cyl(0,.04,0,.206,.008,d.trim)
       if(id==='chai'){
+        k.article(id)
         cyl(0,.134,0,.086,.187,0xad5e21)
         cyl(0,.226,0,.086,.012,0xe8b26c)
         cyl(0,.144,0,.093,.213,white,k.glass)
@@ -123,6 +131,7 @@ export function merchandise(k,d,displays){
       }else{
         const dough=id==='singara'?pastry(k):null
         for(let j=0;j<5;j++){
+          k.article(id,j)
           const x=Math.sin(j*1.257)*.127,v=Math.cos(j*1.257)*.127
           k.shadow(...pos(x,.046,v),.19,.17)
           if(id==='rosh'){
@@ -149,6 +158,7 @@ export function merchandise(k,d,displays){
       }
     }else if(id==='tyres'){
       for(let i=0;i<3;i++){
+        k.article(id,i)
         cyl(0,.06+.12*i,0,.202,.112,ink)
         for(let j=0;j<3;j++)cyl(0,.028+.12*i+.031*j,0,.205,.023,0x343334)
         cyl(0,.12+.12*i,0,.139,.01,0x080908)
@@ -164,6 +174,24 @@ export function merchandise(k,d,displays){
         box(0,.137,.068,.35,.126,.01,0x1c746d)
         for(let i=-5;i<=5;i++)box(.028*i,.138,.079,.011,.067+.032*Math.cos(i*2.56),.007,0x64f4d0,k.glow)
       }
+    }
+    k.article()
+  }
+  const tray=k.feet.parent.getObjectByName('Hot singara case')
+  return items=>{
+    for(const [id,,price,,q] of items){
+      const tag=labels.get(id)
+      if(!tag||tag.price===price&&tag.count===q.left&&tag.delivery===q.delivery)continue
+      const {map,bn}=tag
+      const c=map.image.getContext('2d')
+      tag.count=q.left;tag.price=price;tag.delivery=q.delivery
+      k.quantity(id,q.left)
+      if(id==='singara'&&tray)tray.count=Math.min(21,q.left)
+      c.fillStyle=q.left?d.bg:'#6b241c';c.fillRect(0,0,512,112)
+      c.strokeStyle=d.fg;c.lineWidth=3;c.strokeRect(8,8,496,96)
+      text(c,bn,163,61,56,d.fg,279,'"Noto Sans Bengali"')
+      text(c,q.left?'৳'+price:'OUT',396,58,66,'#fff2cc',176)
+      map.needsUpdate=true
     }
   }
 }

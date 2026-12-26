@@ -6,6 +6,8 @@ import {regulars,supplier} from './bazaar-favours.js'
 import {createCounters} from './bazaar-counter.js'
 import {counters} from './bazaar-stock.js'
 import {distance,walkingRoute} from './bazaar-routes.js'
+import {tradeScene} from './counter-trade.js'
+import {selectReply} from './cinematic.js'
 import './bazaar.css'
 
 const angle=(from,to)=>Math.atan2(Math.sin(to-from),Math.cos(to-from))
@@ -18,7 +20,7 @@ const promptHTML=`<div class="bz-floor">
   <button class="bz-deliver" data-bz="return" hidden></button>
   <button class="bz-hint" data-bz="action"></button>
 </div>
-<div class="bz-caption" hidden><b></b><span></span></div>
+<div class="bz-price" hidden></div>
 <div class="bz-index" hidden></div>
 <div class="bz-counter" hidden></div>
 <div class="bz-view" hidden></div>
@@ -32,7 +34,8 @@ export function createBazaar(g,renderer,street,actors){
   document.body.appendChild(root)
   const floor=root.querySelector('.bz-floor'),index=root.querySelector('.bz-index')
   const hint=root.querySelector('.bz-hint'),level=root.querySelector('.bz-tag span')
-  const counter=createCounters(g,root,back,shutter,()=>errand)
+  const price=root.querySelector('.bz-price'),point=new T.Vector3(),trade=tradeScene()
+  const counter=createCounters(g,root,back,shutter,()=>errand,(key,cost)=>trade.start(hall.scene,active.host,key,cost))
   let hall,body,active,target,route=[],yaw=0,time=0,drag,zoom=1
   let talkTime=0,errand
   const delivery=root.querySelector('.bz-deliver')
@@ -62,6 +65,9 @@ export function createBazaar(g,renderer,street,actors){
     if(body||g.type!=='foot'||g.shops.inside||g.heat||g.outings.busy||g.delivery)return
     g.clearKeys();g.speed=0;g.bannerTime=g.alertTime=0
     hall??=createBiponi()
+    counter.reload()
+    hall.shoppers[0].userData.away=['search','found'].includes(g.sleeve?.state.stage)
+    hall.shoppers[0].userData.setEmbroidery(g.sleeve?.state.pattern || null)
     body=actors[g.persona]
     hall.scene.add(body);body.visible=true
     const {x,y,z}=hall.spawn
@@ -71,6 +77,7 @@ export function createBazaar(g,renderer,street,actors){
     root.hidden=false;back();frame(0)
   }
   function back(){
+    trade.clear();price.hidden=true
     for(const c of [active,target])if(c?.person&&c.index!==errand)c.person.userData.browsing=false
     g.clearKeys();target=active=drag=null;route=[]
     floor.hidden=false;index.hidden=true;zoom=1
@@ -91,12 +98,15 @@ export function createBazaar(g,renderer,street,actors){
   }
   function directory(){
     back();floor.hidden=true;index.hidden=false
-    const i=errand??hall.shoppers.map((_,i)=>i).filter(i=>!counter.served(i))
+    const away=hall.shoppers[0].userData.away
+    const i=errand??hall.shoppers.map((_,i)=>i).filter(i=>!(away&&i===0)&&!counter.served(i))
       .sort((a,b)=>guestDistance(a)-guestDistance(b))[0]
     index.innerHTML=`<header><div><small>বিপণি বিতান · WALK TO</small><strong>New Market</strong></div><button data-bz="back">Close ×</button></header>
     ${[0,GALLERY].map((y,j)=>`<p>${j?'01 · Upstairs':'G · Ground floor'}</p>`+hall.counters.filter(c=>c.y===y).map(c=>
       `<button data-go="${c.id}"><span>${c.name}<small>${counters[c.id][4]}</small></span><b>${counter.stamps[c.id]?'✓':Math.ceil(distance(body.position,c))+' m'}</b></button>`).join('')).join('')}
-    ${i!=null?`<button data-guest="${i}"><span>${errand!=null?'Return to':'Meet'} ${regulars[i][0]}<small>Help another shopper · বাজারের আড্ডা</small></span><b>→</b></button>`:''}
+    ${away?'<button disabled><span>Rupa · At Terminal 3<small>Find her at arrivals</small></span></button>':
+      '<button data-guest="0"><span>The Embroidered Sleeve · Rupa<small>নকশা · A pattern for a kurti</small></span><b>→</b></button>'}
+    ${i!=null&&i!==0?`<button data-guest="${i}"><span>${errand!=null?'Return to':'Meet'} ${regulars[i][0]}<small>Help another shopper · বাজারের আড্ডা</small></span><b>→</b></button>`:''}
     <p>Market pass · ${counter.count}</p>Earn all six stamps for a connection and 150 followers.`
     index.scrollTop=0
   }
@@ -146,6 +156,7 @@ export function createBazaar(g,renderer,street,actors){
       if(prev||['ArrowDown','ArrowRight','KeyS','KeyD','Tab'].includes(code))
         all[i===-1?(prev?all.length-1:0):(i+(prev?-1:1)+all.length)%all.length]?.focus()
       if(code==='Enter'||code==='Space')(all[i]||all.find(b=>b.dataset.deal!=='replay'))?.click()
+      if(active&&['shop','guest','album'].includes(counter.mode)&&selectReply(root.querySelector('.bz-counter'),code))return
       if(/^Digit[1-9]$/.test(code)){
         if(counter.mode==='repair')root.querySelector('[data-deal="pad-'+(Number(code[5])-1)+'"]')?.click()
         else if(!index.hidden)index.querySelectorAll('button[data-go]')[Number(code[5])-1]?.click()
@@ -167,6 +178,7 @@ export function createBazaar(g,renderer,street,actors){
     if(go)return walkTo(hall.counters.find(c=>c.id===go))
     if(deal==='fetch'&&active?.person){
       clearErrand()
+      g.sleeve.promise(active.index)
       errand=active.index;active.person.userData.browsing=true
       const supplierId=supplier(regulars[errand][2])
       counter.close();walkTo(hall.counters.find(c=>c.id===supplierId))
@@ -229,7 +241,8 @@ export function createBazaar(g,renderer,street,actors){
     const p=body.position,s=Math.sin(yaw),c=Math.cos(yaw),pos=camera.position
     const plate=active?.id==='fuchka'&&counter.mode==='shop'&&!(counter.speaking&&counter.line===0)
     if(plate)hall.setSnack(counter.snack)
-    if(hall.platter)hall.platter.visible=plate
+    if(hall.platter)hall.platter.visible=plate&&Number(price.dataset.left)>0
+    price.hidden=!plate||trade.active
     let fov=tall?75:61
     if(active){
       const {x,y,z}=active
@@ -249,7 +262,7 @@ export function createBazaar(g,renderer,street,actors){
         camera.lookAt(x,eye-(tall?.42:.18),z+f*shift)
         fov=tall?66:43
       }
-      if(plate){
+      if(plate&&!trade.active){
         pos.set(7.03,1.73,3)
         camera.lookAt(7.95,tall?.78:1.04,3+offset*.67)
         fov=tall?61:42
@@ -275,7 +288,13 @@ export function createBazaar(g,renderer,street,actors){
     }
   }
   function shutter(){
-    pose();renderer.setRenderTarget(null);renderer.render(hall.scene,camera)
+    pose()
+    if(active.person){
+      // Frame the embroidered upper sleeves as well as the face.
+      camera.lookAt(active.x,active.y+1.36,active.z)
+      camera.fov=55;camera.updateProjectionMatrix()
+    }
+    renderer.setRenderTarget(null);renderer.render(hall.scene,camera)
     const card=document.createElement('canvas'),ctx=card.getContext('2d')
     card.width=420;card.height=480
     ctx.fillStyle='#fff6df';ctx.fillRect(0,0,420,480)
@@ -308,9 +327,18 @@ export function createBazaar(g,renderer,street,actors){
       delivery.hidden=!!target
       text(delivery,(g.outings.bag[key]?'Return to ':'Pack '+goods[key][1]+' for ')+name+' · '+Math.ceil(distance(body.position,hall.shoppers[errand].position))+' m')
     }
+    trade.update(dt)
     pose()
+    if(!price.hidden){
+      camera.updateMatrixWorld()
+      point.copy(hall.platter.position)
+      point.y+=counter.snack==='sherbet'?.34:.13
+      point.project(camera)
+      price.style.left=((point.x+1)*50)+'%'
+      price.style.top=((1-point.y)*50)+'%'
+    }
     renderer.setRenderTarget(null);renderer.render(hall.scene,camera)
     g.mixer.update(g.settings,g,counter.mode!=='film')
   }
-  return {enter,leave,frame,input,get inside(){return !!body}}
+  return {enter,leave,frame,input,get inMenu(){return !!active||!index.hidden},get inside(){return !!body}}
 }

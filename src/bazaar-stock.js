@@ -1,3 +1,4 @@
+import {quote,sell} from './shop-economy.js'
 import {capacity,goods,useItem} from './neighbourhood.js'
 import {BIPONI_COUNTERS} from './biponi-layout.js'
 
@@ -26,11 +27,19 @@ export function readPass(raw){
   return {gifts,stamps:Object.fromEntries(stamps.map(id=>[id,true])),riddle:day('riddle'),repair:day('repair')}
 }
 
+const branch=id=>['design','memoir'].includes(id)?'newmarket-books':'newmarket-fuchka'
+export function marketOffer(g,key){
+  const [bn,name,base]=goods[key]
+  const {price,left,delivery}=quote(g,branch(key),key,base)
+  return [bn,name,price,left,delivery]
+}
 export function order(g,bag,key,pack){
   if(!['fuchka','chotpoti','sherbet','memoir','design'].includes(key))return
-  const [bn,name,price]=goods[key]
+  const [bn,name,price,left,delivery]=marketOffer(g,key)
+  if(!left)return {error:'Sold out · Next delivery '+delivery}
   if(pack&&capacity(bag)>=8)return {error:'Your bag is full. Make room in G → Shoulder bag.'}
   if(g.cash<price)return {error:'Short by ৳'+(price-g.cash)+'. Tania pays for repairs downstairs.'}
+  if(!sell(g,branch(key),key,price))return {error:'Sold out'}
   g.cash-=price
   bag[key]=(bag[key]||0)+1
   const receipt=pack?bn+' · '+name+' packed in your shoulder bag':useItem(g,bag,key)

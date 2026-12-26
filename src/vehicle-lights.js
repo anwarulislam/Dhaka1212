@@ -7,7 +7,7 @@ function pattern(type,front,width,length){
   const c=document.createElement('canvas')
   c.width=256;c.height=384
   const ctx=c.getContext('2d')
-  const pair=type!=='bike'&&(type!=='cng'||!front)
+  const pair=type!=='bike'&&type!=='cycle'&&(type!=='cng'||!front)
   // A soft lamp footprint on tarmac. Multiple bulbs share one quad.
   ctx.globalCompositeOperation='lighter'
   for(const side of pair?[-1,1]:[0]){
@@ -30,7 +30,7 @@ function pattern(type,front,width,length){
   ctx.fillStyle=falloff;ctx.fillRect(0,0,c.width,c.height)
   const map=new T.CanvasTexture(c)
   map.colorSpace=T.SRGBColorSpace
-  const l=front?(pair?7.92:5.6):2.01
+  const l=type==='cycle'?(front?3.84:1.18):front?(pair?7.92:5.6):2.01
   const geometry=new T.PlaneGeometry(width+1.85,l).rotateX(-Math.PI/2)
   geometry.translate(0,.027,(front?-1:1)*(length*.5+l*.5-(front?.46:.304)))
   const item={map,geometry}
@@ -49,8 +49,14 @@ export function lampSpill(scene,group,type,width,length){
   })
   return (brake,speed,active)=>{
     const dim=1-T.MathUtils.smoothstep(scene.environmentIntensity,.24,.78)
-    beams[0].material.opacity=.78*dim
+    const mode=group.userData.headlights
+    beams[0].material.opacity=mode==='off'?0:mode==='on'?.18+.31*dim:.38*dim
     beams[1].material.opacity=(brake?1.22:.26)*(.36+.74*dim)
+    if(type==='cycle'){
+      beams[0].material.opacity*=.72
+      beams[1].material.opacity=beams[0].material.opacity*.49
+      group.userData.cycleLamp(active&&beams[0].material.opacity>.035)
+    }
     for(const b of beams){
       b.visible=active&&b.material.opacity>.035
       if(b.visible)b.quaternion.copy(group.quaternion).invert()

@@ -1,5 +1,6 @@
 import {assetUrl} from './assets.js'
 import {expressionMeter} from './viseme.js'
+import {captionLine} from './cinematic.js'
 import {lines} from './shop-lines.js'
 
 const players=['rafi','nila','babu']
@@ -54,7 +55,7 @@ export function shopVoices(g,caption){
         node.start(when,offset,duration)
         sources.push(node)
       }
-      turns.push({player:i===0,name,words:g.settings.subtitle==='বাংলা'?bn:en,when,end:when+duration,buffer,offset})
+      turns.push({player:i===0,name,words:captionLine(bn,en),when,end:when+duration,buffer,offset})
       when+=duration+.17
     }
     mixer.chatting=true
@@ -66,7 +67,7 @@ export function shopVoices(g,caption){
     const turn=now>=turns[1].when?turns[1]:turns[0]
     if(previous!==turn){
       caption.querySelector('b').textContent=turn.name
-      caption.querySelector('span').textContent=turn.words
+      caption.querySelector('span').innerHTML=turn.words
       caption.hidden=false;previous=turn
     }
     const shape=meter.sample(dt,turn.buffer,now-turn.when+turn.offset,turn.offset,turn.offset+turn.end-turn.when)

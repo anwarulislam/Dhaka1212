@@ -94,7 +94,7 @@ export function createRoofHop(g){
         const f=limit((t-flight)/runout)
         z=a.landing-a.dir*speed*runout*f*(1-.5*f)
         h=a.end;g.speed=speed*(1-f)
-        if(f===1)jump=null
+        if(f===1){jump=null;g.cityLife?.complete('shortcut')}
       }
     }
     const p=site.world([u,z])

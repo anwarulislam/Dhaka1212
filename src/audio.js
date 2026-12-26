@@ -66,8 +66,8 @@ export class Mixer {
     const s=Math.abs(game?.speed||0)
     const rpm=game?.motion?.rpm??0
     this.clips.engine.playbackRate=game?.onBoat?.6+Math.min(s,32)*.029:game?.type==='bike'?.69+rpm*1.14:game?.type==='bus'?.52+rpm*.53:.6+rpm*.76
-    set(this.gains.engine,inGame&&game.type!=='foot'&&game.type!=='rickshaw'&&!game.onTrain&&!game.transit?.riding?(.72+Math.min(1.4,s*.09))*duck:0)
-    const inside=game?.shops?.inside
+    set(this.gains.engine,inGame&&game.type!=='foot'&&game.type!=='rickshaw'&&game.type!=='cycle'&&!game.flight?.active&&!game.onTrain&&!game.transit?.riding?(.72+Math.min(1.4,s*.09))*duck:0)
+    const inside=game?.shops?.inside||game?.dining?.seated
     set(this.gains.rain,inGame&&game.rain?(inside?.35:3.8):0)
     const vol=opts.music/100*duck*(inside?.3:1)
     set(this.gains.theme,(inGame?(game.radio===1?.23:0):.31)*vol)
@@ -80,6 +80,24 @@ export class Mixer {
     if(this.foley[kind]){
       const s=this.foley[kind]
       s.currentTime=0;s.volume=.75;s.play().catch(()=>{})
+      return
+    }
+    if(kind==='bell'){
+      // A thumb lever strikes twice. The shell's uneven overtones decay at
+      // different rates, through the same master bus as the rest of the city.
+      const now=this.ctx.currentTime
+      if(now<this.nextBell)return
+      this.nextBell=now+.36
+      for(const offset of [0,.14]){
+        for(const [hz,peak,length] of [[1474,.079,.8],[1491,.039,.69],[3090,.021,.4],[4554,.014,.17]]){
+          const start=now+offset,o=this.ctx.createOscillator(),gain=this.ctx.createGain()
+          o.frequency.value=hz
+          gain.gain.setValueAtTime(.0001,start)
+          gain.gain.exponentialRampToValueAtTime(peak*(offset?.71:1),start+.002)
+          gain.gain.exponentialRampToValueAtTime(.0001,start+length)
+          o.connect(gain).connect(this.bus);o.start(start);o.stop(start+length)
+        }
+      }
       return
     }
     const impact=kind==='crash',horn=kind==='horn',siren=kind==='siren'

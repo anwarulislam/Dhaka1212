@@ -4,7 +4,7 @@ import {Block} from './architecture.js'
 import {cityMaterial} from './arch-material.js'
 import {random} from './city-build-plots.js'
 
-const finish=new Map()
+const finish=new Map([['sheet',9],['shutter',9],['tank',9],['rail',9]])
 export class CityBlock extends Block{
   quad(a,b,c,d,tint,tex,dim,lower){
     super.quad(a,b,c,d,tint,tex,dim,lower)
@@ -34,7 +34,7 @@ export function streetMaterial(scene,map){
       outgoingLight+=mask*sheen*(.74+fresnel*2.35)*skyStrength*mirror;
       `)
   }
-  mat.customProgramCacheKey=()=>'metro-wall-04-'+Boolean(scene.environment)
+  mat.customProgramCacheKey=()=>'metro-wall-05-'+Boolean(scene.environment)
   return mat
 }
 

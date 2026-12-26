@@ -93,7 +93,7 @@ export function deliveryTruck(b){
 
 // Burlap bags are compressed by the stack above them. Cinched mouths,
 // stitching, trade bands and the uneven fill break up each row.
-export function grainSacks(b,row){
+export function grainSacks(b,row,scaleX=1.49){
   for(let j=0;j<9;j++){
     const k=Math.floor(j/3)
     const x=j%3-2.13+.083*Math.cos(j*1.6+row),z=-.17+.045*Math.sin(j*2.812)
@@ -111,7 +111,7 @@ export function grainSacks(b,row){
     }
   }
   // Hanging trade scale with a brass pan on three chains.
-  const x=1.49,z=3.77
+  const x=scaleX,z=3.77
   b.beam(x,3.56,z,x,2.297,z,.018,ink)
   b.cyl(x,2.164,z,.124,.166,ink,.084,9)
   for(let j=0;j<3;j++){

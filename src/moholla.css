@@ -1,0 +1,49 @@
+#panel:has(.moholla){padding:2.2dvh 3vw;background:linear-gradient(103deg,#091e22bf,#081617e6);align-items:safe center}
+body:has(#panel:not([hidden]) .moholla) #hud{visibility:hidden}
+.sheet:has(.moholla){width:min(94vw,53rem)}
+.moholla{position:relative;inset:auto;--m-teal:#8fe6d0;--m-paper:#ffecca;--m-muted:#c3d4d0;display:flex;flex-direction:column;background:#0e2125;border:1px solid #93cdbc38;color:white;width:min(94vw,53rem);height:min(93dvh,41rem);box-shadow:0 2rem 6rem #010e12b3;overflow:hidden;border-radius:1.15rem}
+.moholla button{border-radius:.56rem;font-size:.9rem;font-weight:700;line-height:1.23;padding:.68rem .91rem;background:#243c40;justify-content:center;min-height:2.41rem}
+.moholla button:focus-visible,.moholla button:hover{color:#fff;background:#3c5353}
+.moholla button:disabled{opacity:.49;cursor:default}
+.m-top{display:flex;align-items:center;gap:.98rem;padding:.92rem 1.15rem;border-bottom:1px solid #dae4d41c}
+.m-top strong{font-size:1.25rem;color:var(--m-paper)}
+.m-top span{font-size:.95rem;font-weight:500;color:white;margin-left:.31rem}
+.m-top b{margin-left:auto;font-variant-numeric:tabular-nums;font-size:1.09rem;color:var(--m-teal)}
+.m-top button:last-child{width:2.33rem;font-size:1.27rem;line-height:1;padding:.29rem}
+.m-main{display:grid;grid-template-columns:13.26rem minmax(0,1fr);min-height:0;flex:1}
+.m-side{display:flex;flex-direction:column;gap:.3rem;padding:1rem .8rem;overflow:auto;background:#0a1b1e}
+.m-side button{flex:none;justify-content:flex-start;text-align:left;gap:.89rem;color:var(--m-muted);background:none;padding:.86rem .91rem;font-size:.959rem}
+.m-side button[aria-pressed=true]{background:#234340;color:var(--m-teal)}
+.m-side svg{width:1.41rem;height:1.41rem;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.m-content{overflow:auto;scrollbar-color:#597574 transparent;scrollbar-width:thin;min-height:0}
+.m-hero{position:relative;overflow:hidden;display:flex;align-items:center;min-height:8.4rem;background:linear-gradient(155deg,#f8cb95,#eb834c)}
+.m-hero svg{position:absolute;inset:auto 0 0 auto;width:min(88%,26rem)}
+.m-hero>div{isolation:isolate;padding:1.34rem 1.46rem;color:#fff1d7;background:linear-gradient(90deg,#2b292bfa 5%,#3e2d2bde 34%,#4b332f00 78%);position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center}
+.m-hero small{font:700 1rem 'Noto Sans Bengali',sans-serif;letter-spacing:0;color:#ffcb89}
+.m-hero h2{font:700 2.5rem/1.1 var(--head);letter-spacing:.012em;margin:.24rem 0 0}
+.m-body{padding:1rem 1.29rem 1.75rem}
+.m-body p{font-size:.956rem;line-height:1.49;color:var(--m-muted);margin:.72rem 0}
+.m-body h3{font:700 1.24rem var(--head);margin:1.25rem 0 .11rem;color:var(--m-paper);letter-spacing:.01em}
+.m-body strong,.m-body span{display:block}
+.m-place,.m-body article{display:flex;align-items:center;gap:1rem;justify-content:space-between;padding:.96rem 0;flex-wrap:wrap;border-bottom:1px solid #cae0dc20}
+.m-place{background:#173236;border:1px solid #73c9b541;border-radius:.79rem;padding:.94rem 1rem;color:var(--m-teal)}
+.m-copy{flex:1 1 12.54rem}
+.m-copy span{font-size:.861rem;line-height:1.45;color:var(--m-muted);margin-top:.18rem}
+.m-ops{display:flex;gap:.4rem;flex-wrap:wrap}
+.m-ops button{color:var(--m-teal);background:#243d41;border:1px solid #89b3aa22}
+.m-ops button:first-child:not(:disabled),.m-choices button:disabled{background:var(--m-teal);color:#0d2e2c;opacity:1}
+.m-choices button:first-child:not(:disabled){background:#243d41;color:var(--m-teal)}
+.moholla output{padding:.73rem 1.36rem;background:var(--m-paper);color:#3a281c;font-weight:700;border-top:1px solid #e1c59b;font-size:.965rem}
+@media(max-width:680px){
+  .m-main{display:flex;flex-direction:column}
+  .m-side{flex:none;flex-direction:row;overflow-x:auto;gap:.23rem;padding:.47rem;touch-action:pan-x}
+  .m-side button{padding:.7rem .79rem;gap:.49rem}
+  .m-top{padding:.74rem .8rem;gap:.68rem}
+  .m-top span{display:none}
+  .m-content{flex:1}
+  .m-hero{min-height:7.7rem}
+  .m-hero h2{font-size:2.11rem}
+  .m-body article,.m-place{gap:.56rem}
+  .m-copy span{font-size:.956rem}
+  .m-body{padding:1rem}
+}

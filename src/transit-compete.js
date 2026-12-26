@@ -1,6 +1,7 @@
 // A second bus works the same route. Real buses arriving near a stop can
 // claim one waiting passenger early. The final passenger waits for us.
 export function rivalETA(job){
+  if(job.run)return 9+(job.index===0?28:job.stops[job.index].metres)/7.8
   const metres=job.stops[job.index].metres-(job.stops[job.index-1]?.metres||0)
   return 9+metres/7.8
 }
@@ -21,7 +22,7 @@ export function checkPassengers(g,job,stop){
   const metres=Math.hypot(g.pos.x-stop.x,g.pos.z-stop.z)
   if(job.type==='bus'){
     if(job.state!=='pickup'||job.missed||job.group<2||metres<11)return
-    if(g.time>job.rivalAt||g.traffic.drivers.some(d=>d.type==='bus'&&d.active&&d!==job.vehicle&&Math.hypot(d.pos.x-stop.x,d.pos.z-stop.z)<10)){
+    if(g.time>job.rivalAt||g.traffic.drivers.some(d=>d.type==='bus'&&(!job.run||d.service?.variant===job.run.board.variant)&&d.active&&d!==job.vehicle&&Math.hypot(d.pos.x-stop.x,d.pos.z-stop.z)<10)){
       job.group--;job.missed=true;g.playLine('conductor',8)
       g.alert('A rival bus picked up one of your fares')
     }

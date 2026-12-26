@@ -7,8 +7,8 @@ import {cues,streetResponses} from './people-lines.js'
 export const streetCast=['hasib','tisha','munir','ratul','jui','mita','hannan','shakil','raka','aziz','kamal']
 export const marketCast=['rupa','masud','asha','kamalshop','farid','joy']
 export function streetCue(person,line){
-  if(line===person.hello[0])return 0
-  if(line===person.work[0])return 1
+  if(!person.area&&line===person.hello[0])return 0
+  if(!person.area&&line===person.work[0])return 1
   const index=streetResponses.indexOf(line)
   return index<0?-1:index+2
 }

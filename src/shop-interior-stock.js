@@ -48,6 +48,7 @@ export function fan(k,x,z){
   k.cyl(x,2.95,z,.125,.112,0x655842,k.metal)
   k.cyl(x,2.89,z,.065,.03,0xd2b466)
   const rotor=new T.Group()
+  rotor.name='Ceiling fan'
   rotor.position.set(x,2.95,z);k.feet.parent.add(rotor)
   const blade=k.own(new T.BoxGeometry(.64,.021,.116))
   const grey=k.own(new T.MeshStandardMaterial({color:0x875d34,metalness:.18}))
@@ -110,6 +111,7 @@ export function teaHouse(k,d){
   const pastry=k.own(new T.ConeGeometry(.091,.172,4))
   const dough=k.own(new T.MeshStandardMaterial({color:0xda7b13}))
   const tray=new T.InstancedMesh(pastry,dough,21),dummy=new T.Object3D()
+  tray.name='Hot singara case'
   k.own(tray);k.feet.parent.add(tray)
   for(let t=0;t<2;t++){
     const y=1.122+t*.25

@@ -38,7 +38,7 @@ function extendIndex(joints,{knuckle,tips,index,indexTip},amount){
 // different points on its near edge. While speaking, one palm turns up to
 // make an offer and the other stays low, with slower follow-through at the
 // wrist. Keep this state on the individual actor even for shared models.
-export function counterGesture(joints,sides,look,reach){
+export function counterGesture(joints,sides,look,reach,keeper){
   const {id,w,scale}=look
   const dominant=(id%5===1||id%5===4)?-1:1
   let voice=0,silence=1,age=0,phrase=0,emphasis=0
@@ -65,8 +65,11 @@ export function counterGesture(joints,sides,look,reach){
       const {s,arm,elbow,wrist}=limb
       const lead=s===side
       const offer=lead?beat(phase,.03,.52,1.58):.81*beat(phase,1.13,1.68,2.70)
-      const accent=emphasis*offer
-      const turn=emphasis*(lead?beat(phase,.18,.65,1.56):beat(phase,1.26,1.84,2.68))
+      // Meet the cash with the right palm, then present the parcel with the left.
+      const exchange=keeper?.exchange??0
+      const extend=s>0?beat(exchange,.03,.62,1.05):beat(exchange,.43,.99,1.66)
+      const accent=Math.max(extend,emphasis*offer)
+      const turn=Math.max(extend,emphasis*(lead?beat(phase,.18,.65,1.56):beat(phase,1.26,1.84,2.68)))
       const settle=.5+.5*cos(time*.72+id+s*1.35)
       const stagger=dominant===s?1:0
       const x=s*((.172+.049*settle)*w+.054*accent-.043*listener*stagger)
@@ -105,6 +108,17 @@ export function socialGesture(joints,sides,look,reach,state){
   const nodWeight=activity*nod
   const chest=joints[1],head=joints[2]
   const cadence=sin(time*1.28+.76*id)
+  // A genuine smile lifts the cheek and lower lid. Follow the syllables
+  // through the mouth corners without taking over the lip closure.
+  const smile=delight+.55*wave
+  if(smile>0)for(let i=0;i<2;i++){
+    const lip=joints[look.corners[i]],cheek=joints[look.cheeks[i]]
+    lip.position.x+=smile*(i?1:-1)*.003
+    lip.position.y+=smile*(i?.0042:.0037)
+    cheek.position.y+=smile*.0029
+    joints[look.lowerLids[i]].rotation.x+=smile*.056
+    joints[look.brows[i]].position.y+=smile*(i?.0007:.0015)
+  }
   const browse=calm?attention*beat(phase,.25,1.23,2.44):0
   head.rotation.y+=focus*.31-.17*directions*lead+.069*recoil*sin(elapsed*12.1)
   head.rotation.x+=.041*curious-.054*delight-.061*nodWeight+.035*recoil-.06*wave-.21*browse

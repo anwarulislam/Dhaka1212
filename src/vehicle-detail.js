@@ -110,8 +110,11 @@ function makeDetailMap(){
   map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;map.needsUpdate=true
   return map
 }
-export function heroMaterial(stock,paintColor){
-  if(finishes.has(paintColor))return finishes.get(paintColor)
+// Nine surface states share a shader and the original material atlas. Never
+// mutate another car's finish just because the paint colours happen to match.
+export function heroMaterial(stock,paintColor,dirtLevel=0){
+  const key=paintColor+'-'+dirtLevel
+  if(finishes.has(key))return finishes.get(key)
   if(!detailMap)detailMap=makeDetailMap()
   const m=new T.MeshPhysicalMaterial({
     vertexColors:true,map:stock.map,roughnessMap:stock.roughnessMap,metalnessMap:stock.metalnessMap,
@@ -123,11 +126,12 @@ export function heroMaterial(stock,paintColor){
     streetReflections(shader)
     shader.uniforms.detailTex={value:detailMap}
     shader.uniforms.lacquer={value:new T.Color(paintColor)}
+    shader.uniforms.roadDirt={value:dirtLevel/8}
     shader.vertexShader='varying vec3 localPos; varying vec3 localN;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       localPos=position;localN=normal;
     `)
-    shader.fragmentShader='varying vec3 localPos; varying vec3 localN; uniform sampler2D detailTex;uniform vec3 lacquer;\n'+shader.fragmentShader.replace('#include <normal_fragment_maps>',`
+    shader.fragmentShader='varying vec3 localPos; varying vec3 localN; uniform sampler2D detailTex;uniform vec3 lacquer; uniform float roadDirt;\n'+shader.fragmentShader.replace('#include <normal_fragment_maps>',`
       #include <normal_fragment_maps>
       float matID=floor(vMapUv.x*4.)+floor((1.-vMapUv.y)*10.)*4.;
       vec3 aN=abs(localN);
@@ -162,6 +166,12 @@ export function heroMaterial(stock,paintColor){
         diffuseColor.rgb*=1.+grain.r*.056;
         roughnessFactor+=grime*.12+coarse.g*.021;
       }
+      if(roadDirt>0. && matID!=19. && matID!=31.){
+        float edge=1.-smoothstep(.12,1.06,localPos.y-.32*coarse.g);
+        float mud=roadDirt*edge*(.44+.56*smoothstep(.03,.29,coarse.r+grain.r));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.189,.108,.056)*(.9+coarse.g),mud);
+        roughnessFactor=mix(roughnessFactor,.97,mud);
+      }
       vec3 dpdx=dFdx(vViewPosition),dpdy=dFdy(vViewPosition);
       vec3 ta=cross(normal,dpdy),bt=cross(dpdx,normal);
       vec2 detail=vec2(dFdx(grain.r+grain.b*.25),dFdy(grain.r+grain.b*.25));
@@ -169,7 +179,7 @@ export function heroMaterial(stock,paintColor){
       normal=normalize(normal+bumpStrength*gradient);
     `)
   }
-  finishes.set(paintColor,m)
+  finishes.set(key,m)
   return m
 }
 // Indexed parametric sheet for smooth clearcoat highlights on curved glass.

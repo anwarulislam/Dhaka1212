@@ -1,5 +1,6 @@
 import {uniform} from './human-uniforms.js'
 import {cutCloth,panjabi} from './human-tailoring.js'
+import {embroider} from './sleeve-embroidery.js'
 import {courier,streetwear} from './human-gear.js'
 import { anatomy } from './human-anatomy.js'
 import { PI,TAU,sin,cos,sat,smooth,mix,shade,skin,metal,glass,cloth,print,leather,jamdani,khadi,check,denim } from './human-geometry.js'
@@ -145,13 +146,17 @@ function jacketDetails(b,front,torso) {
       path(b,10,t=>[s*(.131+t*.091),1.448-t*.029+.004*sin(t*PI),-.032+k*.019],.0042,0x453a32)
     }
     // Stand collar and snap tabs.
-    b.grid(15,5,(u,t)=>{
+    b.grid(26,8,(u,t)=>{
       const a=s*(.487+u*2.663)
-      const x=sin(a)*(.106-.014*t),z=-cos(a)*(.093-.012*t)-.013
-      b.point(x,1.421+.083*t+.013*u,z,shade(0x302b29,.74+.42*t))
+      const x=sin(a)*(.097-.019*t),z=-cos(a)*(.088-.015*t)-.013
+      b.point(x,1.393+.09*t+.018*u+.002*sin(a*3.1),z,shade(0x302b29,.69+.65*t+.16*cos(21*t)))
     })
+    path(b,32,t=>{
+      const a=s*(.49+t*2.651)
+      return [sin(a)*.079,1.483+.018*t+.002*sin(a*3.1),-cos(a)*.074-.013]
+    },.0022,0x524239)
     b.kind=metal
-    b.oval(s*.061,1.479,-.079,.005,.005,.004,0xb99257,9)
+    b.oval(s*.057,1.463,-.072,.005,.005,.004,0xb99257,9)
   }
   b.kind=cloth
   b.loft(0,0,.003,[[.874,.166,.122],[.891,.189,.132],[.922,.191,.136],[.924,.181,.127]],0x252322,28)
@@ -243,15 +248,28 @@ function torso(b,look) {
   const edge=(s,y,offset)=>at((opening(y)+offset)*s,y,.009)
   b.kind=skin
   // Collar transition, continuing the anatomical neck under the neckline.
-  b.loft(0,0,-.012,[[1.259,.091*w,.068,-.017,0,shade(tone,.62)],[1.372,.101*w,.084,0,0,shade(tone,.78)],
-    [1.44,.071*w,.069],[1.476,.061*w,.061,0,0,shade(tone,.94)],[1.498,.06*w,.063,0,0,shade(tone,.93)],[1.511,.059*w,.062,-.004,0,shade(tone,.84)],[1.541,.052*w,.058,-.014,0,shade(tone,.78)],[1.577,.036,.042,-.028]],tone,hero?32:11)
+  const neck=[[1.259,.091*w,.068,-.017],[1.32,.121*w,.074],[1.372,.099*w,.071],
+    [1.44,.064*w,.062],[1.476,.057*w,.058],[1.498,.057*w,.059],[1.511,.056*w,.059,-.004],[1.541,.052*w,.058,-.014],[1.577,.036,.042,-.028]]
+  b.blend=(_,y)=>[2,.5*smooth(1.424,1.538,y)]
+  b.grid(look.detail?36:12,look.detail?26:10,(u,t)=>{
+    const y=mix(1.259,1.577,t),a=TAU*u
+    const [rx,rz,oz]=sections(neck,y)
+    const cord=gaussian(sin(a),.14+2.86*(y-1.375),.22)*sat(cos(a))*smooth(1.334,1.433,y)
+    const throat=gaussian(y,1.466,.013)*gaussian(sin(a),0,.295)*sat(cos(a))
+    const bulge=(woman?.001:.0047)*throat+.003*cord
+    const light=.92-.17*smooth(1.445,1.53,y)+.058*cord
+    b.point(sin(a)*(rx+bulge),y,oz-.012-cos(a)*(rz+bulge),shade(tone,light))
+  },true)
+  b.blend=null
   if(rider||resort){
     b.kind=rider?cloth:skin
     b.grid(22,28,(u,v)=>{
       const y=mix(resort?1.204:.89,resort?1.467:1.425,v)-.014*v*cos(u*PI-PI*.5)
       const a=(u-.5)*(resort?1.83:1.65)
       const point=at(a,Math.min(y,1.467),resort?-.006:-.004)
-      b.point(...point,rider?shade(0x2b2825,.82+.132*cos(24*u+6*v)):shade(tone,.83+.14*v))
+      const sternum=gaussian(u-.5,0,.043)
+      const clavicle=gaussian(y,1.378+.046*Math.abs(u-.5),.009)
+      b.point(...point,rider?shade(0x2b2825,.82+.132*cos(24*u+6*v)):shade(tone,.83+.09*v+.08*clavicle-.055*sternum))
     })
   }
   const legFollow=(x,y)=>[x<0?3:7,smooth(.921,.811,y)]
@@ -272,7 +290,9 @@ function torso(b,look) {
     }
     if(rider||resort)pos[1]+=.011*cos(4*a)*smooth(1.017,.886,y)
     if(long){b.joint=y<.811?3:y<.942?0:1;b.blend=y<.811?drape:y<.942?legFollow:blendTo(0,1.07,.942)}
-    const q=.963+.047*cos(9*a+v*3.8)+.038*sin(17*a-v*11)+.033*sin(39*v+3*cos(a))
+    const tuck=gaussian(y,1.27,.143)*gaussian(sin(a),.87,.25)
+    const q=.977+.059*cos(9*a+v*3.8)+.054*sin(17*a-v*11)+.047*sin(39*v+3*cos(a))
+      -.208*tuck-.096*gaussian(y,base+.03,.025)
     const color=cut?0xf8f9f8:resort?0xf0eadb:hero&&woman?0xfdf4e6:shirt
     b.point(...pos,shade(color,q),u*(cut?3:resort?3:patterned?2:4),y*(cut?2.4:resort?2.9:patterned?1.54:3.1))
   })
@@ -292,7 +312,7 @@ function torso(b,look) {
     })
   }
   b.blend=null;b.joint=1
-  if(!hero&&!look.uniform)streetwear(b,look,at)
+  if(!hero&&!look.uniform&&!cut)streetwear(b,look,at)
   if(woman&&!look.uniform)dupatta(b,look)
   if(look.uniform)uniform(b,look,at)
 }
@@ -368,15 +388,17 @@ function arm(b,look,s,armBone,elbow,wrist) {
     [1,smooth(1.287,1.437,py)*smooth(.271,.153,s*px)]
   b.kind=cut?look.sleeve:id===2?print:rolled?leather:id===3||id===9&&!look.uniform||id===13&&look.uniform?check:woman&&!(look.uniform&&id===7)||id===12?khadi:cloth
   b.dye=look.campus?2:hero&&(!cut||look.sleeve!==cloth)
+  const thickness=rolled?.015:short?.013:.008
   b.grid(look.detail?28:10,look.detail?37:12,(u,v)=>{
     const y=mix(lower,1.432,v)
-    const weight=(rolled?.015:short?.013:.008)*smooth(1.438,1.24,y)
+    const weight=thickness*smooth(1.438,1.24,y)
     const q=.952+.077*cos(5*TAU*u)+.062*cos(131*y+4*u)
     const cuff=cross(u*TAU,y,weight)
     if(v===1){cuff[0]=x-s*.033;cuff[2]=0}
     b.point(...cuff,shade(cut?look.sleeve!==cloth?0xf8f9f8:0xffefda:id===2?0xffefda:woman&&hero?0xfaf2ea:shirt,q),u*1.17,y*2.86)
   },false,true)
   b.dye=false
+  if(look.embroidery)embroider(b,cross,thickness,look.embroidery)
   if(look.detail){
     b.kind=rolled?leather:cloth
     b.grid(24,5,(u,v)=>{

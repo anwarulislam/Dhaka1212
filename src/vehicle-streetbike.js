@@ -139,6 +139,18 @@ function steering(g,lights){
     g.rod([s*.142,.864,-.609],[s*.218,.874,-.677],.012,black)
     g.oval(s*.224,.88,-.683,.054,.021,.023,blackMetal,12,6)
     lights.oval(s*.226,.88,-.697,.043,.013,.012,0xffb148,12,5)
+    const lines=mirrored([[.232,.967,-.454],[.19,.961,-.518],[.089,.944,-.536],[.048,.887,-.459],[.127,.582,-.356]],s)
+    pipe(g,lines,.0071,black,6,24)
+  }
+  rounded(g,'z',[[0,.972,-.633,.097,.051],[0,.98,-.563,.111,.05],[0,.977,-.549,.095,.042]],rubber,16,.39)
+  g.box(0,.984,-.548,.163,.061,.004,0x2f3c38)
+  for(let k=0;k<10;k++)g.box(-.065+.012*k,.994,-.544,.006,.01,.004,k>6?0xbf311f:0x9ec599)
+}
+// Keep mirrors, levers and grips on a steering stem, separate from the
+// spring-mounted fairing. The rider's wrist targets use this same pivot.
+export const stem=-.452
+function handlebars(g){
+  for(const s of sides){
     const bar=mirrored([[0,.947,-.452],[.143,.948,-.449],[.226,.986,-.448],[.388,.992,-.41]],s)
     pipe(g,bar,.0148,steel,10,14)
     const grip=[s*.253,.987,-.441],edge=[s*.396,.989,-.407]
@@ -153,12 +165,7 @@ function steering(g,lights){
     g.rod([s*.212,.987,-.448],[s*.218,1.04,-.461],.019,black)
     rounded(g,'z',[[s*.397,1.212,-.531,.055,.03],[s*.413,1.21,-.504,.079,.049],[s*.414,1.21,-.482,.076,.046]],blackMetal,16,.68,2)
     g.loft('z',[[s*.414,1.21,-.481,.07,.04],[s*.415,1.211,-.478,.067,.038]],color(19,0x667780),22,.66)
-    const lines=mirrored([[.232,.967,-.454],[.19,.961,-.518],[.089,.944,-.536],[.048,.887,-.459],[.127,.582,-.356]],s)
-    pipe(g,lines,.0071,black,6,24)
   }
-  rounded(g,'z',[[0,.972,-.633,.097,.051],[0,.98,-.563,.111,.05],[0,.977,-.549,.095,.042]],rubber,16,.39)
-  g.box(0,.984,-.548,.163,.061,.004,0x2f3c38)
-  for(let k=0;k<10;k++)g.box(-.065+.012*k,.994,-.544,.006,.01,.004,k>6?0xbf311f:0x9ec599)
 }
 function powertrain(g){
   // A compact twin with cooling fins, crankcase covers, header and radiator.
@@ -195,6 +202,8 @@ function powertrain(g){
     g.rod([s*.111,.302,.137],[s*.242,.302,.137],.017,steel,10)
     for(let j=0;j<8;j++)g.rod([s*(.174+j*.008),.302,.137],[s*(.178+j*.008),.302,.137],.02,black,8)
     g.quad(...mirrored([[.148,.301,.187],[.145,.317,.093],[.145,.507,.114],[.149,.364,.189]],s),steel)
+    g.rod([s*.121,.555,.367],[s*.179,.376,.353],.013,nickel,8)
+    g.rod([s*.175,.376,.353],[s*.283,.376,.353],.019,rubber,10)
     const a=[s*.132,.338,.613],b=[s*.132,.754,.365]
     g.rod(a,b,.018,chrome,12)
     band(g,a,b,.232,.752,.023,black,12)
@@ -286,5 +295,7 @@ export function sportBike(g,lights,stop,wheels){
   powertrain(g)
   panels(g,lights,stop)
   steering(g,lights)
-  return fork.finish()
+  const bar=new Parts(true)
+  handlebars(bar)
+  return {fork:fork.finish(),bar:bar.finish().translate(0,0,-stem)}
 }

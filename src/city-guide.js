@@ -1,5 +1,5 @@
 import {assetUrl} from './assets.js'
-import {places,leaves,goods,benefit,offer,debit,stalls,capacity,useItem,closestPlace,guidePoint,album} from './neighbourhood.js'
+import {places,leaves,goods,books,bouquets,benefit,offer,debit,stalls,capacity,useItem,closestPlace,guidePoint,album} from './neighbourhood.js'
 
 const styles=[['Original','Close crop','Side sweep'],['Twisted bun','Short bob','Low ponytail']]
 const tips=['The tea tastes better out here. The cafeteria is at the far end of the covered walk.','Visit the reading room in Bakshibazar. Look for a manuscript in the centre.','ক্যারম চলছে। Meet Sakib by the entrance to join a game.','Take the grand staircase at Ahsan Manzil. There’s an old story behind that dome.']
@@ -56,12 +56,17 @@ export function cityGuide(g,cam,sites,{open,close,show,option,save,go,blocked,no
     const add=(...args)=>rows.push(option(...args))
     if(page==='places'){
       rows.push(market())
+      for(const [id,title,hint] of [
+        ['kawran','Kawran Bazar · Wholesale fruit','The last stand on your left. Weigh a bag, then bargain.'],
+        ['townhall','Town Hall Market · Fruit stall','Take a ripe mango to the last table on your right.'],
+        ['dine-mohammadpur','Shahi Paratha · Juice counter','Sell ripe mangoes at the back. Order juice at any table.']
+      ])add('fruit-'+id,title,hint,'Visit',blocked())
       for(const a of places)add('pin-'+a.id,a.title,sites.get(a.site).name+' · '+a.hint,s.leaves.includes(a.id)?'✓':leaves[a.id]?'History':'Visit',blocked())
       show('City guide','Inside Dhaka','Choose a stop. Walk from the entrance to the amber marker.',rows)
     }else if(page==='inventory'){
       for(const [id,[bn,name]] of Object.entries(goods)){
         if(s.bag[id]){
-          add('use-'+id,name+' × '+s.bag[id],bn+' · '+benefit(id),'Use',id==='masala')
+          add('use-'+id,name+' × '+s.bag[id],bn+' · '+benefit(id),books[id]?'Read':bouquets.includes(id)?'Gift':'Use',id==='masala'||bouquets.includes(id))
           if(home())add('store-'+id,'Store '+name,'Leave one in your home locker.','Store',capacity(s.locker)>=24)
         }
         if(home()&&s.locker[id])add('fetch-'+id,'Take '+name+' × '+s.locker[id],'Move one from storage to your bag.','Take',capacity(s.bag)>=8)
@@ -121,7 +126,11 @@ export function cityGuide(g,cam,sites,{open,close,show,option,save,go,blocked,no
   }
   function select(id){
     const s=get(),[action,key]=id.split('-')
-    if(action==='pin'){
+    if(action==='fruit'){
+      const stop=id.slice(6)
+      close()
+      if(go(stop))g.shops?.pinFruit?.(stop)
+    }else if(action==='pin'){
       const a=places.find(v=>v.id===key)
       if(near()===a)enter()
       else {close();pin(a)}

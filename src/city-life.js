@@ -1,3 +1,5 @@
+import {demandAt} from './line-demand.js'
+import {createBusNetwork} from './bus-network.js'
 import {AdditiveBlending} from 'three'
 import {districtStyle} from './district.js'
 import {closestPier} from './metro-corridor.js'
@@ -28,7 +30,7 @@ function network(city){
   function onward(prev,type,random){
     let next,weight=0
     for(const edge of links(prev.b)){
-      if(city?.flooded?.(edge)||edge===prev.edge||edge.width<4.5||type==='bus'&&edge.width<8.5)continue
+      if(city?.flooded?.(edge)||city?.strikeBlocked?.(edge)||city?.constructionBlocked?.(edge)||edge===prev.edge||edge.width<4.5||type==='bus'&&edge.width<8.5)continue
       const q=lane(edge,key(edge.end)===key(prev.b))
       const alignment=q.dx*prev.dx+q.dz*prev.dz
       if(alignment<-.59)continue
@@ -67,6 +69,7 @@ function project(c){
   dx*=inv;dz*=inv
   offset=clamp(offset+(c.shift||0),c.w*.5+.18,e.edge.width*.5-c.w*.5-.22)
   if(!b&&c.terminal)offset=lerp(offset,e.edge.width*.5-c.w*.5-.25,clamp(1-(e.l-t)/13,0,1))
+  offset+=c.bayOffset||0
   c.pos.set(x+(px+nx)*.25+dz*offset,0,z+(pz+nz)*.25-dx*offset)
   // Steer traffic around the median supports on divided carriageways.
   const pier=closestPier(c.pos.x,c.pos.z,9)
@@ -81,6 +84,9 @@ function project(c){
 
 export function createCityLife(scene,city){
   const graph=network(city)
+  const buses=city.busNetwork=createBusNetwork(city)
+  const restricted=e=>city.flooded?.(e)||city.strikeBlocked?.(e)||city.constructionBlocked?.(e)
+  let corridors=[]
   let quarter='central',period='normal'
   let seed=1212
   const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -105,6 +111,10 @@ export function createCityLife(scene,city){
   const patrol=createPatrol({scene,city,cops,drivers,parked,walkers:crowd.walkers,discard,overlap,routine})
   function discard(c){
     c.rig.visible=c.active=false
+    if(c.type==='bus'){
+      c.served=null;c.doors=false;c.bayOffset=0
+      c.obj.userData.setBusDoors?.(false)
+    }
     c.shift=c.filterUntil=c.haltUntil=c.due=0
     for(const e of [c.segment,c.previous])if(e&&busy.get(key(e.b))===c)busy.delete(key(e.b))
   }
@@ -115,6 +125,7 @@ export function createCityLife(scene,city){
     if(!c.active||!drivers.includes(c))return null
     const vehicle=automobile(scene,c.type,c.paint,true,c.pos.x,c.pos.z,c.yaw)
     vehicle.obj.userData.animate(0,g.time,true,0,0)
+    if(c.service){vehicle.service=c.service;vehicle.obj.userData.setBusService?.(c.service)}
     vehicle.fromTraffic=true
     parked.push(vehicle)
     discard(c)
@@ -154,7 +165,7 @@ export function createCityLife(scene,city){
   // after the stop this vehicle follows the same network as every other car.
   function pickup(g){
     const {edge,t}=city.nearest(g.pos.x,g.pos.z)
-    if(edge.width<6.8||edge.length<30)return
+    if(restricted(edge)||edge.width<6.8||edge.length<30)return
     const c=drivers.find(vehicle=>!vehicle.active&&vehicle.type==='sedan')
     if(!c)return
     const reverse=Math.sin(g.yaw)*edge.dx+Math.cos(g.yaw)*edge.dz<0
@@ -173,10 +184,18 @@ export function createCityLife(scene,city){
   }
   function insert(c,g,fresh){
     if(!bounds.length)return
+    const bus=c.type==='bus',roads=bus?corridors:bounds
+    if(!roads.length)return
     for(let k=0;k<15;k++){
-      const edge=k<4?bounds[k%Math.min(4,bounds.length)]:choose(bounds,rng)
+      const edge=k<4?roads[k%Math.min(4,roads.length)]:choose(roads,rng)
+      if(restricted(edge))continue
       if(edge.length<c.l+2||edge.width<(c.type==='bus'?9.2:4.9))continue
-      const segment=graph.lane(edge,rng()<.5)
+      let segment
+      if(bus){
+        const all=buses.byEdge.get(edge.id)
+        const varied=all.filter(v=>!drivers.some(d=>d.active&&d.service?.id===v.board.id))
+        segment=choose(varied.length?varied:all,rng)
+      }else segment=graph.lane(edge,rng()<.5)
       const margin=1.1+c.l*.5
       let station=margin+rng()*(edge.length-2*margin)
       if(k<4){
@@ -184,8 +203,9 @@ export function createCityLife(scene,city){
         const sign=segment.dx*Math.sin(g.yaw)+segment.dz*Math.cos(g.yaw)<0?1:-1
         station=clamp(initial+sign*(fresh?12+rng()*37:(rng()>.3?1:-1)*(108+rng()*35)),margin,edge.length-margin)
       }
-      c.segment=segment;c.previous=null;c.station=station
-      c.next=graph.onward(c.segment,c.type,rng);c.terminal=!c.next
+      c.segment=segment;c.previous=segment.prev||null;c.station=station
+      if(bus&&segment.at+station>segment.stop.at+2&&!segment.following)continue
+      c.next=bus?segment.next:graph.onward(c.segment,c.type,rng);c.terminal=!c.next
       c.speed=c.cruise;c.braked=0
       c.due=g.time+3+c.id%9
       if(c.terminal&&edge.length-station<17)continue
@@ -193,6 +213,10 @@ export function createCityLife(scene,city){
       const distance=d2(c.pos,g.pos)
       if(distance>(fresh?149:181)**2||distance<(fresh?10+c.l*.5:106)**2)continue
       if(blocked(c.pos,c.l*.5+3.4,c))continue
+      if(bus){
+        c.service=segment.board
+        c.obj.userData.setBusService?.(c.service)
+      }
       c.active=true;c.rig.visible=true;c.wait=0
       c.obj.userData.animate(c.speed,g.time,false)
       return
@@ -220,10 +244,11 @@ export function createCityLife(scene,city){
     let count=parked.filter(c=>c.stock).length
     for(let k=0;count<types.length&&k<52;k++){
       const edge=fresh&&k<3?bounds[k%bounds.length]:choose(bounds,rng)
+      if(restricted(edge))continue
       // Narrow lanes can accommodate a motorcycle without blocking both
       // directions. Reserve large curb vehicles for the broad avenues.
       const favoured=types[retire%types.length]
-      const type=edge.width<8?(favoured==='rickshaw'?'rickshaw':'bike'):edge.width<12&&favoured==='bus'?'cng':favoured
+      const type=edge.width<8?(favoured==='rickshaw'?'rickshaw':'bike'):(edge.width<12||!buses.byEdge.has(edge.id))&&favoured==='bus'?'cng':favoured
       const {l,w}=stats(type)
       if(edge.length<l+10)continue
       const reserve=shelved.findIndex(c=>c.type===type)
@@ -237,6 +262,10 @@ export function createCityLife(scene,city){
       if(city.nearest(x,z).distance<off-1||closestPier(x,z,2+l/2))continue
       const yaw=heading(lane.dx,lane.dz)
       const c=reserve>=0?shelved.splice(reserve,1)[0]:automobile(scene,type,choose(colors,rng),true,x,z,yaw)
+      if(type==='bus'){
+        const route=buses.byEdge.get(edge.id).filter(v=>v.a===lane.a)
+        c.service=choose(route,rng).board;c.obj.userData.setBusService?.(c.service)
+      }
       c.stock=true;c.pos.set(x,0,z);c.rig.visible=true;c.yaw=c.rig.rotation.y=yaw
       c.obj.userData.setRider(false);c.obj.userData.animate(0,g.time,false)
       parked.push(c)
@@ -279,7 +308,7 @@ export function createCityLife(scene,city){
         if(!hard&&gap<5.5)queued=true
         target=Math.min(target,Math.max(0,gap*1.33))
       }
-      if(!g.transit?.riding)yieldTo(g.pos,g.body?.w??.51,g.body?.l??.51,g.yaw,true)
+      if(!g.transit?.riding&&!g.flight?.active)yieldTo(g.pos,g.body?.w??.51,g.body?.l??.51,g.yaw,true)
       // Yield to a pedestrian within reach of a door as well as someone
       // directly in front. Give them time to get around the front bumper.
       if(g.type==='foot'&&!g.transit?.riding&&distance<(c.l/2+4)**2){
@@ -296,20 +325,34 @@ export function createCityLife(scene,city){
       for(const o of drivers)if(o.active&&o!==c)yieldTo(o.pos,o.w,o.l,o.yaw,false)
       for(const w of crowd.walkers)if(w.visible&&w.position.y<.08)yieldTo(w.position,.48,.48,0,true)
     }
-    const oldShift=c.shift||0
+    const oldShift=c.shift||0,oldBay=c.bayOffset||0
     // The bus edges over to the passenger side before a short pickup.
     // Avoid stopping inside an intersection or on a pedestrian crossing.
     let shift=0
-    if(c.type==='bus'&&e.edge.width>=12&&c.station>10&&left>15){
-      if(g.time>=c.due&&!queued&&left>31){
-        c.haltUntil=g.time+3.8+(c.id%3)*.46
-        c.due=g.time+19+c.id%7
+    if(c.type==='bus'){
+      let extra=0
+      const at=e.at+c.station
+      const stop=e.stop.at<at-1?e.following:e.stop
+      if(c.next&&restricted(c.next.edge))target=Math.min(target,Math.max(0,left-6))
+      if(stop&&at>stop.at-Math.max(32,stop.drawOut*4.5)&&(c.served!==stop||g.time<c.haltUntil)){
+        const remaining=Math.max(0,stop.at-at)
+        shift=e.edge.width*.5-c.w*.5-.55-laneOffset(c,e.edge)
+        extra=Math.min(stop.drawOut,22)
+        if(extra>3)target=Math.min(target,6.9)
+        target=Math.min(target,Math.sqrt(remaining*6),remaining*1.14)
+        if(remaining<.65&&c.speed<.45&&c.served!==stop){
+          c.served=stop;c.haltUntil=g.time+(demandAt(g,c.service,stop)?.dwell??(4+c.id%3))
+          c.doors=true;c.obj.userData.setBusDoors?.(true)
+        }
+        if(c.doors)target=0
       }
-      const remaining=c.haltUntil-g.time
-      if(remaining>0){
-        shift=e.edge.width*.5-c.w*.5-.5-laneOffset(c,e.edge)
-        target=Math.min(target,remaining>2.7?3.3:0)
+      if(c.doors&&g.time>=c.haltUntil){
+        c.obj.userData.setBusDoors?.(false);c.doors=false
+        if(!e.following&&c.served===e.stop){discard(c);return}
       }
+      const pull=oldBay+clamp(extra-oldBay,-dt*2.1,dt*2.1)
+      const across=pull-oldBay
+      c.bayOffset=pull>0&&city.surface(c.pos.x+e.dz*across,c.pos.z-e.dx*across,-1.17)?pull:0
     }else if(c.type==='bike'||c.type==='cng'){
       if(queued&&c.speed<4)c.filterUntil=g.time+2.55
       shift=filterShift(c,e.edge,left,g.time<c.filterUntil)
@@ -323,6 +366,7 @@ export function createCityLife(scene,city){
         target=Math.min(target,3.5)
       }
     }
+    if(g.poth)target=Math.min(target,g.poth.limit(c))
     const sideRate=c.type==='bus'?1.48:1.95
     c.shift=oldShift+clamp(shift-oldShift,-dt*sideRate,dt*sideRate)
     c.braked=Math.max(0,c.braked-dt)
@@ -339,7 +383,7 @@ export function createCityLife(scene,city){
     while(c.station>=e.l&&c.next){
       if(c.previous&&busy.get(key(c.previous.b))===c)busy.delete(key(c.previous.b))
       c.station-=e.l;c.previous=e;e=c.segment=c.next
-      c.next=graph.onward(e,c.type,rng);c.terminal=!c.next
+      c.next=c.type==='bus'?e.next:graph.onward(e,c.type,rng);c.terminal=!c.next
     }
     const yaw=c.yaw
     project(c)
@@ -349,8 +393,8 @@ export function createCityLife(scene,city){
       const u=Math.sin(c.yaw),v=Math.cos(c.yaw)
       return Math.abs(dx*v-dz*u)<c.w*.5+.27&&Math.abs(dx*u+dz*v)<c.l*.5+.34
     }
-    if(dt&&((!g.transit?.riding&&overlap(c,g.body))||drivers.some(o=>o!==c&&o.active&&overlap(c,o))||cops.some(o=>o!==c&&o.active&&overlap(c,o))||parked.some(o=>overlap(c,o))||crowd.walkers.some(personInLane))){
-      c.shift=oldShift
+    if(dt&&((!g.transit?.riding&&!g.flight?.active&&overlap(c,g.body))||drivers.some(o=>o!==c&&o.active&&overlap(c,o))||cops.some(o=>o!==c&&o.active&&overlap(c,o))||parked.some(o=>overlap(c,o))||crowd.walkers.some(personInLane))){
+      c.shift=oldShift;c.bayOffset=oldBay
       c.station=start;c.segment=segment;c.previous=previous;c.next=next;c.terminal=!next
       c.yaw=c.rig.rotation.y=yaw;c.pos.set(x,0,z);c.speed=0;c.braked=Math.max(c.braked,.32)
     }
@@ -373,6 +417,7 @@ export function createCityLife(scene,city){
   function update(dt,g){
     const p=g.pos
     period=trafficPeriod(g.clock)
+    if(period==='normal'&&g.districtPulse?.commuters>8)period='rush'
     if(g.body?.stock)g.body.stock=false
     for(const c of parked){
       c.rig.visible=d2(p,c.pos)<73**2
@@ -389,7 +434,8 @@ export function createCityLife(scene,city){
       bounds=[...city.nearby(p.x,p.z,200)].filter(e=>e.length>3.2)
       const proximity=new Map(bounds.map(e=>[e,projection(p.x,p.z,e).distance]))
       bounds.sort((a,b)=>proximity.get(a)-proximity.get(b))
-      if(jump&&!g.transit?.riding)pickup(g)
+      corridors=bounds.filter(e=>buses.byEdge.has(e.id)&&proximity.get(e)<184)
+      if(jump&&!g.transit?.riding&&!g.flight?.active)pickup(g)
       fillParking(g,jump)
       props.rebuild(p,bounds)
     }
@@ -408,6 +454,7 @@ export function createCityLife(scene,city){
         :quarter==='mirpur'?['bus','cng','rickshaw','sedan','bike']:null
       const priority=drivers.slice(0,max-(cops[0].active?1:0))
       if(types)priority.sort((a,b)=>types.indexOf(a.type)-types.indexOf(b.type))
+      if(corridors.length&&jump)priority.sort((a,b)=>Number(b.type==='bus')-Number(a.type==='bus'))
       for(const c of priority)if(!c.active)insert(c,g,jump)
     }
     for(const c of drivers)if(c.active)advance(c,dt,g)
@@ -415,5 +462,9 @@ export function createCityLife(scene,city){
     for(const c of [...drivers,...cops])if(c.active&&c.rig.visible)c.obj.userData.detailAt?.(g.pos)
     return pressure
   }
-  return {drivers,parked,lake:[],cops,patrol,walkers:crowd.walkers,reset,update,seize,returnLoan}
+  function resumeLocal(){
+    for(const c of drivers)discard(c)
+    region=last=null
+  }
+  return {drivers,parked,resumeLocal,lake:[],cops,patrol,walkers:crowd.walkers,reset,update,seize,returnLoan}
 }

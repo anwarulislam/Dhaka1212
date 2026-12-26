@@ -25,7 +25,7 @@ export const script=[
   beat(6,139,340,'Reach the beach and broadcast the evidence.','Go live',1,'পুরো দেশ দেখছে, রাফি। এবার ওরা চুপ করাবে কাকে?','The whole country’s watching, Rafi. Who are they going to silence now?',{limit:50})
 ]
 export function addStory(g){
-  g.post=text=>{g.posts.unshift(text);g.posts.length=Math.min(6,g.posts.length)}
+  g.post=text=>{g.alap?.news(text);g.posts.unshift(text);g.posts.length=Math.min(6,g.posts.length)}
   g.speak=(speaker,bn,en,clip=g.step)=>{
     g.mixer?.say(clip)
     g.line={speaker,bn,en}
@@ -86,7 +86,7 @@ export function addStory(g){
     g.alert('মামা সিস্টেম  ·  Police called off')
     g.post('Anonymous • Who called off the patrol cars? Asking for a friend.')
   }
-  g.nearObjective=()=>g.target&&dist(g.pos,g.target)<(g.beat?.auto||g.race?12:7.8)
+  g.nearObjective=()=>g.target&&dist(g.pos,g.target)<(g.target.dock ? .95 : g.beat?.auto||g.race ? 12 : 7.8)
   g.nearTea=()=>teas.some(p=>dist(g.pos,p)<8.3)
   g.prompt=()=>{
     if(g.story&&g.nearObjective()){

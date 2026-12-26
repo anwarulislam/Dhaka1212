@@ -1,13 +1,18 @@
+import {busShell,installBus} from './vehicle-bus.js'
 import {transportArt} from './vehicle-livery.js'
 import {cabinGlass} from './vehicle-finish.js'
-import {autoDetails,busDetails,carvedCab,busCab,threeWheelerCab} from './vehicle-public.js'
+import {autoDetails,carvedCab,threeWheelerCab} from './vehicle-public.js'
 import {createWalker} from './streetlife-people.js'
-import {sportsSedan,cabinDriver} from './vehicle-sedan.js'
+import {sportsSedan,cabinDriver,steeringWheel,lowerCabin} from './vehicle-sedan.js'
 import {ambulance,vanMarkings} from './vehicle-ambulance.js'
 import * as THREE from 'three';
 import {heroMaterial,body as BODY} from './vehicle-detail.js';
-import {sportBike,alloy} from './vehicle-streetbike.js';
-import {buildRider} from './vehicle-rider.js';
+import {createCycleVehicle} from './cycle-model.js';
+import {sportBike,alloy,stem} from './vehicle-streetbike.js';
+import {buildRider,helmet} from './vehicle-rider.js';
+import {driverPose} from './vehicle-occupant.js'
+import {borrowLook,releaseSeat} from './ride-pose.js'
+import {setEntryDoor} from './motor-controls.js'
 
 // All dimensions in metres. One shared texture sheet keeps hand-painted details
 // and solid surfaces in the same draw call, including on the small traffic LOD.
@@ -97,6 +102,16 @@ class Parts {
   constructor(detail=false) {
     this.hero=detail; this.pos=[];this.indices=[];this.colors=[];this.uv=[];
   }
+  // Leave traffic batched. The driver can detach just these triangles from
+  // the shared, already shaded body when a hinge or steering column moves.
+  tag(name,start,end=this.indices.length) {
+    (this.ranges??=[]).push({name,start,end})
+  }
+  panel(name,build) {
+    const start=this.indices.length
+    build()
+    this.tag(name,start)
+  }
   add(xyz,color,tile=15,u=.5,v=.5) {
     const slot=color>>>24;
     const i=this.pos.length/3, c=col(slot?color&0xffffff:color);
@@ -171,6 +186,7 @@ class Parts {
   }
   finish() {
     const geom=new THREE.BufferGeometry();
+    if(this.ranges)geom.userData.ranges=this.ranges
     for(const [name,data,n] of [['position',this.pos,3],['color',this.colors,3],['uv',this.uv,2]])
       geom.setAttribute(name,new THREE.Float32BufferAttribute(data,n));
     geom.setIndex(this.indices);geom.computeVertexNormals();geom.computeBoundingSphere();
@@ -270,6 +286,15 @@ function wheel(g,x,y,z,r,w,style='car') {
   g.loft('x',[ring(-1,.80),ring(-.77,.99),ring(.77,.99),ring(1,.80)],RUBBER,n);
   g.loft('x',[ring(.96*sign,.66),ring(1.035*sign,.68),ring(1.043*sign,.59)].sort((a,b)=>a[0]-b[0]),SILVER,n);
   const edge=x+sign*w*.526;
+  if(r>.43){
+    g.rod([edge,y,z],[edge+sign*.006,y,z],r*.57,IRON,n)
+    g.rod([edge,y,z],[edge+sign*.026,y,z],r*.248,SILVER,10)
+    for(let i=0;i<8;i++){
+      const cy=y+r*.457*Math.sin(i*tau/8),cz=z+r*.457*Math.cos(i*tau/8)
+      g.rod([edge,cy,cz],[edge+sign*.013,cy,cz],r*.072,NIGHT,5)
+    }
+    return
+  }
   g.rod([edge,y,z],[edge+sign*.006,y,z],r*.57,IRON,n);
   for(let i=0;i<6;i++) {
     const t=i*tau/6,a=t+.18;
@@ -569,7 +594,7 @@ function auto(g,lamps,stop) {
     g.box(0,.616,-.306,.462,.092,.349,0x543326)
     g.box(0,.716,-.099,.441,.311,.091,0x4c3128)
     g.rod([0,.617,-.728],[0,.896,-.715],.018,IRON,8)
-    g.rod([-.302,.89,-.722],[.302,.89,-.722],.019,IRON,8)
+    g.panel('bar',()=>g.rod([-.302,.89,-.722],[.302,.89,-.722],.019,IRON,8))
   }
   g.box(0,.611,.514,1.119,.135,.414,0x523127);
   for(let s of sides) {
@@ -596,79 +621,6 @@ function auto(g,lamps,stop) {
     stop.box(s*.469,.741,1.319,.116,.172,.049,WHITE);
     lamps.box(s*.469,.862,1.316,.114,.059,.049,AMBER);
     lamps.oval(s*.426,.771,-1.18,.072,.034,.028,AMBER,8,4);
-  }
-}
-
-function localBus(g,lamps,stop,body) {
-  const cream=0xe6ddbc;
-  busDetails(g,lamps,body);
-  g.box(0,.467,0,1.787,.466,8.984,IRON);
-  const inset=g.hero?.556:0
-  g.loft('y',[[0,.976,inset,1.185,4.748-inset],[0,1.468,inset,1.214,4.79-inset],[0,2.763,.023+inset,1.191,4.731-inset],[0,2.957,.023,1.13,4.698],[0,3.048,.023,1.012,4.54]],cream,20,.215);
-  if(g.hero){g.panes=new Parts();busCab(g,lamps,body)}
-  g.box(0,.71,-4.107,2.385,.722,1.217,body);
-  g.box(0,.71,-.11,2.413,.722,4.528,body);
-  g.box(0,.71,4.065,2.385,.722,1.376,body);
-  g.box(0,.44,4.733,2.422,.188,.154,IRON);
-  g.box(0,.44,-4.733,2.422,.188,.154,IRON);
-  g.box(0,1.196,-4.773,2.277,.177,.085,body);
-  g.box(0,.921,4.764,2.299,.747,.078,body);
-  g.box(0,.804,-4.727,1.182,.538,.117,NIGHT);
-  for(let i=0;i<5;i++)g.box(0,.642+i*.091,-4.792,1.152,.021,.023,IRON);
-  for(let i=0;i<6;i++)g.box(0,.914+i*.071,4.805,1.382,.039,.017,NIGHT);
-  if(!g.hero)g.box(0,2.014,-4.737,2.245,1.382,.12,NIGHT);
-  g.box(0,2.032,4.733,2.245,1.221,.12,NIGHT);
-  g.decal(0,2.04,4.803,2.158,1.094,11);
-  g.decal(0,2.036,4.815,1.181,.589,39);
-  g.decal(0,2.785,4.758,1.87,.226,12);
-  g.decal(0,2.827,-4.756,1.851,.263,14,-1);
-  g.decal(0,1.211,-4.825,1.795,.215,7,-1);
-  g.decal(0,.72,4.818,.401,.227,2);
-  if(!g.hero)g.decal(0,.817,-4.812,.42,.224,2,-1);
-  for(let s of sides) {
-    for(let z of [-2.932,2.765]) {
-      wheel(g,s*1.002,.507,z,.51,.348);
-      g.box(s*1.163,1.063,z,.108,.11,1.297,body);
-      g.box(s*1.064,.598,z+.621,.181,.699,.089,body);
-      g.box(s*1.064,.598,z-.621,.181,.699,.089,body);
-    }
-    if(!g.hero)g.decal(s*.541,2.018,-4.803,1.036,1.234,11,-1);
-    g.decal(s*.531,2.383,-4.816,1.001,.419,6,-1);
-    g.rod([s*.962,1.42,-4.823],[s*.07,1.769,-4.823],.019,NIGHT);
-    g.rod([s*1.063,2.657,-4.656],[s*1.44,2.551,-4.707],.026,IRON);
-    g.box(s*1.438,2.312,-4.693,.189,.457,.144,NIGHT);
-    g.box(s*1.438,2.312,-4.616,.155,.42,.016,SILVER);
-    g.box(s*1.119,1.983,0,.195,1.253,9.12,NIGHT);
-    for(let i=0;i<9;i++) {
-      const z=-4.012+i*1.003;
-      g.quad([s*1.221,1.539,z+s*.468],[s*1.221,1.539,z-s*.468],[s*1.221,2.557,z-s*.468],[s*1.221,2.557,z+s*.468],WHITE,32+(i*7+(s>0?2:0))%4);
-      g.box(s*1.226,2.224,z,.033,.031,.968,IRON);
-      g.box(s*1.224,2.374,z,.022,.298,.033,IRON);
-    }
-    g.box(s*1.218,1.543,0,.03,.039,9.189,SILVER);
-    g.box(s*1.218,2.634,0,.039,.066,9.38,body);
-    g.box(s*1.218,1.212,0,.033,.344,9.411,body);
-    if(!g.hero)for(let j=0;j<2;j++){
-      const h=1.12+j*.121;
-      g.quad([s*1.233,h,-4.61],[s*1.233,h-.313,4.65],[s*1.233,h-.181,4.65],[s*1.233,h+.099,-4.61],j?0xffc126:0xc4272a);
-    }
-    g.quad([s*1.254,.488,s*1.816],[s*1.254,.488,-s*1.816],[s*1.254,1.031,-s*1.816],[s*1.254,1.031,s*1.816],WHITE,36);
-    g.box(s*.873,.811,-4.746,.438,.294,.069,IRON);
-    for(let j=0;j<2;j++) lamps.rod([s*(.784+j*.179),.823,-4.779],[s*(.784+j*.179),.823,-4.807],.079,0xffefc1,10);
-    lamps.box(s*.996,1.024,-4.783,.179,.076,.052,AMBER);
-    g.box(s*.945,.931,4.803,.239,.611,.064,NIGHT);
-    stop.box(s*.946,.84,4.838,.181,.346,.024,WHITE);
-    lamps.box(s*.946,1.125,4.838,.181,.108,.024,AMBER);
-    g.rod([s*.836,3.094,-3.916],[s*.836,3.094,3.883],.023,IRON);
-    for(let i=0;i<10;i++)g.box(s*.418,3.073,-3.876+i*.86,.842,.046,.048,IRON);
-  }
-  for(let z of [-3.923,3.963]) {
-    g.box(-1.233,1.424,z,.047,2.208,1.132,NIGHT);
-    for(let s of sides) {
-      g.box(-1.26,1.417,z+s*.257,.021,2.134,.483,cream);
-      g.box(-1.277,1.731,z+s*.257,.019,1.328,.402,GLASS);
-    }
-    g.box(-1.239,.324,z,.147,.042,1.12,SILVER);
   }
 }
 
@@ -833,8 +785,9 @@ function seatedDriver(sprung,pedal) {
     if(id===current)return
     current=id
     const visible=actor?.visible??true
-    if(actor){sprung.remove(actor);actor.traverse(m=>m.skeleton?.dispose())}
+    releaseSeat(actor)
     actor=createWalker(id)
+    actor.name='Driver '+(crew[id]??'service')
     actor.visible=visible
     sprung.add(actor)
     const mesh=actor.children[0]
@@ -855,29 +808,94 @@ function seatedDriver(sprung,pedal) {
     pose(phase)
   }
   change(pedal?6:10)
-  return {change,pose,show(on){actor.visible=on}}
+  return {change,pose,show(on){actor.visible=on},dress(source){borrowLook(actor,source)}}
+}
+
+let openCabin
+function inserts(){
+  if(!openCabin){
+    const g=new Parts()
+    lowerCabin(g)
+    openCabin=g.finish()
+  }
+  return openCabin
+}
+
+const crew=['rafi','nila','babu'],hats=new Map()
+// Hip position and sitting scale for each type of hired ride. The player
+// keeps their on-foot face and clothing, with the original driver in front.
+const fareSeats={
+  bus:[-.912,1.512,-2.872,.934],bike:[0,1.006,.542,.955],rickshaw:[-.09,.913,.741,.982],
+  cng:[-.223,.753,.317,.898],sedan:[-.374,.658,-.236,.816]
+}
+function addHelmet(actor,id,surface,pillion){
+  if(!hats.has(id)){
+    const g=new Parts()
+    helmet(g,crew[id])
+    hats.set(id,g.finish().translate(0,-1.527,.207))
+  }
+  const shell=new THREE.Mesh(hats.get(id),surface)
+  shell.name=pillion?'Pillion helmet':'Rider helmet'
+  shell.scale.setScalar(1.045)
+  shell.castShadow=shell.receiveShadow=true
+  actor.getObjectByName('head').add(shell)
+}
+
+export function seatedFare(type,id,surface,source){
+  const [x,y,z,scale]=fareSeats[type],bike=type==='bike'
+  const actor=createWalker(id),mesh=actor.children[0]
+  const bone=name=>mesh.skeleton.getBoneByName(name)
+  actor.name='Passenger '+crew[id]
+  mesh.scale.setScalar(scale)
+  actor.position.set(x,y-.91*scale,z)
+  const chest=bone('chest'),head=bone('head')
+  if(bike)addHelmet(actor,id,surface,true)
+  for(const s of sides){
+    const key=s>0?'right':'left'
+    const thigh=bike?1.13:type==='rickshaw'?1.93:type==='sedan'?1.826:1.546
+    const shin=bike?-.604:type==='rickshaw'?.685:type==='sedan'?.677:-.126
+    bone(key+'Thigh').rotation.set(thigh,0,(bike?.381:.066)*s,'ZXY')
+    bone(key+'Shin').rotation.x=shin-thigh
+    bone(key+'Foot').rotation.x=-shin+(bike?-.28:0)
+    bone(key+'UpperArm').rotation.set(bike?.378:.093,.035*s,-.049*s)
+    bone(key+'Forearm').rotation.set(bike?.766:.989,.289*s,.026*s)
+    bone(key+'Hand').rotation.set(-.06,.328*s,-.068*s)
+    bone(key+'Knuckles').rotation.z=-s*.37
+    bone(key+'Fingers').rotation.z=-s*.46
+  }
+  actor.userData.id=id
+  actor.userData.ride=(time,speed)=>{
+    borrowLook(actor,source,bike)
+    const tip=(bike?-.232:-.033)+.014*Math.sin(time*2.41)
+    chest.rotation.set(tip,0,Math.sin(time*3.2)*.0011*speed)
+    head.rotation.set(-tip*.81+.02*Math.sin(time*4.7),.161*Math.sin(time*1.43),.028*Math.sin(time*1.17))
+  }
+  actor.userData.ride(0,0)
+  return actor
 }
 
 /** Local origin is the ground at the vehicle's center. Forward is -Z. */
 export function createVehicle(type,color,hero=false) {
+  if(type==='cycle')return createCycleVehicle(Parts,heroMaterial(vehicleMaterial(),color??0x10ab77))
   color??=type==='cng'?0x07814c:type==='rickshaw'?0xc8233f:0xc92327;
   const group=new THREE.Group();
   group.name='Dhaka '+type;
   const bike=type==='bike',police=type==='police',van=type==='ambulance';
-  const body=police?0x20556e:hero?BODY:color;
+  const body=police?0x20556e:hero||type==='bus'?BODY:color;
   const key=type+'-'+(bike||type==='sedan'||type==='bus'?body:0)+'-'+hero;
   if(!library.has(key)) {
     const g=new Parts(hero), headlights=new Parts(),brake=new Parts(), wheels=[], flash=[];
-    let fork;
+    let fork,bar;
     if(hero&&!bike)g.wheels=wheels;
-    if(bike&&hero)fork=sportBike(g,headlights,brake,wheels);
+    if(bike&&hero)({fork,bar}=sportBike(g,headlights,brake,wheels));
     else if(bike) motorcycle(g,headlights,brake,body,wheels);
     else if(type==='cng') auto(g,headlights,brake);
-    else if(type==='bus') localBus(g,headlights,brake,body);
+    else if(type==='bus') busShell(g,headlights,brake,wheel);
     else if(van){
       flash.push(new Parts(),new Parts());
       if(hero)g.panes=new Parts();
       ambulance(g,headlights,brake,body,flash,wheel)
+      if(hero)steeringWheel(g,.472,1.308,-1.727,.172,-.406)
     }
     else if(type==='rickshaw') pedalCab(g,brake);
     else {
@@ -887,7 +905,7 @@ export function createVehicle(type,color,hero=false) {
     const shape=shadeModel(type+'-'+hero,g.finish(),type==='bus'?11:van?6.3:type==='sedan'||police?5.4:3.6);
     library.set(key,{
       body:g.pedals?crank(shape,g.pedals):shape,lights:headlights.pos.length?headlights.finish():null,
-      rear:brake.finish(),windows:g.panes?.finish(),wheels,fork,flash:flash.map(f=>f.finish())
+      rear:brake.finish(),windows:g.panes?.finish(),wheels,fork,bar,flash:flash.map(f=>f.finish())
     });
   }
   const geo=library.get(key);
@@ -898,9 +916,9 @@ export function createVehicle(type,color,hero=false) {
     m.castShadow=m.receiveShadow=shadow;
     parent.add(m);return m;
   }
-  const surface=hero?heroMaterial(vehicleMaterial(),color):vehicleMaterial();
+  const surface=hero||type==='bus'?heroMaterial(vehicleMaterial(),color):vehicleMaterial();
   const chassis=mesh(geo.body,surface,true);
-  if(geo.lights)mesh(geo.lights,runningLamps);
+  const lamps=geo.lights?mesh(geo.lights,runningLamps):null;
   const stop=mesh(geo.rear,redLamp);
   const beacons=geo.flash.map((geom,i)=>mesh(geom,flashLamp[i]));
   const wheels=geo.wheels.map(({x=0,y,z,r,geom})=>{
@@ -908,15 +926,23 @@ export function createVehicle(type,color,hero=false) {
     m.rotation.order='YXZ';m.position.set(x,y,z);return {m,r,front:z<0};
   });
   const fork=geo.fork?mesh(geo.fork,surface,true,group):null;
-  if(hero){
-    group.userData.setPaint=value=>{
-      const finish=heroMaterial(vehicleMaterial(),value);
-      group.traverse(m=>{if(m.material?.name==='Automotive finishes')m.material=finish});
-    };
+  const bar=geo.bar?mesh(geo.bar,surface,true):null
+  if(bar){bar.name='Handlebars';bar.position.z=stem}
+  if(hero||type==='bus'){
+    let tone=color,dirt=0
+    function refinish(){
+      const finish=heroMaterial(vehicleMaterial(),tone,dirt)
+      for(const part of [chassis,bar,fork,...wheels.map(w=>w.m)])if(part)part.material=finish
+    }
+    group.userData.setPaint=value=>{tone=value;refinish()}
+    group.userData.setDirt=amount=>{
+      const level=Math.round(8*THREE.MathUtils.clamp(amount,0,1))
+      if(dirt!==level){dirt=level;refinish()}
+    }
   }
   const driver=hero&&(type==='rickshaw'||type==='cng')?seatedDriver(sprung,type==='rickshaw'):null;
-  if(geo.windows)mesh(geo.windows,cabinGlass(vehicleMaterial()))
-  const wheelman=geo.windows&&type!=='cng'?mesh(personAtWheel(0),surface):null
+  const glass=geo.windows?mesh(geo.windows,cabinGlass(vehicleMaterial())):null
+  const wheelman=geo.windows&&type!=='cng'?mesh(personAtWheel(type==='bus'?3:0),surface):null
   if(wheelman&&type==='bus'){wheelman.scale.setScalar(1.18);wheelman.position.set(.107,.397,-3.702)}
   if(van){
     sprung.add(vanMarkings())
@@ -924,20 +950,83 @@ export function createVehicle(type,color,hero=false) {
   }
   const passenger=bike?mesh(pilot('rafi',hero),surface,true):null;
   let lastTime=null,phase=0,travel=0,turn=0,dip=0;
-  group.userData.setRider=shown=>{if(wheelman)wheelman.visible=!!shown;if(passenger)passenger.visible=!!shown;driver?.show(!!shown);};
-  group.userData.setPersona=name=>{
-    const type=typeof name==='number'?['rafi','nila','babu'][name]:String(name).toLowerCase();
-    if(wheelman)wheelman.geometry=personAtWheel(Math.max(0,['rafi','nila','babu'].indexOf(type)))
-    if(driver)driver.change(Math.max(0,['rafi','nila','babu'].indexOf(type)))
-    if(passenger) passenger.geometry=pilot(type==='nila'||type==='babu'?type:'rafi',hero);
+  let rider=true,inside=false,hired=false,persona=0,fare,source,player
+  function occupant(){
+    const show=rider&&(!inside||hired)
+    if(wheelman)wheelman.visible=show&&(!player||hired)
+    if(passenger)passenger.visible=show&&(!player||hired)
+    if(player)player.visible=show&&!hired
+    driver?.show(show)
+    if(fare)fare.visible=rider&&hired&&!inside
+  }
+  function assignSeats(){
+    if(driver){
+      driver.change(hired?(type==='rickshaw'?6:10):persona)
+      if(source&&!hired)driver.dress(source)
+    }
+    if(source&&!driver&&!hired){
+      if(!player){
+        player=createWalker(persona)
+        player.name='Driver '+crew[persona]
+        if(bike)addHelmet(player,persona,chassis.material,false)
+        player.userData.ride=driverPose(player,type)
+        sprung.add(player)
+      }
+      borrowLook(player,source,bike)
+    }else{
+      if(wheelman)wheelman.geometry=personAtWheel(hired?3:persona)
+      if(passenger)passenger.geometry=pilot(hired?'cholo':crew[persona],hero)
+    }
+    if(hired&&fare?.userData.id!==persona){
+      releaseSeat(fare)
+      fare=seatedFare(type,persona,chassis.material,source)
+      sprung.add(fare)
+    }
+    occupant()
+  }
+  group.userData.setRider=shown=>{rider=!!shown;occupant()}
+  if(hero&&(type==='sedan'||police)){
+    const car={type,obj:group,l:4.55}
+    group.userData.setEntryDoor=(side,fraction)=>setEntryDoor(car,side,fraction)
+  }
+  if(hero&&bike)group.userData.tipBike=(side,fraction)=>{
+    const f=Number.isFinite(fraction)?THREE.MathUtils.clamp(fraction,0,1):0
+    const a=1.265*f
+    group.rotation.z=(side<0?1:-1)*a
+    // The ground contact transfers from the tyre to a handlebar end.
+    group.position.y=Math.max(.084*Math.sin(a),.41*Math.sin(a)-.966*Math.cos(a))
+  }
+  if(hero)group.userData.motor={sprung,chassis,glass,lamps,stop,fork,inserts,
+    setInside(on,asPassenger){
+      const hire=!!asPassenger&&!!fareSeats[type]
+      if(hire!==hired){hired=hire;inside=on;assignSeats()}
+      else if(inside!==on){inside=on;occupant()}
+    }}
+  // Ambient traffic continues to use its batched models. Only the occupied
+  // vehicle borrows the player's look and owns an extra animated skeleton.
+  function releaseOccupant(){
+    releaseSeat(player);releaseSeat(fare)
+    player=fare=source=null
+    if(driver)driver.change(type==='rickshaw'?6:10)
+  }
+  if(hero)group.userData.releaseOccupant=releaseOccupant
+  group.userData.setPersona=(name,wearer)=>{
+    const next=Math.max(0,crew.indexOf(typeof name==='number'?crew[name]:String(name).toLowerCase()))
+    if(persona!==next||source!==wearer)releaseOccupant()
+    persona=next
+    source=hero?wearer:null
+    assignSeats()
   };
+  const moveDoors=type==='bus'?installBus(group.userData,sprung,chassis,hero):null
   group.userData.animate=(speed=0,time=0,brake=false,steer=0,compression=0)=>{
+    if(fare?.visible)fare.userData.ride(time,speed)
     stop.material=brake?brakeLamp:redLamp;
     if(police||van) for(let i=0;i<2;i++)beacons[i].material=(!group.parent?.userData.routine&&(!van||wheelman?.visible)&&(Math.floor(time*7)&1)===i)?flashLamp[i]:surface;
     const dt=lastTime==null?0:Math.max(0,Math.min(.1,time-lastTime));lastTime=time;
+    moveDoors?.(dt,time,speed,steer)
     if(hero){
       travel+=speed*dt;
-      const load=THREE.MathUtils.clamp(compression,0,1)
+      const load=THREE.MathUtils.clamp(compression,-.4,1)
       const brakeForce=brake?THREE.MathUtils.clamp(Math.abs(speed)*.14,0,1):0
       const spin=THREE.MathUtils.clamp(Math.abs(speed)/5,0,1)
       turn+=(-THREE.MathUtils.clamp(steer,-1,1)*(.405-.275*spin)-turn)*(1-Math.exp(-dt*14))
@@ -949,6 +1038,7 @@ export function createVehicle(type,color,hero=false) {
       if(fork){
         fork.rotation.y=turn
         fork.position.set(.708*Math.sin(turn),0,.708*(Math.cos(turn)-1))
+        bar.rotation.y=turn
       }
       sprung.position.y=-dip+(.0037*Math.sin(travel*2.5)+.002*Math.sin(travel*6.9))*spin
       sprung.rotation.x=-dip*(bike?1.14:.48)
@@ -959,7 +1049,12 @@ export function createVehicle(type,color,hero=false) {
       chassis.morphTargetInfluences[0]=Math.cos(phase)-1;
       chassis.morphTargetInfluences[1]=-Math.sin(phase);
     }
-    if(passenger) {
+    if(player?.visible){
+      borrowLook(player,source,bike)
+      player.userData.ride(time,speed,turn,brake,dt)
+    }
+    if(driver&&source&&!hired)driver.dress(source)
+    if(passenger?.visible) {
       const target=THREE.MathUtils.smoothstep(speed,3,24);
       passenger.morphTargetInfluences[0]+=(target-passenger.morphTargetInfluences[0])*(1-Math.exp(-dt*4));
 

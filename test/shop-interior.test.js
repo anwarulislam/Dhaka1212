@@ -71,3 +71,30 @@ test('a branch can override the default shopkeeper with a detailed portrait',()=
   model.children[0].skeleton.dispose()
   room.dispose()
 })
+
+test('a busy tea counter empties and refills its pastry case, then serves only the night shift',()=>{
+  const room=makeRoom('tea',{kind:'tea',id:'tea',district:0,keeperId:12})
+  const tray=room.scene.getObjectByName('Hot singara case')
+  const stock=(left,lot)=>room.stock([['singara','Hot singara',35,'',{left,delivery:'14:00',lot,age:15}]])
+  for(const count of [4,3,2,1,0,4]){
+    stock(count,1)
+    assert.equal(tray.count,count)
+  }
+  stock(5,2)
+  assert.equal(tray.count,5)
+  let attempted=0
+  const visitor={x:0,z:2.35,clock:{hour:12},customer:()=>{attempted++;return false}}
+  function tick(sec){
+    for(let i=0;i<sec*10;i++)room.update(.1,visitor)
+  }
+  visitor.talking=true
+  tick(14)
+  assert.equal(attempted,0)
+  visitor.talking=false
+  tick(34)
+  assert.equal(attempted,2)
+  visitor.clock={hour:0,blackout:true}
+  tick(34)
+  assert.equal(attempted,3)
+  room.dispose()
+})

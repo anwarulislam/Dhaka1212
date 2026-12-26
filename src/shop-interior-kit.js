@@ -6,6 +6,27 @@ import {roomVolume,surfaceGrain,finishSurface} from './shop-interior-light.js'
 // A room owns its resources but never the visitor's or the shopkeeper's rig.
 export function roomKit(scene,market=false) {
   const garbage = new Set(), batches = new Map(), prints=[]
+  // Keep one batch per finish even when a shelf can empty. A moving item
+  // owns only its own instance indices, or the printed facing glued to it.
+  let unit=null
+  const products=new Map()
+  function article(id,index=0){
+    if(!id){unit=null;return}
+    if(!products.has(id))products.set(id,[])
+    unit=products.get(id)[index]??=[]
+  }
+  const hidden=new T.Matrix4().makeTranslation(0,-20,0)
+  function quantity(id,count){
+    products.get(id)?.forEach((pieces,index)=>{
+      for(const {mesh,slot,matrix} of pieces){
+        const show=count>index
+        if(matrix){
+          mesh.setMatrixAt(slot,show?matrix:hidden)
+          mesh.instanceMatrix.needsUpdate=true
+        }else mesh.visible=show
+      }
+    })
+  }
   const own = o => {garbage.add(o); return o}
   const volume=roomVolume(market),grain=own(surfaceGrain())
   own(volume.map)
@@ -27,7 +48,7 @@ export function roomKit(scene,market=false) {
     dummy.rotation.set(rx||0,ry||0,rz||0,'YXZ')
     dummy.updateMatrix()
     if(material===solid||material===wood||material===metal)volume.block(dummy.matrix,shape===globe?2:shape===cylinder?1:0)
-    batches.get(key).parts.push([dummy.matrix.clone(),new T.Color(color)])
+    batches.get(key).parts.push([dummy.matrix.clone(),new T.Color(color),unit])
   }
   function box(x,y,z,w,h,d,c,m=solid,ry=0,rx=0,rz=0){piece(cube,m,c,x,y,z,w,h,d,ry,rx,rz)}
   function cyl(x,y,z,r,h,c,m=solid,rx=0,rz=0){piece(cylinder,m,c,x,y,z,r,h,r,0,rx,rz)}
@@ -36,6 +57,7 @@ export function roomKit(scene,market=false) {
   function mesh(geometry,material,x,y,z){
     const o=new T.Mesh(geometry,material)
     o.position.set(x,y,z);scene.add(o)
+    unit?.push({mesh:o})
     return o
   }
   function texture(w,h,draw){
@@ -98,14 +120,17 @@ export function roomKit(scene,market=false) {
     prints.length=0
     for(const {shape,material,parts} of batches.values()){
       const o=own(new T.InstancedMesh(shape,material,parts.length))
-      parts.forEach(([matrix,col],i)=>{o.setMatrixAt(i,matrix);o.setColorAt(i,col)})
+      parts.forEach(([matrix,col,article],i)=>{
+        o.setMatrixAt(i,matrix);o.setColorAt(i,col)
+        article?.push({mesh:o,slot:i,matrix})
+      })
       o.receiveShadow=material.isMeshStandardMaterial===true
       scene.add(o)
     }
     batches.clear()
   }
   function dispose(){for(const item of garbage)item.dispose(); garbage.clear()}
-  return {own,solid,wood,metal,glow,glass,box,cyl,oval,ring,mesh,texture,panel,light,shadow,sprite,feet,finish,dispose}
+  return {article,quantity,own,solid,wood,metal,glow,glass,box,cyl,oval,ring,mesh,texture,panel,light,shadow,sprite,feet,finish,dispose}
 }
 
 export function text(ctx,words,x,y,size,color,width,font='Anton',align='center'){

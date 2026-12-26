@@ -61,11 +61,11 @@ function concreteNoise(){
 export function cityMaterial(scene,map) {
   const mat=new T.MeshLambertMaterial({map,vertexColors:true,alphaTest:.32})
   mat.name='Street glass, aged plaster and shop lighting'
-  const power={value:1},sky={value:.8},dusk={value:0}
+  const power={value:1},sky={value:.8},dusk={value:0},wet={value:0}
   const env=scene.environment?.isTexture&&!scene.environment.isCubeTexture
   const grime=concreteNoise()
   mat.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,{cityPower:power,facadeNoise:{value:grime},skyStrength:sky,blueHour:dusk})
+    Object.assign(shader.uniforms,{cityPower:power,facadeNoise:{value:grime},skyStrength:sky,blueHour:dusk,wallWetness:wet})
     if(env)shader.uniforms.glassEnvironment={value:scene.environment}
     shader.vertexShader='attribute float coating; varying vec4 vSurface;\n'+shader.vertexShader
       .replace('#include <begin_vertex>',`
@@ -75,7 +75,7 @@ export function cityMaterial(scene,map) {
       `)
     shader.fragmentShader=`
       uniform sampler2D facadeNoise;
-      uniform float cityPower, skyStrength, blueHour;
+      uniform float cityPower, skyStrength, blueHour, wallWetness;
       varying vec4 vSurface;
       ${env?'uniform sampler2D glassEnvironment;':''}
     `+shader.fragmentShader
@@ -95,6 +95,12 @@ export function cityMaterial(scene,map) {
           aged *= (1.-drip*vec3(.44,.39,.43));
           vec3 base = diffuseColor.rgb;
           diffuseColor.rgb=mix(base,mix(base*aged,vec3(.078,.059,.049),peel*.68),rough);
+          float damp=wallWetness*(1.-smoothstep(.4,1.7+1.9*marks.a,heightM))*(.38+.62*marks.r);
+          diffuseColor.rgb*=1.-vec3(.48,.42,.32)*damp;
+          if(kind>8.5){
+            float oxide=smoothstep(.69,.86,marks.a*.48+grit.b*.31+marks.g*.21+.11*damp);
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.271,.071,.026)*(.66+.47*grit.g),oxide);
+          }
         }
         diffuseColor.rgb*=ao;
         if (abs(kind-2.)<.5 || abs(kind-7.)<.5) glow=0.;
@@ -116,7 +122,7 @@ export function cityMaterial(scene,map) {
       .replace('#include <envmap_fragment>',`
         #include <envmap_fragment>
         ${env?`
-        if (abs(kind-3.)<.5||kind>7.5){
+        if (abs(kind-3.)<.5||abs(kind-8.)<.5){
           bool office = abs(kind-3.)<.5;
           vec3 ray=normalize(vViewPosition);
           vec3 bounce=inverseTransformDirection(reflect(-ray,normal),viewMatrix);
@@ -134,7 +140,8 @@ export function cityMaterial(scene,map) {
       `)
   }
   mat.customProgramCacheKey=()=> 'dhaka-facade-v3-'+Boolean(env)
-  mat.userData.lighting=blackout=>{
+  mat.userData.lighting=(blackout,wetness=0)=>{
+    wet.value=wetness
     power.value=blackout?0:1
     sky.value=scene.environmentIntensity??.8
     dusk.value=1.-Math.min(1,scene.fog?.color.r??1)

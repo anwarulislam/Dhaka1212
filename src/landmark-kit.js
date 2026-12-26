@@ -32,7 +32,7 @@ function plan(){
       if(!v.kind)continue
       const dx=x-v.x,dz=z-v.z,fz=dx*v.s+dz*v.c
       if(Math.abs(fz)>v.d+.03||Math.abs(dx*v.c-dz*v.s)>v.w+.035)continue
-      const y=v.kind===1?v.y:v.y+v.h*(.5-fz/(v.d*2))
+      const y=v.kind===1?v.y:v.y+v.h*Math.max(0,Math.min(1,.5-fz/(v.d*2)))
       if(y>level&&y<=prev+.47)level=y
     }
     if(prev-level>.63)return null
@@ -55,7 +55,8 @@ function boards(group,signs){
   const positions=[],uv=[],indices=[]
   for(const [i,s] of signs.entries()){
     const col=i%columns,row=Math.floor(i/columns),x=col*cw,y=row*ch
-    ctx.fillStyle=css(s.bg);ctx.fillRect(x,y,cw,ch+1)
+    if(s.bg==='transparent')ctx.clearRect(x,y,cw,ch)
+    else{ctx.fillStyle=css(s.bg);ctx.fillRect(x,y,cw,ch+1)}
     ctx.fillStyle=css(s.fg);ctx.textAlign='center';ctx.textBaseline='middle'
     const lines=String(s.label).split('\n')
     ctx.font='700 '+Math.floor(ch*.68/lines.length)+'px "Noto Sans Bengali Variable","Noto Sans Bengali","DM Sans Variable",sans-serif'
@@ -70,16 +71,19 @@ function boards(group,signs){
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices)
   const map=new T.CanvasTexture(paper);map.anisotropy=4;map.colorSpace=T.SRGBColorSpace
-  const m=new T.Mesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide,toneMapped:false}))
+  const m=new T.Mesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide,toneMapped:false,alphaTest:.35}))
   m.userData.board=true;group.add(m)
 }
 export function compileSite(site,draw=true){
-  let tx=0,ty=0,tz=0,c=1,s=0,angle=0
+  let tx=0,ty=0,tz=0,c=1,s=0,angle=0,motion=''
+  const distant=draw==='shell',moving=new Map()
   const blocks=plan(),people=[],batches=new Map(),signs=[],vertices=[],tints=[],rooms=[]
   const ob=new T.Object3D(),up=new T.Vector3(0,1,0),dir=new T.Vector3()
   const point=(x,y,z)=>[tx+c*x+s*z,ty+y,tz-s*x+c*z]
   function batch(key,x,y,z,w,h,d,col,tex,yaw,orient){
     if(!draw||!w||!h||!d)return
+    if(distant&&key!=='foliage'&&Math.max(w,h,d)<2.4&&Math.min(w,h,d)<.6)return
+    if(motion)key+='#'+motion
     if(!batches.has(key))batches.set(key,[])
     const [a,v,r]=point(x,y,z)
     ob.position.set(a,v,r)
@@ -122,11 +126,18 @@ export function compileSite(site,draw=true){
       }
     })
   }
-  const api={box,cyl,ball,tri,arch,with:group,
+  const api={box,cyl,ball,tri,arch,with:group,distant,
+    // Moving parts use one instanced batch per primitive and mechanism.
+    // Translations remain in the site's local frame even if it faces west.
+    moving(id,make){
+      const previous=motion
+      motion=id
+      try{make(api)}finally{motion=previous}
+    },
     // Room bounds in local metres. Bake each fixture grid into its instances
     // at stream time instead of paying for point lights across the city.
     room(x,y,z,w,h,d,pitch=4,warmth=.6){
-      if(draw)rooms.push({center:point(x,y+h/2,z),w:w/2,h:h/2,d:d/2,pitch,warmth,c,s})
+      if(draw&&!distant)rooms.push({center:point(x,y+h/2,z),w:w/2,h:h/2,d:d/2,pitch,warmth,c,s})
     },
     block:(...args)=>rectangle(0,...args),
     solid(x,y,z,w,h,d,col,tex,yaw=0){box(x,y,z,w,h,d,col,tex,yaw);rectangle(0,x,y,z,w,h,d,yaw)},
@@ -141,9 +152,15 @@ export function compileSite(site,draw=true){
       const len=dir.length()
       batch('cyl/100/8',(x+a)*.5,(y+b)*.5,(z+e)*.5,r,len,r,col,'plain',0,new T.Quaternion().setFromUnitVectors(up,dir.normalize()))
     },
+    foliage(x,y,z,w,h,d,col,yaw=0){batch('foliage',x,y,z,w,h,d,col,'plain',yaw)},
     tree(x,z,h=8){
       rectangle(0,x,0,z,h*.045,h*.7,h*.045)
       if(!draw)return
+      if(distant){
+        box(x,0,z,h*.038,h*.57,h*.038,0x594638,'wood')
+        batch('foliage',x,h*.69,z,h*.38,h*.39,h*.38,0x64864c,'plain',x)
+        return
+      }
       const seed=x*3.7-z*2.6+h*.38
       const sway=Math.sin(seed)*h*.025
       const bark=0x594638,tip=0x655441
@@ -167,13 +184,14 @@ export function compileSite(site,draw=true){
     },
     person(x,z,yaw=0,y=0){const [a,b,e]=point(x,y,z);people.push({x:a,y:b,z:e,yaw:angle+yaw})}
   }
-  site.build(api)
-  if(site.id)garden(api,site,draw)
+  site.build(api,site)
+  if(site.id&&!distant)garden(api,site,draw)
   if(!draw)return {blocks,people,signs}
   finish??=surfaces();flat??=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
   const node=new T.Group()
   node.position.set(site.x,0,site.z);node.rotation.y=site.yaw||0;node.name=site.name
-  for(const [id,list] of batches){
+  for(const [key,list] of batches){
+    const [id,part]=key.split('#')
     const geometry=shape(id,()=>{
       if(id==='box')return new T.BoxGeometry()
       if(id==='sphere')return new T.SphereGeometry(1,12,8)
@@ -182,10 +200,19 @@ export function compileSite(site,draw=true){
       return new T.CylinderGeometry(+ratio/100,1,1,+n)
     }).clone()
     const mesh=new T.InstancedMesh(geometry,id==='foliage'?leafMaterial():finish,list.length)
+    mesh.userData.primitive=id
+    if(part){
+      mesh.userData.mechanism=part
+      if(!moving.has(part))moving.set(part,[])
+      moving.get(part).push(mesh)
+    }
     const ids=new Float32Array(list.length)
     const centers=new Float32Array(list.length*4),sizes=new Float32Array(list.length*4)
     for(let i=0;i<list.length;i++){
       const [mat,col,t]=list[i];mesh.setMatrixAt(i,mat);mesh.setColorAt(i,color.set(col));ids[i]=t
+      // Negative room size is an outdoor marker. The old market lanes
+      // reuse the same shader and instancing layout as clean new buildings.
+      if(site.weathered)sizes[i*4+3]=-1
       for(const r of rooms){
         const [cx,cy,cz]=r.center,x=mat.elements[12]-cx,y=mat.elements[13]-cy,z=mat.elements[14]-cz
         if(Math.abs(y)>r.h+.24||Math.abs(x*r.c-z*r.s)>r.w+.25||Math.abs(z*r.c+x*r.s)>r.d+.25)continue
@@ -205,8 +232,11 @@ export function compileSite(site,draw=true){
     g.computeVertexNormals()
     const mesh=new T.Mesh(g,flat);mesh.castShadow=mesh.receiveShadow=true;node.add(mesh)
   }
-  boards(node,signs)
-  return {blocks,people,signs,rooms,node,dispose(){
+  if(!distant&&draw!=='asset')boards(node,signs)
+  return {blocks,people,signs,rooms,node,distant,move(id,x,y,z){
+    const parts=moving.get(id)
+    if(parts)for(const mesh of parts)mesh.position.set(x,y,z)
+  },dispose(){
     node.removeFromParent()
     for(const m of node.children){
       m.geometry.dispose();m.dispose?.()

@@ -39,7 +39,7 @@ function visible(x,z,radius,roads){
   return true
 }
 
-export function cityBackdrop(b,city,ix,iz,rings){
+export function* backdropSteps(b,city,ix,iz,rings){
   const entries=index?.get(iz*10000+ix)
   if(!entries)return
   const cx=(ix+.5)*CELL,cz=(iz+.5)*CELL
@@ -47,7 +47,9 @@ export function cityBackdrop(b,city,ix,iz,rings){
   const style=districtStyle(city.district({x:cx,z:cz}))
   const business=style==='office',historic=style==='historic'
   b.face(0,0)
+  let step=0
   for(const i of entries){
+    if(++step%10===0)yield
     const tag=data.getUint8(i),height=data.getUint8(i+1)
     const n=tag&127,wide=tag>=128
     const x=data.getInt16(i+2,true)*.5,z=data.getInt16(i+4,true)*.5
@@ -97,6 +99,12 @@ export function cityBackdrop(b,city,ix,iz,rings){
       b.box(x,h,z,3.14,2.58,3.15,pigment,'concrete')
     }
   }
+}
+
+// Offline scene exporters still consume a whole tile synchronously.
+export function cityBackdrop(...args){
+  const steps=backdropSteps(...args)
+  while(!steps.next().done){}
 }
 
 // Draw in local metres. Caller owns clipping, fill style and world transform.

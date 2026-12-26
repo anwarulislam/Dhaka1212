@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {tradingHours} from './dhaka-calendar.js'
 import {assetUrl} from './assets.js'
 
 const box = new T.BoxGeometry()
@@ -14,6 +15,7 @@ function poster(group,w,h,x,y,z,angle,paint){
   const mesh=new T.Mesh(pane,mat)
   mesh.position.set(x,y,z);mesh.rotation.y=angle;mesh.scale.set(w,h,1)
   group.add(mesh)
+  return {map,c}
 }
 export function storefront(scene,shop){
   const group=new T.Group()
@@ -48,6 +50,30 @@ export function storefront(scene,shop){
     add(stripe,side*.408,.91,1.179,.811,.022,.01)
     doors.push({leaf,side})
   }
+  let lastHours
+  const status=[]
+  const plate=poster(group,.89,.319,1.54,1.86,1.306,0,()=>{})
+  function hours(site,clock,shut){
+    const times=tradingHours(site,clock)
+    const headline=times?times.map(n=>String(n).padStart(2,'0')+':00').join(' – '):'24 HOURS'
+    const label=times&&clock?.friday?'FRI BREAK 12:30 – 14:00':site.keeper
+    if(lastHours===headline+label+shut)return
+    lastHours=headline+label+shut
+    for(const {c,map} of status){
+      c.fillStyle=shut?'#622c24':site.color;c.fillRect(0,730,1024,645)
+      c.fillStyle=shut?'#fff0cf':'#102021'
+      c.font='700 302px "Barlow Condensed"'
+      c.fillText(shut?'CLOSED':'OPEN',512,1075,952)
+      map.needsUpdate=true
+    }
+    const {c,map}=plate
+    c.fillStyle='#142e29';c.fillRect(0,0,1024,370)
+    c.strokeStyle=shop.color;c.lineWidth=12;c.strokeRect(12,12,1000,346)
+    c.textAlign='center';c.fillStyle='#fff7ce'
+    c.font='bold 149px "Barlow Condensed", sans-serif';c.fillText(headline,512,170,940)
+    c.font='bold 123px "Barlow Condensed", sans-serif';c.fillText(label,512,315,928)
+    map.needsUpdate=true
+  }
   function update(near,dt){
     if(!started){
       started=true
@@ -70,15 +96,14 @@ export function storefront(scene,shop){
     c.fillText(shop.name.toUpperCase(),w/2,172,w-30)
   })
   put(frame,1.96,3.4,1.86,.13,1.43,1.09)
-  for(const i of [-1,1])poster(group,1,1.34,1.96+.07*i,3.4,1.86,i*Math.PI/2,(c,w,h)=>{
+  for(const i of [-1,1])status.push(poster(group,1,1.34,1.96+.07*i,3.4,1.86,i*Math.PI/2,(c,w,h)=>{
     c.fillStyle=shop.color;c.fillRect(0,0,w,h)
     c.fillStyle='#102021';c.textAlign='center'
     c.font='400 415px Anton';c.fillText(({tea:'CHA',tech:'TECH',garage:'AUTO',pharmacy:'RX',books:'BOOKS',tailor:'STYLE',bakery:'SWEETS',gym:'GYM',hotel:'HOTEL'})[shop.kind],w/2,655,860)
-    c.font='700 302px "Barlow Condensed"';c.fillText('OPEN',w/2,1075)
-  })
+  }))
   const mat=new T.MeshBasicMaterial({color:shop.color,transparent:true,side:T.DoubleSide,depthWrite:false})
   const ring=new T.Mesh(new T.RingGeometry(.68,.75,42),mat)
   ring.rotation.x=-Math.PI/2;ring.position.set(0,.065,2.1);group.add(ring)
   scene.add(group)
-  return {group,mat,update}
+  return {group,mat,update,hours}
 }

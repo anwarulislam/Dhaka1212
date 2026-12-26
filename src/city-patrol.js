@@ -1,5 +1,6 @@
 import {footPursuit} from './patrol-officer.js'
 import {distance,roadDriver} from './patrol-drive.js'
+import {remember as logEntry} from './para-life.js'
 
 // The same visibility check is used by callers and officers. Sample the
 // currently loaded street footprints and the hand-built landmark walls.
@@ -46,8 +47,86 @@ export function witnesses(g,walkers){
 }
 
 const remember=p=>({x:p.x,z:p.z})
+// These are gameplay limits based on the width of the current street.
+// A passing glimpse or slowing down after a warning never costs money.
+function trafficCheck(city,cops){
+  let tracked=null,warning=0,cooldown=0
+  function reset(streaming=false){
+    tracked=null
+    if(!streaming)warning=cooldown=0
+  }
+  function update(g,dt){
+    warning=Math.max(0,warning-dt)
+    cooldown=Math.max(0,cooldown-dt)
+    const speed=Math.round(Math.abs(g.speed)*3.6)
+    if(cooldown||g.heat||g.story||!g.body||!Number.isFinite(g.cash)||speed<48||
+      g.onBoat||g.onTrain||g.transit?.riding||g.ferry?.active||g.alap?.riding||
+      g.race||g.rally?.active||g.outings?.busy||g.takeover?.busy||g.heist?.busy||
+      !['sedan','bike','bus','cng'].includes(g.type)){
+      tracked=null
+      return
+    }
+    const road=city.surface(g.pos.x,g.pos.z,0)?.edge
+    if(!road){tracked=null;return}
+    const limit=road.width<=10?40:road.width<17?55:70
+    if(speed<limit+8){tracked=null;return}
+    if(tracked?.vehicle!==g.body||tracked.limit!==limit)
+      tracked={vehicle:g.body,limit,seconds:0,check:0,warned:false}
+    tracked.check-=dt
+    if(tracked.check<=0){
+      tracked.check=.1
+      if(!cops.some(c=>c.active&&c.rig.visible!==false&&seesPlayer(g,c))){
+        tracked.seconds=0;tracked.warned=false
+        return
+      }
+    }
+    tracked.seconds+=Math.min(dt,.125)
+    if(!tracked.warned&&tracked.seconds>=.24){
+      tracked.warned=true
+      if(!warning){
+        g.alert?.('Traffic patrol  ·  Slow down to '+limit+' km/h',1.7)
+        warning=4
+      }
+    }
+    if(tracked.seconds<1.85||!cops.some(c=>c.active&&c.rig.visible!==false&&seesPlayer(g,c)))return
+    const fee=speed-limit>=35?120:speed-limit>=20?80:45
+    const paid=Math.max(0,Math.min(fee,g.cash))
+    const detail=speed+' km/h in a '+limit+' zone'
+    g.cash-=paid
+    const news='Traffic patrol · '+city.district(g.pos)+' · '+detail+' · ৳'+paid+' paid'
+    if(g.ledger?.log)logEntry(g.ledger.log,'−৳'+paid+' · Speeding · '+detail)
+    g.alap?.news?.(news)
+    g.alert?.('Speeding ticket  ·  '+detail+'  ·  −৳'+paid,3)
+    g.saveWallet?.()
+    tracked=null;cooldown=75
+  }
+  return {update,reset}
+}
+
+// Tow only the currently driven garage vehicle. Disembark normally first
+// so no phantom rider, camera state or collision entry survives the tow.
+function impound(g,parked){
+  const car=g.body,type=g.type
+  if(!car?.owned||type!==car.type||!g.ledger||!g.toFoot||g.alap?.riding||
+    !g.outings?.portfolio?.rides?.includes(type)||g.ledger.impound?.[type])return null
+  g.toFoot()
+  if(g.type!=='foot')return null
+  const i=parked.indexOf(car)
+  if(i>=0)parked.splice(i,1)
+  if(g.lastRide===car)g.lastRide=null
+  car.rig?.removeFromParent()
+  const fine=150+50*Math.min(3,g.heat)
+  g.ledger.impound??={}
+  g.ledger.impound[type]={fine,day:g.clock?.ordinal??0}
+  g.alap?.news?.('Impound · '+type+' · Recover from Alap Garage for ৳'+fine)
+  g.outings.recordRide?.(car)
+  g.saveWallet?.()
+  return {type,fine}
+}
+
 export function createPatrol({scene,city,cops,walkers,parked,drivers,overlap,discard,routine}){
   const foot=scene&&footPursuit(scene,city,cops,drivers,parked,sight)
+  const traffic=trafficCheck(city,cops)
   const reports=new Map()
   let custody=null
   function record(g){
@@ -66,19 +145,25 @@ export function createPatrol({scene,city,cops,walkers,parked,drivers,overlap,dis
     g.clearKeys?.()
     g.speed=g.arrest=g.pursuit=0
     if(g.seat)g.outings?.stand?.()
-    g.banner?.(surrendered?'Surrendered':'In custody','Fine ৳'+custody.fee+'  ·  '+custody.remaining+' seconds',2.2)
+    if(!surrendered)custody.tow=impound(g,parked)
+    const extra=custody.tow?'  ·  '+custody.tow.type+' towed to Alap Garage':''
+    g.banner?.(surrendered?'Surrendered':'In custody','Fine ৳'+custody.fee+'  ·  '+custody.remaining+' seconds'+extra,2.8)
     if(g.contacts)g.alert?.('B  ·  Appeal with one connection to waive the fine',custody.remaining)
     return true
   }
   function discharge(g,appeal){
+    const {tow}=custody
     const paid=appeal?0:Math.min(g.cash,custody.fee)
     g.cash-=paid
+    if(paid&&g.ledger?.log)logEntry(g.ledger.log,'−৳'+paid+' · Custody fine')
     custody=null
     g.heat=g.arrest=g.pursuit=0
     free(g)
     g.banner?.('Released',appeal?'Appeal accepted  ·  One connection used':'Fine paid  ·  ৳'+paid,2)
-    g.alert?.(appeal?'মামা সিস্টেম  ·  The fine was waived':'You are free to go',2)
-    g.shops?.save?.()
+    g.alert?.(tow?'Open Alap Garage  ·  '+tow.type+' release fee ৳'+tow.fine:
+      appeal?'মামা সিস্টেম  ·  The fine was waived':'You are free to go',tow?4:2)
+    if(g.saveWallet)g.saveWallet()
+    else g.shops?.save?.()
   }
   function appeal(g){
     if(!custody||!g.contacts)return false
@@ -94,6 +179,7 @@ export function createPatrol({scene,city,cops,walkers,parked,drivers,overlap,dis
     c.obj.userData.routine=true
   }
   function reset(streaming=false){
+    traffic.reset(streaming)
     if(!streaming){reports.clear();custody=null}
     for(const c of cops)foot?.release(c)
     records=new WeakMap()
@@ -138,6 +224,7 @@ export function createPatrol({scene,city,cops,walkers,parked,drivers,overlap,dis
       if(custody.remaining<=0)discharge(g,false)
       return 0
     }
+    traffic.update(g,dt)
     if(!g.heat){
       if(incident)free(g)
       for(const [i,c] of cops.entries()){

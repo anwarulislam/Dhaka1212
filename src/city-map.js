@@ -1,4 +1,8 @@
+import {field as clubPoint,yaw as clubYaw} from './flight-runway.js'
 import {corridor} from './metro-corridor.js'
+import {concourses,facilityIcons} from './gateway-map.js'
+import {stopTarget} from './gateway-network.js'
+import {drives} from './gateway-paths.js'
 import {places} from './city.js'
 import {clamp,dist} from './routes.js'
 import {symbol} from './map.js'
@@ -13,10 +17,17 @@ function path(p,line){
   p.moveTo(line[0],line[1])
   for(let j=2;j<line.length;j+=2)p.lineTo(line[j],line[j+1])
 }
+function drawApproach(path){
+  for(const line of drives){
+    path.moveTo(line[0].x,line[0].z)
+    for(const p of line)path.lineTo(p.x,p.z)
+  }
+}
 function features(city){
   if(objects.has(city))return objects.get(city)
   const roads=city.data.types.map(()=>new Path2D()),water=new Path2D(),land=new Path2D(),rails=new Path2D()
   for(const {start:a,end:b,rank} of city.segments){roads[rank].moveTo(a.x,a.z);roads[rank].lineTo(b.x,b.z)}
+  drawApproach(roads[2])
   for(const p of city.data.water)path(water,p)
   for(const p of city.data.green)path(land,p)
   for(const p of city.data.rails)path(rails,p)
@@ -67,6 +78,7 @@ function mapBase(c,g,x,z,scale,angle,w,h,mini=false){
     const l=lines[e.rank]
     l.moveTo(e.start.x,e.start.z);l.lineTo(e.end.x,e.end.z)
   }
+  if(visible&&z-r< -8900&&z+r> -10500)drawApproach(lines[2])
   for(let pass=0;pass<2;pass++)for(let i=0;i<6;i++){
     const width=Math.max([.83,1.8,2.6,3.45,4.15,4.4][i]/scale,widths[i])
     let col=segmentColors[i]
@@ -75,6 +87,18 @@ function mapBase(c,g,x,z,scale,angle,w,h,mini=false){
     if(!pass&&i===0&&scale<.55)continue
     stroke(c,lines[i],pass?col:INK,width+(pass?0:Math.max(1.7/scale,1.1)))
   }
+  if(g.flight&&z-r< -8200&&z+r> -10200&&scale>.09){
+    const start=clubPoint(0,120)
+    c.save()
+    c.translate(start.x,start.z);c.rotate(-clubYaw)
+    c.fillStyle='#14262a';c.fillRect(-22,-880,44,1760)
+    c.lineWidth=1.9/scale;c.strokeStyle='#9fc8c6';c.strokeRect(-21,-879,42,1758)
+    c.fillStyle='#b0d9ce'
+    for(let dz=-850;dz<867;dz+=46)c.fillRect(-1.35/scale,dz,2.7/scale,25)
+    c.fillStyle='#f0b970';c.fillRect(-93,-97,34,34)
+    c.restore()
+  }
+  concourses(c,g,x,z,scale,r,mini)
   if(scale>.1){
     c.setLineDash([4/scale,2.7/scale])
     stroke(c,atlas.metro,'#18665e',Math.max(1.9/scale,3.1))
@@ -100,7 +124,15 @@ function badge(c,x,y,color,r){
   c.beginPath();c.arc(x,y,r,0,Math.PI*2)
   c.fillStyle=color;c.fill()
 }
+const placesIcons={
+  plane:{color:'#a9d9ff',kind:'plane'},helicopter:{color:'#a9d9ff',kind:'helicopter'},
+  cycle:{color:'#84efaf',kind:'cycle'},dining:{color:'#ffbb74',kind:'dining'}
+}
 const glyphs={
+  plane:'M0 -11V10M-10 2L0 -4L10 2M-4 10L0 8L4 10',
+  helicopter:'M-8 -9H8M0 -9V-5M-10 -5L-5 1H8Q7 -5 1 -5H-5V1M3 1V6M-2 1V6M-6 6H8',
+  cycle:'M-3 4A4 4 0 1 1 -11 4A4 4 0 1 1 -3 4M11 4A4 4 0 1 1 3 4A4 4 0 1 1 11 4M-7 4L-3 -4H4L-1 4H-7M-1 4L-4 -7M-6 -7H-2M7 4L3 -8H6',
+  dining:'M-8 -10V-3Q-5 1 -2 -3V-10M-5 -10V10M7 10V-10Q2 -7 3 1H7',
   tea:'M-9 -4H5V1Q5 7 0 7H-4Q-9 7 -9 1ZM5 -3H7Q13 0 7 3H5M-9 10H7M-5 -8V-10M1 -8V-10',
   tech:'M-6 -10H6V10H-6ZM-1 6H1',
   garage:'M-10 6L-2 -2Q-4 -10 5 -10L1 -6L6 -1L10 -5Q10 4 2 2L-6 10Z',
@@ -177,7 +209,8 @@ function drawPins(c,pins,size,scale,w,h,hero){
 }
 export function cityMini(canvas,g){
   const c=canvas.getContext('2d')
-  const scale=220/(g.type==='foot'?66:108+Math.abs(g.speed)*1.9)
+  const flying=g.flight?.active
+  const scale=220/(flying?305+Math.min(410,g.pos.y*2):g.transit?.connection?157:g.type==='foot'?66:108+Math.abs(g.speed)*1.9)
   const angle=g.type==='foot'?g.camYaw:g.yaw
   c.save();c.beginPath();c.arc(220,220,220,0,2*Math.PI);c.clip()
   const campus=g.landmarks?.remote
@@ -200,9 +233,19 @@ export function cityMini(canvas,g){
   const shade=c.createRadialGradient(220,220,100,220,220,220)
   shade.addColorStop(0,'#03171b11');shade.addColorStop(1,'#001116be')
   c.fillStyle=shade;c.fillRect(0,0,440,440)
+  const link=g.transit?.connection
+  if(link){
+    const line=link.line,end=line.length-1
+    const at=Math.round(link.at/line[end].at*end),part=[project(g.pos)]
+    for(let i=at;i>=0&&i<=end&&Math.abs(i-at)<170;i+=link.sign){
+      if((line[i].at-link.end)*link.sign>0)break
+      part.push(project(line[i]))
+    }
+    routeLine(c,part,true)
+  }
   if(g.waypoint&&g.path?.length)routeLine(c,[[220,220],...g.path.slice(1,26).map(project)],true)
   const near=[]
-  for(const car of g.traffic.parked){
+  if(!flying)for(const car of g.traffic.parked){
     let [x,y]=project(car.pos)
     const d=Math.hypot(x-220,y-220)
     if(d>219||near.some(([a,b])=>Math.hypot(a-x,b-y)<32))continue
@@ -214,7 +257,7 @@ export function cityMini(canvas,g){
     const [x,y]=project(g.waypoint),d=Math.max(1,Math.hypot(x-220,y-220)/182)
     symbol(c,'target',220+(x-220)/d,220+(y-220)/d,1.4)
   }
-  for(const shop of g.shops?.sites||[]){
+  if(!flying)for(const shop of g.shops?.sites||[]){
     if(Math.abs(shop.door.x-g.pos.x)*scale>211||Math.abs(shop.door.z-g.pos.z)*scale>211)continue
     const [x,y]=project(shop.door),d=Math.hypot(x-220,y-220)
     if(d<211){
@@ -222,6 +265,19 @@ export function cityMini(canvas,g){
       shopIcon(c,220+(x-220)*k,220+(y-220)*k,shop,1.23)
     }
   }
+  if(!campus){
+    const drawPoint=(p,kind)=>{
+      const [x,y]=project(p),d=Math.hypot(x-220,y-220)
+      if(d<210){
+        const k=54/Math.max(1,Math.min(d,54))
+        shopIcon(c,220+(x-220)*k,220+(y-220)*k,placesIcons[kind],1.17)
+      }
+    }
+    if(!flying)for(const dock of g.cycles?.docks||[])drawPoint(dock,'cycle')
+    for(const target of g.flight?.targets||[])drawPoint(target,target.kind)
+    if(!flying)for(const site of g.landmarks?.sites||[])if(site.dining)drawPoint(site.entry,'dining')
+  }
+  facilityIcons(c,g,project)
   if(g.rally?.rival){
     const [x,y]=project(g.rally.rival),d=Math.max(1,Math.hypot(x-220,y-220)/192)
     badge(c,220+(x-220)/d,220+(y-220)/d,INK,12)
@@ -278,7 +334,7 @@ export function cityMap(canvas,info,g){
   const [west,north,east,south]=city.data.bounds
   const scaleMin=.048
   let x=clamp(g.pos.x,-1300,500),z=clamp(g.pos.z,north+4140,south-4310),scale=.144
-  let drag,click,needDraw=false,route=g.waypoint?city.route(g.pos,g.waypoint):[]
+  let drag,click,needDraw=false,route=g.waypoint?g.transit?.path?.()||g.alap?.busPath?.()||city.route(g.pos,g.waypoint):[]
   const $=id=>view.querySelector('#'+id)
   const shops=g.shops?.sites||[],flagships=shops.filter(s=>s.primary)
   const byId=new Map(shops.map(s=>[s.id,s]))
@@ -303,10 +359,13 @@ export function cityMap(canvas,info,g){
   view.appendChild(control)
   $('here').textContent=here
   $('hereRoad').textContent=city.nearest(g.pos.x,g.pos.z).edge.name||'Dhaka'
-  const locked=!!g.delivery||g.outings?.busy
+  const locked=!!g.delivery||g.outings?.busy||g.alap?.busy
   const area=$('shopArea'),destination=$('destination')
-  info.textContent='Choose a district to see its shops   ·   Drag to pan   ·   Scroll to zoom   ·   M to resume'
+  info.textContent='Choose a district for walk-in shops · Unmarked shop signs are scenery · Drag to pan · Scroll to zoom · M to resume'
   const landmarks=g.landmarks?.sites||[]
+  const extras=new Map()
+  for(const point of g.flight?.targets||[])extras.set('fly-'+point.kind,{...point,flight:point.kind})
+  for(const dock of g.cycles?.docks||[])extras.set('cycle-'+dock.id,{...dock.target,dock:dock.id})
   let landmarkPins=[]
   function menu(filter,selected=''){
     area.value=filter
@@ -315,15 +374,20 @@ export function cityMap(canvas,info,g){
     const labels=(list,showArea)=>list.map(s=>'<option value="'+s.id+'">'+s.name+(showArea?' · '+places[s.district].name:'')+(visited.has(s.id)?' ✓':'')+'</option>').join('')
     const districts=places.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('')
     const others=primary?'':'<optgroup label="Other flagships">'+labels(flagships.filter(s=>!kinds.includes(s)),true)+'</optgroup>'
-    const options=list=>list.map(s=>'<option value="visit-'+s.id+'">'+s.name+'</option>').join('')
-    const visits='<optgroup label="Landmarks">'+options(landmarks.filter(s=>!s.university))+'</optgroup><optgroup label="Private universities">'+options(landmarks.filter(s=>s.university))+'</optgroup>'
+    const options=list=>list.map(s=>'<option value="visit-'+s.id+'">'+s.name+
+      (s.dining?' · '+s.district+(s.digital?' · QR':' · Book'):'')+'</option>').join('')
+    const hub=s=>s.gateway||s.id.endsWith('-rail')
+    const group=(label,prefix)=>'<optgroup label="'+label+'">'+[...extras].filter(([id])=>id.startsWith(prefix)).map(([id,p])=>'<option value="'+id+'">'+p.name+'</option>').join('')+'</optgroup>'
+    const visits=group('Flying club','fly-')+'<optgroup label="Restaurants & coffee">'+options(landmarks.filter(s=>s.dining))+'</optgroup>'+group('Bicycle hire','cycle-')+'<optgroup label="Airport & railway">'+options([{id:'t1',name:'Shahjalal · Terminal 1'},{id:'t2',name:'Shahjalal · Terminal 2'},...landmarks.filter(hub)])+'</optgroup><optgroup label="Landmarks">'+options(landmarks.filter(s=>!s.dining&&!s.university&&!hub(s)))+'</optgroup><optgroup label="Private universities">'+options(landmarks.filter(s=>s.university))+'</optgroup>'
     destination.innerHTML='<option value="">Choose a destination</option>'+visits+'<optgroup label="Walk-in shops">'+labels(kinds,primary)+'</optgroup>'+others+'<optgroup label="Districts">'+districts+'</optgroup>'
     destination.value=selected
     const seen=(primary?shops:kinds).filter(s=>visited.has(s.id)).length
     $('visitedCount').textContent=seen+' / '+(primary?shops.length:kinds.length)+' shops visited'+(primary?' in Dhaka':' here')
   }
   const start=byId.get(g.waypoint?.shop)
-  menu(start&&!start.primary?String(start.district):'primary',start?.id||(g.waypoint?.landmark?'visit-'+g.waypoint.landmark:''))
+  const selected=g.waypoint?.flight?'fly-'+g.waypoint.flight:g.waypoint?.dock?'cycle-'+g.waypoint.dock:
+    g.waypoint?.landmark?'visit-'+g.waypoint.landmark:''
+  menu(start&&!start.primary?String(start.district):'primary',start?.id||selected)
   area.disabled=destination.disabled=locked
   function update(){
     const point=g.waypoint
@@ -335,6 +399,7 @@ export function cityMap(canvas,info,g){
     $('travel').disabled=!point||g.heat>0||g.knockedOut||locked
     $('clearRoute').disabled=!point||locked
     if(g.outings?.busy)$('travel').textContent='Activity in progress'
+    else if(g.alap?.busy)$('travel').textContent='Alap route in progress'
     else if(g.delivery)$('travel').textContent='Delivery in progress'
     else if(g.heat>0)$('travel').textContent='Lose police first'
   }
@@ -347,18 +412,26 @@ export function cityMap(canvas,info,g){
     pins=shopPins(shops,project,project(g.pos),scale,g.waypoint?.shop,area.value,size,w,h)
     drawNames(c,city,project,scale,x,z,w,h,g,pins)
     landmarkPins=[]
-    for(const site of landmarks){
-      const [u,v]=project(site.entry)
+    const mapped=landmarks.map(site=>['visit-'+site.id,site.target,site.dining?'dining':null,site.university])
+    for(const [id,p] of extras)mapped.push([id,p,p.flight||'cycle'])
+    for(const [id,target,kind,university] of mapped){
+      const [u,v]=project(target)
       if(u<0||u>w||v<0||v>h||scale<.14)continue
       const radius=scale>.52?15*size:7*size
-      badge(c,u,v,INK,radius+3);badge(c,u,v,site.university?'#bda8ff':MINT,radius)
-      if(scale>.52){
-        c.save();c.font=font(19*size);c.textAlign='center';c.fillStyle=INK;c.fillText('◆',u,v+7*size)
-        const tw=c.measureText(site.name).width
-        c.fillRect(u-tw/2-6,v+radius+3,tw+12,25*size)
-        c.fillStyle=OFFWHITE;c.fillText(site.name,u,v+radius+3+19*size);c.restore()
+      if(kind)shopIcon(c,u,v,placesIcons[kind],size*(scale>.52?.9:.63))
+      else{
+        badge(c,u,v,INK,radius+3);badge(c,u,v,university?'#bda8ff':MINT,radius)
+        if(scale>.52){
+          c.save();c.font=font(19*size);c.textAlign='center';c.fillStyle=INK;c.fillText('◆',u,v+7*size);c.restore()
+        }
       }
-      landmarkPins.push({u,v,radius,site})
+      if(scale>.52){
+        c.save();c.font=font(19*size);c.textAlign='center';c.fillStyle=INK
+        const tw=c.measureText(target.name).width
+        c.fillRect(u-tw/2-6,v+radius+3,tw+12,25*size)
+        c.fillStyle=OFFWHITE;c.fillText(target.name,u,v+radius+3+19*size);c.restore()
+      }
+      landmarkPins.push({u,v,radius:kind?Math.max(radius,12*size):radius,id,target})
     }
     for(const car of g.traffic.parked)if(scale>.6&&dist(car.pos,g.pos)*scale>36)symbol(c,'parked',...project(car.pos),1.22)
     routeLine(c,route.map(project),false)
@@ -381,7 +454,7 @@ export function cityMap(canvas,info,g){
   function redraw(){if(!needDraw){needDraw=true;requestAnimationFrame(draw)}}
   function set(point){
     if(locked){info.textContent='Finish the current job first.';return}
-    g.waypoint=point?{x:point.x,z:point.z,yaw:point.yaw,shop:point.shop,landmark:point.landmark,name:point.name}:null
+    g.waypoint=point?{x:point.x,z:point.z,yaw:point.yaw,flight:point.flight,dock:point.dock,shop:point.shop,landmark:point.landmark,spot:point.spot,name:point.name}:null
     route=point?city.route(g.pos,g.waypoint):[]
     g.pathTime=0;update();redraw()
   }
@@ -410,7 +483,8 @@ export function cityMap(canvas,info,g){
   destination.onchange=e=>{
     if(!e.target.value)return
     const shop=byId.get(e.target.value)
-    const p=shop?.stop||g.landmarks?.byId.get(e.target.value.replace('visit-',''))?.target||city.spawn(+e.target.value)
+    const terminal=['visit-t1','visit-t2'].includes(e.target.value)?stopTarget(g,e.target.value.slice(6)):null
+    const p=extras.get(e.target.value)||terminal||shop?.stop||g.landmarks?.byId.get(e.target.value.replace('visit-',''))?.target||city.spawn(+e.target.value)
     if(shop?.primary&&String(shop.district)!==area.value)menu('primary',shop.id)
     x=(g.pos.x+p.x)/2;z=(g.pos.z+p.z)/2
     scale=clamp(Math.min(w/(Math.abs(g.pos.x-p.x)+700),h/(Math.abs(g.pos.z-p.z)+700))*.77,scaleMin,.9)
@@ -420,7 +494,12 @@ export function cityMap(canvas,info,g){
   $('clearRoute').onclick=()=>{$('destination').value='';set(null)}
   $('centre').onclick=()=>{menu('primary');x=g.pos.x;z=g.pos.z;scale=1.36;redraw()}
   $('allRoads').onclick=()=>{menu('primary');x=(west+east)/2;z=(north+south)/2;scale=scaleMin;redraw()}
-  $('travel').onclick=()=>{if(g.waypoint)g.fastTravel(g.waypoint)}
+  $('travel').onclick=()=>{
+    if(g.waypoint?.flight){
+      if(g.dining?.seated)g.dining.reset()
+      if(!g.flight.visit(g.waypoint.flight))info.textContent='Finish your current activity before flying.'
+    }else if(g.waypoint)g.fastTravel(g.waypoint)
+  }
   canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.002),...pixel(e))}
   canvas.onpointerdown=e=>{
     if(e.button!==0)return
@@ -441,8 +520,10 @@ export function cityMap(canvas,info,g){
     if(locked){info.textContent='Finish the current job first.';return}
     $('destination').value=''
     const location={x:x+(u-w/2)/scale,z:z+(v-h/2)/scale}
-    const hit=landmarkPins.find(s=>Math.hypot(u-s.u,v-s.v)<s.radius+4)
-    if(hit){destination.value='visit-'+hit.site.id;set(hit.site.target);return}
+    const distanceToTap=p=>Math.hypot(u-p.u,v-p.v)
+    const hit=landmarkPins.filter(p=>distanceToTap(p)<p.radius+4)
+      .sort((a,b)=>distanceToTap(a)-distanceToTap(b))[0]
+    if(hit){destination.value=hit.id;set(hit.target);return}
     const closest=(a,b)=>Math.hypot(a.x-u,a.y-v)-Math.hypot(b.x-u,b.y-v)
     const pin=pins.slice().sort(closest).find(p=>Math.hypot(p.x-u,p.y-v)<=p.r*1.28)
       ||pins.find(p=>p.label&&Math.abs(u-p.label.x)<=p.label.dx&&Math.abs(v-p.label.y)<=p.label.dy)

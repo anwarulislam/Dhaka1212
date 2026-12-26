@@ -33,8 +33,8 @@ function fabricBand(g,p,angleA,angleB,t0,t1,col,m=28){
   }
   strip(g,a,b,col)
 }
-function helmet(g,persona){
-  const shell=color(22,persona==='nila'?0xe3dcd0:persona==='babu'?0x182024:0xab1518)
+export function helmet(g,persona){
+  const shell=color(22,persona==='cholo'?0x087a67:persona==='nila'?0xe3dcd0:persona==='babu'?0x182024:0xab1518)
   const trim=persona==='babu'?bronze:chrome
   const rows=smoothRows([
     [1.428,-.236,.108,.157],[1.443,-.229,.124,.177],[1.466,-.221,.131,.196],
@@ -228,7 +228,7 @@ function sleeve(g,s,nila,babu){
   glove(g,s,babu,nila)
 }
 
-function clothing(g,nila,babu){
+function clothing(g,nila,babu,service){
   const w=nila?.861:babu?1.102:1
   const rows=smoothRows([
     [.926,.165,.164,.146],[.942,.16,.18,.147],[.965,.159,.178,.143],
@@ -244,7 +244,7 @@ function clothing(g,nila,babu){
   }
   const n=48
   const loops=rows.map((_,j)=>Array.from({length:n},(_,k)=>point(j/(rows.length-1),k*tau/n)))
-  g.skin(loops,nila?linen:babu?bottle:cowhide,true,true)
+  g.skin(loops,service?color(17,0x147866):nila?linen:babu?bottle:cowhide,true,true)
   if(!babu){
     fabricBand(g,point,0,tau,.045,.151,nila?linen:leather,48)
     for(let t of [.041,.11,.145,.87]){
@@ -280,7 +280,10 @@ function clothing(g,nila,babu){
     pipe(g,zip,.005,steel)
     for(let j=1;j<zip.length;j+=2)g.rod([-.007,zip[j][1],zip[j][2]],[.007,zip[j][1],zip[j][2]],.0014,nickel,4)
     patch(g,(u,t)=>point(.498+t*.129,Math.PI/2+(.32-u)*.684,.009),4)
-    courierKit(g,point)
+    if(service){
+      fabricBand(g,point,0,tau,.352,.394,color(17,0xe0e2b9))
+      fabricBand(g,point,0,tau,.318,.332,color(17,0xbbcf61))
+    }else courierKit(g,point)
     fabricBand(g,point,0,tau,.862,.93,leather,42)
     for(let i=0;i<4;i++) {
       const a=Array.from({length:24},(_,j)=>point(.252+i*.016+.013*Math.cos(j*.174),.508+j*.092,.002))
@@ -319,7 +322,7 @@ export function buildRider(g,persona){
   trousers(g,-1,nila,babu)
   g.bootEnd=g.pos.length
   trousers(g,1,nila,babu)
-  clothing(g,nila,babu)
+  clothing(g,nila,babu,persona==='cholo')
   for(let s of sides)sleeve(g,s,nila,babu)
   g.rod([0,1.376,-.152],[0,1.494,-.181],.078,leather,18)
   helmet(g,persona)

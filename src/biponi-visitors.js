@@ -14,7 +14,7 @@ const paths=[
 ]
 
 export function visitors(k,scene){
-  const people=paths.map(([id,side,y,start,path])=>{
+  const people=paths.map(([id,side,y,start,path],i)=>{
     const body=createWalker(id)
     const floor=k.feet.clone()
     scene.add(body,floor)
@@ -25,6 +25,7 @@ export function visitors(k,scene){
     let speed=wait?0:pace,dwell=0,attention=0,glance=0
     body.rotation.y=wait?-side*Math.PI/2:Math.atan2(p.x-side*path[next][0],p.z-path[next][1])
     function step(dt,t,g) {
+      if(body.userData.away){body.visible=floor.visible=false;return}
       const browsing=!!body.userData.browsing
       if(portrait!==browsing){
         portrait=browsing
@@ -72,7 +73,12 @@ export function visitors(k,scene){
       glance=T.MathUtils.damp(glance,T.MathUtils.clamp(target,-.96,.96),8,dt)
       attention=T.MathUtils.damp(attention,wait>.32?1:0,7,dt)
       body.userData.travel(stride,dt,t,.42*id)
-      body.userData.social({time:t,gesture:'shop',focus:glance,elapsed:dwell,
+      // Masud keeps hold of the delivery. Asha lifts the hem only when
+      // stopped at the display, lowering it before turning to walk away.
+      if(i===1)body.userData.activity({time:t,dt,carry:'parcel'})
+      else if(i===2&&wait>0)body.userData.activity({time:t,dt,gesture:'hem',
+        weight:T.MathUtils.smoothstep(Math.min(dwell,wait),0,.46)})
+      else body.userData.social({time:t,gesture:'shop',focus:glance,elapsed:dwell,
         attention,accent:attention,pace:speed/pace})
       floor.position.set(p.x,y+.008,p.z)
       // Hide visitors at arm's length rather than obscure a first-person view.

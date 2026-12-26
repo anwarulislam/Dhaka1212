@@ -159,7 +159,10 @@ function seated(actor,type,i){
     if(name.endsWith('Forearm'))bone.rotation.set(.63,0,0)
   }
   actor.scale.setScalar(type==='bus'?.96:.935)
-  if(type==='bus')actor.position.set(i%2?.72:-.72,.8,-2.54+Math.floor(i/2)*1.12)
+  if(type==='bus'){
+    const [x,z]=[[-.912,-2.872],[.469,-2.872],[-.469,-2.048],[.912,-2.048]][i]
+    actor.position.set(x,.65,z)
+  }
   if(type==='bike')actor.position.set(0,.045,.68)
   if(type==='cng')actor.position.set(0,-.14,.575)
   if(type==='rickshaw')actor.position.set(0,.03,.66)
@@ -197,10 +200,11 @@ export function riders(scene){
         const u=status==='board'?Math.min(1,Math.max(0,(job.boarded-row*.19)*.78)):0
         const x=stop.kerb.x-stop.dx*row*1.16,z=stop.kerb.z-stop.dz*row*1.16
         const yaw=job.vehicle.yaw,side=job.vehicle.w/2+.11
-        const ox=bus?-3.84:0
+        const ox=bus?-4.012:0
         const a=job.vehicle.pos.x-Math.cos(yaw)*side+Math.sin(yaw)*ox
         const b=job.vehicle.pos.z+Math.sin(yaw)*side+Math.cos(yaw)*ox
-        p.position.set(x+(a-x)*u,.14*(1-u),z+(b-z)*u)
+        const step=bus?Math.max(0,(u-.68)/.32):0
+        p.position.set(x+(a-x)*u+Math.cos(yaw)*step*.72,.14*(1-u)+step*.91,z+(b-z)*u-Math.sin(yaw)*step*.72)
         p.rotation.y=Math.atan2(x-a,z-b)
         p.userData.walk(g.time*7+row*1.66,status==='board'?.55:.035)
       }

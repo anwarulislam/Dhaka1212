@@ -4,7 +4,33 @@
 
 [**Play DHAKA 1212 in your browser**](https://games.anwar.bd/dhaka-1212/) · [Watch the new free roam preview](https://games.anwar.bd/explore.mp4) · [Watch shop gameplay](https://games.anwar.bd/gameplay.mp4) · [Browse games](https://games.anwar.bd/)
 
-An original single-player crime game with an open map of Dhaka and a separate fictional story district. A three-way robbery has gone wrong. Rafi has a passenger’s phone, Nila has a lead, and Babu has disappeared.
+An original crime game with an open map of Dhaka and a separate fictional story district. A three-way robbery has gone wrong. Rafi has a passenger’s phone, Nila has a lead, and Babu has disappeared.
+
+## The Living City · 0.17
+
+Choose **Explore Dhaka** and look for **Jui** beside the parked bike. She’s getting married on Lane 12 tomorrow evening, and there is something wrong with the cards. Six neighbours run the wedding, with your help or without it, and remember who turned up. **P → Lane 12** shows where they all are.
+
+For the earlier story, choose **P → City life → New Market**. Press **M** inside and find **Rupa**. The stitch you choose changes who you look for at Terminal 3. The same phone screen tracks 24 activities around Dhaka.
+
+See the [Living City guide](docs/living-city.md) for the wedding, the stories, clothes, vehicles, assignments and saves. The [shop guide](docs/shops-and-produce.md) covers all 270 mapped doors and a fruit route from Kawran Bazar to a restaurant table. The hosted game and older downloads may differ from this checkout.
+
+## Flights, Chaka and table service · 0.15
+
+In the Web and Electron development build, open **Explore Dhaka → M** and choose **Flying club**, **Bicycle hire** or **Restaurants & coffee**. Fly from Shahjalal, rent a চাকা bicycle, or sit down at one of 14 restaurants. **Settings → Weather → After rain** shows sunlight on wet asphalt. See the [free-roam guide](docs/sky-and-streets.md) for controls, graphics and limitations.
+
+## Shahjalal and the railway · 0.14
+
+In the Web and Electron development build, choose **Explore Dhaka → M → Airport & railway**. Walk into Terminal 3 and take the escalator to the aircraft gallery, or press **E** at the kerb for a free shuttle to Biman Bandar station. Walk through the station to Platform 1 and press **E** for a train. **C** changes the view, **Q** exits at the next intermediate station and **E** takes you to your destination.
+
+The [free-roam guide](docs/airport.md) covers the other terminals, mosque, flyover, stations and city bus transfers. The buildings and routes are adapted for play.
+
+## Old Dhaka · 0.13
+
+The Web and Electron development build starts in **Tatibazar**. Try the silversmiths’ commission, visit **P → Neighbourhood**, or use **P → Rides → Bus routes** to ride Raida, Balaka, Victor Classic, Bihanga or BRTC. **P → Saves** has three local snapshots. The [free-roam guide](docs/immersion.md) covers the 55 development items, locations, controls, bus references and limitations.
+
+## Living Dhaka · 0.12
+
+The Web and Electron development build adds **আলাপ / Alap** on **P**, first-person and cockpit views on **C**, new destinations, seasonal activities, local businesses, persistent street contacts and an optional two-player LAN preview. Read the [controls, tour and implementation status](docs/living-dhaka.md). The hosted release can differ from this checkout.
 
 ## Play online
 

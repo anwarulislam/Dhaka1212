@@ -5,7 +5,7 @@ import {lampSpill} from './vehicle-lights.js'
 import {decalTexture} from './world.js'
 import {pt,dist,delta,lerp,clamp,route,blocks,obstructed} from './routes.js'
 
-const sizes={bike:[.8,2.1,33],rickshaw:[1.26,2.72,7],bus:[2.42,9.6,18],cng:[1.37,2.68,17],sedan:[1.84,4.55,32],police:[1.84,4.55,28],ambulance:[1.96,5.28,26],foot:[.45,.45,6]}
+const sizes={bike:[.8,2.1,33],cycle:[.69,1.84,8.25],rickshaw:[1.26,2.72,7],bus:[2.42,9.6,18],cng:[1.37,2.68,17],sedan:[1.84,4.55,32],police:[1.84,4.55,28],ambulance:[1.96,5.28,26],foot:[.45,.45,6]}
 export function stats(type){const [w,l,max]=sizes[type];return {w,l,max}}
 const shadow=new T.MeshBasicMaterial({map:decalTexture('#080608',.66),transparent:true,opacity:.92,depthWrite:false})
 const flare=new T.SpriteMaterial({map:decalTexture('#ff642b',.15),blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.58})
@@ -37,8 +37,25 @@ export function automobile(scene,type,color,hero,x,z,yaw){
     // only its render group near the player. Hysteresis prevents rapid swaps
     // while vehicles cruise beside the player at nearly the same speed.
     let close=false,near=null,spill,animation
-    const radius=type==='bus'?29:type==='sedan'||type==='police'?23:16
+    const radius=type==='bus'?35:type==='sedan'||type==='police'?23:16
     const paint=type==='cng'?0x067e4d:type==='rickshaw'?0xbd1a40:color
+    if(type==='bus'){
+      const d=obj.userData
+      d.busService=source.userData.busService
+      d.busOpening=false
+      d.setBusService=service=>{
+        if(d.busService===service)return
+        d.busService=service
+        source.userData.setBusService(service)
+        near?.userData.setBusService(service)
+      }
+      d.setBusDoors=open=>{
+        d.busOpening=!!open
+        near?.userData.setBusDoors(open)
+      }
+      d.setEntryDoor=(side,f)=>near?.userData.setEntryDoor(side,f)
+      Object.defineProperty(d,'busDoors',{get:()=>near?.userData.busDoors||0})
+    }
     obj.name=source.name+' traffic'
     obj.userData.animate=(speed,time,brake,steer,load)=>{
       animation={speed,time,brake,steer,load}
@@ -53,6 +70,11 @@ export function automobile(scene,type,color,hero,x,z,yaw){
       close=!close
       if(!near){
         near=createVehicle(type,paint,true)
+        if(type==='bus'){
+          near.userData.setBusService(obj.userData.busService)
+          near.userData.setBusDoors(obj.userData.busOpening)
+          if(obj.userData.busOpening)near.userData.setEntryDoor(-1,1)
+        }
         spill=lampSpill(scene,near,type,w,l)
         obj.add(near)
       }

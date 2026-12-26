@@ -3,6 +3,10 @@ import {loaderStops} from './kawran-route.js'
 // The first stop is the meeting point. Subsequent stops are reached in the
 // world with normal walking / riding controls, never by teleporting.
 export const tours=[
+  ['rare','Just before the rain','tsc',710,0,'Photograph the Boishakh masks at TSC and a monsoon downpour at the Shaheed Minar.'],
+  ['wedding','The marigold album','curzon',810,0,'Photograph the wedding couple at Curzon Hall and their family at Doyel Chattar. Deliver the album to TSC.'],
+  ['investigation','Nila investigates','kawran',930,0,'Check a dispatch note in Kawran Bazar, photograph the delivery at Farmgate and file a verified story.'],
+  ['relief','Through the downpour','dmc',740,255,'Collect dry supplies at Dhaka Medical and match two requests from families sheltering on campus.'],
   ['postcards','Postcards from DU','curzon',680,0,'Photograph three public landmarks as Nila.'],
   ['rush','ইফতার বাজার · Iftar rush','chawk',510,108,'Pick up five dishes and get back before sunset.'],
   ['ambulance','Ambulance dispatch','dmc',1250,300,'Pick up a patient in a hospital van. Brake gently and return to Dhaka Medical.'],
@@ -74,6 +78,21 @@ export function itinerary(id,sites,round=0){
       sellers.forEach((v,i)=>v.food=['jilapi','kebab','haleem','dates','sherbet'][i])
       return sellers.map((_,i)=>sellers[(i+round)%sellers.length]).concat(visit('chawk','Hand over the iftar bag'))
     }
+    case 'rare':return [
+      {...photo('tsc'),light:'Daylight',hour:9,label:'Frame the Boishakh masks at TSC'},
+      {...photo('minar'),light:'Monsoon',hour:15,label:'Capture the first monsoon downpour'}]
+    case 'wedding':return [
+      {...photo('curzon'),shoot:'couple',label:'Frame the couple under the marigolds'},
+      {...photo('doyel'),shoot:'family',label:'Take the family portrait'},
+      visit('tsc','Deliver the family album')]
+    case 'investigation':return [
+      visit('kawran','Read the dispatch note','dispatch'),
+      {...photo('farmgate'),shoot:'crates',label:'Photograph the delivered crates'},
+      visit('farmgate','File the verified headline','report')]
+    case 'relief':return [
+      visit('dmc','Collect dry aid parcels','supplies'),
+      {...visit('minar','Check the first family’s request','relief'),need:round%2},
+      {...visit('tsc','Bring the other parcel to the shelter','relief'),need:1-round%2}]
     case 'postcards':return [photo('curzon'),photo('doyel'),photo('tsc')]
     case 'loader':return loaderStops(sites.get('kawran'),round)
     case 'boishakh':return [
@@ -122,7 +141,7 @@ export function price(item,site,minute,rain,festival=''){
   return Math.round(item[2]*multiplier*demand*seasonal)
 }
 export function readLife(raw){
-  const base={cup:{},teaRuns:[],rentDay:0,favours:{},meals:{},exhibits:[],bag:{},locker:{},stock:{},leaves:[],hair:[0,0,0],garage:{},visits:{},friends:{},wins:{},stamps:[],homes:[],rides:[],furniture:[],guest:'',cargo:null,staff:false,stall:false,photos:[],heat:0}
+  const base={cup:{},teaRuns:[],rentDay:0,favours:{},meals:{},exhibits:[],bag:{},locker:{},stock:{},leaves:[],hair:[0,0,0],garage:{},starters:{},visits:{},friends:{},wins:{},stamps:[],homes:[],rides:[],furniture:[],guest:'',cargo:null,staff:false,stall:false,photos:[],heat:0}
   try{
     const data=JSON.parse(raw)
     for(const [k,v] of Object.entries(base)){
@@ -132,4 +151,25 @@ export function readLife(raw){
     }
   }catch{}
   return base
+}
+
+
+// Reconstruct the same consignment from the number of completed reports.
+// Count the crates at the second stop before choosing a headline.
+export function consignment(round){
+  const issued=5+round%3,delivered=3+round%2
+  return {issued,delivered,short:issued-delivered}
+}
+export function dispatchChoice(task,round){
+  if(task.kind==='report'){
+    const {issued,short}=consignment(round)
+    const answers=[short,short+1,short-1].map(difference=>[
+      difference+(difference===1?' crate':' crates')+' unaccounted for','Farmgate received '+(issued-difference)+' of '+issued+' crates.',difference===short])
+    answers.push(...answers.splice(0,(round+1)%3))
+    return {title:'File the headline',note:'Kawran Bazar sent '+issued+' crates. Count the crates in your photo.',answers}
+  }
+  if(task.kind==='relief')return {
+    title:task.need?'ভিজে গেছি · We’re soaked':'খাবার লাগবে · We need food',
+    note:task.need?'The bedding got wet in the rain.':'The stove is under water.',
+    answers:[['Dry food','Flattened rice and molasses',task.need===0],['Dry bedding','Blankets and a sleeping mat',task.need===1]]}
 }

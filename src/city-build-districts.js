@@ -237,6 +237,43 @@ function historicTrim(b,f,a,rnd){
     f.box(x,h+.07,-.71,.046,4.67,.056,iron)
     for(let j=0;j<3;j++)f.box(x,h+3.36+.29*j,-.71,1.59,.041,.047,iron)
   }
+  alleyServices(f,a)
+}
+
+// All frontage details share the existing near-field shop goods batch.
+// They stay on the columns and plinths, outside the open walking strip.
+function alleyServices(f,a){
+  const {seed,w,shops,home,storeWidth}=a
+  if(home||w<5)return
+  const s=seed%2?1:-1,u=s*(w*.5-.186)
+  // Individual circuit boxes and looms dropping from the first floor.
+  const count=1+seed%3
+  f.box(u,.83,.32,.337,1.76,.117,0x62544a,'concrete')
+  for(let i=0;i<count;i++){
+    const y=1.942-.461*i,x=u+(i-1)*.066
+    f.box(u,y,.461,.284,.396,.206,i%2?0x738284:0x485459,'trim')
+    f.panel(u,y+.204,.572,.189,.096,'lobby',0xd6dfc9)
+    f.panel(u-.058,y+.091,.572,.036,.042,'trim',0xb74726)
+    f.box(x,y+.341,.397,.03,4.82-y,.039,iron)
+  }
+  for(const y of [2.66,3.05,4.171])f.box(u,y,.407,.257,.024,.089,0xa2a5a7,'trim')
+  if(seed%4!==1){
+    const shop=shops.at(seed%2?0:-1)
+    if(!shop||shop.sw<2.1)return
+    const x=shop.x+s*(shop.sw*.5-.297)
+    if(storeWidth&&Math.abs(x)<storeWidth*.5+.5)return
+    // A painted service number or a pasted notice on the jamb.
+    f.box(x,.027,.241,.362,1.161,.201,0x857363,'concrete')
+    f.panel(x,.389,.349,.295,.519,'poster'+seed%2,stone)
+  }
+  if(seed%3===1){
+    // Condensers fixed beneath the first-floor awning, held by
+    // two weathered brackets. Some plots retain the older cable route.
+    const x=-s*(w*.5-.947)
+    f.box(x,5.658,.31,1.028,.657,.569,0xe7e0c8)
+    f.panel(x,5.669,.605,1.005,.63,'ac')
+    for(const t of [-1,1])f.box(x+t*.389,5.598,.331,.052,.065,.656,iron)
+  }
 }
 
 function luxuryTrim(b,f,a,rnd){

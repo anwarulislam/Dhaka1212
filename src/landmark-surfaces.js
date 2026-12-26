@@ -89,11 +89,12 @@ const finish=`
   float wall=1.-step(.5,abs(vPanel.w));
   vec4 wear=texture2D(uSitePatina,p*.135+vec2(seed,seed*.43));
   float speck=wear.r-.5,mottle=wear.g-.5,trace=wear.b-.5,stain=wear.a-.5;
-  float wet=0.;
+  float wet=0.,oxide=0.,exposed=0.;
   vec3 roomLight=vec3(0.);
   vec3 clearance=vRoom.xyz-abs(vInterior);
   float depth=min(clearance.x,clearance.z);
   float indoors=step(.1,vRoom.w)*smoothstep(-.17,.12,min(depth,clearance.y+.15));
+  bool aged=vRoom.w<-.5;
   if(t>.5&&t<6.5){
     // A faded patch at the base of street walls, rain drips from the
     // cornice, and low-contrast mineral dust on rough masonry.
@@ -104,8 +105,44 @@ const finish=`
     float marks=scale*wall*(recess*(.146+.82*drip)+foot*(.19+.47*drip));
     float variation=.955+speck*.137+mottle*.153+stain*.124;
     diffuseColor.rgb*=variation*mix(vec3(1.),vec3(.31,.32,.253),marks);
+    // At a flaked edge reveal individual courses of underlying brick.
+    // Use metric, panel-local coordinates so mortar wraps arbitrary streets.
+    if(t<1.5&&wall>.5&&scale>.1){
+      vec2 course=p*vec2(3.85,10.);
+      course.x+=.5*mod(floor(course.y),2.);
+      vec2 edge=min(fract(course),1.-fract(course));
+      vec2 fw=fwidth(course);
+      vec2 joints=smoothstep(vec2(0.),fw+vec2(.027,.065),edge);
+      float damaged=(.71*wear.a+.21*wear.g+.08*wear.r)+.12*foot+(aged?.079:0.);
+      exposed=scale*smoothstep(.761,.799,damaged)*(1.-indoors);
+      vec3 clay=vec3(.345,.102,.051)*(.79+.34*lhash(floor(course)));
+      diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.31,.257,.183),clay,min(joints.x,joints.y)),exposed);
+      float seam=abs(fract(p.x*.375+.06*trace+.128*mottle+.036*sin(p.y*3.7)+seed)-.5);
+      float crack=(1.-smoothstep(.0012,.003+fwidth(seam),seam))*smoothstep(.55,.78,wear.a);
+      diffuseColor.rgb*=1.-.55*crack*(1.-smoothstep(.08,.26,fw.x));
+    }
+    if(abs(t-6.)<.45){
+      oxide=smoothstep(.681,.824,wear.b*.4+wear.a*.32+wear.r*.1+wear.g*.18+.096*foot)
+        *(.2+.8*scale)*(1.-.9*indoors);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.284,.074,.028)*(.76+.56*wear.r),oxide);
+    }
     if(t<4.5){
       diffuseColor.rgb*=1.-wall*scale*max(0.,trace+.45*stain)*.156;
+      if(aged&&scale>.1){
+        // Sodium salts wick into the lower courses and brighten the torn
+        // edge above a darker, mossy base. Use local metres and a second
+        // frequency to avoid repeating the same outline on adjacent bays.
+        vec4 grime=texture2D(uSitePatina,p*.296+vec2(seed*.41,seed+.29));
+        float level=1.-smoothstep(.0,1.24,vMetric.z+(grime.a-.5)*.53+stain*.68);
+        float line=1.-smoothstep(.046,.13,abs(level-.29));
+        float streaks=clamp(trace*1.27+grime.b*.54,0.,1.);
+        vec3 tone=mix(vec3(.54,.49,.47),vec3(.32,.389,.27),grime.a);
+        vec3 dirt=mix(vec3(.91),tone,wall*level);
+        dirt*=1.-wall*(.66*recess+.24*streaks+.23*grime.g+.26*level);
+        dirt*=.83+.23*grime.a+.18*stain+.24*mottle+.175*speck;
+        diffuseColor.rgb*=mix(vec3(1.),max(dirt,vec3(.15)),scale);
+        diffuseColor.rgb+=wall*scale*line*vec3(.052,.043,.028)*grime.g;
+      }
       wet=uSiteWeather.y*(.19+.72*floorMask)*(.66+.46*wear.a)*(1.-indoors);
       diffuseColor.rgb*=1.-.27*wet;
     }
@@ -207,14 +244,14 @@ export function surfaces(){
       .replace('#include <color_fragment>',finish)
       .replace('#include <roughnessmap_fragment>',`
         #include <roughnessmap_fragment>
-        roughnessFactor=mix(roughnessFactor,.265,wet);
+        roughnessFactor=mix(roughnessFactor+.08*exposed,.265,clamp(wet,0.,1.));
         if(pane)roughnessFactor=.19;
-        if(abs(t-6.)<.45)roughnessFactor=.493;
+        if(abs(t-6.)<.45)roughnessFactor=mix(.41,.89,oxide);
       `)
       .replace('#include <metalnessmap_fragment>',`
         #include <metalnessmap_fragment>
         if(pane)metalnessFactor=.327;
-        if(abs(t-6.)<.45)metalnessFactor=.31;
+        if(abs(t-6.)<.45)metalnessFactor=mix(.51,.017,oxide);
       `)
       .replace('#include <emissivemap_fragment>',`
         #include <emissivemap_fragment>
