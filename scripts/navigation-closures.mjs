@@ -1,7 +1,7 @@
-// Offline guard for the proposed driving adapter. No changes to the game.
+// Offline guard for the player router. Run again with MODE=rickshaw or MODE=foot.
 import assert from 'node:assert/strict'
 import {readCity} from '../src/city.js'
-import probe from './navigation-probe.mjs'
+import playerRoute from './navigation-routing.mjs'
 
 // Two short road stubs joined by a straight street and a longer bypass.
 const city=readCity({
@@ -10,7 +10,7 @@ const city=readCity({
   water:[],green:[],streets:['Test'],types:['residential']
 })
 const a={x:25,z:0},b={x:275,z:0},same={x:75,z:0}
-const route=()=>probe(city,a,b)
+const route=()=>playerRoute(city,a,b)
 const normal=route()
 assert.ok(normal.length&&normal.every(p=>p.z===0))
 for(const kind of ['flooded','strikeBlocked','constructionBlocked']){
@@ -22,7 +22,7 @@ for(const kind of ['flooded','strikeBlocked','constructionBlocked']){
   blocked.clear()
   blocked.add(0)
   assert.deepEqual(route(),[],'closed departure')
-  assert.deepEqual(probe(city,a,same),[],'two points on a closed street')
+  assert.deepEqual(playerRoute(city,a,same),[],'two points on a closed street')
   blocked.clear()
   blocked.add(2)
   assert.deepEqual(route(),[],'closed arrival')

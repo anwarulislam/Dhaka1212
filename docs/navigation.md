@@ -1,45 +1,62 @@
-# 0.19 proposal · Finding your way in Dhaka
+# 0.19 · Finding your way in Dhaka
 
-**Codex owns the map and player directions.** Start from `28bed24` on `feature/dhaka-navigation` in Dhaka1212-Navigation. The scripts in this worktree are experiments. The released game still uses 0.18 directions.
+## Try a trip
 
-## First trip to build
+Open the map with **M** or the Map button. Search for **NSU**, **North South University** or **নর্থ সাউথ বিশ্ববিদ্যালয়**. Use the arrow keys and Enter or tap a result. Try **রোড ১১ বনানী** for a numbered street, or **tea Mirpur** to narrow a common shop name to one district. An empty search shows nearby places. Escape dismisses the results before it closes the map.
 
-At a stand, accept the student’s ride. Leave the pickup heading the wrong way and miss a turn. The amber line should follow the correct carriageway, the next turn should move to the next useful junction, and the destination should stay locked. At the gate the passenger prompt takes priority. On foot after the fare, search for the university by name, initials or Bangla spelling. Walking directions should let you cross back through the gate. No new key is needed.
+The list shows straight-line distances. Choose a place to see the route distance and the amber line. Close the map to go there yourself. On the Old Dhaka start, the first turn towards NSU is right onto English Road. The sign counts down to **Right now** or **এখন ডানে**. The pin and route header show the distance left for the whole journey. A missing street name leaves the direction and distance visible. Untranslated names keep their original spelling.
 
-## Evidence from the shipped street graph
+Change vehicles or get out to recalculate. A sustained wrong turn briefly shows **Rerouted** or **পথ বদলেছে**. A blocked route can reopen without clearing the destination. In a job the map keeps the agreed pin and disables fast travel. At the kerb the arrival sign follows the pickup or delivery radius. Use the interaction prompt to board or drop off a passenger. Scheduled services and races keep their own paths.
 
-Run `node scripts/navigation-audit.mjs ./scripts/navigation-probe.mjs` and `node scripts/navigation-closures.mjs` here. The latter uses a synthetic bypass to check all three closures, including endpoints, isolation and reopening. Each of the 30 district spawns is the start of 29 trips, with closures disabled. A conflict means travel against the direction used by simulated traffic on a divided road. The game *infers* directions from named parallel segments. This measures consistency with the game, not traffic law.
+## How directions work
 
-| Test on 870 trips | 0.18 | Trial |
-| --- | ---: | ---: |
-| Reachable | 870 | 870 |
-| Trips against traffic on a whole segment | 801 | 29 |
-| Trips against traffic including partial endpoints | 808 | 58 |
-| Opposing complete segments traversed | 19,383 | 29 |
+- The player calls `city.route(from, to, {mode})`. Bikes, CNGs and cars use `car`, pedal rickshaws and cycles use `rickshaw`, and walking uses `foot`. Existing two-argument calls, including fare quotes, keep their original behaviour.
+- A* uses the traffic simulation’s direction estimates and measures opposing travel on both partial and full streets. A second search tries a fully aligned route within 1.5 times the first route’s street cost. That limit applies to the second search, not to the length relative to 0.18. A complete ban on opposing travel would trap all departures from Banani and Kawran Bazar.
+- Flood, hartal and construction closures exclude streets in every mode. Walkers and pedal vehicles skip motorways between ordinary street pins. If either pin is already on a motorway, its links have a high cost so the route can reach an exit. Three isolated links off July 36 Expressway have no ordinary street connection for walking or pedalling.
+- Guidance follows a short section of the remaining line about six times per second. A new pin, trip mode, closure, recovery or large position jump invalidates the route. Three consecutive samples outside the corridor, or a gap over 32 m, can trigger a new search. The reroute signal lasts 2.7 seconds with an eight-second cooldown. Merely passing a stop across a median preserves the loop if the rider carries on.
+- Set `g.target` and `g.waypoint` to the same marker with `x, z, name`, optional `bn` and its existing ownership flags. Set `g.pathTime = 0` on a change. Transit pins keep `transit: true`. Alap pins keep `alap: true, activity: true` so free-roam arrival logic leaves the marker intact. Clear only the pin owned by the job.
+- Read `g.nav?.next` for a cue or null. A cue has `turn` (left, right, straight, uturn or arrive), `metres` and `street: {bn,en}`. The booleans `g.nav.offRoute` and `g.nav.blocked` describe the current trip. These fields are transient. Navigation never settles a fare, changes a saved promise or calls dialogue. A straight route may have no turns at all.
 
-A strict ban leaves all 29 departures from each of Banani and Kawran Bazar without a route. The trial first minimizes opposing metres and then road cost. It adds 6.4% to the median paired distance ratio. Six trips more than double. Uttara to Airport jumps from 3,097 to 9,822 metres. **Do not ship the probe as is.** Review the two trapped starts, terminal approaches and all 35 trips over 1.5 times the original distance. Check the source of detours before weakening a direction. Recheck displaced starts, short trips and real turns in Chrome. The trial only compares graph paths.
+## Open-network audit
 
-## Work order
+Each of the 30 district spawns is the origin of 29 trips. Counts measure agreement with traffic inferred from named parallel streets in this game. No traffic-law data or vehicle physics enter this comparison.
 
-1. **Routing.** Add `city.route(from, to, {mode})` for player directions. Default and two-argument callers preserve the existing behaviour. Motorbike, CNG and sedan use `car`, pedal rickshaws use `rickshaw`, walking uses `foot`. Keep scheduled bus, railway, rally and authored paths authoritative. Query `carriageways(city)` without editing traffic inference. Handle partial first and last edges and routes on a single street. Flood, hartal and construction blocks override all direction preferences. Return no route and a useful closed-road message if isolated. Refresh on target or mode change, closure and a sustained missed turn. Avoid solving the whole path per rendered frame.
-2. **Search.** Reuse map destination IDs, `#destination`, `#travel` and existing locks. Search the 30 districts, landmark names, shop names and available street labels. Rank exact matches, aliases, then prefixes and distance. Include NSU, North South University and নর্থ সাউথ বিশ্ববিদ্যালয়. Test Bangla numerals, whitespace, mixed case, duplicate shop names, keyboard, touch and a 390 px viewport. Use the available name when a translation is missing. Keep typing in the search box from moving the vehicle or opening another menu.
-3. **Directions.** Derive instructions from the same route as the map and minimap. Merge tiny connector segments. Distinguish continue, turn, U-turn and arrival. Use distance to the turn, then the street or a landmark. For a left turn in 80 m, show “৮০ মিটার পরে বাঁয়ে” or “Left in 80 m”. Preserve mission instructions, points of interest and curb prompts. Clear stale turns on cancellation, fast travel, respawn, vehicle change and load. Give a short grace period for GPS drift and rerouting. A new route must not repeatedly trigger the same passenger reaction.
+| Metric | Original | Car | Rickshaw | Walking |
+| --- | ---: | ---: | ---: | ---: |
+| Reachable trips | 870 | 870 | 870 | 870 |
+| Trips against traffic on a full segment | 801 | 38 | 40 | — |
+| Trips against traffic including partial endpoints | 808 | 73 | 75 | — |
+| Opposing full segments traversed | 19,383 | 50 | 68 | — |
+| Median length relative to original | 1.000 | 1.059 | 1.053 | 1.000 |
+| Trips over 1.5 times original | — | 21 | 13 | 0 |
+| Trips over twice original | — | 0 | 0 | 0 |
 
-## Shared contract
+Farmgate to Kawran Bazar is the largest relative driving detour, from 1,386 m to 2,735 m. In a separate centreline replay, all 870 trips in each mode reached arrival without a spurious reroute. Queues, other vehicles and roadworks can still affect a real drive.
 
-Claude sets `g.target` and `g.waypoint` to the same object with `x, z, name`, optional `bn` and the existing `transit: true` or `alap: true` owner. The owner sets `g.pathTime = 0` and clears only its own pin. Codex reads the pin and publishes a read-only, transient value for that trip.
+The initial seven Regulars legs were also checked against their lane points. Oishi’s 1,053 m library ride and 998 m NSU ride both run straight. Rowshan’s requested way through Polashi adds about 78 m over the 1,074 m direct route. Kuddus’s 1,695 m ride still travels 79 m against inferred flow, down from 149 m. The other six legs follow inferred flow throughout. These are geometry checks. The combined game still needs an end-to-end playtest whenever the stories or their stops change.
 
-```js
-g.nav = {
-  next: {turn: 'left', metres: 80, street: {bn: '', en: ''}},
-  offRoute: false
-}
+## Reproduce
+
+From the repository root with dependencies installed, run the following checks.
+
+```sh
+npm test
+npm run build
+for mode in car rickshaw foot; do
+  MODE=$mode node scripts/navigation-closures.mjs
+  MODE=$mode node scripts/navigation-audit.mjs ./scripts/navigation-routing.mjs
+  MODE=$mode node scripts/navigation-replay.mjs
+done
 ```
 
-The field is optional during parallel work. `next` can be null. Turns use `left`, `right`, `straight`, `uturn` or `arrive`. No player money, save data or dialogue decisions live in navigation. No cross-branch imports. A missing cue keeps the existing passenger behaviour. Pin updates must not overwrite the fare quote, change the reward or cancel the job.
+Run `npm run dev -- --port 5492 --strictPort` in another terminal. The browser scripts use disposable Chrome profiles. The guidance script injects a closure and a missed turn in its own page. The invitation, service and airport scripts exercise public controls.
 
-## Boundaries and integration
-
-- Use port 5492. Codex owns `src/city.js`, `src/city-map.js`, `src/city-map.css`, `src/game.js`, `src/hud.js`, new `src/navigation*.js`, `src/place-search.js`, `test/navigation-*.test.js`, `scripts/navigation-*.mjs` and this file. Put scratch work under `tmp/navigation/`. Run `node tmp/navigation/check-scope.mjs` at each checkpoint.
-- Claude owns the passenger, transit, Alap and ledger files on port 5491. Only the integrator handles README, version, lockfiles, public assets, deployment and shared test updates after both branches pass. Do not edit the other worktree.
-- Run tests for vehicle and pedestrian routes, same-street closures and simulated direction traps. Recheck Lane 12, the airport, transit and races. Test both branches independently with `npm test` and `npm run build`, then repeat together in a fresh integration worktree. Drive one whole fare without fast travel, including a wrong turn, cancellation and retry. Reload a completed trip, verify its callback and confirm a single payment. Check desktop and Bangla touch controls. Keep 0.18 available until review.
+```sh
+export CITY_URL=http://127.0.0.1:5492/
+node scripts/navigation-search.mjs
+node scripts/navigation-guidance.mjs
+node scripts/first-invitation-check.mjs
+node scripts/dhaka-driving-check.mjs
+node scripts/service-check.mjs "$CITY_URL"
+node scripts/gateway-check.mjs "$CITY_URL"
+```
