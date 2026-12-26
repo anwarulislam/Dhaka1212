@@ -13,7 +13,7 @@ export const hero=['Rafi','Nila','Babu'],heroBn=['রাফি','নীলা','
 
 export function newWedding(){
   return {met:0,date:0,spotted:false,facts:0,thread:false,cards:'blank',cardsBy:0,deal:'',print:0,
-    food:'none',cook:0,foodBy:0,guests:'waiting',route:[],delay:0,guestsBy:0,
+    food:'none',cook:0,foodBy:0,guests:'waiting',routePlan:null,route:[],delay:0,guestsBy:0,
     served:0,servedBy:0,seen:0,blessed:0,ending:'',told:0,home:'',portrait:'',portraitDay:0,portraitTry:0,portraitWith:0,portraitBy:0,portraitIn:0,photo:0}
 }
 export function newPerson(){
@@ -42,6 +42,8 @@ export function readLane(raw){
     w.deal=pick(v.deal,['','paper','favour','friend'])
     w.food=pick(v.food,meals);w.cook=w.food==='cooked'?Math.max(1,count(v.cook,3)):w.food==='staff'?2:0
     w.guests=pick(v.guests,parties);w.delay=count(v.delay,600)
+    // Older saves used the original wedding date to choose the road conditions.
+    w.routePlan=v.routePlan===0||v.routePlan===1?v.routePlan:w.date%2
     w.route=Array.isArray(v.route)?v.route.slice(0,3).filter(n=>[0,1,2].includes(n)):[]
     for(const k of ['cardsBy','foodBy','guestsBy','servedBy','blessed','portraitBy','portraitIn'])w[k]=count(v[k])&7
     // Who had a card, then who came to the ceremony.
@@ -132,6 +134,7 @@ export function advanceWedding(w,now){
 export function startWedding(w,now,persona){
   if(w.met)return false
   w.met=now;w.date=dateFor(now);w.seen|=1<<persona
+  w.routePlan=w.date%2
   return true
 }
 const mark=(w,key,persona)=>{w[key]|=1<<persona}
@@ -241,8 +244,10 @@ const plans=[
     {bad:2,good:1,fact:fact('mita',0,['Old Dhaka','Sadarghat','Paltan'],'সন্ধ্যার লঞ্চের যাত্রীতে সদরঘাট ঠাসা থাকে। গলি পর্যন্ত রিকশাই ভালো।','Sadarghat is packed for the evening launches. Rickshaws are best for the last stretch.')}]}
 ]
 export function forks(w){
+  // The calendar can move on reload. Keep the clues and delays Hannan already saw.
+  const plan=w.routePlan??w.date%2
   return plans.map((p,i)=>{
-    const today=p.days[(w.date+i)%2]
+    const today=p.days[(plan+i)%2]
     return {...p,index:i,fact:today.fact,options:p.names.map((label,n)=>({label,
       cost:n===today.bad?45:n===today.good?5:15,verdict:n===today.bad?'bad':n===today.good?'good':'slow'}))}
   })

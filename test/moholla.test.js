@@ -8,6 +8,7 @@ import {condition,startingRide} from '../src/ride-condition.js'
 import {fleet,readLife} from '../src/city-errands.js'
 import {homeExtras,lane} from '../src/moholla-places.js'
 import {readCity} from '../src/city.js'
+import {neighbourhoodMenu} from '../src/moholla-menu.js'
 import {sitesFor} from '../src/landmarks.js'
 import {compileSite} from '../src/landmark-kit.js'
 import {shopSites} from '../src/shop-stock.js'
@@ -26,6 +27,15 @@ const world=()=>{
   }
   return {g,here,m:g.ledger.moholla}
 }
+test('the property screen identifies the family actually paying rent after a reload',()=>{
+  const {g}=world(),menu=neighbourhoodMenu(g)
+  const sheet={querySelector:()=>({}),firstElementChild:{}}
+  for(const [tenant,family,rent] of [[1,'Dey family',105],[2,'Ahmed family',139],[3,'Jui and Ratul',84]]){
+    g.ledger.moholla=newMoholla({lot:3,tenant,lastRent:g.clock.ordinal-1})
+    menu.render(sheet,()=>{},null,'build')
+    assert.ok(sheet.innerHTML.includes('<strong>'+family+'</strong><span>Rent due ৳'+rent+' '))
+  }
+})
 test('Saved neighbourhood state restores safe deterministic records',()=>{
   const m=newMoholla({lot:91,lesson:'done',partner:'injected',invite:'sami',date:true,tenant:-1,paid:NaN,contact:{mili:{bond:42}},vehicle:'__proto__',furniture:{chawk:4},guest:'<img>'})
   assert.equal(m.lot,3);assert.equal(m.contact.mili.bond,9);assert.equal(m.vehicle,'bike')

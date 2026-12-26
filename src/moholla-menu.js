@@ -75,7 +75,7 @@ export function neighbourhoodMenu(g){
     if(tab==='build')return destination('street')+
       '<p>Find the green property board behind the garage. Press E at the plot to commission each stage, then choose a tenant here.</p>'+
       '<div class="m-track">'+many(upgrades,([task,cost],i)=>line((i+1)+'  '+task,i<m.lot?'Complete':i===m.lot?'Ready on site  ·  '+tk(cost):tk(cost)))+'</div>'+
-      (m.tenant?line(m.tenant===1?'Dey family':'Ahmed family','Rent due '+tk(rent(m,d))+'  ·  Lifetime '+tk(m.paid)+'  ·  Press E at the plot to collect up to seven days.'):
+      (m.tenant?line(['Dey family','Ahmed family','Jui and Ratul'][m.tenant-1],'Rent due '+tk(rent(m,d))+'  ·  Lifetime '+tk(m.paid)+'  ·  Press E at the plot to collect up to seven days.'):
         heading('Tenant applications')+line('Dey family · ৳105 a day','Move-in ready.',button('lease:1','Accept',m.lot<3))+
         line('Ahmed family · ৳139 a day','Includes appliance fitting for ৳235.',button('lease:2','Accept',m.lot<3||g.cash<235)))
     if(tab==='car'){

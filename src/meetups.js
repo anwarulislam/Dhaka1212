@@ -56,7 +56,8 @@ export function createMeetups(g,scene){
     }
     if(here&&shown!==p.key){hide();body=rig(p);shown=p.key;const at=place();body.position.set(at.x,0,at.z);body.rotation.y=site().yaw+Math.PI;body.visible=true}
     if(!body)return
-    const t=g.time+p?.id*2,d=range(),near=d<4&&g.type==='foot'
+    // The guest can still be in sight after the booking ends or changes.
+    const t=g.time+body.userData.local.id*2,d=range(),near=d<4&&g.type==='foot'
     const want=near?Math.atan2(body.position.x-g.pos.x,body.position.z-g.pos.z):site().yaw+Math.PI
     body.rotation.y+=Math.atan2(Math.sin(want-body.rotation.y),Math.cos(want-body.rotation.y))*(1-Math.exp(-dt*6))
     body.userData.travel(0,dt,t,0)
@@ -86,11 +87,12 @@ export function createMeetups(g,scene){
   }
   Object.assign(host,{
     near(rank){
-      if(!body?.visible||!waiting(meeting(),now()))return null
+      if(!body?.visible||shown!==meeting()?.key||!waiting(meeting(),now()))return null
       return range()<3&&Math.abs(g.pos.y-body.position.y)<.55&&rank(body.position)<Infinity?body:null
     },
     marker(){
-      if(!body?.visible||meeting()?.state!=='set')return
+      const m=meeting()
+      if(!body?.visible||m?.state!=='set'||shown!==m.key||!waiting(m,now()))return
       return [body.position,body.userData.local.name+' · Tea']
     },
     prompt:m=>meeting()?.state==='set'?'Have tea with '+m.name:'Talk to '+m.name,

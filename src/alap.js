@@ -254,8 +254,9 @@ export function createAlap(g,scene){
       timeout=setTimeout(()=>{if(recorder?.state==='recording')recorder.stop()},15000)
     }catch{stream?.getTracks().forEach(t=>t.stop());recorder=null;g.alert('Could not start video recording')}
   }
+  const routeBusy=()=>api.busy||g.outings.busy||g.delivery||g.landmarks.remote
   function go(target){
-    if(!target||api.busy||g.outings.busy||g.delivery||g.landmarks.remote)return 'Finish your route in Dhaka first'
+    if(!target||routeBusy())return 'Finish your route in Dhaka first'
     api.pin({...target});close();g.alert('Route · '+target.name);return ''
   }
   function act(code){
@@ -326,7 +327,7 @@ export function createAlap(g,scene){
     if(key==='lane'){
       const [,what,value]=code.split(':')
       if(what==='find'){
-        if(g.landmarks.remote||g.outings.busy||g.delivery||api.busy)toast='Finish your route in Dhaka first'
+        if(routeBusy())toast='Finish your route in Dhaka first'
         else{const f=g.lane.pinTo(value);close();g.alert(g.waypoint.name,5);return f}
       }else if(what==='rest'){
         close();g.lane.rest(+value);return
@@ -350,8 +351,10 @@ export function createAlap(g,scene){
     if(key==='pin'&&p?.anchor)toast=go({...p.anchor,name:known(p).name+' · '+p.area})
     if(key==='shop')toast=go(stores.find(b=>b.id===id)?.stop)
     if(key==='meet'){
-      if(id==='route'){g.meetups.route();close();g.alert(g.waypoint?.name||'',4);return}
-      toast=id==='cancel'?g.meetups.cancel():g.meetups.accept(code.slice(5))||'They can’t make it'
+      if(id==='cancel')toast=g.meetups.cancel()
+      else if(routeBusy())toast='Finish your route in Dhaka first'
+      else if(id==='route'){g.meetups.route();close();g.alert(g.waypoint?.name||'',4);return}
+      else toast=g.meetups.accept(code.slice(5))||'They can’t make it'
     }
     if(key==='dest')toast=go(g.landmarks.byId.get(id)?.target)
     if(key==='happening')toast=go(g.happenings?.target)

@@ -245,7 +245,7 @@ window.addEventListener('keydown',e=>{
   }else{
     e.preventDefault()
     if(e.repeat)return
-    if(game.shops?.inside||game.bazaar?.inside||game.footTalk?.active||game.fitting?.active){game.input(code,true);return}
+    if(game.shops?.inside||game.bazaar?.inside||game.footTalk?.active||game.lane?.panel||game.fitting?.active){game.input(code,true);return}
     if((game.takeover.busy||game.roofHop?.active)&&code!=='Escape')return
     if((game.flight?.active||game.ferry?.active)&&code!=='Escape'){game.input(code,true);return}
     if((game.transit?.riding||game.friend?.riding)&&code!=='Escape'){if(['KeyC','KeyE'].includes(code)||code==='KeyQ'&&game.transit?.connection)game.input(code,true);return}

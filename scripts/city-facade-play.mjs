@@ -43,7 +43,6 @@ async function driving(){
 }
 async function shopping(){
   const {p,errors,key,shot}=await start()
-  await p.evaluate(()=>localStorage.setItem('dhaka-free-wallet-v1',JSON.stringify({cash:1250})))
   if(await p.isVisible('#speed strong'))await key('f')
   await p.waitForTimeout(500)
   const ids=(process.argv[3]||'tea,tech,garage,pharmacy,bakery,books,gym,hotel,tailor').split(',')
@@ -63,10 +62,13 @@ async function shopping(){
     if(entered<3)await shot('door-'+id)
     await key('e');await p.waitForSelector('.visit .clerk')
     if(id==='tea'){
-      await key('e');await p.waitForSelector('.counter');await key('ArrowDown');await key('Enter')
-      const cash=await p.evaluate(()=>JSON.parse(localStorage.getItem('dhaka-free-wallet-v1')).cash)
-      assert.ok(cash<1250,'the purchase changed nothing: '+cash)
-      console.log('Bought from the tea shop, wallet 1250 →',cash)
+      await key('e');await p.waitForSelector('.counter');await key('ArrowDown')
+      const before=await p.evaluate(()=>g.cash)
+      await key('Enter')
+      const {cash,saved}=await p.evaluate(()=>({cash:g.cash,saved:JSON.parse(localStorage.getItem('dhaka-free-wallet-v1')).cash}))
+      assert.ok(cash<before,'the purchase changed nothing: '+cash)
+      assert.equal(saved,cash,'wallet should persist the new balance')
+      console.log('Bought from the tea shop, wallet',before,'→',cash)
       await key('Escape')
     }
     await key('Escape');await p.waitForSelector('#mountButton')

@@ -83,13 +83,22 @@ try{
       await click('[data-id^="lane:rest"]');await pause(800)
     }
     await tap('lane:road');await fits('Road call');await shot('3-road')
-    await key('1');await pause(300);await fits('Second fork');await key('2');await pause(300);await key('2');await pause(300);await fits('Arrival');await shot('3-arrival')
+    await key('1');await pause(300);await fits('Second fork')
+    // The road call owns the keyboard until the player hangs up. Rejoin mid-trip.
+    for(const k of ['p','m','l'])await key(k)
+    assert.equal(await page.isVisible('#panel'),false)
+    await key('Escape')
+    assert.equal(await page.isVisible('#lane-panel'),false)
+    assert.equal(await page.isVisible('#panel'),false)
+    await lane();await tap('lane:road')
+    assert.equal((await wedding()).route.length,1)
+    await key('2');await pause(300);await key('2');await pause(300);await fits('Arrival');await shot('3-arrival')
     await key('e');const w=await wedding();assert.equal(w.route.length,3);assert.equal(w.guestsBy,1<<hero);console.log('Hannan arrives',w.guests)
     await rest(/19:00/);await shot('3-evening')
   }
   await rest(/21:30/);const w=await wedding();assert.equal(w.ending,missed?'bare':'mixed');await shot('4-ending');console.log('Ending',w.ending)
   await rest(/10:00/);await lane();await shot('5-morning');await tap('lane:card');await fits('Framed card');await shot('5-card')
-  await tap('home').catch(()=>{});await key('p')
+  await tap('today');await key('p')
   for(const id of ['jui','ratul','hasib','munir','mita','hannan']){
     await lane();await tap('lane:'+id);await fits(id);if(id==='mita')await shot('5-'+id)
     await tap('lane:find:'+id);await pause(200)

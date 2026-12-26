@@ -401,6 +401,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.frame(0)
   }
   g.input=(code,down)=>{
+    if(down&&g.lane?.panel)return g.lane.input(code)
     if(g.flight?.active)return g.flight.input(code,down)
     if(g.heist.busy){g.heist.input(code,down);return}
     if(g.ferry?.active){g.ferry.input(code,down);return}
@@ -416,7 +417,6 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(g.fitting?.active)return g.fitting.input(code)
     if(g.bazaar?.inside)return g.bazaar.input(code)
     if(g.footTalk?.active)return g.footTalk.input(code)
-    if(g.lane?.panel)return g.lane.input(code)
     if(g.shops?.inside){g.shops.input(code);return}
     if(g.transit?.riding){
       if(code==='KeyC')g.transit.view()

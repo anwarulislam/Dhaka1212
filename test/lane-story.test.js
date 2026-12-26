@@ -92,6 +92,25 @@ test('real days away move the whole promise together',()=>{
     assert.equal(nextWindow(after,when+days*day)?.at-days*day,before?.at??NaN)
   }
 })
+test('a later real date keeps Hannan’s route, clues and delay through a mid-trip reload',()=>{
+  for(const when of [start,start+day])for(const legacy of [false,true]){
+    const lane=fresh(when),w=lane.wedding,plan=forks(w)
+    const choices=plan.map(f=>f.options.findIndex(o=>o.verdict==='good'))
+    assert.ok(act(w,'fact',when,0,1))
+    assert.ok(act(w,'route',times(w).road,0,choices[0]))
+    if(legacy)delete w.routePlan
+    const loaded=copy(lane)
+    shiftLane(loaded,1)
+    const resumed=copy(loaded).wedding
+    assert.equal(resumed.date,w.date+1)
+    assert.deepEqual(forks(resumed),plan)
+    assert.equal(resumed.delay,5)
+    assert.equal(knows(resumed,1,0).by,'hasib')
+    for(const choice of choices.slice(1))assert.ok(act(resumed,'route',times(resumed).road,0,choice))
+    assert.equal(resumed.delay,15)
+    assert.equal(resumed.guests,'whole')
+  }
+})
 test('route facts: each fork has one right road, one free clue per protagonist',()=>{
   for(const date of [D,D+1,D+2,D+3]){
     const w={...newWedding(),met:1,date}
