@@ -87,4 +87,9 @@ def export():
         data = gzip.compress(np.uint32(len(h)).tobytes() + h + b''.join(bodies), 9, mtime=0)
         open(f'{OUT}/{name}.bin', 'wb').write(data)
         print(f'PACK {name}: {len(data) / 1024:.1f} KB, {sum(x["m"] // 3 for x in heads)} triangles in {len(heads)} parts')
+    listing()
+def listing():
+    """Tell the game which packs exist. Anybody else keeps the generated look without a request."""
+    names = sorted((f[:-4] for f in os.listdir(OUT) if f.endswith('.bin')), key=lambda n: (n.rstrip('0123456789'), int('0' + ''.join(c for c in n if c.isdigit()))))
+    open('src/portrait-packs.js', 'w').write('// Written by scripts/portrait-export.py from the files in public/art/portraits.\nexport const portraitPacks=[' + ','.join(f"'{n}'" for n in names) + ']\n')
 if __name__ == '__main__': export()
