@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {lakeCircuits} from './shoreline.js'
 import {createVehicle,prepareVehicle} from './vehicles.js'
+import {prepareLivery} from './vehicle-bus-art.js'
 import {lampSpill} from './vehicle-lights.js'
 import {decalTexture} from './world.js'
 import {pt,dist,delta,lerp,clamp,route,blocks,obstructed} from './routes.js'
@@ -36,18 +37,29 @@ export function automobile(scene,type,color,hero,x,z,yaw){
     // Each traffic agent keeps its original collision body and route. Swap
     // only its render group near the player. Hysteresis prevents rapid swaps
     // while vehicles cruise beside the player at nearly the same speed.
-    let close=false,near=null,spill,animation,held=0,before=Infinity
+    let close=false,near=null,spill,animation,held=0,before=Infinity,boards=null
     const radius=type==='bus'?35:type==='sedan'||type==='police'?23:16
     const paint=type==='cng'?0x067e4d:type==='rickshaw'?0xbd1a40:color
     if(type==='bus'){
       const d=obj.userData
       d.busService=source.userData.busService
       d.busOpening=false
-      d.setBusService=service=>{
+      const paintBoards=()=>{
+        boards=null
+        source.userData.setBusService(d.busService)
+        near?.userData.setBusService(d.busService)
+        source.visible=!close
+      }
+      d.setBusService=(service,far)=>{
         if(d.busService===service)return
         d.busService=service
-        source.userData.setBusService(service)
-        near?.userData.setBusService(service)
+        // A bus that joins the traffic far down the road shows up once its
+        // boards are painted, a few frames later. Everything else about it,
+        // from its place on the road to its passengers, starts right away.
+        if(far&&!prepareLivery(service)){
+          boards={frames:0,paint:paintBoards}
+          source.visible=false
+        }else paintBoards()
       }
       d.setBusDoors=open=>{
         d.busOpening=!!open
@@ -68,6 +80,7 @@ export function automobile(scene,type,color,hero,x,z,yaw){
       const r=radius+(close?5:0),d=(rig.position.x-p.x)**2+(rig.position.z-p.z)**2
       const nearing=d<before
       before=d
+      if(boards&&(prepareLivery(obj.userData.busService)||d<90**2||++boards.frames>40))boards.paint()
       if(close===(d<r*r)){
         // The first of its kind on the way here: have the detailed model
         // ready by the time it replaces this one.
@@ -76,8 +89,9 @@ export function automobile(scene,type,color,hero,x,z,yaw){
         return
       }
       // One that appears inside the radius keeps the street model for the few
-      // frames the rest takes, instead of stopping the game for it.
-      if(!near&&!prepareVehicle(type,true)&&held++<24)return
+      // frames the rest takes, instead of stopping the game for it. Doors and
+      // seats belong to the detailed bus, so within reach it comes at once.
+      if(!near&&!prepareVehicle(type,true)&&held++<24&&(type!=='bus'||d>14**2))return
       held=0
       close=!close
       if(!near){

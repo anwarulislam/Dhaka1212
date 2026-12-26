@@ -1,5 +1,6 @@
 import {busBoard,lines} from './dhaka-lines.js'
 import * as T from 'three'
+import {ahead,complete,rush,underway} from './build-ahead.js'
 
 // Hand drawn fleet schemes. A single atlas covers both flanks and every
 // board on a bus. Direction is baked into the text, never a flipped decal.
@@ -26,7 +27,7 @@ export function boardText(service=fallback){
     via:string(via).toUpperCase(),viaBn:string(viaBn)||string(via),destination:string(toBn)||string(to)}
 }
 
-function draw(c,route){
+function* draw(c,route){
   const {operator,base,accent,band,bn,name,english,bangla,via,viaBn}=route
   const pale=operator==='balaka',government=operator==='brtc',victor=operator==='victor'
   let seed=17531
@@ -75,6 +76,7 @@ function draw(c,route){
       path(operator==='bihanga'?paper:base,[[x,y],[x+s*(176-30*j),y-37],[x+s*(132-29*j),y-11],[x,y+9]])
     }
   }
+  yield
   c.save();c.translate(768,85);c.transform(1,-.017,-.097,1,0,0)
   label(bn,5,8,117,684,'#181511','#27180b')
   label(bn,0,0,117,684,pale?'#ab2520':paper,pale?paper:charcoal)
@@ -83,6 +85,7 @@ function draw(c,route){
   label(service,768,164,45,665,'#fff8df',charcoal)
   rect(0,216,1536,44,'#22332e')
   for(let i=0;i<13;i++)rect(i*129,222,87,4,i%2?'#dd563b':'#f2b95a')
+  yield
   // Sun-faded paint, soot, patched metal, long scrape marks and bolt runs.
   const fade=c.createLinearGradient(0,0,0,258)
   for(const [at,col] of [[0,'#23180e6c'],[.21,'#f6e6b115'],[.52,'#fffce007'],[1,'#392718c4']])fade.addColorStop(at,col)
@@ -101,6 +104,7 @@ function draw(c,route){
     if(y>127||x<360||x>1170)rect(x,y,6+39*rand(),4+8*rand(),'#a3795145')
   }
   for(let j=0;j<176;j++){
+    if(j%60===59)yield
     const x=rand()*1536,y=rand()**.36*260,w=7+rand()**3*186
     for(let i=0;i<12;i++)if(rand()<.86){
       const h=rand()*2.2,xx=x+i*w/12,yy=y-i*.21+rand()*.83
@@ -108,8 +112,12 @@ function draw(c,route){
       rect(xx,yy,w/12+1,h,rand()>.6?'#d0c6acbd':'#a87a53ac')
     }
   }
-  for(let i=0;i<5600;i++)rect(rand()*1536,rand()*260,rand()*6,rand()*2,rand()>.37?'#15111147':'#ead9ae56')
+  for(let i=0;i<5600;i++){
+    if(i%1400===0)yield
+    rect(rand()*1536,rand()*260,rand()*6,rand()*2,rand()>.37?'#15111147':'#ead9ae56')
+  }
   c.restore()
+  yield
 
   // Front name box, windscreen route strip, rear destination and cab board.
   frame(0,266,1536,82,pale?paper:base,accent)
@@ -118,12 +126,14 @@ function draw(c,route){
   frame(0,353,764,144,government?base:paper,government?paper:accent)
   label(bn,382,416,77,691,government?paper:base)
   label(name,382,470,34,708,government?paper:charcoal)
+  yield
   frame(770,353,766,144,'#172b2b',accent)
   label(bangla,1153,404,59,717,'#ffebbd')
   label(english,1153,463,38,707,'#ffd355')
   frame(0,503,764,134,base,accent)
   label(bn,382,561,67,703,paper,charcoal)
   label(name,382,609,30,700,paper)
+  yield
   frame(770,503,766,134,'#ebd395','#803d21')
   label(viaBn||bangla,1154,552,55,720,'#631621')
   label(via||english,1154,603,36,712,'#202923')
@@ -131,6 +141,7 @@ function draw(c,route){
   const digits=String(Math.floor(rand()*9000)+1000).replace(/\d/g,s=>'০১২৩৪৫৬৭৮৯'[s])
   label('ঢাকা মেট্রো-ব',120,682,36,206,paper)
   label('১৪-'+digits,120,735,56,210,paper)
+  yield
   frame(246,643,570,125,'#eab441','#8d2527')
   label('নিরাপদ দূরত্ব বজায় রাখুন',531,687,48,527,'#481612')
   label('KEEP  A  SAFE  DISTANCE',531,735,33,500,charcoal)
@@ -145,25 +156,36 @@ function draw(c,route){
 const sheets=new Map()
 function materialFor(route){
   const key=JSON.stringify(route)
-  if(sheets.has(key))return sheets.get(key)
+  if(!sheets.has(key)&&!rush('livery '+key))complete(sheet(key,route))
+  return sheets.get(key)
+}
+// Paint a line's boards a little per frame before its bus is shown. True once
+// they are finished, or when there is no better moment to wait for. The browser
+// replays every stroke when a frame ends, so one line costs about 18 ms whole.
+export function prepareLivery(service){
+  const route=boardText(service),key=JSON.stringify(route)
+  if(sheets.has(key)||!underway())return true
+  ahead('livery '+key,()=>sheet(key,route))
+  return false
+}
+function* sheet(key,route){
   const canvas=document.createElement('canvas')
   canvas.width=1536;canvas.height=768
   const c=canvas.getContext('2d')
-  draw(c,route)
+  yield* draw(c,route)
   const map=new T.CanvasTexture(canvas)
   map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
   // Canvas text is rasterised once. Repaint only if Vite hasn't finished
   // loading the bundled Bengali face during the traffic warmup.
   if(document.fonts?.check&&!document.fonts.check('900 60px "Noto Sans Bengali"','ঢাকা')){
     document.fonts.load('900 60px "Noto Sans Bengali"','ঢাকা').then(()=>{
-      draw(c,route);map.needsUpdate=true
+      complete(draw(c,route));map.needsUpdate=true
     }).catch(()=>{})
   }
   const mat=new T.MeshStandardMaterial({map,roughness:.67,metalness:.094,side:T.FrontSide,
     emissiveMap:map,emissive:0xffffff,emissiveIntensity:.21})
   mat.name=route.name+' • '+route.english
   sheets.set(key,mat)
-  return mat
 }
 
 // An indexed patch for each panel with one common material. The side skirt

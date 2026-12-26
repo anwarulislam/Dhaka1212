@@ -249,7 +249,7 @@ export function createCityLife(scene,city){
       if(blocked(c.pos,c.l*.5+3.4,c))continue
       if(bus){
         c.service=segment.board
-        c.obj.userData.setBusService?.(c.service)
+        c.obj.userData.setBusService?.(c.service,!fresh)
       }
       c.active=true;c.rig.visible=true;c.wait=0
       c.obj.userData.animate(c.speed,g.time,false)

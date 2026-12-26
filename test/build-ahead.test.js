@@ -150,3 +150,27 @@ test('builds that take turns in any order, with others made in between, stay exa
     assert.deepEqual(shape(walkers[i]),shape(whole),'person '+id)
   }
 })
+
+test('a bus far down the road waits for its boards, one within reach never does',async t=>{
+  canvas(t)
+  const {automobile}=await import('../src/traffic.js'),{busBoard,lines}=await import('../src/dhaka-lines.js')
+  const {Scene}=await import('three')
+  const bus=automobile(new Scene(),'bus',0x2a597d,false,0,-150,0),d=bus.obj.userData,[street]=bus.obj.children
+  const board=k=>({...busBoard(lines[k]),name:lines[k].name+' far'}),sign=()=>street.getObjectByName('Bilingual route boards and hand-painted skirt').material.name
+  tick()
+  d.setBusService(board(0),true)
+  assert.equal(street.visible,false)
+  let frames=0
+  while(!street.visible){assert.ok(++frames<=41);tick();d.detailAt({x:0,z:0})}
+  assert.ok(frames>5);assert.match(sign(),new RegExp('^'+board(0).name.toUpperCase()))
+  // Painted before: at once. New but near, or not in the traffic flow: at once.
+  d.setBusService(board(1));assert.equal(street.visible,true);assert.match(sign(),new RegExp('^'+board(1).name.toUpperCase()))
+  d.setBusService(board(0),true);assert.equal(street.visible,true)
+  d.setBusService(board(2),true);assert.equal(street.visible,false)
+  bus.rig.position.z=-80;d.detailAt({x:0,z:0});assert.equal(street.visible,true)
+  assert.match(sign(),new RegExp('^'+board(2).name.toUpperCase()))
+  // A slow painter is not waited for longer than forty frames.
+  bus.rig.position.z=-150;d.setBusService(board(3),true)
+  for(frames=0;!street.visible;frames++)d.detailAt({x:0,z:0})
+  assert.equal(frames,41)
+})
