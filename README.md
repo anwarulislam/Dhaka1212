@@ -6,11 +6,19 @@
 
 An original crime game with an open map of Dhaka and a separate fictional story district. A three-way robbery has gone wrong. Rafi has a passenger’s phone, Nila has a lead, and Babu has disappeared.
 
+## Regular passengers and directions · 0.19
+
+**Try your first fare in Tatibazar.** Choose **Explore Dhaka**, press **F** to step off the bike, speak to Jui with **E** and choose **In a minute**. Open **P → Messages → Regular passengers** and select the Tatibazar trip under **Retired launch master**. Walk to Jalil, press **E** and fetch a rickshaw if he asks. Take ৳66 for the ride to Sadarghat, or bet the whole fare on catching his launch for ৳80. Stop in the ring and press **E** to let him out.
+
+Six regulars remember your driving, prices and replies. Oishi, the debater at New Market, may come back the next afternoon with the result and the ৳10 she owes you. See the [passenger guide](docs/passengers.md) for pickup hours, return visits and her ride to the NSU final.
+
+**Find your way.** Press **M** or tap **Map**. Search in English or Bangla for a district, street, shop or landmark. Try **NSU**, **নর্থ সাউথ বিশ্ববিদ্যালয়** or **রোড ১১ বনানী**. Pick a result and close the map to follow the amber line. [Turn directions](docs/navigation.md) update when you miss a turn, a street closes or you switch between walking, pedalling and driving. Bus services and races keep their own routes.
+
 ## Dhaka streets and NSU · 0.18
 
 In **Explore Dhaka**, tap **W** to inch through a queue or hold **Shift + W** to pull away quickly. Press **H** to sound the horn or ring the rickshaw bell. Watch for drivers easing left to let you pass. Try **Settings → Weather → After rain** to see the wheel tracks dry before the roadside puddles. Look for the birds and flowers on the rickshaws and the painted panels on green CNGs. See the [driving guide](docs/dhaka-traffic.md) for all five vehicles.
 
-Open **M → North South University → Travel**. Cross the painted courtyard, take the stairs under the skybridge and follow the circular steps into the library. The [campus guide](docs/nsu-campus.md) also covers the garden, theatre and south exit. Across the city, look for new Bengali shop signs and the distinct entrances of [four mosques](docs/dhaka-mosques.md) and [four academies and schools](docs/dhaka-education.md).
+Open **M → North South University → Fast travel**. Cross the painted courtyard, take the stairs under the skybridge and follow the circular steps into the library. The [campus guide](docs/nsu-campus.md) also covers the garden, theatre and south exit. Across the city, look for new Bengali shop signs and the distinct entrances of [four mosques](docs/dhaka-mosques.md) and [four academies and schools](docs/dhaka-education.md).
 
 ## The Living City · 0.17
 
@@ -97,7 +105,7 @@ Choose **Explore Dhaka** and press **G** or tap **Jobs**. Try **Postcards from D
 - **G → Activities** has 21 repeatable jobs. **Street events** offers [14 more encounters](docs/street-encounters.md). Finish a job or cancel it from the activities panel before using fast travel. Abandoning a crate forfeits its cost.
 - **G → Transport** offers four paid driving shifts, an elevated train, a passenger launch and speedboat trips. Try **Walk the platform** to catch a train in Mirpur. On the launch, cycle views with **C**, walk with **W/S**, turn with **A/D** and arrive early with **E**.
 - **G → Trade** lists five markets and hourly quotes. **Home & garage** sells four properties and five vehicle types. Your journal, home purchases, personal connections and wallet stay in this browser or desktop profile.
-- **Dynamic** weather uses the Dhaka date and starts each session at 14:30. A day takes 48 real minutes. Weather varies by date and season. Under **Settings**, choose **Monsoon** to test wet roads or change **Festival** to Boishakh, Ramadan or Eid. The game calendar approximates lunar dates.
+- **Dynamic** weather uses the Dhaka date. A new game starts at 14:30, and returning players resume at the saved time. A day takes 48 real minutes. Weather varies by date and season. Under **Settings**, choose **Monsoon** to test wet roads or change **Festival** to Boishakh, Ramadan or Eid. The game calendar approximates lunar dates.
 
 [Read the landmark guide](docs/landmarks.md) · [See the 36-feature checklist and limitations](docs/free-roam.md)
 
@@ -147,7 +155,7 @@ Press **F** once, even at speed. The vehicle brakes, parks and lets you out. You
 
 Approach a pedestrian on foot and face them. When the punch prompt appears, **left-click** or press **J**. Hold **J** to chain up to three punches. Hold **K** to block. Pedestrians can fight back or flee. A hit can bring the police. Story contacts and vendors are protected.
 
-Press **M** to open the map. Choose a district or shop or click a road for a GPS route. Use the mouse wheel to zoom, drag to pan, and select **All** for the entire network. **My location** takes you back to your street. Press **M** to follow the route yourself, or select **Fast travel** when the police are off your trail. Try **Hatirjheel** to reach [Modhubag Bridge](preview/Hatirjheel-Bridge.jpg), or head north to Uttara for a long ride. Use **V** to cycle between dynamic weather, sunset, monsoon, night and daylight.
+Press **M** to open the map. Search by name, choose a district or shop, or click a road. Search results show straight-line distance. The selected pin shows distance along your route. Use the mouse wheel to zoom, drag to pan, and select **All** for the entire network. **My location** takes you back to your street. Press **M** to follow the route yourself. **Fast travel** is available when you are free of jobs and pursuits. Try **Hatirjheel** to reach [Modhubag Bridge](preview/Hatirjheel-Bridge.jpg), or head north to Uttara for a long ride. Use **V** to cycle between dynamic weather, sunset, monsoon, night and daylight.
 
 To start on foot, choose **Crew & garage → Crew**, pick Rafi, Nila or Babu, choose a starting area and select **Walk in free roam**. **Portrait view** lets you inspect faces. Drag to orbit, scroll to zoom and use the arrow keys to switch models. To drive, open the **Garage** tab, pick a vehicle and paint, then select **Drive in free roam**. Your last choice carries over to **Explore Dhaka**.
 
@@ -234,6 +242,9 @@ The Apple silicon job normally builds on an Intel Mac and verifies the ARM64 exe
 | `npm run mac:intel` | Build the Intel Mac app on macOS. |
 | `npm run windows` | Build the Windows x64 app on Windows. |
 | `npm test` | Run district, metro, map connectivity, combat, handling, route, checkpoint and progression tests |
+| `node scripts/fare-walk.mjs http://127.0.0.1:1212/` | In Chrome, pick up Jalil, drive to Sadarghat and reload the save. Add `touch` for a Bangla phone viewport with tap controls. |
+| `CITY_URL=http://127.0.0.1:1212/ node scripts/navigation-search.mjs` | Check bilingual search, destination locks, map selection and fast travel to NSU. |
+| `CITY_URL=http://127.0.0.1:1212/ node scripts/navigation-guidance.mjs` | Check turn signs, rerouting and closures with a disposable Chrome profile. |
 | `node scripts/check-dialogue.mjs` | Decode the street, market and shop recordings with FFmpeg and check cue boundaries, silence and mouth response. |
 | `node scripts/explore.mjs http://127.0.0.1:1212/` | Test the new activities, TSC dialogue, photos, metro, ferry and ambulance with regular controls. Add `mobile` for touch or use `mac` instead of the URL for the packaged Apple silicon app. |
 | `node scripts/free-roam.mjs` | Verify all three crew portraits and the five garage vehicles. Enter the Mirpur cricket ground on foot and test weather and photography. |

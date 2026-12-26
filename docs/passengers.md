@@ -1,88 +1,77 @@
-# মামা, যাবেন? · Regular passengers
+# মামা, যাবেন? · Regular passengers in 0.19
 
-Six people in Dhaka who remember how you drove, what you charged and what you said. They ride on the existing fare engine in `src/transit.js`; strangers, Alap shifts, buses and trains work and pay as before.
+Six people remember how you drove, what you charged and what you said. The regulars share the fare system with short shifts in **G → Transport**. You meet them in the street.
 
-## Player guide
+## Your first ride
 
-**Find somebody.** Alap (P) → Messages → Regular passengers lists Jalil and Oishi from the start. The others appear when a passenger mentions them, or when you find them on the street. Each entry has a place, hours, a pin and, on foot, "Rest until then". A tag appears over anyone waiting within 64 m of your vehicle, or 46 m on foot.
+1. Start **Explore Dhaka** in Tatibazar. At 14:30, Jalil is already waiting. Step off the bike with **F**, talk to Jui with **E** and choose **In a minute**. You can also ride away from her invitation.
+2. Press **P** or tap **Alap**, then choose **Messages → Regular passengers → Retired launch master**. Select the Tatibazar → Sadarghat trip. **Shifts** also has a link to the list.
+3. Follow the amber line. On foot, face Jalil and get within a few steps. In a vehicle, stop beside him. Press **E** or tap the prompt. If you need a rickshaw, choose **Wait, I’ll bring a rickshaw**.
+4. Take the guaranteed ৳66 or try for ৳80. On the wager, you get nothing if Jalil misses his launch. Watch the departure time above the [turn sign](navigation.md). Even if you take a wrong turn, the price stays the same.
+5. Stop in the ring at Sadarghat and press **E** to let him out. This is when the game checks the deadline. Jalil can take his time getting down. Payment happens once, at the end of the conversation.
 
-**Agree a fare.** Stop within 10 m of the kerb, or walk up, and press E or tap the button. With the wrong vehicle, or none, you can fetch a loaned one. Saying no has consequences; "Not now" has none.
+Open Alap again to see when he’ll return. New contacts appear as passengers mention them or you meet them in the street. If **Rest until then** appears, step out of the vehicle and finish any active job before using it. Rest advances the clock for everyone, including people you promised to meet. One game hour takes two real minutes.
 
-**Drive.** They talk one short line at a time, and only while you move. Hard braking, crashes and speeding cost comfort. Stop in the ring and press E to say goodbye: the fare is paid when that talk ends, once.
+**Cancel a ride** with **G → Cancel activity**. You receive no fare. The passenger can return to the pickup after about 45 seconds if still on shift. **Not now** lets you leave the initial conversation. Turning down a price outright may change what happens on the next visit.
 
-**Cancel** from Activities (G). Nothing is paid or remembered, and the passenger is back at the kerb about 45 seconds later.
+## Who waits where
 
-### The six
+Hours are local game time. Fares below exclude tips. Smooth driving can add up to 10% for Jalil, Rowshan, Shefali and Kuddus. Hard braking, collisions and speeding can reduce comfort.
 
-One game hour is two real minutes.
+| Passenger | Hours | First ride | What they remember |
+|---|---|---|---|
+| **Jalil জলিল**, retired launch master | 14:00–18:00 | Rickshaw · Tatibazar → Sadarghat · ৳66 or a wager for ৳80 | Catch the launch and he brings you a hilsa two days later. Miss it and he waits at the ghat the next afternoon. |
+| **Oishi ঐশী**, debater | 15:00–19:00 | Rickshaw · New Market → DU Library · ৳60 now, ৳10 later | The next afternoon she tells you how your argument went down in the debate. |
+| **Rowshan রওশন**, retired teacher | 10:00–14:00 | Rickshaw · Alia Madrasa → Lalbagh · ৳72 | Follow her green arrow through Polashi three times for a certificate. Ignore it twice and she waits for you to ask about her route. |
+| **Shefali শেফালী**, night ward aide | 06:00–10:00 | CNG · Dhaka Medical → Chawk Bazar · ৳142 | Below 50% comfort she wakes. Wake her twice in a row and she rides with someone else for two days. Earn her trust and she’ll dress an injury. |
+| **Kuddus কুদ্দুস**, vegetable trader | 05:00–09:00 | CNG · Kawran Bazar → Indira Road · ৳160 | A fair price earns an introduction to Moti and his sacks of onions. Charge ৳40 extra, or ৳60 in rain, and Kuddus remembers the difference. |
+| **Gias গিয়াস**, new to Dhaka | 08:00–12:00 | CNG · Kamalapur → Motijheel · ৳128 | He offers ৳300. An honest driver gets homemade pitha on a later visit. Overcharge him and he learns the real fare. |
 
-| Who | Hours, vehicle | Journey | Your choice | What follows |
-|---|---|---|---|---|
-| **Jalil জলিল**, retired launch master | 14–18, rickshaw | Tatibazar → Sadarghat | ৳66, or ৳80 only if he makes his launch | Made it: he brings you a hilsa two days later. Missed it: he sleeps on the ghat and is there the next afternoon |
-| **Oishi ঐশী**, debater | 15–19, rickshaw | New Market → DU Library | Take ৳60 or hold at ৳70; then your best argument | The next afternoon at the library: your line, and ৳10. Keep it for the final and she asks for a ride to NSU |
-| **Rowshan রওশন**, retired teacher | 10–14, rickshaw | Alia Madrasa → Lalbagh, ৳72 | Follow her arrow by Polashi, or your map | Three times her way earns a stamped certificate. Ignore her twice and she stops asking until you ask her |
-| **Shefali শেফালী**, night ward aide | 06–10, CNG | Dhaka Medical → Chawk Bazar, ৳142 | Drive gently enough for her to sleep | Below 50% comfort she wakes. Twice in a row and she takes other CNGs until the third day. Look after her and she dresses your injury |
-| **Kuddus কুদ্দুস**, vegetable trader | 05–09, CNG | Kawran Bazar → Indira Road | ৳160, or ৳40 extra for the sacks (৳60 in rain) | Fair: he sends Moti and his onions. Extra: he takes it off the next fare unless you return it |
-| **Gias গিয়াস**, new to Dhaka | 08–12, CNG | Kamalapur → Motijheel | He offers ৳300 for a ৳128 trip | Fair: his mother's pitha. Overcharged: he finds out. Return it, or lose him |
+## Oishi’s debate and the NSU final
 
-### Oishi in ten minutes
+1. Pin the **Debater** in Alap and meet Oishi at New Market after 15:00. Take ৳60, or insist on ৳70 and watch her head for a rival rickshaw. Stop alongside her and call her back before she boards.
+2. At DU Library she asks what you would say in the debate. Pick an argument. Your wallet gains ৳60, and Alap records the ৳10 she owes.
+3. Return to the library the next afternoon. The question about a bus getting down a lane and the argument about earning a living both win the debate. She honours the debt either way.
+4. Take the ৳10, let her buy tea, or choose **Keep it for the final**. That last choice unlocks a ride the following afternoon from Bashundhara D Block to **Opposite NSU gate**. Drop her on the road across from the campus. The agreed ৳67 plus the original ৳10 pays ৳77.
 
-1. New world, tell Jui "later" or drive away. Alap → Regular passengers → pin Oishi. Be at New Market in a rickshaw after 15:00.
-2. "Seventy. Not a taka less": she walks to another rickshaw. Stop beside her within about 35 seconds and take ৳60, or let her go.
-3. At the library, answer "What would you say?". ৳60 is paid and Alap shows the ৳10 she owes.
-4. Alap → Rest until then → walk or drive to the library gate. "A bus down a lane" and "what do we eat" win the debate; the other answers lose. She pays either way.
-5. "Keep it for the final": the next afternoon she waits at Bashundhara D Block. That ride pays ৳67 and the same ৳10.
+Miss the library meeting once and she waits another day. Miss it twice and the ৳10 arrives by phone. For a separate visit inside the university, search **NSU** or **নর্থ সাউথ বিশ্ববিদ্যালয়** on the map after the fare. See the [campus guide](nsu-campus.md).
 
-Miss the meeting once and she waits another day. Miss it twice and the ৳10 arrives by phone.
+## Route anchors
 
-### Repeatable checks
+The table uses coordinates in game metres, written as `x,z`. Road points mark the lane. Kerb points mark where a person stands. Route lengths come from `city.route(start, end, {mode})` on the open street network. Rickshaws use `rickshaw` and CNGs use `car`. Your actual route can vary with starting position and closures.
 
-```sh
-node --test test/fare-*.test.js
-node scripts/fare-walk.mjs http://127.0.0.1:5491/        # needs a dev server
-node scripts/fare-walk.mjs http://127.0.0.1:5491/ touch  # phone size, taps, Bangla
-```
+**Divided** counts metres on street links with an inferred traffic direction. **Opposing** counts the part travelled against that direction, including partial endpoint links. These estimates describe the traffic simulation. All seven routes avoid motorways.
 
-The walk plays a new world in real time with real input: Jui first, then Jalil from the phone to the ghat, payment and a page reload. It takes about five minutes.
+| Trip | Road start | Road end | Kerb start | Kerb end | Route m | Divided m | Opposing m |
+|---|---|---|---|---|---:|---:|---:|
+| Jalil | 855.96,5328.46 | 951.09,6001.54 | 859.21,5328.24 | 953.21,5998.07 | 910.7 | 0.0 | 0.0 |
+| Oishi | -1642.30,3078.25 | -605.17,2990.84 | -1642.55,3073.39 | -603.28,2986.35 | 1052.8 | 905.7 | 0.0 |
+| Rowshan | -578.91,4115.81 | -1222.98,4469.36 | -579.79,4118.94 | -1223.38,4473.40 | 1073.9 | 0.0 | 0.0 |
+| Shefali | -136.28,3755.76 | -410.09,4896.72 | -132.58,3752.60 | -406.87,4897.13 | 1436.3 | 69.4 | 0.0 |
+| Kuddus | -578.28,844.92 | -1145.56,304.14 | -579.07,848.07 | -1148.81,303.90 | 1694.8 | 845.9 | 79.1 |
+| Gias | 2589.68,3123.99 | 2406.99,3773.85 | 2595.36,3123.99 | 2403.02,3772.96 | 1254.0 | 689.5 | 0.0 |
+| Oishi final | 3639.34,-6117.50 | 2639.13,-6023.55 | 3639.61,-6114.26 | 2639.42,-6020.31 | 1007.9 | 0.0 | 0.0 |
+
+Rowshan’s way passes Polashi at `-1135.8,4208.9`. Routing through that point takes 684.1 m plus 467.6 m, about 78 m farther than the direct route. The game checks whether you drive within 55 m of Polashi. The green arrow marks her suggestion and the amber line remains the map route. Kuddus’s trip still includes 79.1 m against inferred flow. The [navigation guide](navigation.md) explains the tradeoff between traffic direction and long detours.
 
 ## How it works
 
-| File | Job |
-|---|---|
-| `src/fare-state.js` | Saved memory, promises, old saves, calendar shifts |
-| `src/fare-people.js` | Cast, hours, kerbs, journeys |
-| `src/fare-story.js` | Every line and choice in both languages. No drawing or driving |
-| `src/fare-props.js` | Bundles, sacks, trunk, certificate |
-| `src/fare-regulars.js` | Bodies, boarding, captions, the rival rickshaw, payment |
-| `src/fare-phone.js` | The Alap page |
+- **Saves.** `src/fare-state.js` reads `ledger.regulars`. An older save starts with six strangers. Each person has a record of meetings, trust, trips, debts, choices and dates. `src/story-clock.js` shifts the dates when the calendar moves. Completed trips persist. Reloading mid-ride discards the unfinished fare.
+- **People.** `src/fare-people.js` defines hours, appearance and stops. `src/fare-props.js` builds their belongings and Rowshan’s certificate. The rival rickshaw belongs to Oishi’s scene and leaves once out of sight.
+- **Stories.** `src/fare-story.js` holds the choices and bilingual text. Regulars have no new voice recordings. `src/fare-phone.js` builds the Alap list.
+- **Rides.** `src/fare-regulars.js` handles boarding, conversation, captions and return visits. `src/transit.js` owns the active job and pays it. A police pursuit at the stop can skip the goodbye dialogue. Jalil gets 140 to 300 game minutes depending on the route when he makes the offer.
+- **Pins.** Phone markers carry `regular`, `kerb` and `transit: true`. Drivers follow the lane to the pickup. Walkers follow the passenger’s current position when visible or the kerb when farther away. At drop-off the route sign uses the fare’s 11 m interaction radius. The player must also slow down to interact.
 
-**Save.** `ledger.regulars={v:1,heard,people:{id:{met,bond,trips,owed,debt,step,line,due,missed,last}}}`. Old saves load with six strangers and lose nothing. A ride is written only when its last talk ends, so a reload mid-ride costs only the ride. `due`, `missed` and `last` move with the calendar.
+## Repeatable checks
 
-**Fixed at the handshake.** The fare never changes with the route. Only Jalil has a deadline: at least 140 game minutes (4 min 40 s), and longer if `city.route` is longer. Kuddus has none. Rowshan's way is judged by the streets you really pass, not by the map line.
+Run these commands from the repository root. Start the development server with `npm run dev` in a separate terminal for the two Chrome runs. Run one browser at a time.
 
-**Navigation.** Pins and rides set `g.waypoint=g.target={x,z,name,bn,transit:true}` with `g.pathTime=0`. Routes are asked for with `city.route(a,b,{mode})`; today's router ignores the mode. `g.nav` is not needed.
+```sh
+node --test test/fare-*.test.js test/navigation-kerb.test.js test/regular-look.test.js
+node scripts/fare-walk.mjs http://127.0.0.1:1212/
+node scripts/fare-walk.mjs http://127.0.0.1:1212/ touch
+```
 
-**Hooks outside `fare-*`.** `transit.js` (job states `alight` and `talk`), `transit-art.js` (`seatPassenger`), `alap.js` (the page), `para-life.js` (load), `foot-talk.js` (host) and `story-clock.js` (`shiftRegulars`).
+The automated ride starts a fresh profile, defers Jui’s invitation, finds Jalil through Alap, drives to Sadarghat and checks that one payment and one trip survive a reload. Allow several minutes. The second run uses a 390 × 844 Chrome viewport, Bangla captions and taps for menus and interactions. Steering still uses keyboard input. Screenshots go to `tmp/fare/walk-desktop` and `tmp/fare/walk-touch`.
 
-### Route anchors
-
-`x,z` in metres. **Road** anchors are the inputs to `city.route`; **kerb** points are where people stand. Jalil's pickup and Shefali's stop have moved since the design: he was too close to Jui, and a spice stall blocked the view of her.
-
-| Trip | Road start | Road end | Kerb start | Kerb end | Route m | Divided m | Wrong-way m |
-|---|---|---|---|---|---|---|---|
-| Jalil (moved) | 855.96,5328.46 | 951.09,6001.54 | 859.21,5328.24 | 953.21,5998.07 | 910.7 | 0 | 0 |
-| Oishi | -1642.30,3078.25 | -605.17,2990.84 | -1642.55,3073.39 | -603.28,2986.35 | 1052.8 | 909 | 3 |
-| Rowshan | -578.91,4115.81 | -1222.98,4469.36 | -579.79,4118.94 | -1223.38,4473.40 | 1073.9 | 0 | 0 |
-| Shefali (end moved) | -136.28,3755.76 | -410.09,4896.72 | -132.58,3752.60 | -406.87,4897.13 | 1433.5 | 76 | 76 |
-| Kuddus | -578.28,844.92 | -1145.56,304.14 | -579.07,848.07 | -1148.81,303.90 | 1656.4 | 916 | 149 |
-| Gias | 2589.68,3123.99 | 2406.99,3773.85 | 2595.36,3123.99 | 2403.02,3772.96 | 1254.0 | 693 | 0 |
-| NSU final | 3639.34,-6117.50 | 2649.09,-6024.44 | 3639.61,-6114.26 | 2649.38,-6021.20 | 997.9 | 0 | 0 |
-
-Rowshan's way passes `-1135.8,4208.9` (Polashi).
-
-## Known limits
-
-- New lines are text only. No recordings were made.
-- Payment happens without the goodbye talk if police are chasing you at the stop.
-- Kuddus and Shefali cross roads whose inferred direction is against you on today's router. Check them again with the new one.
-- The rival rickshaw is staged for this scene. It drives away out of sight and is not part of traffic.
+The unit tests cover cancellation, payment on closing the conversation, saved promises, missed appointments, the launch deadline, pickup geometry and the passenger models. To check a returning rider manually, finish Oishi’s first trip, reload the game and meet her the next afternoon. A wallet starting at ৳500 should read ৳560 after the trip, ৳560 after reload and ৳570 after collecting the debt.

@@ -1,6 +1,6 @@
 # North South University in Bashundhara
 
-In **Explore Dhaka**, open the map with **M**, choose **North South University** and select **Travel**. You arrive on foot facing the painted alpona. The campus guide stands near the south exit and still signs the university passport. The Bashundhara campus relay begins here.
+In **Explore Dhaka**, open the map with **M**, search for **NSU**, choose **North South University** and select **Fast travel**. You arrive on foot facing the painted alpona. The campus guide stands near the south exit and still signs the university passport. The Bashundhara campus relay begins here.
 
 - Follow either flight of steps beside the debate banner. The glazed skybridge is overhead. The lower plaza is the walking route.
 - Continue across the plaza to the circular steps. The arched library entrance leads to the reading hall. Look for the teal chairs and open books.

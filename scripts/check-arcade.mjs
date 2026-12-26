@@ -16,6 +16,9 @@ try {
   const errors = new Set()
   const files = new Set()
   page.on('pageerror', error => errors.add(error.message))
+  page.on('console', msg => {
+    if (msg.type() === 'error' && /shader error|context lost|validate_status/i.test(msg.text())) errors.add(msg.text())
+  })
   page.on('response', response => {
     if (response.status() >= 400) errors.add(`${response.status()} ${response.url()}`)
     if (response.ok() && response.url().startsWith(game.href)) {
@@ -65,12 +68,24 @@ try {
     await page.keyboard.press('f')
     await page.locator('#speed span').filter({hasText: /On foot/i}).waitFor()
     await shot('on-foot')
+    await page.keyboard.press('m')
+    await page.fill('#placeSearch', 'নর্থ সাউথ বিশ্ববিদ্যালয়')
+    await page.click('[data-destination="visit-nsu"]')
+    assert.equal(await page.inputValue('#destination'), 'visit-nsu')
+    await page.click('#travel')
+    await page.locator('#hud:not([hidden])').waitFor()
+    await page.waitForFunction(() => {
+      const loaded = performance.getEntriesByType('resource')
+      return ['campus.glb', 'campus-sky.bin'].every(name => loaded.some(entry => entry.name.endsWith('/nsu/' + name)))
+    })
+    await page.waitForTimeout(1200)
+    await shot('nsu')
     for (const file of ['art/dhaka.png', 'audio/theme.mp3', 'dhaka/streets.json',
-      'dhaka/context.json', 'dhaka/buildings.bin', 'texture/sky.hdr', 'texture/road_diff.jpg']) {
+      'dhaka/context.json', 'dhaka/buildings.bin', 'dhaka/nsu/campus.glb', 'dhaka/nsu/campus-sky.bin', 'texture/sky.hdr', 'texture/road_diff.jpg']) {
       assert.ok(files.has(file), `No successful response for ${game.pathname}${file}`)
     }
     assert.deepEqual([...errors], [])
-    console.log(`Passed ${game.href} — ${files.size} resources, WebGL2, driving and vehicle exit`)
+    console.log(`Passed ${game.href} — ${files.size} resources, WebGL2, driving, dismount, Bangla search and NSU travel`)
   } catch (error) {
     await shot('failure').catch(() => {})
     for (const message of errors) console.error(message)
