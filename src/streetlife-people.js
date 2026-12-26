@@ -13,17 +13,19 @@ import {freedomPose} from './freedom-motion.js'
 import {rigFace,skinFace,relaxFace,speak} from './human-expression.js'
 import {gaitClock,gaitFeet,guardFeet,dismount} from './locomotion.js'
 import {addHead} from './human-head.js'
-import {addPortrait} from './portrait-face.js'
-import {portraitPack,portraitVersion,wantPortrait,wakePortraits} from './portrait-art.js'
+import {addPortrait,faceOf} from './portrait-face.js'
+import {portraitSet,portraitVersion,wantPortrait,wakePortraits} from './portrait-art.js'
 import {dress} from './human-uniforms.js'
 import {addClothes} from './human-wardrobe.js'
 
 const shirts=[0x302c2a,0xdbc9aa,0x1b4033,0xe1b171,0x275871,0xebe1c6,0xb35636,0x15665f,0xd69835,0x46517c,0x207452,0x893963,0xede5cd,0x39738e]
-const skinTones=[0xa76849,0xb77b58,0x9d6241,0xa5633d,0x945435,0x75412a,0x995336,0xab654a,0xb87752,0x834c32,0x965437,0x8a5239,0x76462e,0xb4724e]
+// The pigment of each sculpted face, so hands match. The last two are the
+// people who share a number: see faceOf.
+const skinTones=[0x925b3a,0x9d6543,0x8f5a3b,0x935b39,0x915b3b,0x7f4d33,0x8b5737,0x996242,0x985f3f,0x865233,0x8e5938,0x955d3e,0x835337,0x9b6341,0x945d3d,0x925e43]
 const cache=new Map()
 function appearance(id,portrait){
   const hero=id<3,woman=[1,4,7,8,11].includes(id)||(id===6&&portrait),large=[2,5,9].includes(id)
-  return {id,hero,portrait,detail:hero||portrait,woman,large,form:woman?1:large?2:0,tone:skinTones[id],shirt:shirts[id],
+  return {id,hero,portrait,detail:hero||portrait,woman,large,form:woman?1:large?2:0,tone:skinTones[faceOf({id,woman})],shirt:shirts[id],
     pants:id===0?0x314150:woman?0x29232c:id===2?0x363030:[0x423c36,0x273b4b,0x655544][id%3],
     scarf:[0xf7b337,0x9c141a,0xa84b2b,0xbd4730,0xddbc72,0xc6c998][id%6],
     hairColor:id===12?0x544b44:id===13?0x45382f:id===4?0x171111:id===11?0x30211e:0x211916,
@@ -37,6 +39,7 @@ function body(id,portrait,campus=false,close=false,style=0,senior=false) {
     // A neutral garment carries each individual's dye across the two LODs.
     look.campus=true
     look.senior=senior
+    look.tone=skinTones[faceOf(look)]
     look.shirt=0xefe8de
   }
   look.style=style
@@ -90,13 +93,13 @@ function body(id,portrait,campus=false,close=false,style=0,senior=false) {
   addClothes(b,look,sides)
   b.joint=2;b.blend=null
   const faceStart=b.p.length/3,faceIndex=b.i.length
-  if(art){look.faceBase=faceStart;addPortrait(b,look,art)}
+  if(art?.face){look.faceBase=faceStart;addPortrait(b,look,art.face)}
   else addHead(b,look)
   const geo=b.geometry()
   geo.userData.headStart=faceStart
   fingers(geo,sides,look)
   skinFace(geo,look,faceStart)
-  const baked=art?null:shadows[id]
+  const baked=art?.face?null:shadows[id]
   if(baked){
     const ao=atob(baked),rgb=geo.attributes.color
     const count=style?Math.min(look.hairStart,ao.length):close?0:ao.length===rgb.count?rgb.count:0
@@ -145,7 +148,10 @@ function claim(){
   later(()=>{free=true})
   return true
 }
-const sculpture=({id,detail,style})=>detail&&!style&&portraitPack('face-'+id)||null
+const pieces=look=>['face-'+faceOf(look),'limb','wear-'+['man','woman','large'][look.form],
+  ...look.hero&&!look.woman?['wear-'+(look.id?'babu':'rafi')]:[]]
+const sculpture=look=>look.detail?portraitSet(pieces(look)):null
+const wantArt=(look,urgency)=>{for(const name of pieces(look))wantPortrait(name,urgency)}
 const outdated=({art,look})=>!art&&!!sculpture(look)
 function person(key,make){
   const have=cache.get(key)
@@ -507,7 +513,7 @@ export function createWalker(index=0,{portrait=false,campus=false,senior=false}=
     mesh.geometry=next.geo
     return !outdated(next)
   }
-  if(sculpted)wantPortrait('face-'+index)
+  if(sculpted)wantArt(look)
   group.userData.eyeHeight=(look.woman?1.61:1.617)*look.scale
   const presence=actorPresence(group,mesh,joints,look)
   const {disposeDye}=group.userData
@@ -595,7 +601,7 @@ export function createWalker(index=0,{portrait=false,campus=false,senior=false}=
       base=close?(campus?'close':'passer')+index+faceSuffix:key
       shape=close?near:make
       sculpted=close
-      if(close)wantPortrait('face-'+index,1)
+      if(close)wantArt(look,1)
       group.userData.setEmbroidery(group.userData.embroidery)
     }
   }

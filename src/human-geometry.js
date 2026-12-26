@@ -21,16 +21,21 @@ export class HumanMesh extends Batch {
   constructor(hero){
     super(true)
     this.hero=hero;this.kind=cloth;this.surface=[]
-    this.blend=null;this.carved=[]
+    this.blend=this.skin=this.fit=null;this.carved=[]
   }
   // Give the newest vertex the direction of a more detailed surface.
   carve(x,y,z){this.carved.push(this.p.length/3-1,x,y,z)}
   point(x,y,z,col,u=0,v=0) {
+    // Details drawn for one shape of garment can be carried over to another.
+    if(this.fit)[x,y,z]=this.fit(x,y,z)
     this.p.push(x,y,z)
     if(typeof col==='number')this.c.push(table[(col>>16)&255],table[(col>>8)&255],table[col&255])
     else this.c.push(linear(col[0]),linear(col[1]),linear(col[2]))
     this.uv.push(u,v);this.surface.push(this.kind+(this.dye?16*Number(this.dye):0))
-    if(this.blend) {
+    if(this.skin){
+      const s=this.skin
+      this.bones.push(s[0],s[1],s[2],s[3]);this.weights.push(s[4],s[5],s[6],s[7])
+    }else if(this.blend) {
       const [other,t]=this.blend(x,y,z)
       this.bones.push(this.joint,other,0,0);this.weights.push(1-t,t,0,0)
     } else {
@@ -317,7 +322,8 @@ export function tailoredMaterial(){
           diffuseColor.rgb*=1.+portrait*(skinDetail.b*.19+skinDetail.a*vec3(.17,-.08,-.12));
         }
         if(enamel>.5){
-          float front=sin(textileUV.x*3.14159);
+          float front=abs(sin(textileUV.x*3.14159));
+          diffuseColor.rgb*=.5+.5*smoothstep(.02,.34,front);
           float ivory=1.-smoothstep(7.63,7.99,textileUV.y);
           diffuseColor.rgb*=vec3(1.23,1.22,1.18)*(.82+.18*front);
           diffuseColor.rgb+=vec3(.058,.052,.048)*front*ivory;
@@ -379,7 +385,7 @@ export function tailoredMaterial(){
         float mud=actorCloth.z*clamp(spatter,0.,.88);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.111,.064,.033)*(1.+coarse.r-.38*wet),mud);
         vec2 yarn=grainCoord*vec2(2875.,3040.);
-        vec2 band=1.-smoothstep(vec2(1.2),vec2(3.14),fwidth(yarn));
+        vec2 band=1.-smoothstep(vec2(.8),vec2(2.1),fwidth(yarn));
         vec2 thread=band*sin(yarn+coarse.rg*.46);
         float warp=cotton*dot(thread,vec2(.126,.117));
         diffuseColor.rgb*=1.+warp;
@@ -461,10 +467,16 @@ export function tailoredMaterial(){
             outgoingLight+=vec3(.78,.82,.87)*window;
           }
         }
+        // The sky does not reach into a mouth or a nostril. Shade painted on
+        // the sculpt closes reflections there as well.
+        outgoingLight*=mix(vec3(1.),vec3(.66,.57,.5),enamel);
+        // Only the colour that light brings through the skin remains there.
+        float closed=sculpted*(1.-smoothstep(.012,.05,dot(vColor.rgb,vec3(.3,.6,.1))));
+        outgoingLight=mix(outgoingLight,diffuseColor.rgb*vec3(.62,.44,.42),closed);
         #include <opaque_fragment>
       `)
   }
-  material.customProgramCacheKey=()=> 'human-tailoring-v13'
+  material.customProgramCacheKey=()=> 'human-tailoring-v14'
   return material
 }
 

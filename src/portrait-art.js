@@ -8,6 +8,19 @@ const packs=new Map(),waiting=new Map(),shipped=new Set(portraitPacks)
 let version=0,running=null,awake=false
 export const portraitVersion=()=>version
 export const portraitPack=name=>packs.get(name)
+// Everything a person needs, or nothing until the last piece has settled, so
+// nobody is rebuilt twice. A piece that does not ship or failed counts as null.
+export function portraitSet(names){
+  const set={}
+  let any=false
+  for(const name of names){
+    if(shipped.has(name)&&!packs.has(name))return null
+    const [kind]=name.split('-'),parts=packs.get(name)
+    set[kind]=parts?[...set[kind]??[],...parts]:set[kind]??null
+    any||=!!parts
+  }
+  return any?set:null
+}
 
 const un=v=>(v>>>1)^-(v&1)
 function decode(buffer){

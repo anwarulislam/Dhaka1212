@@ -3,11 +3,13 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createWalker} from '../src/streetlife-people.js'
 import {installPortrait} from '../src/portrait-art.js'
+import {portraitPacks} from '../src/portrait-packs.js'
 import {HumanMesh} from '../src/human-geometry.js'
 import {borrowLook,releaseSeat} from '../src/ride-pose.js'
 
-const file=readFileSync(new URL('../public/art/portraits/face-8.bin',import.meta.url))
-const pack=()=>file.buffer.slice(file.byteOffset,file.byteOffset+file.length)
+const read=name=>new Uint8Array(readFileSync(new URL('../public/art/portraits/'+name+'.bin',import.meta.url))).buffer
+const pack=()=>read('face-8')
+const wardrobe=()=>portraitPacks.filter(n=>!n.startsWith('face-')).map(n=>installPortrait(n,read(n)))
 // Count costly meshes, and run frames by hand.
 let meshes=0
 const make=HumanMesh.prototype.geometry
@@ -43,7 +45,9 @@ test('packs that land together replace at most one mesh per frame and free every
   frame(crowd)
   const old=new Map(crowd.map(a=>[worn(a),null]))
   for(const geo of old.keys()){assert.equal(isArt(geo),false);old.set(geo,watch(geo))}
-  await Promise.all([0,1,4,6,8,12].map(id=>installPortrait('face-'+id,pack())))
+  // The keeper at counter 6 has a face of their own.
+  const faces=[0,1,4,8,12,14].map(id=>installPortrait('face-'+id,pack()))
+  await Promise.all([...faces,...wardrobe()])
   let total=0
   for(let i=0;i<40;i++){
     const n=frame(crowd)

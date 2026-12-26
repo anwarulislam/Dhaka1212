@@ -3,6 +3,7 @@ import {cutCloth,panjabi} from './human-tailoring.js'
 import {embroider} from './sleeve-embroidery.js'
 import {courier,streetwear} from './human-gear.js'
 import {addNeck} from './portrait-face.js'
+import {garment as drapeGarment,orna,trousers as drapeTrousers,hand as sculptedHand,feet,refit,resleeve,garmentOf,has,blend,bareArm} from './portrait-wear.js'
 import { anatomy } from './human-anatomy.js'
 import { PI,TAU,sin,cos,sat,smooth,mix,shade,skin,metal,glass,cloth,print,leather,jamdani,khadi,check,denim } from './human-geometry.js'
 
@@ -119,10 +120,10 @@ function dupatta(b,{hero,detail,scarf,id,clothRig,cut,trim,formal}) {
   if(hero&&!cut)photoGear(b)
 }
 
-function jacketDetails(b,front,torso) {
+function jacketDetails(b,front,torso,draped) {
   b.kind=leather
   // T-shirt neckline underneath the lapels.
-  path(b,22,t=>torso((t-.5)*1.46,1.423-.014*sin(t*PI),-.008),.0051,0x1a1818)
+  if(!draped)path(b,22,t=>torso((t-.5)*1.46,1.423-.014*sin(t*PI),-.008),.0051,0x1a1818)
   for(const s of signs){
     path(b,24,t=>front(s,.916+t*.516,.014),.0072,0x1b1919,7)
     path(b,24,t=>front(s,.916+t*.516,.051),.00125,0x685746)
@@ -143,10 +144,26 @@ function jacketDetails(b,front,torso) {
     path(b,18,backSplit,.0037,0x141517)
     path(b,18,t=>torso(PI+s*1.214*t,1.333+.034*t,.008),.00122,stitch)
     path(b,16,t=>torso(PI+s*(1.02-.311*t),1.352-.407*t,.008),.0021,stitch)
-    for(let k=0;k<4;k++){
+    if(draped){
+      const {fit}=b
+      b.fit=null
+      for(let k=0;k<4;k++)path(b,10,t=>draped.shoulder(s*(.112+t*.074),-.034+k*.0175,.0035),.0034,0x453a32)
+      b.fit=fit
+    }else for(let k=0;k<4;k++){
       path(b,10,t=>[s*(.131+t*.091),1.448-t*.029+.004*sin(t*PI),-.032+k*.019],.0042,0x453a32)
     }
     // Stand collar and snap tabs.
+    if(draped){
+      const {fit}=b,stand=(u,t,out=0)=>draped.stand(s*(.47+u*2.672),t,{top:1.492+.008*u,gap:.0115,out})
+      b.fit=null
+      b.grid(24,6,(u,t)=>b.point(...stand(u,t,.0035*sin(t*PI)),shade(0x302b29,.74+.5*t+.1*cos(21*t))))
+      path(b,24,t=>stand(t,1),.0026,0x524239)
+      path(b,24,t=>stand(t,.9,.0012),.0009,0x685746)
+      b.kind=metal
+      b.oval(...stand(.045,.55,.004),.005,.005,.004,0xb99257,9)
+      b.fit=fit
+      continue
+    }
     b.grid(26,8,(u,t)=>{
       const a=s*(.487+u*2.663)
       const x=sin(a)*(.097-.019*t),z=-cos(a)*(.088-.015*t)-.013
@@ -160,7 +177,7 @@ function jacketDetails(b,front,torso) {
     b.oval(s*.057,1.463,-.072,.005,.005,.004,0xb99257,9)
   }
   b.kind=cloth
-  b.loft(0,0,.003,[[.874,.166,.122],[.891,.189,.132],[.922,.191,.136],[.924,.181,.127]],0x252322,28)
+  if(!draped)b.loft(0,0,.003,[[.874,.166,.122],[.891,.189,.132],[.922,.191,.136],[.924,.181,.127]],0x252322,28)
   b.kind=leather
   path(b,18,t=>torso(PI,1.337-.411*t,.006),.0017,0x554336)
   for(let j=0;j<3;j++)path(b,29,t=>torso(PI*(.45+t*1.1),.909+.004*j,.001),.0013,0x151617)
@@ -172,9 +189,29 @@ function jacketDetails(b,front,torso) {
   courier(b)
 }
 
-function resortDetails(b,torso) {
+function resortDetails(b,torso,draped) {
   b.kind=print
-  for(const s of signs){
+  if(draped){
+    // The open front rolls back into a camp collar that carries on round the neck.
+    const {fit}=b
+    for(const s of signs){
+      b.fit=fit
+      const lapel=(u,v)=>draped.edge(s,mix(1.442,1.285,v),mix(-.012,mix(.40,.05,v**1.5),u)+.0)
+      b.grid(6,9,(u,v)=>{
+        const [x,y,z]=lapel(u,v),q=1+.05*sin(PI*Math.min(1,u*1.2))
+        b.point(x*q,y,z*q-.004,0xc6baa1,u*.3,v*.5)
+      },false,s<0)
+      path(b,12,t=>{const [x,y,z]=lapel(1,t);return [x,y,z-.003]},.0012,bronze)
+      b.fit=null
+      const fold=(u,v)=>{
+        const a=s*mix(.50,PI,u),top=draped.stand(a,1,{top:1.478,gap:.009}),low=draped.fall(a,mix(.018,.012,u),.008),k=sin(v*PI)*.005
+        return [mix(top[0],low[0],v)+sin(a)*k,mix(top[1],low[1],v)+k,mix(top[2],low[2],v)-cos(a)*k]
+      }
+      b.grid(18,5,(u,v)=>b.point(...fold(u,v),0xc6baa1,u*.8,v*.3),false,s>0)
+      path(b,18,t=>fold(t,1),.0012,bronze)
+    }
+    b.fit=fit
+  }else for(const s of signs){
     // Short camp collar, top buttons left open, soft turned edge.
     b.grid(9,9,(u,v)=>{
       const x=s*mix(.057+.057*u,.033+.094*u,v)
@@ -247,12 +284,16 @@ function torso(b,look) {
     return 0
   }
   const edge=(s,y,offset)=>at((opening(y)+offset)*s,y,.009)
+  if(look.wear){
+    look.fitKey=[look.form,cut||0,id===12&&!cut,rider,resort,''].join()
+    look.fit=refit(look,look.wear,at,look.fitKey)
+  }
   b.kind=skin
   // Collar transition, continuing the anatomical neck under the neckline.
   const neck=[[1.259,.091*w,.068,-.017],[1.32,.121*w,.074],[1.372,.099*w,.071],
     [1.44,.064*w,.062],[1.476,.057*w,.058],[1.498,.057*w,.059],[1.511,.056*w,.059,-.004],[1.541,.052*w,.058,-.014],[1.577,.036,.042,-.028]]
   b.blend=(_,y)=>[2,.5*smooth(1.424,1.538,y)]
-  if(look.art)addNeck(b,look,look.art)
+  if(look.art?.face)addNeck(b,look,look.art.face)
   else b.grid(look.detail?36:12,look.detail?26:10,(u,t)=>{
     const y=mix(1.259,1.577,t),a=TAU*u
     const [rx,rz,oz]=sections(neck,y)
@@ -263,17 +304,19 @@ function torso(b,look) {
     b.point(sin(a)*(rx+bulge),y,oz-.012-cos(a)*(rz+bulge),shade(tone,light))
   },true)
   b.blend=null
-  if(rider||resort){
+  if(look.wear)b.fit=look.fit.move
+  if(resort&&!(look.wear&&look.art?.face)||rider&&!look.wear){
     b.kind=rider?cloth:skin
     b.grid(22,28,(u,v)=>{
       const y=mix(resort?1.204:.89,resort?1.467:1.425,v)-.014*v*cos(u*PI-PI*.5)
       const a=(u-.5)*(resort?1.83:1.65)
-      const point=at(a,Math.min(y,1.467),resort?-.006:-.004)
+      const point=at(a,Math.min(y,1.467),look.wear?-.016:resort?-.006:-.004)
       const sternum=gaussian(u-.5,0,.043)
       const clavicle=gaussian(y,1.378+.046*Math.abs(u-.5),.009)
       b.point(...point,rider?shade(0x2b2825,.82+.132*cos(24*u+6*v)):shade(tone,.83+.09*v+.08*clavicle-.055*sternum))
     })
   }
+  b.fit=null
   const legFollow=(x,y)=>[x<0?3:7,smooth(.921,.811,y)]
   const drape=x=>[7,smooth(-.133,.133,x)]
   const patterned=id===3||id===9&&!look.uniform||id===13&&look.uniform
@@ -282,7 +325,18 @@ function torso(b,look) {
   b.kind=cut?look.fabric:resort?print:rider?leather:garment
   b.blend=blendTo(0,1.07,.918)
   b.dye=look.campus?2:hero
-  b.grid(look.detail?66:18,look.detail?46:17,(u,v)=>{
+  const draped=look.wear
+  if(draped){
+    const {dye}=b
+    b.blend=null;b.dye=false
+    drapeGarment(b,look,draped,{colour:cut?0xf8f9f8:resort?0xf0eadb:hero&&woman?0xfdf4e6:shirt,kind:b.kind,dye,
+      trim:cut?look.trim:woman?0xb48d54:null,edge:cut?look.edge:0x9a7442,
+      sleeve:cut&&look.sleeve!==look.fabric?{kind:look.sleeve,colour:0xffefda,dye:look.campus?2:hero&&look.sleeve!==cloth}:null,
+      hem:cut?look.hem:id===12?.52:0,cuff:cut?look.cuff:0,
+      scale:cut?[.75,.774]:resort?[.75,.935]:patterned?[.5,.497]:[1,1]})
+    // Collars, buttons, straps and badges move out to the draped surface.
+    b.fit=look.fit.move
+  }else b.grid(look.detail?66:18,look.detail?46:17,(u,v)=>{
     const y=mix(base,1.468,v)
     const a=mix(opening(y),TAU-opening(y),u)
     const pos=at(a,y)
@@ -300,10 +354,10 @@ function torso(b,look) {
   })
   b.dye=false
   b.blend=null;b.joint=1
-  if(rider)jacketDetails(b,edge,at)
-  if(resort)resortDetails(b,at)
+  if(rider)jacketDetails(b,draped?look.fit.edge:edge,at,draped&&look.fit)
+  if(resort)resortDetails(b,at,draped&&look.fit)
   if(cut)panjabi(b,look,at)
-  if(long){
+  if(long&&!draped){
     b.kind=cloth;b.joint=3;b.blend=drape
     b.grid(look.detail?66:18,3,(u,v)=>{
       const y=base+.015+v*.034
@@ -315,8 +369,19 @@ function torso(b,look) {
   }
   b.blend=null;b.joint=1
   if(!hero&&!look.uniform&&!cut)streetwear(b,look,at)
-  if(woman&&!look.uniform)dupatta(b,look)
   if(look.uniform)uniform(b,look,at)
+  b.fit=null
+  if(woman&&!look.uniform){
+    if(draped)scarf(b,look,draped)
+    else dupatta(b,look)
+  }
+}
+// Heroes keep their woven red and gold, campus friends their own colour.
+function scarf(b,look,parts){
+  const {hero,cut,id,formal,scarf:own}=look
+  const kind=cut?own:hero||id===4?jamdani:khadi,colour=formal?0xf7bf71:cut||hero?0xf6eadd:own
+  orna(b,look,parts,{colour,kind,dye:hero&&!cut,trim:cut?look.trim:hero?0xc5985a:blend(own,0xd2a357,.62)})
+  if(hero&&!cut)photoGear(b)
 }
 
 function gaussian(x,m,s){return Math.exp(-(((Math.abs(x)-m)/s)**2))}
@@ -355,6 +420,19 @@ function hand(b,look,s,x) {
   }
 }
 
+// Bangles or a watch sized to the sculpted wrist, clear of the cuff.
+function wristwear(b,{woman,id,large},l){
+  const y=.793,z=-.0525,q=large?1.12:1
+  b.kind=metal
+  if(woman)for(let j=0;j<5;j++)b.tube([l,y-.012+j*.0048,z-.003+j*.001],[l,y-.0085+j*.0048,z-.002+j*.001],.0285,j%2?0x9f3024:brass,18,.0285)
+  else{
+    b.tube([l,y-.013,z-.003],[l,y+.013,z+.003],.0315*q,id===2?brass:0x2d2926,18,.0305*q)
+    b.tube([l+.026*q,y,z],[l+.0345*q,y,z],.0165,id===2?brass:0x8c8980,18,.016,true)
+    b.tube([l+.0335*q,y,z],[l+.0352*q,y,z],.0135,0x1d2926,16,.0135,true)
+    b.box(l+.0356*q,y+.003,z,.0012,.010,.0014,ivory)
+  }
+}
+
 function arm(b,look,s,armBone,elbow,wrist) {
   const {hero,woman,w,shirt,id,tone,cut}=look
   const short=!cut&&!woman&&id!==0&&id!==12,rolled=!cut&&id===0
@@ -379,7 +457,9 @@ function arm(b,look,s,armBone,elbow,wrist) {
   b.kind=skin
   b.joint=elbow
   b.blend=(_,py)=>py<.9?[wrist,smooth(.826,.766,py)]:[armBone,smooth(1.019,1.134,py)]
-  b.grid(look.detail?16:7,look.detail?17:5,(u,v)=>{
+  const draped=look.wear
+  if(draped)bareArm(b,look,s,look.cuff??(woman?.81:short?1.135:rolled?.938:.812),{arm:armBone,elbow,wrist},look.limb?s*x+.049:null)
+  else b.grid(look.detail?16:7,look.detail?17:5,(u,v)=>{
     const y=mix(.769,lower+.098,v)
     b.point(...cross(u*TAU,y,0),shade(tone,.83+.15*v))
   },true,true)
@@ -391,7 +471,7 @@ function arm(b,look,s,armBone,elbow,wrist) {
   b.kind=cut?look.sleeve:id===2?print:rolled?leather:id===3||id===9&&!look.uniform||id===13&&look.uniform?check:woman&&!(look.uniform&&id===7)||id===12?khadi:cloth
   b.dye=look.campus?2:hero&&(!cut||look.sleeve!==cloth)
   const thickness=rolled?.015:short?.013:.008
-  b.grid(look.detail?28:10,look.detail?37:12,(u,v)=>{
+  if(!draped)b.grid(look.detail?28:10,look.detail?37:12,(u,v)=>{
     const y=mix(lower,1.432,v)
     const weight=thickness*smooth(1.438,1.24,y)
     const q=.952+.077*cos(5*TAU*u)+.062*cos(131*y+4*u)
@@ -400,22 +480,28 @@ function arm(b,look,s,armBone,elbow,wrist) {
     b.point(...cuff,shade(cut?look.sleeve!==cloth?0xf8f9f8:0xffefda:id===2?0xffefda:woman&&hero?0xfaf2ea:shirt,q),u*1.17,y*2.86)
   },false,true)
   b.dye=false
+  const sleeve=draped&&(look.embroidery||rolled)?resleeve(look,draped,s,(a,y)=>cross(a,y,thickness),look.fitKey):null
+  b.fit=sleeve
   if(look.embroidery)embroider(b,cross,thickness,look.embroidery)
   if(look.detail){
+    if(!draped||rolled){
     b.kind=rolled?leather:cloth
-    b.grid(24,5,(u,v)=>{
+    if(!draped)b.grid(24,5,(u,v)=>{
       const y=lower-.012+v*.038
       b.point(...cross(u*TAU,y,(short?.015:rolled?.019:.011)+.003*sin(v*PI)),shade(cut&&(v===0||v===1)?look.trim:shirt,.79+.269*sin(PI*v)))
     },true,true)
     path(b,24,t=>cross(s>0?0:PI,mix(lower,1.391,t),(rolled?.015:short?.013:.008)*smooth(1.438,1.24,mix(lower,1.391,t))),.00114,rolled?stitch:id===2?0x8b7957:0xbfaa86)
     if(rolled){
       for(let k=0;k<3;k++)path(b,24,t=>cross(TAU*t,1.257+k*.021+.014*cos(TAU*t),.014),.0046,k===2?0x8c3824:0x211f1d)
-      for(let k=0;k<5;k++){
-        path(b,19,t=>cross((s>0?0:PI)+(t-.5)*2.26,1.383-.012*k-.015*cos(PI*.72*(t-.5)),.009),.0052,0x332d27)
+      for(let k=0;k<(draped?3:5);k++){
+        path(b,19,t=>cross((s>0?0:PI)+(t-.5)*(draped?1.8:2.26),(draped?1.342:1.383)-.012*k-.015*cos(PI*.72*(t-.5)),.009),.0052,0x332d27)
       }
     }
+    }
+    b.fit=null
     b.joint=elbow;b.blend=null
-    if(s===1){
+    if(s===1&&draped)wristwear(b,look,x+s*.05)
+    else if(s===1){
       const l=x+s*.05
       if(woman){
         for(let j=0;j<5;j++){
@@ -431,8 +517,10 @@ function arm(b,look,s,armBone,elbow,wrist) {
       }
     }
   }
+  b.fit=null
   b.blend=blendTo(elbow,.766,.826);b.joint=wrist
-  hand(b,look,s,x)
+  if(look.limb)sculptedHand(b,look,look.limb,s,x+s*.049,elbow,wrist)
+  else hand(b,look,s,x)
   b.blend=null
 }
 
@@ -456,14 +544,14 @@ function trousers(b,look,s,hip,knee,ankle){
   }
   b.joint=hip;b.kind=id===0?denim:cloth
   b.blend=(x,y)=>y>.693?[0,smooth(.716,.892,y)]:[knee,smooth(.517,.398,y)]
-  b.grid(hero?27:13,hero?57:16,(u,v)=>{
+  if(!look.legs)b.grid(hero?27:13,hero?57:16,(u,v)=>{
     const a=TAU*u,y=mix(.093,.921,v)
     const wash=gaussian(y,.617,.143)*sat(-sin(a))+.64*gaussian(y,.293,.118)*sat(sin(a))
     const crease=gaussian(y,.742,.086)*cos(179*y+6*sin(a))
     const q=.943+.076*cos(8*a+y*9)+.083*cos(18*y+2.5*sin(a))+(id===0?.181*wash+.096*crease:0)
     b.point(...at(a,y),shade(pants,q))
   },true,true)
-  if(hero){
+  if(hero&&!look.legs){
     path(b,27,u=>at(s>0?0:PI,.115+u*.753,.002),.0016,id===0?0x847258:0x39363a)
     for(const side of signs)path(b,12,t=>at(PI*t+(side===1?0:PI),.113,.003),.002,0x242b34)
     b.blend=blendTo(0,.716,.892)
@@ -485,6 +573,7 @@ function trousers(b,look,s,hip,knee,ankle){
     }
   }
   b.blend=null;b.joint=ankle
+  if(look.limb)return feet(b,look,look.limb,s,x,ankle)
   const sole=id===0?0xc8bda3:id===1?0x523722:0x1f1917
   const shoe=id===2?0x48291c:woman?0x60382b:0x232123
   b.kind=leather
@@ -510,9 +599,17 @@ function trousers(b,look,s,hip,knee,ankle){
 
 export function addClothes(b,look,sides) {
   if(look.cut)look=cutCloth(look)
-  const {pants,w}=look
-  b.joint=0;b.kind=look.id===0?denim:cloth
-  b.loft(0,0,0,[[.75,0,0],[.774,.101*w,.059,.006],[.826,.131*w,.094,.013],[.868,.164*w,.108,.012],[.964,.156*w,.09],[.98,0,0]],pants,look.hero?24:10)
+  const {pants,w,art,id,cut}=look
+  look={...look,sides}
+  // Cloth draped in Blender replaces the shaped tubes where the wardrobe has it.
+  if(look.detail&&art){
+    look.limb=art.limb
+    if(has(art.wear,garmentOf(look)))look.wear=art.wear
+    if(has(art.wear,look.woman?'salwar':'trouser'))look.legs=art.wear
+  }
+  b.joint=0;b.kind=id===0?denim:cloth
+  if(look.legs)drapeTrousers(b,look,look.legs,{colour:pants,kind:b.kind,hem:cut?look.hem:look.woman?.545:id===12?.52:0})
+  else b.loft(0,0,0,[[.75,0,0],[.774,.101*w,.059,.006],[.826,.131*w,.094,.013],[.868,.164*w,.108,.012],[.964,.156*w,.09],[.98,0,0]],pants,look.hero?24:10)
   b.joint=1
   torso(b,look)
   for(const p of sides){

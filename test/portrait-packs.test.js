@@ -19,7 +19,7 @@ test('only packs that ship are requested, each one once',async t=>{
   globalThis.document={}
   t.after(()=>{delete globalThis.document})
   for(let round=0;round<2;round++){
-    for(let id=0;id<14;id++)wantPortrait('face-'+id,round)
+    for(let id=0;id<16;id++)wantPortrait('face-'+id,round)
     wantPortrait('face-99')
     await portraitsReady()
   }
