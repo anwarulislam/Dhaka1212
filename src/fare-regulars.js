@@ -23,7 +23,7 @@ const reading=([bn,en])=>Math.min(8.5,2.6+Math.max(bn.length,en.length)*.062)
 
 export function createRegulars(g,scene,engine){
   const host={},rigs=new Map(),away=new Map()
-  let talking=null,world=null,before=0,fresh=true,caption,shownUntil=0,queue=[],rival=null,frame=0
+  let talking=null,world=null,before=0,fresh=true,caption,shownUntil=0,speaking=null,queue=[],rival=null,frame=0
   const L=(bn,en)=>g.settings?.subtitle==='বাংলা'?bn:en
   const num=v=>g.settings?.subtitle==='বাংলা'?String(v).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(v)
   const state=()=>g.ledger?.regulars
@@ -107,15 +107,19 @@ export function createRegulars(g,scene,engine){
     if(b.width&&a.bottom>b.top-4&&a.top<b.bottom&&a.right>b.left&&a.left<b.right)caption.style.bottom=Math.round((caption.offsetParent?.clientHeight||innerHeight)-b.top+8)+'px'
   }
   function captions(){
+    // Nobody calls after you from the other side of town.
+    if(speaking&&dist(speaking.b.position,g.pos)>45&&!speaking.ride){queue=queue.filter(q=>q.r!==speaking);shownUntil=0;speaking=null}
     if(g.time<shownUntil){if(++frame%12===1)makeRoom();return}
     if(caption&&!caption.hidden)caption.hidden=true
     if(!queue.length||g.mixer?.areaSpeaking||g.time<shownUntil+.7)return
     const {r,line,effect}=queue.shift(),secs=reading(line)
+    speaking=r
     show(L(r.c.bn,r.c.name),line);shownUntil=g.time+secs;r.speakUntil=g.time+secs*.8
     if(effect==='horn')horn()
   }
   const horn=()=>g.mixer?.effect?.('horn',{type:'bus',level:.8})
   const aboard=ride=>ride&&[...rigs.values()].find(r=>r.ride===ride)
+  const call=(r,who)=>r?.mode==='hire'?L(who.bn+' · ফিরে ডাকুন','Call back '+who.name):L(who.bn+' · কথা বলুন','Talk to '+who.name)
   const known=m=>[...rigs.values()].find(r=>r.m===m)
 
   // The launch waits longer if today's road does. Two real seconds a minute.
@@ -123,7 +127,7 @@ export function createRegulars(g,scene,engine){
     const to=stopAt(people.jalil.to),way=g.city.route?.(r.b.position,to,{mode:'rickshaw'})||[]
     let metres=0
     for(let i=1;i<way.length;i++)metres+=dist(way[i-1],way[i])
-    return Math.min(300,Math.max(124,Math.round(Math.max(metres,people.jalil.metres)*.13)))
+    return Math.min(300,Math.max(140,Math.round(Math.max(metres,people.jalil.metres)*.15)))
   }
   // Conversations ------------------------------------------------------------
   const kindOf=r=>r.mode==='hire'?'catch':agenda(r.id,state().people[r.id]).kind==='meet'?'meet':'offer'
@@ -349,6 +353,7 @@ export function createRegulars(g,scene,engine){
     if(r)off(r)
     car.rig.removeFromParent();rival=null
   }
+  function refused(r,at){const p=state().people[r.id];p.met|=1<<g.persona;p.last=p.missed=at}
   function rivals(dt){
     if(!rival)return
     const {car,r}=rival
@@ -363,8 +368,7 @@ export function createRegulars(g,scene,engine){
       if(r.mode==='hire'&&!r.path.length){
         const to=doorway(r,car)
         if(to.d>.3){r.path=[to];return}
-        const p=state().people[r.id]
-        p.met|=1<<g.persona;p.last=p.missed=now()
+        refused(r,now())
         r.mode='rival';car.obj.add(r.b);driveRival(r);g.saveWallet()
         g.alert(L(r.c.bn+' অন্য রিকশায় উঠেছেন',r.c.name+' took the other rickshaw'),3.4)
       }else if(r.mode!=='hire')driveRival(null)
@@ -470,6 +474,8 @@ export function createRegulars(g,scene,engine){
     promises(minute)
     // After a rest, a flight or a loaded clock the street is a new one.
     if(before&&Math.abs(minute-before)>25){
+      // Time passed while they were still walking to it. They took it.
+      if(rival?.r.mode==='hire'&&minute>before)refused(rival.r,Math.floor(before))
       if(rival)dismissRival()
       for(const r of rigs.values())if(!r.ride&&r.mode!=='off'){r.sat=false;off(r)}
       away.clear();hush();fresh=true
@@ -512,10 +518,11 @@ export function createRegulars(g,scene,engine){
       if(host.only)return host.only.b
       if(quiet())return null
       const r=nearest(3)
-      return r&&Math.abs(g.pos.y-r.b.position.y)<.55&&rank(r.b.position)<Infinity?r.b:null
+      // Close enough to touch counts from any camera angle.
+      return r&&Math.abs(g.pos.y-r.b.position.y)<.55&&(rank(r.b.position)<Infinity||dist(r.b.position,g.pos)<2.3)?r.b:null
     },
     marker:()=>tag(46),hail:()=>tag(64),
-    prompt(m){const r=known(m);return (r?.mode==='hire'?'Call back ':'Talk to ')+m.name},
+    prompt:m=>call(known(m),m),
     place(m){const r=known(m);return L('নিয়মিত যাত্রী','Regular passenger')+'  /  '+(r?.stop?L(r.stop.bn,r.stop.name):g.city.district(g.pos))},
     dialogue(m,action){
       const r=known(m)
@@ -536,7 +543,7 @@ export function createRegulars(g,scene,engine){
   function prompt(){
     const r=kerbside(),speed=Math.abs(g.speed)
     if(!r||speed>7)return null
-    return ['E',speed>1.25?'Stop for '+r.c.name:(r.mode==='hire'?'Call back ':'Talk to ')+r.c.name]
+    return ['E',speed>1.25?L(r.c.bn+' · থামুন','Stop for '+r.c.name):call(r,r.c)]
   }
   function interact(){
     const r=kerbside()
@@ -581,7 +588,7 @@ export function createRegulars(g,scene,engine){
     return true
   }
   const service=job=>L('নিয়মিত যাত্রী · '+(aboard(job.regular)?.c.bn||''),'Regular passenger · '+job.guest)
-  const farewell=job=>job.regular.id==='shefali'&&!job.regular.woken?'Wake ':'Drop off '
+  const farewell=job=>job.regular.id==='shefali'&&!job.regular.woken?L('শেফালী · জাগান','Wake Shefali'):L(aboard(job.regular)?.c.bn+' · নামিয়ে দিন','Drop off '+job.guest)
   return Object.assign(host,{update,service,farewell,reset,drive,arrive,dropped,prompt,interact,objective,summary,pin,rest,canRest,say:L,
     list:()=>live()?ids.map(summary):[],
     alight(job){job.boardFor=1.2+Math.min(3.2,dist(job.vehicle.pos,job.stops[1].kerb)/2.3)},

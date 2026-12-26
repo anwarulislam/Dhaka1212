@@ -72,6 +72,25 @@ test('closing the last talk still pays, once, and counts as silence',async t=>{
   const w=await world(t);w.drive('rickshaw');board(w,'oishi','sixty','go');w.at(people.oishi.to);w.run(.1);w.transit.interact();w.run(8)
   w.talk.close();w.run(1);assert.equal(w.g.cash,560);assert.equal(w.p('oishi').line,9);w.run(5);assert.equal(w.g.cash,560);assert.equal(w.g.type,'rickshaw')
 })
+test('every button about a regular speaks the chosen language',async t=>{
+  const w=await world(t);w.g.settings.subtitle='বাংলা';w.drive('rickshaw');w.at(people.oishi.from,1);w.run(.3);assert.equal(w.transit.prompt()[1],'ঐশী · কথা বলুন')
+  w.g.speed=3;assert.equal(w.transit.prompt()[1],'ঐশী · থামুন');w.g.speed=0;w.transit.interact()
+  say(w,'sixty','go');w.run(6);w.at(people.oishi.to);w.run(.1);assert.equal(w.transit.prompt()[1],'ঐশী · নামিয়ে দিন')
+})
+test('a refused passenger remembers, taken by another rickshaw or by the passing day',async t=>{
+  for(const how of ['rival','rest']){
+    const w=await world(t);w.drive('rickshaw');w.at(people.oishi.from,1);w.run(.3);w.transit.interact();say(w,'hold');assert.ok(w.g.regulars.rivalCar(),how)
+    if(how==='rival')w.run(45);else w.run(3)
+    w.later(day);assert.ok(w.p('oishi').missed,how);assert.equal(w.g.cash,500);assert.equal(w.g.ledger.fares,0)
+    w.at(people.oishi.from,1);w.run(.3);w.transit.interact();assert.match(w.talk.scene.line[1],/Last time you wanted seventy/,how)
+  }
+})
+test('the launch gives a careful rickshaw driver time to spare',async t=>{
+  const w=await world(t);w.drive('rickshaw');board(w,'jalil','bet','deal')
+  const [,h,m]=w.transit.objective.match(/leaves (\d+):(\d+)/),left=(h*60+ +m)-w.g.clock.minute
+  // At 4 m/s, well under a rickshaw's 6.2, in real seconds at two a minute.
+  assert.ok(left*2>people.jalil.metres/4+30,left+' minutes');assert.ok(left<=300)
+})
 test('a longer road after the handshake moves the launch, never the fare',async t=>{
   const long=(a,b)=>[a,{x:a.x+1100,z:a.z},{x:a.x+1100,z:a.z+10},b]
   const stamp=async routes=>{const w=await world(t,{routes});w.drive('rickshaw');board(w,'jalil','bet','deal');const o=w.transit.objective;assert.match(o,/৳80/);return o.match(/leaves (\d+):(\d+)/).slice(1).reduce((n,v)=>n*60+ +v,0)}

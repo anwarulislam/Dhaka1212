@@ -327,7 +327,7 @@ export function createTransit(g,scene,cam){
     if(['board','alight','talk'].includes(job.state)||g.body!==job.vehicle||!near(g,job.stops[job.index]))return null
     if(Math.abs(g.speed)>1.25)return ['E','Brake at the stop']
     if(job.type==='bus')return ['E',job.state==='drop'?'End shift':'Collect fares']
-    return ['E',job.state==='drop'?(job.regular?regulars.farewell(job):'Drop off ')+job.guest:'Agree a fare']
+    return ['E',job.state==='drop'?(job.regular?regulars.farewell(job):'Drop off '+job.guest):'Agree a fare']
   }
   function interact(){
     if(link.current)return link.arrive()
