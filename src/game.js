@@ -473,7 +473,11 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       if(!driven&&metro)actors[g.persona].userData.conditions?.({dt:0,rain:g.rain,firstPerson:false})
       g.interact();if(g.heist.busy){g.speed=0;clear()}}
     if(code==='KeyB')g.call()
-    if(code==='KeyH')mixer.effect(g.type==='cycle'?'bell':'horn')
+    if(code==='KeyH'){
+      const bell=g.type==='cycle'||g.type==='rickshaw'
+      mixer.effect(bell?'bell':'horn',metro&&driven&&!bell?{type:g.type}:undefined)
+      if(metro&&driven)traffic.horn(g)
+    }
     if(code==='KeyR')g.recover()
     if(code==='KeyF'){
       if(driven)unmount(true)
@@ -536,7 +540,8 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
         g.alert('Engine flooded · Restarting…')
       }
       if(!stall)s.soaked=false
-      const response=drive(s,body,g.speed,{throttle:s.restart>g.time?0:a-b,turn,boost,brake,rain:g.rain&&!body.tyres,courier:g.persona===0,stunt:pressed('KeyX')},dt)
+      const response=drive(s,body,g.speed,{throttle:s.restart>g.time?0:a-b,turn,boost,brake,rain:g.rain&&!body.tyres,
+        courier:g.persona===0,stunt:pressed('KeyX'),urban:metro&&!g.rally?.active},dt)
       g.speed=response.speed*Math.exp(-(g.flood||0)*dt*1.9);g.yaw+=response.yaw
       driven.obj.rotation.z=s.roll
       driven.obj.rotation.x=s.pitch

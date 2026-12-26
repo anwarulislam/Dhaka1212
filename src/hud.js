@@ -57,7 +57,7 @@ export function createHud(g,scene,camera,panel){
     const flying=g.flight?.active,flight=g.flight?.state
     if($('business'))$('business').hidden=!g.city||!!flying
     $('instruments').hidden=!flight
-    const mode=flying?'flight':g.dining?.seated?'table':g.type==='cycle'?'cycle':'street'
+    const mode=flying?'flight':g.dining?.seated?'table':g.type==='cycle'?'cycle':g.city&&g.type!=='foot'&&!g.onBoat&&!g.onTrain?(g.type==='rickshaw'?'rickshaw':'drive'):'street'
     if($('touch').dataset.mode!==mode)touchControls(mode)
     if(flight){
       // g.yaw is positive towards -X. Pilots measure clockwise from north.
@@ -165,7 +165,7 @@ export function createHud(g,scene,camera,panel){
     html('prompt',visiblePrompt?'<kbd>'+prompt[0]+'</kbd>'+prompt[1]:'')
     $('prompt').classList.toggle('tap-interact',!!(g.city&&visiblePrompt&&prompt[0]==='E'))
     if(!intro&&!g.traffic?.patrol?.detained&&g.canHit&&foot&&!g.viewfinder&&(!prompt||prompt[0]==='F'))html('prompt','<kbd>J</kbd> Punch &nbsp; <kbd>K</kbd> Block')
-    const actions=g.rally?.run?.phase==='race'&&!foot?'<kbd>W A S D</kbd> Drive <kbd>Shift</kbd> Boost <kbd>E</kbd> Focus <kbd>R</kbd> Recover':foot?'<kbd>W A S D</kbd> Walk <kbd>Shift</kbd> Sprint <kbd>J</kbd> Punch <kbd>K</kbd> Block':'<kbd>W A S D</kbd> Drive <kbd>Space</kbd> Brake'
+    const actions=g.rally?.run?.phase==='race'&&!foot?'<kbd>W A S D</kbd> Drive <kbd>Shift</kbd> Boost <kbd>E</kbd> Focus <kbd>R</kbd> Recover':foot?'<kbd>W A S D</kbd> Walk <kbd>Shift</kbd> Sprint <kbd>J</kbd> Punch <kbd>K</kbd> Block':'<kbd>W A S D</kbd> Drive <kbd>Space</kbd> Brake'+(g.city?' <kbd>H</kbd> '+(g.type==='rickshaw'?'Bell':'Horn'):'')
     if(intro){
       const key=foot?'W A S D':'W'
       const travel=foot?(bn?'হাঁটুন':'Walk'):(bn?'এগিয়ে যান':'Ride on')
@@ -199,7 +199,9 @@ export function createHud(g,scene,camera,panel){
   }
   function touchControls(mode){
     $('touch').dataset.mode=mode
+    const motor={Pause:'Ⅱ',Map:'Map',Phone:'Alap',KeyC:'Cam',KeyG:'Jobs',KeyF:'F',KeyE:'E',KeyH:'Horn',Change:'1–3',KeyR:'R',Space:'Stop',ShiftLeft:'Fast'}
     const actions={
+      drive:motor,rickshaw:{...motor,KeyH:'Bell'},
       flight:{Pause:'Ⅱ',KeyC:'Cam',ShiftLeft:'Up',Space:'Down',KeyX:'Land',KeyE:'Exit',KeyR:'Reset'},
       cycle:{Pause:'Ⅱ',Map:'Map',KeyC:'Cam',ShiftLeft:'Fast',Space:'Stop',KeyH:'Bell',KeyE:'E',KeyF:'Off',Change:'1–3'},
       table:{Pause:'Ⅱ',KeyE:'E',KeyY:'Stand'},

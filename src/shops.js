@@ -493,7 +493,9 @@ export function createShops(g,scene,actors,renderer,cam){
       if(flat||!(g.bannerTime>0)&&point.z<1&&point.z>0&&Math.abs(point.x)<.89&&Math.abs(point.y)<1){
         marker.hidden=false
         marker.style.left=flat?'50%':clamp((point.x+1)*50,13,87)+'%'
-        marker.style.top=flat?'68%':clamp((1-point.y)*50,19,64)+'%'
+        // Keep the shop prompt below the route panel on a short windscreen.
+        const top=driven&&cam.aspect>1.65&&innerHeight<510&&point.x<-.18?40:19
+        marker.style.top=flat?'68%':clamp((1-point.y)*50,top,64)+'%'
         marker.classList.toggle('enter',flat)
         marker.style.setProperty('--store',s.color)
         marker.style.pointerEvents=flat||d<12&&driven?'auto':'none'

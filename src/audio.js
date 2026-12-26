@@ -75,42 +75,52 @@ export class Mixer {
     set(this.gains.folk,inGame&&game.radio===3?.58*vol:0)
     set(this.gains.city,inGame?(inside?.46:this.layer?.46:1.8)*duck:.19)
   }
-  effect(kind){
+  effect(kind,traffic){
     if(!this.ctx)return
     if(this.foley[kind]){
       const s=this.foley[kind]
       s.currentTime=0;s.volume=.75;s.play().catch(()=>{})
       return
     }
+    // Approaching vehicles sound where they are in the street. All voices
+    // still go through the game's volume and mute controls.
+    let out=this.bus
+    const level=traffic?.level??1
+    if(traffic?.pan&&this.ctx.createStereoPanner){
+      const pan=this.ctx.createStereoPanner()
+      pan.pan.value=Math.max(-1,Math.min(1,traffic.pan))
+      pan.connect(out);out=pan
+    }
     if(kind==='bell'){
       // A thumb lever strikes twice. The shell's uneven overtones decay at
       // different rates, through the same master bus as the rest of the city.
       const now=this.ctx.currentTime
-      if(now<this.nextBell)return
-      this.nextBell=now+.36
+      if(!traffic&&now<this.nextBell)return
+      if(!traffic)this.nextBell=now+.36
       for(const offset of [0,.14]){
         for(const [hz,peak,length] of [[1474,.079,.8],[1491,.039,.69],[3090,.021,.4],[4554,.014,.17]]){
           const start=now+offset,o=this.ctx.createOscillator(),gain=this.ctx.createGain()
           o.frequency.value=hz
           gain.gain.setValueAtTime(.0001,start)
-          gain.gain.exponentialRampToValueAtTime(peak*(offset?.71:1),start+.002)
+          gain.gain.exponentialRampToValueAtTime(level*peak*(offset?.71:1),start+.002)
           gain.gain.exponentialRampToValueAtTime(.0001,start+length)
-          o.connect(gain).connect(this.bus);o.start(start);o.stop(start+length)
+          o.connect(gain).connect(out);o.start(start);o.stop(start+length)
         }
       }
       return
     }
     const impact=kind==='crash',horn=kind==='horn',siren=kind==='siren'
-    const t=this.ctx.currentTime, length=impact?.27:horn?.29:siren?.54:.055
-    for(const hz of horn?[390,486]:[impact?147:siren?623:645]){
+    const tones=traffic?.type==='bus'?[223,281]:traffic?.type==='bike'?[525]:traffic?.type==='cng'?[447,535]:[390,486]
+    const t=this.ctx.currentTime,length=impact?.27:horn?(traffic?.type==='bus'?.32:level<1?.15:.29):siren?.54:.055
+    for(const hz of horn?tones:[impact?147:siren?623:645]){
       const o=this.ctx.createOscillator(),g=this.ctx.createGain()
       o.type=impact?'sawtooth':horn?'sawtooth':siren?'sine':'triangle'
       o.frequency.setValueAtTime(hz,t)
       o.frequency.exponentialRampToValueAtTime(impact?22:horn?hz*.98:siren?1047:250,t+length)
       g.gain.setValueAtTime(.0001,t)
-      g.gain.exponentialRampToValueAtTime(impact?.14:siren?.039:.036,t+.006)
+      g.gain.exponentialRampToValueAtTime(impact?.14:siren?.039:.036*level,t+.006)
       g.gain.exponentialRampToValueAtTime(.0001,t+length)
-      o.connect(g).connect(this.bus);o.start(t);o.stop(t+length)
+      o.connect(g).connect(out);o.start(t);o.stop(t+length)
     }
   }
 }

@@ -2,6 +2,8 @@
 
 Choose **Explore Dhaka** on the title screen. Press **P → City life** to open the story, visit either end of the journey or choose one of 24 activities. Press **1**, **2** or **3** on the street to switch between Rafi, Nila and Babu. In a conversation the numbers select replies instead. **Esc** backs out.
 
+See [Driving in Dhaka](dhaka-traffic.md) for stop-and-go controls, horn etiquette and how to compare traffic at different times of day.
+
 ## Lane 12: a wedding
 
 Six people live and work on Lane 12, Tatibazar. They keep the same names, faces and hours for the whole world, and each one remembers which protagonist they met.

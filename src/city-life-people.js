@@ -9,6 +9,7 @@ import {createWalker} from './streetlife-people.js'
 import {passerby,residentSlot} from './foot-talk-life.js'
 import {decalTexture} from './world.js'
 import {clamp,delta} from './routes.js'
+import {crossingState,checkCrossing} from './dhaka-crossing.js'
 
 const d2=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2
 const sqdist=(x,z,p)=>(x-p.x)**2+(z-p.z)**2
@@ -79,7 +80,7 @@ export function createCrowd(scene,city,graph,random){
     tick=pairs=0;phone.visible=false
     for(const w of people){
       w.body.visible=false;w.body.userData.engaged=false
-      w.body.userData.local=null
+      w.body.userData.local=null;w.body.userData.crossing=null
       w.relative=null
       w.path=null;w.engaged=false;w.returning=false;w.body.userData.witness=null
     }
@@ -87,7 +88,8 @@ export function createCrowd(scene,city,graph,random){
   function assign(w,p,t,sign,wait=0){
     split(w)
     shopping(w,false)
-    w.t=t;w.path=p;w.dir=sign;w.wait=wait
+    w.t=t;w.path=p;w.dir=sign;w.wait=wait;w.probeDir=0
+    w.body.userData.crossing=w.cross=p.half?crossingState():null
     w.shelter=null;w.seek=w.cover=w.shield=0;w.hurt.clear()
     w.gear(false,false,false)
     w.speed=.87+random()*.68
@@ -194,7 +196,8 @@ export function createCrowd(scene,city,graph,random){
     // Rotate the cast on every arrival, including the first three pedestrians.
     const offset=(e.id*7)%people.length
     walk.edgeId=e.id;walk.side=0
-    assign(people[offset],walk,start,-sign,g.type==='foot'?1.8:.63)
+    const onKerb=Math.min(start,walk.length-start)<walk.half
+    assign(people[offset],walk,start,-sign,g.type==='foot'&&onKerb?1.8:0)
     for(const s of [1,-1]){
       const m=e.width*.5+1.4
       const q=path(e.start.x+dz*m*sign*s,e.start.z-dx*m*sign*s,dx,dz,e.length)
@@ -240,28 +243,37 @@ export function createCrowd(scene,city,graph,random){
       return
     }
   }
-  // Reserve space for the rear of a passing vehicle. Looking ahead on
-  // both trajectories lets a pedestrian wait before entering its lane.
-  function passing(w,g){
-    const p=w.path,b=w.body.position
-    const conflict=c=>{
-      if(!c.rig.visible||d2(c.pos,b)>18*18)return false
-      const dx=-Math.sin(c.yaw),dz=-Math.cos(c.yaw)
-      const x=b.x-c.pos.x,z=b.z-c.pos.z
-      const across=x*dz-z*dx,along=x*dx+z*dz
-      const lateral=w.dir*(p.dx*dz-p.dz*dx)
-      if(across*lateral>=0)return false
-      const gap=Math.abs(across)-c.w*.5
-      if(gap>1.42)return false
-      const t=Math.max(.12,(gap-.13)/w.speed)
-      if(along< -c.l*.5-.49||along>c.l*.5+.52+Math.max(0,c.speed)*t)return false
-      if(c.stock||g.traffic.parked.includes(c)){w.dir*=-1;return true}
-      return true
+  // A pavement sometimes runs into an unrelated mapped road before the
+  // graph reaches a junction. Keep ordinary walkers on their pavement,
+  // including the outside member of a pair. Probe once per half metre.
+  function pavementEnds(w){
+    if(w.dir===w.probeDir&&Math.abs(w.t-w.probeT)<.48)return false
+    w.probeDir=w.dir;w.probeT=w.t
+    const t=clamp(w.t+.86*w.dir,0,w.path.length)
+    const road=p=>city.surface(p.x+p.dx*t,p.z+p.dz*t,.08)
+    return road(w.path)||w.relative&&road(w.relative.path)
+  }
+  function signal(w,amount){
+    const b=w.body
+    if(!w.palm){
+      const bone=name=>b.getObjectByName('right'+name)
+      w.palm={arm:bone('UpperArm'),elbow:bone('Forearm'),hand:bone('Hand'),fingers:bone('Fingers'),
+        knuckles:bone('Knuckles'),target:new T.Quaternion().setFromEuler(new T.Euler(2.96,2.18,0)),turn:new T.Quaternion()}
     }
-    return g.traffic.drivers.some(conflict)||g.traffic.cops.some(conflict)||g.traffic.parked.some(conflict)
+    // Lift one open palm, keeping the walking gait and the other arm.
+    const {arm,elbow,hand,fingers,knuckles,target,turn}=w.palm
+    arm.rotation.x+=(.76-arm.rotation.x)*amount
+    arm.rotation.z+=(.86-arm.rotation.z)*amount
+    elbow.rotation.x+=(1.04-elbow.rotation.x)*amount
+    turn.copy(arm.quaternion).multiply(elbow.quaternion).invert().multiply(target)
+    hand.quaternion.slerp(turn,amount)
+    fingers.rotation.z*=1-amount
+    knuckles.rotation.z*=1-amount
   }
   function advance(w,dt,g){
     const b=w.body,p=w.path,x=b.position.x,z=b.position.z
+    b.userData.crossing=b.userData.engaged||w.engaged||w.returning?null:w.cross
+    if(w.cross)w.cross.vx=w.cross.vz=0
     if(w.relative&&(g.rain||interrupted(w,g)||interrupted(w.relative,g)))split(w)
     if(b.userData.engaged){
       shopping(w,false)
@@ -325,7 +337,7 @@ export function createCrowd(scene,city,graph,random){
       w.shelter=awning(city,g.shops?.sites,people,w)
       w.seek=2.49+w.i*.019
     }
-    let shelterYaw
+    let shelterYaw,checking=false
     if(w.shelter){
       shelterYaw=toAwning(w,dt,rain)
       at(w)
@@ -357,25 +369,36 @@ export function createCrowd(scene,city,graph,random){
       if(w.wait<=0){
         const ahead=q=>(q.x-b.position.x)*p.dx*w.dir+(q.z-b.position.z)*p.dz*w.dir
         const beside=w.relative&&d2(g.pos,w.relative.body.position)<.98**2
-        if(((beside||d2(g.pos,b.position)<.98**2)&&ahead(g.pos)>.05)||(p.half&&passing(w,g))){
+        const hurry=rain?(w.i%3===0?1.65:1.15):
+          local.routine==='Commuting'||local.routine==='Going home'?1.28:
+          local.routine==='Shopping'||local.routine==='Meeting friends'?.76:1
+        const step=reacting&&!call?2.52:react?1.63:p.half?Math.max(.98/w.speed,hurry):hurry
+        if((beside||d2(g.pos,b.position)<.98**2)&&ahead(g.pos)>.05){
           w.wait=.35
+        }else if(!p.half&&pavementEnds(w)){
+          w.dir*=-1;w.wait=.93+w.i%4*.29
+          local.stop=undefined
+        }else if(w.cross&&!checkCrossing(w.cross,w,g,dt,w.speed*step*(1-.32*pain))){
+          if(w.cross.reverse){
+            w.dir*=-1;w.wait=.34;w.cross.scan=w.cross.held=0
+          }else{
+            checking=true;w.pace=0
+          }
         }else{
-          const hurry=rain?(w.i%3===0?1.65:1.15):
-            local.routine==='Commuting'||local.routine==='Going home'?1.28:
-            local.routine==='Shopping'||local.routine==='Meeting friends'?.76:1
           // Accelerate after a pause and shorten the last steps before
           // a turn. Cross the road at speed until reaching the kerb.
           const left=w.dir===1?p.length-w.t:w.t
           const clearance=left<.48?.21+.79*T.MathUtils.smoothstep(left,0,.48):1
           const heading=Math.atan2(-w.dir*p.dx,-w.dir*p.dz)
           const facing=T.MathUtils.smoothstep(Math.cos(b.rotation.y-heading),-.05,.93)
-          const target=clearance*facing*(reacting&&!call?2.52:react?1.63:hurry)
+          const target=clearance*facing*(w.cross?.hurry?Math.max(step,1.83/w.speed):step)
           w.pace=T.MathUtils.damp(w.pace,target,reacting||wary?12:7.3,dt)
           w.t+=w.speed*w.dir*dt*w.pace*(1-.32*pain)
         }
         if(w.t<0||w.t>p.length){
           w.dir*=-1
           w.t=clamp(w.t,0,p.length)
+          if(w.cross)w.cross.scan=w.cross.held=0
           w.wait=(p.half?9:local.routine==='Meal break'?13:local.routine==='On shift'?6:.57)+random()*3.1
         }
       }
@@ -383,7 +406,7 @@ export function createCrowd(scene,city,graph,random){
     }
     const back=w.returning
     if(w.wait>0)w.pace=0
-    let speed=w.wait<=0?w.speed:0
+    let speed=w.wait<=0&&!checking?w.speed:0
     let yaw=Math.atan2(-w.dir*p.dx,-w.dir*p.dz)
     if(back){
       // Combat displacements can leave a walker away from their route.
@@ -398,13 +421,18 @@ export function createCrowd(scene,city,graph,random){
     }else{
       b.position.copy(w.goal)
       const detour=g.cycles?.avoid?.(b.position,p)
+      if(w.cross&&dt>0){
+        w.cross.vx=(b.position.x-x)/dt;w.cross.vz=(b.position.z-z)/dt
+      }
       if(detour&&speed&&sqdist(x,z,b.position)>.000004)yaw=Math.atan2(x-b.position.x,z-b.position.z)
       if(p.half===0&&b.children[0].castShadow&&city.surface(b.position.x,b.position.z,-.02))b.position.y=0
     }
     if(shelterYaw!==undefined)yaw=shelterYaw
     else if(call)yaw=Math.atan2(x-incident.x,z-incident.z)
     else if(!speed&&w.wait>.23&&d2(g.pos,b.position)<3.1**2)yaw=Math.atan2(b.position.x-g.pos.x,b.position.z-g.pos.z)
-    const focus=delta(b.rotation.y,Math.atan2(b.position.x-g.pos.x,b.position.z-g.pos.z))
+    const glance=!back&&!call&&!wary&&w.cross&&w.wait<=0?w.cross.look:0
+    yaw+=glance*.52
+    const focus=glance?glance*1.24:delta(b.rotation.y,Math.atan2(b.position.x-g.pos.x,b.position.z-g.pos.z))
     b.rotation.y+=delta(b.rotation.y,yaw)*(1-Math.exp(-dt*7.2))
     b.children[0].castShadow=d2(g.pos,b.position)<28**2
     b.userData.travel(Math.hypot(b.position.x-x,b.position.z-z),dt,g.time+w.i,w.i*.149)
@@ -413,9 +441,10 @@ export function createCrowd(scene,city,graph,random){
     w.cover+=((wet&&w.i%3!==0?1:0)-w.cover)*k
     w.shield+=((wet&&w.i%3===0?1:0)-w.shield)*k
     w.gear(false,false,!call&&w.cover>.62)
-    if(!call&&(w.cover>.01||w.shield>.01||pain||Math.abs(focus)<1.47&&d2(g.pos,b.position)<3.6**2)){
+    if(!call&&(glance||w.cover>.01||w.shield>.01||pain||Math.abs(focus)<1.47&&d2(g.pos,b.position)<3.6**2)){
       b.userData.streetPose(g.time+w.i,w.cover,w.shield,pain,w.hurt.side,focus,wary)
     }
+    if(!back&&!call&&w.wait<=0&&w.cross?.palm>.02&&!local.bought&&!rain&&!pain&&b.children[0].castShadow)signal(w,w.cross.palm)
     if(call)recording(b,incident,g.time)
     else if(!wary&&local.bought&&w.cover<.1&&d2(g.pos,b.position)<34**2)shopping(w,true)
     else if(!p.half&&!back&&!pain&&!reacting&&!rain&&!w.shelter&&w.cover+w.shield<.05&&
