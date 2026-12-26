@@ -46,11 +46,11 @@ export const businesses = [
   ['বায়তুল আমান জামে মসজিদ', 'ঢাকা  •  স্থাপিত ১৯৪৮', '075046', 'ffdb91']
 ]
 
-export function makeAtlas(rnd) {
+export function makeAtlas(rnd, target) {
   const size = 4096
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = size
-  const g = canvas.getContext('2d')
+  const canvas = target?.canvas ?? document.createElement('canvas')
+  if(!target)canvas.width = canvas.height = size
+  const g = target?.g ?? canvas.getContext('2d')
   const tiles = Object.create(null)
   const pick = list => list[Math.floor(rnd() * list.length)]
   const rect = (x,y,w,h,c) => { g.fillStyle = c; g.fillRect(x,y,w,h) }

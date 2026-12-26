@@ -11,7 +11,7 @@ export async function load(root='.'){
   const [{readCity,places},{CELL,frontages},{design,shell,trim},{CityBlock,districtAtlas},{makeAtlas},{shopSites}]=await Promise.all(
     ['city.js','city-build-plots.js','city-build-facades.js','city-build-textures.js','arch-atlas.js','shop-stock.js'].map(at))
   const ink=new Proxy({},{get:(o,k)=>k in o?o[k]:(...args)=>
-    k==='createImageData'?{data:new Uint8ClampedArray(args[0]*args[1]*4)}:
+    k==='getImageData'?{data:[0,0,0,255]}:k==='createImageData'?{data:new Uint8ClampedArray(args[0]*args[1]*4)}:
     k==='measureText'?{width:10}:{addColorStop(){}},set:(o,k,v)=>{o[k]=v;return true}})
   const canvas=()=>({width:0,height:0,style:{},getContext:()=>ink,addEventListener(){}})
   const before=globalThis.document

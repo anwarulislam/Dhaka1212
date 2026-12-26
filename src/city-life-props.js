@@ -90,6 +90,19 @@ export function createStreetProps(scene,city,graph){
   paintDistrictProps(map,seeded(7273))
   const solid=new T.MeshLambertMaterial({map,side:T.DoubleSide,vertexColors:true})
   const leaves=new T.MeshLambertMaterial({map,side:T.DoubleSide,vertexColors:true,alphaTest:.37})
+  // A chase camera can pass through a leaf card even when the trunk is
+  // metres away. Thin only the nearest foliage pixels. Keep the street,
+  // other objects, the shadow pass and the camera's steering untouched.
+  leaves.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',`
+      float leafDepth = 1.0 / gl_FragCoord.w;
+      if (leafDepth < 3.5) {
+        float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+        if (grain >= smoothstep(1.8, 3.5, leafDepth)) discard;
+      }
+      #include <alphatest_fragment>
+    `)
+  }
   const lights=new T.MeshBasicMaterial({map,vertexColors:true,color:new T.Color(1.8,1.6,1.24)})
   const halo=decalTexture('#ffc174',.1)
   const glow=new T.PointsMaterial({map:halo,blending:T.AdditiveBlending,depthWrite:false,transparent:true,size:3.3,fog:true})

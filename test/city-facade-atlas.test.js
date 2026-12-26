@@ -13,7 +13,7 @@ import {forms} from '../src/city-facade-forms.js'
 // is the table of tiles, which is all the geometry depends on.
 function atlas(){
   const ink=new Proxy({},{get:(o,k)=>k in o?o[k]:(...args)=>
-    k==='createImageData'?{data:new Uint8ClampedArray(args[0]*args[1]*4)}:
+    k==='getImageData'?{data:[0,0,0,255]}:k==='createImageData'?{data:new Uint8ClampedArray(args[0]*args[1]*4)}:
     k==='measureText'?{width:10}:{addColorStop(){}},set:(o,k,v)=>{o[k]=v;return true}})
   const canvas=()=>({width:0,height:0,style:{},getContext:()=>ink,addEventListener(){}})
   const before=globalThis.document

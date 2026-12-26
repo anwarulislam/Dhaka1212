@@ -1,11 +1,10 @@
 import {pedestrianSpace} from './pedestrian-space.js'
 import * as T from 'three'
 import {CityBlock as Block,districtAtlas,streetMaterial} from './city-build-textures.js'
-import {makeAtlas} from './arch-atlas.js'
 import {design,shell,trim} from './city-build-facades.js'
 import {identify,loadStreetNames,makeStreetSigns} from './street-signs.js'
 import {backdropSteps,loadFootprints as loadOutlines} from './city-build-footprints.js'
-import {frontages,random} from './city-build-plots.js'
+import {frontages} from './city-build-plots.js'
 import {visibility,blockDistance,blockPlan,travelLead} from './city-build-stream.js'
 import {shopSites} from './shop-stock.js'
 export function loadFootprints(){
@@ -27,7 +26,7 @@ function dispose(mesh){
 }
 
 export function createBuildings(scene,city){
-  painted??=districtAtlas(makeAtlas(random(27512719)))
+  painted??=districtAtlas()
   const {map,tiles}=painted
   const stores=new Map()
   for(const site of shopSites(city)){

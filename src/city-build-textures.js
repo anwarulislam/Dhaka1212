@@ -1,6 +1,7 @@
 // A shared extension to the free-roam atlas. The campaign keeps its original
 // texture. No storefront or apartment ever allocates its own texture.
 import {Block} from './architecture.js'
+import {makeAtlas} from './arch-atlas.js'
 import {cityMaterial} from './arch-material.js'
 import {random} from './city-build-plots.js'
 import {paintFacades} from './city-facade-tiles.js'
@@ -80,13 +81,45 @@ export const boards=[
   ['ছক্কা ক্রিকেট একাডেমি','MIRPUR   •   TRAINING CENTRE','075145','ffeca6']
 ]
 
+// Some devices return a 2D context even when the canvas has no backing
+// pixels. Probe the far corner before doing any work or consuming the seed.
+function facadeSurface(width,height){
+  for(const scale of [1,.5,.25]){
+    const canvas=document.createElement('canvas')
+    canvas.width=width*scale;canvas.height=height*scale
+    try{
+      const g=canvas.getContext('2d')
+      if(g){
+        const x=canvas.width-1,y=canvas.height-1
+        g.fillRect(x,y,1,1)
+        const pixel=g.getImageData(x,y,1,1)
+        if(pixel?.data?.[3]===255){
+          g.clearRect(x,y,1,1)
+          if(scale!==1)g.scale(scale,scale)
+          return {canvas,g}
+        }
+      }
+    }catch{
+      // A rejected allocation can also throw when the surface is read.
+    }
+    canvas.width=canvas.height=0
+  }
+  throw Error('Not enough canvas memory for the Dhaka buildings')
+}
+
 export function districtAtlas(base){
-  const {map,tiles}=base
-  const W=4096,H=5120,canvas=document.createElement('canvas')
-  canvas.width=W;canvas.height=H
-  const g=canvas.getContext('2d'),rnd=random(345123)
+  const W=4096,H=5120,surface=facadeSurface(W,H)
+  const {canvas,g}=surface,rnd=random(345123)
   const pick=a=>a[Math.floor(rnd()*a.length)]
-  g.drawImage(map.image,0,0)
+  // Paint directly into the final surface instead of also holding a 4096²
+  // scratch canvas. All artwork and UVs keep their original logical units.
+  if(base)g.drawImage(base.map.image,0,0,W,W)
+  else{
+    g.save()
+    base=makeAtlas(random(27512719),surface)
+    g.restore()
+  }
+  const {map,tiles}=base
   for(const tile of new Set(Object.values(tiles))){
     tile[1]=1-(1-tile[1])*W/H
     tile[3]=1-(1-tile[3])*W/H
