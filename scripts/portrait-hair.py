@@ -82,7 +82,7 @@ class Cap:
         self.s, self.pole, self.volume = scalp, unit(np.array(pole, float) - scalp.centre), volume; self.crown = crown; self.scalp = [c * .62 for c in H.hexrgb(scalp.h['who']['tone'])]
         self.rand = np.random.default_rng(seed); r = self.rand
         az = np.radians(np.arange(0, 360, 1.)); need = hairline(np.degrees(az)) + ragged * (.6 * np.sin(az * 9 + seed) + .4 * np.sin(az * 23 + seed * 2))
-        self.need = need; self.split = 0
+        self.need = need; self.split = 0; self.shown = (.02, .2)
         # Find the direction whose skin point sits at the wanted height.
         el = np.radians(np.linspace(-70, 88, 160)); D = np.stack([np.sin(az)[:, None] * np.cos(el), np.repeat(np.sin(el)[None], len(az), 0), np.cos(az)[:, None] * np.cos(el)], -1)
         yy = scalp.at(D)[..., 1]; idx = np.argmax(yy >= need[:, None], 1); self.edge = D[np.arange(len(az)), idx]
@@ -125,11 +125,13 @@ def cap_mesh(cap, nu, nv, colour, name='cap', strands=170):
     U2, T2 = np.meshgrid(np.arange(nu * 4 + 1) / (nu * 4), np.linspace(0, 1, nv * 3) ** 1.15); hp = cap.at(U2.ravel(), T2.ravel()); hf = grid_faces(nu * 4 + 1, nv * 3)
     g, hg = H.place(p, cap.s.form), H.place(hp, cap.s.form); c = H.place(cap.s.centre[None], cap.s.form)[0]
     f, hf = face_out(g, f, c), face_out(hg, hf, c); n = k.carry(hg, hf, vertex_normals(hg, hf), g)
-    root = smooth(0, .12, t); shade = (.62 + .38 * root) * (.93 + .15 * cap.clump(u, t))
+    root = smooth(0, .12, t)
+    if cap.split: root = np.maximum(root, .9 * smooth(.3, .1, abs((u + .5) % 1 - .5) * 360 / cap.split))
+    shade = (.62 + .38 * root) * (.93 + .15 * cap.clump(u, t))
     rgb = np.array(colour)[None] * shade[:, None]
     if cap.split:
         # Scalp shows along the part.
-        w = abs((u + .5) % 1 - .5) * 360 / cap.split; line = smooth(.012, .002, t) * smooth(.02, .2, w) * smooth(1.04, .96, w); rgb = rgb * (1 - line)[:, None] + np.array(cap.scalp) * line[:, None]
+        w = abs((u + .5) % 1 - .5) * 360 / cap.split; line = smooth(.012, .002, t) * smooth(*cap.shown, w) * smooth(1.04, .96, w); rgb = rgb * (1 - line)[:, None] + np.array(cap.scalp) * line[:, None]
     return Chunk(name, 'groom', 'head', g, f, n, rgb, np.stack([u * strands / 64, t * .98], 1))
 
 def ribbon(points, width, colour, seed, out, strands=None, taper=True):
@@ -152,17 +154,19 @@ def ribbons(name, items, form, joint='head', kind='groom', weight=None):
 
 def vary(colour, r, lo=.72, hi=1.32): return np.array(colour) * (lo + (hi - lo) * r.random() ** 1.6)
 
-def swept(cap, colour, count, seed, lift=(1.0, 2.6), width=(5, 13), steps=9, us=None, length=(.35, .8), bend=.02):
+def swept(cap, colour, count, seed, lift=(1.0, 2.6), width=(5, 13), steps=9, us=None, length=(.35, .8), bend=.02, wave=(0., 0.), grey=0., light=(150, 145, 138), first=.62):
     """Ribbons that travel with the cap towards its pole."""
     r = np.random.default_rng(seed); items = []
     for i in range(count):
-        u = us(r) if us else r.random(); t0 = r.random() ** 1.7 * .62; L = mix(*length, r.random()); t1 = min(.985, t0 + L); t = np.linspace(t0, t1, steps)
+        u = us(r) if us else r.random(); t0 = r.random() ** 1.7 * first; L = mix(*length, r.random()); t1 = min(.985, t0 + L); t = np.linspace(t0, t1, steps)
         uu = u + bend * (r.random() - .5) * np.sin(np.linspace(0, 1, steps) * pi); e = mix(*lift, r.random())
         rise = e * np.sin(np.linspace(.12, 1, steps) * pi * .8)
-        pts = cap.at(uu, t, rise); items.append(ribbon(pts, mix(*width, r.random() ** 1.5), vary(colour, r), int(r.integers(1, 1e6)), pts - cap.s.centre))
+        if wave[0]: ph = r.random() * 6.28; w = np.sin(np.linspace(0, 1, steps) * wave[1] * mix(.7, 1.3, r.random()) + ph); uu = uu + wave[0] * .0035 * w * (1 - smooth(.35, .8, t)); rise = rise + wave[0] * .55 * (1 + np.cos(np.linspace(0, 1, steps) * wave[1] + ph))
+        pale = r.random() < grey; tone = light if pale else colour
+        pts = cap.at(uu, t, rise); items.append(ribbon(pts, mix(*width, r.random() ** 1.5) * (.45 if pale else 1), vary(tone, r), int(r.integers(1, 1e6)), pts - cap.s.centre))
     return items
 
-def fringe(cap, colour, seed, reach=5.5, inside=.075, n=150, pitch=.62, skip=0.):
+def fringe(cap, colour, seed, reach=7.5, inside=.075, n=150, pitch=.62, skip=0.):
     """A strip of single fine hairs astride the hairline. Each column is one hair with its own length,
     so the edge between skin and hair thins out instead of stopping."""
     r = np.random.default_rng(seed); items = []; u0 = cap.split / 360 * .93 if cap.split else 0
@@ -227,11 +231,11 @@ def brows(h, colour):
         items = []; m = 13; q = np.linspace(0, 1, m); x, y, hgt = brow_line(who, form, q); y = y + s * .3 * who['skew']
         for j, (lo_, hi_, tone) in enumerate(((-.62, .2, .92), (-.36, .52, 1.), (-.08, .74, 1.1))):
             lean = mix(1.4, 8.6, smooth(-.05, .75, q)) * (.75 + .1 * j); P = []
-            for e, back in ((lo_, 0.), (hi_, 1.)):
+            for e, back in ((lo_, 0.), ((lo_ + hi_) / 2, .5), (hi_, 1.)):
                 yy = y + e * hgt - back * lean * .22 * q; xx = x + lean * (back - .4); P.append(np.array([(a, b, (z(s * a, b) or 10) + .3 + .4 * back + .1 * j) for a, b in zip(xx, yy)]))
-            p = np.concatenate(P) * np.array([s, 1, 1]); f = np.array([(i, i + 1, i + m) for i in range(m - 1)] + [(i + 1, i + m + 1, i + m) for i in range(m - 1)])
-            n = np.tile([0., .15, 1.], (2 * m, 1)) + np.stack([s * np.tile(q, 2) * .8, np.zeros(2 * m), np.zeros(2 * m)], 1); cols = x / .52 + 90 * j + 7
-            uv = np.concatenate([np.stack([cols, np.full(m, 2.)], 1), np.stack([cols, np.full(m, 3.)], 1)]); items.append((p, f, unit(n), np.tile(np.array(colour, float) * tone, (2 * m, 1)), uv))
+            p = np.concatenate(P) * np.array([s, 1, 1]); f = np.array([(b * m + i, b * m + i + 1, b * m + i + m) for b in range(2) for i in range(m - 1)] + [(b * m + i + 1, b * m + i + m + 1, b * m + i + m) for b in range(2) for i in range(m - 1)])
+            n = np.tile([0., .15, 1.], (3 * m, 1)) + np.stack([s * np.tile(q, 3) * .8, np.zeros(3 * m), np.zeros(3 * m)], 1); cols = x / .52 + 90 * j + 7
+            uv = np.concatenate([np.stack([cols, np.full(m, v)], 1) for v in (2., 2.5, 3.)]); items.append((p, f, unit(n), np.tile(np.array(colour, float) * tone, (3 * m, 1)), uv))
         out.append(ribbons('brow', items, form, 'browL' if s > 0 else 'browR', 'hair'))
     return out
 def aperture(h, s):
@@ -247,10 +251,10 @@ def aperture(h, s):
             store.append((dx, ey + sign * y - .4))
     return np.array(up), np.array(low)
 def lashes(h, colour=(24, 16, 13)):
-    form = h['form']; F = cast.FRAME[form]; woman = form == cast.WOMAN; out = []; r = F['globe']; front = skin_front(h)
+    form = h['form']; F = cast.FRAME[form]; woman = form == cast.WOMAN; out = []; r = F['globe']; front = skin_front(h); colour = colour if woman else (46, 33, 27)
     for s in (-1, 1):
         up, low = aperture(h, s)
-        for which, edge, reach in (('lid', up, 6.4 if woman else 4.2), ('lowerLid', low, 2.9 if woman else 1.9)):
+        for which, edge, reach in (('lid', up, 5.6 if woman else 3.0), ('lowerLid', low, 2.2 if woman else 1.1)):
             pick = np.linspace(2 if which == 'lid' else 6, 23, 13); dx = np.interp(pick, np.arange(25), edge[:, 0]); y = np.interp(pick, np.arange(25), np.convolve(np.pad(edge[:, 1], 1, 'edge'), [.25, .5, .25], 'valid'))
             q = np.linspace(0, 1, 13); sg = 1 if which == 'lid' else -1; zz = np.sqrt(np.maximum(0, r * r - dx ** 2 - (y - F['eye_y']) ** 2))
             # In front of whichever is nearer, the globe or the skin of the lid.
@@ -275,6 +279,7 @@ def lids(h):
     return out
 
 BLACK = (17, 13, 12)
+SOLID = ('cap', 'bun', 'curtain', 'tail', 'braid', 'tupi')
 WOMANS = [(0, 63), (22, 60), (40, 50), (54, 27), (66, 8), (78, 9), (90, 24), (104, 22), (118, -2), (135, -34), (158, -54), (180, -58)]
 def low_bun(h, colour=BLACK, part=0., seed=8, wisps=True, back=84):
     """Parted, combed flat over the ears and wound at the nape."""
@@ -289,13 +294,153 @@ def low_bun(h, colour=BLACK, part=0., seed=8, wisps=True, back=84):
     h['cap'] = cap
     return [body, ribbons('strands', items, h['form'])] + coil(h['form'], (0, -12, -163), colour, seed + 5)
 
+MENS = [(0, 63), (16, 64), (30, 57), (42, 56), (50, 46), (58, 33), (64, 16), (68, -4), (73, -21), (80, -19), (87, 14), (102, 23), (116, 6), (134, -24), (158, -48), (180, -53)]
+HIGH = [(0, 74), (14, 75), (26, 76), (36, 64), (44, 55), (52, 44), (59, 30), (65, 13), (69, -4), (74, -19), (81, -17), (88, 14), (102, 23), (116, 6), (134, -24), (158, -48), (180, -53)]
+def mens(h, colour=BLACK, seed=1, line=MENS, part=None, top=9., side=3., nape=2.2, quiff=0., pole=(0, 74, -150), count=150, width=(3.5, 9.5), lift=(.8, 2.6), wave=(0, 0), length=(.3, .7), grey=0., light=(150, 145, 138), nu=64, nv=14, crown=2.4, fine=1.):
+    """Short hair by its depth on top, at the sides and at the nape."""
+    s = Scalp(h)
+    def volume(u, t, base):
+        up = smooth(24, 88, base[..., 1]); back = smooth(-70, -130, base[..., 2]) * smooth(30, -20, base[..., 1]); front = smooth(-75, 5, base[..., 2]) * up
+        v = mix(mix(side, nape, back), top, up) + quiff * front
+        if part: w = abs((np.asarray(u) + .5) % 1 - .5) * 360 / 30; v = v * (1 - .62 * smooth(1.25, .75, w) * smooth(.22, .0, t))
+        return .8 + v * smooth(0, .15, t)
+    cap = Cap(s, rim(line), pole, volume, seed, crown=crown, part=part); h['cap'] = cap
+    body = cap_mesh(cap, nu, nv, colour, strands=190); items = swept(cap, colour, count, seed + 1, lift=lift, width=width, length=length, wave=wave, grey=grey, light=light, bend=.03, steps=11 if wave[0] > 2 else 8) + fringe(cap, colour, seed + 2, reach=5. * fine, inside=.09, n=110)
+    return [body], items
+def finish(h, bodies, items, extra=()): return bodies + [ribbons('strands', items, h['form'])] + list(extra)
+def forelock(cap, u, t, colour, seed, drop, aside, forward=9., width=6., steps=11, curl=2.6, rise=5.):
+    """A lock that leaves the crown and falls over the forehead."""
+    r = np.random.default_rng(seed); q = np.linspace(0, 1, steps); root = cap.at(np.array([u]), np.array([t]), -1.)[0]; ph = r.random() * 6.28
+    pts = root + np.stack([aside * q + curl * np.sin(q * 6.5 + ph) * q, rise * np.sin(np.minimum(1, q * 1.7) * pi) - drop * q ** 1.7, forward * np.sin(np.minimum(1, q * 1.25) * pi * .62) + curl * .5 * np.cos(q * 6 + ph) * q], 1)
+    d = pts - cap.s.centre; R = cap.s.radius(d) + 1.4 + 1.6 * r.random(); L = np.linalg.norm(d, axis=1); low = L < R; pts[low] = cap.s.centre + unit(d[low]) * R[low][:, None]
+    return ribbon(pts, width, vary(colour, r, .85, 1.35), int(r.integers(1, 1e6)), pts - cap.s.centre)
+def waves(h, colour=BLACK, seed=3):
+    """Rafi: thick, slightly long and never quite combed."""
+    b, items = mens(h, colour, seed, part=(24, 70), top=15., side=6.5, nape=6.5, quiff=5., count=190, width=(4, 13), lift=(1.2, 4.6), wave=(4.2, 9.), length=(.3, .75)); cap = h['cap']; r = np.random.default_rng(seed + 9)
+    for i in range(30):
+        # Mostly to one side of the part, a few to the other.
+        big = i < 23; u = (1 - r.random() * .10) if big else r.random() * .055; items.append(forelock(cap, u % 1, .10 + .2 * r.random(), colour, seed * 31 + i, mix(10, 30, r.random()), (-1 if big else 1) * mix(8, 34, r.random()), mix(8, 14, r.random()), mix(2.5, 8.5, r.random() ** 1.5), curl=mix(1.5, 4., r.random()), rise=mix(3, 8, r.random())))
+    return finish(h, b, items)
+def crop(h, colour=BLACK, seed=4, **kw): b, i = mens(h, colour, seed, **{**dict(top=6., side=2., nape=1.3, quiff=.6, count=170, width=(2.2, 5.5), lift=(.6, 2.6), length=(.10, .22), wave=(1.2, 5)), **kw}); return finish(h, b, i)
+def sweep(h, colour=BLACK, seed=5, **kw):
+    """Long on top and brushed up and back from the forehead, close at the sides."""
+    b, i = mens(h, colour, seed, **{**dict(top=14., side=2.2, nape=1.8, quiff=12., count=170, width=(3.5, 11), lift=(.8, 3.6), length=(.4, .85), wave=(1.8, 5), pole=(0, 60, -152), crown=3.4), **kw}); return finish(h, b, i)
+def side_part(h, colour=BLACK, seed=6, x=26, **kw): b, i = mens(h, colour, seed, **{**dict(part=(x, 74), top=9.5, side=3.2, nape=2.4, quiff=4., count=150, wave=(1.1, 4)), **kw}); return finish(h, b, i)
+
+def curtain(h, colour, seed, length, volume=8., tuck=8., count=120, nu=52, nv=18, part=0., grey=0., light=(150, 145, 138)):
+    """Hair worn down: from the part over the crown, past the ears and straight to `length` (sculpt height)."""
+    s = Scalp(h); form = h['form']; r = np.random.default_rng(seed); out = []; k1 = .52
+    def lock(side, v, t, lift=0.):
+        v, t = np.broadcast_arrays(np.asarray(v, float), np.asarray(t, float)); q = np.clip(t / k1, 0, 1); el = np.radians(mix(80, 2, q ** 1.05)); edge = np.interp(q, [0, .25, .5, .75, 1.], [4, 13, 30, 56, 70]); az = np.radians(mix(edge, 180, v)) * side
+        d = np.stack([np.sin(az) * np.cos(el) + part / 100 * (1 - q), np.sin(el), np.cos(az) * np.cos(el)], -1); vol = volume * smooth(0, .35, q) + 1.6 + lift + 1.1 * np.sin(v * 23 + 3 * t + side) * smooth(.1, .5, t); p = s.at(d, vol)
+        f = np.clip((t - k1) / (1 - k1), 0, 1); end = length + 7 * np.sin(v * 9 + side) + 4 * np.sin(v * 31); y = p[..., 1] + (end - p[..., 1]) * f
+        flat = np.stack([np.sin(az), np.zeros_like(az), np.cos(az)], -1); wave = 1.5 * np.sin(v * 17 + f * 6) * f; o = p + flat * (4.5 * np.sin(f * pi * .8) - tuck * f ** 2.4 + wave)[..., None]; o[..., 1] = y
+        return o
+    for side in (1, -1):
+        def grid(a, b): V, T = np.meshgrid(np.linspace(0, 1, a + 1), np.linspace(0, 1, b)); return V.ravel(), T.ravel(), grid_faces(a + 1, b)
+        v, t, f = grid(nu // 2, nv); v2, t2, f2 = grid(nu * 2, nv * 3); p, hp = H.place(lock(side, v, t), form), H.place(lock(side, v2, t2), form); c = H.place(np.array([[0, 0, -66.]]), form)[0]; f, f2 = face_out(p, f, c), face_out(hp, f2, c)
+        n = k.carry(hp, f2, vertex_normals(hp, f2), p); rgb = np.array(colour)[None] * (.72 + .22 * np.sin(v * 40 + t * 3) * .5 + .2 * smooth(0, .3, t))[:, None]; out.append(Chunk('curtain', 'groom', 'head', p, f, n, rgb, np.stack([v * 1.4 + (side > 0), t * .98], 1)))
+        items = []
+        for i in range(count // 2):
+            v0 = r.random() ** 1.4; t0 = r.random() ** 1.5 * .7; q = np.linspace(t0, min(1.02, t0 + mix(.35, .8, r.random())), 10); pts = lock(side, v0 + .02 * np.sin(q * 5 + r.random() * 6) * r.random(), q, mix(.8, 3.2, r.random())); mid = pts * 0; mid[:, 1] = pts[:, 1]; mid[:, 2] = -66
+            items.append(ribbon(pts, mix(4, 12, r.random() ** 1.5), vary(light if r.random() < grey else colour, r), int(r.integers(1, 1e6)), pts - mid + np.array([0, 1, 0]) * smooth(.4, 0, q)[:, None] * 40))
+        # Ends thin out strand by strand.
+        m = nu; vv = np.linspace(0, 1, m + 1); rows = [lock(side, vv, np.full(m + 1, a), .6) for a in (.86, .95, 1.)]; tip = rows[-1] + np.array([0, -9., 0]); P = np.concatenate(rows + [tip]); F = np.array([(j * (m + 1) + i, j * (m + 1) + i + 1, (j + 1) * (m + 1) + i) for j in range(3) for i in range(m)] + [(j * (m + 1) + i + 1, (j + 1) * (m + 1) + i + 1, (j + 1) * (m + 1) + i) for j in range(3) for i in range(m)])
+        run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(rows[-1], axis=0), axis=1))] / .7; uv = np.concatenate([np.stack([run, np.full(m + 1, q)], 1) for q in (2.12, 2.4, 2.66, 3.)]); mid = P * [0, 1, 0] + [0, 0, -66]; items.append((P, F, unit(P - mid), np.tile(np.array(colour, float) * .95, (len(P), 1)), uv)); out.append(ribbons('strands', items, form))
+    return out
+def follow(chunks, form, top=-84, low=-128):
+    """Long hair settles on the shoulders: below the jaw it follows the chest."""
+    for c in chunks: y = H.unplace(c.p, form)[:, 1]; c.weight = smooth(top, low, y) * .85
+    return chunks
+def parted(h, colour, seed, pole=(0, -10, -150), part=0., back=84, volume=(4.4, 2.6), count=96, **kw):
+    s = Scalp(h)
+    def vol(u, t, base): w = abs((np.asarray(u) + .5) % 1 - .5); line = smooth(30 / 360, 24 / 360, w) * smooth(0, 6 / 360, w); return mix(1.2, .7, line) + smooth(0, mix(.2, .13, line), t) * (volume[0] + volume[1] * smooth(.2, .6, t)) - 1.6 * smooth(.72, 1., t)
+    cap = Cap(s, rim(WOMANS), pole, vol, seed, part=(part, back)); h['cap'] = cap
+    return cap, [cap_mesh(cap, 76, 15, colour)], swept(cap, colour, count, seed + 1, lift=(.7, 2.), bend=.012, **kw) + fringe(cap, colour, seed + 2)
+def bob(h, colour=BLACK, seed=11, length=-84, part=14., **kw):
+    s = Scalp(h); cap = Cap(s, rim(WOMANS), (0, 40, -160), lambda u, t, b: 1. + 1.4 * smooth(0, .2, t), seed, part=(part, 80)); h['cap'] = cap; cap.shown = (.42, .6)
+    return [cap_mesh(cap, 84, 10, colour), ribbons('strands', fringe(cap, colour, seed + 2), h['form'])] + curtain(h, colour, seed + 3, length, part=part, **kw)
+def rope(path, radius, colour, seed, form, joint='head', twist=3, turns=9., nu=18, nv=60, flat=.72, name='braid', taper=.45):
+    """Three strands crossing over one another down a path."""
+    path = np.array(path, float); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
+    def at(t): return np.stack([np.interp(t * d[-1], d, path[:, i]) for i in range(3)], -1)
+    P, F, C, U, base = [], [], [], [], 0
+    for s in range(twist):
+        t = np.linspace(0, 1, nv); a = t * turns * 2 * pi / 2 + s * 2 * pi / twist; R = radius * (1 - taper * t) ; c = at(t) + np.stack([np.sin(a) * R * .78, 0 * t, np.sin(2 * a) * R * .34], 1); tan = unit(np.gradient(c, axis=0)); e = unit(np.cross(tan, np.array([0, 0, 1.]))); g = np.cross(e, tan); r = R * .62 * smooth(0, .03, t) * mix(1., .55, smooth(.93, 1., t))
+        th = np.arange(8) / 8 * 2 * pi; ring = c[:, None] + e[:, None] * (np.cos(th)[None] * r[:, None])[..., None] + g[:, None] * (np.sin(th)[None] * r[:, None] * flat)[..., None]; P.append(ring.reshape(-1, 3)); F += [(base + j * 8 + i, base + j * 8 + (i + 1) % 8, base + (j + 1) * 8 + i) for j in range(nv - 1) for i in range(8)] + [(base + j * 8 + (i + 1) % 8, base + (j + 1) * 8 + (i + 1) % 8, base + (j + 1) * 8 + i) for j in range(nv - 1) for i in range(8)]
+        q = np.tile(th, nv); C.append(np.array(colour)[None] * (.78 + .3 * np.sin(np.repeat(a, 8) * 2 + q))[:, None]); U.append(np.stack([q / 6.28 * .3 + s * .31, np.repeat(t, 8) * .98], 1)); base += nv * 8
+    p = np.concatenate(P); f = np.array(F); g = H.place(p, form); n = vertex_normals(g, f); mid = H.place(at(np.tile(np.repeat(np.linspace(0, 1, nv), 8), twist)), form)
+    if np.einsum('ij,ij->i', n, g - mid).sum() < 0: f = f[:, ::-1]; n = -n
+    return Chunk(name, 'groom', joint, g, f, n, np.concatenate(C), np.concatenate(U))
+def braid(h, colour=BLACK, seed=12):
+    """A beni: combed back and plaited down the spine."""
+    cap, body, items = parted(h, colour, seed, pole=(0, -44, -140), back=82); path = [(0, -30, -146), (0, -56, -166), (0, -96, -176), (0, -150, -196), (1, -220, -205), (3, -300, -206), (4, -372, -203)]
+    b = rope(path, 15., colour, seed, h['form'], turns=11.); r = np.random.default_rng(seed + 4); tail = [ribbon(np.array([(4 + a * q, -366 - 46 * q, -203 + 3 * np.sin(q * 3 + a)) for q in np.linspace(0, 1, 6)]), 7, vary(colour, r), int(r.integers(1, 1e6)), np.array([(a * .2, 0, -1.)] * 6)) for a in np.linspace(-9, 9, 7)]
+    y = H.unplace(b.p, h['form'])[:, 1]; b.weight = smooth(-66, -118, y); t = ribbons('strands', tail, h['form']); t.weight = np.ones(len(t.p)); s = ribbons('strands', items, h['form']); s.weight = np.zeros(len(s.p)); body[0].weight = np.zeros(len(body[0].p))
+    for i, (side, u, L, w) in enumerate([(-1, .775, 88, 3.4), (-1, .76, 62, 2.2), (1, .228, 60, 2.4)]): items.append(wisp(cap, side, u, colour, seed * 9 + i, L, w))
+    s = ribbons('strands', items, h['form']); s.weight = np.zeros(len(s.p)); return body + [s, b, t]
+def ponytail(h, colour=BLACK, seed=13):
+    cap, body, items = parted(h, colour, seed, pole=(0, -26, -150), part=10, back=70, volume=(4.8, 3.)); form = h['form']; r = np.random.default_rng(seed + 5); out = []
+    def tail(u, t, lift=0.):
+        a = np.asarray(u) * 2 * pi; t = np.asarray(t, float); w = (9 + 17 * np.sin(np.minimum(1, t * 1.6) * pi * .5) - 21 * t ** 3) + lift; mid = np.stack([5 * np.sin(5 * t), -26 - 236 * t ** 1.08 + 12 * np.sin(t * pi) * (t < 1), -156 - 34 * np.sin(np.minimum(1, t * 2.2) * pi * .5) - 22 * t], -1); w = w * (1 + .10 * np.sin(5 * a + 4 * t)); return mid + np.stack([np.cos(a) * w * 1.1, np.zeros_like(w), np.sin(a) * w * .8], -1)
+    U, T = np.meshgrid(np.arange(17) / 16, np.linspace(0, 1, 16)); u, t = U.ravel(), T.ravel(); p = H.place(tail(u, t), form); f = grid_faces(17, 16); n = vertex_normals(p, f); mid = H.place(tail(u, t) * 0 + np.repeat(tail(np.arange(16) / 16, np.linspace(0, 1, 16)[:, None]).mean(1), 17, 0), form)
+    if np.einsum('ij,ij->i', n, p - mid).sum() < 0: f = f[:, ::-1]; n = -n
+    c = Chunk('tail', 'groom', 'tie', p, f, n, np.array(colour)[None] * (.8 + .2 * np.sin(5 * u * 2 * pi + 4 * t))[:, None], np.stack([u * 1.2, t * .98], 1)); c.weight = smooth(.22, .62, t); locks = []; ws = []
+    for i in range(46): t0 = r.random() * .55; q = np.linspace(t0, min(1.07, t0 + mix(.4, .8, r.random())), 9); a = r.random(); pts = tail(a + .05 * np.sin(q * 5 + i), np.minimum(q, 1.05), mix(.5, 3, r.random())); m = tail(np.arange(8) / 8, np.minimum(q, 1.)[:, None]).mean(1); locks.append(ribbon(pts, mix(4, 10, r.random()), vary(colour, r), int(r.integers(1, 1e6)), pts - m)); ws.append(np.tile(smooth(.22, .62, q), 2))
+    l = ribbons('strands', locks, form, 'tie'); l.weight = np.concatenate(ws); band = rope([(-1, -24, -160), (0, -33, -170)], 13, (110, 26, 38), 1, form, 'tie', twist=1, turns=.2, nv=4, name='band', taper=0); band.kind = 'cloth'; band.weight = np.zeros(len(band.p)); return body + [ribbons('strands', items, form), c, l, band]
+
+# Beards ------------------------------------------------------------------
+def beard(h, colour, seed, length=lambda th: 6., rows=7, spread=88., light=None, grey=0., moustache=True, side=1., out=.42, pitch=.62, n=76, rough=2.6):
+    """Rows of short hairs from the jaw line to the throat, each row lying over the next."""
+    who, form = h['who'], h['form']; F = cast.FRAME[form]; r = np.random.default_rng(seed); v = H.unplace(h['hi'][0], form); t = k.tree(v, h['hi'][1]); c = np.array([0, F['lip'] - 2, -34.]); items = []
+    def cast_ray(d): hit = t.ray_cast(Vector(c + np.array(d) * 160), Vector(-np.array(d)), 200)[0]; return np.array(hit) if hit is not None else c + np.array(d) * 60
+    th = np.radians(np.linspace(-spread, spread, n + 1)); a = np.degrees(abs(th)); top = np.interp(a, [0, 14, 26, 40, 55, 70, 88], [-20, -16, -2, 3, 12, 22, 30]) * side
+    for j in range(rows):
+        q = j / max(1, rows - 1); el = np.radians(mix(top, np.interp(a, [0, 30, 60, 88], [-58, -56, -44, -24]), q) + rough * (r.random(n + 1) * 2 - 1)); d = np.stack([np.sin(th) * np.cos(el), np.sin(el), np.cos(th) * np.cos(el)], 1); P = np.array([cast_ray(x) for x in d]); N = unit(P - c); L = np.array([length(x) for x in a]) * (.55 + .45 * np.sin(min(1., q * 1.6 + .25) * pi / 2)) * (.72 + .5 * r.random(n + 1)) * smooth(spread + 2, spread - 14, a)
+        fall = unit(np.array([0, -1., .10])[None] + N * out * np.array([1, .3, 1])); root = P - N * .3; mid = root + fall * (L * .5)[:, None] + N * (1.5 + .7 * q); tip = root + fall * L[:, None] + N * (.9 + .12 * L[:, None]); p = np.concatenate([root, mid, tip]); m = n + 1
+        f = np.array([(b * m + i, b * m + i + 1, (b + 1) * m + i) for b in range(2) for i in range(n)] + [(b * m + i + 1, (b + 1) * m + i + 1, (b + 1) * m + i) for b in range(2) for i in range(n)]); run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))] / pitch + 500 * j
+        tone = np.array(colour, float)[None] * (.8 + .4 * r.random((m, 1)))
+        if light is not None: g = r.random((m, 1)) < grey; tone = np.where(g, np.array(light, float)[None] * (.85 + .3 * r.random((m, 1))), tone)
+        items.append((p, f, unit(np.tile(N, (3, 1)) + [0, -.15, 0]), np.tile(tone, (3, 1)), np.concatenate([np.stack([run, np.full(m, z)], 1) for z in (2.1, 2.5, 3.)])))
+    chunks = [ribbons('beard', items, form, 'jaw', 'hair')]
+    if moustache: chunks.append(whiskers(h, colour, seed + 1, light=light, grey=grey))
+    return chunks
+def whiskers(h, colour, seed, thick=1., light=None, grey=0., reach=27.):
+    who, form = h['who'], h['form']; F = cast.FRAME[form]; z = skin_front(h); r = np.random.default_rng(seed); items = []; n = 46
+    for layer in range(3):
+        x = np.linspace(-reach, reach, n + 1); a = abs(x); y0 = F['lip'] + 12.6 - 2.2 * layer + 1.6 * smooth(0, 6, a) - .0105 * a ** 2 + .5 * np.sin(x * .6 + layer * 2); L = (7. - .7 * layer) * thick * (.62 + .6 * r.random(n + 1)) * smooth(reach + 1, reach - 7, a) * mix(.75, 1., smooth(0, 5, a))
+        root = np.array([(i, j, (z(i, j) or 18) - .2) for i, j in zip(x, y0)]); lean = np.sign(x) * .55 * smooth(0, 9, a); tip = root + np.stack([lean * L, -L, .8 + .22 * L], 1); mid = (root + tip) / 2 + [0, .2, 1.3]; P = np.concatenate([root, mid, tip]); m = n + 1; f = np.array([(b * m + i, b * m + i + 1, (b + 1) * m + i) for b in range(2) for i in range(n)] + [(b * m + i + 1, (b + 1) * m + i + 1, (b + 1) * m + i) for b in range(2) for i in range(n)])
+        tone = np.array(colour, float)[None] * (.8 + .4 * r.random((m, 1)))
+        if light is not None: g = r.random((m, 1)) < grey; tone = np.where(g, np.array(light, float)[None], tone)
+        items.append((P, f, unit(np.stack([np.tile(x / 40, 3), np.zeros(3 * m), np.ones(3 * m)], 1)), np.tile(tone, (3, 1)), np.concatenate([np.stack([(x + 40) / .58 + 90 * layer, np.full(m, q)], 1) for q in (2.3, 2.62, 3.)])))
+    return ribbons('beard', items, form, 'head', 'hair')
+
+# Headwear ----------------------------------------------------------------
+def tupi(h, colour=(226, 219, 203), band=(191, 170, 126)):
+    """The white prayer cap: a soft upright band and a flat, stitched crown."""
+    s = Scalp(h); form = h['form']; nu = 56; az = np.arange(nu + 1) / nu * 2 * pi; dirs = np.stack([np.sin(az), np.zeros(nu + 1), np.cos(az)], 1); c = np.array([0, 0, -70.]); rows = []
+    base = 60 + 4 * np.cos(az) - 12 * smooth(.2, -1., np.cos(az))
+    def outline(y): return np.array([np.hypot(*(s.at(unit(np.array([d[0], (y_ - 28) / 85, d[2]])), 0.)[[0, 2]] - [0, -70.])) for d, y_ in zip(dirs, y)])
+    # Walls lean in with the skull, then a soft crown closes over it.
+    r0 = outline(np.full(nu + 1, 58.)) + 3.4; top = 112.; prof = [(0, .992, 0), (.02, 1.010, 0), (.13, 1.008, 0), (.15, .998, 0), (.45, .975, 0), (.72, .938, 0), (.90, .895, 0), (1., .845, 0), (1.05, .74, 0), (1.10, .56, 0), (1.135, .32, 0), (1.15, .02, 0)]
+    for q, w, _ in prof: y = mix(base, top, min(q, 1.)) + max(0, q - 1) * 92; rows.append(np.stack([dirs[:, 0] * r0 * w, y, -70 + dirs[:, 2] * r0 * w], 1))
+    P = np.concatenate(rows); f = grid_faces(nu + 1, len(prof)); g = H.place(P, form); f = face_out(g, f, H.place(np.array([[0, 70., -70.]]), form)[0]); n = vertex_normals(g, f)
+    for j in range(len(prof)): a, b = j * (nu + 1), j * (nu + 1) + nu; m = unit(n[a] + n[b]); n[a] = n[b] = m
+    U = np.tile(az / 6.28, len(prof)); V = np.repeat([q for q, _, _ in prof], nu + 1); stitch = (np.sin(U * 6.28 * 28) * np.sin(V * 34) > .55) * (V > .16) * (V < 1.); edge = (V < .14); rgb = np.where(edge[:, None], np.array(band, float), np.array(colour, float)) * (1 - .10 * stitch)[:, None] * (.92 + .08 * smooth(0, .3, V))[:, None]
+    c_ = Chunk('tupi', 'cloth', 'head', g, f, n, rgb, np.stack([U * 4, V], 1)); return [c_]
+
 def shade_hair(h, chunks, extra=()):
     """Darken hair where the head, the ears or other hair closes over it."""
-    trees = [k.tree(*h['hi'][:2])] + [k.tree(c.p, c.f) for c in chunks if c.name in ('cap', 'bun')] + list(extra)
+    trees = [k.tree(*h['hi'][:2])] + [k.tree(c.p, c.f) for c in chunks if c.name in SOLID] + list(extra)
     for c in chunks:
         a = k.occlusion(c.p + c.n * .0008, c.n, trees, .03); c.rgb = c.rgb * (.4 + .6 * a)[:, None]
     return chunks
+def bury(h, depth=3.4):
+    """Lower the scalp a little under the hair, so that no coarse triangle of it breaks through."""
+    c = h['cap'].s.centre; v = H.unplace(h['p'], h['form']); d = v - c; w = smooth(.80, 1., h['hairline']); v = v - unit(d) * (depth * w)[:, None]
+    h['p'] = H.place(v, h['form']); h['ob'].data.vertices.foreach_set('co', h['p'].astype(np.float32).ravel()); h['ob'].data.update()
 def scalp_tint(h):
     """How much of the scalp shows root colour: everything under the cap."""
+    if h.get('cap') is None: return None
     v = H.unplace(h['p'], h['form']); cap = h['cap']; d = unit(v - cap.s.centre); az = np.degrees(np.arctan2(d[:, 0], d[:, 2])); need = np.interp(az % 360, np.arange(360), cap.need, period=360)
-    return smooth(-3.5, 4.5, v[:, 1] - need) * (np.linalg.norm(v - cap.s.centre, axis=1) < cap.s.radius(d) + 3)
+    return smooth(-7., 4.5, v[:, 1] - need) * (np.linalg.norm(v - cap.s.centre, axis=1) < cap.s.radius(d) + 3)

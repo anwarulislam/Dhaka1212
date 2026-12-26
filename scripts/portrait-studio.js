@@ -32,7 +32,7 @@ function actor(who,close){
   if(roster[who]){
     const c=roster[who]
     b=createWalker(c.look[0],{campus:true,senior:c.senior})
-    b.userData.setTailoring(c.look[1]);b.userData.setOutfit(c.look[2]);b.userData.detail(close)
+    b.userData.setTailoring(c.look[1]);b.userData.setOutfit(c.look[2]);b.userData.detail?.(close)
   }else if(heroes.some(h=>who.startsWith(h))){
     // rafi, rafi/2 for a haircut, rafi/2/1 for a haircut and a garment.
     const [name,hair=0,cut=0]=who.split('/')
@@ -41,7 +41,7 @@ function actor(who,close){
   }else if(who.startsWith('keeper'))b=createWalker(+who.slice(6),{portrait:true})
   else{
     b=createWalker(+who.replace(/\D/g,''),{campus:who.startsWith('campus')})
-    b.userData.detail(close)
+    b.userData.detail?.(close)
   }
   b.visible=false;scene.add(b)
   actors.set(key,b)
@@ -52,14 +52,19 @@ const count=b=>b.children[0].geometry.index.count/3
 const views={
   front:{at:[0,.0,1.0],look:[0,-.09,0],fov:28},
   quarter:{at:[.62,.02,.78],look:[0,-.09,0],fov:28},
+  top:{at:[.0,.52,.42],look:[0,.05,.06],fov:26},
+  brow:{at:[.03,.05,.42],look:[0,.03,0],fov:26},
   side:{at:[1.0,.02,0],look:[0,-.09,.03],fov:28},
   back:{at:[-.5,.05,-.88],look:[0,-.1,0],fov:28},
   face:{at:[.09,.0,.56],look:[0,-.035,0],fov:25},
-  eyes:{at:[.05,.0,.3],look:[0,-.01,-.02],fov:22},
-  mouth:{at:[.03,-.06,.26],look:[0,-.066,-.04],fov:20},
+  eyes:{at:[.05,.0,.3],look:[0,-.01,-.02],fov:32},
+  mouth:{at:[.05,-.06,.34],look:[0,-.066,-.02],fov:28},
   talk:{at:[0,.022,1.32],look:[0,-.18,0],fov:42},
   bust:{at:[.5,.05,1.4],look:[0,-.27,0],fov:30},
   bustback:{at:[-.6,.12,-1.4],look:[0,-.27,0],fov:30},
+  cuff:{at:[.75,-.42,.7],look:[.2,-.62,0],fov:20},
+  shoulder:{at:[.62,.12,.75],look:[.13,-.2,0],fov:22},
+  nose:{at:[.1,-.03,.3],look:[.01,-.045,-.02],fov:16},
   hand:{at:[.55,-.62,.62],look:[.2,-.84,.02],fov:22},
   full:{at:[.9,-.25,3.0],look:[0,-.76,0],fov:36},
   fullback:{at:[-1.1,-.2,-2.9],look:[0,-.76,0],fov:36},
@@ -88,6 +93,14 @@ window.sheet=async({cells,cols=4,w=480,h=600,wire=false,light='day',time=1.2})=>
   const info=[]
   for(const {who,close=true} of cells)actor(who,close)
   await window.artReady()
+  // One mesh changes over per frame. Wait until everybody has.
+  const cast=[...new Set(cells.map(c=>actor(c.who,c.close??true)))]
+  for(let calm=0,k=0;calm<cast.length+4&&k<600;k++,calm++){
+    const before=cast.map(b=>b.children[0].geometry)
+    for(const b of cast)b.userData.idle(time+k/60)
+    if(cast.some((b,i)=>b.children[0].geometry!==before[i]))calm=0
+    await new Promise(requestAnimationFrame)
+  }
   for(const [i,cell] of cells.entries()){
     const {who,view='front',pose='idle',close=true,wait=0}=cell,b=actor(who,close),v=views[view]
     const mesh=b.children[0]

@@ -91,7 +91,7 @@ def sculpt(who, v, f):
     push((g('bag') + .5 * age), blob(a - ex, y + 10.8, 12, 3.2) * front)
     fold = a - 17.5 - .36 * (ala + 3 - y)
     crease = np.exp(-(fold / 2.7) ** 2) * smooth(ala + 9, ala - 3, y) * smooth(lip - 15, lip + 4, y) * smooth(2, 13, z)
-    push(-(.35 + 1.5 * age), crease)
+    push(-(.35 + 1.0 * age), crease)
     push(.35 + 1.05 * age, np.exp(-((fold - 6.5) / 5) ** 2) * smooth(ala + 10, ala - 4, y) * smooth(lip - 16, lip + 6, y) * smooth(0, 12, z))
     push(-1.6 * age, blob(a - 50, y - (lip - 8), 11, 17) * smooth(-40, -10, z))
     q = v + out
@@ -162,13 +162,16 @@ def paint(who, v0, v, n, light, hairline, seed):
     tint((.62, .52, .50), margin * aperture)
     if who['kajal']: tint((.22, .19, .19), margin * aperture * who['kajal'] * (.75 + .25 * (dy < 0)))
     age = who['age']
-    lines = np.exp(-((y0 - 27 - .05 * a0) / .9) ** 2) + np.exp(-((y0 - 35 - .03 * a0) / .9) ** 2) + np.exp(-((y0 - 43) / .9) ** 2)
-    tint((.80, .74, .72), np.clip(lines, 0, 1) * smooth(40, 20, a0) * front * age * .8)
+    lines = np.exp(-((y0 - 27 - .05 * a0) / 2.4) ** 2) + np.exp(-((y0 - 36 - .03 * a0) / 2.4) ** 2)
+    tint((.80, .74, .72), np.clip(lines, 0, 1) * smooth(40, 20, a0) * front * age * .22)
     fold = a0 - 17.5 - .36 * (F['ala'] + 3 - y0)
     tint((.80, .73, .71), np.exp(-(fold / 1.9) ** 2) * smooth(F['ala'] + 6, F['ala'] - 4, y0) * smooth(F['lip'] - 13, F['lip'] + 2, y0) * smooth(4, 13, z0) * (.22 + .75 * age))
+    if who['scar']:
+        # A healed cut across one cheek, paler than the skin round it.
+        t = (x0 + 45) / 13; line = np.exp(-((y0 + 20.5 - 9.2 * t * .72) / .95) ** 2) * smooth(1.2, .95, abs(t)) * front; tint((1.24, 1.17, 1.15), line); tint((.84, .74, .70), np.exp(-((y0 + 22.4 - 9.2 * t * .72) / 1.0) ** 2) * smooth(1.2, .95, abs(t)) * front * .8)
     if who['beard']:
         m = beard_mask(a0, y0, z0, d, who['form']) * who['beard']
-        grey = np.array([88, 82, 78]) * who['grey'] + np.array([34, 28, 25]) * (1 - who['grey'])
+        grey = np.array([124, 117, 110]) * who['grey'] + np.array([34, 28, 25]) * (1 - who['grey'])
         m = m * (1 + .18 * noise(p, seed + 9, 3.1)); m = np.clip(m, 0, .93)[:, None]
         c = c * (1 - m) + (c * .2 + grey * .8) * m
     # Scalp takes the colour of the roots above it.
@@ -203,17 +206,15 @@ def rim_loop(p, f):
         while i in left: left.discard(i); loop.append(i); i = step[i]
         if len(loop) > len(best): best = loop
     return np.array(best)
-BUST = {  # height, half width, half depth, middle: neck, trapezius, collarbones, top of the chest
-    cast.WOMAN: [(1.468, .0555, .0560, -.0135), (1.450, .0600, .0580, -.0125), (1.434, .0720, .0610, -.0105), (1.418, .0960, .0680, -.0085), (1.400, .1220, .0790, -.0080), (1.376, .1380, .0900, -.0080), (1.345, .1450, .1010, -.0090)],
-    cast.MAN: [(1.468, .0610, .0620, -.0135), (1.450, .0660, .0640, -.0125), (1.434, .0820, .0670, -.0100), (1.418, .1130, .0750, -.0080), (1.400, .1440, .0880, -.0080), (1.376, .1620, .1000, -.0080), (1.345, .1700, .1100, -.0080)],
-    cast.LARGE: [(1.468, .0700, .0680, -.0135), (1.450, .0760, .0700, -.0125), (1.434, .0950, .0740, -.0100), (1.418, .1300, .0830, -.0080), (1.400, .1640, .0980, -.0080), (1.376, .1840, .1120, -.0080), (1.345, .1930, .1240, -.0080)],
-}
-def add_bust(p, f, form):
+BUST = cast.BUST
+# An open shirt shows more of the chest than any other collar.
+CHEST = [(1.32, .199, .128, -.005), (1.27, .1945, .1355, -.008), (1.22, .188, .1335, -.008), (1.19, .184, .131, -.008)]
+def add_bust(p, f, form, open_=False):
     """Continue the neck into collarbones and shoulders, so no seam shows above any collar."""
-    loop = rim_loop(p, f); L = p[loop]; prof = np.array(BUST[form]); steps = 16; w = {cast.WOMAN: .912, cast.MAN: 1., cast.LARGE: 1.13}[form]
+    loop = rim_loop(p, f); L = p[loop]; prof = np.array(BUST[form] + (CHEST if open_ else [])); steps = 27 if open_ else 16; w = {cast.WOMAN: .912, cast.MAN: 1., cast.LARGE: 1.13}[form]
     c0 = np.array([0, L[:, 1].mean(), (L[:, 2].max() + L[:, 2].min()) / 2]); ang = np.arctan2(L[:, 0], -(L[:, 2] - c0[2])); r0 = np.hypot(L[:, 0], L[:, 2] - c0[2]); rows = []; s, c = np.sin(ang), np.cos(ang)
     for i in range(1, steps + 1):
-        t = i / steps; y = mix(1.474, 1.345, t); rx, rz, cz = (np.interp(-y, -prof[:, 0], prof[:, j]) for j in (1, 2, 3)); ease = smooth(0, .3, t)
+        t = i / 16; y = 1.474 - .129 * t if t <= 1 else 1.345 - .15 * (t - 1) / .6875; t = min(t, 1); rx, rz, cz = (np.interp(-y, -prof[:, 0], prof[:, j]) for j in (1, 2, 3)); ease = smooth(0, .3, t)
         # A squarer outline over the shoulders than round the neck.
         q = mix(1., .82, smooth(.3, .8, t)); ux, uz = np.sign(s) * abs(s) ** q * rx, np.sign(c) * abs(c) ** q * rz
         x = mix(r0 * s, ux, ease); z = mix(L[:, 2], cz - uz, ease); yy = mix(L[:, 1], y, smooth(0, .45, t)) + .012 * smooth(.25, .6, t) * abs(s) ** 2 * smooth(1.1, .5, t)
@@ -243,7 +244,7 @@ def build_head(id, budget=7800):
     bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=co, plane_no=no, clear_inner=True)
     bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm.to_mesh(ob.data); bm.free()
     p, f = k.coords(ob), k.triangles(ob); raw = np.stack([k.read(ob, a) for a in ('x0', 'y0', 'z0')], 1); bpy.data.objects.remove(ob)
-    p, f, base = add_bust(p, f, form); raw = np.concatenate([raw, unplace(p[base:], form)])
+    p, f, base = add_bust(p, f, form, id == 2); raw = np.concatenate([raw, unplace(p[base:], form)])
     # Ease the join between the sculpted neck and its continuation.
     near = np.exp(-((p[:, 1] - (F['eye'][0] + level * F_[1] * .001)) / .012) ** 2); p = k.relax(p, f, 6, .5, 1 - near)
     ob = k.make(f'head{id}', p, f)
@@ -263,8 +264,11 @@ def split_neck(h):
     """The neck belongs with the clothes: a helmet or the first-person view hides the head, never the throat."""
     ob = h['ob']; p, f = k.coords(ob), k.triangles(ob); F = cast.FRAME[h['form']]; q = p[f].mean(1)
     up = (q[:, 1] - F['eye'][0]) / (F['scale'][1] * .001) - .10 * (q[:, 2] - F['eye'][1]) / (F['scale'][2] * .001) > h['level'] + 14
+    # No collar in the wardrobe opens wider than this.
+    show = (q[:, 1] > 1.384) & (abs(q[:, 0]) < (.092 if h['form'] == cast.WOMAN else .098 if h['form'] == cast.MAN else .112))
+    if h['id'] == 2: show |= (abs(np.arctan2(q[:, 0], -(q[:, 2] + .004))) < .50 * smooth(1.235, 1.43, q[:, 1]) + .14) & (q[:, 1] > 1.21)
     parts = []
-    for name, pick in (('skin', up), ('neck', ~up)):
+    for name, pick in (('skin', up), ('neck', ~up & show)):
         used = np.unique(f[pick]); where = np.full(len(p), -1); where[used] = np.arange(len(used)); o = k.make(f"{h['id']:02d} {name}", p[used], where[f[pick]])
         for a in ('nx', 'ny', 'nz', 'r', 'g', 'b', 'seam'): k.attribute(o, a, k.read(ob, a)[used])
         o['part'] = name; o['kind'] = 'skin'; o['joint'] = 'face'; o['pack'] = f"face-{h['id']}"; parts.append(o)
