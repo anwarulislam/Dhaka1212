@@ -1,3 +1,4 @@
+import {prepareVehicle} from './vehicles.js'
 import {demandAt} from './line-demand.js'
 import {createBusNetwork} from './bus-network.js'
 import {AdditiveBlending} from 'three'
@@ -16,6 +17,13 @@ import {createPatrol} from './city-patrol.js'
 
 const colors=[0xdde0d6,0x752820,0x30465d,0xe4dad1,0xa7b8b9,0x242433,0xe6ac52,0xd1bd98]
 const mix=['cng','bike','sedan','rickshaw','sedan','bus','cng','bike','sedan','bike','rickshaw','sedan']
+// What stands at the kerb in each quarter, in the order it fills up.
+const curbside={
+  gulshan:['sedan','bike','sedan','sedan','sedan','cng','bike'],
+  mirpur:['bus','bike','cng','sedan','rickshaw','bus','bike'],
+  old:['rickshaw','bike','cng','rickshaw','cng','bike','sedan'],
+  central:['sedan','bike','cng','rickshaw','sedan','bus','bike']
+}
 const speeds={bus:8.4,cng:8.1,sedan:12,bike:11.8,rickshaw:3.5}
 const d2=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2
 const choose=(list,rng)=>list[Math.floor(rng()*list.length)]
@@ -256,6 +264,12 @@ export function createCityLife(scene,city){
       return
     }
   }
+  // Curb vehicles are detailed from the start, but stay hidden until 73 m.
+  // Have each kind this quarter parks ready before its first one is needed.
+  function stock(){
+    const types=curbside[quarter]??curbside.central
+    for(let i=0;i<types.length;i++)if(!prepareVehicle(types[(retire+i)%types.length],-1))return
+  }
   // A small pool of fully drivable curb vehicles follows the populated
   // area. A vehicle actually left by the player stays where they parked it.
   function fillParking(g,fresh){
@@ -271,10 +285,7 @@ export function createCityLife(scene,city){
       }
     }
     if(!bounds.length)return
-    const types=quarter==='gulshan'?['sedan','bike','sedan','sedan','sedan','cng','bike']
-      :quarter==='mirpur'?['bus','bike','cng','sedan','rickshaw','bus','bike']
-      :quarter==='old'?['rickshaw','bike','cng','rickshaw','cng','bike','sedan']
-      :['sedan','bike','cng','rickshaw','sedan','bus','bike']
+    const types=curbside[quarter]??curbside.central
     let count=parked.filter(c=>c.stock).length
     for(let k=0;count<types.length&&k<52;k++){
       const edge=fresh&&k<3?bounds[k%bounds.length]:choose(bounds,rng)
@@ -478,6 +489,7 @@ export function createCityLife(scene,city){
       fillParking(g,jump)
       props.rebuild(p,bounds)
     }
+    stock()
     last.x=p.x;last.z=p.z
     props.light(g)
     crowd.update(dt,g,bounds,jump)

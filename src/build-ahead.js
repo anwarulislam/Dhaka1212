@@ -15,10 +15,11 @@ let frame=0,last=-Infinity
 export const underway=()=>performance.now()-last<250
 
 // Ask again on every frame that still wants the result. `begin` returns a
-// generator that stores what it made.
+// generator that stores what it made. Urgency is true for somebody waiting,
+// false for somebody on the way and -1 for what can be done any time.
 export function ahead(key,begin,urgent=false){
   let job=jobs.get(key)
-  if(!job)jobs.set(key,job={begin,steps:null,urgent:false,since:frame})
+  if(!job)jobs.set(key,job={begin,steps:null,urgent,since:frame})
   job.asked=frame
   job.urgent=urgent
 }
@@ -39,14 +40,14 @@ export function work(calm=2,pressed=4.5){
   for(const [key,job] of jobs)if(frame-job.asked>90)jobs.delete(key)
   while(jobs.size){
     let next,name
-    for(const [key,job] of jobs)if(!next||job.urgent&&!next.urgent||job.urgent===next.urgent&&job.since<next.since){next=job;name=key}
+    for(const [key,job] of jobs)if(!next||job.urgent>next.urgent||+job.urgent===+next.urgent&&job.since<next.since){next=job;name=key}
     // A failed builder leaves the queue, and its error is reported as usual.
     let done=true
     try{
       next.steps??=next.begin()
       done=next.steps.next().done
     }finally{if(done)jobs.delete(name)}
-    if(performance.now()-start>=(next.urgent?pressed:calm))return
+    if(performance.now()-start>=(next.urgent>0?pressed:calm))return
   }
 }
 export const waiting=()=>jobs.size

@@ -2,7 +2,7 @@ import {busShell,installBus} from './vehicle-bus.js'
 import {transportArt} from './vehicle-livery.js'
 import {cabinGlass} from './vehicle-finish.js'
 import {autoDetails,carvedCab,threeWheelerCab} from './vehicle-public.js'
-import {createWalker} from './streetlife-people.js'
+import {createWalker,prepareBody} from './streetlife-people.js'
 import {sportsSedan,cabinDriver,steeringWheel,lowerCabin} from './vehicle-sedan.js'
 import {ambulance,vanMarkings} from './vehicle-ambulance.js'
 import * as THREE from 'three';
@@ -786,6 +786,7 @@ function* pilotShape(key,type,hero) {
   } else riderCache.set(key,motion(geo,tuck));
 }
 
+const drivers={rickshaw:6,cng:10}
 // A two-link inverse kinematics solve pins the pedaler's shoes to the crank.
 // Bone names come from the same anatomical rig as the on-foot cast.
 function seatedDriver(sprung,pedal) {
@@ -831,7 +832,7 @@ function seatedDriver(sprung,pedal) {
     })
     pose(phase)
   }
-  change(pedal?6:10)
+  change(drivers[pedal?'rickshaw':'cng'])
   return {change,pose,show(on){actor.visible=on},dress(source){borrowLook(actor,source)}}
 }
 
@@ -938,7 +939,7 @@ export function prepareVehicle(type,urgent=false){
   if(!library.has(key))ahead('vehicle '+key,()=>assembly(key,type,type==='police'?0x20556e:BODY,true),urgent);
   else if(rider&&!riderCache.has(rider))ahead('rider '+rider,()=>pilotShape(rider,'rafi',true),urgent);
   else if(crew!==null&&!driverCache.has(crew))ahead('driver '+crew,()=>wheelShape(crew),urgent);
-  else return true;
+  else return !(type in drivers)||prepareBody(drivers[type],urgent);
   return false;
 }
 

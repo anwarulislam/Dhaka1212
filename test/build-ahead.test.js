@@ -174,3 +174,19 @@ test('a bus far down the road waits for its boards, one within reach never does'
   for(frames=0;!street.visible;frames++)d.detailAt({x:0,z:0})
   assert.equal(frames,41)
 })
+
+test('kerbside vehicles wait behind everybody who is on the way, and bring their driver',()=>{
+  const log=[],job=name=>function*(){for(let i=0;i<2;i++){log.push(name);yield}}
+  tick()
+  ahead('idle',job('idle'),-1);ahead('soon',job('soon'));ahead('now',job('now'),true)
+  for(let i=0;i<9;i++)tick()
+  assert.deepEqual(log,['now','now','soon','soon','idle','idle'])
+  for(const type of ['cng','rickshaw']){
+    until(()=>prepareVehicle(type,-1))
+    const {geometry}=createWalker(type==='cng'?10:6).children[0]
+    let driver
+    createVehicle(type,0x2a597d,true).traverse(o=>{if(o.name.startsWith('Driver'))driver=o})
+    assert.equal(driver.children[0].geometry,geometry)
+  }
+  assert.equal(waiting(),0)
+})

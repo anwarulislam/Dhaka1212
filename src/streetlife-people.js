@@ -186,6 +186,12 @@ function person(key,make){
   return rush(key)?cache.get(key):store(key,complete(make()))
 }
 function* draft(key,make){store(key,yield* make())}
+// The street body of somebody about to be created, such as a CNG driver.
+export function prepareBody(index,urgent){
+  if(cache.has(index)||!underway())return true
+  ahead(index,()=>draft(index,()=>body(index,false)),urgent)
+  return false
+}
 
 // Meshes are shared, and riders borrow them from walkers. Count who wears
 // each one, so a replaced mesh leaves the GPU with its last wearer.
