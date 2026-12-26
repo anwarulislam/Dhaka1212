@@ -10,6 +10,8 @@ An original crime game with an open map of Dhaka and a separate fictional story 
 
 Choose **Explore Dhaka** and look for **Jui** beside the parked bike. She’s getting married on Lane 12 tomorrow evening, and there is something wrong with the cards. Six neighbours run the wedding, with your help or without it, and remember who turned up. **P → Lane 12** shows where they all are.
 
+Look up as you ride from Tatibazar to Gulshan. The new streets mix shuttered shops, shaded verandas, brick screens and planted terraces across [18 building styles](docs/dhaka-architecture-progress.md).
+
 For the earlier story, choose **P → City life → New Market**. Press **M** inside and find **Rupa**. The stitch you choose changes who you look for at Terminal 3. The same phone screen tracks 24 activities around Dhaka.
 
 See the [Living City guide](docs/living-city.md) for the wedding, the stories, clothes, vehicles, assignments and saves. The [shop guide](docs/shops-and-produce.md) covers all 270 mapped doors and a fruit route from Kawran Bazar to a restaurant table. The hosted game and older downloads may differ from this checkout.

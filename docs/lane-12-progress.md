@@ -1,7 +1,6 @@
 # Lane 12 · 0.17 working record
 
-Restart point for the 0.17 build. The agreed scope is in `tmp/coordination/commission.md` (local, ignored by git).
-Branch `feature/living-stories-017`, baseline 9635548, plus the friendship repair 73329b6. Local commits only. No pushes, deployments, external services or paid APIs.
+Developed on `feature/living-stories-017` from 9635548 with the friendship repair in 73329b6. The [player guide](living-city.md) explains how to meet the family and play through the wedding.
 
 ## Status
 
@@ -67,6 +66,13 @@ Frame cost against 0.16 on the same 90 m route, uncapped, 1280 × 720, Apple sil
 | 17:00, ordinary day | 4.5–4.8 / 5.6–5.8 ms | 4.6–4.8 / 5.7–5.9 ms | 46 → 47 |
 | 19:30, full wedding | 4.7–4.8 / 5.9 ms | 5.2 / 6.2–6.3 ms | 44 → 46 |
 | 19:30, wedding, Performance | 2.7 / 3.6 ms | 3.0 / 3.7 ms | 29 → 27 |
+
+## Integration review
+
+- The road choices and clues persist when the real date changes during a trip. Older saves use the original wedding date to recover the route.
+- Esc hangs up a road call or leaves the kitchen. Pressing P, M or L during a call keeps the call open. Players can ring Hannan again and resume the same trip.
+- Tea guests stay animated after a cancellation. A new meeting cannot point at a previous guest or replace an active delivery route.
+- The Property page identifies Jui and Ratul if they move into the completed house.
 
 ## Known limits
 
