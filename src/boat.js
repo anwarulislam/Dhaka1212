@@ -434,6 +434,7 @@ export function createRiverRun(scene) {
   }
   function frame(dt,keys,cam) {
     if(!root.visible)return state
+    for(const driver of drivers)if(driver.visible)driver.userData.refreshArt()
     // Keep hull collisions and checkpoint tests independent of frame rate.
     const steps=Math.max(1,Math.ceil(dt*80))
     for(let i=0;i<steps&&dt>0&&state.result==='running';i++)physics(dt/steps,keys)

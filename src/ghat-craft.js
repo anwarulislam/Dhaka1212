@@ -148,6 +148,7 @@ export function makeCraft(scene,cam,cruise){
     if(goal)goal.group.visible=trip.racing
   }
   function frame(dt,p,keys){
+    for(const driver of drivers)if(driver.visible)driver.userData.refreshArt()
     const {elapsed:t,view}=p,power=Math.min(1,Math.abs(p.speed)/(cruise?6.7:21))
     const roll=.014*Math.sin(t*1.94)+(p.steer||0)*power*.19
     boat.position.set(p.x,-.035+.038*Math.sin(t*2.9)+.064*power,p.z)
