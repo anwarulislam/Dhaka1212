@@ -92,19 +92,26 @@ export function courier(b){
 // The shirt collar stands just clear of the neck, then folds down over
 // the shoulders. Trace the button placket, pockets and topstitching along
 // the actual shirt surface, including its creases and chest profile.
-function dressShirt(b,{shirt,id,w,campus},at){
+function dressShirt(b,{shirt,id,w,campus,wear,fit},at){
   const seam=(fn,r,c,n=15)=>b.path(Array.from({length:n+1},(_,i)=>fn(i/n)),r,c,4)
   const band=(u,v)=>{
     const a=.31+(TAU-.62)*u
+    if(wear)return fit.stand(wear?.13+(TAU-.26)*u:a,v,{top:1.486})
     const lower=at(a,1.451,.004)
     const upper=[.078*w*sin(a),1.488-.009*cos(a),-.009-.076*cos(a)]
     return lower.map((p,i)=>mix(p,upper[i],v))
   }
   b.dye=campus?2:0
-  b.grid(46,8,(u,v)=>b.point(...band(u,v),shade(shirt,.78+.12*v)))
-  seam(t=>band(t,1),.002,shade(shirt,.84),46)
+  const move=b.fit
+  if(wear)b.fit=null
+  b.grid(46,wear?4:8,(u,v)=>b.point(...band(u,v),shade(shirt,.78+.12*v)))
+  seam(t=>band(t,1),wear?.0013:.002,shade(shirt,.84),46)
   for(const s of [-1,1]){
-    const flap=(u,v)=>{
+    // Folded all the way round, long at the points and short at the back.
+    const flap=wear?(u,v)=>{
+      const a=s*mix(.13,PI,u),top=fit.stand(a,1,{top:1.487,gap:.0095}),tip=Math.exp(-u*9),low=fit.fall(a+s*.24*tip,.010+.050*tip,.007),k=sin(v*PI)*.0055
+      return [mix(top[0],low[0],v)+sin(a)*k,mix(top[1],low[1],v)+k*.7,mix(top[2],low[2],v)-cos(a)*k]
+    }:(u,v)=>{
       const edge=band(s===1?u*.213:1-u*.213,1)
       const fold=at(s*(.222+u*.823),1.369+.086*Math.sqrt(u),.012)
       return [mix(edge[0],fold[0],v)+s*.008*sin(v*PI),mix(edge[1],fold[1],v),
@@ -114,8 +121,11 @@ function dressShirt(b,{shirt,id,w,campus},at){
     seam(t=>flap(.009,t),.0016,shade(shirt,.78))
     seam(t=>flap(t,.99),.0017,shade(shirt,.72),20)
     seam(t=>flap(t,.951),.00085,shade(shirt,1.24),20)
+    b.fit=move
     seam(t=>at(.068*s,.933+t*.497,.007),.00114,shade(shirt,.87),24)
+    if(wear)b.fit=null
   }
+  b.fit=move
   const pocket=(u,v)=>at(.298+u*.511,1.191+.108*v-.014*(1-v)*sin(u*PI),.008+.004*sin(u*PI))
   b.grid(10,12,(u,v)=>b.point(...pocket(u,v),shade(shirt,.78+.186*v+.053*sin(u*PI))))
   seam(t=>pocket(t,1),.0026,shade(shirt,.85))
@@ -138,7 +148,7 @@ function dressShirt(b,{shirt,id,w,campus},at){
 
 // Small details make a repeated passer-by read as a different profession.
 export function streetwear(b,look,at){
-  const {id,woman,tone,shirt}=look
+  const {id,woman,shirt}=look
   b.kind=cloth
   if(!woman){
     const buttonUp=[3,5,9,13].includes(id)
@@ -155,10 +165,22 @@ export function streetwear(b,look,at){
       }
       for(let i=0;i<5;i++)b.oval(...at(0,1.076+i*.057,.013),.0049,.005,.0034,0xf3e4d4,5)
     }else{
+      if(look.wear){
+        // A ribbed edge, sewn to the neck opening.
+        const {fit}=b
+        b.fit=null
+        b.path(Array.from({length:41},(_,i)=>look.fit.stand(i/40*TAU,.12,{out:.001})),.0042,shade(shirt,.8),6)
+        b.fit=fit
+        return bag(b,look)
+      }
       const top=Array.from({length:15},(_,i)=>at((i/14-.5)*2.45,1.448-.021*sin(i/14*PI),.007))
       b.path(top,.007,shade(shirt,.64),4)
     }
   }
+  bag(b,look)
+}
+function bag(b,look){
+  const {id,woman,tone}=look
   if([4,6,7,9,13].includes(id)){
     // Cross-body school/work bag. A low-poly version for the street LOD.
     const s=id%2?1:-1

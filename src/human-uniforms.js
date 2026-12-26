@@ -65,9 +65,11 @@ export function uniform(b,look,body){
   }
   const mandarin=(color,trim)=>{
     b.kind=cloth
-    const band=(a,t,r=0)=>[sin(a)*(.085-.011*t+r),1.442+.046*t+.008*sin(a)**2,-.01-cos(a)*(.086-.016*t+r)]
-    b.grid(48,7,(u,v)=>b.point(...band(.08+u*(TAU-.16),v),shade(color,.89+.1*v)))
-    edge(t=>band(.08+t*(TAU-.16),1,.001),.0021,trim,38)
+    const move=b.fit,band=(a,t,r=0)=>look.wear?look.fit.stand(a,t,{out:r}):[sin(a)*(.085-.011*t+r),1.442+.046*t+.008*sin(a)**2,-.01-cos(a)*(.086-.016*t+r)]
+    if(look.wear)b.fit=null
+    b.grid(48,look.wear?4:7,(u,v)=>b.point(...band(.08+u*(TAU-.16),v),shade(color,.89+.1*v)))
+    edge(t=>band(.08+t*(TAU-.16),1,.001),look.wear?.0014:.0021,trim,38)
+    b.fit=move
     for(const s of signs)edge(t=>body(s*.073,1.451-t*.234,.006),.00158,trim)
     for(let i=0;i<4;i++)button(0,1.425-.059*i,trim)
   }
@@ -83,12 +85,16 @@ export function uniform(b,look,body){
     // Bridge shoulder cloth to the neck with a sewn, rounded edge.
     const collar=(u,t)=>{
       const a=TAU*u
+      if(look.wear)return look.fit.stand(a,t,{top:1.466,gap:.0100})
       const bottom=body(a,1.438,.002)
       const top=[.069*w*sin(a),1.469-.009*cos(a),-.012-.068*cos(a)]
       return bottom.map((v,i)=>mix(v,top[i],t))
     }
-    b.grid(45,5,(u,v)=>b.point(...collar(u,v),shade(shirt,.907+.064*cos(8*v))))
-    edge(t=>collar(t,1),.0025,shade(shirt,.83),40)
+    const move=b.fit
+    if(look.wear)b.fit=null
+    b.grid(45,look.wear?3:5,(u,v)=>b.point(...collar(u,v),shade(shirt,.907+.064*cos(8*v))))
+    edge(t=>collar(t,1),look.wear?.0017:.0025,shade(shirt,.83),40)
+    b.fit=move
   }
   if(id===12){
     mandarin(shirt,gold)

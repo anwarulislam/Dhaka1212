@@ -18,27 +18,32 @@ export function cutCloth(look){
 
 // Mandarin collar, covered placket and piping share the torso surface
 // function, so the same tailoring works on both builds and in every pose.
-export function panjabi(b,{trim,band,edge,formal,woman,w},at){
+export function panjabi(b,{trim,band,edge,formal,woman,w,wear,fit},at){
   b.joint=1
   b.kind=cloth
   const stitch=(fn,col,r=.0018,n=20)=>b.path(Array.from({length:n+1},(_,i)=>fn(i/n)),r,col,4)
   const collar=(u,v)=>{
     const a=.08+u*(TAU-.16),f=cos(a)
+    if(wear)return fit.stand(a,v)
     return [sin(a)*mix(.102*w,.078*w,v),1.452+.046*v-.009*f,-.009-f*mix(.083,.077,v)]
   }
+  const move=b.fit
+  if(wear)b.fit=null
   b.grid(48,4,(u,v)=>b.point(...collar(u,v),shade(band,.87+.19*v)))
-  for(const h of [.15,.85,.99])stitch(u=>collar(u,h),h===.85?edge:trim,.0017,44)
+  for(const h of [.15,.85,.99])stitch(u=>collar(u,h),h===.85?edge:trim,wear?.0013:.0017,44)
+  b.fit=move
   const end=formal?.951:1.158
   const placket=(u,v)=>{
-    const y=mix(end,1.459,v)
+    const y=mix(end,wear?fit.neck(0)[1]+.003:1.459,v)
     const a=(u-.5)*(.295+.23*smooth(1.416,1.464,y))
     return at(a,y,.009)
   }
   b.blend=(x,y)=>[0,smooth(1.07,.942,y)]
   if(formal){
     // Raised sleeveless koti over the long shirt, with a curved lower edge.
+    const sewn=wear?.some(p=>p.part==='koti')
     b.kind=brocade;b.dye=true
-    b.grid(66,29,(u,v)=>{
+    if(!sewn)b.grid(66,29,(u,v)=>{
       const y=mix(.944+.029*cos(TAU*u*2),1.455,v)
       b.point(...at(TAU*u,y,.008),0xd4d2bf,u*3.5,y*2.81)
     })
