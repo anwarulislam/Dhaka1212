@@ -46,7 +46,11 @@ export function roads(scene,diff,norm,rough,metro=false) {
     if(metro&&!full&&clock.value>=last&&clock.value-last<.072&&
       c.projectionMatrix.elements[5]===oldLens&&c.position.distanceToSquared(oldPosition)<.0004&&1-Math.abs(c.quaternion.dot(oldTurn))<.0000005)return
     last=clock.value;oldLens=c.projectionMatrix.elements[5];oldPosition.copy(c.position);oldTurn.copy(c.quaternion)
-    renderReflection(r,s,c)
+    // The view that contains this road has just placed every object, and
+    // nothing moves while it draws. Do not work it all out again.
+    const {matrixWorldAutoUpdate}=s
+    s.matrixWorldAutoUpdate=false
+    try{renderReflection(r,s,c)}finally{s.matrixWorldAutoUpdate=matrixWorldAutoUpdate}
   }
   road.material=new T.MeshLambertMaterial({map:diff,normalMap:norm,normalScale:new T.Vector2(.31,.31),color:0x898485})
   road.material.onBeforeCompile=shader=>{
