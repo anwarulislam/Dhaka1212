@@ -148,8 +148,8 @@ export function trainCamera(scene,cam){
     cam.updateProjectionMatrix()
   }
 }
-function seated(actor,type,i){
-  actor.userData.idle(1)
+function seated(actor,type,i,time=1){
+  actor.userData.idle(time)
   const bones=actor.children[0].skeleton.bones
   for(const bone of bones){
     const name=bone.name,s=name.startsWith('left')?-1:1
@@ -167,6 +167,16 @@ function seated(actor,type,i){
   if(type==='cng')actor.position.set(0,-.14,.575)
   if(type==='rickshaw')actor.position.set(0,.03,.66)
   actor.rotation.set(0,0,0)
+}
+// A passenger who is somebody: breathing, looking about, or fast asleep.
+export function seatPassenger(actor,type,time,{asleep=0,look=0,talk=0}={}){
+  seated(actor,type,0,time)
+  const bone=name=>actor.children[0].skeleton.getBoneByName(name),head=bone('head'),chest=bone('chest')
+  const nod=asleep*(.5+.05*Math.sin(time*1.1))
+  head.rotation.x+=-nod;head.rotation.z+=asleep*.27
+  head.rotation.y+=(1-asleep)*(look+.12*Math.sin(time*.63))
+  chest.rotation.x-=asleep*.1;chest.rotation.z+=asleep*.07
+  if(talk&&!asleep){head.rotation.x+=.05*Math.sin(time*5.1);bone('rightForearm').rotation.x+=.35*Math.max(0,Math.sin(time*2.3))}
 }
 // Reuse the same four skinned actors across dispatches and shifts.
 export function riders(scene){

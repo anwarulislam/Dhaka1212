@@ -35,6 +35,7 @@ import {readSleeve} from './sleeve-story.js'
 import {newPoth} from './poth-state.js'
 import {readLane} from './lane-story.js'
 import {readMeeting} from './meeting-state.js'
+import {readRegulars} from './fare-state.js'
 import {newMoholla} from './moholla-state.js'
 import {aliases,personName} from './people-names.js'
 export function newLedger(raw={}){
@@ -64,6 +65,7 @@ export function newLedger(raw={}){
   state.sleeve=readSleeve(raw.sleeve)
   state.poth=newPoth(raw.poth)
   state.lane=readLane(raw.lane)
+  state.regulars=readRegulars(raw.regulars,state.lastDay?state.lastDay*1440+state.lastMinute:0)
   state.moholla=newMoholla(raw.moholla)
   state.damage={}
   for(const [k,v] of pairs(raw.damage,120))if(/^fruit-\d{1,6}-\d{1,4}$/.test(k))state.damage[k]={day:int(v.day)}
