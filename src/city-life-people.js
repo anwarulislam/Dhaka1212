@@ -6,6 +6,7 @@ import {districtStyle} from './district.js'
 import {campusGear} from './human-campus.js'
 import {awning,toAwning,injury} from './human-street.js'
 import {createWalker} from './streetlife-people.js'
+import {portraitDetail,resetPeopleDetail,updatePeopleDetail} from './people-detail.js'
 import {passerby,residentSlot} from './foot-talk-life.js'
 import {decalTexture} from './world.js'
 import {clamp,delta} from './routes.js'
@@ -54,9 +55,11 @@ export function createCrowd(scene,city,graph,random){
       }
     }
     const shade=new T.Mesh(foot,shadow);shade.position.y=.019
-    body.add(shade);scene.add(body)
+    // Scene.updateMatrixWorld visits every bone even under invisible roots.
+    // Keep spare rigs in the pool, attaching them only while in use.
+    body.add(shade)
     body.visible=false
-    return {i,body,gear,hurt,shelter:null,cover:0,shield:0,seek:0,detail:false,goal:new T.Vector3(),path:null,speed:1,dir:1,wait:0,t:0,engaged:false,returning:false}
+    return {i,body,gear,hurt,shelter:null,cover:0,shield:0,seek:0,detail:false,portrait:false,goal:new T.Vector3(),path:null,speed:1,dir:1,wait:0,t:0,engaged:false,returning:false}
   })
   const walkers=people.map(p=>p.body)
   // One caller per incident. The phone follows the hand bone and is shared
@@ -80,12 +83,16 @@ export function createCrowd(scene,city,graph,random){
     tick=pairs=0;phone.visible=false
     for(const w of people){
       w.body.visible=false;w.body.userData.engaged=false
+      w.body.removeFromParent()
+      resetPeopleDetail(w)
       w.body.userData.local=null;w.body.userData.crossing=null
       w.relative=null
       w.path=null;w.engaged=false;w.returning=false;w.body.userData.witness=null
     }
   }
   function assign(w,p,t,sign,wait=0){
+    resetPeopleDetail(w)
+    if(!w.body.parent)scene.add(w.body)
     split(w)
     shopping(w,false)
     w.t=t;w.path=p;w.dir=sign;w.wait=wait;w.probeDir=0
@@ -108,8 +115,9 @@ export function createCrowd(scene,city,graph,random){
     local.scheduleAt=-1;local.seedStreet=seed
     if(!p.half&&p.length>8)local.stations=stations(seed,p.length)
     local.portrait=enabled=>{
+      if(w.body.userData.local!==local)return
       local.umbrella=w.cover>.62
-      w.body.userData.detail(enabled||w.detail)
+      portraitDetail(w,enabled)
     }
     w.body.visible=true
     at(w);w.body.position.copy(w.goal)
@@ -270,7 +278,7 @@ export function createCrowd(scene,city,graph,random){
     fingers.rotation.z*=1-amount
     knuckles.rotation.z*=1-amount
   }
-  function advance(w,dt,g){
+  function advance(w,dt,g,turnBlend,coverBlend){
     const b=w.body,p=w.path,x=b.position.x,z=b.position.z
     b.userData.crossing=b.userData.engaged||w.engaged||w.returning?null:w.cross
     if(w.cross)w.cross.vx=w.cross.vz=0
@@ -306,7 +314,7 @@ export function createCrowd(scene,city,graph,random){
       w.pace=0
       const lookAt=local.listening||g.pos
       const yaw=Math.atan2(x-lookAt.x,z-lookAt.z)
-      b.rotation.y+=delta(b.rotation.y,yaw)*(1-Math.exp(-dt*7.2))
+      b.rotation.y+=delta(b.rotation.y,yaw)*turnBlend
       b.userData.travel(0,dt,g.time+w.i,w.i*.149)
       b.userData.streetPose(g.time+w.i,w.cover,w.shield,pain,w.hurt.side,delta(b.rotation.y,yaw),!!pain)
       if(local.cameraUntil>g.time)recording(b,{until:local.cameraUntil},g.time)
@@ -427,28 +435,30 @@ export function createCrowd(scene,city,graph,random){
       if(detour&&speed&&sqdist(x,z,b.position)>.000004)yaw=Math.atan2(x-b.position.x,z-b.position.z)
       if(p.half===0&&b.children[0].castShadow&&city.surface(b.position.x,b.position.z,-.02))b.position.y=0
     }
+    const range=d2(g.pos,b.position)
     if(shelterYaw!==undefined)yaw=shelterYaw
     else if(call)yaw=Math.atan2(x-incident.x,z-incident.z)
-    else if(!speed&&w.wait>.23&&d2(g.pos,b.position)<3.1**2)yaw=Math.atan2(b.position.x-g.pos.x,b.position.z-g.pos.z)
+    else if(!speed&&w.wait>.23&&range<3.1**2)yaw=Math.atan2(b.position.x-g.pos.x,b.position.z-g.pos.z)
     const glance=!back&&!call&&!wary&&w.cross&&w.wait<=0?w.cross.look:0
     yaw+=glance*.52
-    const focus=glance?glance*1.24:delta(b.rotation.y,Math.atan2(b.position.x-g.pos.x,b.position.z-g.pos.z))
-    b.rotation.y+=delta(b.rotation.y,yaw)*(1-Math.exp(-dt*7.2))
-    b.children[0].castShadow=d2(g.pos,b.position)<28**2
+    const facing=b.rotation.y
+    b.rotation.y+=delta(facing,yaw)*turnBlend
+    b.children[0].castShadow=range<28**2
     b.userData.travel(Math.hypot(b.position.x-x,b.position.z-z),dt,g.time+w.i,w.i*.149)
-    const wet=rain&&d2(g.pos,b.position)<33**2&&!(w.shelter?.blend>.4)
-    const k=1-Math.exp(-dt*10)
-    w.cover+=((wet&&w.i%3!==0?1:0)-w.cover)*k
-    w.shield+=((wet&&w.i%3===0?1:0)-w.shield)*k
+    const wet=rain&&range<33**2&&!(w.shelter?.blend>.4)
+    w.cover+=((wet&&w.i%3!==0?1:0)-w.cover)*coverBlend
+    w.shield+=((wet&&w.i%3===0?1:0)-w.shield)*coverBlend
     w.gear(false,false,!call&&w.cover>.62)
-    if(!call&&(glance||w.cover>.01||w.shield>.01||pain||Math.abs(focus)<1.47&&d2(g.pos,b.position)<3.6**2)){
-      b.userData.streetPose(g.time+w.i,w.cover,w.shield,pain,w.hurt.side,focus,wary)
+    const pose=glance||w.cover>.01||w.shield>.01||pain
+    if(!call&&(pose||range<3.6**2)){
+      const focus=glance?glance*1.24:delta(facing,Math.atan2(b.position.x-g.pos.x,b.position.z-g.pos.z))
+      if(pose||Math.abs(focus)<1.47)b.userData.streetPose(g.time+w.i,w.cover,w.shield,pain,w.hurt.side,focus,wary)
     }
     if(!back&&!call&&w.wait<=0&&w.cross?.palm>.02&&!local.bought&&!rain&&!pain&&b.children[0].castShadow)signal(w,w.cross.palm)
     if(call)recording(b,incident,g.time)
-    else if(!wary&&local.bought&&w.cover<.1&&d2(g.pos,b.position)<34**2)shopping(w,true)
+    else if(!wary&&local.bought&&w.cover<.1&&range<34**2)shopping(w,true)
     else if(!p.half&&!back&&!pain&&!reacting&&!rain&&!w.shelter&&w.cover+w.shield<.05&&
-      d2(g.pos,b.position)<(g.settings?.quality==='Performance'?11:19)**2)gestures(w,g,dt)
+      range<(g.settings?.quality==='Performance'?11:19)**2)gestures(w,g,dt)
   }
   function update(dt,g,edges,jump){
     game=g
@@ -464,25 +474,17 @@ export function createCrowd(scene,city,graph,random){
     // Lane 12's own people and wedding guests come out of the same budget.
     const spare=Math.max(8,limit-(g.lane?.crowd||0))
     if(jump)onArrival(g,spare)
-    // Keep distant meshes to the light street version. Promote only one
-    // new face per frame, retaining the same skeleton and clothing.
-    const budget=g.settings?.quality==='Performance'?0:2
-    let detailed=0,promoted=false
+    const turnBlend=1-Math.exp(-dt*7.2),coverBlend=1-Math.exp(-dt*10)
     for(const w of people){
       if(w.body.visible&&d2(w.body.position,g.pos)>(w.i<spare?94:44)**2&&!w.body.userData.engaged)w.body.visible=false
       if(!w.body.visible){
         split(w)
         if(w.i<spare&&refresh)spawn(w,edges,g,jump,spare)
       }
-      if(!w.body.visible)continue
-      const close=detailed<budget&&d2(g.pos,w.body.position)<(w.detail?3.8:2.92)**2
-      if(close!==w.detail&&(!close||!promoted)){
-        w.body.userData.detail(close)
-        w.detail=close;promoted||=close
-      }
-      if(w.detail)detailed++
-      advance(w,dt,g)
+      if(w.body.visible)advance(w,dt,g,turnBlend,coverBlend)
+      if(!w.body.visible&&w.body.parent)w.body.removeFromParent()
     }
+    updatePeopleDetail(people,g.pos,g.settings?.quality)
   }
   return {update,reset,walkers}
 }

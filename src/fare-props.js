@@ -1,14 +1,38 @@
 import * as T from 'three'
-// What each of them never travels without. Small shapes, one material each,
-// and a paper certificate drawn at the size it is read.
-const cloth=color=>new T.MeshStandardMaterial({color,roughness:.94})
-const metal=color=>new T.MeshStandardMaterial({color,roughness:.42,metalness:.55})
-function builder(){
-  const group=new T.Group()
-  const add=(geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{
-    const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;group.add(m);return m
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+
+// The parts travel as a single rigid object. Bake their transforms and
+// linear colours once, preserving the seam normals and the original order.
+// Only a change of finish (e.g. a painted rose on tin) needs another draw.
+const cloth=color=>({color,metallic:false})
+const metal=color=>({color,metallic:true})
+function luggage(kind,crop){
+  const group=new T.Group(),pose=new T.Object3D(),parts=[]
+  let finish
+  function flush(){
+    if(!parts.length)return
+    const material=new T.MeshStandardMaterial({vertexColors:true,
+      roughness:finish ? .42 : .94,metalness:finish ? .55 : 0})
+    const m=new T.Mesh(mergeGeometries(parts),material)
+    m.castShadow=true
+    group.add(m)
+    parts.length=0
   }
-  return {group,add}
+  function add(geo,{color,metallic},x=0,y=0,z=0,rx=0,ry=0,rz=0,sy=1){
+    if(metallic!==finish)flush()
+    finish=metallic
+    pose.position.set(x,y,z);pose.rotation.set(rx,ry,rz);pose.scale.y=sy
+    pose.updateMatrix()
+    geo.applyMatrix4(pose.matrix)
+    const rgb=new T.Color(color),data=new Float32Array(geo.attributes.position.count*3)
+    for(let i=0;i<data.length;i+=3)rgb.toArray(data,i)
+    geo.setAttribute('color',new T.BufferAttribute(data,3))
+    geo.deleteAttribute('uv')
+    parts.push(geo)
+  }
+  makers[kind]({add,crop})
+  flush()
+  return group
 }
 const lump=(r,sx,sy,sz)=>new T.SphereGeometry(r,14,10).scale(sx,sy,sz)
 const makers={
@@ -16,7 +40,7 @@ const makers={
   bundle({add}){
     const red=cloth(0xa93a31),pale=cloth(0xe9d9b8)
     add(lump(.23,1,.78,.9),red,0,.18,0)
-    for(const a of [0,Math.PI/2])add(new T.TorusGeometry(.215,.014,5,20),pale,0,.18,0,0,a,0).scale.set(1,.79,1)
+    for(const a of [0,Math.PI/2])add(new T.TorusGeometry(.215,.014,5,20),pale,0,.18,0,0,a,0,.79)
     for(const s of [-1,1])add(new T.ConeGeometry(.055,.17,7),red,s*.055,.4,0,0,0,-s*.7)
     add(lump(.05,1,.8,1),pale,0,.35,0)
   },
@@ -65,8 +89,7 @@ const carried={
   tiffin:[[-.305,.46,-.05],[-.305,.46,-.05]],sacks:[[.62,0,.05],null],trunk:[[.62,0,0],[.4,.32,-.04]]
 }
 export function prop(kind,parent,crop=0x3e8f3a){
-  const {group,add}=builder(),[rest,hand]=carried[kind]
-  makers[kind]({add,crop})
+  const group=luggage(kind,crop),[rest,hand]=carried[kind]
   parent.add(group)
   return {
     group,
