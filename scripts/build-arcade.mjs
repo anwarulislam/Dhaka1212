@@ -6,6 +6,8 @@ import {games} from '../arcade/games.mjs'
 const root = resolve('arcade')
 const out = join(root, 'build')
 const shots = [
+  ['faces', 'ধানমন্ডি · Dhanmondi', 'Jalil, Oishi and Rowshan on a tree-lined street in Dhanmondi'],
+  ['krishnachura', 'কৃষ্ণচূড়া · Bashundhara', 'Flowering krishnachura trees along a shopping street in Bashundhara'],
   ['regulars', 'ঐশী · New Market', 'Rafi taking Oishi to DU Library in a painted cycle rickshaw outside New Market'],
   ['rickshaw-art', 'রিকশা · Dhaka', 'A cycle rickshaw with two painted birds, flowers and a striped canopy'],
   ['nsu', 'North South University', 'A painted alpona in the NSU courtyard below the stairs and skybridge'],

@@ -6,6 +6,12 @@
 
 An original crime game with an open map of Dhaka and a separate fictional story district. A three-way robbery has gone wrong. Rafi has a passenger’s phone, Nila has a lead, and Babu has disappeared.
 
+## Faces and street trees · 0.20
+
+Take a rickshaw through Dhanmondi and look for the spreading rain trees, tall debdaru and red krishnachura flowers. Step off with **F** and talk to a neighbour with **E**. The three playable characters, regular passengers, shopkeepers and people you meet on the street have new [Blender models](docs/portraits.md). Their hair, clothing and expressions share the existing movement and speech rigs.
+
+On small touch screens the first visit starts in **Performance**. Choose **High** or **Ultra** in Settings for more detail. The game remembers your choice. See [how we measured frame times and loading](docs/canopy-performance.md).
+
 ## Regular passengers and directions · 0.19
 
 **Try your first fare in Tatibazar.** Choose **Explore Dhaka**, press **F** to step off the bike, speak to Jui with **E** and choose **In a minute**. Open **P → Messages → Regular passengers** and select the Tatibazar trip under **Retired launch master**. Walk to Jalil, press **E** and fetch a rickshaw if he asks. Take ৳66 for the ride to Sadarghat, or bet the whole fare on catching his launch for ৳80. Stop in the ring and press **E** to let him out.
