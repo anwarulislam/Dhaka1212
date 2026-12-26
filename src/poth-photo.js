@@ -9,10 +9,9 @@ const width=288,height=162
 export function createStreetPhotos(g,scene,renderer){
   const camera=new T.PerspectiveCamera(49,width/height,.12,161)
   camera.layers.enable(1)
-  let offscreen,shot,last,mutedUntil=0
-  function snapshot(photographer,point,heightOfSubject){
+  let offscreen,linear,copy,quadCamera,shot,last,mutedUntil=0,generation=0
+  async function snapshot(photographer,point,heightOfSubject){
     if(!renderer||renderer.getContext().isContextLost())return
-    offscreen??=new T.WebGLRenderTarget(width,height,{colorSpace:T.SRGBColorSpace})
     const oldTarget=renderer.getRenderTarget(),shadow=renderer.shadowMap
     const {autoUpdate,needsUpdate}=shadow
     const saved=photographer.visible
@@ -20,6 +19,10 @@ export function createStreetPhotos(g,scene,renderer){
     const first=hero?.motion?.firstPerson
     const conditions=first?{rain:hero.motion.rain,ground:hero.motion.ground}:null
     const pixels=new Uint8Array(width*height*4)
+    const performance=g.settings.quality==='Performance'
+    const direct=performance&&!oldTarget&&renderer.domElement.width>=width&&renderer.domElement.height>=height
+    let pending
+    const viewport=renderer.getViewport(new T.Vector4())
     try{
       photographer.visible=false
       if(first)hero.conditions(conditions)
@@ -29,15 +32,50 @@ export function createStreetPhotos(g,scene,renderer){
       camera.fov=distance(point,camera.position)<1.9?70:48
       camera.updateProjectionMatrix()
       shadow.autoUpdate=false;shadow.needsUpdate=false
-      renderer.setRenderTarget(offscreen)
-      renderer.clear();renderer.render(scene,camera)
-      renderer.readRenderTargetPixels(offscreen,0,0,width,height,pixels)
+      // Match the street's actual framebuffer. Rendering it straight to a
+      // small sRGB texture compiled dozens of new material variants and
+      // GPU pipelines during play. The main view redraws after this call.
+      if(direct){
+        const scale=renderer.getPixelRatio(),gl=renderer.getContext()
+        renderer.setViewport(0,0,width/scale,height/scale)
+        renderer.render(scene,camera)
+        gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+      }else{
+        offscreen??=new T.WebGLRenderTarget(width,height,{colorSpace:T.SRGBColorSpace})
+        if(performance){
+          // A tiny window may have less space than a photo. Avoid
+          // requiring a floating-point target on this preset.
+          renderer.setRenderTarget(offscreen)
+          renderer.render(scene,camera)
+        }else{
+          const samples=g.settings.quality==='Ultra'?4:0
+          if(!linear||linear.samples!==samples){
+            linear?.dispose()
+            linear=new T.WebGLRenderTarget(width,height,{
+              type:T.HalfFloatType,depthTexture:new T.DepthTexture(width,height),samples
+            })
+            quadCamera??=new T.OrthographicCamera(-1,1,1,-1,0,1)
+            copy??=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial())
+            copy.material.map=linear.texture
+            copy.frustumCulled=false
+          }
+          renderer.setRenderTarget(linear)
+          renderer.render(scene,camera)
+          renderer.setRenderTarget(offscreen)
+          renderer.render(copy,quadCamera)
+        }
+        pending=renderer.readRenderTargetPixelsAsync(offscreen,0,0,width,height,pixels)
+      }
     }finally{
+      if(direct)renderer.setViewport(viewport)
       renderer.setRenderTarget(oldTarget)
       shadow.autoUpdate=autoUpdate;shadow.needsUpdate=needsUpdate
       photographer.visible=saved
       if(first)hero.conditions({...conditions,firstPerson:true})
     }
+    // Always restore the street before yielding to the readback.
+    if(pending)await pending
+    if(renderer.getContext().isContextLost())return
     const c=document.createElement('canvas')
     c.width=width;c.height=height
     const ctx=c.getContext('2d'),im=ctx.createImageData(width,height)
@@ -61,7 +99,7 @@ export function createStreetPhotos(g,scene,renderer){
     if(shot&&shot.m.listening===shot.point){
       shot.m.cameraUntil=shot.m.pauseUntil=0;shot.m.listening=null
     }
-    shot=last=null;mutedUntil=0
+    generation++;shot=last=null;mutedUntil=0
   }
   function update(){
     if(!shot)return
@@ -72,17 +110,19 @@ export function createStreetPhotos(g,scene,renderer){
     }
     if(g.time<when||shot.taken)return
     shot.taken=true;mutedUntil=g.time+78
-    const photo=snapshot(person,point,asked?1.16:.57)
-    if(!photo)return
+    const id=++generation,day=g.clock.ordinal
     const area=g.city.district(point),name=m.name+'  ·  '+area+'  ·  '+g.clock.stamp
-    last={photo,name}
-    const first=visit(g.ledger.poth,area,'photo',g.clock.ordinal)
-    g.alap?.news(name+' · '+caption)
-    if(asked){
-      if(first)g.rep+=3
-      g.alert('Picture posted  ·  P for Alap News'+(first?'  ·  +3 followers':''),3)
-    }
-    g.saveWallet?.()
+    return snapshot(person,point,asked?1.16:.57).then(photo=>{
+      if(!photo||generation!==id)return
+      last={photo,name}
+      const first=visit(g.ledger.poth,area,'photo',day)
+      g.alap?.news(name+' · '+caption)
+      if(asked){
+        if(first)g.rep+=3
+        g.alert('Picture posted  ·  P for Alap News'+(first?'  ·  +3 followers':''),3)
+      }
+      g.saveWallet?.()
+    },()=>{ /* A lost context or interrupted readback should drop only the photo. */ })
   }
   function photoCard(){
     if(!last)return ''

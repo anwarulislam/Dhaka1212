@@ -32,3 +32,17 @@ const profiles=Object.fromEntries(graphicsOptions(true).map(option=>{
 export function renderProfile(settings){
   return profiles[displayQuality(settings)]||profiles.High
 }
+
+// Only the first visit gets a suggested quality. A saved choice always wins.
+export function phoneScreen(width=innerWidth,height=innerHeight,coarse=matchMedia('(pointer: coarse)').matches){
+  return coarse&&Math.min(width,height)<600
+}
+
+// Width alone leaves tall phones drawing the same pixels on all three
+// presets. Cap 3D work in either orientation and keep HTML at device scale.
+export function gamePixelRatio(quality,metro,width,height,dpr,phone){
+  const limit=quality==='High'?(metro?1600:1900):quality==='Ultra'?2880:1240
+  const ratio=Math.min(dpr,limit/Math.max(1,width),2)
+  if(!phone||quality!=='Performance')return ratio
+  return Math.min(ratio,limit/Math.max(1,height),Math.sqrt(720000/Math.max(1,width*height)))
+}
