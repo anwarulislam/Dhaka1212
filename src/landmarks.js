@@ -141,6 +141,7 @@ export function createLandmarks(g,scene){
       if(queue.at(-1).d>58&&performance.now()>end)break
       const {a,d,distant}=queue.pop(),chunk=load(a,distant)
       chunk.node.visible=true
+      chunk.focus?.(a.local(p.x,p.z),g.settings.quality)
       for(const mesh of chunk.node.children)mesh.castShadow=d<60&&!mesh.userData.board
     }
   }

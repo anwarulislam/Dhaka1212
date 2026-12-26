@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // Shared by every instanced structure, including sites streamed mid-frame.
 // X is darkness, Y surface wetness, Z mains power. No draw-call changes.
-const weather={value:new T.Vector3(0,0,1)}
+export const weather={value:new T.Vector3(0,0,1)}
 export function updateLandmarkLight(g){
   weather.value.set(g.clock?.dark??+!!g.night,g.clock?.wet??+!!g.rain,g.blackout?0:1)
 }

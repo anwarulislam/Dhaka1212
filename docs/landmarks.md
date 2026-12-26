@@ -66,7 +66,7 @@ Each has a distinct layout for its public areas. Look for the stairs and terrace
 
 | Map destination | In-game architecture | Public reference |
 | --- | --- | --- |
-| North South University | Circular paving, twin gallery wings and stairs to the elevated crossover. | [JA Architects project](https://jaarchitects.com.bd/portfolio/north-south-university-campus/) |
+| North South University | [Sunken court, alpona, garden, open-air theatre and walk-in reading hall](nsu-campus.md). | [NSU RC campus model](https://github.com/yakin-nazif13/nsu-rc/) and [built campus](https://con.abcgroup.com.bd/portfolio/north-south-university-2/) |
 | BRAC University | Planted lower court, shaded academic decks and a broad stair to a raised garden. | [WOHA project](https://woha.net/project/brac-university/) and [campus overview](https://www.bracu.ac.bd/student-life/brac-university-campus) |
 | American International University-Bangladesh | Steel lattice globe, circular basin and an arcade below the building. | [AIUB footprint report, PDF](https://www.aiub.edu/Files/Uploads/aiub_campus_building_footprint_report.pdf#page=3) |
 | Independent University, Bangladesh | Stepped brick amphitheatre, planted terraces and a raised stage. | [IUB maps](https://iub.ac.bd/maps) |

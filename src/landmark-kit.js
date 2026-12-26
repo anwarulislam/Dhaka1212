@@ -186,6 +186,7 @@ export function compileSite(site,draw=true){
   }
   site.build(api,site)
   if(site.id&&!distant)garden(api,site,draw)
+  site.layout?.(blocks)
   if(!draw)return {blocks,people,signs}
   finish??=surfaces();flat??=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
   const node=new T.Group()

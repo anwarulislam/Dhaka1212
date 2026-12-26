@@ -328,9 +328,10 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(point.landmark){
       const site=g.landmarks.byId.get(point.landmark)
       if(driven)unmount()
-      const {x,z}=point.spot?site.world(point.spot):site.entry
+      const spot=point.spot??site.arrival
+      const {x,z}=spot?site.world(spot):site.entry
       g.pos.set(x,g.landmarks.height(x,z,0)??0,z)
-      g.camYaw=g.yaw=site.yaw+(point.turn||0)
+      g.camYaw=g.yaw=site.yaw+(point.turn??(point.spot?0:site.arrivalYaw??0))
     }
     if(point.shop&&!driven){
       const s=g.shops.sites.find(a=>a.id===point.shop)

@@ -17,17 +17,6 @@ function planter(b,x,y,z,w){
     b.ball(x+Math.sin(i*17+.74)*w*.4,y+.61,z+.18,.62,.28+(1+i%4)*.06,.61,i%2?0x33663a:0x718c32)
   }
 }
-function bridge(b,x,y,z,w,d){
-  b.box(x,y-.46,z,w,.46,d,ivory,'stone')
-  b.box(x,y+3.75,z,w,.24,d+.58,ivory,'stone')
-  b.floor(x,y,z,w,d)
-  for(const s of [-1,1]){
-    rail(b,x,y,z+s*(d/2-.09),w)
-    for(let i=-w/2;i<w/2;i+=2)b.box(x+i,y,z+s*(d/2-.1),.12,3.8,.16,iron,'metal')
-    b.box(x,y+.11,z+s*(d/2-.11),w,.82,.12,0x5e828c,'glass')
-    b.box(x,y+2.42,z+s*(d/2-.11),w,1.32,.12,0x6e8894,'glass')
-  }
-}
 function poster(b,x,y,z,w,name,accent=ink){
   b.box(x,y,z,w,.14,.14,iron,'metal')
   b.sign(x,y-.98,z+.08,w,.98,name,accent,ivory)
@@ -42,74 +31,6 @@ function campusPole(b,x,z,label,c=ink){
   b.box(x+.62,2.1,z,1.43,.056,.06,iron,'metal')
   b.sign(x+.74,2.1,z,1.12,2.34,label,c,ivory)
   b.block(x,0,z,.32,4.8,.32)
-}
-
-// Bashundhara. Twin gallery wings, elevated crossover, circular inlaid court.
-export function northSouth(b){
-  pave(b,198,126,0xd2c5ab)
-  for(const s of [-1,1]){
-    campusPole(b,s*7.75,39,'NSU',s>0?ink:0x982b18)
-    campusPole(b,s*7.75,30,'SPRING',ink)
-    planter(b,13*s,0,27,6)
-    planter(b,13*s,0,49,6)
-    b.box(s*6.6,.039,43,.64,.01,38,0x977152,'tile')
-  }
-  wing(b,0,-42,110,31,9,'nsu')
-  wing(b,73,-26,34,62,7,'nsu')
-  wing(b,-73,-29,34,57,7,'nsu')
-  for(const s of [-1,1]){
-    wing(b,s*43,7,22,63,8,'nsu',5.45)
-    b.solid(s*46,0,7,15,5.46,63,0xc7a575,'brick')
-    b.box(s*43,5.12,7,23.5,.38,63.8,ivory,'stone')
-    for(let k=-3;k<=3;k++)column(b,s*32,7+k*9.75,5.43,.69)
-    wing(b,s*47,45,46,13,5,'nsu')
-    garden(b,s*76,26,35,35,4)
-    garden(b,s*16.5,43,12,28,3)
-    bench(b,s*9.42,37,-s*half)
-    bench(b,s*9.42,47,-s*half)
-    b.sign(s*30.25,6.55,19,4.6,7.2,s===1?'SAC\nSOUTH':'NAC\nNORTH',s===1?ink:0x934437,ivory,-s*half)
-    for(let k=0;k<4;k++){
-      planter(b,s*30.85,6.9+k*3.6,23,1.45)
-      b.sign(s*30.8,7.3+k*3.6,22,3.75,1.8,k===0?'OPEN DAY':'NSU',k%2?ink:0xbb6725,ivory)
-    }
-  }
-  // Elevated library terrace. Both stair flights and the span are traversable.
-  for(const s of [-1,1]){
-    podium(b,22*s,-15,14,5.25,19)
-    b.stairs(22*s,0,1.5,10,5.25,14,0xd6c5a5)
-    for(const e of [-1,1]){
-      const x=22*s+e*5.05
-      b.beam(x,6.28,-5.5,x,1.03,8.5,.076,iron)
-      for(let i=0;i<8;i++)b.box(x,5.25-i*.75,-5.5+2*i,.095,1.06,.095,iron,'metal')
-    }
-    rail(b,22*s,5.25,-24,14)
-    rail(b,28.8*s,5.25,-15,18,half)
-    for(const j of [-20.65,-8.65])rail(b,15.25*s,5.25,j,5.65,half)
-  }
-  bridge(b,0,5.25,-14.65,30,6.4)
-  b.sign(0,4.87,-11.37,15.5,1.26,'NORTH SOUTH UNIVERSITY',ink,gold)
-  b.sign(0,1.1,-24.65,11.6,1.6,'নর্থ সাউথ বিশ্ববিদ্যালয়',ink,ivory)
-  // Terracotta and stone mosaic in the central plaza.
-  const tints=[ink,0xe7d9b4,0x91552e,0xe7d9b4,0xb99066,0xe8d5b2,ink,0xd2aa6f]
-  for(const [k,r] of [13.25,13.01,12.36,11.86,11.02,10.4,5.6,4.85].entries())
-    disc(b,0,.039+k*.008,10,r,.01,tints[k])
-  for(let k=0;k<40;k++){
-    const a=k*Math.PI/20
-    b.box(Math.sin(a)*7.95,.092,10+Math.cos(a)*7.95,.21,.01,4.58,0xa1714a,'tile',a)
-  }
-  for(const s of [1,-1])for(const p of [-1,1]){
-    const x=s*22,z=p*8+22
-    garden(b,x,z,8,6,1)
-    bench(b,x,z+3.56)
-    bench(b,x,z-3.56)
-  }
-  for(let k=-3;k<=3;k++)column(b,k*3.5,-22.4,5,.5)
-  disc(b,0,5,-23,11,1,0xc4a274)
-  disc(b,0,6,-23,10.8,1.2,0xd3b98a)
-  disc(b,0,7.2,-23,10.98,.22,ivory)
-  b.sign(0,13.16,-24.91,18.6,2.14,'NSU  •  CENTRAL LIBRARY',0x31383c,ivory)
-  people(b,[[-5,35,1],[-3.7,35,-1],[7,23,2],[-10,19,.54],[-2,7,1],[.2,8,-1],
-    [13,12,1.8],[-13,-8,.5],[4,-14,1.6,5.25],[-3,-15,0,5.25],[25,-11,.32,5.25],[6,39,2.6],[-21,32,-2]])
 }
 
 // WOHA's Merul Badda vertical campus. A planted undercroft with a social
