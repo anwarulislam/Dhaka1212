@@ -83,7 +83,7 @@ export function createLandmarks(g,scene){
     const existing=active.get(a)
     if(existing?.distant===distant)return existing
     const chunk=compileSite(a,distant?'shell':true)
-    if(!distant)a.prepare?.(chunk)
+    if(!distant)a.prepare?.(chunk,g.shadersReady)
     existing?.dispose()
     active.set(a,chunk);scene.add(chunk.node)
     return chunk

@@ -169,7 +169,7 @@ function build(b,site){
   }
 }
 
-function prepare(chunk){
+function prepare(chunk,ready){
   const release=chunk.dispose
   let closed=false,model,source,focus
   // The streamer calls this only after a move or quality change. Repack
@@ -204,7 +204,9 @@ function prepare(chunk){
   }
   // Stream the compressed building on approach. A visit can end while the
   // Draco workers are decoding, in which case nothing is attached.
-  import('./nsu-model.js').then(m=>m.loadCampus(plan)).then(template=>{
+  import('./nsu-model.js').then(m=>m.loadCampus(plan)).then(async template=>{
+    // The simple campus stays up until the new one can be drawn at once.
+    await ready?.(template)
     if(closed)return
     source=template
     model=source.clone()

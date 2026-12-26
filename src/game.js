@@ -13,6 +13,7 @@ import {starts} from './start.js'
 import {createPhoto} from './photo.js'
 import {createFinish} from './finish.js'
 import {work} from './build-ahead.js'
+import {createShaderWarmup} from './shader-warmup.js'
 import {buildWorld,decalTexture} from './world.js'
 import {drive,suspension} from './handling.js'
 import {createWalker} from './streetlife.js'
@@ -38,13 +39,15 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
   const draw=createFinish(renderer,scene,cam)
   // Detail for people and vehicles coming closer is made in what is left of
   // a frame, after its picture has been sent to the GPU.
+  const shaders=createShaderWarmup(renderer,scene,cam,()=>settings.quality!=='Performance')
   const render=(g,focus)=>{
     draw(g,focus)
     if(!g.photo?.active)work()
+    if(metro)shaders.frame(!g.room)
   }
   const canvas=renderer.domElement
   document.getElementById('game').appendChild(canvas)
-  const g={settings,mixer,pos:new V(-3,0,59),yaw:0,time:0,keys:new Set(),type:'bike',radio:1,closed:[],story:false}
+  const g={settings,mixer,shadersReady:shaders.ready,pos:new V(-3,0,59),yaw:0,time:0,keys:new Set(),type:'bike',radio:1,closed:[],story:false}
   addStory(g)
   let updateWorld,life,systems
   if(metro){
