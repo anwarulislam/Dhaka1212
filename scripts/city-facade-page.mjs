@@ -11,7 +11,7 @@ export const launch=()=>chromium.launch({channel:'chrome',headless:true,args:['-
 
 // With baseline set, the page receives the four facade modules as they were
 // before this work, which gives matched comparisons on one server.
-export async function open(browser,{quality='High',width=1600,height=900,baseline=false,hooks=true,weather='Daylight'}={}){
+export async function open(browser,{quality='High',width=1600,height=900,baseline=false,hooks=true,weather='Daylight',address=url}={}){
   const context=await browser.newContext({viewport:{width,height}}),page=await context.newPage(),errors=[]
   page.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)})
   page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.log(m.text().slice(0,400))}})
@@ -44,7 +44,7 @@ export async function open(browser,{quality='High',width=1600,height=900,baselin
     if(body.length<text.length+40)throw Error('Camera hook no longer matches game.js')
     await r.fulfill({response:res,body})
   })
-  await page.goto(url,{waitUntil:'networkidle'})
+  await page.goto(address,{waitUntil:'networkidle'})
   await page.click('#free')
   // A broken module never opens the HUD. Report its error straight away.
   for(let i=0;!await page.locator('#hud:not([hidden])').count();i++){

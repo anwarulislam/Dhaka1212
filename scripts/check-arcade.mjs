@@ -1,4 +1,5 @@
 // Run against the built arcade, e.g. node scripts/check-arcade.mjs http://127.0.0.1:1414/
+import {checkPortraits} from './shipped-portraits.mjs'
 import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
@@ -83,6 +84,7 @@ try {
     })
     await page.waitForTimeout(1200)
     await shot('nsu')
+    await checkPortraits(page.request,game)
     for (const file of ['art/dhaka.png', 'audio/theme.mp3', 'dhaka/streets.json',
       'dhaka/context.json', 'dhaka/buildings.bin', 'dhaka/nsu/campus.glb', 'dhaka/nsu/campus-sky.bin', 'texture/sky.hdr', 'texture/road_diff.jpg']) {
       assert.ok(files.has(file), `No successful response for ${game.pathname}${file}`)

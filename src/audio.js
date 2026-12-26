@@ -1,18 +1,24 @@
 import {soundscape} from "./place-audio.js"
 import {assetUrl} from './assets.js'
 
+// new Audio(url) can start fetching before preload is set. Only the
+// theme and city ambience have a non-zero menu gain. The other loops
+// still start together in the first user gesture, including on mobile.
+function clip(id,preload='none'){
+  const a=new Audio()
+  a.preload=preload
+  a.src=assetUrl('audio/'+id+'.mp3')
+  return a
+}
+
 export class Mixer {
   constructor() {
     this.clips={}
     this.voice=new Audio()
-    this.foley={}
-    for(const id of ['shop','door']){
-      this.foley[id]=new Audio(assetUrl('audio/'+id+'.mp3'))
-      this.foley[id].preload='none'
-    }
-    this.ad=new Audio(assetUrl('audio/ad.mp3'))
+    this.foley={shop:clip('shop'),door:clip('door')}
+    this.ad=clip('ad')
     for(const id of ['theme','engine','rain','city','rock','folk']){
-      const a=this.clips[id]=new Audio(assetUrl('audio/'+id+'.mp3'))
+      const a=this.clips[id]=clip(id,id==='theme'||id==='city'?'auto':'none')
       a.loop=true;a.volume=0;a.preservesPitch=false
     }
   }
@@ -56,6 +62,9 @@ export class Mixer {
       this.voice.pause();this.ad.pause()
     }else if(this.voice.src&&this.voice.paused&&!this.voice.ended)this.voice.play().catch(()=>{})
     const voice=(!this.voice.paused||this.chatting||this.areaSpeaking)&&opts.voices>0
+    // Warm the radio spot ahead of its first cue without competing with
+    // startup. Keep its schedule on the existing in-game clock.
+    if(inGame&&game.radio&&opts.music>0&&game.time>=this.nextAd-10&&this.ad.preload==='none')this.ad.preload='auto'
     if(inGame&&game.radio&&!game.shops?.inside&&!voice&&game.time>=this.nextAd&&!game.onTrain&&opts.music>0){
       this.ad.play().catch(()=>{});this.nextAd=game.time+117
     }

@@ -1,3 +1,4 @@
+import {gamePixelRatio,phoneScreen} from './render-profile.js'
 import {startingRide,condition} from './ride-condition.js'
 import {motorCamera,motorToggle,motorImpact} from './motor-controls.js'
 import {makeCalendar,weatherOptions} from './dhaka-calendar.js'
@@ -36,7 +37,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   document.getElementById('game').appendChild(canvas)
   const g={settings,mixer,pos:new V(-3,0,59),yaw:0,time:0,keys:new Set(),type:'bike',radio:1,closed:[],story:false}
   addStory(g)
-  let updateWorld,life
+  let updateWorld,life,systems
   if(metro){
     await report('Reading the Dhaka street network',14)
     // The footprints, road textures and street graph are independent. Start
@@ -44,9 +45,12 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     const [{loadCity},{cityRoads,roadTextures},{createCityLife},{createBuildings,loadFootprints}]=await Promise.all([
       import('./city.js'),import('./city-road.js'),import('./city-life.js'),import('./city-buildings.js')
     ])
-    const [city,textures,{createLandmarks}]=await Promise.all([
-      loadCity(),roadTextures(),import('./landmarks.js'),loadFootprints()
+    // Download neighbourhood modules alongside the map. Construct in the
+    // original order below, once the street network and actors exist.
+    const [city,textures,{createLandmarks},,loaded]=await Promise.all([
+      loadCity(),roadTextures(),import('./landmarks.js'),loadFootprints(),import('./city-systems.js')
     ])
+    systems=loaded
     g.city=city
     await report('Laying roads and riverbanks',39)
     const roads=cityRoads(scene,city,textures)
@@ -54,6 +58,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.landmarks=createLandmarks(g,scene)
     g.calendar=makeCalendar()
     const buildings=createBuildings(scene,city)
+    await report('Planting street trees',73)
     life=createCityLife(scene,city)
     updateWorld=(dt,g)=>{roads(dt,g);g.landmarks.update(dt);buildings(dt,g.time,g.blackout,g.pos)}
   }else updateWorld=await buildWorld(scene,report)
@@ -61,9 +66,9 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   await report('Starting traffic',83)
   const traffic=g.traffic=life||createTraffic(scene)
   const effects=motionEffects(scene)
-  const actors=characters.map((_,i)=>createWalker(i)),friends=characters.map((_,i)=>createWalker(i))
-  const wedding=[createWalker(8),createWalker(10)]
-  wedding[1].add(briefcase())
+  const actors=characters.map((_,i)=>createWalker(i)),friends=metro?[]:characters.map((_,i)=>createWalker(i))
+  const wedding=metro?[]:[createWalker(8),createWalker(10)]
+  if(!metro)wedding[1].add(briefcase())
   for(const a of [...actors,...friends,...wedding]){a.visible=false;scene.add(a)}
   const shade=new T.MeshBasicMaterial({map:decalTexture('#0c0805',.43),transparent:true,opacity:.8,depthWrite:false})
   const feet=new T.PlaneGeometry(.94,.74)
@@ -86,48 +91,37 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   g.combat=createCombat(g,scene,actors,walkable)
   g.takeover=createTakeover(g,scene,actors,walkable)
   if(metro){
-    const {createShops}=await import('./shops.js')
+    const {
+      createShops,createOutings,createFootTalk,createFitting,
+      createBazaar,createPeopleVoices,createSleeve,createCityGames,
+      createAlap,createParaEvents,createFriend,createMarketPhysics,
+      createBusStands,createMoholla,createPoth,createLane,
+      createMeetups,createScanner,createCycles,createFlight,
+      createDining,promptOrder
+    }=systems
     g.shops=createShops(g,scene,actors,renderer,cam)
     g.saveWallet=g.shops.save
-    const {createOutings}=await import('./outings.js')
     g.outings=createOutings(g,scene,cam,panel)
-    const [{createFootTalk},{createFitting},{createBazaar},{createPeopleVoices}]=await Promise.all([
-      import('./foot-talk.js'),import('./fitting.js'),import('./bazaar.js'),import('./people-voices.js')
-    ])
-    const {createSleeve}=await import('./sleeve.js')
-    const {createCityGames}=await import('./city-games.js')
     g.cityGames=createCityGames(g,scene)
     g.sleeve=createSleeve(g,scene)
     g.peopleVoices=createPeopleVoices(g)
     g.footTalk=createFootTalk(g,cam,actors)
     g.fitting=createFitting(g,renderer)
     g.bazaar=createBazaar(g,renderer,scene,actors)
-    const {createAlap}=await import('./alap.js')
-    const {createParaEvents}=await import('./para-events.js')
-    const {createFriend}=await import('./para-friend.js')
     g.friend=createFriend(g,scene)
     g.happenings=createParaEvents(g,scene)
     g.alap=createAlap(g,scene)
-    const {createMarketPhysics}=await import('./market-physics.js')
     g.market=createMarketPhysics(g,scene)
-    const {createBusStands}=await import('./bus-stands.js')
     g.stands=createBusStands(g,scene,panel)
-    const [{createMoholla},{createPoth}]=await Promise.all([import('./moholla.js'),import('./poth.js')])
     g.moholla=createMoholla(g,scene);g.poth=createPoth(g,scene,renderer)
-    const {createLane}=await import('./lane.js')
     g.playerActors??=actors
     g.lane=createLane(g,scene)
-    const {createMeetups}=await import('./meetups.js')
     g.meetups=createMeetups(g,scene)
     g.openLane=detail=>{panel('phone');g.alap.openLane(detail)}
-    const [{createScanner},{createCycles},{createFlight},{createDining}]=await Promise.all([
-      import('./qr-scan.js'),import('./cycle.js'),import('./flight.js'),import('./dining.js')
-    ])
     g.scanner=createScanner(g,panel)
     g.cycles=createCycles(g,scene)
     g.flight=createFlight(g,scene,cam)
     g.dining=createDining(g,scene,actors,cam,panel)
-    const {promptOrder}=await import('./prompt-order.js')
     const system=(name,get)=>({name,prompt:()=>get()?.prompt?.(),interact:()=>get().interact()})
     // Named people come before places. A resident only claims E within a
     // couple of steps, so counters and stops beside them stay reachable.
@@ -155,11 +149,13 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   const pressed=(a,b)=>g.keys.has(a)||g.keys.has(b)
   const clear=()=>{g.keys.clear();drag=false}
   g.clearKeys=clear
+  let lastWidth,lastHeight,lastRatio
   const resize=()=>{
+    const ratio=gamePixelRatio(settings.quality,metro,innerWidth,innerHeight,devicePixelRatio,phoneScreen())
+    if(lastWidth===innerWidth&&lastHeight===innerHeight&&lastRatio===ratio)return
+    lastWidth=innerWidth;lastHeight=innerHeight;lastRatio=ratio
     cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
-    const max=settings.quality==='High'?(metro?1600:1900):settings.quality==='Ultra'?2880:1240
-    renderer.setPixelRatio(Math.min(devicePixelRatio,max/innerWidth,2))
-    renderer.setSize(innerWidth,innerHeight,false)
+    renderer.setDrawingBufferSize(innerWidth,innerHeight,ratio)
   }
   window.addEventListener('resize',resize)
   g.applySettings=()=>{
@@ -381,7 +377,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.bannerTime=0;g.alertTime=0
     mixer.update(settings,g,true)
   }
-  g.reset=(story,choice)=>{
+  g.reset=(story,choice,beforeDraw)=>{
     g.flight?.reset();g.dining?.reset();g.scanner?.dismiss();g.cycles?.reset()
     g.market?.reset();g.lane?.reset();g.meetups?.reset();g.moholla?.reset();g.poth?.reset()
     g.friend?.close();g.happenings?.reset();g.alap?.reset()
@@ -410,8 +406,9 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(story)g.beginStep()
     else if(metro)g.lane.opening.begin()
     else if(!choice?.walk)g.alert('Free roam  ·  Press M to set a destination',4)
-    g.frame(0)
+    const firstFrame=g.frame(0,beforeDraw)
     if(metro&&!story&&!g.lane.opening.point)g.alert('ঢাকা  ·  M for flights, bicycle hire and dining',4)
+    return firstFrame
   }
   g.input=(code,down)=>{
     if(down&&g.lane?.panel)return g.lane.input(code)
@@ -656,6 +653,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
           carry:g.poth?.carrying||g.lane?.carrying||g.delivery||g.alap?.carrying?'parcel':g.alap?.pack==='none'?null:g.alap?.pack||(g.outings?.carryingBag||g.shops?.carryingBag?'bag':null),
           eat:g.eatAt!=null&&g.time-g.eatAt<3?g.time-g.eatAt:null})
       }
+      if(metro)continue
       const npc=friends[i]
       npc.visible=g.beat?.npc===i&&dist(g.pos,g.beat)<65
       if(npc.visible){
@@ -668,6 +666,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     walkDistance=0
     wedding.forEach((a,i)=>{
       a.visible=g.beat?.chapter===3
+      if(!a.visible)return
       a.position.set(-88.5,.14,-57+(i?.69:-.69));a.rotation.y=i?.32:Math.PI-.32
       a.userData.walk(g.time,.09)
     })
@@ -875,7 +874,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     render(g)
   }
   let airTraffic=0
-  g.frame=dt=>{
+  g.frame=(dt,beforeDraw)=>{
     if(metro&&(dt===0||g.photo.active||g.time<lastShadow||g.time-lastShadow>.047||Math.abs(g.speed)>1.5||settings.quality==='Ultra')){
       lastShadow=g.time
       renderer.shadowMap.needsUpdate=true
@@ -962,6 +961,9 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.dining?.update(dt)
     g.poth?.update(dt);g.lane?.update(dt);g.meetups?.update(dt);g.moholla?.update(dt);g.market?.update(dt);g.friend?.update(dt,cam);g.alap?.streetChat(dt);g.sleeve?.update(dt);g.footTalk?.update(dt);g.shops?.street(dt,driven);hud(dt)
     mixer.update(settings,g,true)
+    // Give the loader a chance to paint between first-world assembly
+    // and the initial shader and texture uploads. Saves reset synchronously.
+    if(beforeDraw)return beforeDraw().then(()=>render(g))
     render(g)
   }
   await report('Warming up the lights',91)

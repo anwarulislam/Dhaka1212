@@ -1,3 +1,4 @@
+import {portraitFiles} from './shipped-portraits.mjs'
 import {packager} from '@electron/packager'
 import {execFileSync} from 'node:child_process'
 import {access, cp, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises'
@@ -17,7 +18,7 @@ const {name, version} = JSON.parse(await readFile('package.json'))
 const {version: electronVersion} = JSON.parse(await readFile('node_modules/electron/package.json'))
 const files = ['index.html', 'art/dhaka.png', 'dhaka/streets.json', 'dhaka/buildings.bin',
   'dhaka/context.json', 'dhaka/NOTICE.txt', 'dhaka/nsu/campus.glb', 'dhaka/nsu/campus-sky.bin',
-  'dhaka/nsu/NOTICE.txt', 'dhaka/nsu/Apache-2.0.txt', 'licenses/credits.txt', 'texture/sky.hdr', 'audio/theme.mp3']
+  'dhaka/nsu/NOTICE.txt', 'dhaka/nsu/Apache-2.0.txt', 'licenses/credits.txt', 'texture/sky.hdr', 'audio/theme.mp3', ...portraitFiles]
 
 // Stage only the game runtime and compiled offline data. The project root
 // contains development tools and local recordings that must stay out of builds.

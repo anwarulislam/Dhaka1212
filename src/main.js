@@ -5,7 +5,7 @@ import './qr-scan.css'
 import './dining.css'
 import './cinematic.css'
 import {dialogueDefaults,applyDialogue,counterPad} from './cinematic.js'
-import {desktopRenderer,graphicsOptions,displayQuality,selectQuality} from './render-profile.js'
+import {phoneScreen,desktopRenderer,graphicsOptions,displayQuality,selectQuality} from './render-profile.js'
 import {weatherOptions} from './dhaka-calendar.js'
 import {Mixer} from './audio.js'
 
@@ -28,7 +28,7 @@ const paths={
 }
 function icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[name]+'</svg>'}
 document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon))
-const mixer=new Mixer(),settings=Object.assign({...dialogueDefaults,volume:80,music:65,voices:95,mute:false,quality:'High',road:'Polished',exposure:50,weather:'Dynamic',subtitle:'English',camera:'Chase'},JSON.parse(localStorage.getItem('dhaka-settings')||'{}'))
+const mixer=new Mixer(),settings=Object.assign({...dialogueDefaults,volume:80,music:65,voices:95,mute:false,quality:phoneScreen()?'Performance':'High',road:'Polished',exposure:50,weather:'Dynamic',subtitle:'English',camera:'Chase'},JSON.parse(localStorage.getItem('dhaka-settings')||'{}'))
 const desktop=desktopRenderer()
 selectQuality(settings,displayQuality(settings),desktop)
 let game,screen='menu',dialog='',selected=0
@@ -130,7 +130,11 @@ const sessions=new Map()
 async function launch(story,loadout,metro=!story){
   mixer.start()
   screen='loading';$('load').hidden=false;$('utilities').hidden=true
-  const report=(s,n)=>{$('loading').textContent=s;$('load').querySelector('progress').value=n;return new Promise(r=>setTimeout(r,35))}
+  const report=(s,n)=>{
+    $('loading').textContent=s;$('load').querySelector('progress').value=n
+    // Yield to the browser without inserting fixed delays between stages.
+    return globalThis.scheduler?.yield?.()??new Promise(r=>setTimeout(r,0))
+  }
   try{
     await report('Starting the engine',6)
     await fonts
@@ -146,7 +150,8 @@ async function launch(story,loadout,metro=!story){
     game.applySettings()
     game.bindHud()
     await report(metro?'Joining Dhaka traffic':'Entering the story district',96)
-    game.reset(story,!metro?null:loadout??JSON.parse(localStorage.getItem('dhaka-garage')||'null'))
+    await game.reset(story,!metro?null:loadout??JSON.parse(localStorage.getItem('dhaka-garage')||'null'),
+      ()=>report('Lighting the street',98))
     screen='play'
     $('menu').hidden=$('load').hidden=true;$('hud').hidden=false
     mixer.update(settings,game,true)
