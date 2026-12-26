@@ -10,13 +10,14 @@ function rig({parallel=true}={}){
   let target=null
   const program=key=>({key,linked:false,uniforms:0,isReady(){return this.linked},getUniforms(){assert.ok(this.linked,'nobody waits for a link');this.uniforms++},getAttributes(){}})
   const renderer={info,extensions:{has:name=>name==='KHR_parallel_shader_compile'&&parallel},
-    getRenderTarget:()=>target,setRenderTarget:t=>{target=t},
+    getContext:()=>({isContextLost:()=>r.lost}),getRenderTarget:()=>target,setRenderTarget:t=>{target=t},
     compile(mesh,cam,world){
       const key=[mesh.material.type,mesh.material.name,!!mesh.isInstancedMesh,!!world.fog,!!target].join()
       calls.push({mesh,key})
       if(!info.programs.some(p=>p.key===key))info.programs.push(program(key))
     }}
-  return {scene,renderer,calls,info,get target(){return target}}
+  const r={scene,renderer,calls,info,lost:false,get target(){return target}}
+  return r
 }
 const box=(name,instanced)=>{const m=new T.MeshLambertMaterial({name}),g=new T.BoxGeometry();return instanced?new T.InstancedMesh(g,m,2):new T.Mesh(g,m)}
 
@@ -48,7 +49,7 @@ test('variants are linked one per frame after the street appears, each for its o
 
 test('a model waits for its own shaders, but never longer than the limit',async()=>{
   const r=rig(),warm=createShaderWarmup(r.renderer,r.scene,null,()=>true,()=>[])
-  const model=new T.Group();model.add(box('a'),box('a'),box('b',true))
+  const model=new T.Group(),wall=box('a');model.add(wall,wall.clone(),box('a'),box('b',true))
   let shown=false
   const ready=warm.ready(model,60000).then(()=>{shown=true})
   const turn=async()=>{warm.frame(false);await null;await null}
@@ -58,6 +59,9 @@ test('a model waits for its own shaders, but never longer than the limit',async(
   await turn();assert.equal(shown,false)
   await turn();await ready;assert.equal(shown,true)
   await warm.ready(new T.Group())
+  // The second visit finds everything linked and does not wait a single frame.
+  await warm.ready(model,60000);assert.equal(warm.pending,0)
+  model.add(box('c'))
   // No frame is drawn at all, as behind a menu.
   const start=performance.now()
   await warm.ready(model,40)
@@ -69,6 +73,12 @@ test('without background linking nothing is asked for early',async()=>{
   for(let i=0;i<5;i++)warm.frame()
   await warm.ready(box('model'))
   assert.equal(r.calls.length,0)
+})
+
+test('a lost graphics context is left alone',()=>{
+  const r=rig(),warm=createShaderWarmup(r.renderer,r.scene,null,()=>true,()=>[[box('paint')]])
+  r.lost=true;warm.frame();assert.equal(r.calls.length,0)
+  r.lost=false;warm.frame();assert.equal(r.calls.length,1)
 })
 
 test('a failing compile leaves the scene and the target as they were',()=>{

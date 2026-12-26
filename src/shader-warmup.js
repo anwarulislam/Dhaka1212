@@ -38,7 +38,7 @@ function standIns(){
 export function createShaderWarmup(renderer,scene,cam,offscreen,first=standIns){
   // Without this extension asking early would only move the wait.
   const parallel=renderer.extensions.has('KHR_parallel_shader_compile')
-  const pass=new T.WebGLRenderTarget(1,1),wanted=[],linking=[],paths=new Set()
+  const pass=new T.WebGLRenderTarget(1,1),wanted=[],linking=[],paths=new Set(),shown=new Set()
   let meshes
   function link(mesh,shadow){
     const {fog}=scene,known=new Set(renderer.info.programs),target=renderer.getRenderTarget()
@@ -52,12 +52,15 @@ export function createShaderWarmup(renderer,scene,cam,offscreen,first=standIns){
     return renderer.info.programs.filter(p=>!known.has(p))
   }
   const finish=group=>{if(group&&!--group.left)group.done()}
+  // Meshes alike in these ways share a shader.
+  const kind=mesh=>[offscreen(),...[mesh.material].flat().map(m=>m.uuid),!!mesh.isInstancedMesh,!!mesh.instanceColor,!!mesh.isSkinnedMesh,...Object.keys(mesh.geometry.attributes),
+    ...Object.keys(mesh.geometry.morphAttributes)].join()
   return {
     get pending(){return wanted.length+linking.length},
     // Call after each frame. Rooms have lights of their own, so the traffic
     // waits until the view is of a street.
     frame(street=true){
-      if(!parallel)return
+      if(!parallel||renderer.getContext().isContextLost())return
       const path=offscreen()
       if(street&&!paths.has(path)){
         paths.add(path)
@@ -83,9 +86,16 @@ export function createShaderWarmup(renderer,scene,cam,offscreen,first=standIns){
     ready(root,limit=700){
       if(!parallel)return Promise.resolve()
       return new Promise(done=>{
-        const timer=setTimeout(done,limit),group={left:0,done(){clearTimeout(timer);done()}}
-        root.traverse(mesh=>{if(mesh.isMesh){group.left++;wanted.push({mesh,group})}})
-        if(!group.left)group.done()
+        const kinds=new Map()
+        root.traverse(mesh=>{if(mesh.isMesh&&!shown.has(kind(mesh)))kinds.set(kind(mesh),mesh)})
+        // On a second visit everything is there already.
+        if(!kinds.size)return done()
+        const timer=setTimeout(done,limit),group={left:kinds.size,done(){
+          clearTimeout(timer)
+          for(const k of kinds.keys())shown.add(k)
+          done()
+        }}
+        for(const mesh of kinds.values())wanted.push({mesh,group})
       })
     }
   }
