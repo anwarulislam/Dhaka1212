@@ -361,6 +361,16 @@ const gias={
 }
 
 export const stories={jalil,oishi,rowshan,shefali,kuddus,gias}
+// One hard knock, one remark. Shefali wakes up instead.
+const knocks={
+  jalil:['আস্তে! ঘাটেও এমনে লাগাই নাই কোনোদিন।','Easy! I never hit a ghat that hard.'],
+  oishi:['পয়েন্ট তিন: নিরাপত্তা। এইটা কিন্তু আপনি দিলেন।','Point three: safety. You handed me that one.'],
+  rowshan:['তোমার রোল নম্বর কত? মনে রাখব।','What’s your roll number? I shall remember it.'],
+  kuddus:['গেল! এখন এইটা মরিচ না, ভর্তা।','There! Those aren’t chillies now. That’s bhorta.'],
+  moti:['পেঁয়াজ ফাটলে কিন্তু আপনেও কানবেন।','If an onion splits, you’ll be crying too.'],
+  gias:['এইটা কি ঢাকায় নরমাল?','Is that normal in Dhaka?']
+}
+export const knock=(id,ride)=>knocks[ride.guest?'moti':id]
 const bring={rickshaw:['bring','দাঁড়ান, রিকশা আনি','Wait, I’ll bring a rickshaw'],cng:['bring','দাঁড়ান, সিএনজি আনি','Wait, I’ll bring a CNG']}
 // Whoever is at the wheel, they know which of the three drove them before.
 function newFace(c){

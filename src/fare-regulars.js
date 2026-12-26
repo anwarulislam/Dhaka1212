@@ -8,7 +8,7 @@ import {nowMinute,stampOf} from './story-clock.js'
 import {remember} from './para-life.js'
 import {day,hear,heard,ids,lapsed} from './fare-state.js'
 import {agenda,bay,pavement,people,plan,stopAt} from './fare-people.js'
-import {leads,memory,stories,talk} from './fare-story.js'
+import {knock,leads,memory,stories,talk} from './fare-story.js'
 import {seatPassenger} from './transit-art.js'
 import {certificate,prop} from './fare-props.js'
 
@@ -23,8 +23,9 @@ const reading=([bn,en])=>Math.min(8.5,2.6+Math.max(bn.length,en.length)*.062)
 
 export function createRegulars(g,scene,engine){
   const host={},rigs=new Map(),away=new Map()
-  let talking=null,world=null,before=0,fresh=true,caption,shownUntil=0,queue=[],rival=null
+  let talking=null,world=null,before=0,fresh=true,caption,shownUntil=0,queue=[],rival=null,frame=0
   const L=(bn,en)=>g.settings?.subtitle==='বাংলা'?bn:en
+  const num=v=>g.settings?.subtitle==='বাংলা'?String(v).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(v)
   const state=()=>g.ledger?.regulars
   const now=()=>nowMinute(g.clock)
   const live=()=>!!(state()&&g.clock&&g.city&&!g.story)
@@ -97,8 +98,16 @@ export function createRegulars(g,scene,engine){
   }
   function say(r,line,effect){queue.push({r,line,effect})}
   function hush(){queue=[];shownUntil=0;if(caption)caption.hidden=true}
+  // On a phone the drop-off button may need the room the words are using.
+  function makeRoom(){
+    const button=document.getElementById('prompt')
+    caption.style.bottom=''
+    if(!button||button.hidden)return
+    const a=caption.getBoundingClientRect(),b=button.getBoundingClientRect()
+    if(b.width&&a.bottom>b.top-4&&a.top<b.bottom&&a.right>b.left&&a.left<b.right)caption.style.bottom=Math.round((caption.offsetParent?.clientHeight||innerHeight)-b.top+8)+'px'
+  }
   function captions(){
-    if(g.time<shownUntil)return
+    if(g.time<shownUntil){if(++frame%12===1)makeRoom();return}
     if(caption&&!caption.hidden)caption.hidden=true
     if(!queue.length||g.mixer?.areaSpeaking||g.time<shownUntil+.7)return
     const {r,line,effect}=queue.shift(),secs=reading(line)
@@ -243,6 +252,9 @@ export function createRegulars(g,scene,engine){
     if(line&&share>=line[0]&&speed<14){ride.said++;say(r,line.slice(1,3),line[3])}
     if(ride.via&&!ride.followed&&dist(g.pos,ride.via)<55){ride.followed=true;say(r,stories.rowshan.passed(c))}
     if(r.id==='shefali'&&!ride.woken&&ride.moved>45&&job.comfort<calm){ride.woken=true;say(r,stories.shefali.woke())}
+    const jolt=!ride.bumped&&(ride.felt??100)-job.comfort>8&&knock(r.id,ride)
+    if(jolt){ride.bumped=true;queue.unshift({r,line:jolt})}
+    if(!(g.time<ride.feltAt)){ride.felt=job.comfort;ride.feltAt=g.time+.4}
     if(ride.deadline&&!ride.late&&now()>ride.deadline){ride.late=true;say(r,['ঐ যে… ছাইড়া দিল।','There… she’s leaving.'],'horn')}
   }
   // Getting down, then the last word, then the money.
@@ -537,8 +549,8 @@ export function createRegulars(g,scene,engine){
     const ride=job.regular,c=people[ride.id],name=L(c.bn,job.guest)
     if(job.state==='board')return L(name+' উঠছেন। কিনারে থামুন।',name+' is getting in. Hold at the kerb.')
     if(job.state==='alight')return L(name+' নামছেন।',name+' is getting down.')
-    const fare=' · ৳'+job.rate,comfort=' · '+L('আরাম ','Comfort ')+Math.round(job.comfort)+'%'
-    if(ride.deadline)return ride.late?L('লঞ্চ ছেড়ে গেছে','The launch has left')+fare+comfort:L('লঞ্চ ছাড়বে ','Launch leaves ')+stampOf(ride.deadline)+' · '+L('এখন ','now ')+g.clock.stamp+(ride.bet?' · '+L('বাজি','Wager'):'')+fare
+    const fare=' · ৳'+num(job.rate),comfort=' · '+L('আরাম ','Comfort ')+num(Math.round(job.comfort))+'%'
+    if(ride.deadline)return ride.late?L('লঞ্চ ছেড়ে গেছে','The launch has left')+fare+comfort:L('লঞ্চ ছাড়বে ','Launch leaves ')+num(stampOf(ride.deadline))+' · '+L('এখন ','now ')+num(g.clock.stamp)+(ride.bet?' · '+L('বাজি','Wager'):'')+fare
     if(ride.via)return ride.followed?L('পলাশীর রাস্তায় এলেন','You took her way by Polashi')+fare+comfort:L('সবুজ তীর রওশনের রাস্তা, হলুদ দাগ ম্যাপের','Green arrow: her way. Marked route: the map’s')+fare
     if(ride.id==='shefali')return ride.woken?L('ঘুম ভেঙে গেছে','She’s awake now')+fare+comfort:L('ঘুমাচ্ছেন · আরাম ৫০%-এর নিচে গেলে জাগবেন','Asleep · Below 50% she wakes')+comfort
     return name+' → '+L(job.stops[1].bn,job.stops[1].name)+fare+comfort
@@ -547,16 +559,17 @@ export function createRegulars(g,scene,engine){
   // On the phone --------------------------------------------------------------
   function summary(id){
     const p=state().people[id],c=people[id],s=plan(id,p,now()),place=s.at
-    const date=Math.floor(s.from/day)-g.clock.ordinal,hours=stampOf(s.from)+'–'+stampOf(s.until)
+    const date=Math.floor(s.from/day)-g.clock.ordinal,hours=num(stampOf(s.from)+'–'+stampOf(s.until)),until=num(stampOf(s.until))
     return {id,p,c,now:now(),...s,place,known:heard(state(),id),met:!!p.met,line:memory(id,p),
-      when:s.open?L('এখন, '+stampOf(s.until)+' পর্যন্ত','Now, until '+stampOf(s.until)):(date===0?L('আজ ','Today '):date===1?L('কাল ','Tomorrow '):L(date+' দিন পর ','In '+date+' days '))+hours}
+      when:s.open?L('এখন, '+until+' পর্যন্ত','Now, until '+until):(date===0?L('আজ ','Today '):date===1?L('কাল ','Tomorrow '):L(num(date)+' দিন পর ','In '+date+' days '))+hours}
   }
   function pin(id){
     const s=summary(id),stop=stopAt(s.place)
     if(g.landmarks?.remote||g.outings?.busy||g.alap?.busy||g.delivery)return L('আগে হাতের কাজ শেষ করুন','Finish your route in Dhaka first')
-    g.waypoint=g.target={x:stop.x,z:stop.z,name:s.c.name+' · '+s.place.name,bn:s.c.bn+' · '+s.place.bn,transit:true,regular:id};g.pathTime=0
+    g.waypoint=g.target={x:stop.x,z:stop.z,name:(s.met?s.c.name:s.c.job)+' · '+s.place.name,bn:(s.met?s.c.bn:s.c.jobBn)+' · '+s.place.bn,transit:true,regular:id};g.pathTime=0
     return ''
   }
+  const title=s=>L((s.met?s.c.bn:s.c.jobBn)+' · '+s.place.bn,(s.met?s.c.name:s.c.job)+' · '+s.place.name)
   const canRest=()=>!(g.heat||g.outings?.busy||g.alap?.busy||g.delivery||g.landmarks?.remote||g.seat||g.type!=='foot'||g.knockedOut)
   // A quiet corner until they are due. Time passes for everybody.
   function rest(id){
@@ -564,12 +577,13 @@ export function createRegulars(g,scene,engine){
     if(s.open||n<=0||n>=3*day||!canRest())return false
     const skip=k=>{g.calendar.skip(g.time,((g.clock.minute+k)%day)/60);g.clock=g.calendar.update(g,0)}
     for(let left=n;left>0;left-=day-1)skip(Math.min(left,day-1))
-    update(0);g.banner(stampOf(now()),s.c.name+' · '+s.place.name,3.2);g.saveWallet()
+    update(0);g.banner(num(stampOf(now())),title(s),3.2);g.saveWallet()
     return true
   }
+  const service=job=>L('নিয়মিত যাত্রী · '+(aboard(job.regular)?.c.bn||''),'Regular passenger · '+job.guest)
   const farewell=job=>job.regular.id==='shefali'&&!job.regular.woken?'Wake ':'Drop off '
-  return Object.assign(host,{update,farewell,reset,drive,arrive,dropped,prompt,interact,objective,summary,pin,rest,canRest,say:L,
+  return Object.assign(host,{update,service,farewell,reset,drive,arrive,dropped,prompt,interact,objective,summary,pin,rest,canRest,say:L,
     list:()=>live()?ids.map(summary):[],
     alight(job){job.boardFor=1.2+Math.min(3.2,dist(job.vehicle.pos,job.stops[1].kerb)/2.3)},
-    rigs,rivalCar:()=>rival?.car})
+    rigs,num,rivalCar:()=>rival?.car})
 }

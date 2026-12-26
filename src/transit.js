@@ -434,7 +434,7 @@ export function createTransit(g,scene,cam){
     walkable:(x,z)=>!!platform&&platform.walkable(x,z),
     get platformHeight(){return platform?platformHeight:undefined},
     get onPlatform(){return !!platform},
-    get connection(){return link.current},get service(){return link.current?link.label:job?.regular?regulars.say('নিয়মিত যাত্রী','Regular passenger')+' · '+job.guest:null},
+    get connection(){return link.current},get service(){return link.current?link.label:job?.regular?regulars.service(job):null},
     get active(){return !!(ride||job&&job.state!=='talk'||platform||express.active||link.current)},get riding(){return !!ride||express.active||!!link.current},get express(){return express.active},
     get objective(){return objective()},get train(){return ride||platform}}
 }
