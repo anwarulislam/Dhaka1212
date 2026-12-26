@@ -140,7 +140,13 @@ export function record(p,route,{frames,settle=90,gpu=true}={}){
     const n=frames||r.frames
     const ext=gpu&&gl.getExtension('EXT_disjoint_timer_query_webgl2')
     const pending=[],rows=[]
-    perf.free();reseed()
+    // three.js draws ids for new objects from Math.random. Start every frame
+    // from a seed of its own, so a mesh that is made earlier in one build does
+    // not send different traffic down the street there.
+    let seed=7
+    const deal=k=>{seed=Math.imul(k+1000,2654435761)>>>0}
+    Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+    perf.free();deal(-200)
     r.setup();perf.calm()
     const frame=g.frame
     info.autoReset=false
@@ -166,6 +172,7 @@ export function record(p,route,{frames,settle=90,gpu=true}={}){
           const start=performance.now()
           drain()
           if(i>=n){g.frame=frame;return done()}
+          deal(i)
           const act=performance.now()
           if(i>=0)r.step(i)
           const step=performance.now()-act
