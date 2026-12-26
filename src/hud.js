@@ -1,4 +1,8 @@
 import * as T from 'three'
+import {createNavigation} from './navigation.js'
+import {nextTurn} from './navigation-turns.js'
+import {bindDirections} from './navigation-sign.js'
+import './navigation-hud.css'
 import {cityMap,cityMini} from './city-map.js'
 import {digits,banglaDistance} from './first-invitation.js'
 import {characters,track} from './story.js'
@@ -17,7 +21,8 @@ export function createHud(g,scene,camera,panel){
   const beacon=new T.Mesh(new T.CylinderGeometry(2.65,2.65,.75,64,1,true),new T.MeshBasicMaterial({color:0xffb73e,transparent:true,opacity:.17,side:T.DoubleSide,depthWrite:false}))
   scene.add(beacon)
   g.hideMarkers=()=>{ring.visible=beacon.visible=false}
-  let miniTime=0
+  const navigation=g.city?createNavigation(g,nextTurn):null
+  let miniTime=0,directions
   g.banner=(heading,sub,secs=3.2)=>{g.bannerTime=secs;html('banner','<small>'+sub+'</small><strong>'+heading+'</strong>')}
   g.alert=(text,secs=2.6)=>{g.alertTime=secs;html('alert',text)}
   g.drawMap=(canvas,info)=>(g.city?cityMap:drawMap)(canvas,info,g)
@@ -33,11 +38,14 @@ export function createHud(g,scene,camera,panel){
     beacon.position.set(target.x,altitude+.29+.11*Math.sin(g.time*3),target.z)
     marker.set(target.x,altitude+2.86+Math.cos(g.time*2.8)*.16,target.z).project(camera)
     const behind=marker.z>1||marker.z< -1
-    pin.style.left=(behind?(marker.x<0?94:6):clamp(marker.x*50+50,6,94))+'%'
+    const x=behind?(marker.x<0?94:6):clamp(marker.x*50+50,6,94)
+    // Leave space for both sides of the distance label on narrow phones.
+    pin.style.left=g.nav?.next?'clamp(3.5rem,'+x+'%,100% - 3.5rem)':x+'%'
     pin.style.top=(behind?51:clamp(50-marker.y*50,25,76))+'%'
     if(d<6)pin.hidden=true
-    const label=target.resident?(g.settings.subtitle==='বাংলা'?banglaDistance(g.cityLength):g.cityLength):d+' M'
-    html('pin',target.resident&&!g.path.length?'':'<span>'+label+'</span>')
+    const routed=target.resident||g.nav?.next
+    const label=routed?(g.settings.subtitle==='বাংলা'?banglaDistance(g.cityLength):g.cityLength):d+' M'
+    html('pin',g.nav?.blocked||routed&&!g.path.length?'':'<span>'+label+'</span>')
   }
   function trainHUD(){
     html('mission','<small>Chapter 02 &nbsp; / &nbsp; '+Math.ceil(g.gap)+' m</small><strong>শেষ লোকাল</strong><p>Catch the man in yellow before he reaches the locomotive.</p>')
@@ -88,12 +96,14 @@ export function createHud(g,scene,camera,panel){
       $('mountButton').innerHTML='<kbd>F</kbd>'+mountText
     }
     if(foot&&g.city&&(g.dining?.prompt()||g.cycles?.prompt()||g.flight?.prompt()))$('mountButton').hidden=true
-    if(g.onTrain){markerUpdate();trainHUD();return}
-    miniTime-=dt;g.pathTime-=dt
-    if(g.pathTime<=0){
-      g.path=g.rally?.path()||g.transit?.path?.()||g.alap?.busPath?.()||(g.target?(g.onBoat||g.landmarks?.remote?[g.pos,g.target]:g.city?g.city.route(g.pos,g.target):route(g.pos,g.target,g.closed)):[])
-      if(g.city)g.cityLength=distanceLabel(routeMetres(g.path))
-      g.pathTime=g.city?.7:.18
+    if(g.onTrain){directions(null);markerUpdate();trainHUD();return}
+    miniTime-=dt
+    if(navigation){
+      if(navigation.update(dt))g.cityLength=distanceLabel(Math.round(routeMetres(g.path)))
+      directions(intro?null:g.nav,bn)
+    }else if((g.pathTime-=dt)<=0){
+      g.path=g.target?(g.onBoat?[g.pos,g.target]:route(g.pos,g.target,g.closed)):[]
+      g.pathTime=.18
     }
     markerUpdate()
     if(miniTime<=0){(g.city?cityMini:drawMini)($('mini'),g);miniTime=.095}
@@ -111,6 +121,12 @@ export function createHud(g,scene,camera,panel){
       const street=g.city.nearest(g.pos.x,g.pos.z).edge
       title=g.delivery?.name||g.waypoint?.name||(g.waypoint?g.city.district(g.waypoint):street.name||g.city.district(g.pos))
       objective=g.waypoint?'Follow the amber route  ·  '+g.cityLength:(foot?'WASD to walk  ·  Shift to sprint':'M for shops and fast travel')
+      if(g.waypoint&&!g.delivery&&(g.nav?.next||g.nav?.blocked)){
+        const mode=foot?(bn?'হেঁটে':'On foot'):(bn?'পথ':'Route')
+        sub=g.nav.blocked?mode:mode+'  ·  '+(bn?banglaDistance(g.cityLength):g.cityLength)
+        if(bn&&g.waypoint.bn)title=g.waypoint.bn
+        objective=''
+      }
       if(!g.waypoint&&!g.delivery){
         const site=g.landmarks?.current
         sub=g.clock.label+' · '+g.clock.stamp+' · '+(g.clock.festival||g.clock.season)
@@ -119,7 +135,11 @@ export function createHud(g,scene,camera,panel){
       }
       if(g.waypoint?.guide)objective='Ask for a passport stamp · E to talk'
       if(g.landmarks?.remote)objective=g.landmarks.remote.region+' · G for campuses · R to return'
-      if(g.delivery)objective='Stop in the ring and press E  ·  '+g.cityLength
+      if(g.delivery){
+        sub=bn?'সিটি কুরিয়ার':'City Courier'
+        if(g.path.length)sub+='  ·  '+(bn?banglaDistance(g.cityLength):g.cityLength)
+        objective=bn?'বৃত্তের ভেতরে থামুন ও E চাপুন':'Stop in the ring and press E'
+      }
     }
     if(intro){
       sub=(bn?'তাঁতীবাজার':'Tatibazar')+'  ·  '+(bn?digits(g.clock.stamp):g.clock.stamp)
@@ -176,6 +196,8 @@ export function createHud(g,scene,camera,panel){
   }
   g.bindHud=()=>{
     miniTime=0
+    navigation?.reset()
+    directions=bindDirections()
     if($('business'))$('business').hidden=!g.city
     $('osm').hidden=!g.city
     // Check again on release. A passer-by may have moved out of range

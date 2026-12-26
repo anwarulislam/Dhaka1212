@@ -1,0 +1,45 @@
+/* The direction sign sits under the objective, never over a street prompt.
+   When there is no active route the original HUD keeps its own layout. */
+#trip {display:contents}
+#trip.guiding {
+  position:absolute;top:5%;left:var(--edge);display:flex;flex-direction:column;
+  align-items:flex-start;gap:.32rem;width:min(31vw,25rem);isolation:isolate;
+}
+#trip.guiding #mission {
+  position:static;max-width:100%;background:linear-gradient(95deg,#07191ef2,#09252ad6 87%,#09252aae);
+  padding:.58em 1.05em .65em .88em;border-radius:0 .42rem .42rem 0;border-color:#ffa72d;
+}
+#trip.guiding #mission strong {line-height:1.08;font-size:1.28em;overflow-wrap:anywhere}
+#trip.guiding #mission p:empty {display:none}
+#trip.guiding #mission small {color:#ffca75}
+#routeSign {
+  --arrow:#ffc557;display:flex;align-items:center;max-width:100%;min-height:3.15rem;
+  background:#062b2bf2;border-radius:.5rem;box-shadow:0 2px 9px #03191c2e;
+  padding:.35rem .92rem .35rem .35rem;gap:.7rem;border:1px solid #c1fff038;
+}
+#routeSign[data-turn="arrive"] {--arrow:#87e8c4}
+#routeSign[data-turn="blocked"] {--arrow:#ffa37b}
+#routeSign svg {width:2.63rem;height:2.63rem;flex:none;padding:.36rem;background:var(--arrow);border-radius:.32rem;color:#102b2c}
+#routeSign div {min-width:0}
+#routeSign b,#routeSign span {display:block}
+#routeSign b {font:700 1.24em/1.12 var(--head);color:#fff9ec}
+#routeSign span {margin-top:.13rem;color:#ade4d8;font-weight:650;font-size:.87em;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#routeSign span:empty {display:none}
+#routeSign:lang(bn) b {font:700 1.05em/1.37 'Noto Sans Bengali',sans-serif}
+#routeSign:lang(bn) span {font-size:.94em}
+#routeSign[data-now] svg {background:#ffe7a7}
+@media(max-width:740px){
+  #trip.guiding{width:min(65vw,calc(100vw - 10rem));font-size:12px}
+  #trip.guiding #mission{padding:.52em .65em}
+  #trip.guiding #mission strong{font-size:1.15em;line-height:1.18}
+  #routeSign{gap:.5rem;padding:.32rem .65rem .32rem .32rem}
+  #routeSign svg{width:2.25rem;height:2.25rem}
+  #hud:has(#trip.guiding) #alert{top:25%;max-width:85vw;width:max-content}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #trip.guiding{top:3%;width:32vw;font-size:12px}
+  #trip.guiding #mission{padding:.32em .6em}
+  #trip.guiding #mission p{line-height:1.17}
+  #routeSign{min-height:0;padding:.24rem .55rem .24rem .24rem;gap:.44rem}
+  #routeSign svg{width:2.1rem;height:2.1rem}
+}

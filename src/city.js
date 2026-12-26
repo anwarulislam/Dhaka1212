@@ -1,5 +1,6 @@
 import {closestPier} from './metro-corridor.js'
 import {assetUrl} from './assets.js'
+import {playerRouter} from './navigation-routing.js'
 // All game queries, map markers and road meshes use metres in the same
 // local projection. See scripts/compile-dhaka.mjs for the OSM data import.
 export const places=[
@@ -137,7 +138,14 @@ export function readCity(data){
   }
   const city={data,nodes,segments,nearby,nearest,waterAt,parkAt,district,surface,spawn,
     isWater:(x,z)=>inside(waterAt(x,z),x,z),isPark:(x,z)=>inside(parkAt(x,z),x,z)}
-  city.route=(from,to)=>navigate(city,from,to)
+  // Fixed routes and existing two-argument callers retain their old path.
+  let player
+  city.route=(from,to,options)=>{
+    const mode=options?.mode
+    if(mode!=='car'&&mode!=='rickshaw'&&mode!=='foot')return navigate(city,from,to)
+    player??=playerRouter(city)
+    return player(from,to,mode)
+  }
   return city
 }
 export async function loadCity(){

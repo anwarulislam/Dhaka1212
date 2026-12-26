@@ -262,6 +262,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(g.landmarks?.remote)g.fastTravel(returnPoint||g.landmarks.byId.get('tsc').target)
   }
   g.recover=()=>{
+    g.pathTime=0
     if(g.flight?.active)g.flight.reset()
     if(g.dining?.seated)g.dining.reset()
     if(g.landmarks?.remote)return g.returnToCity()
@@ -281,6 +282,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(driven){driven.pos.copy(g.pos);driven.yaw=driven.rig.rotation.y=g.yaw}
   }
   if(metro)g.hospital=()=>{
+    g.pathTime=0
     g.alap.hospital()
     g.landmarks.visit();g.outings.cancel();g.shops.cancel();g.takeover.reset();clear()
     const site=g.landmarks.byId.get('dmc'),{x,z}=site.entry
