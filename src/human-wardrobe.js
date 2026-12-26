@@ -3,7 +3,7 @@ import {cutCloth,panjabi} from './human-tailoring.js'
 import {embroider} from './sleeve-embroidery.js'
 import {courier,streetwear} from './human-gear.js'
 import {addNeck} from './portrait-face.js'
-import {garment as drapeGarment,orna,trousers as drapeTrousers,hand as sculptedHand,feet,refit,resleeve,garmentOf,has,blend,bareArm} from './portrait-wear.js'
+import {garment as drapeGarment,orna,trousers as drapeTrousers,hand as sculptedHand,feet,refit,resleeve,garmentOf,has,blend,bareArm,plainFeet} from './portrait-wear.js'
 import { anatomy } from './human-anatomy.js'
 import { PI,TAU,sin,cos,sat,smooth,mix,shade,skin,metal,glass,cloth,print,leather,jamdani,khadi,check,denim } from './human-geometry.js'
 
@@ -55,7 +55,7 @@ function dupatta(b,{hero,detail,scarf,id,clothRig,cut,trim,formal}) {
   // A continuous raised collar with a soft diagonal gather. The scarf ends
   // have two weight zones each, letting them follow the motion of the torso.
   const colour=formal?0xf7bf71:hero?0xf6eadd:scarf
-  const swatch=cut?scarf:hero||detail&&id===4?jamdani:detail?khadi:cloth
+  const swatch=cut?scarf:hero||id===4?jamdani:detail?khadi:cloth
   const base=cut?trim:hero?0x8b1b23:scarf
   b.kind=swatch
   for(let k=0;k<(detail?2:1);k++){
@@ -63,9 +63,9 @@ function dupatta(b,{hero,detail,scarf,id,clothRig,cut,trim,formal}) {
       const a=u*TAU,d=cos(a),s=sin(a)
       const front=sat(d),back=sat(-d),h=(v+.67*k)/(detail?1.67:1)
       const gather=.007*cos(v*14+3.4*s+k)+.0035*cos(7*a+v*2)
-      const width=.092+h*.051+gather+.012*sin(PI*v)
-      const y=1.495-.063*h-.006*s*s-.123*front*h-.017*front+.012*sin(2*a+1.3*k)*sin(PI*v)
-      const depth=.097+.109*h+gather+.019*sin(PI*v)-.041*back
+      const width=.092+h*(detail?.051:.083)+gather+.012*sin(PI*v)
+      const y=1.495-.063*h-.006*s*s-(detail?.123:.21)*front*h-(detail?.017:.06)*front+.012*sin(2*a+1.3*k)*sin(PI*v)
+      const depth=.097+(detail?.109:.05)*h+gather+.019*sin(PI*v)-.041*back
       return [s*width,y,-d*depth-.011]
     }
     b.dye=hero&&!cut
@@ -248,10 +248,23 @@ function resortDetails(b,torso,draped) {
   }
 }
 
+// Distant figures keep the outline of the clothes draped in Blender, so that
+// nobody changes size on the way. By height: half the width, then the reach to
+// the front and to the back, for men, women and heavier men.
+const top=(x,f,k)=>[[1.345,x[0],f+.008,k+.01],[1.4,x[1],f,k],[1.44,x[2],f-.023,k-.022]]
+const outline={
+  shirt:[[[.84,.182,.122,.138],[.96,.172,.119,.124],[1.04,.163,.122,.118],[1.2,.17,.132,.117],[1.28,.173,.133,.117],...top([.19,.219,.143],.119,.103)],
+    [[.84,.187,.117,.145],[.93,.172,.118,.127],[1,.152,.114,.115],[1.08,.143,.116,.107],[1.2,.147,.137,.105],[1.28,.152,.138,.104],...top([.172,.199,.119],.108,.09)],
+    [[.84,.204,.15,.161],[.92,.2,.151,.153],[1,.19,.155,.143],[1.1,.191,.156,.134],[1.2,.195,.156,.135],[1.28,.196,.154,.134],...top([.212,.246,.164],.133,.117)]],
+  long:[[[.52,.2,.128,.163],[.74,.193,.117,.15],[.84,.186,.115,.145],[.912,.176,.12,.133],[1,.168,.124,.122],[1.1,.169,.128,.118],[1.2,.172,.132,.117],[1.28,.173,.133,.117],...top([.19,.219,.143],.119,.103)],
+    [[.52,.205,.127,.166],[.74,.192,.12,.152],[.85,.187,.117,.145],[.93,.172,.118,.127],[1,.152,.114,.115],[1.08,.143,.116,.107],[1.2,.147,.137,.105],[1.28,.152,.138,.104],...top([.172,.199,.119],.108,.09)],
+    [[.52,.221,.156,.182],[.74,.214,.15,.165],[.86,.207,.147,.157],[.95,.198,.155,.15],[1.05,.193,.157,.138],[1.2,.2,.158,.136],[1.28,.196,.154,.134],...top([.212,.246,.164],.133,.117)]]
+}
 function torso(b,look) {
   const {hero,woman,large,w,id,shirt,tone,cut}=look
   const rider=!cut&&id===0,resort=!cut&&id===2,long=cut||woman||id===12
-  const base=cut?look.hem:long?(woman?.554:.492):resort?.867:.906
+  const far=!look.detail&&outline[long?'long':'shirt'][look.form]
+  const base=cut?look.hem:long?far?.52:woman?.554:.492:resort?.867:far?.85:.906
   const waist=large?.151:woman?.11:.117
   const chest=large?.157:.128
   const profile=[
@@ -262,20 +275,21 @@ function torso(b,look) {
     [1.327,.199,chest+.014,-.004],[1.372,.215,chest-.003],[1.409,.214,chest*.774],
     [1.43,.183,.087],[1.454,.121,.071],[1.471,.071,.054],[1.48,.051,.039]
   ]
+  if(far)profile.splice(0,profile.length-3,...far.map(([y,x,f,k])=>[y,(x-.004)/w,(f+k)/2-.003,(k-f)/2]))
   function at(a,y,lift=0){
     const [width,d,oz]=sections(profile,y)
     const t=(y-base)/(1.472-base),folds=look.detail?.0039:.0016
     const f=(sin(y*65+a*3.5)+sin(y*86+8*cos(a))*.59)*smooth(.5,.107,t)
     const h=(sin(a*13+t*3)*.63+cos(a*19-t*6)*.33)
     const rumple=sin(118*y+3*cos(2*a)+3*sin(a))*smooth(1.23,.96,y)
-    const pleat=(cut&&!woman?.005:.014)*sin(15*a+1.89*y)*smooth(1.122,.572,y)
+    const pleat=(far?.006:cut&&!woman?.005:.014)*sin(15*a+1.89*y)*smooth(1.122,.572,y)
     const blades=gaussian(sin(a),.61,.38)*gaussian(y,1.303,.113)*sat(-cos(a))
     // The armholes pull the fabric diagonally away from the sternum,
     // while material around the waist buckles into shorter folds.
     const tension=look.detail?.0052*sin(86*y-7.4*cos(2*a)+.58*sin(a))*gaussian(y,1.237,.097)*gaussian(sin(a),.76,.33):0
     const puff=lift+folds*(f+h+.96*rumple)+(long?pleat:0)+blades*.012+tension
-    const extra=woman?.025*gaussian(sin(a),.4,.34)*smooth(1.127,1.282,y)*smooth(1.399,1.296,y)*sat(cos(a)):0
-    const taper=cut&&!woman?.051*smooth(.899,.53,y):0
+    const extra=woman&&!far?.025*gaussian(sin(a),.4,.34)*smooth(1.127,1.282,y)*smooth(1.399,1.296,y)*sat(cos(a)):0
+    const taper=cut&&!woman&&!far?.051*smooth(.899,.53,y):0
     return [((width-taper)*w+puff)*sin(a),y,oz-(d+puff+extra)*cos(a)]
   }
   function opening(y){
@@ -458,8 +472,8 @@ function arm(b,look,s,armBone,elbow,wrist) {
   b.joint=elbow
   b.blend=(_,py)=>py<.9?[wrist,smooth(.826,.766,py)]:[armBone,smooth(1.019,1.134,py)]
   const draped=look.wear
-  if(draped)bareArm(b,look,s,look.cuff??(woman?.81:short?1.135:rolled?.938:.812),{arm:armBone,elbow,wrist},look.limb?s*x+.049:null)
-  else b.grid(look.detail?16:7,look.detail?17:5,(u,v)=>{
+  if(draped||!look.detail)bareArm(b,look,s,look.cuff??(woman?.81:short?1.135:rolled?.938:.812),{arm:armBone,elbow,wrist},look.limb?s*x+.049:null)
+  else b.grid(16,17,(u,v)=>{
     const y=mix(.769,lower+.098,v)
     b.point(...cross(u*TAU,y,0),shade(tone,.83+.15*v))
   },true,true)
@@ -525,7 +539,7 @@ function arm(b,look,s,armBone,elbow,wrist) {
 }
 
 function trousers(b,look,s,hip,knee,ankle){
-  const {pants,w,hero,woman,id}=look
+  const {pants,w,hero,woman,id}=look,hem=look.cut?look.hem:woman||id===12?.52:.85
   const x=s*.089*w
   const profile=[[.072,.058,.062],[.099,.058,.067],[.135,.053,.064],
     [.225,.054,.068,.004],[.321,.064,.078,.012],[.388,.064,.069,.01],
@@ -538,9 +552,11 @@ function trousers(b,look,s,hip,knee,ankle){
     const hemFold=gaussian(y,.16,.066)
     const press=sin(121*y+2.7*cos(a))+.48*sin(184*y-3*cos(a))
     const fold=.0026*(sin(a*4+3*y)+sin(a*9+14*y))+.0057*press*(kneeFold+hemFold)
-    const px=x+(u+fold+d)*cos(a)
+    // Cloth that a plain shirt covers steps back from it.
+    const under=look.detail?0:hem<.8?.031*smooth(hem,hem+.09,y):.017*smooth(.835,.875,y)
+    const px=x+(u+fold+d-under)*cos(a)
     const seat=gaussian(px,.09,.077)*waistBlend*.007
-    return [px,y,z+(v+fold+d+seat)*sin(a)]
+    return [px,y,z*(1-22*under)+(v+fold+d+seat-1.2*under)*sin(a)]
   }
   b.joint=hip;b.kind=id===0?denim:cloth
   b.blend=(x,y)=>y>.693?[0,smooth(.716,.892,y)]:[knee,smooth(.517,.398,y)]
@@ -574,6 +590,7 @@ function trousers(b,look,s,hip,knee,ankle){
   }
   b.blend=null;b.joint=ankle
   if(look.limb)return feet(b,look,look.limb,s,x,ankle)
+  if(!look.detail)return plainFeet(b,look,x)
   const sole=id===0?0xc8bda3:id===1?0x523722:0x1f1917
   const shoe=id===2?0x48291c:woman?0x60382b:0x232123
   b.kind=leather

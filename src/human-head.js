@@ -47,6 +47,7 @@ function beard(x,y,z,style) {
   const cheek=smooth(10,-13,y-top)*smooth(-74,-36,z)
   const chin=smooth(-86,-98,y)*smooth(-38,-3,z)
   const moustache=smooth(30,19,t)*smooth(-52,-61,y+t*.26)*smooth(-68,-61,y+t*.175)*smooth(16,22,z)*(.73+.27*smooth(0,6,t))
+  if(style===3)return sat(moustache)
   const lip=gauss(t,-82-y,17,8)
   return sat(Math.max(cheek*.87,chin,moustache,gauss(t,y+87,9,5))*smooth(-125,-109,y)*(1-lip*.63)*(style===2?1:.59))
 }
@@ -87,7 +88,9 @@ export function addHead(b,look) {
   // Project the details onto the deformed face, not the template. Otherwise
   // the brows, beard and piercings disappear on a larger cheek or forehead.
   const sculpted=new Int16Array(v.length)
-  const style=woman||id===3||id===13||id===6?0:id===2||id===12||id===5?2:1
+  // From afar a white beard is one tone.
+  const down=!hero&&id===12?[178,172,162]:[20,17,16]
+  const style=!hero?id===12?2:id===5?3:0:woman||id===3||id===13||id===6?0:id===2||id===12||id===5?2:1
   const eyeX=woman?28.46:29.56
   const lipsY=woman?-61.46:-71.34
   const k=b.p.length/3
@@ -117,9 +120,9 @@ export function addHead(b,look) {
     const shadeBase=(1+.023*(rand()-.5))*(.52+.48*occlusion)*(1-.076*eye-.069*occlude-.052*orbital-.056*fold)*(1-.71*crease)*(1-.44*nasal)
     const shadow=1-beardWeight*(.83+rand()*.14)
     const clr=[
-      ((cl[0]*(1+.063*cheek+.082*warmEar)-lips*(woman?18:15))*shadow+(1-shadow)*20)*shadeBase,
-      (cl[1]*(1-.064*cheek-.066*warmEar)*(1-lips*(woman?.374:.21))*shadow+(1-shadow)*17)*shadeBase,
-      (cl[2]*(1-.054*cheek-.054*warmEar)*(1-lips*.211)*shadow+(1-shadow)*16)*shadeBase
+      ((cl[0]*(1+.063*cheek+.082*warmEar)-lips*(woman?18:15))*shadow+(1-shadow)*down[0])*shadeBase,
+      (cl[1]*(1-.064*cheek-.066*warmEar)*(1-lips*(woman?.374:.21))*shadow+(1-shadow)*down[1])*shadeBase,
+      (cl[2]*(1-.054*cheek-.054*warmEar)*(1-lips*.211)*shadow+(1-shadow)*down[2])*shadeBase
     ]
     // Fade the lower neck into the clothing rig rather than exposing a
     // cut mesh boundary as the head turns.

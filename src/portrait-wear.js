@@ -79,10 +79,10 @@ const limbs=[[.762,.0195,.0255],[.79,.0205,.0265],[.82,.0235,.028],[.87,.030,.03
 const handSize=({woman,large})=>woman?.868:large?1.043:.953
 const wristRing=q=>[.003-.001*q,.0195*q,.0204*q]
 export function bareArm(b,look,s,cuff,bones,palm){
-  const {elbow,wrist,arm:upper}=bones,{woman,large,w,tone}=look,q=woman?.86:large?1.12:1,c=rgb(tone),end=cuff+.045,n=Math.max(4,Math.round((end-.762)*34))
+  const {elbow,wrist,arm:upper}=bones,{woman,large,w,tone}=look,q=woman?.86:large?1.12:1,c=rgb(tone),end=cuff+.045,n=look.detail?Math.max(4,Math.round((end-.762)*34)):end>1?5:2
   b.kind=skin;b.joint=elbow
   b.blend=(_,y)=>y<.9?[wrist,smooth(.826,.766,y)]:[upper,smooth(1.019,1.134,y)]
-  b.grid(16,n,(u,v)=>{
+  b.grid(look.detail?16:7,n,(u,v)=>{
     const y=mix(.762,end,v),[x,z]=armAxis(w,y),a=u*TAU,ca=cos(a),sa=sin(a),hide=smooth(cuff-.012,cuff+.02,y)
     // Forearm muscle sits towards the outside and the front, the elbow behind.
     const swell=.0035*Math.max(0,cos(a+.7))*smooth(.86,.96,y)*smooth(1.06,.98,y),bone=.004*Math.max(0,sa)**3*smooth(1.035,1.07,y)*smooth(1.115,1.08,y)
@@ -189,6 +189,19 @@ export function hand(b,look,parts,s,h,elbow,wrist){
 // Colours: sole, upper, laces.
 const shoes={sneaker:[0xcfc4ab,0x2c2d31,0xd9d0bd],loafer:[0x1d1816,0x3b241a],flat:[0x4b3122,0x7a4630],sandal:[0x3a2920,0x5b3a26],slipper:[0x23303c,0x2f4757]}
 export const footwear=({id,hero,uniform})=>hero?['sneaker','flat','loafer'][id]:id===3?'slipper':[7,10,13].includes(id)?'loafer':id===11||uniform&&id===8?'flat':'sandal'
+// The same footwear for a figure across the street.
+export function plainFeet(b,look,x){
+  const {woman,large}=look,q=woman?.93:large?1.05:1,name=footwear(look),[sole,upper]=shoes[name],open=name==='sandal'||name==='slipper'
+  const at=(rows,colour,sides)=>b.loft(x,0,-.053*q,rows.map(([y,u,v,z=0,p=0])=>[y*q,u*q,v*q,z*q,p]),colour,sides)
+  b.kind=skin
+  b.tube([x,.064*q,.004],[x,.171,0],.036*q,look.tone,8,.041*q)
+  b.kind=leather
+  at([[.003,.046,.118],[.013,.048,.127],[.02,.047,.126]],sole,9)
+  b.kind=open?skin:leather
+  at([[.019,.042,.12],[.036,.043,.117,.002],[.056,.038,.088,.026],[.082,.033,.053,.05],[.1,.026,.034,.056]],open?look.tone:upper,9)
+  b.kind=leather
+  if(open)at([[.034,.047,.052,-.03],[.052,.0445,.045,-.022],[.064,.038,.034,-.014]],upper,9)
+}
 export function feet(b,look,parts,s,x,ankle,name=footwear(look)){
   const {woman,large,id}=look,q=woman?.93:large?1.05:1,[sole,upper,lace]=shoes[name],skinTone=rgb(look.tone)
   const place=(u,y,z)=>[x+s*u*q,y*q,z*q],bind=()=>{b.joint=ankle}
