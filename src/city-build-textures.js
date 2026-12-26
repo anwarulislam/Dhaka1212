@@ -3,6 +3,7 @@
 import {Block} from './architecture.js'
 import {cityMaterial} from './arch-material.js'
 import {random} from './city-build-plots.js'
+import {paintFacades} from './city-facade-tiles.js'
 
 const finish=new Map([['sheet',9],['shutter',9],['tank',9],['rail',9]])
 export class CityBlock extends Block{
@@ -20,7 +21,18 @@ export function streetMaterial(scene,map){
   mat.onBeforeCompile=shader=>{
     load(shader)
     shader.vertexShader=shader.vertexShader.replace('position.x+position.z','position.x*normal.z-position.z*normal.x')
-    shader.fragmentShader=shader.fragmentShader.replace(
+    // Rooms are only faintly lit behind their curtains by day. After dark the
+    // same windows warm up, homes more than offices. A blackout still wins.
+    shader.fragmentShader=shader.fragmentShader
+      .replace('float glow = clamp((1.0-diffuseColor.a)*2.0,0.0,1.0);',`
+        float glow = clamp((1.0-diffuseColor.a)*2.0,0.0,1.0);
+        float evening = smoothstep(.3,.85,blueHour);
+        bool home = abs(kind-8.)<.5;
+        if(home||abs(kind-3.)<.5)glow=min(1.,glow*mix(.35,1.6,evening));
+      `)
+      .replace('cityPower*glow*diffuseColor.rgb*(1.08+.56*blueHour);',
+        'cityPower*glow*diffuseColor.rgb*(1.08+.56*blueHour)*(home?mix(vec3(1.),vec3(2.5,1.7,.9),evening):vec3(1.));')
+      .replace(
       'outgoingLight+=mask*(office?.23:.088)*(.64+fresnel*2.6)*skyStrength*glaze*(.18+reflection)*visibility;',
       `
       vec2 crossing=vec2(uv.x*143.,bounce.y*36.);
@@ -34,7 +46,7 @@ export function streetMaterial(scene,map){
       outgoingLight+=mask*sheen*(.74+fresnel*2.35)*skyStrength*mirror;
       `)
   }
-  mat.customProgramCacheKey=()=>'metro-wall-05-'+Boolean(scene.environment)
+  mat.customProgramCacheKey=()=>'metro-wall-06-'+Boolean(scene.environment)
   return mat
 }
 
@@ -79,6 +91,7 @@ export function districtAtlas(base){
     tile[1]=1-(1-tile[1])*W/H
     tile[3]=1-(1-tile[3])*W/H
   }
+  paintFacades({g,tiles,finish,width:W,height:H})
   function cell(key,n,type,paint){
     const w=512,h=n<16?320:128
     const x=n%8*w,y=W+(n<16?Math.floor(n/8)*320:640+Math.floor((n-16)/8)*128)

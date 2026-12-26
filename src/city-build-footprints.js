@@ -23,9 +23,24 @@ export function loadFootprints(){
     data=view;index=cells
   })
 }
-const walls=[0xb2b8b6,0xb7aa94,0xd9d4bd,0xcc9b76,0xc5b6a6,0xa4b7a8,0xa0b9bd,0xcbbb9b,0xb0b4b4]
-const roof=[0x748484,0x887a69,0x8b8580,0x8d8581,0x798686]
-const brick=0xae9281
+// Blocks behind the street share the wall strips of the main frontages.
+// Most rear faces were never painted, so raw cement and brick lead the mix.
+const cement=[0xd9d5ca,0xc9c6bd,0xe2ddd0,0xbfbeb8],brick=0xf1e4d8
+const paint={
+  historic:[0xe8d3a4,0xe3cdb8,0xcfdcdc,0xe9c7b2,0xe6dcc3],
+  office:[0xf1ede2,0xe6e6e0,0xe9dcc0,0xd3dde0],
+  mills:[0xd3d8d6,0xc8d9cc,0xe2d5bb,0xd9d2c4],
+  garden:[0xf6ecd6,0xf4f0e4,0xf2d9bb,0xdfe5d0,0xecd2c4],
+  mixed:[0xf3e7cd,0xc9e2d2,0xeac8bb,0xcfe0e6,0xf1e2ab,0xeceae2]
+}
+const mixes={
+  historic:['townhouse','townhouse','cement','redbrick','flats','gallery'],
+  office:['offices','cement','flats','offices','gallery'],
+  mills:['works','works','cement','redbrick','flats'],
+  garden:['flats','gallery','redbrick','gallery','cement'],
+  mixed:['flats','gallery','cement','redbrick','flats','cement']
+}
+const roof=[0xb3ada0,0xa79a88,0xbab6ab,0xa5a7a2,0xc0b8a7]
 
 function visible(x,z,radius,roads){
   for(const e of roads){
@@ -68,23 +83,26 @@ export function* backdropSteps(b,city,ix,iz,rings){
     // Keep supplied multistorey heights. Infer the others by neighbourhood.
     const floors=height>6?Math.min(40,Math.round(height/3.17)):
       1+Math.floor(rnd()**1.3*Math.min(Math.sqrt(r2),business?12:historic?5:8))
-    const glass=floors>=7&&business||floors>=10
-    const h=floors*3.17
-    const pigment=glass?0x9baaaa:walls[seed%walls.length],flat=roof[seed%roof.length]
+    const glass=floors>=7&&business&&seed%5<2,h=floors*3.17
+    const strip=glass?'facade'+(26+seed%6):mixes[style][seed%mixes[style].length]
+    const raw=strip==='cement'||seed%7===0,colours=raw?cement:paint[style]
+    const pigment=glass?0xdfe6e6:strip==='redbrick'?brick:colours[(seed>>>5)%colours.length]
+    const flat=roof[(seed>>>8)%roof.length],flank=strip==='redbrick'?'redbrick':'party'
     for(let j=0;j<n;j++){
       const a=pts[j],p=pts[(j+1)%n]
       const len=a.distanceTo(p)
       if(len<.1)continue
+      // One strip of windows covers about eleven metres of a storey. Party
+      // walls stretch theirs over two. The last one rises into a parapet.
       const ornament=len>4.5&&(glass||rnd()>.37)
-      const levels=ornament?Math.min(13,floors):1
-      const columns=ornament?Math.min(4,Math.max(1,Math.round(len/10))):1
+      const levels=ornament?Math.min(13,floors):Math.ceil(Math.min(12,floors)/2)
+      const columns=ornament?Math.min(4,Math.max(1,Math.round(len/11))):1
       for(let k=0;k<levels;k++){
-        const bottom=k===0?-.12:h*k/levels,top=h*(k+1)/levels
-        const tex=ornament?'facade'+(glass?26+seed%6:(seed+7*k)%21):seed%5===0?'brick':'concrete'
+        const bottom=k===0?-.12:h*k/levels,top=h*(k+1)/levels+(k===levels-1?.72:0)
         for(let col=0;col<columns;col++){
           const vertex=(s,y)=>[a.x+(p.x-a.x)*s/columns,y,a.y+(p.y-a.y)*s/columns]
           b.quad(vertex(col+1,bottom),vertex(col,bottom),vertex(col,top),vertex(col+1,top),
-            tex==='brick'?brick:pigment,tex,.91,k===0?.55:.93)
+            pigment,ornament?strip:flank,ornament?.96:.9,k===0?.55:.95)
         }
       }
     }
@@ -92,11 +110,17 @@ export function* backdropSteps(b,city,ix,iz,rings){
     const tri=ShapeUtils.triangulateShape(pts,[])
     for(const [p,q,r] of tri){
       const pos=k=>[pts[k].x,h,pts[k].y]
-      b.quad(pos(p),pos(r),pos(q),pos(q),flat,'concrete')
+      b.quad(pos(p),pos(r),pos(q),pos(q),flat,'plaster')
       b.index.length-=3
     }
-    if(n===4&&r2>32&&seed%3===0){
-      b.box(x,h,z,3.14,2.58,3.15,pigment,'concrete')
+    if(n>8||r2<28)continue
+    // Stair heads and tanks sit along the longer axis of the roof.
+    const far=pts.reduce((m,p)=>Math.hypot(p.x-x,p.y-z)>Math.hypot(m.x-x,m.y-z)?p:m)
+    const u=(far.x-x)*.32,v=(far.y-z)*.32
+    if(seed%3!==2)b.box(x+u,h,z+v,2.7,2.5,2.7,pigment,'render')
+    if(seed%2===0){
+      b.box(x-u,h+.9,z-v,1.7,1.2,1.5,seed%5===0?0x3c6f9c:0xcac6ba,'render')
+      b.box(x-u,h,z-v,1,.9,.9,0x9a958a,'render')
     }
   }
 }

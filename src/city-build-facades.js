@@ -1,4 +1,7 @@
-import {neighborhood,upperStoreys,closeDetail,shade,inventory} from './city-build-districts.js'
+import {neighborhood,forecourt,forecourtDetail,millBoard,alleyServices,jerseys,shade,inventory} from './city-build-districts.js'
+import {plan} from './city-facade-plan.js'
+import {forms,near} from './city-facade-forms.js'
+import {carcass,crate,pillar} from './city-facade-parts.js'
 import {random,hash} from './city-build-plots.js'
 import {shopBay} from './arch-stores.js'
 import {customFront,customRoof} from './arch-landmarks.js'
@@ -18,7 +21,13 @@ function align(b,a,depth=0){
 // Keep silhouette, windows and shop identity deterministic as details stream in.
 // All texture numbers reference the original shared Bangla atlas.
 export function design(a){
-  if(a.district&&a.district!=='central')return neighborhood(a)
+  const lot=a.district&&a.district!=='central'?neighborhood(a):general(a)
+  // Appearance has its own seed. Special buildings keep their landmark form.
+  const look=lot.look=plan(lot)
+  if(look){lot.wall=look.wall;lot.trim=look.accent}
+  return lot
+}
+function general(a){
   const {seed,w,d,style,arterial}=a
   const rng=random(hash(seed*.017,seed*.0035)),pick=l=>l[Math.floor(l.length*rng())]
   const historic=style==='historic',office=style==='office',green=style==='garden'
@@ -54,92 +63,72 @@ export function design(a){
   return Object.assign(a,{floors,glass,home,h,wall,trim,tile,side,n,shops,historic,green,factory,special})
 }
 
+// Side and rear walls behind a mosque, mansion or cinema front.
 function backing(b,a){
-  const {w,d,h,glass,wall,side,tile,seed,floors}=a
+  const {w,d,h,wall,side,tile,seed,floors}=a,every=a.kind&&seed%3===1?1:2
   // Join the setback to the outer edge of the footpath at skew junctions.
   b.box(0,-.112,.693,w,.228,1.74,0x8f867b,'concrete')
   // Open at the front, with wall returns and a recessed commercial plinth.
   const l=-w*.5,r=w*.5,z=-d,y=-.39
   b.quad([r,y,z],[l,y,z],[l,h,z],[r,h,z],wall,side,.82,.55)
-  if(a.kind&&!a.special){
-    const rear=a.old?'heritage'+(seed%3):a.upscale?'glazing'+(seed%4):'garment'+seed%3
-    const u=.39*w
-    for(let j=0;j<floors;j+=seed%3===0?2:1){
-      const v=bay+j*level
-      b.quad([u,v,z-.027],[-u,v,z-.027],[-u,v+level,z-.027],[u,v+level,z-.027],wall,rear,.87)
-    }
-  }
   b.quad([l,h,0],[r,h,0],[r,h,z],[l,h,z],roof,'plaster')
   b.panel(0,y,-2.57,w,bay-y,side,0x605248)
   for(const s of [-1,1]){
     const x=r*s,A=s===1?0:z,B=s===1?z:0
     b.quad([x,y,A],[x,y,B],[x,h,B],[x,h,A],wall,side,.98,.67)
-    // A cricket club advertises on the wall overlooking the practice ground.
-    if(a.mirpur&&a.commons===s&&!a.special){
-      const left=A*.909+B*.091,right=A*.091+B*.909
-      const height=Math.min(Math.abs(left-right)*.625,h-.81),v=.57
-      const board=(offset,bottom,top,tex,tint)=>{
-        const u=x+s*offset
-        b.quad([u,bottom,left],[u,bottom,right],[u,top,right],[u,top,left],tint,tex)
-      }
-      board(.039,v,v+height,'cricketClub',0xf7f2db)
-      board(.045,v+height,v+height+.117,'trim',steel)
-      board(.045,v-.141,v,'trim',steel)
-      for(const q of [left,right])b.box(x+s*.079,v-.16,q,.097,height+.342,.105,steel)
-      for(let u=bay+level*2;u+level<h+.1;u+=level)board(.026,u,u+level,'garment1',wall)
-      continue
-    }
-    if(!glass&&seed%4===0&&!a.kind){
+    if(seed%4===0&&!a.kind){
       const front=s>0?-1.5:-4.2,back=s>0?-4.2:-1.5
       if(d>5)b.quad([x+s*.018,.98,front],[x+s*.018,.98,back],[x+s*.018,2.65,back],[x+s*.018,2.65,front],pale,'poster'+seed%2)
       continue
     }
-    const u=x+s*.024
-    const portion=a.kind?.819:.69
-    const left=glass?A:A*portion+B*(1-portion),right=glass?B:B*portion+A*(1-portion)
-    const step=glass||a.kind&&seed%3===1?1:2
-    for(let i=0;i<floors;i+=step){
+    const u=x+s*.024,portion=a.kind?.819:.69
+    const left=A*portion+B*(1-portion),right=B*portion+A*(1-portion)
+    for(let i=0;i<floors;i+=every){
       const y0=bay+i*level
       const tex=a.upscale?'glazing'+((i+seed)%4):a.old?'heritage'+seed%3:a.mirpur?'garment'+seed%3:'facade'+tile
-      b.quad([u,y0,left],[u,y0,right],[u,y0+level,right],[u,y0+level,left],wall,tex,glass?.91:.76)
+      b.quad([u,y0,left],[u,y0,right],[u,y0+level,right],[u,y0+level,left],wall,tex,.76)
     }
     b.quad([u,.08,A],[u,.08,B],[u,.48,B],[u,.48,A],0x958575,'brick')
   }
 }
-function topFloor(b,a){
-  const {w,h,d,wall,side,glass,seed}=a
-  const rnd=random(seed+409)
-  b.box(0,h-.084,-d/2,w+.154,.32,d+.148,roof,'concrete')
-  if(glass){
-    const pent=seed%3?2.44:5.4
-    b.box(-.08*w,h+.17,-d*.5,w*.69,pent,d*.78,0x788082,'stripe')
-    if(seed%3===0){
-      b.box(-.08*w,h+pent+.17,-d*.5,w*.73,.24,d*.82,a.trim)
-      b.box(-.08*w,h+pent+.397,-d*.5,w*.73,.075,d*.82,0x77cdff,'lamp')
-      b.box(w*.125,h+pent+.33,-d*.5,.15,6.63,.15,steel)
-      b.box(w*.125,h+pent+6.96,-d*.5,.21,.21,.21,0xff4338,'lamp')
+// Homes without shops: parking under the building, a walled compound or the
+// older carved door. A gate never projects past the shopfront line.
+function gatehouse(b,a){
+  const {w,look,seed}=a,s=look.turn,{wall,accent}=look
+  const gate=Math.min(3.5,w*.46),x=s*(w-gate)*.22
+  if(look.variant===3||w<5.4){
+    const door=Math.min(3.4,w*.61)
+    b.box(0,.02,-.25,w,4.3,.48,wall,'render')
+    b.panel(0,.15,.02,door,3.1,'portal')
+    b.box(0,3.32,.29,door+.75,.196,1.14,accent)
+    b.panel(0,3.6,.041,door,.6,'arcade')
+    for(const s of [-1,1]){
+      b.box(s*door*.54,.11,.14,.24,3.2,.33,pale,'stripe')
+      b.box(s*door*.54,2.56,.42,.14,.37,.14,0xffd489,'lamp')
     }
-  }else{
-    if(rnd()<.77)b.box(-w*.194,h+.19,-d*.49,w*.42,2.48,Math.min(d*.74,4.13),wall,side)
-    if(rnd()<.56){
-      b.box(w*.224,h+.19,-d*.35,1.98,.58,1.98,0x827f78,'concrete')
-      b.lathe(w*.224,h+.77,-d*.35,[[0,.86],[1.72,.86],[1.976,.56],[2.02,.012]],seed%2?white:0x949b9e,'tank',7)
-    }
+    return
   }
-}
-function apartment(b,a){
-  const {w,h,wall,trim}=a
-  const gate=w*.61
-  b.box(0,.02,-.25,w,4.28,.48,wall,'concrete')
-  b.panel(0,.15,.02,gate,3.29,'portal')
-  b.box(0,3.32,.29,gate+.75,.196,1.14,trim)
-  b.panel(0,3.58,.041,gate,.58,'arcade')
-  for(const s of [-1,1]){
-    b.box(s*gate*.52,.11,.14,.24,3.42,.33,pale,'stripe')
-    b.box(s*gate*.52,2.56,.42,.14,.37,.14,0xffd489,'lamp')
+  // Open bay in shade, columns, and a lamp over the attendant's chair.
+  b.panel(0,.02,-2.5,w,4.3,'plaster',0x5f5a50,.7)
+  b.quad([-w/2,.06,0],[w/2,.06,0],[w/2,.06,-2.5],[-w/2,.06,-2.5],0x8d8172,'plaster')
+  b.quad([-w/2,4.2,-2.5],[w/2,4.2,-2.5],[w/2,4.2,0],[-w/2,4.2,0],wall,'plaster',.42)
+  b.box(x,4.05,-1.2,1.3,.05,.12,0xfff1cf,'lamp')
+  const n=Math.max(2,Math.round(w/3.6))
+  for(let i=0;i<=n;i++)pillar(b,(i/n-.5)*(w-.4),.02,-.2,.4,4.3,.4,wall)
+  b.panel(0,3.74,.03,w,.62,'render',wall)
+  b.quad([-w/2,3.74,-.31],[w/2,3.74,-.31],[w/2,3.74,.03],[-w/2,3.74,.03],wall,'render',.5)
+  const tall=look.variant===1?2.3:1.35,finish=look.variant===2?'coursing':'render'
+  const l=x-gate/2+w/2,r=w/2-x-gate/2
+  for(const [u,width] of [[-w/2+l/2,l],[w/2-r/2,r]]){
+    if(width<.3)continue
+    pillar(b,u,.02,.03,width,tall,.2,look.variant===2?0xf2ddd0:wall,finish)
+    b.box(u,tall,.03,width,.1,.3,white)
+    if(tall<2)b.panel(u,tall+.1,.05,width,1.1,'rail',accent)
   }
-  b.panel(w*.414,1.47,.03,w*.121,.76,'poster0',pale)
-  if(h>18)b.panel(0,h-.77,.277,w*.78,.99,'leaves')
+  b.panel(x,.1,.08,gate,2.3,'sheet',accent)
+  b.box(x,2.4,.08,gate,.1,.1,steel)
+  for(const t of [-1,1])crate(b,x+t*(gate/2+.13),.02,.07,.32,2.75,.36,white,'render')
+  if(seed%2)b.panel(x,2.45,.12,gate,.6,'leaves')
 }
 function lobby(b,a){
   const {w,trim,seed}=a
@@ -184,44 +173,23 @@ function arcade(b,a){
 // Shells remain visible at distance. Corner structures and rooflines remain
 // unchanged as the finer trim and inventory come into range.
 export function shell(b,a){
-  const {w,h,d,glass,floors,trim,tile,n,wall,special,seed}=a
+  const {d,glass,special,seed,look}=a
   align(b,a)
-  backing(b,a)
   if(special){
+    backing(b,a)
     align(b,a,d*.5)
     customRoof(b,a)
     align(b,a)
     customFront(b,a)
     return
   }
-  topFloor(b,a)
-  if(a.upscale){upperStoreys(b,a);return}
-  if(a.home)apartment(b,a)
+  carcass(b,a)
+  if(a.upscale)forecourt(b,a)
+  else if(a.home)gatehouse(b,a)
   else if(glass&&seed%3!==0)lobby(b,a)
   else arcade(b,a)
-  if(a.kind){upperStoreys(b,a);return}
-  const step=w/n
-  for(let k=0;k<floors;k++){
-    const y=bay+level*k
-    for(let j=0;j<n;j++){
-      const t=glass?tile:(tile+3*j+5*((k+j)%3))%15
-      b.panel((j+.5)*step-w/2,y,.003,step,level,'facade'+t,wall,.99,glass?1:.83)
-    }
-  }
-  if(glass){
-    const color=seed%2?0x6acfea:0xffc17a
-    b.box(0,h,.023,w,.64,.35,trim)
-    b.panel(0,h+.42,.206,w,.081,'lamp',color)
-    for(let j=0;j<=n;j++){
-      const x=(j-.5*n)*step
-      b.box(x,bay,.087,.154,h-bay+.6,.189,trim)
-      if(j===n&&seed%3===0)b.panel(x,bay,.19,.063,h-bay+.48,'lamp',color)
-    }
-  }else{
-    b.box(0,h-.09,.125,w,.69,.39,wall,'concrete')
-    b.box(0,h+.6,.125,w,.12,.54,trim,'concrete')
-    b.box(0,bay-.048,.123,w,.165,.71,trim)
-  }
+  forms[look.form].body(b,a)
+  if(a.mirpur)millBoard(b,a)
 }
 
 function bazaar(b,f,a){
@@ -268,65 +236,12 @@ function bazaar(b,f,a){
   }
 }
 
-function balcony(b,x,y,w,d,tint){
-  b.box(x,y,d*.5,w,.176,d,tint,'concrete')
-  b.panel(x,y+.174,d,w,.981,'rail',steel)
-  b.box(x,y+1.155,d,w,.044,.073,pale)
-  for(const s of [-1,1]){
-    const u=x+s*w/2,r=s===1?0:d,l=d-r
-    b.quad([u,y+.158,l],[u,y+.158,r],[u,y+1.16,r],[u,y+1.16,l],steel,'rail')
-  }
-}
 export function trim(b,f,a){
   if(a.special)return
   align(b,a);align(f,a)
-  const {seed,w,h,floors,wall,trim,glass,home,historic}=a
-  if(!a.upscale&&!home&&(!glass||seed%3===0))bazaar(b,f,a)
-  if(a.kind){closeDetail(b,f,a);return}
-  const rng=random(seed^15623)
-  if(glass){
-    if(seed%5===2){
-      for(let j=0;j<6;j++){
-        const u=(seed%2?1:-1)*(w*.463-.25*j)
-        b.box(u,bay,.278,.087,h-bay+.42,.43,0xcca576)
-      }
-    }
-    for(let i=0;i<floors;i++){
-      const y=bay+i*level
-      b.box(0,y,.075,w,.102,.25,trim)
-      if(seed%3===0&&i%4===0)b.panel(0,y,.211,w,.048,'lamp',seed%2?0x6acfea:0xffc17a)
-    }
-    return
-  }
-  const hand=seed%2?1:-1,rail=seed%7>0
-  const railW=w*(.39+rng()*.5),x=hand*(w-railW)*.42
-  const air=-hand*(w*.5-.75)
-  for(let i=0;i<floors;i++){
-    const y=bay+i*level
-    if(rail&&(i!==0||seed%2)){
-      const depth=.78+.026*w
-      balcony(b,x,y,railW,depth,trim)
-      const width=Math.min(railW*.86,3.1)
-      if(rng()<.31)b.panel(x,y+.25,depth+.032,width,.86,'leaves')
-      else if(rng()<(historic?.64:.32))b.panel(x,y+.34,depth+.046,width,1.18,'cloth',seed%2?white:0x9fc5e6)
-    }else b.box(0,y,.054,w,.184,.266,trim,'concrete')
-    if(rng()<.43){
-      b.box(air,y+.26,.213,.912,.64,.426,pale)
-      b.panel(air,y+.278,.439,.89,.607,'ac')
-    }
-    if(historic&&seed%3===0)b.panel(0,y+level-.38,.034,w,.316,'arcade')
-    if(a.factory){
-      b.box(0,y+level-.18,.147,w,.18,.34,0x954336,'brick')
-      for(let i=-1;i<=1;i++)b.box(i*w*.45,y,.14,.26,level,.285,0xb57050,'brick')
-    }
-  }
-  b.box(-hand*(w*.5-.17),3.9,.11,.088,h-3.9,.153,0x91938d)
-  if(rail&&seed%3===0){
-    for(const s of [-1,1])b.box(x+railW*.475*s,bay,.732,.14,h-bay+.06,.16,wall,'plaster')
-  }
-  if(seed%3===1){
-    const x=w*.329
-    b.box(x,h+.1,-.67,.054,5.29,.054,steel)
-    for(let i=0;i<3;i++)b.box(x,h+4.45+.31*i,-.67,1.27,.04,.047,steel)
-  }
+  if(!a.upscale&&!a.home&&(!a.glass||a.seed%3===0))bazaar(b,f,a)
+  if(a.upscale)forecourtDetail(b,f,a)
+  else if(a.old)alleyServices(f,a)
+  if(a.mirpur)jerseys(b,f,a)
+  near(b,a)
 }
