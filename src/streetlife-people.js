@@ -14,7 +14,7 @@ import {rigFace,skinFace,relaxFace,speak} from './human-expression.js'
 import {gaitClock,gaitFeet,guardFeet,dismount} from './locomotion.js'
 import {head} from './human-head.js'
 import {portraitHead,faceOf} from './portrait-face.js'
-import {portraitPending,portraitPieces,portraitSet,portraitVersion,wantPortrait,wakePortraits} from './portrait-art.js'
+import {portraitPieces,portraitSet,portraitVersion,wantPortrait,wakePortraits} from './portrait-art.js'
 import {ahead,complete,rush,underway} from './build-ahead.js'
 import {dress} from './human-uniforms.js'
 import {addClothes,clothes} from './human-wardrobe.js'
@@ -636,17 +636,15 @@ export function createWalker(index=0,{portrait=false,campus=false,senior=false}=
     // Get the close body ready while somebody walks up. True once switching
     // costs nothing, or when there is no better moment to wait for.
     const closeKey=(campus?'close':'passer')+index+faceSuffix
-    let patience=0
     if(!portrait)group.userData.prepare=urgent=>{
       if(cache.has(closeKey)||!underway())return true
-      wantArt(look,1)
-      // Give the art a moment, so the body is made once and not twice.
-      if(portraitPending(pieces(look))&&patience++<40)return false
+      // Many who head this way turn off again. Only fetch art for those who
+      // are here, and never let a slow connection hold up their body.
+      if(urgent)wantArt(look,1)
       ahead(closeKey,()=>draft(closeKey,near),urgent)
       return false
     }
     if(!portrait)group.userData.detail=close=>{
-      patience=0
       base=close?closeKey:key
       shape=close?near:make
       sculpted=close

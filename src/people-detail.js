@@ -2,8 +2,8 @@ const reach=2.92,ahead=75
 // Frames until somebody comes within reach at the present closing speed, or
 // Infinity when they are standing still, passing wide or walking away.
 function arrival(w,x,z){
-  const vx=x-(w.dx??x),vz=z-(w.dz??z),v=vx*vx+vz*vz
-  w.dx=x;w.dz=z
+  const vx=x-(w.awayX??x),vz=z-(w.awayZ??z),v=vx*vx+vz*vz
+  w.awayX=x;w.awayZ=z
   if(v<1e-8||v>4)return Infinity
   const t=Math.min(ahead,-(x*vx+z*vz)/v)
   return t>0&&(x+vx*t)**2+(z+vz*t)**2<(reach+.2)**2?(Math.hypot(x,z)-reach)/Math.sqrt(v):Infinity
@@ -60,5 +60,5 @@ export function portraitDetail(w,enabled){
 export function resetPeopleDetail(w){
   if(w.detail||w.portrait)w.body.userData.detail(false)
   w.detail=w.portrait=false
-  w.dx=w.dz=null;w.held=0
+  w.awayX=w.awayZ=null;w.held=0
 }
