@@ -11,6 +11,7 @@ import {homes,fleet} from './city-errands.js'
 import {garageQuote,removeSoldRide} from './moholla-play.js'
 import {motorToggle} from './motor-controls.js'
 import {nextOpening} from './dhaka-calendar.js'
+import {regularsPage} from './fare-phone.js'
 import './alap.css'
 
 const apps=[
@@ -48,6 +49,7 @@ export function createAlap(g,scene){
   const api=createPara(g,scene)
   const life=g.cityLife=createCityLife(g,{row,sub,note})
   const saves=worldSaves(g,row,note)
+  const riders=regularsPage(g,{row,sub,note})
   const buses=busGuide(g,api,{row,sub,note})
   const busRow=row('buses','বাস রুট · Bus routes','Raida, Balaka, Victor Classic, Bihanga and BRTC','Ride / Drive')
   let sheet,close,page='',detail='',route,toast='',places,stores,gameRoom,playing=false,clips,recorder,timeout
@@ -121,6 +123,7 @@ export function createAlap(g,scene){
       '<div class="alap-brief">'+row('news',s.press[0]||event||'ঢাকার খবর · Dhaka today','২৪ ঘণ্টা   /   '+c.stamp)+'</div>'
     if(page==='living'&&!buses.open)return (detail?'':row('lane','Lane 12 · '+(s.lane.wedding.met?'Jui & Ratul’s wedding':'A wedding card'),g.lane.page.step(),'›'))+life.content(detail)
     if(page==='lane')return g.lane.page.content(detail,{row,sub,note})
+    if(page==='msg'&&detail==='regulars')return riders.content()
     if(page==='msg'||page==='calls'){
       if(detail==='lan'){
         const link=g.friend.link
@@ -143,7 +146,7 @@ export function createAlap(g,scene){
         row('gift:'+p.key,'Send tea money','Once per day · +1 trust',p.sent===day?'Sent':tk(25),p.offence||p.sent===day)+
         row('favor:'+p.key,'Ask for an introduction','Friend needed · +1 মামা connection',p.favour===day?'Done':'Call',p.offence||p.bond<3||p.favour===day)+
         teaRows(p)
-      if(page==='msg')return (s.sleeve.visits.market||s.sleeve.visits.aunt?row('living','Rupa · The Embroidered Sleeve',g.sleeve.step):'')+row('lan','Play with a friend','Two players · Same local network',g.friend.link.connected?'Live':'Beta')+sub('পাড়ার আড্ডা · Street chat')+feed(s.inbox.slice(0,6))+(s.meeting?row('meet:route','Tea with '+known(s.book[s.meeting.key]).name,'TSC · '+g.meetups.when(s.meeting)+(s.meeting.state==='met'?' · Together now':''),'↗'):row('dest:tsc','Someone bring biscuits!','There’s a tea bench at TSC · set route'))+sub('People')+(contacts||note('Press E near a pedestrian and introduce yourself.'))
+      if(page==='msg')return riders.card()+(s.sleeve.visits.market||s.sleeve.visits.aunt?row('living','Rupa · The Embroidered Sleeve',g.sleeve.step):'')+row('lan','Play with a friend','Two players · Same local network',g.friend.link.connected?'Live':'Beta')+sub('পাড়ার আড্ডা · Street chat')+feed(s.inbox.slice(0,6))+(s.meeting?row('meet:route','Tea with '+known(s.book[s.meeting.key]).name,'TSC · '+g.meetups.when(s.meeting)+(s.meeting.state==='met'?' · Together now':''),'↗'):row('dest:tsc','Someone bring biscuits!','There’s a tea bench at TSC · set route'))+sub('People')+(contacts||note('Press E near a pedestrian and introduce yourself.'))
       const types=new Set()
       return row('call','মামা সিস্টেম','Ask a connection to lower your heat',g.contacts+' left')+sub('People')+(contacts||note('Say hello to a neighbour with E to add them.'))+
         sub('Local directory')+list(stores.filter(b=>!types.has(b.kind)&&types.add(b.kind)),b=>row('shop:'+b.id,b.name,b.street,nextOpening(b,c)==null?'Directions':'Closed'))
@@ -176,7 +179,7 @@ export function createAlap(g,scene){
         list(places,v=>row((travel?'to:':'dest:')+v.id,v.name,v.bn,Math.ceil(distance(v.target,g.pos))+' m'))
     }
     if(page==='food')return desk+note('Meet your courier on the street in 8 seconds. Cancelling forfeits payment.')+list(food,([id,bn,en,n,hp,sec])=>row('meal:'+id,bn+' · '+en,'+'+hp+' HP · Sprint '+sec+' s',tk(n),api.busy))
-    if(page==='work')return desk+busRow+(g.districtPulse?note(g.districtPulse.crew+' · '+g.districtPulse.demand+' · Current fares ×'+g.districtPulse.fare.toFixed(2)):'')+note(s.fares?s.fares+' shifts · '+(s.ratings/s.fares).toFixed(1)+'★ average':'Bring your vehicle. Stop at each pin and press E. Ratings reward careful, prompt driving.')+
+    if(page==='work')return desk+riders.card()+busRow+(g.districtPulse?note(g.districtPulse.crew+' · '+g.districtPulse.demand+' · Current fares ×'+g.districtPulse.fare.toFixed(2)):'')+note(s.fares?s.fares+' shifts · '+(s.ratings/s.fares).toFixed(1)+'★ average':'Bring your vehicle. Stop at each pin and press E. Ratings reward careful, prompt driving.')+
       list(jobs,([id,label,type,n])=>row('job:'+id,label,type,tk(n)+'+',api.busy))+
       row('activities','More work','Ambulance, reporting, trading and more')
     if(page==='home')return (state.homes.includes('chawk')?'':row('rent','Old Dhaka room','Rent until midnight',state.rentDay===day?'Visit':tk(90)))+
@@ -323,6 +326,15 @@ export function createAlap(g,scene){
     if(key==='games'){
       page=key;playing=true
       gameRoom.render(sheet,()=>{gameRoom.dismiss();playing=false;page='';draw()});return
+    }
+    if(key==='regulars'){
+      const [,what,who]=code.split(':')
+      if(what==='pin'){
+        toast=g.regulars.pin(who)
+        if(!toast){close();return g.alert(g.waypoint.name,5)}
+      }else if(what==='rest'){close();return g.regulars.rest(who)}
+      page='msg';detail='regulars'
+      return draw(!!what)
     }
     if(key==='lane'){
       const [,what,value]=code.split(':')

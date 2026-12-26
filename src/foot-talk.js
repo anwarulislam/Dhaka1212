@@ -22,7 +22,7 @@ const present=(a,g)=>a.visible&&a.userData.local&&!a.userData.protected&&!a.user
 
 // Named residents come from a host: near(rank), prompt(m), dialogue(m,action)
 // and optionally marker, place, pair. Their local.host points back to it.
-const hosts=g=>[g.sleeve,g.lane,g.meetups].filter(Boolean)
+const hosts=g=>[g.sleeve,g.lane,g.meetups,g.regulars].filter(Boolean)
 const rankOf=g=>p=>{
   const x=g.pos.x-p.x,z=g.pos.z-p.z,d=Math.hypot(x,z)
   const angle=Math.abs(delta(g.camYaw??g.yaw,Math.atan2(x,z)))
