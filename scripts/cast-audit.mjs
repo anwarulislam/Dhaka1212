@@ -2,11 +2,12 @@
 // this worktree with dependencies installed. A second checkout is read only.
 //   node scripts/cast-audit.mjs --out main
 //   node scripts/cast-audit.mjs --root ../Dhaka1212-Portraits --portraits --out art --compare main
+// Add --variants to both runs to cover every player cut and hairstyle together.
 // JSON goes in tmp/cast/. Counts describe one colour pass before culling.
 // Buffer bytes exclude textures, JS objects and GPU driver overhead. These
 // are geometry budgets, not a measurement of resident memory or frame time.
 import assert from 'node:assert/strict'
-import {mkdir,readdir,readFile,writeFile} from 'node:fs/promises'
+import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {parseArgs} from 'node:util'
@@ -121,33 +122,50 @@ export function visibleCost(actor){
   return {draws,triangles,bytes:bytes(storage)}
 }
 
-// Install the real downloaded assets through the target checkout's decoder
-// before its walker factory can cache any of the procedural stand-ins.
-export async function loadPortraits(directory,install){
+// The loader waits for all pieces of an outfit. Use the target checkout's
+// shipping manifest and decoder before any procedural stand-ins are cached.
+export async function loadPortraits(directory,names,install){
   const packs={}
-  for(const file of (await readdir(directory)).sort()){
-    if(!/^face-\d+\.bin$/.test(file))continue
-    const name=file.slice(0,-4),data=await readFile(resolve(directory,file))
+  assert.ok(names.length,'Empty portrait manifest')
+  for(const name of names){
+    assert.match(name,/^[a-z0-9-]+$/)
+    const data=await readFile(resolve(directory,name+'.bin'))
     await install(name,data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength))
     packs[name]={bytes:data.byteLength,profiles:[]}
   }
-  assert.ok(Object.keys(packs).length,'No face packs found in '+directory)
   return packs
 }
 
-function hasPortrait(geo){
-  // Same UV channel that selects Blender skin shading in portrait-face.js.
-  const {uv}=geo.attributes
-  for(let i=geo.userData.headStart;i<uv.count;i++)if(uv.getY(i)>19)return true
-  return false
+// The fitter reshapes positions but retains the sculpted normals. Look for
+// entire parts so a downloaded file alone cannot count as a rendered asset.
+const view=a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength)
+const tops=new Set(['panjabi','shirt','kameez','jacket','resort'])
+const bottoms=new Set(['trouser','salwar'])
+export function portraitParts(geo,packs,portraitPack){
+  const {normal,uv}=geo.attributes,start=geo.userData.headStart
+  const body=view(normal.array.subarray(0,start*3)),head=view(normal.array.subarray(start*3))
+  const found={}
+  for(const name of Object.keys(packs)){
+    const face=name.startsWith('face-')
+    for(const {part,normal} of portraitPack(name)){
+      if(face?part!=='skin':!tops.has(part)&&!bottoms.has(part)&&!part.endsWith('-sole'))continue
+      if(!(face?head:body).includes(view(normal)))continue
+      found[name]??=[]
+      found[name].push(part)
+    }
+  }
+  assert.equal(uv.getY(start)>19,Object.keys(found).some(n=>n.startsWith('face-')),'incorrect portrait skin shader')
+  return found
 }
 
-async function audit(root,portraits){
+async function audit(root,portraits,variants){
   const source=file=>import(pathToFileURL(resolve(root,'src',file+'.js')).href)
-  let packs
+  let packs,partsOf
   if(portraits){
-    const {installPortrait}=await source('portrait-art')
-    packs=await loadPortraits(resolve(root,'public/art/portraits'),installPortrait)
+    const {installPortrait,portraitPack}=await source('portrait-art')
+    const {portraitPacks}=await source('portrait-packs')
+    packs=await loadPortraits(resolve(root,'public/art/portraits'),portraitPacks,installPortrait)
+    partsOf=geo=>portraitParts(geo,packs,portraitPack)
   }
   const {createWalker}=await source('streetlife-people')
   const {characters}=await source('story'),{people}=await source('fare-people'),{prop}=await source('fare-props')
@@ -155,21 +173,23 @@ async function audit(root,portraits){
   const {campusGear}=await source('human-campus'),{residentSlot}=await source('foot-talk-life')
   const profiles={},cache=new WeakMap(),unique=new WeakSet()
   let distinctBodyBytes=0
-  function inspect(label,actor,model){
+  function inspect(label,actor,face){
     const mesh=actor.children[0],geo=mesh.geometry
     try{
       if(!cache.has(geo)){
-        cache.set(geo,{...inspectBody(mesh),first:label})
+        cache.set(geo,{...inspectBody(mesh),first:label,parts:partsOf?.(geo)})
         for(const b of buffers(geo))if(!unique.has(b)){unique.add(b);distinctBodyBytes+=b.byteLength}
       }
-      const {samples,first,...body}=cache.get(geo)
+      const {samples,first,parts,...body}=cache.get(geo)
       if(packs){
-        const pack=packs['face-'+model],art=hasPortrait(geo)
-        if(label.endsWith('/street'))assert.ok(!art,'portrait leaked into street detail')
-        else if(pack&&!actor.userData.hair)assert.ok(art,'expected sculpted face-'+model)
-        if(art){
-          assert.ok(pack,'unexpected portrait for model '+model)
-          pack.profiles.push(label)
+        if(label.endsWith('/street'))assert.deepEqual(parts,{},'portrait leaked into street detail')
+        else{
+          assert.ok(parts['face-'+face],'expected sculpted face-'+face)
+          assert.ok(parts.limb,'missing sculpted footwear')
+          const clothes=Object.values(parts).flat()
+          assert.ok(clothes.some(p=>bottoms.has(p)),'missing sculpted trousers')
+          assert.ok(clothes.some(p=>tops.has(p)),'missing sculpted top')
+          for(const name of Object.keys(parts))packs[name].profiles.push(label)
         }
       }
       const total=visibleCost(actor)
@@ -178,12 +198,12 @@ async function audit(root,portraits){
       profiles[label]={body,total,motion,...first!==label?{sharedWith:first}:{}}
     }catch(error){throw new Error(label+' · '+error.message,{cause:error})}
   }
-  function pair(label,actor,model){
+  function pair(label,actor,face){
     const m=actor.children[0],base=m.geometry,rig=m.skeleton
-    inspect(label+'/street',actor,model)
+    inspect(label+'/street',actor,face)
     actor.userData.detail(true)
     assert.ok(m.skeleton===rig,label+' replaced rig')
-    inspect(label+'/close',actor,model)
+    inspect(label+'/close',actor,face)
     actor.userData.detail(false)
     assert.ok(m.geometry===base,label+' lost original geometry')
     assert.ok(m.skeleton===rig,label+' lost original rig')
@@ -195,20 +215,25 @@ async function audit(root,portraits){
       a.userData.setTailoring(cut,cut%3,[null,'red','blue',null][cut])
       inspect('wardrobe/'+name+'/'+cut,a,id)
     }
+    if(variants)for(const cut of [0,1,2,3])for(const style of [0,1,2]){
+      if(style===cut%3)continue // Already exercised by the default profiles.
+      a.userData.setTailoring(cut,style,null)
+      inspect('wardrobe/'+name+'/'+cut+'/hair-'+style,a,id)
+    }
     a.userData.setTailoring(0,0,null)
     assert.ok(a.children[0].geometry===createWalker(id).children[0].geometry,name+' lost default geometry')
   }
   for(let id=3;id<14;id++){
     pair('passer/'+id,createWalker(id),id)
     pair('campus/'+id,createWalker(id,{campus:true}),id)
-    inspect('counter/'+id,createWalker(id,{portrait:true}),id)
+    inspect('counter/'+id,createWalker(id,{portrait:true}),id===6?14:id)
   }
   for(const c of Object.values(people))for(const person of [c,c.friend].filter(Boolean)){
     const [model,cut,dye]=person.look
     const actor=createWalker(model,{campus:true,senior:person.senior})
     actor.userData.setTailoring(cut);actor.userData.setOutfit(dye)
     prop(c.prop,actor,person.crop).hold(false)
-    pair('fare/'+person.name,actor,model)
+    pair('fare/'+person.name,actor,model===4&&person.senior?15:model)
   }
   for(const c of Object.values(cast)){
     const actor=createWalker(c.model,{campus:true})
@@ -240,21 +265,23 @@ async function audit(root,portraits){
     for(const b of buffers(geometry))pool.add(b)
   }
   assert.equal(rigs.size,40,'two walkers share a skeleton')
+  if(packs)for(const [name,p] of Object.entries(packs))assert.ok(p.profiles.length,'unused pack '+name)
   return {profiles,distinctBodyBytes,packs,streetPool:{actors:rigs.size,slots:shared.size,
     triangles,draws,sharedBytes:bytes(pool),unsharedBytes}}
 }
 
 async function main(){
-  const {values:{root,out,compare,portraits}}=parseArgs({options:{
-    root:{type:'string',default:'.'},out:{type:'string',default:'current'},compare:{type:'string'},portraits:{type:'boolean'}
+  const {values:{root,out,compare,portraits,variants}}=parseArgs({options:{
+    root:{type:'string',default:'.'},out:{type:'string',default:'current'},compare:{type:'string'},
+    portraits:{type:'boolean'},variants:{type:'boolean'}
   }})
   const file=name=>{
     assert.match(name,/^[\w.-]+$/)
     return 'tmp/cast/'+name+'.json'
   }
   const before=compare?JSON.parse(await readFile(file(compare),'utf8')):null
-  const report=await audit(root,portraits)
-  if(report.packs)console.log('Installed portraits:',report.packs)
+  const report=await audit(root,portraits,variants)
+  if(report.packs)console.table(Object.entries(report.packs).map(([name,p])=>({name,bytes:p.bytes,profiles:p.profiles.length})))
   if(before){
     report.delta={}
     for(const [key,old] of Object.entries(before.profiles)){

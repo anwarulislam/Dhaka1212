@@ -34,10 +34,15 @@ async function open(browser,url,{baseline,quality='High',width=960,height=640}){
   })
   await page.route('**/src/game.js*',async r=>{
     const res=await r.fetch(),text=await res.text()
-    const body=text.replace('people(dt);camera(dt);','people(dt);camera(dt);g.viewCamera?.(cam);')
-      .replace('g.canvas=canvas','Object.assign(g,{canvas,cam,scene,renderer})')
-      .replace('const wedding=','g.actors=actors;const wedding=')
-    if(body.length<text.length+60)throw Error('The test hooks no longer match game.js')
+    let body=text
+    const hook=(from,to)=>{
+      if(!body.includes(from))throw Error('The test hook no longer matches game.js at '+from)
+      body=body.replace(from,to)
+    }
+    if(baseline)hook('preparePlayer(firstPersona)','')
+    hook('people(dt);camera(dt);','people(dt);camera(dt);g.viewCamera?.(cam);')
+    hook('g.canvas=canvas','Object.assign(g,{canvas,cam,scene,renderer})')
+    hook('const wedding=','g.actors=actors;const wedding=')
     await r.fulfill({response:res,body})
   })
   await page.goto(url,{waitUntil:'domcontentloaded'})

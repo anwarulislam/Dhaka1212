@@ -14,7 +14,7 @@ import {rigFace,skinFace,relaxFace,speak} from './human-expression.js'
 import {gaitClock,gaitFeet,guardFeet,dismount} from './locomotion.js'
 import {addHead} from './human-head.js'
 import {addPortrait,faceOf} from './portrait-face.js'
-import {portraitSet,portraitVersion,wantPortrait,wakePortraits} from './portrait-art.js'
+import {portraitPieces,portraitSet,portraitVersion,wantPortrait,wakePortraits} from './portrait-art.js'
 import {dress} from './human-uniforms.js'
 import {addClothes} from './human-wardrobe.js'
 
@@ -98,7 +98,12 @@ function body(id,portrait,campus=false,close=false,style=0,senior=false) {
   const geo=b.geometry()
   geo.userData.headStart=faceStart
   // Close bodies need their art at once, named people a little before that.
-  if((look.detail||campus)&&!art)geo.userData.want=far=>(look.detail||far<approach)&&(wantArt(look),true)
+  if((look.detail||campus)&&!art)geo.userData.want=far=>{
+    // Shopkeepers use detailed bodies even at the far end of a hall.
+    if(!look.hero&&!close&&far>=approach)return false
+    wantArt(look)
+    return true
+  }
   fingers(geo,sides,look)
   skinFace(geo,look,faceStart)
   const baked=art?.face?null:shadows[id]
@@ -151,8 +156,7 @@ function claim(){
   later(()=>{free=true})
   return true
 }
-const pieces=look=>['face-'+faceOf(look),'limb','wear-'+['man','woman','large'][look.form],
-  ...look.hero&&!look.woman?['wear-'+(look.id?'babu':'rafi')]:[]]
+const pieces=look=>portraitPieces(faceOf(look),look.form,look.hero)
 const sculpture=look=>look.detail?portraitSet(pieces(look)):null
 // Metres from the camera at which a named person's files are sent for.
 const approach=9,apart=(a,b)=>Math.hypot(a[12]-b[12],a[13]-b[13],a[14]-b[14])
@@ -188,7 +192,12 @@ function wear(mesh){
     worn=next
     if(!gone){tally(next,1);tally(last,-1)}
   }})
-  return ()=>{if(!gone){gone=true;tally(worn,-1)}}
+  const undress=()=>{if(!gone){gone=true;tally(worn,-1)}}
+  // A shop or crowd may retire just the skeleton. Drop that wearer's
+  // reference too, leaving material ownership with the existing dye code.
+  const {skeleton}=mesh,dispose=skeleton.dispose
+  skeleton.dispose=function(){undress();dispose.call(this)}
+  return undress
 }
 
 const stance=[-.56,.24,.51,.72,-.08,.56,-.41,-.17,.57,-.82,.31,-.18,.67,.12]
@@ -527,8 +536,8 @@ export function createWalker(index=0,{portrait=false,campus=false,senior=false}=
   }
   group.userData.eyeHeight=(look.woman?1.61:1.617)*look.scale
   const presence=actorPresence(group,mesh,joints,look)
-  const {disposeDye}=group.userData
-  if(disposeDye)group.userData.disposeDye=()=>{disposeDye();undress()}
+  let {disposeDye}=group.userData
+  if(disposeDye)group.userData.disposeDye=()=>{disposeDye?.();disposeDye=null;undress()}
   const pattern=value=>value==='blue'||value==='red'?value:null
   group.userData.embroidery=null
   if(look.hero){
@@ -637,6 +646,14 @@ export function createWalker(index=0,{portrait=false,campus=false,senior=false}=
     activity??=actorActivity(group,joints,sides,look,reach)
     activity.apply(state)
   }
+  // A seated player still owns their clothes, but their hidden on-foot rig
+  // is not posed. Let the rider poll the same art budget without a gait tick.
+  function refreshArt(){
+    if(ticks<40&&++ticks===40)wakePortraits()
+    const version=portraitVersion()
+    if(seen!==version&&sculpted&&refresh())seen=version
+  }
+  if(look.hero)group.userData.refreshArt=refreshArt
   // Conversations, tea and in-place gait previews have no steering input.
   // Both the skeleton and garment shader need a finite turn in those poses.
   const row=new Float32Array(13)
@@ -644,11 +661,7 @@ export function createWalker(index=0,{portrait=false,campus=false,senior=false}=
     poseTime=time
     tea?.hide()
     activity?.hide()
-    // Frames are being drawn by now, so the art can start to load. A rig
-    // that has borrowed somebody's clothes keeps what it was given.
-    if(ticks<40&&++ticks===40)wakePortraits()
-    const version=portraitVersion()
-    if(seen!==version&&sculpted&&!group.userData.borrowed&&refresh())seen=version
+    if(!group.userData.borrowed)refreshArt()
     presence(phase,speed,amount,time,turn,feet)
     pose(joints,sides,look,phase,speed,amount,time,turn,feet,row)
     if(group.userData.motion.firstPerson){

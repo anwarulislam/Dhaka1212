@@ -1,3 +1,4 @@
+import {preparePlayer} from './portrait-art.js'
 import {gamePixelRatio,phoneScreen} from './render-profile.js'
 import {startingRide,condition} from './ride-condition.js'
 import {motorCamera,motorToggle,motorImpact} from './motor-controls.js'
@@ -26,7 +27,8 @@ const V=T.Vector3
 const chaseCameras=['Chase','Wide','Hood','Cockpit']
 const stations=['Radio off','Dhaka Beats  ·  98.6','Rock City  ·  102.1','মাটির গান  ·  94.2']
 const TAU=2*Math.PI
-export async function createGame({settings,report,mixer,panel,metro=false}){
+export async function createGame({settings,report,mixer,panel,metro=false,firstPersona=0}){
+  preparePlayer(firstPersona)
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(59,innerWidth/innerHeight,.085,490)
   if(metro)cam.layers.enable(1) // Fine details omitted from the road reflection
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false})

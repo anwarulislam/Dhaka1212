@@ -4,7 +4,7 @@ The faces, hair, clothes, hands and shoes of the cast are made in Blender. The s
 
 ## What the player sees
 
-Close-ups and the playable character use the Blender art. Distant pedestrians keep a light generated body of about 5,500 triangles with the same outline, footwear, skin tone and facial hair. If a file is missing or cannot be fetched, that person keeps the generated look from 0.19.
+Close-ups and the playable character use the Blender art. Distant pedestrians keep a light generated body of about 5,500 triangles with the same outline, footwear, skin tone and facial hair. If an art file is unavailable, the game can use the generated version of that part. All portraits have a built-in fallback.
 
 | Dressed close-up, triangles | 0.19 | 0.20 |
 |---|---:|---:|
@@ -61,7 +61,7 @@ A face number is the walker's id. Two people share an id with somebody else, so 
 
 ## Loading
 
-A body asks for its files the first time it is drawn, but people with a name and shopkeepers only when the camera is within 9 metres. Passers-by ask when they are shown in close-up. The first request waits until a person has been posed 40 times, and files arrive one after another when the browser is idle. A new game fetches about 410 KB for Rafi, plus 243 KB for the person who stands next to the start. All 22 files together are 2.5 MB.
+The selected player’s files begin loading alongside the map. A slow connection can delay the art without delaying the start of play. A rider can change to the new geometry while still seated. Nearby named residents and shopkeepers request their files within 9 metres of the camera. Passers-by request details in close-up. These background requests start after the first 40 poses and run one at a time. A new game normally fetches about 410 KB for Rafi, plus 243 KB for the nearby resident. Together the 22 files total 2.60 MB.
 
 Meshes are shared between everybody with the same look. When art arrives, at most one mesh is replaced per drawn frame. The old mesh is freed when its last wearer has changed, including riders dressed by `borrowLook()`.
 

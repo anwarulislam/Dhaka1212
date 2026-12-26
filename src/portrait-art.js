@@ -91,6 +91,42 @@ export async function installPortrait(name,data){
   return parts
 }
 
+async function load(name){
+  try{
+    const res=await fetch(assetUrl('art/portraits/'+name+'.bin'),{priority:'low'})
+    if(!res.ok)throw Error('HTTP '+res.status)
+    await installPortrait(name,await res.arrayBuffer())
+  }catch(e){
+    // A missing last piece still settles this outfit. Let visible
+    // actors pick up any pieces that succeeded on the next tick.
+    packs.set(name,null)
+    version++
+    console.info('Keeping the generated look for '+name+'. '+e.message)
+  }
+}
+
+export function portraitPieces(face,form,hero=false){
+  const names=['face-'+face,'limb','wear-'+['man','woman','large'][form]]
+  if(hero&&face!==1)names.push(face===0?'wear-rafi':'wear-babu')
+  return names
+}
+
+// During world construction the selected player's small set can load
+// alongside the map. Never hold up play for a slow or missing file.
+const pending=new Set()
+const canLoad=name=>shipped.has(name)&&!packs.has(name)&&!sent.has(name)&&
+  typeof fetch==='function'&&typeof document!=='undefined'&&typeof DecompressionStream==='function'
+export function preparePlayer(id){
+  if(![0,1,2].includes(id))return
+  for(const name of portraitPieces(id,id,true)){
+    if(!canLoad(name))continue
+    waiting.delete(name);sent.add(name)
+    const task=load(name)
+    pending.add(task)
+    task.finally(()=>pending.delete(task))
+  }
+}
+
 const quiet=timeout=>new Promise(done=>typeof requestIdleCallback==='function'?requestIdleCallback(done,{timeout}):setTimeout(done,60))
 async function drain(){
   while(waiting.size){
@@ -98,22 +134,13 @@ async function drain(){
     const [name,urgency]=[...waiting].reduce((a,b)=>b[1]>a[1]?b:a)
     waiting.delete(name);sent.add(name)
     await quiet(urgency?150:1200)
-    try{
-      const res=await fetch(assetUrl('art/portraits/'+name+'.bin'),{priority:'low'})
-      if(!res.ok)throw Error('HTTP '+res.status)
-      await installPortrait(name,await res.arrayBuffer())
-    }catch(e){
-      packs.set(name,null)
-      console.info('Keeping the generated look for '+name+'. '+e.message)
-    }
+    await load(name)
   }
   running=null
 }
-// Ask for a pack. Requests are remembered until the first frames have been
-// drawn, so the start of the game never competes with them. Only packs that
-// ship are asked for; everyone else keeps the generated look in silence.
+// The rest of the cast waits until the first frames have been drawn.
 export function wantPortrait(name,urgency=0){
-  if(!shipped.has(name)||packs.has(name)||sent.has(name)||typeof fetch!=='function'||typeof document==='undefined'||typeof DecompressionStream!=='function')return
+  if(!canLoad(name))return
   waiting.set(name,Math.max(urgency,waiting.get(name)??0))
   if(awake)running??=drain()
 }
@@ -122,4 +149,8 @@ export function wakePortraits(){
   awake=true
   if(waiting.size)running??=drain()
 }
-export const portraitsReady=async()=>{wakePortraits();while(running)await running;return version}
+export async function portraitsReady(){
+  wakePortraits()
+  while(running||pending.size)await Promise.all([running,...pending])
+  return version
+}

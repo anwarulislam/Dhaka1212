@@ -1,12 +1,9 @@
-// The art branch adds the generated manifest and its assets together.
-// Source paths, rather than the build directory, define what must ship.
-import {existsSync} from 'node:fs'
+// The export manifest defines what must ship. Reading only the build
+// directory would miss an asset accidentally left out of that build.
 import {readFile} from 'node:fs/promises'
+import {portraitPacks} from '../src/portrait-packs.js'
 
-const manifest=new URL('../src/portrait-packs.js',import.meta.url)
-const directory=new URL('../public/art/portraits/',import.meta.url)
-const names=existsSync(manifest)||existsSync(directory)?(await import(manifest)).portraitPacks:[]
-export const portraitFiles=names.map(name=>'art/portraits/'+name+'.bin')
+export const portraitFiles=portraitPacks.map(name=>'art/portraits/'+name+'.bin')
 
 export async function checkPortraits(request,game){
   for(const path of portraitFiles){

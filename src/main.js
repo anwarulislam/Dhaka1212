@@ -138,11 +138,13 @@ async function launch(story,loadout,metro=!story){
   try{
     await report('Starting the engine',6)
     await fonts
+    const choice=metro?loadout??JSON.parse(localStorage.getItem('dhaka-garage')||'null'):null
     if(game)game.canvas.hidden=true
     game=sessions.get(metro)
     if(!game){
       const {createGame}=await import('./game.js')
-      game=await createGame({settings,report,mixer,panel,metro})
+      const firstPersona=story?JSON.parse(localStorage.getItem('dhaka-story')||'null')?.persona:choice?.persona
+      game=await createGame({settings,report,mixer,panel,metro,firstPersona})
       sessions.set(metro,game)
       if(sessions.size===1)requestAnimationFrame(frame)
     }
@@ -150,7 +152,7 @@ async function launch(story,loadout,metro=!story){
     game.applySettings()
     game.bindHud()
     await report(metro?'Joining Dhaka traffic':'Entering the story district',96)
-    await game.reset(story,!metro?null:loadout??JSON.parse(localStorage.getItem('dhaka-garage')||'null'),
+    await game.reset(story,choice,
       ()=>report('Lighting the street',98))
     screen='play'
     $('menu').hidden=$('load').hidden=true;$('hud').hidden=false

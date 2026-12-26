@@ -27,6 +27,7 @@ export function borrowLook(actor,source,helmet=false,firstPerson=false){
   const user=actor.userData
   if(source){
     const wearer=source.userData
+    if(actor.visible)wearer.refreshArt?.()
     actor.children[0].geometry=source.children[0].geometry
     user.cut=wearer.cut
     user.hair=wearer.hair

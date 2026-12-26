@@ -176,7 +176,7 @@ def posed_figure(form, legs=True):
         key.data.foreach_set('co', q.astype(np.float32).ravel())
         a, b, c = 2 + (i - 1) * 6, 2 + i * 6, 2 + (i + 1) * 6
         for fr, v in ((a, 0.), (b, 1.), (c, 1. if i == n else 0.)): key.value = v; key.keyframe_insert('value', frame=fr)
-    for fc in curves(ob.data.shape_keys): 
+    for fc in curves(ob.data.shape_keys):
         for q in fc.keyframe_points: q.interpolation = 'LINEAR'
     return ob
 def curves(keys):
