@@ -3,6 +3,23 @@
 import {clamp} from './routes.js'
 import {laneOffset} from './transit-traffic.js'
 
+// The passenger network uses the same streets for both directions. Ambient
+// buses must also respect the direction inferred for a divided avenue.
+export function busWithFlow(segment,direction,ahead=0){
+  for(let e=segment;e&&e.at<=segment.at+ahead;e=e.next){
+    const flow=direction(e.edge)
+    if(flow&&flow!==(e.a===e.edge.start?1:-1))return false
+  }
+  return true
+}
+
+// A bus followed beyond the spawn horizon may reach a conflicting turn.
+// Continue on the regular road graph, leaving the player timetable intact.
+export function nextBusSegment(segment,graph,rng){
+  if(segment.board&&(!segment.next||busWithFlow(segment.next,graph.direction)))return segment.next
+  return graph.onward(segment,'bus',rng)
+}
+
 // Bumper clearance at rest, moving headway, launch acceleration, braking.
 const behaviour={
   rickshaw:[.48,.66,1.28,3.6],bike:[.55,.5,4.7,6.4],cng:[.66,.59,3.25,5.6],

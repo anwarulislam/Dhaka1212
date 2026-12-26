@@ -2,8 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {readCity} from '../src/city.js'
+import {createBusNetwork} from '../src/bus-network.js'
 import {carriageways,junctions} from '../src/dhaka-junctions.js'
-import {chooseLine,createSight,driverProfile,followLimit,pace,requestRoom,steerAcross} from '../src/dhaka-traffic.js'
+import {busWithFlow,nextBusSegment,chooseLine,createSight,driverProfile,followLimit,pace,requestRoom,steerAcross} from '../src/dhaka-traffic.js'
 import {streetStop,trafficSounds} from '../src/dhaka-kerb.js'
 import {laneOffset} from '../src/transit-traffic.js'
 
@@ -136,6 +137,32 @@ test('a horn or bell is local, rate limited, quieter at a distance and suppresse
 })
 
 const city=readCity(JSON.parse(readFileSync('public/dhaka/streets.json','utf8')))
+test('ambient buses take legal exits without changing either direction of a passenger line',()=>{
+  const buses=createBusNetwork(city),direction=carriageways(city)
+  const allowed=e=>!direction(e.edge)||direction(e.edge)===(e.a===e.edge.start?1:-1)
+  const detour={edge:{}}
+  const graph={direction,onward:(e,type)=>{assert.equal(type,'bus');return detour}}
+  let diverted=0,through=0
+  for(const run of buses.runs)for(const e of run.segments){
+    assert.equal(busWithFlow(e,direction),allowed(e))
+    if(!allowed(e))continue
+    const scheduled=e.next
+    const next=nextBusSegment(e,graph,Math.random)
+    if(scheduled&&!allowed(scheduled)){
+      diverted++
+      assert.equal(next,detour)
+      if(e.l<=200)assert.equal(busWithFlow(e,direction,200),false)
+    }else{
+      through++
+      assert.equal(next,scheduled)
+    }
+    assert.equal(e.next,scheduled)
+  }
+  assert.ok(diverted>0&&through>diverted)
+  assert.equal(nextBusSegment(detour,graph,Math.random),detour)
+  assert.equal(nextBusSegment(detour,{direction,onward:()=>undefined},Math.random),undefined)
+})
+
 test('the paired arms north of Shahbag carry opposite streams while Tatibazar stays two way',()=>{
   const direction=carriageways(city)
   const arms=city.nearby(-414,2408,20).filter(e=>e.name==='Kazi Nazrul Islam Avenue'&&e.length>40&&

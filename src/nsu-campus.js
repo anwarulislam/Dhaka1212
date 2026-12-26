@@ -125,9 +125,10 @@ function perimeter(b){
 }
 
 function shell(b){
-  for(const [x,z,w,d,h] of [[-18,-23,82,26,30.4],[-18,31,82,25,30.4],[-66,4,14,32,27],
+  // Keep the south passage open while the full model is loading.
+  for(const [x,z,w,d,h,base=0] of [[-18,-23,82,26,30.4],[-18,31,82,25,30.4,Y(-.48)],[-66,4,14,32,27],
     [71,13,46,31,24],[80,-40,35,43,25.7],[34,30,23,22,30],[32,-23,29,26,30]]){
-    b.box(X(x),0,Z(z),w*scale,Y(h),d*scale,0xcbb49a,'brick')
+    b.box(X(x),base,Z(z),w*scale,Y(h)-base,d*scale,0xcbb49a,'brick')
     for(const s of [-1,1])for(let y=1.27;y<h-1;y+=3.24)
       b.box(X(x),Y(y),Z(z+s*d*.5),(w-2)*scale,1.34,.12,0x526d76,'glass')
   }

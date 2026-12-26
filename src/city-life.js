@@ -9,7 +9,7 @@ import {clamp,delta,lerp} from './routes.js'
 import {laneOffset,trafficPeriod} from './transit-traffic.js'
 import {streetStop,trafficSounds} from './dhaka-kerb.js'
 import {junctions,carriageways} from './dhaka-junctions.js'
-import {driverProfile,createSight,pace,chooseLine,requestRoom,steerAcross} from './dhaka-traffic.js'
+import {driverProfile,createSight,pace,chooseLine,requestRoom,steerAcross,busWithFlow,nextBusSegment} from './dhaka-traffic.js'
 import {createStreetProps} from './city-life-props.js'
 import {createCrowd} from './city-life-people.js'
 import {createPatrol} from './city-patrol.js'
@@ -222,8 +222,7 @@ export function createCityLife(scene,city){
       if(edge.length<c.l+2||edge.width<(c.type==='bus'?9.2:4.9)||c.type==='rickshaw'&&edge.kind==='motorway')continue
       let segment
       if(bus){
-        const flow=graph.direction(edge)
-        const all=buses.byEdge.get(edge.id).filter(s=>!flow||flow===(s.a===edge.start?1:-1))
+        const all=buses.byEdge.get(edge.id).filter(s=>busWithFlow(s,graph.direction,200))
         if(!all.length)continue
         const varied=all.filter(v=>!drivers.some(d=>d.active&&d.service?.id===v.board.id))
         segment=choose(varied.length?varied:all,rng)
@@ -240,7 +239,7 @@ export function createCityLife(scene,city){
       }
       c.segment=segment;c.previous=segment.prev||null;c.station=station
       if(bus&&segment.at+station>segment.stop.at+2&&!segment.following)continue
-      c.next=bus?segment.next:graph.onward(c.segment,c.type,rng);c.terminal=!c.next
+      c.next=bus?nextBusSegment(segment,graph,rng):graph.onward(c.segment,c.type,rng);c.terminal=!c.next
       c.speed=c.cruise;c.braked=0
       c.due=g.time+3+c.id%9
       if(!bus&&(c.terminal||edge.length<15&&edge.start.links.length>2&&edge.end.links.length>2))continue
@@ -287,7 +286,10 @@ export function createCityLife(scene,city){
       const {l,w}=stats(type)
       if(edge.length<l+10)continue
       const reserve=shelved.findIndex(c=>c.type===type)
-      const lane=graph.lane(edge,rng()<.5),margin=Math.min(edge.length*.4,6+l*.5)
+      const flow=graph.direction(edge)
+      const lane=graph.lane(edge,flow?flow<0:rng()<.5),margin=Math.min(edge.length*.4,6+l*.5)
+      const route=type==='bus'?buses.byEdge.get(edge.id).filter(v=>v.a===lane.a):null
+      if(route&&!route.length)continue
       const off=edge.width*.5-w*.5-.27
       const near=(pos.x-lane.a.x)*lane.dx+(pos.z-lane.a.z)*lane.dz
       const t=fresh&&k<3?clamp(near+(rng()>.5?1:-1)*(9+rng()*24),margin,edge.length-margin):lerp(margin,edge.length-margin,rng())
@@ -297,8 +299,7 @@ export function createCityLife(scene,city){
       if(city.nearest(x,z).distance<off-1||closestPier(x,z,2+l/2))continue
       const yaw=heading(lane.dx,lane.dz)
       const c=reserve>=0?shelved.splice(reserve,1)[0]:automobile(scene,type,choose(colors,rng),true,x,z,yaw)
-      if(type==='bus'){
-        const route=buses.byEdge.get(edge.id).filter(v=>v.a===lane.a)
+      if(route){
         c.service=choose(route,rng).board;c.obj.userData.setBusService?.(c.service)
       }
       c.stock=true;c.pos.set(x,0,z);c.rig.visible=true;c.yaw=c.rig.rotation.y=yaw
@@ -323,7 +324,7 @@ export function createCityLife(scene,city){
       if(align<.77&&left<18)target=Math.min(target,3.8+align*2+Math.max(0,left-5)*.65)
     }else{
       target=Math.min(target,Math.max(0,(left-2-c.l*.5)*1.5))
-      if(target<.2&&distance>67**2){discard(c);return}
+      if(target<.2&&distance>67**2&&!(c.type==='bus'&&c.rig.visible)){discard(c);return}
     }
     {
       const sx=-Math.sin(c.yaw),sz=-Math.cos(c.yaw)
@@ -345,8 +346,8 @@ export function createCityLife(scene,city){
     let shift=0
     if(c.type==='bus'){
       let extra=0
-      const at=e.at+c.station
-      const scheduled=e.stop.at<at-1?e.following:e.stop
+      const at=(e.at??0)+c.station
+      const scheduled=e.stop?.at<at-1?e.following:e.stop
       if(!c.pickup)c.pickup=streetStop(c,g,period,crowd.walkers,scheduled)
       const stop=c.pickup||scheduled
       if(c.next&&restricted(c.next.edge))target=Math.min(target,Math.max(0,left-6))
@@ -402,7 +403,7 @@ export function createCityLife(scene,city){
     c.speed=pace(c,target,dt,g)
     c.wait=c.speed<.3?c.wait+dt:0
     sounds.warn(c,g,leader,distance,period)
-    if(c.wait>7&&distance>75**2){discard(c);return}
+    if(c.wait>7&&distance>75**2&&!(c.type==='bus'&&c.terminal&&c.rig.visible)){discard(c);return}
     // Independent intersections sometimes join two differently offset lanes.
     // A short SAT check catches merges and crossing traffic that were outside
     // the forward braking cone, even while the car is temporarily culled.
@@ -411,7 +412,7 @@ export function createCityLife(scene,city){
     c.station+=dt*c.speed
     while(c.station>=e.l&&c.next){
       c.station-=e.l;c.previous=e;e=c.segment=c.next
-      c.next=c.type==='bus'?e.next:graph.onward(e,c.type,rng);c.terminal=!c.next
+      c.next=c.type==='bus'?nextBusSegment(e,graph,rng):graph.onward(e,c.type,rng);c.terminal=!c.next
     }
     const yaw=c.yaw
     project(c)
@@ -443,7 +444,8 @@ export function createCityLife(scene,city){
     if(!c.active){insert(c,g,false);return}
     if(!c.segment){
       const p=city.nearest(c.pos.x,c.pos.z),e=p.edge
-      const reverse=e.dx*Math.sin(c.yaw)+e.dz*Math.cos(c.yaw)>0
+      const flow=graph.direction(e)
+      const reverse=flow?flow<0:e.dx*Math.sin(c.yaw)+e.dz*Math.cos(c.yaw)>0
       const lane=c.segment=graph.lane(e,reverse)
       c.station=lane.l*(reverse?1-p.t:p.t)
       c.previous=null;c.next=graph.onward(lane,c.type,rng);c.terminal=!c.next

@@ -198,6 +198,8 @@ export const roadSurface=lite=>`
   hollow+=shoulder*.13+gutter*.1+track*(.05+.05*major)+m.sunk*.16+bite*.12+m.seam*.05-m.fresh*.06-major*.05*open;
   float drying=1.-raining;
   float soak=smoothstep(.03,.4,roadWet-drying*(.3*track+.2*m.fresh+.25*(close.g-.5)-.16*m.seam-.12*shoulder)*(1.-.7*smoothstep(.6,.85,roadWet)));
+  // Even the last damp seams dry out when the weather cycle reaches zero.
+  soak*=smoothstep(0.,.05,roadWet);
   // The first drops darken separate spots before they join.
   float spots=smoothstep(.95-roadWet*1.7,1.02-roadWet*1.2,close.g*.55+mid.g*.2+chip*.3);
   soak*=mix(1.,spots,raining*(1.-smoothstep(.3,.62,roadWet)));
