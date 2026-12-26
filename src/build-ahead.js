@@ -32,8 +32,10 @@ export function rush(key){
   return true
 }
 // Call once per drawn street frame. It always gets one step further, and stops
-// once the milliseconds are spent. A wish nobody repeats for a second and a
-// half is forgotten, so passing traffic cannot pile up unfinished work.
+// once the milliseconds are spent. A builder yields true after a step whose cost
+// comes later, such as painting, to have it be the last one of the frame. A
+// wish nobody repeats for a second and a half is forgotten, so passing traffic
+// cannot pile up unfinished work.
 export function work(calm=2,pressed=4.5){
   frame++
   const start=last=performance.now()
@@ -42,12 +44,13 @@ export function work(calm=2,pressed=4.5){
     let next,name
     for(const [key,job] of jobs)if(!next||job.urgent>next.urgent||+job.urgent===+next.urgent&&job.since<next.since){next=job;name=key}
     // A failed builder leaves the queue, and its error is reported as usual.
-    let done=true
+    let done=true,rest
     try{
       next.steps??=next.begin()
-      done=next.steps.next().done
+      const step=next.steps.next()
+      done=step.done;rest=!done&&step.value===true
     }finally{if(done)jobs.delete(name)}
-    if(performance.now()-start>=(next.urgent>0?pressed:calm))return
+    if(rest||performance.now()-start>=(next.urgent>0?pressed:calm))return
   }
 }
 export const waiting=()=>jobs.size

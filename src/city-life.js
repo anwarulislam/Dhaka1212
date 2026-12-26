@@ -127,7 +127,7 @@ export function createCityLife(scene,city){
   const props=createStreetProps(scene,city,graph)
   const crowd=createCrowd(scene,city,graph,rng)
   const parked=[],drivers=[],cops=[],shelved=[]
-  let last=null,region=null,bounds=[],refresh=0,retire=0
+  let last=null,region=null,bounds=[],refresh=0,retire=0,settled=0
   const junction=junctions(),sight=createSight(),sounds=trafficSounds()
   for(let i=0;i<36;i++){
     const type=mix[i%mix.length]
@@ -265,8 +265,11 @@ export function createCityLife(scene,city){
     }
   }
   // Curb vehicles are detailed from the start, but stay hidden until 73 m.
-  // Have each kind this quarter parks ready before its first one is needed.
-  function stock(){
+  // Have each kind this quarter parks ready before its first one is needed. The
+  // first moments after a start or a jump have enough to do without it.
+  function stock(dt,jump){
+    settled=jump?0:settled+dt
+    if(settled<1.5)return
     const types=curbside[quarter]??curbside.central
     for(let i=0;i<types.length;i++)if(!prepareVehicle(types[(retire+i)%types.length],-1))return
   }
@@ -489,7 +492,7 @@ export function createCityLife(scene,city){
       fillParking(g,jump)
       props.rebuild(p,bounds)
     }
-    stock()
+    stock(dt,jump)
     last.x=p.x;last.z=p.z
     props.light(g)
     crowd.update(dt,g,bounds,jump)

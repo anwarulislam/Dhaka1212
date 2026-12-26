@@ -53,6 +53,8 @@ function* draw(c,route){
     }
   }
   rect(0,0,1536,768,base)
+  // The flank has no pause. Browsers smooth its scratches together with its
+  // curved bands, and a frame's end in between gives them other edges.
   // Beltline, brush strokes and route-specific sweeping colour bands.
   rect(0,0,1536,260,pale?paper:base)
   c.save();c.beginPath();c.rect(0,0,1536,260);c.clip()
@@ -76,7 +78,6 @@ function* draw(c,route){
       path(operator==='bihanga'?paper:base,[[x,y],[x+s*(176-30*j),y-37],[x+s*(132-29*j),y-11],[x,y+9]])
     }
   }
-  yield
   c.save();c.translate(768,85);c.transform(1,-.017,-.097,1,0,0)
   label(bn,5,8,117,684,'#181511','#27180b')
   label(bn,0,0,117,684,pale?'#ab2520':paper,pale?paper:charcoal)
@@ -85,7 +86,6 @@ function* draw(c,route){
   label(service,768,164,45,665,'#fff8df',charcoal)
   rect(0,216,1536,44,'#22332e')
   for(let i=0;i<13;i++)rect(i*129,222,87,4,i%2?'#dd563b':'#f2b95a')
-  yield
   // Sun-faded paint, soot, patched metal, long scrape marks and bolt runs.
   const fade=c.createLinearGradient(0,0,0,258)
   for(const [at,col] of [[0,'#23180e6c'],[.21,'#f6e6b115'],[.52,'#fffce007'],[1,'#392718c4']])fade.addColorStop(at,col)
@@ -104,7 +104,6 @@ function* draw(c,route){
     if(y>127||x<360||x>1170)rect(x,y,6+39*rand(),4+8*rand(),'#a3795145')
   }
   for(let j=0;j<176;j++){
-    if(j%60===59)yield
     const x=rand()*1536,y=rand()**.36*260,w=7+rand()**3*186
     for(let i=0;i<12;i++)if(rand()<.86){
       const h=rand()*2.2,xx=x+i*w/12,yy=y-i*.21+rand()*.83
@@ -113,41 +112,45 @@ function* draw(c,route){
     }
   }
   for(let i=0;i<5600;i++){
-    if(i%1400===0)yield
     rect(rand()*1536,rand()*260,rand()*6,rand()*2,rand()>.37?'#15111147':'#ead9ae56')
   }
   c.restore()
-  yield
+  yield true
 
   // Front name box, windscreen route strip, rear destination and cab board.
   frame(0,266,1536,82,pale?paper:base,accent)
   label(bangla,766,301,43,1492,pale?base:paper)
   label(english,766,333,21,1408,pale?charcoal:'#f3d774')
+  yield true
   frame(0,353,764,144,government?base:paper,government?paper:accent)
   label(bn,382,416,77,691,government?paper:base)
   label(name,382,470,34,708,government?paper:charcoal)
-  yield
+  yield true
   frame(770,353,766,144,'#172b2b',accent)
   label(bangla,1153,404,59,717,'#ffebbd')
   label(english,1153,463,38,707,'#ffd355')
+  yield true
   frame(0,503,764,134,base,accent)
   label(bn,382,561,67,703,paper,charcoal)
   label(name,382,609,30,700,paper)
-  yield
+  yield true
   frame(770,503,766,134,'#ebd395','#803d21')
   label(viaBn||bangla,1154,552,55,720,'#631621')
   label(via||english,1154,603,36,712,'#202923')
+  yield true
   frame(0,643,240,125,'#104534','#a5cab0')
   const digits=String(Math.floor(rand()*9000)+1000).replace(/\d/g,s=>'০১২৩৪৫৬৭৮৯'[s])
   label('ঢাকা মেট্রো-ব',120,682,36,206,paper)
   label('১৪-'+digits,120,735,56,210,paper)
-  yield
+  yield true
   frame(246,643,570,125,'#eab441','#8d2527')
   label('নিরাপদ দূরত্ব বজায় রাখুন',531,687,48,527,'#481612')
   label('KEEP  A  SAFE  DISTANCE',531,735,33,500,charcoal)
+  yield true
   frame(822,643,354,125,'#2f3528','#ced6a3')
   label(route.destination,999,690,45,321,'#ffdc4c')
   label('গন্তব্য   •   DESTINATION',999,736,22,324,paper)
+  yield true
   frame(1182,643,354,125,'#f0e8d2','#11413b')
   label('মহিলা ও শিশু',1359,687,44,326,'#8d2b32')
   label('RESERVED SEATS',1359,735,28,313,'#0a4542')
@@ -161,7 +164,8 @@ function materialFor(route){
 }
 // Paint a line's boards a little per frame before its bus is shown. True once
 // they are finished, or when there is no better moment to wait for. The browser
-// replays every stroke when a frame ends, so one line costs about 18 ms whole.
+// replays every stroke when a frame ends, so one line costs about 18 ms whole
+// and only one step of it goes into a frame.
 export function prepareLivery(service){
   const route=boardText(service),key=JSON.stringify(route)
   if(sheets.has(key)||!underway())return true

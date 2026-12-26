@@ -175,6 +175,14 @@ test('a bus far down the road waits for its boards, one within reach never does'
   assert.equal(frames,41)
 })
 
+test('a painting step is the last of its frame, though not when the result is needed now',()=>{
+  const log=[],paint=function*(){for(let i=0;i<3;i++){log.push(i);yield true}}
+  work(1e4,1e4)
+  ahead('paint',paint);work(1e4,1e4);assert.deepEqual(log,[0])
+  work(1e4,1e4);assert.deepEqual(log,[0,1])
+  assert.equal(rush('paint'),true);assert.deepEqual(log,[0,1,2]);assert.equal(waiting(),0)
+})
+
 test('kerbside vehicles wait behind everybody who is on the way, and bring their driver',()=>{
   const log=[],job=name=>function*(){for(let i=0;i<2;i++){log.push(name);yield}}
   tick()
