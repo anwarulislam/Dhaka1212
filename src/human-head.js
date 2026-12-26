@@ -16,9 +16,10 @@ function local(b,sx,sy,sz,y0,z0){
 
 // A small orthographic depth buffer projects brows, scars and whiskers onto
 // the actual cheek and forehead planes of each sculpt, including side views.
-function depthField(vertices,triangles) {
+function* depthField(vertices,triangles) {
   const z=new Float32Array(161*221).fill(-160)
   for(let i=0;i<triangles.length;i+=3) {
+    if(i%6000===5997)yield
     const a=4*triangles[i],b=4*triangles[i+1],c=4*triangles[i+2]
     const x0=80+vertices[a]/100,y0=130+vertices[a+1]/100,z0=vertices[a+2]/100
     const dx=(vertices[b]-vertices[a])/100,dy=(vertices[b+1]-vertices[a+1])/100,dz=(vertices[b+2]-vertices[a+2])/100
@@ -172,7 +173,7 @@ export function* head(b,look) {
   }
   for(let i=0;i<f.length;i+=3)b.tri(k+f[i],k+f[i+1],k+f[i+2])
   yield
-  const depth=depthField(sculpted,f)
+  const depth=yield* depthField(sculpted,f)
   yield
   for(const s of [-1,1]){
     const ex=s*eyeX,ey=woman?-.48:-1.437

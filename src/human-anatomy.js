@@ -14,7 +14,8 @@ const decoded = new Map()
 export function anatomy(id) {
   if (!decoded.has(id)) {
     const [count,encoded] = shapes[id]
-    const data = Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0))
+    const text = atob(encoded), data = new Uint8Array(text.length)
+    for (let i=0;i<data.length;i++) data[i] = text.charCodeAt(i)
     decoded.set(id, { vertices:new Int16Array(data.buffer,0,count*4),
       triangles:new Uint16Array(data.buffer,count*8) })
   }
