@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {vertexNormals} from './mesh-math.js'
 
 const colors = new Map()
 function color(c) {
@@ -107,7 +108,7 @@ export class Batch {
       g.setAttribute('skinWeight',new T.Float32BufferAttribute(this.weights,4))
     }
     g.setIndex(this.i)
-    g.computeVertexNormals()
+    vertexNormals(g)
     g.computeBoundingSphere()
     return g
   }

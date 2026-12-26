@@ -13,6 +13,7 @@ import {buildRider,helmet} from './vehicle-rider.js';
 import {driverPose} from './vehicle-occupant.js'
 import {borrowLook,releaseSeat} from './ride-pose.js'
 import {setEntryDoor} from './motor-controls.js'
+import {vertexNormals} from './mesh-math.js'
 
 // All dimensions in metres. One shared texture sheet keeps hand-painted details
 // and solid surfaces in the same draw call, including on the small traffic LOD.
@@ -117,7 +118,7 @@ class Parts {
     const i=this.pos.length/3, c=col(slot?color&0xffffff:color);
     if(slot)tile=slot;
     if(tile===15)tile=swatch.get(color)||15;
-    this.pos.push(...xyz);this.colors.push(c.r,c.g,c.b);
+    this.pos.push(xyz[0],xyz[1],xyz[2]);this.colors.push(c.r,c.g,c.b);
     this.uv.push((tile%4+.017+.966*u)/4,1-(Math.floor(tile/4)+.974-.948*v)/10);
     return i;
   }
@@ -189,7 +190,7 @@ class Parts {
     if(this.ranges)geom.userData.ranges=this.ranges
     for(const [name,data,n] of [['position',this.pos,3],['color',this.colors,3],['uv',this.uv,2]])
       geom.setAttribute(name,new THREE.Float32BufferAttribute(data,n));
-    geom.setIndex(this.indices);geom.computeVertexNormals();geom.computeBoundingSphere();
+    geom.setIndex(this.indices);vertexNormals(geom);geom.computeBoundingSphere();
     return geom;
   }
 }
@@ -222,13 +223,17 @@ function shadeModel(key,geo,res) {
         const x0=Math.ceil(Math.min(ax,bx,cx)),x1=Math.floor(Math.max(ax,bx,cx));
         const y0=Math.ceil(Math.min(ay,by,cy)),y1=Math.floor(Math.max(ay,by,cy));
         const det=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);
-        if(Math.abs(det)<.1)continue;
+        if(Math.abs(det)<.1||x1<x0||y1<y0)continue;
         const sx=(by-cy)/det,sy=(cx-bx)/det,tx=(cy-ay)/det,ty=(ax-cx)/det;
-        for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++) {
-          const wa=sx*(x-cx)+sy*(y-cy),wb=tx*(x-cx)+ty*(y-cy);
-          if(wa<0||wb<0||wa+wb>1)continue;
-          const z=wa*d[ia]+wb*d[ib]+(1-wa-wb)*d[ic],i=y*size+x;
-          if(z>zbuf[i])zbuf[i]=z;
+        const da=d[ia],db=d[ib],dc=d[ic];
+        for(let y=y0;y<=y1;y++) {
+          const ra=sy*(y-cy),rb=ty*(y-cy),row=y*size;
+          for(let x=x0;x<=x1;x++) {
+            const wa=sx*(x-cx)+ra,wb=tx*(x-cx)+rb;
+            if(wa<0||wb<0||wa+wb>1)continue;
+            const z=wa*da+wb*db+(1-wa-wb)*dc;
+            if(z>zbuf[row+x])zbuf[row+x]=z;
+          }
         }
       }
       for(let i=0;i<n;i++) {
@@ -751,7 +756,7 @@ function pilot(type,hero) {
         const shape=new THREE.BufferGeometry()
         shape.setAttribute('position',new THREE.BufferAttribute(positions.map((x,i)=>x+offset[i]),3))
         shape.setIndex(geo.index)
-        shape.computeVertexNormals()
+        vertexNormals(shape)
         const difference=shape.attributes.normal.array
         for(let i=0;i<difference.length;i++)difference[i]-=geo.attributes.normal.array[i]
         return shape.attributes.normal

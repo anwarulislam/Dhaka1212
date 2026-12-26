@@ -294,9 +294,11 @@ function formula(fn,polar){
     // Read the outline back at even angles.
     for(let i=0;i<T;i++){
       const want=i/T*TAU
-      let best=null
+      const near=v=>((v-want+3*PI)%TAU)-PI
+      let best=null,b=near(line[0][0])
       for(let k=0;k<T;k++){
-        const near=(v)=>((v-want+3*PI)%TAU)-PI,a=near(line[k][0]),b=near(line[k+1][0])
+        const a=b
+        b=near(line[k+1][0])
         if((a<=0&&b>=0||a>=0&&b<=0)&&Math.abs(a-b)<1){best=mix(line[k][1],line[k+1][1],a===b?0:a/(a-b));break}
       }
       out.r[j*T+i]=best??line[i][1]
@@ -393,8 +395,9 @@ export function refit(look,parts,at,key){
   if(!kept.has(id)){
     const reshape=lengths(look,cut[name],look.w),polar=around(0,-.004)
     const now=measure(parts,name,reshape,(p,i,arm)=>arm<.35,polar),old=formula((a,y)=>at(a,Math.min(y,1.465)),polar)
+    const top=crestOf(parts,name,reshape)
     kept.set(id,{rims:rimsOf(parts,name),now,old,neck:neckOf(parts,look.formal&&has(parts,'koti')?'koti':name),tee:name==='jacket'?neckOf(parts,'tee'):null,
-      top:crestOf(parts,name,reshape),crest:crestOf(parts,name,reshape).map((y,i)=>y-(crestX(i)<.21?ridge(old,crestX(i)):1.405-.6*(crestX(i)-.21)))})
+      top,crest:top.map((y,i)=>y-(crestX(i)<.21?ridge(old,crestX(i)):1.405-.6*(crestX(i)-.21)))})
   }
   const {now,old,rims,crest,top:ridges,neck,tee}=kept.get(id),[nx,nz]=necks[look.form]
   const collared=look.cut||look.id===12||name==='jacket'||name==='shirt'&&look.id!==6||look.uniform
