@@ -3,7 +3,8 @@ import {districtKits,paintDistrictProps} from './district-props.js'
 import {districtStyle} from './district.js'
 import {closestPier} from './metro-corridor.js'
 import {Batch} from './streetlife-geometry.js'
-import {atlas,rigPole,cables,tree,cart,flutter} from './streetlife.js'
+import {atlas,rigPole,cables,cart,flutter} from './streetlife.js'
+import {streetCanopy} from './street-canopy.js'
 import {decalTexture} from './world.js'
 import {shopSites} from './shop-stock.js'
 
@@ -93,10 +94,25 @@ export function createStreetProps(scene,city,graph){
   // A chase camera can pass through a leaf card even when the trunk is
   // metres away. Thin only the nearest foliage pixels. Keep the street,
   // other objects, the shadow pass and the camera's steering untouched.
+  // A shared, slowly travelling gust. Only flexible tips move, keeping the
+  // trunk, roots, walking surfaces and collision anchors fixed. No CPU
+  // animation loop per tree and no instance buffers to upload each frame.
+  const breeze={value:new T.Vector2()}
   leaves.onBeforeCompile=shader=>{
+    shader.uniforms.breeze=breeze
+    shader.vertexShader='uniform vec2 breeze;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      #ifdef USE_INSTANCING
+        float flex = smoothstep(3.8, 8., position.y);
+        float phase = dot(instanceMatrix[3].xz, vec2(.128,.079)) + breeze.x;
+        float wave = sin(phase + .36 * position.y) + .33 * sin(2.27 * phase + position.x);
+        transformed.xz += flex * wave * breeze.y * vec2(.82,.42);
+      #endif
+    `)
     shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',`
       float leafDepth = 1.0 / gl_FragCoord.w;
-      if (leafDepth < 3.5) {
+      // Bark samples the white patch in the bottom right of the atlas.
+      if (leafDepth < 3.5 && vMapUv.y > .025) {
         float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
         if (grain >= smoothstep(1.8, 3.5, leafDepth)) discard;
       }
@@ -135,11 +151,13 @@ export function createStreetProps(scene,city,graph){
   bridgeLamp(column,strip)
   rail.tube([8.55,.835,0],[8.55,.835,24],.051,0xff8041,5)
   const bridgePosts=instances(column,solid,44,true),bridgeLight=instances(strip,lights,44),bridgeRail=instances(rail,lights,44)
-  const trees=[],carts=[]
+  const canopy=streetCanopy(instances,leaves),carts=[]
   for(let i=0;i<3;i++){
-    const bark=new Batch(),leaf=new Batch(),booth=new Batch()
-    tree(bark,leaf,rand,0);cart(booth,0,rand)
-    trees.push([instances(bark,solid,38,true),instances(leaf,leaves,38,true)])
+    // Preserve the cart paint and produce sequence from the original
+    // street kit (one height and five draws for each of eight branches).
+    for(let k=0;k<41;k++)rand()
+    const booth=new Batch()
+    cart(booth,0,rand)
     carts.push(instances(booth,solid,9,true))
   }
   const kit=districtKits(instances,solid,leaves,lights,seeded(2567))
@@ -242,14 +260,14 @@ export function createStreetProps(scene,city,graph){
       }
     }
     choices.sort((a,b)=>a.range-b.range)
+    canopy.select(choices)
     const plates=[],used=new Set()
     let n=0
     for(const p of choices){
       const {x,z,dx,dz,type,style}=p
+      if(type==='tree')continue
       if(kit.groups[type]){
         placeKit(type,x,z,dx,dz)
-      }else if(type==='tree'){
-        for(const mesh of trees[style])put(mesh,x,z,dx,dz,8.57)
       }else if(type==='cart'){
         put(carts[style],x,z,dx,dz,9.98)
       }else if(n<72){
@@ -294,6 +312,8 @@ export function createStreetProps(scene,city,graph){
     displayNames(plates)
   }
   function light(g){
+    canopy.update(g.pos,g.settings?.quality)
+    breeze.value.set(g.time*1.67,.038+.055*(g.rain||0))
     const power=g.blackout?0:Math.max(0,1-(scene.fog?.color.r??1))
     for(const mesh of kit.lit)mesh.visible=mesh.count>0&&!g.blackout
     bulbs.visible=bridgeRail.visible=bridgeLight.visible=!g.blackout
