@@ -70,7 +70,7 @@ const jalil={
   },
   // Slept on the ghat with his bundle under his head.
   meet(c,a){
-    const {p}=c,end=n=>{befriend(p,n);p.step=n>1?1:3;if(n>1)promise(p,c.now,people.jalil.window,2);else p.due=0}
+    const {p}=c,end=n=>{c.m.done=true;befriend(p,n);p.step=n>1?1:3;if(n>1)promise(p,c.now,people.jalil.window,2);else p.due=0}
     if(a==='ticket'){c.fx.cash(-100,'Jalil’s deck ticket');end(4);return say('টিকিট? আমারে? চল্লিশ বছর আমি টিকিট দেখছি! …আচ্ছা, দাও।','A ticket? For me? For forty years I checked them! …All right. Give it here.',[['bye','আল্লাহ ভরসা, চাচা','God be with you, chacha']],'happy')}
     if(a==='tea'){c.fx.health(15);end(3);return say('নদীর ধারে চা, আর পাশে একটা মানুষ। লঞ্চ একটু দেরি করলেও পারে।','Tea by the river, and somebody beside me. The launch can take its time.',[['bye','ঐ যে, আপনার লঞ্চ','Look, there’s your launch']],'happy')}
     if(a==='sorry'){end(1);return say('মাফ তো রাতেই কইরা দিছি। ঘাটে রাগ টিকে না, বাতাস বেশি।','I forgave you in the night. Anger doesn’t last at a ghat. Too much wind.',[['bye','দেখা হবে চাচা','See you, chacha']])}

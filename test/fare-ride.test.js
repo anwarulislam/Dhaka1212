@@ -79,9 +79,13 @@ test('every button about a regular speaks the chosen language',async t=>{
 })
 test('a refused passenger remembers, taken by another rickshaw or by the passing day',async t=>{
   for(const how of ['rival','rest']){
-    const w=await world(t);w.drive('rickshaw');w.at(people.oishi.from,1);w.run(.3);w.transit.interact();say(w,'hold');assert.ok(w.g.regulars.rivalCar(),how)
+    const w=await world(t);w.drive('rickshaw');w.at(people.oishi.from,1);w.run(.3)
+    w.g.regulars.pin('oishi')
+    w.transit.interact();say(w,'hold');assert.ok(w.g.regulars.rivalCar(),how)
+    assert.equal(w.g.regulars.pickup('oishi'),w.g.regulars.rigs.get('oishi').b.position)
+    assert.ok(w.g.waypoint)
     if(how==='rival')w.run(45);else w.run(3)
-    w.later(day);assert.ok(w.p('oishi').missed,how);assert.equal(w.g.cash,500);assert.equal(w.g.ledger.fares,0)
+    w.later(day);assert.equal(w.g.waypoint,null);assert.ok(w.p('oishi').missed,how);assert.equal(w.g.cash,500);assert.equal(w.g.ledger.fares,0)
     w.at(people.oishi.from,1);w.run(.3);w.transit.interact();assert.match(w.talk.scene.line[1],/Last time you wanted seventy/,how)
   }
 })
@@ -104,7 +108,7 @@ test('a missed appointment sends one message a day and ten taka once, across lon
 test('regulars keep out of the way of Jui, police, deliveries and other work',async t=>{
   const w=await world(t);w.drive('rickshaw');w.at(people.oishi.from,1);w.run(.3);assert.ok(w.transit.prompt());assert.ok(w.g.regulars.hail())
   for(const [key,busy] of [['lane',{opening:{point:{x:0,z:0}}}],['heat',1],['delivery',{name:'x'}],['alap',{busy:true}],['knockedOut',true]]){
-    const was=w.g[key];w.g[key]=busy;assert.equal(w.g.regulars.prompt(),null,key);assert.equal(w.g.regulars.hail(),null,key);assert.equal(w.g.regulars.near(()=>1),null,key);w.g[key]=was
+    const was=w.g[key];w.g[key]=busy;assert.equal(w.g.regulars.driverPrompt(),null,key);assert.equal(w.g.regulars.hail(),null,key);assert.equal(w.g.regulars.near(()=>1),null,key);w.g[key]=was
   }
   assert.ok(w.transit.prompt())
 })
@@ -121,4 +125,79 @@ test('resting stops exactly at the appointment, tomorrow or in three days, and o
     assert.equal(w.g.clock.ordinal*day+w.g.clock.minute,due,id);assert.ok(w.g.regulars.summary(id).open,id)
     assert.equal(w.g.regulars.rest(id),false,'already here')
   }
+})
+
+test('Jalil’s appointment settles and clears his pin even on Escape after buying the ticket',async t=>{
+  for(const reply of ['bye','escape']){
+    const w=await world(t),g=w.g
+    Object.assign(w.p('jalil'),{met:1,trips:1,step:2,due:20*day+14*60,last:19*day+960})
+    w.drive('rickshaw');w.at(people.jalil.to,1);w.run(.3)
+    assert.equal(g.regulars.pin('jalil'),'')
+    assert.deepEqual(g.waypoint.kerb,stopAt(people.jalil.to).kerb)
+    w.transit.interact();say(w,'ticket')
+    if(reply==='bye')say(w,'bye')
+    else w.talk.close()
+    w.run(.3)
+    assert.equal(g.waypoint,null);assert.equal(g.target,null)
+    assert.equal(g.cash,400);assert.equal(g.saves,1)
+    assert.equal(w.p('jalil').last,20*day+15*60+10)
+    assert.equal(g.regulars.summary('jalil').place,people.jalil.from)
+    assert.ok(!w.transit.prompt())
+  }
+})
+
+test('when Kuddus and Moti take turns the previous passenger can walk away',async t=>{
+  const w=await world(t,{start:20*day+6*60})
+  w.drive('cng')
+  for(const [key,answer] of [['kuddus','fair'],['kuddus/friend','go']]){
+    w.g.regulars.pin('kuddus')
+    if(key==='kuddus/friend')assert.match(w.g.waypoint.name,/Moti/)
+    board(w,'kuddus',answer)
+    const r=w.g.regulars.rigs.get(key)
+    assert.equal(r.mode,'board')
+    w.at(people.kuddus.to);w.run(.1);w.transit.interact();w.run(8)
+    say(w,'pay')
+    w.at(people.kuddus.from);w.run(.3)
+    assert.equal(r.mode,'off',key)
+    assert.equal(r.b.visible,false)
+    w.later(day)
+  }
+})
+
+test('reset during a ride takes personal belongings out of the old vehicle',async t=>{
+  const w=await world(t),vehicle=w.drive('rickshaw')
+  board(w,'oishi','sixty','go')
+  const r=w.g.regulars.rigs.get('oishi')
+  assert.equal(r.item.group.parent===vehicle.obj,true)
+  w.transit.reset()
+  assert.equal(r.item.group.parent===r.b,true)
+  assert.equal(r.b.visible,false)
+})
+
+test('Jalil’s wager uses the drop-off press, before the walk to the kerb',async t=>{
+  for(const late of [0,1]){
+    const w=await world(t),g=w.g
+    w.drive('rickshaw');board(w,'jalil','bet','deal')
+    const ride=g.regulars.rigs.get('jalil').ride
+    w.at(people.jalil.to)
+    w.later(ride.deadline-g.clock.ordinal*day-g.clock.minute+late)
+    w.transit.interact();w.run(8)
+    assert.equal(ride.made,!late)
+    w.talk.close();w.run(.3)
+    assert.equal(g.cash,late?500:588)
+  }
+})
+
+test('the Bangla conversation prompt and the driving prompt stay independent',async t=>{
+  const w=await world(t)
+  w.g.settings.subtitle='বাংলা'
+  w.at(people.jalil.from);w.run(.3)
+  const r=w.g.regulars.rigs.get('jalil')
+  assert.equal(r.m.host.prompt(r.m),'জলিল · কথা বলুন')
+  assert.equal(w.g.regulars.driverPrompt(),null)
+  w.drive('rickshaw');w.at(people.jalil.from,1);w.run(.3)
+  assert.deepEqual(w.transit.prompt(),['E','জলিল · কথা বলুন'])
+  w.g.speed=3
+  assert.deepEqual(w.transit.prompt(),['E','জলিল · থামুন'])
+  assert.equal(r.m.host.prompt(r.m),'জলিল · কথা বলুন')
 })

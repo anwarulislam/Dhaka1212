@@ -4,19 +4,42 @@ export function travelMode(type){
   return type==='foot'?'foot':type==='cycle'||type==='rickshaw'?'rickshaw':'car'
 }
 
+// An Alap pickup has two anchors. A driver stops in the lane, while a
+// pedestrian walks to the person, even if they are still walking over.
+function pickup(g,target){
+  return g.regulars?.pickup?.(target.regular)??target.kerb
+}
+export function navigationPoint(g,target){
+  return g.type==='foot'&&target?.regular&&target.kerb?pickup(g,target):target
+}
+
 export function playerRoute(g,target){
   if(!target)return []
   if(g.onBoat||g.landmarks?.remote)return [g.pos,target]
-  const path=g.city.route(g.pos,target,{mode:travelMode(g.type)})
-  return path.length&&atKerb(g,target)?[point(g.pos),point(target)]:path
+  const end=navigationPoint(g,target)
+  const path=g.city.route(g.pos,end,{mode:travelMode(g.type)})
+  if(!path.length)return path
+  if(atKerb(g,target))return [point(g.pos),point(end)]
+  return lastMetres(g,target,end,path)
 }
 
 const point=p=>({x:p.x,z:p.z})
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 
+// Walk the last few metres of pavement directly. Going via the centre of
+// the road first would double the displayed distance for the same crossing.
+function lastMetres(g,target,end,path){
+  if(path.length&&g.type==='foot'&&target.regular&&distance(g.pos,end)<=10){
+    const here=point(g.pos)
+    return [here,here,point(end)]
+  }
+  return path
+}
+
 // Match the interaction radii. A stop may project to the opposite
 // carriageway, even when its passenger is already within talking distance.
 function atKerb(g,dest){
+  if(dest.regular&&dest.kerb)return distance(g.pos,pickup(g,dest))<(g.type==='foot'?3:10.5)
   const radius=dest.transit?11:dest.alap?10:g.delivery?.dest===dest?9:0
   return radius>0&&distance(g.pos,dest)<radius
 }
@@ -70,7 +93,7 @@ export function createNavigation(g,nextTurn){
   }
   function solve(dest){
     route=playerRoute(g,dest)
-    goal=point(dest);drift=0;scheduled=false
+    goal=point(navigationPoint(g,dest));drift=0;scheduled=false
     approach=route.length>1?distance(g.pos,route[1]):0
   }
   function update(dt){
@@ -78,7 +101,8 @@ export function createNavigation(g,nextTurn){
     const riding=g.onBoat||g.onFerry||g.flight?.active||g.ferry?.active||g.friend?.riding||
       g.landmarks?.remote||g.transit?.riding||g.transit?.onPlatform||g.alap?.riding
     const nextMode=riding||g.rally?.active||g.race||g.story||g.viewfinder||g.knockedOut?'inactive':travelMode(g.type)
-    const changed=c!==city||mode!==nextMode||target!==dest||dest&&goal&&distance(goal,dest)>.5
+    const end=navigationPoint(g,dest)
+    const changed=c!==city||mode!==nextMode||target!==dest||end&&goal&&distance(goal,end)>.5
     const refresh=changed||g.pathTime<=0||flood!==c.flooded||strike!==c.strikeBlocked||works!==c.constructionBlocked
     if(changed){
       clear()
@@ -110,9 +134,9 @@ export function createNavigation(g,nextTurn){
       nav.offRoute=false;flash=0
     }else if(route.length>=3){
       const hit=locate(pos,route,Math.max(18,moved+8))
-      const last=distance(pos,dest)
+      const last=distance(pos,end)
       // Allow walking across a plaza or a campus to join or leave the road.
-      if(route.length<=4&&last<=distance(route.at(-2),dest)){
+      if(route.length<=4&&last<=distance(route.at(-2),end)){
         route=[pos,pos,goal];drift=approach=0
       }else if(hit.gap<=tolerance||last<=10||approach>tolerance&&hit.gap<=approach+.5){
         drift=0
@@ -128,13 +152,17 @@ export function createNavigation(g,nextTurn){
     // The passenger may be within range across a median. Show the prompt
     // now, keeping the planned loop if the driver carries on past it.
     if(route.length&&arrived){
-      g.path=[pos,goal]
+      g.path=[pos,point(end)]
       drift=flash=0
       nav.offRoute=false
-      nav.next={turn:'arrive',metres:Math.round(distance(pos,dest)),street:{bn:'',en:''}}
+      nav.next={turn:'arrive',metres:Math.round(distance(pos,end)),street:{bn:'',en:''}}
     }else{
-      g.path=route
-      nav.next=route.length?nextTurn(c,route):null
+      g.path=lastMetres(g,dest,end,route)
+      nav.next=g.path.length?nextTurn(c,g.path):null
+      // The default ten-metre arrival radius is too wide for a conversation.
+      if(dest.regular&&dest.kerb&&nav.next?.turn==='arrive'){
+        nav.next={turn:'straight',metres:Math.round(distance(pos,pickup(g,dest))),street:{bn:'',en:''}}
+      }
     }
     previous=pos
     nav.blocked=!route.length

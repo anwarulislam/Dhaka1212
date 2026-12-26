@@ -7,7 +7,7 @@ import {places} from './city.js'
 import {clamp,dist} from './routes.js'
 import {symbol} from './map.js'
 import * as footprints from './city-build-footprints.js'
-import {playerRoute} from './navigation.js'
+import {navigationPoint,playerRoute} from './navigation.js'
 import {mapDestinations} from './place-search.js'
 import {banglaDigits,districtName,streetNames} from './navigation-search-names.js'
 import {mapDistance,mountPlaceSearch} from './navigation-search-box.js'
@@ -257,7 +257,7 @@ export function cityMini(canvas,g){
   }
   for(const cop of g.traffic.cops)if(cop.active)symbol(c,'police',...project(cop.pos),1.24)
   if(g.waypoint){
-    const [x,y]=project(g.waypoint),d=Math.max(1,Math.hypot(x-220,y-220)/182)
+    const [x,y]=project(navigationPoint(g,g.waypoint)),d=Math.max(1,Math.hypot(x-220,y-220)/182)
     symbol(c,'target',220+(x-220)/d,220+(y-220)/d,1.4)
   }
   if(!flying)for(const shop of g.shops?.sites||[]){
@@ -484,7 +484,7 @@ export function cityMap(canvas,info,g){
     }
     for(const car of g.traffic.parked)if(scale>.6&&dist(car.pos,g.pos)*scale>36)symbol(c,'parked',...project(car.pos),1.22)
     routeLine(c,route.map(project),false,factor)
-    if(g.waypoint)symbol(c,'target',...project(g.waypoint),1.63*factor)
+    if(g.waypoint)symbol(c,'target',...project(navigationPoint(g,g.waypoint)),1.63*factor)
     for(const cop of g.traffic.cops)if(cop.active)symbol(c,'police',...project(cop.pos),1.3)
     drawPins(c,pins,size,scale,w,h,project(g.pos),display)
     const [px,py]=project(g.pos)

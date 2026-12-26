@@ -331,7 +331,7 @@ export function createAlap(g,scene){
       const [,what,who]=code.split(':')
       if(what==='pin'){
         toast=g.regulars.pin(who)
-        if(!toast){close();return g.alert(g.waypoint.name,5)}
+        if(!toast){close();return g.alert(g.settings.subtitle==='বাংলা'?g.waypoint.bn:g.waypoint.name,5)}
       }else if(what==='rest'){close();return g.regulars.rest(who)}
       page='msg';detail='regulars'
       return draw(!!what)

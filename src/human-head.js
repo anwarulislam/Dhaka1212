@@ -80,7 +80,8 @@ export function addHead(b,look) {
   const sx=woman?1.092:large?1.169:1.103,sy=woman?1.076:1.064,sz=woman?1.052:1.044
   const y0=woman?1.61:1.617,z0=woman?-.083:-.091
   const {p,line,stroke,oval}=local(b,sx,sy,sz,y0,z0)
-  const [brow,nose,ala,malar,chinLength,jawWidth,mouthWidth,age]=cast[id]
+  const [brow,nose,ala,malar,chinLength,jawWidth,mouthWidth,baseAge]=cast[id]
+  const age=look.senior?.84:baseAge
   const asymmetry=sin(id*4.79+.31)
   const smile=(look.portrait?3.23:woman?2.47:id===2?1.84:1.92)+.49*sin(id*1.85)
   // Project the details onto the deformed face, not the template. Otherwise
@@ -466,7 +467,8 @@ export function addHead(b,look) {
   if(look.uniform)headwear(b,id)
 }
 
-function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor,style,tail,passer},rand,p,oval){
+function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor:baseColor,style,tail,passer,senior},rand,p,oval){
+  const hairColor=senior?0x534e4b:baseColor
   const loose=id===0&&!style,bun=woman&&!style&&id!==7&&id!==11,short=large||id===12||id===13||style===1
   const crop=!woman&&style===1,sweep=!woman&&style===2
   const bob=woman&&style===1,pony=woman&&style===2
@@ -583,7 +585,9 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor,style,tail,pa
     })
   }
   const tint=()=>{
-    const [r,g,b]=shade(hairColor,.44+rand()**2*.63)
+    // Vary whole locks, keeping the same random sequence and mesh topology.
+    const q=rand()
+    const [r,g,b]=shade(senior&&q>.8?0xaea99e:hairColor,.44+q**2*.63)
     return (r<<16)|(g<<8)|Math.floor(b)
   }
   // Close-cut sides follow the nape, with short bristles rising into

@@ -29,11 +29,12 @@ function appearance(id,portrait){
     scale:woman?.953:large?1.031:1.003}
 }
 
-function body(id,portrait,campus=false,close=false,style=0) {
+function body(id,portrait,campus=false,close=false,style=0,senior=false) {
   const look=dress(appearance(id,portrait)),b=new HumanMesh(look.detail)
   if(campus){
     // A neutral garment carries each individual's dye across the two LODs.
     look.campus=true
+    look.senior=senior
     look.shirt=0xefe8de
   }
   look.style=style
@@ -426,9 +427,12 @@ function streetPose(joints,sides,look,time,cover,shield,pain,side,focus,wary){
   }
 }
 
-export function createWalker(index=0,{portrait=false,campus=false}={}) {
-  const key=campus?'campus'+index:portrait&&index>=3?index+14:index
-  if(!cache.has(key))cache.set(key,body(index,portrait,campus))
+export function createWalker(index=0,{portrait=false,campus=false,senior=false}={}) {
+  // Keep both the street and conversation meshes distinct from other
+  // people who share this face. Tailored clothes inherit these keys.
+  const faceSuffix=campus&&senior?'-senior':''
+  const key=campus?'campus'+index+faceSuffix:portrait&&index>=3?index+14:index
+  if(!cache.has(key))cache.set(key,body(index,portrait,campus,false,0,senior))
   const {geo,bones,sides,look}=cache.get(key)
   const group=new T.Group()
   const mesh=new T.SkinnedMesh(geo,tailoredMaterial())
@@ -501,8 +505,8 @@ export function createWalker(index=0,{portrait=false,campus=false}={}) {
       group.userData.setEmbroidery(group.userData.embroidery)
     }
     if(!portrait)group.userData.detail=close=>{
-      base=close?(campus?'close':'passer')+index:key
-      if(close&&!cache.has(base))cache.set(base,body(index,false,campus,true))
+      base=close?(campus?'close':'passer')+index+faceSuffix:key
+      if(close&&!cache.has(base))cache.set(base,body(index,false,campus,true,0,senior))
       group.userData.setEmbroidery(group.userData.embroidery)
     }
   }

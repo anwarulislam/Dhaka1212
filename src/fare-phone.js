@@ -9,7 +9,7 @@ export function regularsPage(g,{row,note,sub}){
   function card(){
     const all=known(),here=all.filter(s=>s.open),promised=all.find(s=>s.kind==='meet'),next=promised||here[0]||all[0]
     if(!next)return ''
-    return row('regulars','নিয়মিত যাত্রী · Regular passengers',(next.met?L(next.c.bn,next.c.name):L(next.c.jobBn,next.c.job))+' · '+L(next.place.bn,next.place.name)+' · '+next.when,here.length?L('এখন','Now'):'›')
+    return row('regulars','নিয়মিত যাত্রী · Regular passengers',R().title(next)+' · '+next.when,next.open?L('এখন','Now'):'›')
   }
   function content(){
     const all=known(),missing=6-all.length

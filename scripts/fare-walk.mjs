@@ -13,6 +13,11 @@ const browser=await chromium.launch({channel:'chrome',args:['--enable-gpu','--mu
 const context=await browser.newContext({viewport:touch?{width:390,height:844}:{width:1280,height:720},hasTouch:touch,isMobile:touch})
 const page=await context.newPage(),errors=[]
 page.on('pageerror',e=>{console.log(e.stack);errors.push(e.message)})
+page.on('console',msg=>{
+  if(msg.type()==='error'&&/shader error|context lost|validate_status/i.test(msg.text())){
+    console.error(msg.text());errors.push(msg.text())
+  }
+})
 page.setDefaultTimeout(30000)
 await page.route('**/src/main.js*',async r=>{
   const res=await r.fetch()
@@ -94,7 +99,7 @@ try{
   await page.keyboard.press('KeyP');await page.waitForSelector('.alap [data-id="msg"]');await act('.alap [data-id="msg"]');await act('.alap [data-id="regulars"]');await pause(250);await shot('1-phone')
   assert.match(await page.innerText('.alap'),/Retired launch master|লঞ্চ মাস্টার/);await act('.alap [data-id="regulars:pin:jalil"]');await pause(500)
   await walk(async()=>await jalil()||read(()=>watch.waypoint),2.1);await pause(400);await say('on foot beside him:',await page.innerText('#prompt'));await shot('2-jalil')
-  assert.match(await page.innerText('#prompt'),/Talk to Jalil|জলিল/);await use();await page.waitForSelector('#foot-talk:not([hidden])');await pause(700);await shot('3-offer')
+  assert.match(await page.innerText('#prompt'),touch?/জলিল/:/Talk to Jalil/);await use();await page.waitForSelector('#foot-talk:not([hidden])');await pause(700);await shot('3-offer')
   if(await page.locator('.ft-options [data-action="bring"]').count())await pick('bring')
   await pick('sixty');await pause(900);await shot('4-boarding');await page.waitForFunction(()=>/launch|লঞ্চ/i.test(document.querySelector('#mission').innerText),null,{timeout:12000})
   assert.equal(await read(()=>watch.type),'rickshaw');const cash=await read(()=>watch.cash)

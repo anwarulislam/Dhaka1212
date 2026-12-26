@@ -319,13 +319,13 @@ export function createTransit(g,scene,cam){
     }
     if(ride)return ['E','Arrive at '+ride.to.name]
     if(!job){
-      const waiting=canWork(g)&&regulars.prompt()
+      const waiting=canWork(g)&&regulars.driverPrompt()
       if(waiting)return waiting
       const desk=ticketDesk()
       return desk&&canWork(g)?['E',desk.name+' · Buy metro ticket']:null
     }
     if(['board','alight','talk'].includes(job.state)||g.body!==job.vehicle||!near(g,job.stops[job.index]))return null
-    if(Math.abs(g.speed)>1.25)return ['E','Brake at the stop']
+    if(Math.abs(g.speed)>1.25)return ['E',job.regular?regulars.say('স্টপে থামুন','Brake at the stop'):'Brake at the stop']
     if(job.type==='bus')return ['E',job.state==='drop'?'End shift':'Collect fares']
     return ['E',job.state==='drop'?(job.regular?regulars.farewell(job):'Drop off '+job.guest):'Agree a fare']
   }

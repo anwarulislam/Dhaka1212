@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {createNavigation} from './navigation.js'
+import {createNavigation,navigationPoint} from './navigation.js'
 import {nextTurn} from './navigation-turns.js'
 import {bindDirections} from './navigation-sign.js'
 import './navigation-hud.css'
@@ -28,7 +28,7 @@ export function createHud(g,scene,camera,panel){
   g.drawMap=(canvas,info)=>(g.city?cityMap:drawMap)(canvas,info,g)
   const marker=new T.Vector3()
   function markerUpdate(){
-    const target=g.target
+    const target=navigationPoint(g,g.target)
     ring.visible=beacon.visible=!!target&&!g.onTrain&&!g.onBoat&&!g.viewfinder
     pin.hidden=!ring.visible
     if(pin.hidden)return
@@ -42,7 +42,7 @@ export function createHud(g,scene,camera,panel){
     // Leave space for both sides of the distance label on narrow phones.
     pin.style.left=g.nav?.next?'clamp(3.5rem,'+x+'%,100% - 3.5rem)':x+'%'
     pin.style.top=(behind?51:clamp(50-marker.y*50,25,76))+'%'
-    if(d<6)pin.hidden=true
+    if(g.target.regular&&g.type==='foot'?g.nav?.next?.turn==='arrive':d<6)pin.hidden=true
     const routed=target.resident||g.nav?.next
     const label=routed?(g.settings.subtitle==='বাংলা'?banglaDistance(g.cityLength):g.cityLength):d+' M'
     html('pin',g.nav?.blocked||routed&&!g.path.length?'':'<span>'+label+'</span>')
@@ -165,7 +165,7 @@ export function createHud(g,scene,camera,panel){
       title='Wheelie · '+Math.floor(g.motion.wheelieDistance)+' m';objective='Best · '+Math.floor(Math.max(g.ledger?.wheelie||0,g.motion.bestWheelie||0))+' m'
     }
     if(g.outings?.objective){
-      sub='Activity';title=g.transit?.service||g.outings.title
+      sub=bn?'কাজ':'Activity';title=g.transit?.service||g.outings.title
       objective=g.outings.objective
     }
     const activity=g.dining?.objective||g.cycles?.objective

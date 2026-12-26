@@ -37,7 +37,7 @@ export function createRegulars(g,scene,engine){
   function rig(id,c,key=id){
     let r=rigs.get(key)
     if(r)return r
-    const b=createWalker(c.look[0],{campus:true})
+    const b=createWalker(c.look[0],{campus:true,senior:c.senior})
     b.userData.setTailoring(c.look[1]);b.userData.setOutfit(c.look[2])
     b.name='Regular · '+c.name;b.visible=false;scene.add(b)
     const item=prop(people[id].prop,b,c.crop)
@@ -67,6 +67,7 @@ export function createRegulars(g,scene,engine){
   }
   function off(r){
     if(r.b.parent!==scene)scene.add(r.b)
+    r.item.hold(false)
     r.b.visible=false;r.b.scale.setScalar(1);r.mode='off';r.path=[]
   }
   function stand(r,stop,mode='wait'){
@@ -195,7 +196,7 @@ export function createRegulars(g,scene,engine){
     remount(vehicle)
     if(next?.end==='walk')return walkOff(r,next)
     if(next?.end==='done'||at==='meet'&&c.m.done){
-      if(r.id==='oishi'&&g.waypoint?.regular===r.id)unpin()
+      if(g.waypoint?.regular===r.id)unpin()
       p.last=now();p.met|=1<<g.persona;leave(r);g.saveWallet()
     }
   }
@@ -267,7 +268,6 @@ export function createRegulars(g,scene,engine){
     if(!r)return
     const {ride}=r
     ride.comfort=job.comfort
-    if(ride.deadline)ride.made=now()<=ride.deadline
     hush();r.mode='stand';r.stop=job.stops[1];r.item.hold(false)
     r.b.position.set(r.stop.kerb.x,.13,r.stop.kerb.z)
     if(!open(r,'arrive')){begin(r,'arrive',null);finish(talking,null)}
@@ -318,6 +318,7 @@ export function createRegulars(g,scene,engine){
     say(r,next.line)
     const p=state().people[r.id]
     if(!next.rival){
+      if(g.waypoint?.regular===r.id)unpin()
       p.met|=1<<g.persona;p.last=now()
       if(r.id==='oishi')p.missed=now()
       if(next.days)p.due=(Math.floor(now()/day)+next.days)*day
@@ -353,7 +354,11 @@ export function createRegulars(g,scene,engine){
     if(r)off(r)
     car.rig.removeFromParent();rival=null
   }
-  function refused(r,at){const p=state().people[r.id];p.met|=1<<g.persona;p.last=p.missed=at}
+  function refused(r,at){
+    const p=state().people[r.id]
+    p.met|=1<<g.persona;p.last=p.missed=at
+    if(g.waypoint?.regular===r.id)unpin()
+  }
   function rivals(dt){
     if(!rival)return
     const {car,r}=rival
@@ -409,7 +414,10 @@ export function createRegulars(g,scene,engine){
     const p=state().people[id],s=plan(id,p,minute),key=s.who?id+'/friend':id
     for(const other of [id,id+'/friend'])if(other!==key){
       const o=rigs.get(other)
-      if(o&&o.mode==='wait')leave(o)
+      // Kuddus and Moti alternate on the same schedule. The passenger who
+      // just paid still needs to walk away from the previous stop.
+      if(o?.mode==='wait')leave(o)
+      if(o?.mode==='leave')walking(o,dt,o.stop)
     }
     let r=rigs.get(key)
     const stop=stopAt(s.at),near=dist(stop.kerb,g.pos),busy=r&&!['off','wait','sit'].includes(r.mode)
@@ -432,18 +440,19 @@ export function createRegulars(g,scene,engine){
     if(r.sat&&here)r.sat=false
     if(r.sat&&!talking&&(near>view+10||unseen(r.b.position)&&near>30)){r.sat=false;off(r);return}
     if(r.mode==='wait'||r.mode==='sit')return wait(r,dt,s.kind==='meet')
-    if(['leave','hire','back'].includes(r.mode)){
-      // She slows down when somebody rolls alongside. That is the point.
-      const slow=r.mode==='hire'&&g.type!=='foot'&&dist(r.b.position,g.pos)<9
-      const go=step(r,dt,r.mode==='hire'?slow?.7:1.18:1.3)
-      r.item.hold(!!r.path.length||r.mode!=='leave')
-      // At the end of the pavement they stop and look at a phone.
-      if(r.mode==='leave'&&!r.path.length)r.b.userData.social({time:g.time+r.seed,attention:.2,focus:.4,gesture:'talk',elapsed:9,cover:g.rain>.3?1:0})
-      else r.b.userData.travel(go,dt,g.time+r.seed,r.seed*.13)
-      const range=dist(r.b.position,g.pos)
-      if(r.mode==='back'&&!r.path.length){r.mode='wait';r.stop=stop}
-      if(r.mode==='leave'&&(range>view||!r.path.length&&unseen(r.b.position)||range>14&&unseen(r.b.position)))off(r)
-    }
+    if(['leave','hire','back'].includes(r.mode))walking(r,dt,stop)
+  }
+  function walking(r,dt,stop){
+    // She slows down when somebody rolls alongside. That is the point.
+    const slow=r.mode==='hire'&&g.type!=='foot'&&dist(r.b.position,g.pos)<9
+    const go=step(r,dt,r.mode==='hire'?slow?.7:1.18:1.3)
+    r.item.hold(!!r.path.length||r.mode!=='leave')
+    // At the end of the pavement they stop and look at a phone.
+    if(r.mode==='leave'&&!r.path.length)r.b.userData.social({time:g.time+r.seed,attention:.2,focus:.4,gesture:'talk',elapsed:9,cover:g.rain>.3?1:0})
+    else r.b.userData.travel(go,dt,g.time+r.seed,r.seed*.13)
+    const range=dist(r.b.position,g.pos)
+    if(r.mode==='back'&&!r.path.length){r.mode='wait';r.stop=stop}
+    if(r.mode==='leave'&&(range>view||!r.path.length&&unseen(r.b.position)||range>14&&unseen(r.b.position)))off(r)
   }
   function promises(minute){
     for(const id of ids){
@@ -492,6 +501,9 @@ export function createRegulars(g,scene,engine){
 
   // Finding them -------------------------------------------------------------
   const waiting=r=>r.b.visible&&!r.sat&&['wait','sit','hire','back'].includes(r.mode)
+  function pickup(id){
+    for(const r of rigs.values())if(r.id===id&&waiting(r))return r.b.position
+  }
   function nearest(range){
     let best,score=range
     for(const r of rigs.values()){
@@ -541,7 +553,7 @@ export function createRegulars(g,scene,engine){
 
   // From the driver's seat ----------------------------------------------------
   const kerbside=()=>g.type==='foot'||quiet()?null:nearest(10.5)
-  function prompt(){
+  function driverPrompt(){
     const r=kerbside(),speed=Math.abs(g.speed)
     if(!r||speed>7)return null
     return ['E',speed>1.25?L(r.c.bn+' · থামুন','Stop for '+r.c.name):call(r,r.c)]
@@ -572,12 +584,15 @@ export function createRegulars(g,scene,engine){
       when:s.open?L('এখন, '+until+' পর্যন্ত','Now, until '+until):(date===0?L('আজ ','Today '):date===1?L('কাল ','Tomorrow '):L(num(date)+' দিন পর ','In '+date+' days '))+hours}
   }
   function pin(id){
-    const s=summary(id),stop=stopAt(s.place)
+    const s=summary(id),stop=stopAt(s.place),who=s.who||s.c
     if(g.landmarks?.remote||g.outings?.busy||g.alap?.busy||g.delivery)return L('আগে হাতের কাজ শেষ করুন','Finish your route in Dhaka first')
-    g.waypoint=g.target={x:stop.x,z:stop.z,name:(s.met?s.c.name:s.c.job)+' · '+s.place.name,bn:(s.met?s.c.bn:s.c.jobBn)+' · '+s.place.bn,transit:true,regular:id};g.pathTime=0
+    g.waypoint=g.target={x:stop.x,z:stop.z,kerb:stop.kerb,name:(s.met?who.name:who.job)+' · '+s.place.name,bn:(s.met?who.bn:who.jobBn)+' · '+s.place.bn,transit:true,regular:id};g.pathTime=0
     return ''
   }
-  const title=s=>L((s.met?s.c.bn:s.c.jobBn)+' · '+s.place.bn,(s.met?s.c.name:s.c.job)+' · '+s.place.name)
+  function title(s){
+    const who=s.who||s.c
+    return L((s.met?who.bn:who.jobBn)+' · '+s.place.bn,(s.met?who.name:who.job)+' · '+s.place.name)
+  }
   const canRest=()=>!(g.heat||g.outings?.busy||g.alap?.busy||g.delivery||g.landmarks?.remote||g.seat||g.type!=='foot'||g.knockedOut)
   // A quiet corner until they are due. Time passes for everybody.
   function rest(id){
@@ -590,8 +605,13 @@ export function createRegulars(g,scene,engine){
   }
   const service=job=>L('নিয়মিত যাত্রী · '+(aboard(job.regular)?.c.bn||''),'Regular passenger · '+job.guest)
   const farewell=job=>job.regular.id==='shefali'&&!job.regular.woken?L('শেফালী · জাগান','Wake Shefali'):L(aboard(job.regular)?.c.bn+' · নামিয়ে দিন','Drop off '+job.guest)
-  return Object.assign(host,{update,service,farewell,reset,drive,arrive,dropped,prompt,interact,objective,summary,pin,rest,canRest,say:L,
+  return Object.assign(host,{update,service,farewell,reset,drive,arrive,dropped,driverPrompt,interact,objective,summary,title,pin,pickup,rest,canRest,say:L,
     list:()=>live()?ids.map(summary):[],
-    alight(job){job.boardFor=1.2+Math.min(3.2,dist(job.vehicle.pos,job.stops[1].kerb)/2.3)},
+    alight(job){
+      // Count the instant the driver stopped and pressed E. Walking to the
+      // kerb afterwards can take another two game minutes.
+      if(job.regular.deadline)job.regular.made=now()<=job.regular.deadline
+      job.boardFor=1.2+Math.min(3.2,dist(job.vehicle.pos,job.stops[1].kerb)/2.3)
+    },
     rigs,num,rivalCar:()=>rival?.car})
 }
