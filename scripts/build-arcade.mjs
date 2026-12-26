@@ -6,6 +6,8 @@ import {games} from '../arcade/games.mjs'
 const root = resolve('arcade')
 const out = join(root, 'build')
 const shots = [
+  ['rickshaw-art', 'রিকশা · Dhaka', 'A cycle rickshaw with two painted birds, flowers and a striped canopy'],
+  ['nsu', 'North South University', 'A painted alpona in the NSU courtyard below the stairs and skybridge'],
   ['biponi', 'বিপণি বিতান · New Market', 'The market atrium with a red staircase, Jamdani Ghar and Mamar Fuchka'],
   ['jamdani', 'জামদানি ঘর · Shirin apa', 'Shirin apa at her counter between embroidered panjabis and stacks of fabric'],
   ['haji', 'হাজী চা ঘর · Haji Tea House', 'Nila approaching a tea counter with glass jars, an illuminated Bangla menu and a kettle'],
@@ -27,7 +29,6 @@ const shots = [
   ['alia', 'Dhaka Alia', 'The gateway and reading room at the madrasa'],
   ['fair', 'Boishakh at TSC', 'Festival flags above the entrance to TSC'],
   ['river', 'Buriganga', 'Passenger launch crossing the river in the evening light'],
-  ['nsu', 'North South University', 'The courtyard at North South University'],
   ['brac', 'BRAC University', 'Walking towards the shaded BRAC University entrance'],
   ['gulshan', 'Gulshan', 'A white sedan on Gulshan Avenue at sunset'],
   ['night', 'Old Dhaka at night', 'A painted cycle rickshaw in the market after dark'],

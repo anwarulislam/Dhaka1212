@@ -6,6 +6,12 @@
 
 An original crime game with an open map of Dhaka and a separate fictional story district. A three-way robbery has gone wrong. Rafi has a passenger’s phone, Nila has a lead, and Babu has disappeared.
 
+## Dhaka streets and NSU · 0.18
+
+In **Explore Dhaka**, tap **W** to inch through a queue or hold **Shift + W** to pull away quickly. Press **H** to sound the horn or ring the rickshaw bell. Watch for drivers easing left to let you pass. Try **Settings → Weather → After rain** to see the wheel tracks dry before the roadside puddles. Look for the birds and flowers on the rickshaws and the painted panels on green CNGs. See the [driving guide](docs/dhaka-traffic.md) for all five vehicles.
+
+Open **M → North South University → Travel**. Cross the painted courtyard, take the stairs under the skybridge and follow the circular steps into the library. The [campus guide](docs/nsu-campus.md) also covers the garden, theatre and south exit. Across the city, look for new Bengali shop signs and the distinct entrances of [four mosques](docs/dhaka-mosques.md) and [four academies and schools](docs/dhaka-education.md).
+
 ## The Living City · 0.17
 
 Choose **Explore Dhaka** and look for **Jui** beside the parked bike. She’s getting married on Lane 12 tomorrow evening, and there is something wrong with the cards. Six neighbours run the wedding, with your help or without it, and remember who turned up. **P → Lane 12** shows where they all are.
