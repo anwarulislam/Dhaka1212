@@ -374,11 +374,13 @@ export function cityMap(canvas,info,g){
     const labels=(list,showArea)=>list.map(s=>'<option value="'+s.id+'">'+s.name+(showArea?' · '+places[s.district].name:'')+(visited.has(s.id)?' ✓':'')+'</option>').join('')
     const districts=places.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('')
     const others=primary?'':'<optgroup label="Other flagships">'+labels(flagships.filter(s=>!kinds.includes(s)),true)+'</optgroup>'
-    const options=list=>list.map(s=>'<option value="visit-'+s.id+'">'+s.name+
+    const options=list=>list.map(s=>'<option value="visit-'+s.id+'">'+s.name+(s.civic?' · '+s.bn:'')+
       (s.dining?' · '+s.district+(s.digital?' · QR':' · Book'):'')+'</option>').join('')
     const hub=s=>s.gateway||s.id.endsWith('-rail')
     const group=(label,prefix)=>'<optgroup label="'+label+'">'+[...extras].filter(([id])=>id.startsWith(prefix)).map(([id,p])=>'<option value="'+id+'">'+p.name+'</option>').join('')+'</optgroup>'
-    const visits=group('Flying club','fly-')+'<optgroup label="Restaurants & coffee">'+options(landmarks.filter(s=>s.dining))+'</optgroup>'+group('Bicycle hire','cycle-')+'<optgroup label="Airport & railway">'+options([{id:'t1',name:'Shahjalal · Terminal 1'},{id:'t2',name:'Shahjalal · Terminal 2'},...landmarks.filter(hub)])+'</optgroup><optgroup label="Landmarks">'+options(landmarks.filter(s=>!s.dining&&!s.university&&!hub(s)))+'</optgroup><optgroup label="Private universities">'+options(landmarks.filter(s=>s.university))+'</optgroup>'
+    const civic='<optgroup label="Mosques">'+options(landmarks.filter(s=>s.civic==='mosque'))+'</optgroup>'+
+      '<optgroup label="Schools &amp; academies">'+options(landmarks.filter(s=>s.civic==='school'||s.civic==='academy'))+'</optgroup>'
+    const visits=group('Flying club','fly-')+'<optgroup label="Restaurants & coffee">'+options(landmarks.filter(s=>s.dining))+'</optgroup>'+group('Bicycle hire','cycle-')+'<optgroup label="Airport & railway">'+options([{id:'t1',name:'Shahjalal · Terminal 1'},{id:'t2',name:'Shahjalal · Terminal 2'},...landmarks.filter(hub)])+'</optgroup>'+civic+'<optgroup label="Landmarks">'+options(landmarks.filter(s=>!s.civic&&!s.dining&&!s.university&&!hub(s)))+'</optgroup><optgroup label="Private universities">'+options(landmarks.filter(s=>s.university))+'</optgroup>'
     destination.innerHTML='<option value="">Choose a destination</option>'+visits+'<optgroup label="Walk-in shops">'+labels(kinds,primary)+'</optgroup>'+others+'<optgroup label="Districts">'+districts+'</optgroup>'
     destination.value=selected
     const seen=(primary?shops:kinds).filter(s=>visited.has(s.id)).length
@@ -412,17 +414,17 @@ export function cityMap(canvas,info,g){
     pins=shopPins(shops,project,project(g.pos),scale,g.waypoint?.shop,area.value,size,w,h)
     drawNames(c,city,project,scale,x,z,w,h,g,pins)
     landmarkPins=[]
-    const mapped=landmarks.map(site=>['visit-'+site.id,site.target,site.dining?'dining':null,site.university])
+    const mapped=landmarks.map(site=>['visit-'+site.id,site.target,site.dining?'dining':null,site.university,site.civic])
     for(const [id,p] of extras)mapped.push([id,p,p.flight||'cycle'])
-    for(const [id,target,kind,university] of mapped){
+    for(const [id,target,kind,university,civic] of mapped){
       const [u,v]=project(target)
       if(u<0||u>w||v<0||v>h||scale<.14)continue
       const radius=scale>.52?15*size:7*size
       if(kind)shopIcon(c,u,v,placesIcons[kind],size*(scale>.52?.9:.63))
       else{
-        badge(c,u,v,INK,radius+3);badge(c,u,v,university?'#bda8ff':MINT,radius)
+        badge(c,u,v,INK,radius+3);badge(c,u,v,university?'#bda8ff':civic==='mosque'?'#8aedd8':civic?'#ffd585':MINT,radius)
         if(scale>.52){
-          c.save();c.font=font(19*size);c.textAlign='center';c.fillStyle=INK;c.fillText('◆',u,v+7*size);c.restore()
+          c.save();c.font=font(19*size);c.textAlign='center';c.fillStyle=INK;c.fillText(civic==='mosque'?'☾':civic?'অ':'◆',u,v+7*size);c.restore()
         }
       }
       if(scale>.52){

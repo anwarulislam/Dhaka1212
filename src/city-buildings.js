@@ -3,14 +3,16 @@ import * as T from 'three'
 import {CityBlock as Block,districtAtlas,streetMaterial} from './city-build-textures.js'
 import {makeAtlas} from './arch-atlas.js'
 import {design,shell,trim} from './city-build-facades.js'
-import {backdropSteps,loadFootprints} from './city-build-footprints.js'
+import {identify,loadStreetNames,makeStreetSigns} from './street-signs.js'
+import {backdropSteps,loadFootprints as loadOutlines} from './city-build-footprints.js'
 import {frontages,random} from './city-build-plots.js'
 import {visibility,blockDistance,blockPlan,travelLead} from './city-build-stream.js'
 import {shopSites} from './shop-stock.js'
-export {loadFootprints}
+export function loadFootprints(){
+  return Promise.all([loadOutlines(),loadStreetNames()])
+}
 
-// Cache the atlas between entries to free roam. Tiles carry only geometry,
-// so leaving a street releases its buffers without touching shared textures.
+// Cache the wall atlas between entries. Only nearby blocks own sign textures.
 let painted
 function geometry(scene,b,material,name,shadow){
   if(!b.pos.length)return null
@@ -57,7 +59,9 @@ export function createBuildings(scene,city){
           bay.x=Math.sign(bay.x)*(lot.storeWidth+bay.sw)/2
         }
       }
+      identify(lot,city.district(lot))
       shell(b,lot)
+      lot.shellBoards=lot.boards.length
       if(lot.storeWidth&&!lot.upscale)b.box(0,0,-.11,lot.storeWidth,4.36,.32,lot.trim,'plaster')
     }
     yield
@@ -68,6 +72,8 @@ export function createBuildings(scene,city){
   function* detail(tile){
     const b=new Block(tiles),f=new Block(tiles)
     for(const a of tile.lots){
+      // A restarted detail pass replaces its own upper-floor signs.
+      a.boards.length=a.shellBoards
       trim(b,f,a)
       yield
     }
@@ -78,18 +84,35 @@ export function createBuildings(scene,city){
     const balconies=geometry(staging,b,material,tile.name+' balconies and storefronts',true)
     if(balconies&&f.pos.length)yield
     const goods=geometry(staging,f,material,tile.name+' shop goods',false)
-    for(const mesh of [balconies,goods]){
+    const signs=yield* makeStreetSigns(tile.lots,city.buildingQuality)
+    for(const mesh of [balconies,goods,signs]){
       if(!mesh)continue
       mesh.layers.set(1)
       scene.add(mesh)
     }
+    tile.signs=signs
     tile.trim=balconies
     tile.goods=goods
     tile.ready=true
   }
+  function clearDetail(tile){
+    dispose(tile.trim);dispose(tile.goods)
+    if(tile.signs){
+      dispose(tile.signs)
+      tile.signs.material.map.dispose()
+      tile.signs.material.dispose()
+    }
+    tile.trim=tile.goods=tile.signs=null
+    tile.ready=false
+  }
   function discard(tile){
     tile.release()
-    dispose(tile.mesh);dispose(tile.trim);dispose(tile.goods)
+    dispose(tile.mesh);clearDetail(tile)
+  }
+  function showDetail(tile,d,trim,goods){
+    if(tile.trim)tile.trim.visible=d<=trim
+    if(tile.signs)tile.signs.visible=d<=trim
+    if(tile.goods)tile.goods.visible=d<=goods
   }
   const building=new Map()
   let lastX,lastZ,quality,queue=[],elapsed=0,settling=0
@@ -97,6 +120,8 @@ export function createBuildings(scene,city){
     material.userData.lighting(blackout,city.wallWetness)
     shopLights.adjust(blackout)
     if(!pos)return
+    const light=(blackout?.04:.5)+.5*Math.min(1,scene.fog?.color.r??1)
+    for(const tile of active.values())if(tile.signs)tile.signs.material.color.setScalar(light)
     const {x,z}=pos
     elapsed+=dt
     const delta=lastX==null?Infinity:Math.hypot(x-lastX,z-lastZ)
@@ -118,13 +143,9 @@ export function createBuildings(scene,city){
           continue
         }
         if(tile.mesh){tile.mesh.visible=d<=radius;tile.mesh.castShadow=d<shadowReach}
-        if(tile.trim)tile.trim.visible=d<=trim
-        if(tile.goods)tile.goods.visible=d<=goods
+        showDetail(tile,d,trim,goods)
         if(tile.pending&&d>trim+8&&blockDistance(lead.x,lead.z,tile.ix,tile.iz)>trim)tile.pending=null
-        if(tile.ready&&d>trim+40){
-          dispose(tile.trim);dispose(tile.goods)
-          tile.trim=null;tile.goods=null;tile.ready=false
-        }
+        if(tile.ready&&d>trim+40)clearDetail(tile)
       }
       queue=blockPlan(active,x,z,quality,lead)
       // Partial geometry has no GPU resources or footpath entries. Retain
@@ -155,8 +176,7 @@ export function createBuildings(scene,city){
           tile.pending??=detail(tile)
           if(!tile.pending.next().done)continue
           tile.pending=null
-          if(tile.trim)tile.trim.visible=d<=trim
-          if(tile.goods)tile.goods.visible=d<=goods
+          showDetail(tile,d,trim,goods)
         }
         queue.pop()
       }while(queue.length&&(queue.at(-1).immediate||performance.now()<deadline))
@@ -206,7 +226,7 @@ function doorstepLights(scene){
   function paint(active,x,z){
     pads.count=0
     for(const tile of active.values())for(const a of tile.lots){
-      if(a.special||a.home||(a.x-x)**2+(a.z-z)**2>88**2)continue
+      if(a.civic||a.special||a.home||(a.x-x)**2+(a.z-z)**2>88**2)continue
       const {fx,fz}=a
       for(const shop of a.shops){
         if(shop.shut||pads.count===360)continue

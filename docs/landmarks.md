@@ -1,10 +1,19 @@
 # Exploring Dhaka’s landmarks
 
-The free-roam map has **74 named destinations** in its landmark list. These include 21 public landmarks, the Banani café, 48 private university stops and four fictional homes. Shops and district travel points have their own lists.
+The free-roam map includes mosques, schools, academies, public landmarks, private universities, restaurants, transport hubs and homes. Shops and district travel points have separate lists.
 
-Choose **Explore Dhaka**, press **M**, then open **Choose a destination**. Pick a place under **Landmarks** or **Private universities**. Follow the route or choose **Fast travel** to arrive on foot. Press **E** at a conversation prompt. Open **G → Activities** for guided trips, or **G → Journal** to check university stamps.
+Choose **Explore Dhaka**, press **M**, then open **Choose a destination**. Pick a place under **Mosques**, **Schools & academies**, **Landmarks** or **Private universities**. Follow the route or choose **Fast travel** to arrive on foot. Press **E** at a conversation prompt. Open **G → Activities** for guided trips, or **G → Journal** to check university stamps.
 
 The city uses [OpenStreetMap contributor data](https://www.openstreetmap.org/copyright) via [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/). See the [offline map notice](../public/dhaka/NOTICE.txt). The team adjusted plots, distances, entrances and stairs to fit playable streets. The models are original interpretations. Public photographs, project descriptions and campus maps help identify the buildings. Address pages establish the general location only. Rooms, businesses, people and errands are fictionalized. Many upper floors are scenery.
+
+## Mosques, schools and academies
+
+The same eight stops are available in Alap. Visitors can walk the courtyards, forecourts and public approaches. The halls and classrooms stay closed.
+
+- Under **Mosques**, try the broad stairs of Baitul Mukarram National Mosque, the stars on the five domes of Tara Masjid, the corner towers of Sat Gambuj Mosque or the perforated brickwork of Bait Ur Rouf Mosque. See the [mosque studies and reference photographs](dhaka-mosques.md).
+- Under **Schools & academies**, visit Burdwan House at Bangla Academy or the National Theatre at Bangladesh Shilpakala Academy. Follow the blue gate into Viqarunnisa Noon School & College or look for the concrete and brick wings at St. Joseph Higher Secondary School. See the [campus studies and references](dhaka-education.md).
+
+Other [neighbourhood schools and mosques](street-names.md) have local signs and generated exteriors. They are street scenery.
 
 ## University of Dhaka and nearby monuments
 

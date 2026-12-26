@@ -1,3 +1,6 @@
+import {counter} from './street-counter.js'
+import {streetBoard} from './street-signs.js'
+import {streetHall} from './street-halls.js'
 import {neighborhood,forecourt,forecourtDetail,millBoard,alleyServices,jerseys,shade,inventory} from './city-build-districts.js'
 import {plan} from './city-facade-plan.js'
 import {forms,near} from './city-facade-forms.js'
@@ -144,7 +147,7 @@ function lobby(b,a){
   if(w>9&&seed%4===1){
     const brand=seed%8===1?'horizon':'kazi'
     b.box(0,3.6,1.41,6.34,1.98,.35,0x242d35)
-    b.panel(0,3.66,1.601,6.23,1.87,brand)
+    streetBoard(b,a,0,3.66,1.601,6.23,1.87,brand,null,seed%8===1?10:12)
   }
 }
 
@@ -157,7 +160,7 @@ function arcade(b,a){
     b.panel(x,3.1,0,sw,1.26,'plaster',0x4a433b)
     const signHeight=a.kind?1.145-(code%4)*.065:1.14
     const signWidth=a.kind?board-(code%5)*.045:board
-    b.panel(x,3.15+(1.14-signHeight)*.5,.282,signWidth,signHeight,shop.label>=0?'front'+shop.label:'sign'+sign)
+    streetBoard(b,a,x,3.15+(1.14-signHeight)*.5,.282,signWidth,signHeight,shop.label>=0?'front'+shop.label:'sign'+sign,shop)
     if(a.kind){shade(b,a,shop);continue}
     if(code%4!==2){
       const z=.92+(code%9)*.071
@@ -175,6 +178,7 @@ function arcade(b,a){
 export function shell(b,a){
   const {d,glass,special,seed,look}=a
   align(b,a)
+  if(a.civic)return streetHall(b,a)
   if(special){
     backing(b,a)
     align(b,a,d*.5)
@@ -192,21 +196,27 @@ export function shell(b,a){
   if(a.mirpur)millBoard(b,a)
 }
 
+// Only hang a generic vertical plate if it names the right trade.
+const hanging={1:4,10:3,20:1,24:7,28:0,35:6,36:3,37:5}
 function bazaar(b,f,a){
   const {w,shops}=a
-  for(const {x,sw,merchandise,shut,code,sign,label} of shops){
-    shopBay(b,f,x,sw,merchandise,shut,code,false)
+  for(const shop of shops){
+    const {x,sw,merchandise,shut,code,sign,label}=shop
+    if(shop.counter)counter(b,f,shop)
+    else shopBay(b,f,x,sw,merchandise,shut,code,false)
     b.box(x,3.122,.094,sw-.089,1.21,.351,0x453e35)
     b.box(x-sw*.5,0,.031,.19,3.16,.32,pale,'concrete')
     b.box(x-sw*.5,.089,.168,.22,.47,.23,0x704b3d,'brick')
     if(code%4!==0&&code%7!==2&&(!a.old||code%2))continue
     const side=x+sw*.5-.22,y=3.54+(code%3)*.33
-    if(a.kind&&code%3!==1){
+    const plate=shop.board?(label>=0?undefined:hanging[sign]):code%8
+    if(plate==null||a.kind&&code%3!==1){
       const width=1.574,depth=1.386
       b.box(side,y,depth,.148,.693,width,steel)
       b.box(side,y+.185,.439,.084,.094,.917,steel)
       b.box(side,y+.501,.439,.084,.094,.917,steel)
-      for(const s of [-1,1]){
+      if(shop.board)shop.board.blade={x:side,y,z:depth}
+      else for(const s of [-1,1]){
         const u=side+s*.082,l=depth+s*.749,r=depth-s*.749
         b.quad([u,y+.042,l],[u,y+.042,r],[u,y+.651,r],[u,y+.651,l],white,label>=0?'front'+label:'sign'+sign)
       }
@@ -217,7 +227,7 @@ function bazaar(b,f,a){
     b.box(side,y+2.62,.46,.11,.09,1.1,steel)
     for(const s of [-1,1]){
       const u=side+s*.116,l=1.19+s*.49,r=1.19-s*.49
-      b.quad([u,y+.051,l],[u,y+.051,r],[u,y+2.83,r],[u,y+2.83,l],white,'hanging'+code%8)
+      b.quad([u,y+.051,l],[u,y+.051,r],[u,y+2.83,r],[u,y+2.83,l],white,'hanging'+plate)
     }
   }
   b.box(w*.5,0,.031,.19,3.16,.32,pale,'concrete')
@@ -237,7 +247,7 @@ function bazaar(b,f,a){
 }
 
 export function trim(b,f,a){
-  if(a.special)return
+  if(a.special||a.civic)return
   align(b,a);align(f,a)
   if(!a.upscale&&!a.home&&(!a.glass||a.seed%3===0))bazaar(b,f,a)
   if(a.upscale)forecourtDetail(b,f,a)

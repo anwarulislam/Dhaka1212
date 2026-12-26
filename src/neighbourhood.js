@@ -70,7 +70,7 @@ export const books={
 }
 export const bouquets=['roses','marigolds','jasmine','bouquet']
 export function benefit(key){
-  if(books[key])return 'Read an excerpt or swap at Boi Ghor'
+  if(books[key])return 'Read an excerpt or swap at a bookshop'
   if(bouquets.includes(key))return 'Gift to a friend at a campus or landmark'
   const [,,price,hp,energy,dye]=goods[key]
   if(dye)return 'Change your current character’s outfit colour'

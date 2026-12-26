@@ -1,3 +1,4 @@
+import {streetBoard} from './street-signs.js'
 // Local X runs along the storefront. Local Z points out to the pavement.
 // This file identifies the parcels of three districts and fits out their
 // ground floors. Storeys above the shops belong to city-facade-forms.js.
@@ -99,7 +100,7 @@ export function forecourt(b,a){
   if(!a.storeWidth){
     const width=Math.min(w*.68,6.25)
     b.box(0,3.125,1.551,width,1.424,.208,onyx)
-    b.panel(0,3.15,1.662,width-.063,1.374,'front'+a.logo)
+    streetBoard(b,a,0,3.15,1.662,width-.063,1.374,'front'+a.logo,a.shops[0],a.logo)
   }
   for(const s of [-1,1])edge(b,s*(w/2-.39),.124,.774,4.406,.51,glass?trim:pearl,glass?'trim':'battens',-.32)
 }
@@ -111,7 +112,7 @@ export function millBoard(b,a){
   const sign=factory?20+seed%2:seed%3===0?23:19
   const size=Math.min(w*.62,factory?8.4:6.2),x=(seed%2?1:-1)*(w-size)*.41
   b.box(x,bay+.224,1.2,size,size*.25,.13,iron)
-  b.panel(x,bay+.262,1.277,size-.097,size*.25-.074,'front'+sign)
+  streetBoard(b,a,x,bay+.262,1.277,size-.097,size*.25-.074,'front'+sign,null,sign)
 }
 
 // All frontage details share the existing near-field shop goods batch.

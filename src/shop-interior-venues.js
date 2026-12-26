@@ -6,17 +6,17 @@ const PI=Math.PI
 const ink=0x161824,white=0xf5f5eb,cream=0xffefc2,gold=0xe9ad4b,chrome=0xaebfcb,wood=0x5b3224
 const sides=[-1,1]
 export const venues={
-  pharmacy:{name:'শাপলা ফার্মেসি',english:'SHAPLA PHARMACY',keeper:7,base:0xe8eeeb,trim:0x79caba,case:0x125c5e,wall:0x1d3942,bg:'#005552',fg:'#ccffdb',strip:0x8bfcec,
+  pharmacy:{keeper:7,base:0xe8eeeb,trim:0x79caba,case:0x125c5e,wall:0x1d3942,bg:'#005552',fg:'#ccffdb',strip:0x8bfcec,
     shades:['#cde2de','#dbe7e7','#ddf2ea','#49777e'],lights:[0xecfffa,0x9cf8e6,0xbadaff],furnish:pharmacy},
-  books:{name:'বইঘর',english:'BOI GHOR',keeper:13,base:0x41221c,trim:0xae773b,case:0x814c34,wall:0x261518,bg:'#5b1622',fg:'#fcda8f',strip:0xffd672,
+  books:{keeper:13,base:0x41221c,trim:0xae773b,case:0x814c34,wall:0x261518,bg:'#5b1622',fg:'#fcda8f',strip:0xffd672,
     shades:['#8e5034','#6c3e2e','#ad8662','#4b2c20'],lights:[0xffe3b4,0xffb245,0xfca666],furnish:books},
-  tailor:{name:'রং টেইলার্স',english:'RONG TAILORS',keeper:11,base:0x4d203b,trim:0xe6b750,case:0x843553,wall:0x241427,bg:'#6e1841',fg:'#ffda70',strip:0xffcede,
+  tailor:{keeper:11,base:0x4d203b,trim:0xe6b750,case:0x843553,wall:0x241427,bg:'#6e1841',fg:'#ffda70',strip:0xffcede,
     shades:['#d1ac8f','#edcfac','#d49989','#913454'],lights:[0xffefe2,0xff95c0,0xffcc7e],furnish:tailor},
-  bakery:{name:'মিষ্টি বাড়ি',english:'MISTI BARI',keeper:6,base:0x8f2328,trim:0xe8a755,case:0x65212b,wall:0x3d1920,bg:'#951f15',fg:'#fff1ae',strip:0xffecaa,
+  bakery:{keeper:6,base:0x8f2328,trim:0xe8a755,case:0x65212b,wall:0x3d1920,bg:'#951f15',fg:'#fff1ae',strip:0xffecaa,
     shades:['#efdcb3','#c3915b','#f3c69c','#ad3b32'],lights:[0xffdf99,0xff9f40,0xffcd66],furnish:bakery},
-  gym:{name:'আয়রন ক্লাব',english:'IRON CLUB',keeper:5,base:0x252530,trim:0x777d89,case:0x2d3950,wall:0x0f1222,bg:'#161924',fg:'#e7ff4e',strip:0xd7ff49,
+  gym:{keeper:5,base:0x252530,trim:0x777d89,case:0x2d3950,wall:0x0f1222,bg:'#161924',fg:'#e7ff4e',strip:0xd7ff49,
     shades:['#242832','#30323a','#505766','#232331'],lights:[0xe6edf5,0x389cff,0x9f62fb],furnish:gym},
-  hotel:{name:'হোটেল পদ্মা',english:'HOTEL PADMA',keeper:8,base:0x382b26,trim:0xd4a355,case:0x0b5052,wall:0x1e2424,bg:'#123636',fg:'#ffdb91',strip:0xffda8e,
+  hotel:{keeper:8,base:0x382b26,trim:0xd4a355,case:0x0b5052,wall:0x1e2424,bg:'#123636',fg:'#ffdb91',strip:0xffda8e,
     shades:['#f4e4c6','#e5d0aa','#cfaf83','#164346'],lights:[0xffe2ba,0xffab57,0xfccb87],furnish:hotel}
 }
 
@@ -205,7 +205,7 @@ function books(k,d){
         c.fillRect(n*12,313-56*Math.sin(i+n*.23)**2,14,211)
       }
       text(c,titles[i],160,85,57,'#ffefc7',276)
-      text(c,'বইঘর',160,419,29,'#ffcc7b',246)
+      text(c,d.name,160,419,29,'#ffcc7b',246)
       speckle(c,w,h,14312)
     })
     const x=(i-2)*.282+1.098

@@ -1,22 +1,23 @@
+import {shopIdentity} from './shop-identity.js'
 import {newSupply,shelfList,sell} from './shop-economy.js'
 import {branches} from './shop-branches.js'
 import {goods,stalls} from './neighbourhood.js'
 
 const sites=[
-  {kind:'tea',district:0,name:'Haji Tea House',bn:'হাজী চা ঘর',color:'#ffad45',keeper:'Haji Karim',
+  {kind:'tea',district:0,color:'#ffad45',keeper:'Haji Karim',
    stock:[
      ['chai','Milk tea',20,'A little sugar and 15 health.'],
      ['singara','Hot singara',35,'Restore 35 health and sprint faster for 2 minutes.'],
      ['tehari','Beef tehari',160,'Full health and a 5-minute sprint boost.'],
      ['contact','Meet a local fixer',300,'One extra connection. Call with B to clear a pursuit.']
    ]},
-  {kind:'tech',district:2,name:'Byte Bazaar',bn:'বাইট বাজার',color:'#52e9df',keeper:'Tania',
+  {kind:'tech',district:2,color:'#52e9df',keeper:'Tania',
    stock:[
      ['dispatch','Courier app',380,'Earn 25% more on every delivery.'],
      ['scanner','Police scanner',550,'Shows the nearest pursuing patrol and its distance.'],
      ['dashcam','Dash camera',420,'Gain followers for close passes at speed.']
    ]},
-  {kind:'garage',district:10,name:'Mirpur Motors',bn:'মিরপুর মোটরস',color:'#fe8158',keeper:'Shuvo',
+  {kind:'garage',district:10,color:'#fe8158',keeper:'Shuvo',
    stock:[
      ['repair','Workshop service',110,'Restore engine condition and acceleration.'],
      ['tune','Engine tune',550,'Quicker acceleration and a higher top speed.'],
@@ -24,37 +25,37 @@ const sites=[
      ['paint','Custom respray',220,'Choose a new finish for your ride.'],
      ['wash','Hand wash',45,'Clear the mud and road dust.']
    ]},
-  {kind:'pharmacy',district:3,name:'Shapla Pharmacy',bn:'শাপলা ফার্মেসি',color:'#64e4ac',keeper:'Farah',
+  {kind:'pharmacy',district:3,color:'#64e4ac',keeper:'Farah',
    stock:[
     ['care','First aid',60,'Get patched up to full health.'],
     ['kit','Emergency kit',160,'Automatically restores 45 health below 35 HP. One use.'],
     ['saline','Oral saline',30,'A 90-second sprint boost.']
    ]},
-  {kind:'books',district:6,name:'Boi Ghor',bn:'বইঘর',color:'#f5cc81',keeper:'Iqbal',
+  {kind:'books',district:6,color:'#f5cc81',keeper:'Iqbal',
    stock:[
     ['atlas','Dhaka street atlas',190,'Extra route knowledge adds 30 seconds to each delivery.'],
     ['guide','Market handbook',250,'Unlock the regulars’ discount when you bargain.'],
     ['zine','Little magazine',70,'Share a local writer’s story for 30 followers.']
    ]},
-  {kind:'tailor',district:14,name:'Rong Tailors',bn:'রং টেইলার্স',color:'#ffa3c2',keeper:'Maya',
+  {kind:'tailor',district:14,color:'#ffa3c2',keeper:'Maya',
    stock:[
     ['dye','Custom colour',145,'Dye your outerwear in the shade below. Saved per character.'],
     ['original','Original colours',0,'Restore your original look.'],
     ['lining','Reinforced lining',310,'Reduce the damage you take in street fights.']
    ]},
-  {kind:'bakery',district:4,name:'Misti Bari',bn:'মিষ্টি বাড়ি',color:'#ff997c',keeper:'Sumi',
+  {kind:'bakery',district:4,color:'#ff997c',keeper:'Sumi',
    stock:[
     ['rosh','Roshogolla',25,'A syrupy sweet for 20 health and 1 minute of sprint.'],
     ['doi','Mishti doi',70,'Recover 50 health and sprint faster for 3 minutes.'],
     ['gift','Box of sweets',110,'Bring a gift on your next delivery for a ৳200 tip.']
    ]},
-  {kind:'gym',district:7,name:'Iron Club',bn:'আয়রন ক্লাব',color:'#dcf272',keeper:'Asif',
+  {kind:'gym',district:7,color:'#dcf272',keeper:'Asif',
    stock:[
     ['wraps','Boxing wraps',325,'Add 20% impact to punches on foot.'],
     ['roadwork','Endurance training',385,'Permanently increase your sprint speed by 10%.'],
     ['shake','Banana shake',75,'Recover 30 health and sprint faster for 4 minutes.']
    ]},
-  {kind:'hotel',district:23,name:'Hotel Padma',bn:'হোটেল পদ্মা',color:'#ccb1ff',keeper:'Rima',
+  {kind:'hotel',district:23,color:'#ccb1ff',keeper:'Rima',
    stock:[
     ['rest','Stay until morning',195,'Rest, restore full health and leave in daylight.'],
     ['dusk','Rest until sunset',145,'Recover to full health and leave at golden hour.'],
@@ -62,7 +63,7 @@ const sites=[
    ]}
 ]
 const keepers=[12,4,9,7,13,11,6,5,8]
-// The catalogue keeps a chain's standard uniform and base prices. Local
+// The catalogue keeps each trade's standard uniform and base prices. Local
 // keepers have a stable name, face and dyed garment at each address.
 const localNames=[
   ['Jamal','Farid','Arif','Mizan','Kabir','Naim','Amir','Zahid','Sohag','Selim','Anwar','Shahid','Kamal','Tariq','Anis'],
@@ -85,11 +86,12 @@ export function shopSites(city){
     for(const [kind,district,x,z,yaw,offset] of branches){
       if(kind!==shop.kind)continue
       const primary=shop.district===district,id=primary?kind:kind+'-'+district
+      const identity=shopIdentity(id)
       const along=d=>({x:x+Math.sin(yaw)*d,z:z+Math.cos(yaw)*d})
-      const door=along(1.87),stop={...along(offset),yaw:yaw-Math.PI/2,name:shop.name,shop:id}
+      const door=along(1.87),stop={...along(offset),yaw:yaw-Math.PI/2,name:identity.name,shop:id}
       const area=city.district(stop)
       const street=city.nearest(stop.x,stop.z).edge.name||area
-      result.push({...shop,id,primary,district,wall:{x,z},keeperId:keepers[i],...(!primary&&localKeeper(i,district)),door,stop,yaw,street,area})
+      result.push({...shop,...identity,id,primary,district,wall:{x,z},keeperId:keepers[i],...(!primary&&localKeeper(i,district)),door,stop,yaw,street,area})
     }
   }
   result.sort((a,b)=>Number(b.primary)-Number(a.primary))

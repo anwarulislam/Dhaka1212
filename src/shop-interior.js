@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {shopIdentity} from './shop-identity.js'
 import {outfitControl} from './human-geometry.js'
 import {floorPlan,shopShift} from './shop-shift.js'
 import {vestibule} from './shop-interior-details.js'
@@ -12,9 +13,9 @@ import {shopDisplays,merchandise} from './shop-display.js'
 const PI=Math.PI
 const designs={
   ...venues,
-  tea:{name:'হাজী চা ঘর',english:'HAJI TEA HOUSE',keeper:12,base:0x653820,trim:0xe2ac55,case:0x244a3b,wall:0x24231a,bg:'#0e473a',fg:'#ffe095',strip:0xffb351},
-  tech:{name:'বাইট বাজার',english:'BYTE BAZAAR',keeper:4,base:0x172032,trim:0xe1e6f4,case:0xe0e6ef,wall:0x111721,bg:'#0b1930',fg:'#9cfaff',strip:0x9ffaff},
-  garage:{name:'মিরপুর মোটরস',english:'MIRPUR MOTORS',keeper:9,base:0x3d4548,trim:0x1c2021,case:0xc03620,wall:0x171d20,bg:'#d44022',fg:'#ffebc8',strip:0xffd161}
+  tea:{keeper:12,base:0x653820,trim:0xe2ac55,case:0x244a3b,wall:0x24231a,bg:'#0e473a',fg:'#ffe095',strip:0xffb351},
+  tech:{keeper:4,base:0x172032,trim:0xe1e6f4,case:0xe0e6ef,wall:0x111721,bg:'#0b1930',fg:'#9cfaff',strip:0x9ffaff},
+  garage:{keeper:9,base:0x3d4548,trim:0x1c2021,case:0xc03620,wall:0x171d20,bg:'#d44022',fg:'#ffebc8',strip:0xffd161}
 }
 
 function sign(k,cfg,kind){
@@ -179,8 +180,10 @@ function lamps(k,d,kind){
 }
 
 export function createShopInterior(kind,site) {
-  const d=designs[kind]
-  if(!d)throw new TypeError('Unknown shop '+kind)
+  const template=designs[kind]
+  if(!template)throw new TypeError('Unknown shop '+kind)
+  const identity=site?.name&&site?.bn?site:shopIdentity(kind)
+  const d={...template,name:identity.bn,english:identity.name.toUpperCase()}
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(60,1,.027,22)
   scene.background=new T.Color(0x242321)
   scene.add(new T.HemisphereLight(0xfff8ed,kind==='tea'?0xbe9273:0x75685e,.99))
