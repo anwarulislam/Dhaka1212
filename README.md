@@ -86,18 +86,18 @@ Press **E** to slow time for a tricky gap. Pass three clean gates to recharge. *
 
 Choose **Explore Dhaka** and press **G** or tap **Jobs**. Try **Postcards from DU** for a walking tour as Nila. Press **E** at the marker and **Enter** to take each photo. For a shorter game, try TSC carrom, or start **Iftar rush** to find five dishes before sunset.
 
-- **M** opens the city map with 74 destinations in addition to the shops and districts. **G → Journal** has a [searchable passport with 116 entries](docs/universities.md), including 48 on the street map, 64 regional trips and four archive visits. Pick one and follow the marker to a guide. Ask for a passport stamp.
+- **M** opens the city map. Look under **Mosques** or **Schools & academies** for eight new destinations. **G → Journal** has a [searchable passport with 116 entries](docs/universities.md), including 48 on the street map, 64 regional trips and four archive visits. Pick one and follow the marker to a guide. Ask for a passport stamp.
 - **G → City guide** marks 15 places to visit on foot. Try the Charukala print workshop, TSC tea bench, DMC pharmacy or the Dhaka Alia manuscript case. **Space** makes a short jump on clear landmark grounds.
 - **G → Activities** has 21 repeatable jobs. **Street events** offers [14 more encounters](docs/street-encounters.md). Finish a job or cancel it from the activities panel before using fast travel. Abandoning a crate forfeits its cost.
 - **G → Transport** offers four paid driving shifts, an elevated train, a passenger launch and speedboat trips. Try **Walk the platform** to catch a train in Mirpur. On the launch, cycle views with **C**, walk with **W/S**, turn with **A/D** and arrive early with **E**.
 - **G → Trade** lists five markets and hourly quotes. **Home & garage** sells four properties and five vehicle types. Your journal, home purchases, personal connections and wallet stay in this browser or desktop profile.
 - **Dynamic** weather uses the Dhaka date and starts each session at 14:30. A day takes 48 real minutes. Weather varies by date and season. Under **Settings**, choose **Monsoon** to test wet roads or change **Festival** to Boishakh, Ramadan or Eid. The game calendar approximates lunar dates.
 
-[Read the guide to all 74 destinations](docs/landmarks.md) · [See the 36-feature checklist and limitations](docs/free-roam.md)
+[Read the landmark guide](docs/landmarks.md) · [See the 36-feature checklist and limitations](docs/free-roam.md)
 
 ### Shops and conversations
 
-The city has **270 walk-in shops across 30 districts**. The nine business types each have a distinct room, shopkeeper and product list. Each district has one branch of every business. Shops of the same type share their interior and cast.
+The city has **270 walk-in shops across 30 districts**. Each has a [distinct Bangla and English name](docs/shop-identities.md). The game pairs 119 counters with real businesses from the area. Another 151 have fictional names. Each district has one of each of nine trades. Shops of the same type share a room layout and products.
 
 Choose **Explore Dhaka**, press **M** and use the area filter to pick a district. The destination list shows its shops. The citywide view offers nine flagships and the map marks visited branches. Try Rafi at the tea house in Old Dhaka, Babu bargaining at the tailor in Lalbagh, and Nila asking the sweet maker in Sadarghat about the menu.
 
@@ -112,12 +112,12 @@ Choose a business and set a route or use **Fast travel**. Press **F** to park, w
 | Haji Tea House · Old Dhaka | Buy milk tea to heal, eat singara or tehari for a sprint boost, or meet a fixer for an extra police connection. |
 | Byte Bazaar · Gulshan | Install the police scanner, earn followers on close passes with the dash camera, or get 25% more per delivery with the courier app. |
 | Mirpur Motors · Mirpur | Park the ride you want to work on outside. Repair crash damage, tune the engine, fit monsoon tyres or choose a paint finish. |
-| Shapla Pharmacy · Dhanmondi | Get first aid or carry a one-use emergency kit that triggers below 35 HP. |
-| Boi Ghor · Shahbag | Add 30 seconds to delivery jobs with an atlas or unlock discounts with the market handbook. |
+| Ibn Sina Pharmacy · Dhanmondi | Get first aid or carry a one-use emergency kit that triggers below 35 HP. |
+| Pathak Shamabesh · Shahbag | Add 30 seconds to delivery jobs with an atlas or unlock discounts with the market handbook. |
 | Rong Tailors · Lalbagh | Choose an outfit colour for your active character or buy protective lining for street fights. |
-| Misti Bari · Sadarghat | Buy sweets and yogurt, or take a gift box for an extra ৳200 tip on your next delivery. |
+| Prince of Wales Bakery · Sadarghat | Buy sweets and yogurt, or take a gift box for an extra ৳200 tip on your next delivery. |
 | Iron Club · Banani | Purchase boxing wraps for harder punches or train to sprint faster. |
-| Hotel Padma · Kamalapur | Rest until morning, sunset or night. This sets the weather preset. Press V outdoors to return to Dynamic. |
+| Hotel Melody · Kamalapur | Rest until morning, sunset or night. This sets the weather preset. Press V outdoors to return to Dynamic. |
 
 At the counter, click or tap any choice, or use the **arrow keys** and **Enter**. Choose **Deliver** for a timed courier run. Follow the amber route, stop by the customer and press **E** to hand over the parcel on foot or from a vehicle. Fast travel is unavailable during a delivery. Use **P** to cancel. Make two drops, buy the market handbook or switch to Babu before entering and ask for a better price to get 10% off until you leave.
 
@@ -201,9 +201,9 @@ Story progress saves at each objective. **Continue story** loads the most recent
 
 ## City data and scope
 
-The free-roam map uses [OpenStreetMap contributor data](https://www.openstreetmap.org/copyright) via [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/). The included street graph has 60,371 linked nodes and 64,684 road segments totaling about 3,566 km. That figure sums the lengths of the roads. The playable area spans roughly 13 by 25 km. Roads, waterways, parks and building footprints provide the layout. Buildings near the player have generated facades and shops. Street widths, intersections, road levels, traffic directions and neighborhood boundaries are approximate. Walking covers streets, bridges, parks, gaps between buildings and selected interiors and roofs. The Metro alignment, stations and cricket club are fictionalized. Tickets are available at five stations. Last Over is a batting mini-game.
+The free-roam map uses [OpenStreetMap contributor data](https://www.openstreetmap.org/copyright) via [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/). The included street graph has 60,371 linked nodes and 64,684 road segments totaling about 3,566 km. That figure sums the lengths of the roads. The playable area spans roughly 13 by 25 km. Roads, waterways, parks and building footprints provide the layout. The city combines [individually modelled landmarks](docs/landmarks.md) with [generated buildings and local street signs](docs/street-names.md). Street widths, intersections, road levels, traffic directions and neighborhood boundaries are approximate. Walking covers streets, bridges, parks, gaps between buildings and selected interiors and roofs. The Metro alignment, stations and cricket club are fictionalized. Tickets are available at five stations. Last Over is a batting mini-game.
 
-The offline map database is distributed under ODbL 1.0. See the [notice and data files](public/dhaka/NOTICE.txt). To rebuild the database, run `node scripts/compile-dhaka.mjs` followed by `node src/city-build-compile.mjs`. This requires the source vector tiles. Rebuilding the database is optional for both development and play.
+The offline map database is distributed under ODbL 1.0. See the [notice and data files](public/dhaka/NOTICE.txt). To rebuild the database, run `node scripts/compile-dhaka.mjs` then `node src/city-build-compile.mjs` and `node scripts/compile-frontage-names.mjs`. This requires the source vector tiles. Rebuilding the database is optional for both development and play.
 
 This build is a playable vertical slice with stylized 3D models, procedural scenery, arcade handling and simplified traffic. The story, Hatirjheel sprint and heist remain in the separate story district. Much of the waterfront, forest and factory scenery is decorative. The rail chase and speedboat run have dedicated courses. The three playable characters have higher-detail faces, hands, wardrobes and rigs than the background crowds. Hair, hands and clothing can clip in some poses, particularly during a sprint or when gripping handlebars. Distant traffic uses simplified geometry. The switch to detailed models can be visible. Bus passengers are illustrated on the side windows. Shop and vehicle reflections are approximate. Combat covers basic unarmed street fights. Marked businesses open into walkable rooms with a static view outside. Most unmarked buildings have decorative storefronts. Hotel visits cover reception and a time change. Gym training applies upgrades at the counter. Recorded dialogue uses synthetic voices. Some Bangla words have uneven pronunciation and mouth movements follow volume rather than individual speech sounds. Fast pivots can cause brief foot sliding. Settings include separate voice volume and Bangla or English dialogue subtitles. The main interface is English.
 

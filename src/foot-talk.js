@@ -2,6 +2,7 @@ import {bondName,personKey} from './para-life.js'
 import * as T from 'three'
 import {answer,districtStories,distance,findBag,greeting,suggestions} from './foot-talk-life.js'
 import {clamp,delta} from './routes.js'
+import {banglaDistance} from './first-invitation.js'
 import {streetCast,streetCue} from './people-voices.js'
 import './foot-talk.css'
 
@@ -243,6 +244,7 @@ export function createFootTalk(g,cam,actors){
     panel.hidden=false
     find('.ft-place').textContent='পথের আড্ডা  /  '+g.city.district(g.pos)
     find('#foot-name').textContent=m.name+'  ·  '+m.bn
+    find('header button').lastChild.textContent=g.settings.subtitle==='বাংলা'?' বিদায়':' Leave'
     find('.ft-job').textContent=m.job
     if(m.host){
       find('.ft-place').textContent=m.host.place(m)
@@ -349,11 +351,32 @@ export function createFootTalk(g,cam,actors){
     if(found)carry()
     pointTo(dest,found?'Return to '+m.name:'Red bag')
   }
+  const overhead=new T.Vector3()
   function pointTo(dest,name){
     tag.hidden=false
+    if(dest===g.lane?.opening.point){
+      // Anchor the invitation to Jui. If the player turns away, the usual
+      // off-screen direction takes over until she is back in view.
+      overhead.copy(dest);overhead.y+=1.94
+      overhead.project(cam)
+      const onscreen=Math.abs(overhead.x)<.88&&overhead.z<1&&overhead.z>0&&Math.abs(overhead.y)<.82
+      tag.classList.toggle('invitation-pin',onscreen)
+      if(onscreen){
+        tag.style.left=(50+overhead.x*50)+'%'
+        tag.style.top=clamp(50-overhead.y*50,23,75)+'%'
+        const title=g.settings.subtitle==='বাংলা'?'জুঁই':'Jui'
+        if(tag.lastChild.textContent!==title)tag.lastChild.textContent=title
+        return
+      }
+    }
+    if(tag.style.left){
+      tag.classList.remove('invitation-pin')
+      tag.style.removeProperty('left');tag.style.removeProperty('top')
+    }
     const angle=Math.atan2(g.pos.x-dest.x,g.pos.z-dest.z)
     tag.firstChild.style.transform='rotate('+delta(angle,g.camYaw)+'rad)'
-    const label=name+' · '+Math.round(distance(g.pos,dest))+' m'
+    const metres=Math.round(distance(g.pos,dest))+' m'
+    const label=name+' · '+(g.settings.subtitle==='বাংলা'?banglaDistance(metres):metres)
     if(tag.lastChild.textContent!==label)tag.lastChild.textContent=label
   }
   function frame(dt){

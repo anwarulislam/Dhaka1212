@@ -1,6 +1,7 @@
 // The facade families of Dhaka. Every family has a body, seen from any
 // distance, and close detail that streams in near the player. A body must read
 // by its silhouette and shadow alone: verandas, fins, bands, hoods and roofs.
+import {streetBoard} from './street-signs.js'
 import {hash,random} from './city-build-plots.js'
 import {bay,step,white,iron,concrete,blend,ledge,post,crate,slice,loggia,balcony,railing,cage,bow,bowFloor,columns,equal,skin,roofscape,roofDetail,bars,foliage} from './city-facade-parts.js'
 
@@ -647,7 +648,8 @@ function signs(b,a,out){
   const width=Math.min(3.6,w*.36),x=a.look.turn*(w/2-width/2-.4)
   if(storeWidth&&Math.abs(x)-width/2<storeWidth/2+.4)return
   b.box(x,bay+.16,out+.07,width,width*.25,.12,iron)
-  b.panel(x,bay+.18,out+.14,width-.08,width*.25-.06,'sign'+(shops[0].sign*7+seed%31)%39)
+  const sign=(shops[0].sign*7+seed%31)%39
+  streetBoard(b,a,x,bay+.18,out+.14,width-.08,width*.25-.06,'sign'+sign,{sign,code:seed>>>5})
 }
 
 export function near(b,a){

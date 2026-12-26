@@ -3,7 +3,7 @@ import * as THREE from 'three'
 
 // The atlas is painted once, after Bengali fonts load. The alpha channel stores
 // cutouts (0), self-lit areas (0.4–0.8) and ordinary surfaces (1).
-const businesses = [
+export const businesses = [
   ['মদিনা বিরিয়ানি', 'পুরান ঢাকার স্বাদ', '8a211e', 'ffd27e'],
   ['শাপলা ফার্মেসি', 'দিন রাত ২৪ ঘণ্টা খোলা', '08645d', 'f3fff5'],
   ['বিসমিল্লাহ স্টোর', 'পাইকারি ও খুচরা বিক্রেতা', '173b76', 'ffd850'],

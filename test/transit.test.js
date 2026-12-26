@@ -56,8 +56,44 @@ test('universities and homes have separate grounds and clear shop entrances',()=
   }
 })
 
+test('NSU connects the street and guide to both court stairs, the ring and the library',()=>{
+  const site=sitesFor(city).find(s=>s.id==='nsu')
+  const {blocks}=compileSite(site,false)
+  const street=site.local(site.road.x,site.road.z)
+  const local=(x,z)=>[(x-12)*.94,z*.94+5.7]
+  const plaza=local(25,2),court=local(-13,11.5)
+  let [x,z]=street,y=0
+  function walk(...points){
+    for(const [a,b] of points){
+      const n=Math.ceil(Math.hypot(a-x,b-z)/.08)
+      for(let i=1;i<=n;i++){
+        const u=x+(a-x)*i/n,v=z+(b-z)*i/n
+        const next=blocks.height(u,v,y)
+        assert.ok(Number.isFinite(next),`NSU blocked at ${u}, ${v} from level ${y}`)
+        assert.ok(Math.abs(next-y)<.44)
+        y=next
+      }
+      x=a;z=b
+    }
+  }
+  assert.ok(city.surface(site.road.x,site.road.z))
+  walk(site.spawn,local(-17.2,15.55),site.meet,site.arrival,court)
+  assert.equal(y,0)
+  walk(local(-13,-5.5),local(-4.8,-5.5),local(-4.8,0),plaza)
+  assert.equal(y,3.3*.94)
+  const library=[local(39.2,-7.5),local(50.12,.74),local(53.39,3.68),local(56,6)]
+  walk(...library,local(60,10))
+  assert.equal(y,(3.3+1.05)*.94)
+  walk(...library.reverse(),plaza,local(-4.8,7),local(-4.8,13.75),local(-13,13.75),court)
+  assert.equal(y,0)
+  walk(site.meet,site.spawn,street)
+  assert.equal(y,0)
+  // The new opening only removes the centre of the retaining wall.
+  for(const edge of [-20.85,-13.55])assert.equal(blocks.height(...local(edge,15.55),0),null)
+})
+
 test('campus stairs reach the public galleries and terraces',()=>{
-  const paths=[['nsu',22,9,-14.65,5.25],['brac',0,-2,-21,4.2],
+  const paths=[['brac',0,-2,-21,4.2],
     ['seu',0,36,-11,5.4],['uu',0,24,2,1.61],['wub',0,30.5,2,5.38]]
   for(const [name,x,start,end,height] of paths){
     const {blocks}=compileSite(sites.find(s=>s.id===name),false)
@@ -67,9 +103,6 @@ test('campus stairs reach the public galleries and terraces',()=>{
       assert.notEqual(y,null,name+' staircase at '+i)
     }
     assert.equal(y,height)
-    if(name==='nsu'){
-      for(let k=x;k>=-x;k-=.1)assert.equal(blocks.height(k,end,y),height)
-    }
   }
 })
 

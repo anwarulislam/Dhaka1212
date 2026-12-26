@@ -4,6 +4,8 @@ import {createApproach} from './gateway-approach.js'
 import {banani} from './banani.js'
 import {createCampusCrowd} from './landmark-crowd.js'
 import {sites as residences} from './residences.js'
+import {sites as mosques} from './dhaka-mosques.js'
+import {sites as education} from './dhaka-education.js'
 import {sites as du} from './landmark-du.js'
 import {sites as old} from './landmark-old.js'
 import {sites as universities,remoteSites} from './landmark-uni.js'
@@ -11,7 +13,7 @@ import {sites as districts} from './landmark-districts.js'
 import {neighborhoods,coast,createNeighborhoodLife} from './neighborhoods.js'
 import {diningSites} from './dining-sites.js'
 
-export function sitesFor(city,sources=[...du,...old,...universities,...districts,banani,...residences,...neighborhoods,...diningSites]){
+export function sitesFor(city,sources=[...du,...old,...universities,...districts,banani,...residences,...neighborhoods,...diningSites,...mosques,...education]){
   return sources.map(source=>{
     const site={yaw:0,...source}
     const {x,z,yaw,w,d}=site,s=Math.sin(yaw),c=Math.cos(yaw)
@@ -139,6 +141,7 @@ export function createLandmarks(g,scene){
       if(queue.at(-1).d>58&&performance.now()>end)break
       const {a,d,distant}=queue.pop(),chunk=load(a,distant)
       chunk.node.visible=true
+      chunk.focus?.(a.local(p.x,p.z),g.settings.quality)
       for(const mesh of chunk.node.children)mesh.castShadow=d<60&&!mesh.userData.board
     }
   }

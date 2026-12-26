@@ -96,7 +96,7 @@ export function createAlap(g,scene){
   function render(parent,exit){
     buses.reset();sheet=parent;close=exit
     api.stopChat();clearInterval(poll)
-    places=mapIds.map(id=>g.landmarks.byId.get(id)).filter(Boolean)
+    places=mapIds.map(id=>g.landmarks.byId.get(id)).filter(Boolean).concat((g.landmarks.sites||[]).filter(s=>s.civic))
     stores=[...g.shops.sites].sort((a,b)=>distance(g.pos,a.stop)-distance(g.pos,b.stop))
     page=detail=toast='';route=null;draw();poll=setInterval(refreshLink,500)
   }

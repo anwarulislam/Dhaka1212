@@ -3,6 +3,8 @@ import {northBank,southBank} from './shoreline.js'
 export const axes=[-160,-80,0,80,160]
 export const edges=[]
 export const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
+export const routeMetres=path=>path.reduce((sum,p,i)=>sum+(i?dist(p,path[i-1]):0),0)
+export const distanceLabel=d=>d>=1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m'
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 export const pt=(x,z)=>({x,z})
 export const lerp=(a,b,k)=>a+(b-a)*k

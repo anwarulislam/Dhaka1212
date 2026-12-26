@@ -2,6 +2,8 @@
 
 Choose **Explore Dhaka** on the title screen. Press **P → City life** to open the story, visit either end of the journey or choose one of 24 activities. Press **1**, **2** or **3** on the street to switch between Rafi, Nila and Babu. In a conversation the numbers select replies instead. **Esc** backs out.
 
+See [Driving in Dhaka](dhaka-traffic.md) for stop-and-go controls, horn etiquette and how to compare traffic at different times of day.
+
 ## Lane 12: a wedding
 
 Six people live and work on Lane 12, Tatibazar. They keep the same names, faces and hours for the whole world, and each one remembers which protagonist they met.
@@ -17,10 +19,10 @@ Six people live and work on Lane 12, Tatibazar. They keep the same names, faces 
 
 **P → Lane 12** shows where everyone is now, when they will be back and a route to them. When someone is home, ring at 12/A. If they are asleep or at work, the phone or the doorbell says so.
 
-1. Start **Explore Dhaka**. Jui waves from the pavement beside the parked bike. Get off with **F** and press **E**. You can also start from **P → Lane 12**. She hands out cards from 08:00 to 18:30.
+1. Pick **বাংলা** or **English** under **Captions** on the title screen. Start **Explore Dhaka**. In Tatibazar, Jui waves a red and gold invitation beside the parked bike. Get off with **F** and press **E** to talk. On a touchscreen, tap the two prompts in sequence. You can ride away and find her later from **P → Lane 12**. She hands out cards from 08:00 to 18:30.
 2. Look closely at the card. The wedding is at 19:00 the next evening and goes ahead with or without you. **Rest until…** in P → Lane 12 moves to the next moment that matters.
 3. There are three ways to help. Do any, all or none.
-   - **The cards.** Fifty went out without the groom’s name. Catch Hannan at Naya Bazar and take the bundle to Ratul, or ask Hasib to print again overnight.
+   - **The cards.** Fifty went out without the groom’s name. Catch Hannan at Naya Bazar and take the bundle to Ratul, or ask Hasib to print again overnight. Each choice shows the distance along the streets and when the person is available.
    - **Dinner.** Mind Munir’s three fires between 10:30 and 16:30 on the day, or send your own kitchen’s crew and six portions. If neither happens, you can still carry plates that evening.
    - **Ratul’s family.** From 15:00 on the day, ring Hannan and pick the way at three forks. Neighbours know which roads are bad, so ask around first.
 4. Go to the courtyard from 19:00. Carry plates, light the lanterns if the power fails and wish the couple well on the stage.

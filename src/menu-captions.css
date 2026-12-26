@@ -1,0 +1,41 @@
+#menu footer{justify-content:flex-start}
+#menu .legend{margin-left:auto}
+#menuCaptions{
+  display:flex;align-items:center;height:1.5rem;gap:.8rem;
+  margin-left:1.45rem;padding-left:1.45rem;border-left:1px solid #fff8ed54;
+  font-size:clamp(13px,1vw,16px)
+}
+#menuCaptions .caption-label{
+  display:flex;align-items:center;gap:.56em;color:#fff5df;text-shadow:0 1px 4px #031115;
+  font:600 1.03em var(--head);letter-spacing:.1em;text-transform:uppercase
+}
+#menuCaptions .caption-label span{
+  border:1.5px solid;border-radius:3px;padding:.19em .25em;
+  font:800 .74em/1 'DM Sans Variable',sans-serif;letter-spacing:.01em
+}
+#menuCaptions>div{
+  display:flex;align-items:center;height:2.62em;border-radius:2em;
+  background:#04151ae0;border:1px solid #fff8ed59;backdrop-filter:blur(6px)
+}
+#menuCaptions button{padding:0;height:max(44px,2.7em);font-weight:700;outline:none}
+#menuCaptions button span{
+  display:grid;place-items:center;min-width:4.8em;height:2.07em;padding:0 .72em;
+  margin:0 .12em;border-radius:2em
+}
+#menuCaptions button:lang(bn) span{font-size:1.13em;height:1.83em;min-width:4.2em}
+#menuCaptions button[aria-pressed=true] span{color:#121b1a;background:#ffda94}
+#menuCaptions button:focus-visible span{outline:2px solid white;outline-offset:2px}
+@media(max-width:710px){
+  #menu .legend{display:none}
+  #menuCaptions{margin-left:auto;padding-left:0;border:0;gap:.6rem}
+}
+@media(max-width:390px){
+  #menuCaptions .caption-label span{display:none}
+}
+@media(max-width:365px){
+  #menuCaptions{font-size:12px;gap:.4rem}
+  #menu .place{font-size:12px;gap:.48em}
+}
+@media(max-aspect-ratio:.85) and (max-height:740px){
+  #menu footer{bottom:max(14px,3.45vh)}
+}

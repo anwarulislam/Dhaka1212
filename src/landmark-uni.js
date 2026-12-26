@@ -2,7 +2,8 @@
 // university address maps provide anchors, adjusted to fit the street blocks.
 // The larger campuses have hand-composed courts. For smaller urban sites
 // a study hall and shaded colonnade represent the university frontage.
-import {northSouth,brac,aiub,iub,uiu,ewu,ulab,aust} from './uni-grounds.js'
+import {northSouth} from './nsu-campus.js'
+import {brac,aiub,iub,uiu,ewu,ulab,aust} from './uni-grounds.js'
 import {southeast,buft,uttara,northern,worldUniversity,dhakaInternational} from './uni-north.js'
 import {smuct,sonargaon} from './uni-city.js'
 import {cityIndex} from './uni-registry.js'
@@ -18,7 +19,7 @@ function hall(id,name,bn,x,z,yaw,w,d,floors,style,accent){
 }
 
 export const sites=[
-  campus('nsu','North South University','নর্থ সাউথ বিশ্ববিদ্যালয়',2660,-6157,.079,198,126,[0,49],[5,32],northSouth),
+  {...campus('nsu','North South University','নর্থ সাউথ বিশ্ববিদ্যালয়',2660,-6157,.079,198,126),...northSouth},
   campus('brac','BRAC University','ব্র্যাক বিশ্ববিদ্যালয়',2483,-1451,1.43,142,160,[0,67],[-6,49],brac),
   campus('aiub','American International University-Bangladesh','আমেরিকান ইন্টারন্যাশনাল ইউনিভার্সিটি-বাংলাদেশ',2758,-6913,.214,162,158,[34,67],[36,42],aiub),
   campus('iub','Independent University, Bangladesh','ইন্ডিপেনডেন্ট ইউনিভার্সিটি, বাংলাদেশ',2823,-6175,.078,74,108,[0,43],[4,29],iub),

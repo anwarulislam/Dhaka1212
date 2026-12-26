@@ -50,7 +50,7 @@ export function streetMaterial(scene,map){
   return mat
 }
 
-const boards=[
+export const boards=[
   // Old Dhaka
   ['শাঁখারী শিল্পালয়','শাঁখা  •  পলা  •  চুড়ি','742430','ffda8d'],
   ['ঢাকাই জামদানি','হস্তচালিত তাঁতের শাড়ি','174e4b','ffeabc'],

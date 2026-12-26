@@ -33,13 +33,13 @@ const tour=[
   ['garage','Mirpur Motors','paint',220],
   ['tea','Haji Tea House','singara',35],
   ['tech','Byte Bazaar','dispatch',380],
-  ['pharmacy','Shapla Pharmacy','saline',30],
-  ['books','Boi Ghor','zine',70],
+  ['pharmacy','Ibn Sina Pharmacy','saline',30],
+  ['books','Pathak Shamabesh','zine',70],
   ['tailor','Rong Tailors','dye',145],
-  ['bakery','Misti Bari','gift',110],
+  ['bakery','Prince of Wales Bakery','gift',110],
   ['gym','Iron Club','shake',75],
-  ['hotel','Hotel Padma','night',90],
-  ['bakery-0','Misti Bari','rosh',25]
+  ['hotel','Hotel Melody','night',90],
+  ['bakery-0','Hare Krishna Bakery','rosh',25]
 ]
 const visited=[]
 let cash=1250

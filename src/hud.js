@@ -1,8 +1,9 @@
 import * as T from 'three'
 import {cityMap,cityMini} from './city-map.js'
+import {digits,banglaDistance} from './first-invitation.js'
 import {characters,track} from './story.js'
 import {drawMap,drawMini} from './map.js'
-import {route,dist,district,clamp} from './routes.js'
+import {route,dist,district,clamp,routeMetres,distanceLabel} from './routes.js'
 const $=id=>document.getElementById(id)
 const last={}
 function html(id,value){
@@ -35,7 +36,8 @@ export function createHud(g,scene,camera,panel){
     pin.style.left=(behind?(marker.x<0?94:6):clamp(marker.x*50+50,6,94))+'%'
     pin.style.top=(behind?51:clamp(50-marker.y*50,25,76))+'%'
     if(d<6)pin.hidden=true
-    html('pin','<span>'+d+' M</span>')
+    const label=target.resident?(g.settings.subtitle==='বাংলা'?banglaDistance(g.cityLength):g.cityLength):d+' M'
+    html('pin',target.resident&&!g.path.length?'':'<span>'+label+'</span>')
   }
   function trainHUD(){
     html('mission','<small>Chapter 02 &nbsp; / &nbsp; '+Math.ceil(g.gap)+' m</small><strong>শেষ লোকাল</strong><p>Catch the man in yellow before he reaches the locomotive.</p>')
@@ -46,7 +48,6 @@ export function createHud(g,scene,camera,panel){
     g.talkTime-=dt;g.bannerTime-=dt;g.alertTime-=dt
     if(g.bannerTime<=0)html('banner','')
     if(g.alertTime<=0)html('alert','')
-    markerUpdate()
     $('viewfinder').hidden=!g.viewfinder||g.onTrain
     $('radar').hidden=$('speed').hidden=g.onTrain
     const person=characters[g.persona]
@@ -56,7 +57,7 @@ export function createHud(g,scene,camera,panel){
     const flying=g.flight?.active,flight=g.flight?.state
     if($('business'))$('business').hidden=!g.city||!!flying
     $('instruments').hidden=!flight
-    const mode=flying?'flight':g.dining?.seated?'table':g.type==='cycle'?'cycle':'street'
+    const mode=flying?'flight':g.dining?.seated?'table':g.type==='cycle'?'cycle':g.city&&g.type!=='foot'&&!g.onBoat&&!g.onTrain?(g.type==='rickshaw'?'rickshaw':'drive'):'street'
     if($('touch').dataset.mode!==mode)touchControls(mode)
     if(flight){
       // g.yaw is positive towards -X. Pilots measure clockwise from north.
@@ -73,27 +74,28 @@ export function createHud(g,scene,camera,panel){
       $('powerBar').style.setProperty('--power',power+'%')
     }
     const foot=g.type==='foot',display=!g.onTrain&&!g.onBoat
+    const intro=g.lane?.opening.point,bn=g.settings.subtitle==='বাংলা'
+    const state=intro?(foot?'foot':'ride'):''
+    if($('hud').dataset.invite!==state)$('hud').dataset.invite=state
     $('health').hidden=!display||!foot&&g.health===100
     $('health').firstChild.textContent=g.blocking?'Guard':g.combo?'Hit × '+g.combo:'HP '+Math.ceil(g.health)
     $('health').lastChild.firstChild.style.width=g.health+'%'
     $('damage').style.opacity=g.hitFlash||0
     $('mountButton').hidden=flying||!display||!!g.friend?.riding||!!g.alap?.riding||!!g.traffic?.patrol?.detained||!!g.landmarks?.remote||!!g.seat||foot&&g.pos.y>1&&!g.city?.driveway?.(g.pos.x,g.pos.z,g.pos.y,.26,true)||g.onFerry||g.transit?.riding||g.heist.busy||g.knockedOut||g.takeover.busy
-    const mountText=foot?(g.city?g.takeover.target()?.label||'Find a vehicle':g.nearCar()?'Enter '+g.nearCar().type:'Find a vehicle'):g.exiting?'Braking…':'Exit vehicle'
+    const mountText=intro&&!foot?(bn?'বাইক থেকে নামুন':'Get off the bike'):foot?(g.city?g.takeover.target()?.label||'Find a vehicle':g.nearCar()?'Enter '+g.nearCar().type:'Find a vehicle'):g.exiting?'Braking…':'Exit vehicle'
     if($('mountButton').dataset.action!==mountText){
       $('mountButton').dataset.action=mountText
       $('mountButton').innerHTML='<kbd>F</kbd>'+mountText
     }
     if(foot&&g.city&&(g.dining?.prompt()||g.cycles?.prompt()||g.flight?.prompt()))$('mountButton').hidden=true
-    if(g.onTrain){trainHUD();return}
+    if(g.onTrain){markerUpdate();trainHUD();return}
     miniTime-=dt;g.pathTime-=dt
     if(g.pathTime<=0){
       g.path=g.rally?.path()||g.transit?.path?.()||g.alap?.busPath?.()||(g.target?(g.onBoat||g.landmarks?.remote?[g.pos,g.target]:g.city?g.city.route(g.pos,g.target):route(g.pos,g.target,g.closed)):[])
-      if(g.city){
-        const d=g.path.reduce((sum,p,i)=>sum+(i?dist(p,g.path[i-1]):0),0)
-        g.cityLength=d>=1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m'
-      }
+      if(g.city)g.cityLength=distanceLabel(routeMetres(g.path))
       g.pathTime=g.city?.7:.18
     }
+    markerUpdate()
     if(miniTime<=0){(g.city?cityMini:drawMini)($('mini'),g);miniTime=.095}
     html('district',g.landmarks?.current?.name||(g.onBoat?'Buriganga':g.city?g.city.district(g.pos):district(g.pos)))
     const speed=Math.abs(g.speed)*3.6
@@ -118,6 +120,17 @@ export function createHud(g,scene,camera,panel){
       if(g.waypoint?.guide)objective='Ask for a passport stamp · E to talk'
       if(g.landmarks?.remote)objective=g.landmarks.remote.region+' · G for campuses · R to return'
       if(g.delivery)objective='Stop in the ring and press E  ·  '+g.cityLength
+    }
+    if(intro){
+      sub=(bn?'তাঁতীবাজার':'Tatibazar')+'  ·  '+(bn?digits(g.clock.stamp):g.clock.stamp)
+      title=bn?'বিয়ের দাওয়াত':'A wedding invitation'
+      objective=bn?'জুঁই আপনাকে ডাকছে।':'Jui is waving you over.'
+      if(foot&&dist(g.pos,intro)>2.9)objective=bn?'হলুদ জামা পরা জুঁইয়ের কাছে যান।':'Walk over to Jui in yellow.'
+    }else if(g.waypoint?.resident){
+      sub=bn?'১২ নম্বর গলি  ·  '+digits(g.clock.stamp):'Lane 12  ·  '+g.clock.stamp
+      const metres=bn?banglaDistance(g.cityLength):g.cityLength
+      objective=(bn?'হলুদ পথ ধরে যান':'Follow the amber route')+'  ·  '+metres
+      if(!g.path.length)objective=bn?'রাস্তা বন্ধ। মানচিত্র দেখুন।':'Road closed. Check the map.'
     }
     if(g.waypoint?.happening&&g.happenings?.notice){
       sub='Calendar · '+g.clock.stamp;title=g.happenings.notice
@@ -151,8 +164,14 @@ export function createHud(g,scene,camera,panel){
     const visiblePrompt=prompt&&prompt[0]!=='F'&&!prompt[1].startsWith('Enter ')
     html('prompt',visiblePrompt?'<kbd>'+prompt[0]+'</kbd>'+prompt[1]:'')
     $('prompt').classList.toggle('tap-interact',!!(g.city&&visiblePrompt&&prompt[0]==='E'))
-    if(!g.traffic?.patrol?.detained&&g.canHit&&foot&&!g.viewfinder&&(!prompt||prompt[0]==='F'))html('prompt','<kbd>J</kbd> Punch &nbsp; <kbd>K</kbd> Block')
-    const actions=g.rally?.run?.phase==='race'&&!foot?'<kbd>W A S D</kbd> Drive <kbd>Shift</kbd> Boost <kbd>E</kbd> Focus <kbd>R</kbd> Recover':foot?'<kbd>W A S D</kbd> Walk <kbd>Shift</kbd> Sprint <kbd>J</kbd> Punch <kbd>K</kbd> Block':'<kbd>W A S D</kbd> Drive <kbd>Space</kbd> Brake'
+    if(!intro&&!g.traffic?.patrol?.detained&&g.canHit&&foot&&!g.viewfinder&&(!prompt||prompt[0]==='F'))html('prompt','<kbd>J</kbd> Punch &nbsp; <kbd>K</kbd> Block')
+    const actions=g.rally?.run?.phase==='race'&&!foot?'<kbd>W A S D</kbd> Drive <kbd>Shift</kbd> Boost <kbd>E</kbd> Focus <kbd>R</kbd> Recover':foot?'<kbd>W A S D</kbd> Walk <kbd>Shift</kbd> Sprint <kbd>J</kbd> Punch <kbd>K</kbd> Block':'<kbd>W A S D</kbd> Drive <kbd>Space</kbd> Brake'+(g.city?' <kbd>H</kbd> '+(g.type==='rickshaw'?'Bell':'Horn'):'')
+    if(intro){
+      const key=foot?'W A S D':'W'
+      const travel=foot?(bn?'হাঁটুন':'Walk'):(bn?'এগিয়ে যান':'Ride on')
+      html('hints','<kbd>'+key+'</kbd> '+travel+' <kbd>M</kbd> '+(bn?'মানচিত্র':'Map'))
+      return
+    }
     html('hints',flying?g.flight.help:g.type==='cycle'?'<kbd>W</kbd> Pedal <kbd>Shift</kbd> Sprint <kbd>Space</kbd> Stop <kbd>H</kbd> Bell <kbd>F</kbd> Dismount <kbd>M</kbd> Map':g.dining?.seated?(prompt?.[1]==='Finish meal'?'<kbd>E</kbd> Finish meal':'<kbd>E</kbd> Table menu <kbd>Y</kbd> Stand up'):g.friend?.riding?'<kbd>C</kbd> View <kbd>E</kbd> Get off':g.ferry?.swimming?'<kbd>WASD</kbd> Swim <kbd>Space</kbd> Dive <kbd>Shift</kbd> Crawl <kbd>E</kbd> Dock':g.ferry?.cruise?'<kbd>C</kbd> Deck view <kbd>W S</kbd> Walk <kbd>A D</kbd> Turn <kbd>E</kbd> Arrive':g.transit?.onPlatform?'<kbd>W A S D</kbd> Walk <kbd>E</kbd> Board <kbd>G</kbd> Direction <kbd>R</kbd> Street':g.landmarks?.remote?'<kbd>G</kbd> Campus passport <kbd>R</kbd> Return to Dhaka':g.seat?'<kbd>E</kbd> Stand up':g.onFerry?'<kbd>W A S D</kbd> Pilot <kbd>Shift</kbd> Boost <kbd>C</kbd> View <kbd>E</kbd> Dock':g.transit?.connection?.via?.length?'<kbd>C</kbd> View <kbd>Q</kbd> Exit at next stop <kbd>E</kbd> Arrive':g.transit?.riding?'<kbd>C</kbd> View <kbd>E</kbd> Arrive':g.onBoat?'<kbd>W A S D</kbd> Pilot <kbd>Shift</kbd> Boost <kbd>Space</kbd> Brake <kbd>R</kbd> Leave':actions+(g.city?' <kbd>G</kbd> Activities <kbd>P</kbd> Alap':'')+' <kbd>1 2 3</kbd> Switch <kbd>M</kbd> Map <kbd>Esc</kbd> Pause')
   }
   g.bindHud=()=>{
@@ -180,7 +199,9 @@ export function createHud(g,scene,camera,panel){
   }
   function touchControls(mode){
     $('touch').dataset.mode=mode
+    const motor={Pause:'Ⅱ',Map:'Map',Phone:'Alap',KeyC:'Cam',KeyG:'Jobs',KeyF:'F',KeyE:'E',KeyH:'Horn',Change:'1–3',KeyR:'R',Space:'Stop',ShiftLeft:'Fast'}
     const actions={
+      drive:motor,rickshaw:{...motor,KeyH:'Bell'},
       flight:{Pause:'Ⅱ',KeyC:'Cam',ShiftLeft:'Up',Space:'Down',KeyX:'Land',KeyE:'Exit',KeyR:'Reset'},
       cycle:{Pause:'Ⅱ',Map:'Map',KeyC:'Cam',ShiftLeft:'Fast',Space:'Stop',KeyH:'Bell',KeyE:'E',KeyF:'Off',Change:'1–3'},
       table:{Pause:'Ⅱ',KeyE:'E',KeyY:'Stand'},
