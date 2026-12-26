@@ -1,6 +1,7 @@
 // Visit the features that share the meshes and shaders this work touches.
 // node scripts/perf-tour.mjs <url> [parts] [quality]
-// BLOCK=1 fails every portrait request, TOUCH=3 emulates a phone.
+// BLOCK=1 damages every portrait on the way, so the game must fall back to
+// its generated people. TOUCH=3 emulates a phone.
 // Stops at the first thing that does not behave, and prints what it saw, so
 // the output of two builds can be compared line by line.
 import assert from 'node:assert/strict'
@@ -15,7 +16,7 @@ const make=browser.newContext
 browser.newContext=async o=>{
   const context=await make.call(browser,o)
   // Registered first and never undone: the harness wraps this function again.
-  if(blocked)await context.route('**/art/portraits/*',r=>r.abort())
+  if(blocked)await context.route('**/art/portraits/*',r=>r.fulfill({status:200,contentType:'application/octet-stream',body:'damaged'}))
   context.on('request',r=>{const at=r.url().split('/art/portraits/')[1];if(at)files.set(at,(files.get(at)||0)+1)})
   return context
 }
@@ -190,8 +191,7 @@ try{
     })
     try{
       const saw=await parts[part](p)
-      const bad=errors.filter(e=>!blocked||!/ERR_FAILED/.test(e))
-      if(bad.length)throw Error(bad.join('\n'))
+      if(errors.length)throw Error(errors.join('\n'))
       await p.screenshot({path:dir+'/'+part+'.jpg',quality:85})
       console.log('ok '+part+' '+JSON.stringify(saw))
     }catch(e){failed++;console.log('FAILED '+part+' '+e.message.split('\n').slice(0,3).join(' | '));await p.screenshot({path:dir+'/'+part+'-failed.jpg',quality:85}).catch(()=>{})}

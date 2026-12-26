@@ -124,6 +124,16 @@ export async function page(browser,{address,quality='High',width=1280,height=720
     const context=await newContext.call(browser,{...o,...touch&&{hasTouch:true,isMobile:true,deviceScaleFactor:touch.dpr??3}})
     await context.addInitScript(kit)
     if(traced)await context.addInitScript(tracer)
+    // three.js names every object with four numbers from Math.random. Give the
+    // names a stream of their own, or a mesh made a frame earlier in one build
+    // sends different traffic down the street there.
+    await context.addInitScript(()=>{let s=99;window.nameRandom=()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296)})
+    await context.route(/\.vite\/deps\/.*\.js/,async r=>{
+      const res=await r.fetch(),text=await res.text(),at=text.indexOf('function generateUUID()')
+      if(at<0)return r.fulfill({response:res,body:text})
+      const end=text.indexOf('}',at)
+      r.fulfill({response:res,body:text.slice(0,at)+text.slice(at,end).replaceAll('Math.random()','nameRandom()')+text.slice(end)})
+    })
     return context
   }
   try{return await open(browser,{address,quality,width,height,hooks:false,weather})}
@@ -133,22 +143,33 @@ export async function page(browser,{address,quality='High',width=1280,height=720
 export const rank=(list,p)=>{const v=list.toSorted((a,b)=>a-b);return v.length?v[Math.min(v.length-1,Math.max(0,Math.ceil(p*v.length)-1))]:NaN}
 export const spread=list=>({n:list.length,p50:+rank(list,.5).toFixed(2),p95:+rank(list,.95).toFixed(2),p99:+rank(list,.99).toFixed(2),max:+Math.max(...list).toFixed(2)})
 
-// Run a route through the page's own animation loop.
-export function record(p,route,{frames,settle=90,gpu=true}={}){
-  return p.evaluate(async({route,frames,settle,gpu})=>{
+// Run a route through the page's own animation loop. With freeze the game
+// stops after the last step, and perf.step draws it by hand.
+export function record(p,route,{frames,settle=90,gpu=true,freeze=false}={}){
+  return p.evaluate(async({route,frames,settle,gpu,freeze})=>{
     const r=perf.routes[route],info=g.renderer.info,gl=g.renderer.getContext()
     const n=frames||r.frames
     const ext=gpu&&gl.getExtension('EXT_disjoint_timer_query_webgl2')
     const pending=[],rows=[]
-    // three.js draws ids for new objects from Math.random. Start every frame
-    // from a seed of its own, so a mesh that is made earlier in one build does
-    // not send different traffic down the street there.
+    // Every frame starts from a seed of its own, whatever happened before it.
     let seed=7
-    const deal=k=>{seed=Math.imul(k+1000,2654435761)>>>0}
+    const deal=perf.deal=k=>{seed=Math.imul(k+1000,2654435761)>>>0}
     Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
     perf.free();deal(-200)
     r.setup();perf.calm()
     const frame=g.frame
+    // Streets and buildings load against the clock. Pictures use one that
+    // moves a sixtieth per frame and a quarter millisecond per look, so a busy
+    // computer cannot change which cars had a road to appear on.
+    if(freeze){let t=performance.now(),looks=0;perf.tick=()=>{t+=1000/60;looks=0};performance.now=()=>t+Math.min(16,.25*looks++)}
+    if(freeze){
+      // The page has played in real time since it opened. Start over, and let
+      // the streets and models around the start arrive before time moves.
+      g.frame=()=>{}
+      g.reset(false,{persona:0,type:'bike',walk:false});r.setup();perf.calm()
+      for(let k=0;k<150;k++){await new Promise(requestAnimationFrame);perf.tick();deal(-900+k);frame(0)}
+      perf.calendar=null;deal(-200);r.setup();perf.calm()
+    }
     info.autoReset=false
     let last=null,i=-(route==='start'?0:settle),known=new Set(info.programs.map(p=>p.cacheKey))
     const names=[]
@@ -169,9 +190,10 @@ export function record(p,route,{frames,settle=90,gpu=true}={}){
         if(inside)return frame(...a)
         inside=true
         try{
+          perf.tick?.()
           const start=performance.now()
           drain()
-          if(i>=n){g.frame=frame;return done()}
+          if(i>=n){perf.step=frame;g.frame=freeze?()=>{}:frame;return done()}
           deal(i)
           const act=performance.now()
           if(i>=0)r.step(i)
@@ -203,5 +225,5 @@ export function record(p,route,{frames,settle=90,gpu=true}={}){
     perf.free()
     return {route,rows:rows.filter(r=>r.i>=0),warm:rows.filter(r=>r.i<0),programs:names,timer:!!ext,
       heap:performance.memory?.usedJSHeapSize,lost:gl.isContextLost()}
-  },{route,frames,settle,gpu})
+  },{route,frames,settle,gpu,freeze})
 }
