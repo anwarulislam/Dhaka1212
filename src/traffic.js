@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {lakeCircuits} from './shoreline.js'
-import {createVehicle} from './vehicles.js'
+import {createVehicle,prepareVehicle} from './vehicles.js'
 import {lampSpill} from './vehicle-lights.js'
 import {decalTexture} from './world.js'
 import {pt,dist,delta,lerp,clamp,route,blocks,obstructed} from './routes.js'
@@ -36,7 +36,7 @@ export function automobile(scene,type,color,hero,x,z,yaw){
     // Each traffic agent keeps its original collision body and route. Swap
     // only its render group near the player. Hysteresis prevents rapid swaps
     // while vehicles cruise beside the player at nearly the same speed.
-    let close=false,near=null,spill,animation
+    let close=false,near=null,spill,animation,held=0,before=Infinity
     const radius=type==='bus'?35:type==='sedan'||type==='police'?23:16
     const paint=type==='cng'?0x067e4d:type==='rickshaw'?0xbd1a40:color
     if(type==='bus'){
@@ -66,7 +66,19 @@ export function automobile(scene,type,color,hero,x,z,yaw){
     }
     obj.userData.detailAt=p=>{
       const r=radius+(close?5:0),d=(rig.position.x-p.x)**2+(rig.position.z-p.z)**2
-      if(close===(d<r*r))return
+      const nearing=d<before
+      before=d
+      if(close===(d<r*r)){
+        // The first of its kind on the way here: have the detailed model
+        // ready by the time it replaces this one.
+        if(!near&&nearing&&d<(r+14)**2)prepareVehicle(type)
+        held=0
+        return
+      }
+      // One that appears inside the radius keeps the street model for the few
+      // frames the rest takes, instead of stopping the game for it.
+      if(!near&&!prepareVehicle(type,true)&&held++<24)return
+      held=0
       close=!close
       if(!near){
         near=createVehicle(type,paint,true)

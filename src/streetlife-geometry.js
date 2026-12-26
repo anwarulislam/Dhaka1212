@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {vertexNormals} from './mesh-math.js'
+import {complete} from './build-ahead.js'
 
 const colors = new Map()
 function color(c) {
@@ -98,17 +99,22 @@ export class Batch {
   oval(x,y,z,w,h,d,c,n=8) {
     this.loft(x,y,z,[[-h,0,0],[-h*.65,w*.78,d*.78],[0,w,d],[h*.65,w*.78,d*.78],[h,0,0]],c,n)
   }
-  geometry() {
+  geometry() {return complete(this.assemble())}
+  *assemble() {
     const g=new T.BufferGeometry()
     g.setAttribute('position',new T.Float32BufferAttribute(this.p,3))
     g.setAttribute('color',new T.Float32BufferAttribute(this.c,3))
+    yield
     g.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2))
     if(this.skinned){
       g.setAttribute('skinIndex',new T.Uint16BufferAttribute(this.bones,4))
       g.setAttribute('skinWeight',new T.Float32BufferAttribute(this.weights,4))
     }
+    yield
     g.setIndex(this.i)
+    yield
     vertexNormals(g)
+    yield
     g.computeBoundingSphere()
     return g
   }

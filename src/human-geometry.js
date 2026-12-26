@@ -42,8 +42,8 @@ export class HumanMesh extends Batch {
       this.bones.push(this.joint,0,0,0);this.weights.push(1,0,0,0)
     }
   }
-  geometry(){
-    const g=super.geometry()
+  *assemble(){
+    const g=yield* super.assemble()
     const {normal}=g.attributes,{carved}=this
     for(let i=0;i<carved.length;i+=4)normal.setXYZ(carved[i],carved[i+1],carved[i+2],carved[i+3])
     g.setAttribute('surface',new T.Float32BufferAttribute(this.surface,1))

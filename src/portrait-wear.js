@@ -1,5 +1,6 @@
 import {cloth,khadi,leather,skin,shade as tint,mix,smooth,sat,PI,TAU,sin,cos} from './human-geometry.js'
 import {append} from './portrait-face.js'
+import {complete} from './build-ahead.js'
 
 // Clothes draped in Blender. Colours, dyes and weave still come from the
 // wearer, so one drape serves everybody of the same build.
@@ -269,12 +270,13 @@ class Radii{
     return mix(mix(p,q,f),mix(s,t,f),g)
   }
 }
-function measure(parts,name,reshape,wanted,polar){
+function* measure(parts,name,reshape,wanted,polar){
   const out=new Radii()
   for(const part of parts){
     if(part.part!==name&&!part.part.startsWith(name+'-'))continue
     const p=reshape?reshape(part):part.position,{index,arm}=part
     for(let i=0;i<index.length;i+=3){
+      if(i%2400===2397)yield
       const [a,b,c]=[index[i],index[i+1],index[i+2]]
       if(!wanted(p,a*3,arm?arm[a]/255:0))continue
       for(let u=0;u<=4;u++)for(let v=0;v<=4-u;v++){
@@ -286,9 +288,10 @@ function measure(parts,name,reshape,wanted,polar){
   return out.settle()
 }
 const around=(cx,cz)=>(x,y,z)=>[Math.atan2(x-cx,cz-z),y,Math.hypot(x-cx,z-cz)]
-function formula(fn,polar){
+function* formula(fn,polar){
   const out=new Radii()
   for(let j=0;j<H;j++){
+    if(j%18===17)yield
     const y=mix(low,high,j/(H-1)),line=[]
     for(let i=0;i<=T;i++){const [a,,r]=polar(...fn(i/T*TAU,y));line.push([a,r])}
     // Read the outline back at even angles.
@@ -390,13 +393,19 @@ function rimsOf(parts,name){
 }
 const kept=new Map()
 // Functions that move a point from the old chest or sleeve to the drape.
-export function refit(look,parts,at,key){
+export function* refit(look,parts,at,key){
   const name=garmentOf(look),id=key+name
   if(!kept.has(id)){
     const reshape=lengths(look,cut[name],look.w),polar=around(0,-.004)
-    const now=measure(parts,name,reshape,(p,i,arm)=>arm<.35,polar),old=formula((a,y)=>at(a,Math.min(y,1.465)),polar)
+    const now=yield* measure(parts,name,reshape,(p,i,arm)=>arm<.35,polar)
+    yield
+    const old=yield* formula((a,y)=>at(a,Math.min(y,1.465)),polar)
+    yield
     const top=crestOf(parts,name,reshape)
-    kept.set(id,{rims:rimsOf(parts,name),now,old,neck:neckOf(parts,look.formal&&has(parts,'koti')?'koti':name),tee:name==='jacket'?neckOf(parts,'tee'):null,
+    yield
+    const rims=rimsOf(parts,name)
+    yield
+    kept.set(id,{rims,now,old,neck:neckOf(parts,look.formal&&has(parts,'koti')?'koti':name),tee:name==='jacket'?neckOf(parts,'tee'):null,
       top,crest:top.map((y,i)=>y-(crestX(i)<.21?ridge(old,crestX(i)):1.405-.6*(crestX(i)-.21)))})
   }
   const {now,old,rims,crest,top:ridges,neck,tee}=kept.get(id),[nx,nz]=necks[look.form]
@@ -450,7 +459,7 @@ export function resleeve(look,parts,s,cross,key){
   const polar=(x,y,z)=>{const [cx,cz]=axis(y);return around(s*cx,cz)(x,y,z)}
   if(!kept.has(id)){
     const reshape=lengths(look,cut[name],look.w)
-    kept.set(id,{now:measure(parts,name,reshape,(p,i,arm)=>arm>.5&&p[i]*s>0,polar),old:formula((a,y)=>cross(a,Math.min(y,1.42)),polar)})
+    kept.set(id,{now:complete(measure(parts,name,reshape,(p,i,arm)=>arm>.5&&p[i]*s>0,polar)),old:complete(formula((a,y)=>cross(a,Math.min(y,1.42)),polar))})
   }
   const {now,old}=kept.get(id)
   return (x,y,z)=>{

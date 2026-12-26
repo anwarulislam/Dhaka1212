@@ -235,9 +235,13 @@ function bumpers(g,lights,brakes,col){
   brakes.box(0,1.005,1.531,.359,.017,.043,white)
 }
 const silver=nickel
-export function sportsSedan(g,lights,brakes,col,police,flash,wheel) {
-  for(let s of sides)for(let k of sides)wheel(g,s*.779,.332,k*1.386,.332,.212)
-  hull(g,col);glazing(g,col,police);bumpers(g,lights,brakes,col)
+export function* sportsSedan(g,lights,brakes,col,police,flash,wheel) {
+  for(let s of sides)for(let k of sides){wheel(g,s*.779,.332,k*1.386,.332,.212);yield}
+  hull(g,col)
+  yield
+  glazing(g,col,police)
+  yield
+  bumpers(g,lights,brakes,col)
   if(police){
     g.box(0,1.49,0,.993,.071,.243,black)
     g.box(0,1.56,0,.394,.078,.227,chrome)

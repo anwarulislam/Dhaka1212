@@ -12,8 +12,8 @@ const pack=()=>read('face-8')
 const wardrobe=()=>portraitPacks.filter(n=>!n.startsWith('face-')).map(n=>installPortrait(n,read(n)))
 // Count costly meshes, and run frames by hand.
 let meshes=0
-const make=HumanMesh.prototype.geometry
-HumanMesh.prototype.geometry=function(){meshes++;return make.call(this)}
+const make=HumanMesh.prototype.assemble
+HumanMesh.prototype.assemble=function(){meshes++;return make.call(this)}
 let queue=[]
 globalThis.requestAnimationFrame=f=>queue.push(f)
 let time=0

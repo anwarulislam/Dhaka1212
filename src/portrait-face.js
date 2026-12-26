@@ -1,5 +1,6 @@
 import {PI,TAU,sin,cos,mix,smooth,rng,shade,skin,glass,groom,hair,metal,cloth} from './human-geometry.js'
 import {headwear} from './human-uniforms.js'
+import {complete} from './build-ahead.js'
 
 const kinds={skin,groom,hair,metal,cloth}
 // Head bones by the names used in the packs. L is the wearer's own left.
@@ -57,19 +58,25 @@ const pack=(parts,name)=>parts.filter(p=>p.part===name)
 
 // Two people behind a counter or in later life share a number, not a face.
 export const faceOf=({id,woman,senior})=>id===6&&woman?14:id===4&&senior?15:id
-export function addPortrait(b,look,parts){
+export const addPortrait=(b,look,parts)=>complete(portraitHead(b,look,parts))
+export function* portraitHead(b,look,parts){
   const {y0,z0,scale}=frame(look),{id,style,uniform}=look
   const face=pack(parts,'skin')[0]
   addSkin(b,look,face)
+  yield
   look.seams=[...face.seam]
   eyes(b,look,scale,y0,z0)
+  yield
   for(const name of ['lid','lash','brow','beard'])for(const part of pack(parts,name))append(b,look,part,part.kind==='skin'?{uv:()=>[0,0]}:{})
+  yield
   jewellery(b,look,scale,y0,z0,face)
   if(id===4||id===13)spectacles(b,look,scale,y0,z0)
   if(id===2)sunglasses(b,scale,y0,z0)
   look.hairStart=b.p.length/3
+  yield
   const cap=uniform&&id===9?1.672:9
   for(const part of pack(parts,style?'hair'+style:'hair'))append(b,look,cap<9?below(part,cap):part)
+  yield
   if(uniform)headwear(b,id)
   else for(const part of pack(parts,'tupi'))append(b,look,part)
 }

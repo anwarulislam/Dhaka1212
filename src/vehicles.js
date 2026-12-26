@@ -14,6 +14,7 @@ import {driverPose} from './vehicle-occupant.js'
 import {borrowLook,releaseSeat} from './ride-pose.js'
 import {setEntryDoor} from './motor-controls.js'
 import {vertexNormals} from './mesh-math.js'
+import {ahead,complete,rush,underway} from './build-ahead.js'
 
 // All dimensions in metres. One shared texture sheet keeps hand-painted details
 // and solid surfaces in the same draw call, including on the small traffic LOD.
@@ -23,7 +24,7 @@ const WHITE = 0xffffff, NIGHT = 0x16191e, RUBBER = 0x232428, IRON = 0x484c53,
 const sides = [-1,1], tau = Math.PI*2;
 const palette = new Map(), library = new Map();
 let paint;
-function vehicleMaterial() {
+export function vehicleMaterial() {
   if (paint) return paint;
   const canvas = document.createElement('canvas');
   canvas.width=2048;canvas.height=2560;
@@ -185,12 +186,18 @@ class Parts {
   bar(points,r,c,n=6) {
     for(let i=1;i<points.length;i++) this.rod(points[i-1],points[i],r,c,n);
   }
-  finish() {
+  finish() {return complete(this.assemble())}
+  *assemble() {
     const geom=new THREE.BufferGeometry();
     if(this.ranges)geom.userData.ranges=this.ranges
     for(const [name,data,n] of [['position',this.pos,3],['color',this.colors,3],['uv',this.uv,2]])
       geom.setAttribute(name,new THREE.Float32BufferAttribute(data,n));
-    geom.setIndex(this.indices);vertexNormals(geom);geom.computeBoundingSphere();
+    yield;
+    geom.setIndex(this.indices);
+    yield;
+    vertexNormals(geom);
+    yield;
+    geom.computeBoundingSphere();
     return geom;
   }
 }
@@ -199,7 +206,7 @@ class Parts {
 // cache by shape, and reuse the result across all traffic paint colours.
 // This keeps contact shading on the grille, rims and frame with shadows off.
 const occlusion = new Map();
-function shadeModel(key,geo,res) {
+function* shadeModel(key,geo,res) {
   const colors=geo.attributes.color.array;
   if(!occlusion.has(key)) {
     const p=geo.attributes.position.array, ids=geo.index.array, n=p.length/3;
@@ -208,6 +215,7 @@ function shadeModel(key,geo,res) {
     const middle=geo.boundingSphere.center.y;
     const scale=size/res;
     for(let dir=0;dir<12;dir++) {
+      yield;
       const a=2.4*dir,b=.025+1.24*dir/12;
       const sa=Math.sin(a),ca=Math.cos(a),sb=Math.sin(b),cb=Math.cos(b);
       for(let i=0;i<n;i++) {
@@ -562,7 +570,7 @@ function saloon(g,lamps,brakes,body,police,flash) {
   brakes.box(0,.999,1.573,.382,.028,.019,WHITE);
 }
 
-function auto(g,lamps,stop) {
+function* auto(g,lamps,stop) {
   const body=g.hero?BODY:0x06844e, trim=0xfcca3e;
   wheel(g,0,.224,-1.081,.224,.132);
   for(let s of sides) wheel(g,s*.559,.224,.772,.224,.137);
@@ -589,7 +597,9 @@ function auto(g,lamps,stop) {
   g.decal(0,.873,1.324,.7,.139,12);
   if(!g.hero)g.decal(0,.872,-1.227,.318,.156,3,-1);
   g.rod([-.28,.981,-1.22],[.252,1.218,-1.159],.013,NIGHT);
+  yield
   autoDetails(g,lamps,stop)
+  yield
   // Driver and rear seat.
   if(!g.hero){
   g.rod([0,.587,-.324],[0,1.072,-.371],.172,0x8fabb0,8);
@@ -725,46 +735,55 @@ function crank(geo,parts) {
 }
 const driverCache = new Map();
 function personAtWheel(id){
-  if(!driverCache.has(id)){
-    const g=new Parts()
-    cabinDriver(g,id)
-    driverCache.set(id,g.finish())
-  }
+  if(!driverCache.has(id)&&!rush('driver '+id))complete(wheelShape(id))
   return driverCache.get(id)
+}
+function* wheelShape(id){
+  const g=new Parts()
+  cabinDriver(g,id)
+  yield
+  driverCache.set(id,yield* g.assemble())
 }
 const riderCache = new Map();
 function pilot(type,hero) {
   const key='rider-'+type+'-'+hero;
-  if(!riderCache.has(key)){
-    const g=new Parts(hero);
-    if(hero)buildRider(g,type);else rider(g,type);
-    const geo=shadeModel(key,g.finish(),2.4);
-    const positions=geo.attributes.position.array,tuck=new Float32Array(positions.length);
-    for(let i=0;i<positions.length;i+=3){
-      const weight=THREE.MathUtils.smoothstep(positions[i+1],1.02,1.39);
-      tuck[i+1]=weight*(positions[i+2]-.147)*.18;
-      tuck[i+2]=-weight*(positions[i+1]-1.028)*.18;
-    }
-    if(hero){
-      const planted=new Float32Array(positions.length)
-      for(let i=g.bootStart;i<g.bootEnd;i+=3){
-        planted.set(g.plantOffset(i),i)
-      }
-      // Recompute the resting and tucked poses so specular highlights follow
-      // the rider's knees, seams and helmet through the transition.
-      geo.morphAttributes.normal=[tuck,planted].map(offset=>{
-        const shape=new THREE.BufferGeometry()
-        shape.setAttribute('position',new THREE.BufferAttribute(positions.map((x,i)=>x+offset[i]),3))
-        shape.setIndex(geo.index)
-        vertexNormals(shape)
-        const difference=shape.attributes.normal.array
-        for(let i=0;i<difference.length;i++)difference[i]-=geo.attributes.normal.array[i]
-        return shape.attributes.normal
-      })
-      riderCache.set(key,motion(geo,tuck,planted))
-    } else riderCache.set(key,motion(geo,tuck));
-  }
+  if(!riderCache.has(key)&&!rush('rider '+key))complete(pilotShape(key,type,hero));
   return riderCache.get(key);
+}
+function* pilotShape(key,type,hero) {
+  const g=new Parts(hero);
+  if(hero)yield* buildRider(g,type);else rider(g,type);
+  yield;
+  const geo=yield* shadeModel(key,yield* g.assemble(),2.4);
+  yield;
+  const positions=geo.attributes.position.array,tuck=new Float32Array(positions.length);
+  for(let i=0;i<positions.length;i+=3){
+    const weight=THREE.MathUtils.smoothstep(positions[i+1],1.02,1.39);
+    tuck[i+1]=weight*(positions[i+2]-.147)*.18;
+    tuck[i+2]=-weight*(positions[i+1]-1.028)*.18;
+  }
+  if(hero){
+    yield;
+    const planted=new Float32Array(positions.length)
+    for(let i=g.bootStart;i<g.bootEnd;i+=3){
+      planted.set(g.plantOffset(i),i)
+    }
+    // Recompute the resting and tucked poses so specular highlights follow
+    // the rider's knees, seams and helmet through the transition.
+    const normals=[]
+    for(const offset of [tuck,planted]){
+      yield;
+      const shape=new THREE.BufferGeometry()
+      shape.setAttribute('position',new THREE.BufferAttribute(positions.map((x,i)=>x+offset[i]),3))
+      shape.setIndex(geo.index)
+      vertexNormals(shape)
+      const difference=shape.attributes.normal.array
+      for(let i=0;i<difference.length;i++)difference[i]-=geo.attributes.normal.array[i]
+      normals.push(shape.attributes.normal)
+    }
+    geo.morphAttributes.normal=normals
+    riderCache.set(key,motion(geo,tuck,planted))
+  } else riderCache.set(key,motion(geo,tuck));
 }
 
 // A two-link inverse kinematics solve pins the pedaler's shoes to the crank.
@@ -879,6 +898,50 @@ export function seatedFare(type,id,surface,source){
   return actor
 }
 
+function* assembly(key,type,body,hero) {
+  const bike=type==='bike',police=type==='police',van=type==='ambulance';
+  const g=new Parts(hero), headlights=new Parts(),brake=new Parts(), wheels=[], flash=[];
+  let fork,bar;
+  if(hero&&!bike)g.wheels=wheels;
+  if(bike&&hero)({fork,bar}=yield* sportBike(g,headlights,brake,wheels));
+  else if(bike) motorcycle(g,headlights,brake,body,wheels);
+  else if(type==='cng') yield* auto(g,headlights,brake);
+  else if(type==='bus') yield* busShell(g,headlights,brake,wheel);
+  else if(van){
+    flash.push(new Parts(),new Parts());
+    if(hero)g.panes=new Parts();
+    yield* ambulance(g,headlights,brake,body,flash,wheel)
+    if(hero)steeringWheel(g,.472,1.308,-1.727,.172,-.406)
+  }
+  else if(type==='rickshaw') pedalCab(g,brake);
+  else {
+    if(police) flash.push(new Parts(),new Parts());
+    if(hero){g.panes=new Parts();yield* sportsSedan(g,headlights,brake,body,police,flash,wheel)}else saloon(g,headlights,brake,body,police,flash);
+  }
+  yield;
+  const shape=yield* shadeModel(type+'-'+hero,yield* g.assemble(),type==='bus'?11:van?6.3:type==='sedan'||police?5.4:3.6);
+  yield;
+  const frame=g.pedals?crank(shape,g.pedals):shape,lights=headlights.pos.length?headlights.finish():null;
+  yield;
+  library.set(key,{
+    body:frame,lights,
+    rear:brake.finish(),windows:g.panes?.finish(),wheels,fork,bar,flash:flash.map(f=>f.finish())
+  });
+}
+const paintKey=(type,color,hero)=>type+'-'+(type==='bike'||type==='sedan'||type==='bus'?hero||type==='bus'?BODY:color:0)+'-'+hero;
+// Everything of a detailed traffic vehicle that all of its kind share. True
+// once creating one is quick, or when nothing would advance the work.
+export function prepareVehicle(type,urgent=false){
+  if(type==='cycle'||!underway())return true;
+  const key=paintKey(type,0,true),rider=type==='bike'&&'rider-rafi-true';
+  const crew=type==='bus'?3:type==='rickshaw'||type==='cng'||rider?null:0;
+  if(!library.has(key))ahead('vehicle '+key,()=>assembly(key,type,type==='police'?0x20556e:BODY,true),urgent);
+  else if(rider&&!riderCache.has(rider))ahead('rider '+rider,()=>pilotShape(rider,'rafi',true),urgent);
+  else if(crew!==null&&!driverCache.has(crew))ahead('driver '+crew,()=>wheelShape(crew),urgent);
+  else return true;
+  return false;
+}
+
 /** Local origin is the ground at the vehicle's center. Forward is -Z. */
 export function createVehicle(type,color,hero=false) {
   if(type==='cycle')return createCycleVehicle(Parts,heroMaterial(vehicleMaterial(),color??0x10ab77))
@@ -887,32 +950,8 @@ export function createVehicle(type,color,hero=false) {
   group.name='Dhaka '+type;
   const bike=type==='bike',police=type==='police',van=type==='ambulance';
   const body=police?0x20556e:hero||type==='bus'?BODY:color;
-  const key=type+'-'+(bike||type==='sedan'||type==='bus'?body:0)+'-'+hero;
-  if(!library.has(key)) {
-    const g=new Parts(hero), headlights=new Parts(),brake=new Parts(), wheels=[], flash=[];
-    let fork,bar;
-    if(hero&&!bike)g.wheels=wheels;
-    if(bike&&hero)({fork,bar}=sportBike(g,headlights,brake,wheels));
-    else if(bike) motorcycle(g,headlights,brake,body,wheels);
-    else if(type==='cng') auto(g,headlights,brake);
-    else if(type==='bus') busShell(g,headlights,brake,wheel);
-    else if(van){
-      flash.push(new Parts(),new Parts());
-      if(hero)g.panes=new Parts();
-      ambulance(g,headlights,brake,body,flash,wheel)
-      if(hero)steeringWheel(g,.472,1.308,-1.727,.172,-.406)
-    }
-    else if(type==='rickshaw') pedalCab(g,brake);
-    else {
-      if(police) flash.push(new Parts(),new Parts());
-      if(hero){g.panes=new Parts();sportsSedan(g,headlights,brake,body,police,flash,wheel)}else saloon(g,headlights,brake,body,police,flash);
-    }
-    const shape=shadeModel(type+'-'+hero,g.finish(),type==='bus'?11:van?6.3:type==='sedan'||police?5.4:3.6);
-    library.set(key,{
-      body:g.pedals?crank(shape,g.pedals):shape,lights:headlights.pos.length?headlights.finish():null,
-      rear:brake.finish(),windows:g.panes?.finish(),wheels,fork,bar,flash:flash.map(f=>f.finish())
-    });
-  }
+  const key=paintKey(type,color,hero);
+  if(!library.has(key)&&!rush('vehicle '+key))complete(assembly(key,type,body,hero));
   const geo=library.get(key);
   const sprung=hero?new THREE.Group():group;
   if(hero)group.add(sprung);

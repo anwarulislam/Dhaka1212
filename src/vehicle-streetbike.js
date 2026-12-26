@@ -283,19 +283,26 @@ function panels(g,lights,stop){
   rounded(g,'z',[[0,.576,.805,.094,.013],[0,.556,.889,.105,.022],[0,.503,.951,.102,.019],[0,.437,.966,.077,.011]],rubber,12,.46,2)
 }
 const seam=color(25,0x535357)
-export function sportBike(g,lights,stop,wheels){
+export function* sportBike(g,lights,stop,wheels){
   const Parts=g.constructor
   for(const z of [.709,-.708]){
     const wheel=new Parts(true)
     alloy(wheel,.315,z>0?.092:.063)
+    yield
     wheels.push({z,y:.315,r:.315,geom:wheel.finish()})
+    yield
   }
   const fork=new Parts(true)
   runningGear(fork)
+  yield
   powertrain(g)
+  yield
   panels(g,lights,stop)
+  yield
   steering(g,lights)
+  yield
   const bar=new Parts(true)
   handlebars(bar)
+  yield
   return {fork:fork.finish(),bar:bar.finish().translate(0,0,-stem)}
 }

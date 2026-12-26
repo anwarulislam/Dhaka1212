@@ -1,5 +1,6 @@
 import {headwear} from './human-uniforms.js'
 import {anatomy} from './human-anatomy.js'
+import {complete} from './build-ahead.js'
 import {PI,TAU,sin,cos,mix,sat,smooth,rng,shade,skin,hair,glass,metal,groom,cloth} from './human-geometry.js'
 
 // Coordinates in this module use millimetres relative to the eye line, +Z
@@ -72,7 +73,8 @@ const cast=[
   [ 1.4,  2.4,-1,-.8,  2.7,-1.8,-1.3,.76]
 ]
 
-export function addHead(b,look) {
+export const addHead=(b,look)=>complete(head(b,look))
+export function* head(b,look) {
   const {id,detail:hero,woman,large,tone,form,hairColor}=look
   const rand=rng(id*782+2781)
   const n=form+(hero?0:3)
@@ -96,6 +98,7 @@ export function addHead(b,look) {
   const k=b.p.length/3
   b.kind=skin
   for(let i=0;i<v.length;i+=4) {
+    if(i%3200===3196)yield
     const x=v[i]/100,y=v[i+1]/100,z=v[i+2]/100,a=Math.abs(x)
     const occlusion=v[i+3]/255
     const eye=gauss(a-eyeX,y,18,12),cheek=gauss(a-41,y+27,22,16)
@@ -168,7 +171,9 @@ export function addHead(b,look) {
     b.point(...point,clr,.5+x/190,10+(y+132)/236)
   }
   for(let i=0;i<f.length;i+=3)b.tri(k+f[i],k+f[i+1],k+f[i+2])
+  yield
   const depth=depthField(sculpted,f)
+  yield
   for(const s of [-1,1]){
     const ex=s*eyeX,ey=woman?-.48:-1.437
     if(hero){
@@ -194,6 +199,7 @@ export function addHead(b,look) {
         // radial fibres follow the globe independently of the waterline.
         b.point(...p([ex+x,ey+y,at(x,y)+.383+.135*(1-t*t)]),c,x/irisRadius,2+y/irisRadius)
       },true,true)
+      yield
       oval(ex-1.752,ey+1.573,radius+.48,.734,.726,.39,0xfff5d8,7)
       oval(ex+.75,ey+.824,radius+.495,.23,.24,.173,0xefceae,6)
       // Eyelids rotate around the eyeball centres independently of the head.
@@ -248,6 +254,7 @@ export function addHead(b,look) {
         line([x,y,z],[x+s*(.6+rand()*1.5),y+rand()*(woman?2.12:.98),z+(woman?3.2:1.63)*rand()],.204,0x2b1710,.036,3)
       }
       b.blend=null
+      yield
       // The outer fold stays on the socket through a blink.
       b.joint=2
       b.kind=skin
@@ -297,6 +304,7 @@ export function addHead(b,look) {
       })
     }
     b.joint=2
+    yield
   }
   look.oralStart=b.p.length/3
   // The dental arch stays in the skull, with its lower counterpart
@@ -330,11 +338,13 @@ export function addHead(b,look) {
     b.joint=2
   }
   look.oralEnd=b.p.length/3
+  yield
   if(hero&&style){
     b.kind=hair
     // Whiskers emerge directly from the skin surface, with longer hairs at
     // the chin. The underlying face retains its ambient beard shading.
     for(let j=0;j<(look.passer?2140:9200);j++){
+      if(j%700===699)yield
       const x=rand()*135-67.5,y=rand()*110-118,z=depth(x,y)
       const density=beard(x,y,z,style)
       if((Math.abs(x)<24&&y< -61&&y> -83)||z<-57||density<rand()*.978||density<.14||(y< -76&&z< -4))continue
@@ -353,6 +363,7 @@ export function addHead(b,look) {
     }
   }
   if(id===2||id===12){
+    yield
     b.kind=hair
     // The fuller beard follows the jaw and fills out at the chin.
     for(let k=0;k<930;k++){
@@ -386,6 +397,7 @@ export function addHead(b,look) {
         }
       }
     }
+    yield
     // Individually placed pigmentation, avoiding the lid and lip seams.
     // This seed is independent from the hair seed so the face stays the
     // same across a change of haircut.
@@ -466,11 +478,13 @@ export function addHead(b,look) {
   }
   b.kind=hair
   look.hairStart=b.p.length/3
-  hairstyle(b,look,rand,p,oval)
+  yield
+  yield* hairstyle(b,look,rand,p,oval)
+  yield
   if(look.uniform)headwear(b,id)
 }
 
-function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor:baseColor,style,tail,passer,senior},rand,p,oval){
+function* hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor:baseColor,style,tail,passer,senior},rand,p,oval){
   const hairColor=senior?0x534e4b:baseColor
   const loose=id===0&&!style,bun=woman&&!style&&id!==7&&id!==11,short=large||id===12||id===13||style===1
   const crop=!woman&&style===1,sweep=!woman&&style===2
@@ -521,6 +535,7 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor:baseColor,sty
       b.quad(p([mid[0]-w,mid[1],mid[2]]),p([mid[0]+w,mid[1],mid[2]]),p(tip),p(tip),tint)
     }
   }
+  yield
   oval(0,107,base,29,11,34,hairColor,hero?17:8)
   if(id===12){
     b.kind=cloth
@@ -597,6 +612,7 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor:baseColor,sty
   // a textured crown. A longer side part is built as separate swept locks.
   if(crop){
     for(let j=0;j<516;j++){
+      if(j%40===39)yield
       const u=rand(),v=.02+.916*rand(),length=.07+.13*rand(),pts=[]
       for(let i=0;i<=4;i++){
         const t=i/4
@@ -608,6 +624,7 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor:baseColor,sty
   }
   if(sweep){
     for(let j=0;j<369;j++){
+      if(j%40===39)yield
       const f=rand(),r=rand(),pts=[],side=j<288?1:-1
       for(let i=0;i<=16;i++){
         const t=i/16,h=sin(t*PI),a=-.77+side*(side>0?2.75:1.41)*t+.06*r
@@ -631,6 +648,7 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor:baseColor,sty
     }
     b.grid(82,18,(u,t)=>b.point(...p(lock(u,t,-3)),shade(hairColor,.95+rand()*.21),2*u,t))
     for(let j=0;j<245;j++){
+      if(j%40===39)yield
       const u=rand(),r=rand()*5,pts=[]
       for(let i=0;i<=16;i++)pts.push(lock(u+.006*sin(i*.43+3*r),i/16,r))
       bundle(pts,.37+rand()*3.79,tint())
@@ -647,6 +665,7 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor:baseColor,sty
     b.blend=(_,y)=>[tail[1],smooth(1.53,1.416,y)]
     b.grid(34,19,(u,t)=>b.point(...p(path(u,t,-2)),hairColor,u,t),true)
     for(let j=0;j<148;j++){
+      if(j%40===39)yield
       const u=rand(),pts=[],r=rand()*5
       for(let i=0;i<=15;i++)pts.push(path(u+.015*sin(i*.64+r),i/15,r))
       bundle(pts,.31+rand()*3.47,tint())
@@ -658,6 +677,7 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor:baseColor,sty
     b.joint=2
   }
   for(let j=0;j<(passer?52:woman?218:267);j++){
+    if(j%40===39)yield
     const u=rand(),a=u*TAU,phase=rand()*TAU
     const width=(.31+rand()**1.42*5.242)*(short?.763:1)
     const pts=[]
@@ -674,6 +694,7 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor:baseColor,sty
   // Sweep from the temple to the back, layering a side part above the
   // hairline. Rafi has looser curls, Nila tucks hers into a twisted bun.
   for(let j=0;j<(passer?44:loose?221:139);j++){
+    if(j%40===39)yield
     const side=rand()>.372?1:-1,h=rand(),r=rand(),pts=[]
     const width=.28+rand()**2*(loose?5.54:4.7)
     for(let i=0;i<=16;i++){
@@ -692,6 +713,7 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor:baseColor,sty
     const s=id===13||id===7?-1:1
     const long=id===11
     for(let j=0;j<(long?121:57);j++){
+      if(j%40===39)yield
       const strand=rand(),phase=rand()*TAU,points=[]
       const length=long?136+strand*56:38+strand*34
       for(let i=0;i<=19;i++){
@@ -708,6 +730,7 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor:baseColor,sty
     // Layer hair over the forehead asymmetrically. Separate waves keep
     // the silhouette broken underneath the side part.
     for(let j=0;j<113;j++){
+      if(j%40===39)yield
       const r=rand(),v=rand(),points=[],curl=id===0,side=id===7?1:-1
       for(let i=0;i<17;i++){
         const t=i/16,fall=(curl?31:17)*sin(PI*t)**1.17
@@ -720,6 +743,7 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor:baseColor,sty
   }
   if(bun){
     for(let j=0;j<111;j++){
+      if(j%40===39)yield
       const a=TAU*rand(),pts=[],r=35+rand()*14
       for(let i=0;i<=13;i++){
         const theta=a+i*.129,q=sin(i*PI/13)
@@ -731,6 +755,7 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor:baseColor,sty
   }
   if(loose||woman){
     for(let j=0;j<41;j++){
+      if(j%40===39)yield
       const sign=j<29?1:-1,r=rand(),pts=[]
       for(let i=0;i<17;i++){
         const t=i/16,a=sign*(t*1.637+r*.21)-.136
@@ -745,6 +770,7 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor:baseColor,sty
   if(loose){
     // Separate thin curls above the brow. Each has its own wave amplitude.
     for(let j=0;j<56;j++){
+      if(j%40===39)yield
       const pts=[],r=rand(),q=rand()
       for(let i=0;i<14;i++){
         const t=i/13,h=sin(PI*t)
@@ -757,6 +783,7 @@ function hairstyle(b,{id,detail:hero,uniform,woman,large,hairColor:baseColor,sty
     }
     // Loose swept waves gather into a quiff and then fall at the temple.
     for(let j=0;j<194;j++){
+      if(j%40===39)yield
       const pts=[],r=rand(),q=rand()
       const thin=j<72
       for(let i=0;i<=16;i++){

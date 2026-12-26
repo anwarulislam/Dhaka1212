@@ -22,6 +22,9 @@ export function portraitSet(names){
   return any?set:null
 }
 
+// Files that ship but have not settled yet, one way or the other.
+export const portraitPending=names=>typeof document!=='undefined'&&names.some(name=>shipped.has(name)&&!packs.has(name))
+
 const un=v=>(v>>>1)^-(v&1)
 function decode(buffer){
   const bytes=new Uint8Array(buffer),size=new DataView(buffer).getUint32(0,true)

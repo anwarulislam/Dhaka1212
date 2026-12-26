@@ -289,14 +289,22 @@ function doorLeaf(g){
 }
 
 let cabinParts
-export function busShell(g,lamps,stop,wheel){
+export function* busShell(g,lamps,stop,wheel){
   if(g.hero)g.panes=new g.constructor()
   undercarriage(g,wheel)
+  yield
   endClips(g,lamps,stop)
+  yield
   roofAndGlass(g,lamps)
   if(g.hero){
+    yield
     cabin(g,lamps)
-    if(!cabinParts)cabinParts={leaf:doorLeaf(new g.constructor()),seats:seatRows(new g.constructor())}
+    yield
+    if(!cabinParts){
+      const leaf=doorLeaf(new g.constructor())
+      yield
+      cabinParts={leaf,seats:seatRows(new g.constructor())}
+    }
   }
 }
 

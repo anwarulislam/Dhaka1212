@@ -1,0 +1,152 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {ahead,complete,rush,underway,waiting,work} from '../src/build-ahead.js'
+import {createWalker} from '../src/streetlife-people.js'
+import {createVehicle,prepareVehicle} from '../src/vehicles.js'
+import {updatePeopleDetail} from '../src/people-detail.js'
+import {installPortrait} from '../src/portrait-art.js'
+import {portraitPacks} from '../src/portrait-packs.js'
+
+const pen=new Proxy({},{get:(o,k)=>k in o?o[k]:/^create/.test(k)?()=>({addColorStop(){}}):()=>{},set:(o,k,v)=>(o[k]=v,true)})
+// Frames are being drawn, but no time is left in them: one step each.
+const tick=()=>work(0,0)
+const canvas=t=>{globalThis.document={createElement:()=>({getContext:()=>pen})};t.after(()=>{delete globalThis.document})}
+const arrays=geo=>[...Object.values(geo.attributes),geo.index,...Object.values(geo.morphAttributes).flat()].map(a=>a.array)
+function until(ready,limit=400){
+  let frames=0
+  while(!ready()){assert.ok(++frames<limit,'still not ready');tick()}
+  return frames
+}
+
+test('work advances the pressing job first, finishes on demand and forgets what nobody asks for',()=>{
+  const log=[],job=name=>function*(){for(let i=0;i<3;i++){log.push(name+i);yield}log.push(name+'!')}
+  tick();assert.equal(underway(),true)
+  ahead('a',job('a'));ahead('b',job('b'))
+  tick();ahead('b',job('x'),true);tick()
+  assert.deepEqual(log,['a0','b0'])
+  assert.equal(rush('b'),true)
+  assert.deepEqual(log,['a0','b0','b1','b2','b!'])
+  assert.equal(rush('b'),false)
+  for(let i=0;i<5;i++)tick()
+  assert.equal(log.at(-1),'a!');assert.equal(waiting(),0)
+  const never=[]
+  ahead('late',function*(){for(;;){never.push(1);yield}})
+  for(let i=0;i<140;i++)tick()
+  assert.equal(waiting(),0);assert.ok(never.length<=91)
+  // Errors surface, and the job does not stay to repeat them every frame.
+  ahead('broken',function*(){yield;throw Error('no such mesh')})
+  tick();assert.throws(tick,/no such mesh/);assert.equal(waiting(),0)
+  assert.equal(complete((function*(){yield;return 9})()),9)
+})
+
+test('a close body made in slices is byte for byte the one made at once',()=>{
+  const direct=createWalker(5);direct.userData.detail(true)
+  // The same mesh again under the campus key, whose garment differs, so
+  // compare two fresh keys: one built at once and one in slices.
+  const twin=createWalker(9),street=twin.children[0].geometry
+  tick()
+  assert.ok(until(()=>twin.userData.prepare())>30)
+  assert.equal(twin.children[0].geometry,street,'nobody changes before they are asked to')
+  twin.userData.detail(true)
+  const sliced=arrays(twin.children[0].geometry).map(a=>a.slice())
+  assert.notEqual(twin.children[0].geometry,street)
+  return import('../src/streetlife-people.js?whole').then(({createWalker})=>{
+    const whole=createWalker(9);whole.userData.detail(true)
+    assert.deepEqual(arrays(whole.children[0].geometry),sliced)
+  })
+})
+
+test('detail that is needed at once completes a half-made body instead of starting over',()=>{
+  const a=createWalker(10),b=createWalker(10)
+  tick();a.userData.prepare();tick();tick()
+  assert.equal(waiting(),1)
+  b.userData.detail(true)
+  assert.equal(waiting(),0)
+  a.userData.detail(true)
+  assert.equal(a.children[0].geometry,b.children[0].geometry)
+})
+
+test('somebody walking up is ready on arrival, and a sudden neighbour waits a few frames at most',()=>{
+  const at={x:0,z:0},person=(x,z,ready)=>{
+    const calls=[]
+    return {detail:false,portrait:false,calls,body:{visible:true,position:{x,z},userData:{detail:on=>calls.push(on),prepare:urgent=>{calls.push(urgent?'now':'soon');return ready()}}}}
+  }
+  let made=0
+  const walker=person(6,0,()=>++made>20),passing=person(6,5,()=>true),still=person(3.5,0,()=>true)
+  let frames=0
+  while(!walker.detail&&frames<400){
+    walker.body.position.x-=1.4/60;passing.body.position.x-=1.4/60
+    updatePeopleDetail([walker,passing,still],at,'High');frames++
+  }
+  assert.ok(Math.abs(walker.body.position.x-2.92)<.03,'arrives sharp at the usual distance')
+  assert.deepEqual(passing.calls,[]);assert.deepEqual(still.calls,[])
+  assert.equal(walker.calls.at(-1),true)
+  const sudden=person(1,0,()=>false)
+  for(let i=0;i<24;i++)updatePeopleDetail([sudden],at,'High')
+  assert.equal(sudden.detail,false)
+  updatePeopleDetail([sudden],at,'High')
+  assert.equal(sudden.detail,true)
+  const quick=person(1,0,()=>false)
+  updatePeopleDetail([quick],at,'Performance')
+  assert.deepEqual(quick.calls,[])
+})
+
+test('every near vehicle prepared in slices equals the one built at once, and is quick to create',async t=>{
+  canvas(t)
+  const {createVehicle:whole}=await import('../src/vehicles.js?whole')
+  const shape=v=>{const list=[];v.traverse(o=>{if(o.isMesh)list.push(...arrays(o.geometry))});return list}
+  for(const type of ['cng','bus','bike','sedan','police','rickshaw','ambulance']){
+    tick()
+    assert.ok(until(()=>prepareVehicle(type))>12,type+' is made in small steps')
+    assert.deepEqual(shape(createVehicle(type,0x2a597d,true)),shape(whole(type,0x2a597d,true)),type)
+  }
+})
+
+test('art that lands on the street replaces a body in slices and frees the old one once',async t=>{
+  const people=[createWalker(11),createWalker(11)]
+  for(const p of people)p.userData.detail(true)
+  const old=people[0].children[0].geometry
+  let freed=0
+  old.addEventListener('dispose',()=>freed++)
+  for(const name of portraitPacks.filter(n=>!/^face-(?!11$)/.test(n))){
+    const file=readFileSync(new URL('../public/art/portraits/'+name+'.bin',import.meta.url))
+    await installPortrait(name,file.buffer.slice(file.byteOffset,file.byteOffset+file.length))
+  }
+  let frames=0
+  while(people.some(p=>p.children[0].geometry===old)){
+    assert.ok(++frames<120)
+    tick();people.forEach(p=>p.userData.idle(frames/60))
+    if(frames===3)assert.equal(people[0].children[0].geometry,old,'the old look stays meanwhile')
+  }
+  assert.ok(frames>10)
+  assert.equal(people[0].children[0].geometry,people[1].children[0].geometry)
+  assert.equal(freed,1)
+})
+
+test('builds that take turns in any order, with others made in between, stay exact',async t=>{
+  canvas(t)
+  const fresh=await Promise.all(['vehicles','streetlife-people'].map(f=>import('../src/'+f+'.js?turns')))
+  const plain=await Promise.all(['vehicles','streetlife-people'].map(f=>import('../src/'+f+'.js?plain')))
+  const types=['cng','bus','bike','sedan','police','rickshaw','ambulance'],ids=[3,5,7,9,12]
+  let seed=9
+  const pick=n=>(seed=Math.imul(seed,1664525)+1013904223>>>0)%n
+  const walkers=ids.map(id=>fresh[1].createWalker(id))
+  let asks=[...types.map(type=>[type,urgent=>fresh[0].prepareVehicle(type,urgent)]),...walkers.map((w,i)=>['person '+ids[i],urgent=>w.userData.prepare(urgent)])]
+  tick()
+  for(let frames=0;asks.length;frames++){
+    assert.ok(frames<4000)
+    const turn=pick(asks.length)
+    asks=asks.filter(([,ask],i)=>!ask(i===turn))
+    tick()
+    // Somebody else is needed at once, right in the middle of it all.
+    if(frames===40)fresh[0].createVehicle('sedan',0x2a597d,true)
+    if(frames===90)walkers[2].userData.detail(true)
+  }
+  const shape=v=>{const list=[];v.traverse(o=>{if(o.isMesh)list.push(...arrays(o.geometry))});return list}
+  for(const type of types)assert.deepEqual(shape(fresh[0].createVehicle(type,0x2a597d,true)),shape(plain[0].createVehicle(type,0x2a597d,true)),type)
+  for(const [i,id] of ids.entries()){
+    const whole=plain[1].createWalker(id);whole.userData.detail(true);walkers[i].userData.detail(true)
+    assert.deepEqual(shape(walkers[i]),shape(whole),'person '+id)
+  }
+})

@@ -86,8 +86,9 @@ function hull(g,paint,wheel){
   }
 }
 
-export function ambulance(g,lights,brake,paint,flash,wheel){
+export function* ambulance(g,lights,brake,paint,flash,wheel){
   hull(g,paint,wheel)
+  yield
   // Behind the cab, pressed steel gives way to a raised fibreglass roof cap.
   rounded(g,'y',[[0,1.062,.901,.958,1.626],[0,1.215,.896,.957,1.637],
     [0,1.97,.896,.897,1.631],[0,2.105,.896,.89,1.624]],paint,32,.205,2)
@@ -99,6 +100,7 @@ export function ambulance(g,lights,brake,paint,flash,wheel){
   g.box(0,.77,-1.36,1.58,.13,1.64,black)
   g.box(0,1.35,-.786,1.52,.94,.051,dark)
   for(const s of sides){
+    yield
     const side=(rows,c)=>panel(g,s,rows,c)
     const mirror=points=>mirrored(points,s)
     // A-pillars continue down to the mirrors. The glass is transparent

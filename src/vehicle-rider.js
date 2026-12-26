@@ -314,7 +314,7 @@ function clothing(g,nila,babu,service){
     g.oval(.021,1.439,-.003,.056,.059,.067,color(23,0x191614),16,8)
   }
 }
-export function buildRider(g,persona){
+export function* buildRider(g,persona){
   const nila=persona==='nila',babu=persona==='babu'
   const jeans=color(24,nila?0x212c2b:babu?0x1b1b20:0x314761)
   rounded(g,'y',[[0,.792,.162,.127,.091],[0,.855,.181,.17,.137],[0,.927,.166,.172,.151],[0,.992,.129,.152,.132]],jeans,24,.74)
@@ -322,8 +322,11 @@ export function buildRider(g,persona){
   trousers(g,-1,nila,babu)
   g.bootEnd=g.pos.length
   trousers(g,1,nila,babu)
+  yield
   clothing(g,nila,babu,persona==='cholo')
+  yield
   for(let s of sides)sleeve(g,s,nila,babu)
+  yield
   g.rod([0,1.376,-.152],[0,1.494,-.181],.078,leather,18)
   helmet(g,persona)
 }

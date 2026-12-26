@@ -12,11 +12,12 @@ import {limbFall} from './actor-fall.js'
 import {freedomPose} from './freedom-motion.js'
 import {rigFace,skinFace,relaxFace,speak} from './human-expression.js'
 import {gaitClock,gaitFeet,guardFeet,dismount} from './locomotion.js'
-import {addHead} from './human-head.js'
-import {addPortrait,faceOf} from './portrait-face.js'
-import {portraitPieces,portraitSet,portraitVersion,wantPortrait,wakePortraits} from './portrait-art.js'
+import {head} from './human-head.js'
+import {portraitHead,faceOf} from './portrait-face.js'
+import {portraitPending,portraitPieces,portraitSet,portraitVersion,wantPortrait,wakePortraits} from './portrait-art.js'
+import {ahead,complete,rush,underway} from './build-ahead.js'
 import {dress} from './human-uniforms.js'
-import {addClothes} from './human-wardrobe.js'
+import {addClothes,clothes} from './human-wardrobe.js'
 
 const shirts=[0x302c2a,0xdbc9aa,0x1b4033,0xe1b171,0x275871,0xebe1c6,0xb35636,0x15665f,0xd69835,0x46517c,0x207452,0x893963,0xede5cd,0x39738e]
 // The pigment of each sculpted face, so hands match. The last two are the
@@ -33,7 +34,7 @@ function appearance(id,portrait){
     scale:woman?.953:large?1.031:1.003}
 }
 
-function body(id,portrait,campus=false,close=false,style=0,senior=false) {
+function* body(id,portrait,campus=false,close=false,style=0,senior=false) {
   const look=dress(appearance(id,portrait)),b=new HumanMesh(look.detail)
   if(campus){
     // A neutral garment carries each individual's dye across the two LODs.
@@ -90,12 +91,15 @@ function body(id,portrait,campus=false,close=false,style=0,senior=false) {
   }
   if(close){look.detail=true;look.passer=!campus;look.closeClothes=true;b.hero=true}
   const art=look.art=sculpture(look)
-  addClothes(b,look,sides)
+  yield* clothes(b,look,sides)
+  yield
   b.joint=2;b.blend=null
   const faceStart=b.p.length/3,faceIndex=b.i.length
-  if(art?.face){look.faceBase=faceStart;addPortrait(b,look,art.face)}
-  else addHead(b,look)
-  const geo=b.geometry()
+  if(art?.face){look.faceBase=faceStart;yield* portraitHead(b,look,art.face)}
+  else yield* head(b,look)
+  yield
+  const geo=yield* b.assemble()
+  yield
   geo.userData.headStart=faceStart
   // Close bodies need their art at once, named people a little before that.
   if((look.detail||campus)&&!art)geo.userData.want=far=>{
@@ -105,7 +109,9 @@ function body(id,portrait,campus=false,close=false,style=0,senior=false) {
     return true
   }
   fingers(geo,sides,look)
+  yield
   skinFace(geo,look,faceStart)
+  yield
   const baked=art?.face?null:shadows[id]
   if(baked){
     const ao=atob(baked),rgb=geo.attributes.color
@@ -162,14 +168,24 @@ const sculpture=look=>look.detail?portraitSet(pieces(look)):null
 const approach=9,apart=(a,b)=>Math.hypot(a[12]-b[12],a[13]-b[13],a[14]-b[14])
 const wantArt=(look,urgency)=>{for(const name of pieces(look))wantPortrait(name,urgency)}
 const outdated=({art,look})=>!art&&!!sculpture(look)
-function person(key,make){
+function store(key,next){
   const have=cache.get(key)
-  if(have&&!(outdated(have)&&claim()))return have
-  const next=make()
   cache.set(key,next)
   if(have)retire(have.geo)
   return next
 }
+// On the street a new sculpt is made a little per frame while everybody keeps
+// the look they have. Where no frames advance that work, it is made at once.
+function person(key,make){
+  const have=cache.get(key)
+  if(have){
+    if(!outdated(have))return have
+    if(underway()){ahead(key,()=>draft(key,make));return have}
+    if(!claim())return have
+  }
+  return rush(key)?cache.get(key):store(key,complete(make()))
+}
+function* draft(key,make){store(key,yield* make())}
 
 // Meshes are shared, and riders borrow them from walkers. Count who wears
 // each one, so a replaced mesh leaves the GPU with its last wearer.
@@ -617,8 +633,21 @@ export function createWalker(index=0,{portrait=false,campus=false,senior=false}=
       group.userData.cut=[1,2,3].includes(cut)?cut:0
       group.userData.setEmbroidery(group.userData.embroidery)
     }
+    // Get the close body ready while somebody walks up. True once switching
+    // costs nothing, or when there is no better moment to wait for.
+    const closeKey=(campus?'close':'passer')+index+faceSuffix
+    let patience=0
+    if(!portrait)group.userData.prepare=urgent=>{
+      if(cache.has(closeKey)||!underway())return true
+      wantArt(look,1)
+      // Give the art a moment, so the body is made once and not twice.
+      if(portraitPending(pieces(look))&&patience++<40)return false
+      ahead(closeKey,()=>draft(closeKey,near),urgent)
+      return false
+    }
     if(!portrait)group.userData.detail=close=>{
-      base=close?(campus?'close':'passer')+index+faceSuffix:key
+      patience=0
+      base=close?closeKey:key
       shape=close?near:make
       sculpted=close
       if(close)wantArt(look,1)

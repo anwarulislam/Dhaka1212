@@ -5,6 +5,7 @@ import {courier,streetwear} from './human-gear.js'
 import {addNeck} from './portrait-face.js'
 import {garment as drapeGarment,orna,trousers as drapeTrousers,hand as sculptedHand,feet,refit,resleeve,garmentOf,has,blend,bareArm,plainFeet} from './portrait-wear.js'
 import { anatomy } from './human-anatomy.js'
+import {complete} from './build-ahead.js'
 import { PI,TAU,sin,cos,sat,smooth,mix,shade,skin,metal,glass,cloth,print,leather,jamdani,khadi,check,denim } from './human-geometry.js'
 
 const black=0x171719,ink=0x272626,brass=0xd7ab62,bronze=0x896540,stitch=0x685542,ivory=0xe8dac0
@@ -260,7 +261,7 @@ const outline={
     [[.52,.205,.127,.166],[.74,.192,.12,.152],[.85,.187,.117,.145],[.93,.172,.118,.127],[1,.152,.114,.115],[1.08,.143,.116,.107],[1.2,.147,.137,.105],[1.28,.152,.138,.104],...top([.172,.199,.119],.108,.09)],
     [[.52,.221,.156,.182],[.74,.214,.15,.165],[.86,.207,.147,.157],[.95,.198,.155,.15],[1.05,.193,.157,.138],[1.2,.2,.158,.136],[1.28,.196,.154,.134],...top([.212,.246,.164],.133,.117)]]
 }
-function torso(b,look) {
+function* torso(b,look) {
   const {hero,woman,large,w,id,shirt,tone,cut}=look
   const rider=!cut&&id===0,resort=!cut&&id===2,long=cut||woman||id===12
   const far=!look.detail&&outline[long?'long':'shirt'][look.form]
@@ -300,7 +301,8 @@ function torso(b,look) {
   const edge=(s,y,offset)=>at((opening(y)+offset)*s,y,.009)
   if(look.wear){
     look.fitKey=[look.form,cut||0,id===12&&!cut,rider,resort,''].join()
-    look.fit=refit(look,look.wear,at,look.fitKey)
+    look.fit=yield* refit(look,look.wear,at,look.fitKey)
+    yield
   }
   b.kind=skin
   // Collar transition, continuing the anatomical neck under the neckline.
@@ -318,6 +320,7 @@ function torso(b,look) {
     b.point(sin(a)*(rx+bulge),y,oz-.012-cos(a)*(rz+bulge),shade(tone,light))
   },true)
   b.blend=null
+  yield
   if(look.wear)b.fit=look.fit.move
   if(resort&&!(look.wear&&look.art?.face)||rider&&!look.wear){
     b.kind=rider?cloth:skin
@@ -367,6 +370,7 @@ function torso(b,look) {
     b.point(...pos,shade(color,q),u*(cut?3:resort?3:patterned?2:4),y*(cut?2.4:resort?2.9:patterned?1.54:3.1))
   })
   b.dye=false
+  yield
   b.blend=null;b.joint=1
   if(rider)jacketDetails(b,draped?look.fit.edge:edge,at,draped&&look.fit)
   if(resort)resortDetails(b,at,draped&&look.fit)
@@ -381,10 +385,12 @@ function torso(b,look) {
       b.point(...pos,v===0||v===1?(cut?look.edge:0x825d37):(cut?look.trim:0xc9a364))
     })
   }
+  yield
   b.blend=null;b.joint=1
   if(!hero&&!look.uniform&&!cut)streetwear(b,look,at)
   if(look.uniform)uniform(b,look,at)
   b.fit=null
+  yield
   if(woman&&!look.uniform){
     if(draped)scarf(b,look,draped)
     else dupatta(b,look)
@@ -614,7 +620,8 @@ function trousers(b,look,s,hip,knee,ankle){
   }
 }
 
-export function addClothes(b,look,sides) {
+export const addClothes=(b,look,sides)=>complete(clothes(b,look,sides))
+export function* clothes(b,look,sides) {
   if(look.cut)look=cutCloth(look)
   const {pants,w,art,id,cut}=look
   look={...look,sides}
@@ -628,9 +635,12 @@ export function addClothes(b,look,sides) {
   if(look.legs)drapeTrousers(b,look,look.legs,{colour:pants,kind:b.kind,hem:cut?look.hem:look.woman?.545:id===12?.52:0})
   else b.loft(0,0,0,[[.75,0,0],[.774,.101*w,.059,.006],[.826,.131*w,.094,.013],[.868,.164*w,.108,.012],[.964,.156*w,.09],[.98,0,0]],pants,look.hero?24:10)
   b.joint=1
-  torso(b,look)
+  yield
+  yield* torso(b,look)
   for(const p of sides){
+    yield
     trousers(b,look,p.s,p.leg,p.knee,p.ankle)
+    yield
     arm(b,look,p.s,p.arm,p.elbow,p.wrist)
   }
 }

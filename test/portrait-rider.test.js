@@ -32,7 +32,7 @@ test('a rider takes late art from a hidden player without animating the on-foot 
   const queue=[]
   globalThis.requestAnimationFrame=f=>queue.push(f)
   t.after(()=>{delete globalThis.requestAnimationFrame})
-  const builds=t.mock.method(HumanMesh.prototype,'geometry')
+  const builds=t.mock.method(HumanMesh.prototype,'assemble')
   // The only on-foot tick while driving is weather. Only the seat is posed.
   for(let i=0;i<180;i++){
     for(const callback of queue.splice(0))callback()

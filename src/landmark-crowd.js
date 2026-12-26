@@ -83,7 +83,7 @@ function newActor(g,person,identity){
   const walker=!person.host&&role!=='seller'&&(seed%9<5||role==='medic')
   const path=walker&&pathFor(g,person,seed)
   const live={x:person.x,y:person.y||0,z:person.z}
-  return {actor,identity,gear,live,path,key,offset:(seed%1903)/73,detail:false,at:0,dir:1,
+  return {actor,identity,gear,live,path,key,offset:(seed%1903)/73,detail:false,held:0,at:0,dir:1,
     elapsed:0,moved:0,pace:0,rest:(seed%28)*.1,talk:0,wet:0,read:0}
 }
 function visible(g,person,seed){
@@ -182,7 +182,12 @@ export function createCampusCrowd(g,scene){
       actor.position.set(live.x,live.y,live.z)
       const close=!!who||distance<(low?3.1:5.1)+(state.detail?.8:0)&&detailed<(low?1:3)
       if(close)detailed++
-      if(close!==state.detail&&(!changed||!close)){
+      // Make the close body while the visitor is still a few steps away. A
+      // conversation cannot wait for it, an arrival can for a few frames.
+      if(!close&&distance<(low?5.3:7.9)&&detailed<(low?1:3))actor.userData.prepare?.()
+      if(!close)state.held=0
+      const wait=close&&!state.detail&&!who&&actor.userData.prepare?.(true)===false&&++state.held<=24
+      if(close!==state.detail&&!wait&&(!changed||!close)){
         state.detail=close
         actor.userData.detail(close)
         if(close)changed=true
