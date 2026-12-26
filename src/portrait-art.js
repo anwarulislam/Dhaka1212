@@ -91,13 +91,13 @@ export async function installPortrait(name,data){
   return parts
 }
 
-const quiet=()=>new Promise(done=>typeof requestIdleCallback==='function'?requestIdleCallback(done,{timeout:1200}):setTimeout(done,60))
+const quiet=timeout=>new Promise(done=>typeof requestIdleCallback==='function'?requestIdleCallback(done,{timeout}):setTimeout(done,60))
 async function drain(){
   while(waiting.size){
     // Whoever is being looked at goes first.
-    const [name]=[...waiting].reduce((a,b)=>b[1]>a[1]?b:a)
+    const [name,urgency]=[...waiting].reduce((a,b)=>b[1]>a[1]?b:a)
     waiting.delete(name);sent.add(name)
-    await quiet()
+    await quiet(urgency?150:1200)
     try{
       const res=await fetch(assetUrl('art/portraits/'+name+'.bin'),{priority:'low'})
       if(!res.ok)throw Error('HTTP '+res.status)

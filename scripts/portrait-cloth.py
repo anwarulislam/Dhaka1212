@@ -303,7 +303,13 @@ def cut_uv(f, corner, period=None):
             if q not in key: key[q] = len(back); back.append(q[0]); U.append(uv[i, c])
             F[i, c] = key[q]
     return np.array(back), F, np.array(U)
+def upright(p, f, n):
+    """In a tight fold the nearest cloth may be the next layer, facing the other way. Trust the thinned surface there."""
+    c = np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]]); own = np.zeros_like(p)
+    for j in range(3): np.add.at(own, f[:, j], c)
+    own = unit(own); wrong = (own * n).sum(1) < .3; return np.where(wrong[:, None] & (abs(own).sum(1) > .5)[:, None], own, n)
 def store(pack, part, p, f, n, uv, joint='body', kind='cloth', **attrs):
+    n = upright(p, f, n)
     ob = k.make(f'{pack} {part}', p, f); ob['pack'] = pack; ob['part'] = part; ob['kind'] = kind; ob['joint'] = joint
     for i, a in enumerate(('nx', 'ny', 'nz')): k.attribute(ob, a, n[:, i])
     if uv is not None: k.attribute(ob, 'u', uv[:, 0]); k.attribute(ob, 'v', uv[:, 1])
@@ -363,7 +369,7 @@ def finish_orna(g, under, pack, part, budget, joint='body', edge=.045, soft=0):
     e = np.zeros(len(q)); e[np.unique(border(q, t))] = 1; e = k.relax(e, t, 2, .6); tp, tf, _ = thin(q, t, n, budget, np.clip(e * .45, 0, 1)); U = sample(q, t, tp, uv)
     d = np.minimum(np.minimum(U[:, 1], 1 - U[:, 1]) * .62, np.minimum(U[:, 0], 1 - U[:, 0]) * g['length']) - edge * .62; blockers = [k.tree(q, t)] + [k.tree(*x) for x in under]
     for name, bp, bf in (('', *clip(tp, tf, d, snap=.2)), ('border', *clip(tp, tf, -d, snap=.2))):
-        U, nn = sample(q, t, bp, uv, n); nn = unit(nn); store(pack, part + ('-' + name if name else ''), bp, bf, nn, np.stack([U[:, 1] * 2., U[:, 0] * g['length'] * 3.2], 1), joint, shade=light(bp, nn, blockers, .05, .012, True)); print('PART', pack, part, name or 'main', len(bf), len(bp), flush=True)
+        U, nn = sample(q, t, bp, uv, n); nn = upright(bp, bf, unit(nn)); store(pack, part + ('-' + name if name else ''), bp, bf, nn, np.stack([U[:, 1] * 2., U[:, 0] * g['length'] * 3.2], 1), joint, shade=light(bp, nn, blockers, .05, .012, True)); print('PART', pack, part, name or 'main', len(bf), len(bp), flush=True)
 
 # Store --------------------------------------------------------------------
 import os

@@ -97,7 +97,8 @@ function body(id,portrait,campus=false,close=false,style=0,senior=false) {
   else addHead(b,look)
   const geo=b.geometry()
   geo.userData.headStart=faceStart
-  if(look.detail&&!art)geo.userData.want=()=>wantArt(look)
+  // Close bodies need their art at once, named people a little before that.
+  if((look.detail||campus)&&!art)geo.userData.want=far=>(look.detail||far<approach)&&(wantArt(look),true)
   fingers(geo,sides,look)
   skinFace(geo,look,faceStart)
   const baked=art?.face?null:shadows[id]
@@ -153,6 +154,8 @@ function claim(){
 const pieces=look=>['face-'+faceOf(look),'limb','wear-'+['man','woman','large'][look.form],
   ...look.hero&&!look.woman?['wear-'+(look.id?'babu':'rafi')]:[]]
 const sculpture=look=>look.detail?portraitSet(pieces(look)):null
+// Metres from the camera at which a named person's files are sent for.
+const approach=9,apart=(a,b)=>Math.hypot(a[12]-b[12],a[13]-b[13],a[14]-b[14])
 const wantArt=(look,urgency)=>{for(const name of pieces(look))wantPortrait(name,urgency)}
 const outdated=({art,look})=>!art&&!!sculpture(look)
 function person(key,make){
@@ -518,9 +521,9 @@ export function createWalker(index=0,{portrait=false,campus=false,senior=false}=
   // The first time a body is drawn it sends for its art. A playable character
   // nobody has chosen costs no download, and a rider in borrowed clothes asks
   // for the person they were borrowed from.
-  mesh.onBeforeRender=()=>{
+  mesh.onBeforeRender=(renderer,scene,camera)=>{
     const {userData}=mesh.geometry
-    if(userData.want){userData.want();userData.want=null}
+    if(userData.want?.(camera?apart(mesh.matrixWorld.elements,camera.matrixWorld.elements):0))userData.want=null
   }
   group.userData.eyeHeight=(look.woman?1.61:1.617)*look.scale
   const presence=actorPresence(group,mesh,joints,look)

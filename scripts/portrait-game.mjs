@@ -1,17 +1,18 @@
 // The cast inside the running game, before and after, from the same place with
 // the same light, camera, calendar, random stream and number of steps.
 //   node scripts/portrait-game.mjs views [names,comma,separated]
+//   Add --blocked to see the game without any of the files.
 //   node scripts/portrait-game.mjs perf [Performance|High|Ultra]
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {gpu,serve,launch,useBaseline} from './portrait-page.mjs'
 
-const [mode='views',option]=process.argv.slice(2),dir='tmp/portrait/game'
+const args=process.argv.slice(2),blocked=args.includes('--blocked'),[mode='views',option]=args.filter(a=>!a.startsWith('--')),dir='tmp/portrait/game'
 mkdirSync(dir,{recursive:true})
 
 async function open(browser,url,{baseline,quality='High',width=960,height=640}){
   const context=await browser.newContext({viewport:{width,height}}),page=await context.newPage(),errors=[],packs=[]
   page.on('pageerror',e=>errors.push(e.message))
-  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
+  page.on('console',m=>{if(m.type()==='error')!(blocked&&/ERR_FAILED/.test(m.text()))&&errors.push(m.text().slice(0,300))})
   page.on('response',async r=>{
     if(r.status()>=400)errors.push(r.status()+' '+new URL(r.url()).pathname)
     if(r.url().includes('/art/portraits/'))packs.push([r.url().split('/').at(-1),+(r.headers()['content-length']||0)])
@@ -25,6 +26,8 @@ async function open(browser,url,{baseline,quality='High',width=960,height=640}){
     Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
   },quality)
   if(baseline)await useBaseline(page)
+  // What a player sees when none of the files can be fetched.
+  else if(blocked)await page.route('**/art/portraits/*',r=>r.abort())
   await page.route('**/src/main.js*',async r=>{
     const res=await r.fetch()
     await r.fulfill({response:res,body:(await res.text()).replace('game=await createGame','game=window.g=await createGame')})
@@ -47,12 +50,14 @@ async function open(browser,url,{baseline,quality='High',width=960,height=640}){
 }
 
 // Stand in one spot on foot, with company two metres ahead.
-const stage=async({weather='Daylight',cast=[],eye,look=[0,1.5,0],fov=36,walk=0,frames=70})=>{
+const stage=async({weather='Daylight',cast=[],ride,camera='Chase',persona=0,eye,look=[0,1.5,0],fov=36,walk=0,frames=70})=>{
   const {createWalker}=await import('/src/streetlife-people.js')
   const looks={oishi:[8,0,0xb8433a],jalil:[12,3,0x3d5a78],rowshan:[4,2,0xe9e0cf,true],kuddus:[5,0,0x7a5a2c],shefali:[11,0,0x6fa3a0],moti:[3,0,0x54704f],gias:[6,0,0xd8dfe6]}
   reseed();g.time=0;g.calendar.reset()
-  Object.assign(g.settings,{weather,camera:'Chase'});g.immunity=1e9;g.heat=0;g.viewCamera=null
+  Object.assign(g.settings,{weather,camera});g.immunity=1e9;g.heat=0;g.viewCamera=null
   if(g.type!=='foot')g.toFoot()
+  g.persona=persona
+  for(const a of g.actors)a.visible=false
   for(const b of window.company||[])g.scene.remove(b)
   const p=g.city.spawn(3),yaw=p.yaw,sin=Math.sin(yaw),cos=Math.cos(yaw)
   const spot=(x,z)=>[p.x-sin*24+cos*x+sin*z,p.z-cos*24-sin*x+cos*z]
@@ -63,15 +68,21 @@ const stage=async({weather='Daylight',cast=[],eye,look=[0,1.5,0],fov=36,walk=0,f
     b.position.set(x,0,z);b.rotation.y=yaw+Math.PI;g.scene.add(b)
     return b
   })
-  const y0=g.pos.y
+  if(ride){
+    const [x,z]=spot(0,0)
+    g.pos.set(x,0,z)
+    if(!g.collectRide(ride,0xc8233f,{x,z}))throw Error('No '+ride)
+  }
+  const origin=g.pos.clone(),y0=g.pos.y,dir=ride?g.yaw:yaw
   let travelled=0
   const hold=dt=>{
     travelled+=walk*dt
-    const [x,z]=spot(0,-travelled)
-    g.pos.set(x,y0,z);g.yaw=yaw;g.speed=walk;g.heat=0;g.body?.pos.copy(g.pos)
+    const [x,z]=ride?[origin.x-Math.sin(dir)*travelled,origin.z-Math.cos(dir)*travelled]:spot(0,-travelled)
+    g.pos.set(x,y0,z);g.yaw=dir;g.speed=walk;g.heat=0;g.body?.pos.copy(g.pos)
   }
   if(eye)g.viewCamera=cam=>{
-    const [x,z]=spot(eye[0],eye[2]),[u,w]=spot(look[0],look[2])
+    const near=([x,,z])=>ride?[g.pos.x+Math.cos(dir)*x+Math.sin(dir)*z,g.pos.z-Math.sin(dir)*x+Math.cos(dir)*z]:spot(x,z)
+    const [x,z]=near(eye),[u,w]=near(look)
     cam.position.set(x,eye[1],z);cam.lookAt(u,look[1],w);cam.fov=fov;cam.updateProjectionMatrix()
   }
   for(let i=0;i<frames;i++){
@@ -80,8 +91,14 @@ const stage=async({weather='Daylight',cast=[],eye,look=[0,1.5,0],fov=36,walk=0,f
     // Packs arrive over the network and swap one mesh per drawn frame.
     if(i%3===0)await new Promise(r=>requestAnimationFrame(r))
   }
-  step(1/60)
-  return {triangles:g.renderer.info.render.triangles,at:[g.pos.x.toFixed(1),g.pos.z.toFixed(1)]}
+  // Compare finished people, however long the files took.
+  await (await import('/src/portrait-art.js')).portraitsReady()
+  for(let i=0;i<16;i++){
+    hold(0);step(1/600)
+    for(const b of company)b.userData.idle?.(g.time)
+    await new Promise(r=>requestAnimationFrame(r))
+  }
+  return {at:[g.pos.x.toFixed(1),g.pos.z.toFixed(1)]}
 }
 const views={
   chase:{},
@@ -93,6 +110,11 @@ const views={
   jalil:{cast:['jalil'],eye:[-.2,1.6,-1.5],look:[0,1.48,-2.4]},
   rowshan:{cast:['rowshan'],eye:[.22,1.55,-1.5],look:[0,1.44,-2.4]},
   night:{cast:['oishi','moti'],eye:[.1,1.55,-.9],look:[0,1.36,-2.4],weather:'Night'},
+  first:{camera:'First person'},
+  bike:{ride:'bike',eye:[1.7,1.6,-1.9],look:[0,1.05,0],fov:44},
+  rickshaw:{ride:'rickshaw',eye:[1.7,1.7,-2.6],look:[0,1.05,-.4],fov:44},
+  nila:{persona:1,eye:[.35,1.62,-1.15],look:[0,1.45,0]},
+  babu:{persona:2,eye:[.35,1.62,-1.15],look:[0,1.45,0]},
   rain:{cast:['shefali','gias'],eye:[.1,1.55,-.9],look:[0,1.36,-2.4],weather:'Monsoon'}
 }
 // One slow stretch along the pavement, a pixel read after each step so that
@@ -131,7 +153,7 @@ try{
           await page.bringToFront()
           const info=await page.evaluate(stage,views[name])
           const file=dir+'/'+name+'-'+label+'.jpg',image=await page.screenshot({path:file,type:'jpeg',quality:90})
-          shots.push([name+' · '+label,image.toString('base64')]);console.log(name,label,info.triangles,info.at.join(' '))
+          shots.push([name+' · '+label,image.toString('base64')]);console.log(name,label,info.at.join(' '))
         }
         const sheet=await (await browser.newContext({viewport:{width:1920,height:100}})).newPage()
         await sheet.setContent('<body style="margin:0;display:grid;grid-template-columns:repeat(4,480px);font:15px sans-serif;background:#222;color:#fff">'+

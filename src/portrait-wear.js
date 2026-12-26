@@ -1,4 +1,4 @@
-import {cloth,khadi,leather,skin,mix,smooth,sat,PI,TAU,sin,cos} from './human-geometry.js'
+import {cloth,khadi,leather,skin,shade as tint,mix,smooth,sat,PI,TAU,sin,cos} from './human-geometry.js'
 import {append} from './portrait-face.js'
 
 // Clothes draped in Blender. Colours, dyes and weave still come from the
@@ -34,9 +34,10 @@ function legs(sides){
   }
 }
 
-// `over` picks the light baked beneath a scarf. `top` leaves out what a long
-// shirt always covers. `reshape` moves a hem or cuff to another length.
-export function wearPart(b,look,parts,name,colour,{kind=cloth,dye=false,over=false,lift=1,bind,scale,top=9,skip,reshape,sleeve}={}){
+// `over` picks the light baked beneath a scarf, `floor` is the deepest shade.
+// `top` leaves out what a long shirt always covers. `reshape` moves a hem or
+// cuff to another length.
+export function wearPart(b,look,parts,name,colour,{kind=cloth,dye=false,over=false,lift=1,bind,scale,top=9,skip,reshape,sleeve,floor=skip?.8:0}={}){
   const c=rgb(colour),s=sleeve&&rgb(sleeve.colour)
   for(let part of find(parts,name)){
     const {shade,weight,arm,uv,position:p,index}=part,light=over&&weight||shade
@@ -57,7 +58,7 @@ export function wearPart(b,look,parts,name,colour,{kind=cloth,dye=false,over=fal
       if(cloths){const on=cloths(i);b.kind=on?sleeve.kind:kind;b.dye=on?sleeve.dye:dye}
     },
       uv:scale&&uv&&((x,y,z,i)=>[uv[i*2]*scale[0],uv[i*2+1]*scale[1]]),
-      tone:i=>{const q=lift*(.44+.56*light[i]/255),t=cloths?.(i)?s:c;return [t[0]*q,t[1]*q,t[2]*q]}})
+      tone:i=>{const q=lift*(.44+.56*Math.max(floor,light[i]/255)),t=cloths?.(i)?s:c;return [t[0]*q,t[1]*q,t[2]*q]}})
     b.dye=false;b.skin=null
   }
 }
@@ -117,7 +118,17 @@ export const garmentOf=({cut:tailored,woman,id,hero})=>woman?'kameez':tailored||
 
 export function garment(b,look,parts,{colour,trim,edge,kind,dye,sleeve,scale,hem,cuff}){
   const name=garmentOf(look),bind=drape(look.sides),over=look.woman&&!look.uniform
-  const reshape=lengths({hem,cuff},cut[name],look.w)
+  const resize=lengths({hem,cuff},cut[name],look.w)
+  // A kameez lies a little closer wherever the scarf covers it, so that no
+  // fold of it breaks through.
+  const reshape=over?part=>{
+    const out=Float32Array.from(resize?resize(part):part.position),{normal:n,shade,weight}=part
+    if(weight)for(let i=0;i<weight.length;i++){
+      const k=.0085*sat(1.9*(1-weight[i]/Math.max(1,shade[i]))-.12)
+      for(let j=0;j<3;j++)out[i*3+j]-=n[i*3+j]*k
+    }
+    return out
+  }:resize
   // Under a buttoned waistcoat only the skirt and the sleeves can be seen,
   // and what is left of the kurta lies closer to the body.
   const vest=look.formal&&has(parts,'koti'),tuck=vest?part=>{
@@ -129,11 +140,17 @@ export function garment(b,look,parts,{colour,trim,edge,kind,dye,sleeve,scale,hem
     return out
   }:reshape
   wearPart(b,look,parts,name,colour,{kind,dye,over,bind,scale,reshape:tuck,sleeve,skip:vest&&((y,arm)=>y>1.0&&arm<40)})
-  if(vest)wearPart(b,look,parts,'koti',0xd4d2bf,{kind,dye:1,bind,scale})
+  if(vest)wearPart(b,look,parts,'koti',0xd4d2bf,{kind,dye:1,bind,scale,floor:.78})
   if(name==='jacket'||name==='shirt'||name==='resort')wearPart(b,look,parts,name+'-cuff',colour,{kind,dye,bind,scale,reshape,lift:.86})
   else for(const end of ['hem','cuff'])wearPart(b,look,parts,name+'-'+end,trim??colour,trim==null?{kind,dye,bind,reshape,lift:.92}:{bind,over,reshape})
   wearPart(b,look,parts,name+'-neck',look.uniform?colour:edge,{bind,over})
-  if(name==='jacket')wearPart(b,look,parts,'tee',0x2f2b28,{bind})
+  if(name==='jacket'){
+    wearPart(b,look,parts,'tee',0x2f2b28,{bind})
+    // The ribbed neckline of the T-shirt.
+    const edge=neckOf(parts,'tee')
+    b.joint=1;b.blend=null
+    b.path(Array.from({length:19},(_,i)=>{const a=(i/18-.5)*2.5,[r,y]=edge.at(a);return [sin(a)*(r+.0015),y-.003,throat-cos(a)*(r+.0015)]}),.0042,tint(0x2f2b28,.8),6)
+  }
 }
 export function orna(b,look,parts,{colour,trim,kind=khadi,dye=false}){
   // Loose ends hang from their own joints where a rig has them.
@@ -146,7 +163,7 @@ export function orna(b,look,parts,{colour,trim,kind=khadi,dye=false}){
     const hip=smooth(1.05,.86,y)
     return [1,0,0,0,1-hip,hip,0,0]
   }
-  wearPart(b,look,parts,'orna',colour,{kind,dye,bind,lift:1.08})
+  wearPart(b,look,parts,'orna',colour,{kind,dye,bind,lift:1.08,floor:.62})
   wearPart(b,look,parts,'orna-border',trim,{bind,lift:1.08})
 }
 export function trousers(b,look,parts,{colour,kind,hem}){
@@ -400,7 +417,7 @@ export function refit(look,parts,at,key){
       const a=Math.atan2(x,throat-z),q=Math.hypot(x,z-throat),s=x>0?1:0,j=Math.min(H-2,Math.max(0,Math.floor(row(y))))
       const open=rims[s][j]<8&&(tee||look.id===2&&!look.cut&&look.hero)?smooth(rims[s][j]+.01,rims[s][j]-.06,Math.abs(Math.atan2(x,-.004-z))):0
       const under=n=>{const [r,h]=n.at(a);return Math.max(smooth(r-.005,r+.004,q),smooth(h+.002,h-.009,y))}
-      let k=mix(under(neck),tee?under(tee)*1.3:0,open)*.0095*smooth(1.462,1.446,y)
+      let k=mix(under(neck),tee?under(tee)*1.9:0,open)*.0095*smooth(1.462,1.446,y)
       if(collared){
         // Nor does the throat press through a standing collar.
         const [r,h]=neck.at(a),c=cos(a),n=sin(a),v=sat((y-h+.007)/(1.488-.007*c-h+.007)),R=1/Math.hypot(n/(nx+.0085),c/(nz+.0085))

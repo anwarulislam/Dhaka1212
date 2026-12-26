@@ -128,7 +128,7 @@ function jacketDetails(b,front,torso,draped) {
     path(b,24,t=>front(s,.916+t*.516,.014),.0072,0x1b1919,7)
     path(b,24,t=>front(s,.916+t*.516,.051),.00125,0x685746)
     path(b,24,t=>front(s,.916+t*.516,.074),.0011,0x594637)
-    path(b,14,t=>torso(s*(.892+.36*t),1.349-.403*t,.0053),.0021,0x493c34)
+    path(b,draped?26:14,t=>torso(s*(.892+.36*t),1.349-.403*t,draped?.0082:.0053),.0021,0x493c34)
     const chestPocket=t=>torso(s*(.633+.463*t),1.324+.019*t,.009)
     path(b,12,chestPocket,.0079,0x181718)
     b.kind=metal
