@@ -1,4 +1,6 @@
 import './style.css'
+import './first-invitation.css'
+import './menu-captions.css'
 import './qr-scan.css'
 import './dining.css'
 import './cinematic.css'
@@ -31,6 +33,21 @@ const desktop=desktopRenderer()
 selectQuality(settings,displayQuality(settings),desktop)
 let game,screen='menu',dialog='',selected=0
 const menuButtons=[...$('choices').children]
+const captionButtons=[...$('menuCaptions').querySelectorAll('button')]
+for(const button of captionButtons){
+  button.onclick=()=>{
+    settings.subtitle=button.value
+    applySettings()
+  }
+  button.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.code))return
+    e.preventDefault()
+    if(e.repeat)return
+    const other=captionButtons.find(b=>b!==button)
+    other.focus()
+    other.click()
+  }
+}
 const fonts=Promise.all([document.fonts.load('400 300px Anton'),document.fonts.load('800 60px "Noto Sans Bengali"','বাংলা')])
 function wordmark(){
   const c=$('wordmark'),ctx=c.getContext('2d')
@@ -72,6 +89,7 @@ function sparks(t){
 requestAnimationFrame(sparks)
 function applySettings(){
   applyDialogue(settings)
+  for(const button of captionButtons)button.setAttribute('aria-pressed',String(button.value===settings.subtitle))
   localStorage.setItem('dhaka-settings',JSON.stringify(settings))
   $('mute').firstChild.innerHTML=icon(settings.mute?'silent':'sound')
   mixer.update(settings,game,screen==='play'&&!dialog)

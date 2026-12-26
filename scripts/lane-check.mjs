@@ -57,10 +57,10 @@ try{
   await enter()
   await key('f');await pause(1400)
   // Jui waves from the pavement by the parked bike.
-  await page.waitForFunction(()=>document.querySelector('#prompt').textContent.includes('Jui · Wedding cards'),null,{timeout:4000}).catch(async()=>{
+  await page.waitForFunction(()=>/Jui · Wedding cards|জুঁই · বিয়ের কার্ড/.test(document.querySelector('#prompt').textContent),null,{timeout:4000}).catch(async()=>{
     for(const k of ['s','a','w','d']){
       await page.keyboard.down(k);await pause(650);await page.keyboard.up(k)
-      if(await page.locator('#prompt').innerText().then(t=>t.includes('Wedding cards')))return
+      if(await page.locator('#prompt').innerText().then(t=>/Wedding cards|বিয়ের কার্ড/.test(t)))return
     }
   })
   await key('e');await page.waitForSelector('#foot-talk:not([hidden])');await fits('Conversation');await shot('1-hello')

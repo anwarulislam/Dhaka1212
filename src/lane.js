@@ -13,6 +13,8 @@ import {nowMinute,stampOf} from './story-clock.js'
 import {remember} from './para-life.js'
 import {yard} from './moholla-play.js'
 import {lanePage} from './lane-phone.js'
+import {invitationStart,digits,directions} from './first-invitation.js'
+import {routeMetres} from './routes.js'
 
 const day=1440,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 const boardFront=[boardAt[0]+1.35,boardAt[1]]
@@ -20,6 +22,7 @@ export const banner=w=>w.cards==='printed'||w.cards==='inked'?w.cards:'blank'
 export function createLane(g,scene){
   const host={},people=createCast(g,scene,host),games=createGames(g)
   let shift,site,stage,siteKey='',stageKey='',before=0,world,tray,parcel,picture,pictureKey=''
+  const opening=invitationStart()
   const lane=()=>g.ledger.lane
   const w=()=>lane().wedding
   const now=()=>nowMinute(g.clock)
@@ -52,7 +55,7 @@ export function createLane(g,scene){
   // Everything a conversation may read or do. The words live in lane-talk.
   function context(id){
     const s=w(),minute=now(),t=s.met?times(s):{},p=lane().people[id],bit=1<<g.persona
-    const c={w:s,now:minute,t,day:g.clock.ordinal,persona:g.persona,state:phase(s,minute),
+    const c={w:s,now:minute,t,day:g.clock.ordinal,persona:g.persona,state:phase(s,minute),bn:g.settings.subtitle==='বাংলা',
       first:!(p.met&bit),today:dateFor(minute)===g.clock.ordinal,crew:!!g.ledger.units.kitchen,
       roadOpen:s.met&&s.guests==='waiting'&&minute>=t.road&&minute<t.roadEnd,
       person:n=>lane().people[n],card,
@@ -72,6 +75,12 @@ export function createLane(g,scene){
       treat(n,rep){p.treat=g.clock.ordinal;g.rep+=rep;p.bond=Math.min(9,p.bond+1);save()},
       connect(){g.contacts++},eat(){g.health=Math.min(100,g.health+45);g.meal='tehari';g.eatAt=g.time},
       mend(){g.health=Math.min(100,g.health+15);g.energyUntil=Math.max(g.energyUntil||0,g.time+90)},
+      routeHint(id){
+        const f=locate(id,now(),s)
+        const path=g.city.route(g.pos,residentSpot(id,f))
+        if(!path.length)return ['রাস্তা বন্ধ','Road closed']
+        return directions(routeMetres(path),f.here,stampOf(f.back?.at??now()))
+      },
       when(n){const f=locate(n,now(),s);return f.here?f.home?'at home':'now':stampOf(f.back.at)},
       sendStaff(){
         if(!crew()||!act(s,'staff',now(),g.persona))return false
@@ -314,13 +323,21 @@ export function createLane(g,scene){
     const pin=g.waypoint
     if(!pin?.resident)return
     const f=locate(pin.resident,now(),w())
-    if(f.spot===pin.spot&&f.here===pin.here&&!!f.home===!!pin.home)return
-    pinTo(pin.resident);g.alert(cast[pin.resident].name+' · '+f.line[1],4)
+    if(f.spot===pin.spot&&f.here===pin.here&&!!f.home===!!pin.home){
+      if(pin.name!==residentName(pin.resident,f))pinTo(pin.resident)
+      return
+    }
+    pinTo(pin.resident);g.alert(g.waypoint.name,4)
+  }
+  const residentName=(id,f)=>g.settings.subtitle==='বাংলা'?cast[id].bn+' · '+digits(f.line[0]):cast[id].name+' · '+f.line[1]
+  function residentSpot(id,f){
+    if(!f.here&&f.back)return people.place(f.back.plan.spot,id)
+    return f.home?yard.world(knock[f.spot]):people.place(f.spot,id)
   }
   function pinTo(id){
-    const f=locate(id,now(),w()),at=f.home?yard.world(knock[f.spot]):people.place(f.spot,id)
+    const f=locate(id,now(),w()),at=residentSpot(id,f)
     g.pathTime=0
-    g.waypoint=g.target={x:at.x,z:at.z,resident:id,spot:f.spot,here:f.here,home:f.home,name:cast[id].name+' · '+f.line[1],activity:true}
+    g.waypoint=g.target={x:at.x,z:at.z,resident:id,spot:f.spot,here:f.here,home:f.home,name:residentName(id,f),activity:true}
     return f
   }
   function update(dt){
@@ -333,6 +350,7 @@ export function createLane(g,scene){
     const arrived=evening&&minute>=times(s).ceremony+arrivalOf(s)
     people.update(dt,minute,s,{festive:evening||s.met&&g.clock.ordinal===s.date&&minute>=times(s).dress,
       guestCount:evening&&dist(g.pos,yard)<78?tablesFor(s,arrived)*2:0,groomSide:arrived,dining:evening&&minute>=times(s).ceremony&&dinner(s,minute)})
+    opening.update(g,people.people.get('jui'))
     hands();follow();before=minute
   }
   function reading(){
@@ -374,24 +392,26 @@ export function createLane(g,scene){
   function interact(){offer()?.run()}
   function waving(){
     const p=people.people.get('jui')
-    if(!w().met&&p?.b.visible&&dist(p.b.position,g.pos)<48)return [p.b.position,'Jui · Wedding cards']
+    if(!w().met&&!lane().people.jui.met&&!g.waypoint&&p?.key==='hook'&&p.b.visible&&dist(p.b.position,g.pos)<48)
+      return [p.b.position,g.settings.subtitle==='বাংলা'?'জুঁই · বিয়ের কার্ড':'Jui · Wedding cards']
   }
   Object.assign(host,{
-    staged,hail:()=>g.ledger?.lane&&g.clock&&!g.heat&&!g.story&&g.type!=='foot'&&Math.abs(g.speed)<9?waving():null,
+    staged,hail:()=>opening.point&&g.type!=='foot'?waving():null,
     // Someone reading the board means the board, not the florist beside it.
     near:rank=>shift||games.active||reading()?null:people.near(rank),
     bystanders:people.bodies,
     prompt(m){
       const s=w(),id=m.role
-      if(!s.met&&id==='jui')return 'Jui · Wedding cards'
-      if(s.cards==='carry'&&id==='ratul')return 'Give Ratul the cards'
-      if(s.portrait==='asked'&&atGhat())return 'Family portrait'
-      return 'Talk to '+m.name
+      if(!s.met&&id==='jui')return g.settings.subtitle==='বাংলা'?'জুঁই · বিয়ের কার্ড':'Jui · Wedding cards'
+      const bn=g.settings.subtitle==='বাংলা'
+      if(s.cards==='carry'&&id==='ratul')return bn?'রাতুলকে কার্ড দিন':'Give Ratul the cards'
+      if(s.portrait==='asked'&&atGhat())return bn?'পারিবারিক ছবি':'Family portrait'
+      return bn?m.bn+' · কথা বলুন':'Talk to '+m.name
     },
     place:()=>atGhat()?'সদরঘাট  /  Sadarghat':'১২ নম্বর গলি  /  '+(w().met&&staged()?'Jui & Ratul’s wedding':'Lane 12, Tatibazar'),
     dialogue(m,action){
       const id=m.role,p=lane().people[id],c=context(id)
-      if(action?.startsWith('pin:'))return {close:true,then(){const f=pinTo(action.slice(4));g.alert(cast[action.slice(4)].name+' · '+f.line[1],5)}}
+      if(action?.startsWith('pin:'))return {close:true,then(){pinTo(action.slice(4))}}
       if(action?.startsWith('call:'))return {close:true,then:()=>call(action.slice(5),m.at)}
       if(action==='leave')return {close:true}
       if(atGhat())return {...atTheGhat(id,action),job:m.job}
@@ -410,8 +430,10 @@ export function createLane(g,scene){
         if(p.day!==g.clock.ordinal){p.day=g.clock.ordinal;p.bond=Math.min(9,p.bond+1)}
         save()
       }
-      const mark=p.helped?(p.helped&(1<<g.persona)?'Remembers your help':'Knows '+credit(p.helped,-1).en):''
-      return {...next,job:[m.job,plan(id,now(),w()).doing[1],mark].filter(Boolean).join(' · ')}
+      const mark=p.helped?(p.helped&(1<<g.persona)?(c.bn?'আপনার সাহায্য মনে আছে':'Remembers your help'):
+        (c.bn?credit(p.helped,-1).bn+' সাহায্য করেছে':'Knows '+credit(p.helped,-1).en)):''
+      const doing=action==='look'||next.image?.card?['বিয়ের কার্ড','Wedding invitation']:plan(id,now(),w()).doing
+      return {...next,job:[c.bn?cast[id].jobBn:m.job,doing[c.bn?0:1],mark].filter(Boolean).join(' · ')}
     },
     marker(){
       if(!g.ledger?.lane||!g.clock||!free())return
@@ -448,7 +470,7 @@ export function createLane(g,scene){
     site?.dispose();stage?.dispose();site=stage=null;siteKey=stageKey='';takeDown()
     tray?.removeFromParent();parcel?.removeFromParent()
   }
-  const api={update,prompt,interact,blocked,height,reset,openRoad,rest,pinTo,card,near:host.near,marker:host.marker,hail:host.hail,
+  const api={opening,update,prompt,interact,blocked,height,reset,openRoad,rest,pinTo,card,near:host.near,marker:host.marker,hail:host.hail,
     frame:games.frame,input:games.input,context,people,
     find:id=>locate(id,now(),w()),
     get panel(){return games.active},get game(){return games.state},get shift(){return shift},

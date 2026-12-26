@@ -23,7 +23,17 @@
       <button id="settings"><i data-icon="gear"></i>Settings</button>
     </nav>
   </div>
-  <footer><span class="place"><b class="flag"></b> ঢাকা, বাংলাদেশ</span><span class="legend"><kbd>↑</kbd><kbd>↓</kbd> Navigate <kbd>Enter</kbd> Select</span></footer>
+  <footer>
+    <span class="place" lang="bn"><b class="flag"></b> ঢাকা, বাংলাদেশ</span>
+    <div id="menuCaptions" role="group" aria-label="Dialogue captions">
+      <span class="caption-label"><span aria-hidden="true">CC</span> Captions</span>
+      <div>
+        <button type="button" value="বাংলা" lang="bn"><span>বাংলা</span></button>
+        <button type="button" value="English" lang="en"><span>English</span></button>
+      </div>
+    </div>
+    <span class="legend"><kbd>↑</kbd><kbd>↓</kbd> Navigate <kbd>Enter</kbd> Select</span>
+  </footer>
 </section>
 <div id="utilities"><button id="mute" title="Sound" aria-label="Toggle sound"><i data-icon="sound"></i></button><button id="fullscreen" title="Fullscreen" aria-label="Toggle fullscreen"><i data-icon="full"></i></button></div>
 <section id="hud" hidden>

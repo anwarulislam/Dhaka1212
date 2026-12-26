@@ -5,6 +5,7 @@ import {cast,edges,plan,spots,walkway} from './lane-people.js'
 import {seats} from './lane-set.js'
 import {yard} from './moholla-play.js'
 import {group} from './lane-photo.js'
+import {invitation} from './lane-invitation.js'
 import {delta} from './routes.js'
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
@@ -49,6 +50,7 @@ export function createCast(g,scene,host){
     const m=b.userData.local={role:id,id:-1,name:c.name,bn:c.bn,job:c.job,seed:ids.indexOf(id)*7+3,portrait:b.userData.detail,host,voice:c.voice}
     b.visible=false;scene.add(b)
     p={id,b,m,key:'',path:[],dress:'',wait:0}
+    if(id==='jui')p.invite=invitation(b)
     people.set(id,p)
     return p
   }
@@ -64,7 +66,7 @@ export function createCast(g,scene,host){
     p.path=[];p.jump=false;p.b.visible=true;p.hide=false
     p.b.position.set(at.x,at.y,at.z);p.b.rotation.y=at.yaw
   }
-  function hide(p){p.path=[];p.b.visible=false;p.hide=false}
+  function hide(p){p.path=[];p.b.visible=false;p.hide=false;p.invite?.(null)}
   const lane=name=>!!spots[name].at&&!spots[name].far
   // Move from the old plan to the new one without ever popping in view.
   function change(p,next,old){
@@ -143,13 +145,25 @@ export function createCast(g,scene,host){
       if(!b.visible&&!next.away&&!next.home&&!body.jump&&dist(place(next.spot),g.pos)<view)stand(body,next.spot)
       if(!b.visible)continue
       const range=dist(b.position,g.pos)
-      if(range>view+12){b.visible=false;continue}
+      if(range>view+12){body.invite?.(null);b.visible=false;continue}
       wear(body,festive||next.spot==='ghat')
       body.m.routine=next.doing[1]
       const t=g.time+body.m.seed,walk=step(body,dt)
       b.children[0].castShadow=range<30
       b.userData.travel(walk,dt,t,body.m.seed*.13)
-      if(walk||body.path.length||range>34)continue
+      const standing=!walk&&!body.path.length&&range<=34
+      const offer=standing&&key==='hook'&&!w.met&&!body.jump
+      body.invite?.(offer?w:null)
+      if(!standing)continue
+      if(offer&&range<9&&!body.m.umbrella){
+        // Turn one shoulder toward an approaching rider so the palm and
+        // card stay clear of her face. Meet them squarely on foot.
+        const focus=g.type==='foot'?0:1
+        turn(b,face(b.position,g.pos)-.7*focus,dt)
+        const elapsed=((g.time+.38)%6)*.6
+        b.userData.social({time:t,focus,attention:1,gesture:'greet',elapsed,accent:Math.min(1,Math.max(0,1.6-elapsed))})
+        continue
+      }
       const at=body.jump?{yaw:b.rotation.y}:place(next.spot,id),near=range<3.4&&g.type==='foot'
       turn(b,near?face(b.position,g.pos):at.yaw+.16*Math.sin(t*.37),dt)
       const beat=t%9

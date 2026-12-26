@@ -195,7 +195,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     g.cityGames?.mount(c)
     c.rig.visible=true
   }
-  function unmount(animate=false){
+  function unmount(animate=false,quiet=false){
     driven.obj.userData.cycleCamera?.(cam,{active:false})
     motorCamera(driven,cam,{active:false})
     if(Math.abs(g.speed)>1){
@@ -205,7 +205,11 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     }
     let spot
     const door=g.shops?.sites.find(s=>dist(g.pos,s.door)<7.2)
-    const left=door&&(door.door.x-g.pos.x)*Math.cos(g.yaw)-(door.door.z-g.pos.z)*Math.sin(g.yaw)<0
+    // Start on the kerb beside the person who called out. The same
+    // walkability and parked-vehicle checks still own the final choice.
+    const invitation=animate&&g.lane?.opening.point
+    const toward=invitation||door?.door
+    const left=toward&&(toward.x-g.pos.x)*Math.cos(g.yaw)-(toward.z-g.pos.z)*Math.sin(g.yaw)<0
     for(const offset of [0,-.72,.72,-driven.l*.5,driven.l*.5]){
       for(const sign of left?[-1,1]:[1,-1]){
         const side=(driven.w/2+.77)*sign
@@ -223,8 +227,12 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     driven.obj.userData.releaseOccupant?.()
     driven.obj.rotation.z=driven.obj.rotation.x=0;driven.obj.userData.animate(0,g.time,false,0,0)
     driven.rig.visible=true;traffic.parked.push(driven)
-    g.pos.set(spot.x,metro?g.city.driveway(spot.x,spot.z,g.pos.y,.26,true)??0:0,spot.z);g.alert('On foot  ·  WASD to move  ·  J to punch',2.4)
-    if(door)g.camYaw=g.yaw=door.yaw
+    g.pos.set(spot.x,metro?g.city.driveway(spot.x,spot.z,g.pos.y,.26,true)??0:0,spot.z)
+    if(invitation)g.camYaw=g.yaw=Math.atan2(spot.x-invitation.x,spot.z-invitation.z)
+    else{
+      if(!quiet)g.alert('On foot  ·  WASD to move  ·  J to punch',2.4)
+      if(door)g.camYaw=g.yaw=door.yaw
+    }
     if(metro&&driven.type!=='cycle'){g.lastRide=driven;g.outings?.recordRide(driven)}
     if(animate&&driven.type!=='cycle')g.takeover.transition?.(driven,false,g.pos,g.yaw)
     driven=null;g.type='foot';g.body=foot;g.speed=0
@@ -394,11 +402,13 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
       ride.obj.userData.setDirt?.(ride.dirt)
     }
     mount(ride)
-    if(choice?.walk||saved?.type==='foot')unmount()
+    if(choice?.walk||saved?.type==='foot')unmount(false,metro)
     g.camYaw=g.yaw
     if(story)g.beginStep()
-    else if(!choice?.walk)g.alert(metro?'ঢাকা  ·  M for flights, bicycle hire and dining':'Free roam  ·  Press M to set a destination',4)
+    else if(metro)g.lane.opening.begin()
+    else if(!choice?.walk)g.alert('Free roam  ·  Press M to set a destination',4)
     g.frame(0)
+    if(metro&&!story&&!g.lane.opening.point)g.alert('ঢাকা  ·  M for flights, bicycle hire and dining',4)
   }
   g.input=(code,down)=>{
     if(down&&g.lane?.panel)return g.lane.input(code)
@@ -657,6 +667,7 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
   let elevation=0,canopyX=Infinity,canopyZ=Infinity
   const canopies=[]
   let busObstacles=[],probeX=Infinity,probeZ=Infinity,busOffset=0
+  let invitationPan=0
   function camera(dt){
     const slow=g.type==='foot',bus=g.type==='bus'
     const hood=!slow&&settings.camera==='Hood',wide=settings.camera==='Wide'
@@ -670,7 +681,13 @@ export async function createGame({settings,report,mixer,panel,metro=false}){
     if(!drag&&!fp&&lookTime<=0){look*=Math.exp(-dt*5);tilt*=Math.exp(-dt*4)}
     if(!slow)g.camYaw+=delta(g.camYaw,g.yaw)*(1-Math.exp(-dt*7.6))
     const rear=pressed('KeyQ')
-    const yaw=(hood?g.yaw:g.camYaw)+look+(rear?Math.PI:0),dx=Math.sin(yaw),dz=Math.cos(yaw)
+    // Keep the rider and the pavement in the same shot on narrow phones.
+    // The player can move or look around immediately, with no camera lock.
+    const invite=g.lane?.opening.point
+    const framed=invite&&!slow&&!hood&&!cab&&!rear&&!drag&&lookTime<=0&&Math.abs(g.speed)<.12
+    const pan=framed?clamp(delta(g.yaw,Math.atan2(g.pos.x-invite.x,g.pos.z-invite.z)),-1.2,1.2)*clamp(.35/cam.aspect,.16,.84):0
+    invitationPan=slow||hood||rear||cab||!dt?pan:lerp(invitationPan,pan,1-Math.exp(-dt*9))
+    const yaw=(hood?g.yaw:g.camYaw)+look+invitationPan+(rear?Math.PI:0),dx=Math.sin(yaw),dz=Math.cos(yaw)
     let distance=(length+speed*.7)*zoom
     let height=(slow?2.28:bus?4.45:van?3.95:twoWheels?2.22:2.85)*zoom+.32*speed
     const p=g.pos

@@ -39,6 +39,9 @@ export const riddles=[
   [['লঞ্চ ঘণ্টায় ১২ কিমি, নদী ঠেলে ৩। উজানে কত?','A launch does 12 km/h. The river pushes at 3. How fast upstream?'],['15','12','9'],2]
 ]
 export function talk(c,id,action){
+  // All readers share the same card. Handle replies before a day-specific
+  // greeting can intercept them, including a second look after praising it.
+  if(c.state==='on'&&['look','praise','date','blank'].includes(action))return invitation(c,action,id)
   return (speakers[id](c,action)||{close:true})
 }
 const met=(c,lines)=>lines[c.persona]
@@ -56,14 +59,17 @@ function invitation(c,action,who='jui'){
   const again=[['praise','খুব সুন্দর হয়েছে!','It’s beautiful!'],['blank','বরের নাম কই?','Where’s the groom’s name?'],['date','তারিখ ঠিক আছে?','Is the date right?']]
   if(action==='look')return say(who==='jui'?['কেমন হয়েছে? ষাটটা ছাপিয়েছি।','What do you think? We had sixty printed.']:['এই যে কার্ডটা। দেখেন তো।','Here’s the card. Have a look.'],again,'happy',image(c))
   if(action==='praise')return say(['আপনি এলেই হবে। লাগলে আবার দেখেন।','Just come along. Have another look if you like.'],[['look','আরেকবার দেখি','Look again'],see],'happy')
-  if(action==='date')return say(['তারিখ ঠিক আছে। মিতা খালা তিনবার দেখেছে।','The date’s right. Aunt Mita checked it three times.'],again.filter(a=>a[0]!=='date'),'point',image(c))
+  if(action==='date')return say(who==='mita'?['তারিখ ঠিক আছে। নিজে তিনবার দেখেছি।','The date’s right. I checked it three times myself.']:
+    ['তারিখ ঠিক আছে। মিতা খালা তিনবার দেখেছে।','The date’s right. Aunt Mita checked it three times.'],again.filter(a=>a[0]!=='date'),'point',image(c))
   if(action==='blank'){
     c.act('spot')
-    const plan=[]
-    if(c.now<=c.t.chase)plan.push(['pin:hannan','হান্নানকে ধরি','Catch Hannan · '+c.when('hannan')])
-    if(c.now<=c.t.press)plan.push(['pin:hasib','হাসিবকে বলি','Ask Hasib to print again'])
-    return say(['আল্লাহ! রাতুলের নামই নাই! পঞ্চাশটা কার্ড হান্নান ভাইয়ের বাসে, মিরপুর যাচ্ছে!','Oh no. Ratul isn’t on it! And fifty of them are on Hannan’s bus, bound for his family in Mirpur!'],
-      [...plan,['leave','দেখি কী করা যায়','Let me think']],'upset',image(c))
+    const moves=cardMoves(c,who)
+    const line=!chasing(c)?['বরের নাম ছাড়াই পঞ্চাশটা কার্ড মিরপুর চলে গেছে!','Fifty cards have gone to Mirpur without the groom’s name!']:
+      who==='hannan'?['রাতুলের নাম নাই! আমার বাসে তো এমন পঞ্চাশটা কার্ড!','Ratul’s name is missing! I’ve got fifty of these on my bus!']:
+      who==='ratul'?['আমার নামটাই নাই! হান্নান ভাই তো পঞ্চাশটা কার্ড নিয়ে মিরপুর যাচ্ছেন!','They left me off my own invitation! Hannan’s taking fifty of these to Mirpur!']:
+      who==='hasib'?['হান্নানের বাসে তো পঞ্চাশটা কার্ড! কই, কোন লাইনে দেখান তো?','Hannan’s got fifty of these on his bus! Show me where you mean.']:
+      ['আল্লাহ! রাতুলের নামই নাই! পঞ্চাশটা কার্ড হান্নান ভাইয়ের বাসে, মিরপুর যাচ্ছে!','Oh no. Ratul isn’t on it! And fifty of them are on Hannan’s bus, bound for his family in Mirpur!']
+    return say(line,[...moves,['leave','দেখি কী করা যায়','Let me think']],'upset',image(c))
   }
 }
 function about(c,i,id){
@@ -71,10 +77,17 @@ function about(c,i,id){
   c.act('fact',i)
   return say(f.line,[thanks],'point')
 }
-const cardMoves=c=>[
-  ...(chasing(c)?[['pin:hannan','হান্নানকে ধরি','Catch Hannan · '+c.when('hannan')]]:[]),
-  ...(printing(c)?[['pin:hasib','হাসিবকে বলি','Ask Hasib to print again']]:[])
-]
+function cardMoves(c,who='jui'){
+  const moves=[]
+  function route(id,bn,en){
+    const hint=c.routeHint?.(id)
+    if(hint)return ['pin:'+id,bn+' · '+hint[0],en+' · '+hint[1]]
+    return ['pin:'+id,bn,id==='hannan'?en+' · '+c.when(id):en]
+  }
+  if(chasing(c))moves.push(who==='hannan'?['bundle','বান্ডিলটা দেন','Ask for the bundle']:route('hannan','হান্নানকে ধরি','Catch Hannan'))
+  if(printing(c))moves.push(who==='hasib'?['confront','আবার ছাপবেন?','Can you reprint them?']:route('hasib','হাসিবকে আবার ছাপতে বলি','Ask Hasib to reprint'))
+  return moves
+}
 const bless=c=>c.w.blessed&(1<<c.persona)?[]:[['bless','সুখী হন আপনারা','Wish them a happy life']]
 const linger=['stay','শেষ পর্যন্ত থাকি','Stay until the last guest goes']
 function handover(c,who){
@@ -150,7 +163,7 @@ const speakers={
     const {w,state}=c
     if(state==='ahead'){
       if(action==='look'){c.start();return invitation(c,'look')}
-      if(action==='later')return {close:true,alert:'Jui · I’ll be here by the tea house'}
+      if(action==='later')return {close:true,alert:c.bn?'জুঁই · চায়ের দোকানের পাশেই থাকব।':'Jui · I’ll be here by the tea house'}
       const [bn,en]=c.today?['আজ সন্ধ্যায়','this evening']:['কাল সন্ধ্যায়','tomorrow evening']
       return say(met(c,[
         [`রাফি ভাই, এক মিনিট! ${bn} আমার বিয়ে। পুরো গলি দাওয়াত!`,`Got a minute, Rafi? I’m getting married ${en}. The whole lane’s invited!`],
@@ -158,7 +171,6 @@ const speakers={
         [`বাবু ভাই, গ্যারেজ বন্ধ রাখেন! ${bn} আমার বিয়ে।`,`Shut the garage early, Babu! I’m getting married ${en}.`]]),
         [look,['later','একটু পরে','In a minute']],'happy')
     }
-    if(['look','praise','date','blank'].includes(action))return invitation(c,action)
     if(action==='give')return handover(c,'jui')
     if(action==='bless'){
       c.act('bless');c.remember('jui',1);c.reward(10)
@@ -205,7 +217,6 @@ const speakers={
       ['সাংবাদিক? আমার ছাত্র ফেল করলে সেটা খবর না কিন্তু।','A reporter? My pupil failing a test isn’t news, all right?'],
       ['বাবু ভাই, চাকার পরিধি বের করতে পারেন? পাই লাগবে।','Babu, can you work out the way round a wheel? You’ll need pi.']]),
       extra:[['pin:jui','বিয়ে করছেন শুনলাম?','I hear you’re getting married?']]})
-    if(['look','praise','date','blank'].includes(action))return invitation(c,action,'ratul')
     if(action==='give')return handover(c,'ratul')
     if(action==='road')return about(c,0)
     if(action==='call')return {close:true,then:()=>c.openRoad()}
@@ -329,15 +340,13 @@ const speakers={
         hello:w.home==='flat'?['বাড়িটা চুপচাপ এখন। রোজ দুপুরে ওরা খেতে আসে, তাও।','The house is quiet now. They still come for lunch every day, though.']:['জুঁই এখন আমার রান্নাঘর দখল করেছে। দুইজন মিলে!','Jui’s taken over my kitchen. Now there are two of them!']})
     }
     if(c.day===w.date)return say(c.now>=c.t.dress-150?['গেটের এই পাশে গাঁদা, ওই পাশে গোলাপ। নাকি উল্টো?','Marigolds this side, roses that side. Or the other way round?']:['শেষ বোতাম। তারপর কাঁদার সময় পাব।','Last button. Then I’ll have time to cry.'],[...road,['mother','জুঁইয়ের মায়ের কথা বলেন','Tell me about Jui’s mother'],...(w.spotted?[]:[look]),see],'talk')
-    if(['look','praise','date','blank'].includes(action))return invitation(c,action,'mita')
-    return fromClip('mita',0,[...road,['mother','জুঁইয়ের মায়ের কথা বলেন','Tell me about Jui’s mother'],see],'ask')
+    return fromClip('mita',0,[...road,['mother','জুঁইয়ের মায়ের কথা বলেন','Tell me about Jui’s mother'],...(w.spotted?[]:[look]),see],'ask')
   },
   hannan(c,action){
     const {w,state}=c
     if(state==='ahead')return visit(c,'hannan',action,{hello:met(c,[
       ['রিকশা না বাস? বাস হলে বিহঙ্গ, ছাড়বে এখনি। মানে, পাঁচ মিনিট।','Rickshaw or bus? If it’s a bus, take the Bihanga. Leaving now. Well, in five minutes.'],['ভাড়া নিয়ে রিপোর্ট করবেন না কিন্তু!','You’re not reporting on fares, are you?'],['বাবু ভাই, গিয়ার শক্ত। একটু দেখবেন?','Babu, the gears are stiff. Take a look sometime?']]),
       extra:[['pin:jui','ওই বান্ডিলটা কীসের?','What’s in that bundle?']]})
-    if(['look','praise','date','blank'].includes(action))return invitation(c,action,'hannan')
     if(action==='bundle'){
       if(!c.act('bundle'))return say(['বান্ডিল তো চলে গেছে।','The bundle’s already gone.'],[see])
       c.remember('hannan',1)
