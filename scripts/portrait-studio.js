@@ -43,6 +43,7 @@ function actor(who,close){
     b=createWalker(+who.replace(/\D/g,''),{campus:who.startsWith('campus')})
     b.userData.detail?.(close)
   }
+  b.children[0].onBeforeRender()
   b.visible=false;scene.add(b)
   actors.set(key,b)
   return b

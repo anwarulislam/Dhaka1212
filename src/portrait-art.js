@@ -4,7 +4,7 @@ import {portraitPacks} from './portrait-packs.js'
 // Sculpted people from Blender. Nothing waits for them: the generated cast
 // stands in until a pack arrives, and stays for good if one never does.
 // See docs/portraits.md for the format and the build.
-const packs=new Map(),waiting=new Map(),shipped=new Set(portraitPacks)
+const packs=new Map(),waiting=new Map(),sent=new Set(),shipped=new Set(portraitPacks)
 let version=0,running=null,awake=false
 export const portraitVersion=()=>version
 export const portraitPack=name=>packs.get(name)
@@ -96,7 +96,7 @@ async function drain(){
   while(waiting.size){
     // Whoever is being looked at goes first.
     const [name]=[...waiting].reduce((a,b)=>b[1]>a[1]?b:a)
-    waiting.delete(name)
+    waiting.delete(name);sent.add(name)
     await quiet()
     try{
       const res=await fetch(assetUrl('art/portraits/'+name+'.bin'),{priority:'low'})
@@ -113,7 +113,7 @@ async function drain(){
 // drawn, so the start of the game never competes with them. Only packs that
 // ship are asked for; everyone else keeps the generated look in silence.
 export function wantPortrait(name,urgency=0){
-  if(!shipped.has(name)||packs.has(name)||typeof fetch!=='function'||typeof document==='undefined'||typeof DecompressionStream!=='function')return
+  if(!shipped.has(name)||packs.has(name)||sent.has(name)||typeof fetch!=='function'||typeof document==='undefined'||typeof DecompressionStream!=='function')return
   waiting.set(name,Math.max(urgency,waiting.get(name)??0))
   if(awake)running??=drain()
 }

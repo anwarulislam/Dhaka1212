@@ -14,6 +14,8 @@ test('only packs that ship are requested, each one once',async t=>{
   const asked=[]
   t.mock.method(globalThis,'fetch',async url=>{
     asked.push(url)
+    // Somebody else wants the same person while the file is on its way.
+    wantPortrait(url.split('/').at(-1).slice(0,-4),2)
     return new Response(readFileSync(new URL(url.split('/').at(-1),dir)))
   })
   globalThis.document={}

@@ -97,6 +97,7 @@ function body(id,portrait,campus=false,close=false,style=0,senior=false) {
   else addHead(b,look)
   const geo=b.geometry()
   geo.userData.headStart=faceStart
+  if(look.detail&&!art)geo.userData.want=()=>wantArt(look)
   fingers(geo,sides,look)
   skinFace(geo,look,faceStart)
   const baked=art?.face?null:shadows[id]
@@ -120,6 +121,7 @@ function refit({geo,look,sides,faceStart,faceIndex},cut,embroidery){
   addClothes(cloth,{...look,cut,embroidery},sides)
   const next=cloth.geometry()
   next.userData.headStart=next.attributes.position.count
+  next.userData.want=geo.userData.want
   fingers(next,sides,look)
   const offset=next.attributes.position.count-faceStart
   for(const [name,attr] of Object.entries(next.attributes)){
@@ -513,7 +515,13 @@ export function createWalker(index=0,{portrait=false,campus=false,senior=false}=
     mesh.geometry=next.geo
     return !outdated(next)
   }
-  if(sculpted)wantArt(look)
+  // The first time a body is drawn it sends for its art. A playable character
+  // nobody has chosen costs no download, and a rider in borrowed clothes asks
+  // for the person they were borrowed from.
+  mesh.onBeforeRender=()=>{
+    const {userData}=mesh.geometry
+    if(userData.want){userData.want();userData.want=null}
+  }
   group.userData.eyeHeight=(look.woman?1.61:1.617)*look.scale
   const presence=actorPresence(group,mesh,joints,look)
   const {disposeDye}=group.userData
