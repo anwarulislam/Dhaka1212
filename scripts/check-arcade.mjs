@@ -39,6 +39,9 @@ try {
     await shot('directory')
     page.on('request', request => {
       const url = new URL(request.url())
+      // The model decoder creates a local blob URL for its worker. Its
+      // pathname is an embedded URL, not an HTTP path on the games site.
+      if (url.protocol === 'blob:') return
       if (url.origin !== root.origin || url.pathname.startsWith('/cdn-cgi/')) return
       if (!url.pathname.startsWith(game.pathname)) errors.add(`Outside game path: ${url.pathname}`)
     })
