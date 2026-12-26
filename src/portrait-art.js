@@ -1,0 +1,110 @@
+import {assetUrl} from './assets.js'
+
+// Sculpted people from Blender. Nothing waits for them: the generated cast
+// stands in until a pack arrives, and stays for good if one never does.
+// See docs/portraits.md for the format and the build.
+const packs=new Map(),waiting=new Map()
+let version=0,running=null,awake=false
+export const portraitVersion=()=>version
+export const portraitPack=name=>packs.get(name)
+
+const un=v=>(v>>>1)^-(v&1)
+function decode(buffer){
+  const bytes=new Uint8Array(buffer),size=new DataView(buffer).getUint32(0,true)
+  const list=JSON.parse(new TextDecoder().decode(bytes.subarray(4,4+size)))
+  let at=4+size
+  const wide=(n,c,scale,low)=>{
+    const out=new Float32Array(n*c)
+    for(let k=0;k<c;k++){
+      let v=0
+      for(let i=0;i<n;i++){
+        v=v+un(bytes[at+i]|bytes[at+n+i]<<8)&65535
+        out[i*c+k]=v*scale[k]+low[k]
+      }
+      at+=2*n
+    }
+    return out
+  }
+  const narrow=(n,c)=>{
+    const out=new Uint8Array(n*c)
+    for(let k=0;k<c;k++){
+      let v=0
+      for(let i=0;i<n;i++)out[i*c+k]=v=v+bytes[at+i]&255
+      at+=n
+    }
+    return out
+  }
+  return list.map(({n,m,lo,span,has,uv,...part})=>{
+    part.count=n
+    part.position=wide(n,3,span.map(s=>s/65535),lo)
+    const o=narrow(n,2),normal=part.normal=new Float32Array(n*3)
+    for(let i=0;i<n;i++){
+      let x=(o[i*2]<<24>>24)/127,y=(o[i*2+1]<<24>>24)/127
+      const z=1-Math.abs(x)-Math.abs(y)
+      if(z<0){const q=x;x=(1-Math.abs(y))*(x<0?-1:1);y=(1-Math.abs(q))*(y<0?-1:1)}
+      const l=Math.hypot(x,y,z)||1
+      normal[i*3]=x/l;normal[i*3+1]=y/l;normal[i*3+2]=z/l
+    }
+    for(const name of has){
+      if(name==='rgb')part.rgb=narrow(n,3)
+      else if(name==='uv')part.uv=wide(n,2,[uv[2]/65535,uv[3]/65535],uv)
+      else if(name==='seam'){
+        const v=wide(n,1,[1],[0])
+        // A signed distance from the lip seam, stored in hundredths of a millimetre.
+        for(let i=0;i<n;i++)v[i]=(v[i]<<16>>16)/100
+        part.seam=v
+      }else part[name]=narrow(n,1)
+    }
+    const index=part.index=new Uint16Array(m)
+    for(let i=0,top=0;i<m;i++){
+      const back=bytes[at+i]|bytes[at+m+i]<<8
+      index[i]=top-back
+      if(!back)top++
+    }
+    at+=2*m
+    return part
+  })
+}
+async function inflate(data){
+  // Some hosts unpack gzip on the way. Look at the bytes instead of trusting headers.
+  const head=new Uint8Array(data,0,2)
+  if(head[0]!==31||head[1]!==139)return data
+  return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+}
+export async function installPortrait(name,data){
+  const parts=decode(await inflate(data))
+  packs.set(name,parts);version++
+  return parts
+}
+
+const quiet=()=>new Promise(done=>typeof requestIdleCallback==='function'?requestIdleCallback(done,{timeout:1200}):setTimeout(done,60))
+async function drain(){
+  while(waiting.size){
+    // Whoever is being looked at goes first.
+    const [name]=[...waiting].reduce((a,b)=>b[1]>a[1]?b:a)
+    waiting.delete(name)
+    await quiet()
+    try{
+      const res=await fetch(assetUrl('art/portraits/'+name+'.bin'),{priority:'low'})
+      if(!res.ok)throw Error('HTTP '+res.status)
+      await installPortrait(name,await res.arrayBuffer())
+    }catch(e){
+      packs.set(name,null)
+      console.info('Keeping the generated look for '+name+'. '+e.message)
+    }
+  }
+  running=null
+}
+// Ask for a pack. Requests are remembered until the first frames have been
+// drawn, so the start of the game never competes with them.
+export function wantPortrait(name,urgency=0){
+  if(packs.has(name)||typeof fetch!=='function'||typeof document==='undefined'||typeof DecompressionStream!=='function')return
+  waiting.set(name,Math.max(urgency,waiting.get(name)??0))
+  if(awake)running??=drain()
+}
+export function wakePortraits(){
+  if(awake)return
+  awake=true
+  if(waiting.size)running??=drain()
+}
+export const portraitsReady=async()=>{wakePortraits();while(running)await running;return version}

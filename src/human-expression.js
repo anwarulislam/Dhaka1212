@@ -26,8 +26,8 @@ export function rigFace(look,joint) {
 // width, asymmetrical smile or jaw shape never welds the lips together.
 export function skinFace(geo,look,first) {
   const {skinIndex,skinWeight,position,surface}=geo.attributes
-  const {woman}=look
-  const v=anatomy(look.form+(look.detail?0:3)).vertices
+  const {woman,seams}=look
+  const v=seams?null:anatomy(look.form+(look.detail?0:3)).vertices
   for(let i=first;i<position.count;i++){
     if(skinIndex.getX(i)!==2||(i>=look.oralStart&&i<look.oralEnd))continue
     const kind=surface.getX(i)
@@ -35,7 +35,9 @@ export function skinFace(geo,look,first) {
     const n=(i-first)*4
     const x=Math.abs(position.getX(i))*1000
     const z=-position.getZ(i)*1000
-    const d=n<v.length?v[n+1]*.01+(woman?61.46:71.34):
+    // Sculpted heads carry the distance from the seam with every vertex.
+    const known=seams?seams[i-first]:n<v.length?v[n+1]*.01+(woman?61.46:71.34):NaN
+    const d=known===known?known:
       (position.getY(i)-(woman?1.544:1.541))*1000
     if(d>65||z<18||x>77)continue
     const side=position.getX(i)<0?0:1
@@ -51,7 +53,7 @@ export function skinFace(geo,look,first) {
     // The chin follows the hinge, while the fleshy lower lip can protrude
     // and close independently. Both sides converge at the commissures.
     const lips=smooth(34,14,x)*smooth(97,110,z)
-    const hinge=smooth(21,-21,d)*smooth(78,34,x)*smooth(18,92,z)
+    const hinge=smooth(21,-21,d)*smooth(78,34,x)*smooth(18,92,z)*(seams?smooth(-66,-40,d):1)
     const edge=1.1*smooth(9,25,x)-.08
     const under=smooth(.53,-.53,d-edge)
     const seam=smooth(23,8,Math.abs(d))*lips
@@ -59,7 +61,12 @@ export function skinFace(geo,look,first) {
     const top=smooth(21,7,d)*lips*(1-jaw)
     const lower=smooth(-22,-8,d)*lips*jaw
     const corner=smooth(5,21,x)*smooth(48,25,x)*smooth(21,3,Math.abs(d))*smooth(84,106,z)
-    if(jaw>.001||top>.001||corner>.001){
+    // Under the chin the skin is shared with the neck as well.
+    const chest=seams&&skinIndex.getY(i)===1?skinWeight.getY(i):0
+    if(chest>0){
+      skinIndex.setXYZW(i,2,1,look.jaw,0)
+      skinWeight.setXYZW(i,(1-jaw)*(1-chest),chest,jaw*(1-chest),0)
+    }else if(jaw>.001||top>.001||corner>.001){
       const bottom=lower>top,free=1-corner
       skinIndex.setXYZW(i,2,look.jaw,bottom?look.lower:look.mouth,look.corners[side])
       skinWeight.setXYZW(i,(1-jaw-(bottom?0:top))*free,(jaw-(bottom?lower:0))*free,

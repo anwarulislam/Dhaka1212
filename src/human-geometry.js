@@ -21,8 +21,10 @@ export class HumanMesh extends Batch {
   constructor(hero){
     super(true)
     this.hero=hero;this.kind=cloth;this.surface=[]
-    this.blend=null
+    this.blend=null;this.carved=[]
   }
+  // Give the newest vertex the direction of a more detailed surface.
+  carve(x,y,z){this.carved.push(this.p.length/3-1,x,y,z)}
   point(x,y,z,col,u=0,v=0) {
     this.p.push(x,y,z)
     if(typeof col==='number')this.c.push(table[(col>>16)&255],table[(col>>8)&255],table[col&255])
@@ -37,6 +39,8 @@ export class HumanMesh extends Batch {
   }
   geometry(){
     const g=super.geometry()
+    const {normal}=g.attributes,{carved}=this
+    for(let i=0;i<carved.length;i+=4)normal.setXYZ(carved[i],carved[i+1],carved[i+2],carved[i+3])
     g.setAttribute('surface',new T.Float32BufferAttribute(this.surface,1))
     return g
   }
@@ -254,7 +258,7 @@ export function tailoredMaterial(){
         float stride=actorWind.w;
         float loose=1.-.69*actorCloth.y;
         if(textileKind==9. && actorCloth.w>0.){
-          float tips=smoothstep(.22,1.,textileUV.y);
+          float tips=smoothstep(.22,1.,textileUV.y>1.5?textileUV.y-2.:textileUV.y);
           float drift=sin(actorCloth.w*3.1+3.*textileUV.x);
           transformed.x+=tips*loose*(.0018*drift+.009*actorWind.y);
           transformed.z+=tips*loose*(.005*actorWind.x+.0017*sin(stride+drift)*actorWind.z);
@@ -271,7 +275,27 @@ export function tailoredMaterial(){
       .replace('#include <color_fragment>',`
         #include <color_fragment>
         if(hiddenHead>.5)discard;
-        vec2 grainCoord=vec2(textile.x + textile.z*.62, textile.y-textile.z*.69);
+        float strand=0.;
+        if(textileUV.y>1.5 && textileUV.y<3.5 && (abs(mod(surfaceId,16.)-9.)<.45 || abs(mod(surfaceId,16.)-4.)<.45)){
+          // Each column of a ribbon is one lock with its own length. Below
+          // a pixel, average the locks and dither what is left.
+          float along=textileUV.y-2.,lock=floor(textileUV.x);
+          float chance=fract(sin(lock*91.17)*4375.85);
+          float root=.2*fract(chance*7.31);
+          float half_=.56*(1.-smoothstep(.3+.42*chance,.62+.38*chance,along))*smoothstep(root-.04,root+.1,along);
+          float wide=max(fwidth(textileUV.x),.001);
+          float cover=clamp((half_-abs(fract(textileUV.x)-.5))/wide+.5,0.,1.);
+          cover=mix(cover,min(1.,2.*half_),smoothstep(.7,1.6,wide));
+          float dither=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+          if(cover<.37+.26*dither)discard;
+          strand=chance-.5;
+          diffuseColor.rgb*=1.+.34*strand;
+        }
+        float sculpted=step(19.,textileUV.y)*(1.-step(.45,abs(mod(surfaceId,16.)-1.)));
+        // Sculpted skin wraps its pores round the head. The flat projection
+        // of the older parts smears into streaks on a cheek or a temple.
+        vec2 grainCoord=sculpted>.5?vec2(.15*atan(textile.x,.05-textile.z),textile.y):
+          vec2(textile.x + textile.z*.62, textile.y-textile.z*.69);
         vec4 coarse=texture2D(tailoringGrain,grainCoord*.67)-.5;
         vec4 fine=texture2D(tailoringGrain,grainCoord*5.8)-.5;
         float grain=fine.r;
@@ -289,7 +313,7 @@ export function tailoredMaterial(){
         float portrait=skinMask*step(9.,textileUV.y)*(1.-smoothstep(-.066,.01,textile.z));
         vec4 skinDetail=vec4(0.);
         if(portrait>.001){
-          skinDetail=texture2D(dermis,textileUV-vec2(0.,10.))-.5;
+          skinDetail=texture2D(dermis,textileUV-vec2(0.,sculpted>.5?20.:10.))-.5;
           diffuseColor.rgb*=1.+portrait*(skinDetail.b*.19+skinDetail.a*vec3(.17,-.08,-.12));
         }
         if(enamel>.5){
@@ -361,13 +385,13 @@ export function tailoredMaterial(){
         diffuseColor.rgb*=1.+warp;
         float strands=0.;
         if(groomMask>.5){
-          strands=texture2D(tailoringGrain,vec2(textileUV.x,textileUV.y*.08)).b-.5;
+          strands=textileUV.y>1.5?.42*strand:texture2D(tailoringGrain,vec2(textileUV.x,textileUV.y*.08)).b-.5;
           diffuseColor.rgb*=1.24+1.18*strands;
         }
         diffuseColor.rgb*=1.+(grain*.29+coarse.r*.094)*(1.+1.34*leatherMask-.71*glassMask)+denimMask*(.61*coarse.a+.24*coarse.g);
         diffuseColor.rgb*=1.+skinMask*vec3(.064,-.075,-.103)*coarse.g;
         // Neck tendon shadows taper into the collar and under the chin.
-        float throat=skinMask*(1.-smoothstep(.072,.102,abs(textile.x)))*
+        float throat=(1.-sculpted)*skinMask*(1.-smoothstep(.072,.102,abs(textile.x)))*
           smoothstep(1.363,1.423,textile.y)*(1.-smoothstep(1.492,1.534,textile.y));
         float tendon=abs(abs(textile.x)-.019-.243*(textile.y-1.429));
         diffuseColor.rgb*=1.-throat*(.21+.155*smoothstep(1.446,1.507,textile.y)-.165*(1.-smoothstep(.0,.014,tendon)));
@@ -376,7 +400,7 @@ export function tailoredMaterial(){
         float face=skinMask*smoothstep(1.476,1.553,textile.y)*(1.-smoothstep(-.081,-.041,textile.z));
         float bridge=(1.-smoothstep(.012,.044,abs(textile.x)));
         float oil=face*max(.8*smoothstep(1.627,1.663,textile.y),bridge);
-        float flush=face*smoothstep(.017,.04,abs(textile.x))*(1.-smoothstep(.007,.026,abs(textile.y-1.588)));
+        float flush=(1.-sculpted)*face*smoothstep(.017,.04,abs(textile.x))*(1.-smoothstep(.007,.026,abs(textile.y-1.588)));
         diffuseColor.rgb*=1.+vec3(.054,-.024,-.051)*flush+vec3(.025,.014,-.006)*oil;
         // A little chromatic scattering keeps the eye sockets, philtrum
         // and ears warm in shadow without bleaching the skin pigment.
@@ -385,7 +409,7 @@ export function tailoredMaterial(){
         float mouth=face*(1.-smoothstep(.015,.026,abs(textile.x)))
           *(1.-smoothstep(.005,.012,abs(textile.y-1.542)))
           *(1.-smoothstep(-.109,-.096,textile.z));
-        float freckles=face*smoothstep(.27,.48,coarse.r)*smoothstep(.31,.48,fine.g);
+        float freckles=(1.-.8*sculpted)*face*smoothstep(.27,.48,coarse.r)*smoothstep(.31,.48,fine.g);
         // Directional lip grooves, mottled sun exposure and small pores.
         // Attenuate beyond the portrait range so skin does not sparkle.
         float pores=face*(1.-smoothstep(.0012,.0025,length(fwidth(textile))));
@@ -440,7 +464,7 @@ export function tailoredMaterial(){
         #include <opaque_fragment>
       `)
   }
-  material.customProgramCacheKey=()=> 'human-tailoring-v12'
+  material.customProgramCacheKey=()=> 'human-tailoring-v13'
   return material
 }
 

@@ -13,6 +13,8 @@ import {freedomPose} from './freedom-motion.js'
 import {rigFace,skinFace,relaxFace,speak} from './human-expression.js'
 import {gaitClock,gaitFeet,guardFeet,dismount} from './locomotion.js'
 import {addHead} from './human-head.js'
+import {addPortrait} from './portrait-face.js'
+import {portraitPack,portraitVersion,wantPortrait,wakePortraits} from './portrait-art.js'
 import {dress} from './human-uniforms.js'
 import {addClothes} from './human-wardrobe.js'
 
@@ -84,15 +86,17 @@ function body(id,portrait,campus=false,close=false,style=0,senior=false) {
     side.indexTip=at(tips,'IndexTip')
   }
   if(close){look.detail=true;look.passer=!campus;look.closeClothes=true;b.hero=true}
+  const art=look.art=sculpture(look)
   addClothes(b,look,sides)
   b.joint=2;b.blend=null
   const faceStart=b.p.length/3,faceIndex=b.i.length
-  addHead(b,look)
+  if(art){look.faceBase=faceStart;addPortrait(b,look,art)}
+  else addHead(b,look)
   const geo=b.geometry()
   geo.userData.headStart=faceStart
   fingers(geo,sides,look)
   skinFace(geo,look,faceStart)
-  const baked=shadows[id]
+  const baked=art?null:shadows[id]
   if(baked){
     const ao=atob(baked),rgb=geo.attributes.color
     const count=style?Math.min(look.hairStart,ao.length):close?0:ao.length===rgb.count?rgb.count:0
@@ -101,7 +105,7 @@ function body(id,portrait,campus=false,close=false,style=0,senior=false) {
       rgb.setXYZ(i,rgb.getX(i)*q,rgb.getY(i)*q,rgb.getZ(i)*q)
     }
   }
-  return {geo,bones,sides,look,faceStart,faceIndex}
+  return {geo,bones,sides,look,faceStart,faceIndex,art}
 }
 
 // Re-cut the clothes around the same rig. Copy the selected head verbatim,
@@ -128,6 +132,52 @@ function refit({geo,look,sides,faceStart,faceIndex},cut,embroidery){
   next.setIndex(new T.BufferAttribute(indices,1))
   next.computeBoundingSphere()
   return next
+}
+
+// Sculpted people arrive after the game is running. Whoever is already on
+// screen changes over one mesh per drawn frame, however many packs land at
+// once. Until its turn comes a person keeps the look they have.
+let free=true
+function claim(){
+  if(!free)return false
+  free=false
+  const later=globalThis.requestAnimationFrame??(f=>setTimeout(f,16))
+  later(()=>{free=true})
+  return true
+}
+const sculpture=({id,detail,style})=>detail&&!style&&portraitPack('face-'+id)||null
+const outdated=({art,look})=>!art&&!!sculpture(look)
+function person(key,make){
+  const have=cache.get(key)
+  if(have&&!(outdated(have)&&claim()))return have
+  const next=make()
+  cache.set(key,next)
+  if(have)retire(have.geo)
+  return next
+}
+
+// Meshes are shared, and riders borrow them from walkers. Count who wears
+// each one, so a replaced mesh leaves the GPU with its last wearer.
+const wearers=new WeakMap(),retired=new WeakSet()
+function tally(geo,change){
+  const n=(wearers.get(geo)??0)+change
+  wearers.set(geo,n)
+  if(!n&&retired.has(geo))geo.dispose()
+}
+function retire(geo){
+  retired.add(geo)
+  if(!wearers.get(geo))geo.dispose()
+}
+function wear(mesh){
+  let worn=mesh.geometry,gone=false
+  tally(worn,1)
+  Object.defineProperty(mesh,'geometry',{configurable:true,enumerable:true,get:()=>worn,set(next){
+    if(next===worn)return
+    const last=worn
+    worn=next
+    if(!gone){tally(next,1);tally(last,-1)}
+  }})
+  return ()=>{if(!gone){gone=true;tally(worn,-1)}}
 }
 
 const stance=[-.56,.24,.51,.72,-.08,.56,-.41,-.17,.57,-.82,.31,-.18,.67,.12]
@@ -432,8 +482,8 @@ export function createWalker(index=0,{portrait=false,campus=false,senior=false}=
   // people who share this face. Tailored clothes inherit these keys.
   const faceSuffix=campus&&senior?'-senior':''
   const key=campus?'campus'+index+faceSuffix:portrait&&index>=3?index+14:index
-  if(!cache.has(key))cache.set(key,body(index,portrait,campus,false,0,senior))
-  const {geo,bones,sides,look}=cache.get(key)
+  const make=()=>body(index,portrait,campus,false,0,senior)
+  const {geo,bones,sides,look}=person(key,make)
   const group=new T.Group()
   const mesh=new T.SkinnedMesh(geo,tailoredMaterial())
   const joints=bones.map(()=>new T.Bone())
@@ -449,8 +499,19 @@ export function createWalker(index=0,{portrait=false,campus=false,senior=false}=
   mesh.castShadow=true;mesh.receiveShadow=true
   mesh.boundingSphere=new T.Sphere(new T.Vector3(0,.9,0),1.3)
   group.add(mesh)
+  const undress=wear(mesh)
+  let sculpted=look.detail,seen=-1,ticks=0
+  // Put on newer art if this frame has room for it. True once up to date.
+  let refresh=()=>{
+    const next=person(key,make)
+    mesh.geometry=next.geo
+    return !outdated(next)
+  }
+  if(sculpted)wantPortrait('face-'+index)
   group.userData.eyeHeight=(look.woman?1.61:1.617)*look.scale
   const presence=actorPresence(group,mesh,joints,look)
+  const {disposeDye}=group.userData
+  if(disposeDye)group.userData.disposeDye=()=>{disposeDye();undress()}
   const pattern=value=>value==='blue'||value==='red'?value:null
   group.userData.embroidery=null
   if(look.hero){
@@ -471,17 +532,28 @@ export function createWalker(index=0,{portrait=false,campus=false,senior=false}=
     user.hair=user.cut=0
     user.setHair=(style=0)=>user.setTailoring(user.cut,style)
     user.setEmbroidery=value=>user.setTailoring(user.cut,user.hair,pattern(value))
+    let source=cache.get(key)
+    const styled=style=>style?person('style'+style+'-'+index,()=>body(index,portrait,campus,false,style)):person(key,make)
+    refresh=()=>{
+      const {cut,hair,embroidery}=user,next=styled(hair)
+      if(next!==source){
+        // Cutting other clothes is a second mesh, so it waits its turn too.
+        if((cut||embroidery)&&!claim())return false
+        user.setTailoring(cut,hair,embroidery)
+      }
+      return !outdated(next)
+    }
     user.setTailoring=(cut=0,style=user.hair,embroidery=user.embroidery)=>{
       embroidery=pattern(embroidery)
       if(![1,2,3].includes(cut))cut=0
       if(style!==1&&style!==2)style=0
-      if(user.cut===cut&&user.hair===style&&user.embroidery===embroidery)return
-      const variant='style'+style+'-'+index
-      if(style&&!cache.has(variant))cache.set(variant,body(index,portrait,campus,false,style))
-      const source=cache.get(style?variant:key)
-      const next=cut||embroidery?refit(source,cut,embroidery):source.geo
-      if(user.cut||user.embroidery)mesh.geometry.dispose()
-      mesh.geometry=next
+      const next=styled(style)
+      if(source===next&&user.cut===cut&&user.hair===style&&user.embroidery===embroidery)return
+      source=next
+      seen=-1
+      mesh.geometry=cut||embroidery?refit(source,cut,embroidery):source.geo
+      // A private cut belongs to nobody else and goes when it is taken off.
+      if(cut||embroidery)retire(mesh.geometry)
       if(user.motion.firstPerson)user.conditions({firstPerson:true,rain:user.motion.rain,ground:user.motion.ground})
       user.cut=cut
       user.hair=style
@@ -490,15 +562,30 @@ export function createWalker(index=0,{portrait=false,campus=false,senior=false}=
   }else{
     // The same shopper may move between street and conversation detail.
     // Keep both versions shareable without changing another visitor.
-    let base=key
+    let base=key,shape=make
+    const near=()=>body(index,false,campus,true,0,senior)
+    refresh=()=>{
+      const source=person(base,shape),stitch=group.userData.embroidery,cut=group.userData.cut||0
+      let geo=source.geo,current=true
+      if(stitch||cut){
+        const variant=base+'-'+cut+'-'+stitch
+        let have=cache.get(variant)
+        // Somebody already dressed can keep the old cut for another frame.
+        if(!have||have.source!==source&&claim()){
+          const last=have
+          cache.set(variant,have={source,geo:refit(source,cut,stitch)})
+          if(last)retire(last.geo)
+        }
+        geo=have.geo
+        current=have.source===source
+      }
+      mesh.geometry=geo
+      return current&&!outdated(source)
+    }
     group.userData.setEmbroidery=value=>{
-      const stitch=group.userData.embroidery=pattern(value)
-      const cut=group.userData.cut||0
-      const source=cache.get(base)
-      if(!stitch&&!cut){mesh.geometry=source.geo;return}
-      const variant=base+'-'+cut+'-'+stitch
-      if(!cache.has(variant))cache.set(variant,refit(source,cut,stitch))
-      mesh.geometry=cache.get(variant)
+      group.userData.embroidery=pattern(value)
+      seen=-1
+      refresh()
     }
     if(campus)group.userData.setTailoring=cut=>{
       group.userData.cut=[1,2,3].includes(cut)?cut:0
@@ -506,7 +593,9 @@ export function createWalker(index=0,{portrait=false,campus=false,senior=false}=
     }
     if(!portrait)group.userData.detail=close=>{
       base=close?(campus?'close':'passer')+index+faceSuffix:key
-      if(close&&!cache.has(base))cache.set(base,body(index,false,campus,true,0,senior))
+      shape=close?near:make
+      sculpted=close
+      if(close)wantPortrait('face-'+index,1)
       group.userData.setEmbroidery(group.userData.embroidery)
     }
   }
@@ -538,6 +627,11 @@ export function createWalker(index=0,{portrait=false,campus=false,senior=false}=
     poseTime=time
     tea?.hide()
     activity?.hide()
+    // Frames are being drawn by now, so the art can start to load. A rig
+    // that has borrowed somebody's clothes keeps what it was given.
+    if(ticks<40&&++ticks===40)wakePortraits()
+    const version=portraitVersion()
+    if(seen!==version&&sculpted&&!group.userData.borrowed&&refresh())seen=version
     presence(phase,speed,amount,time,turn,feet)
     pose(joints,sides,look,phase,speed,amount,time,turn,feet,row)
     if(group.userData.motion.firstPerson){

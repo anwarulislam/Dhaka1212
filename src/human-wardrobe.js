@@ -2,6 +2,7 @@ import {uniform} from './human-uniforms.js'
 import {cutCloth,panjabi} from './human-tailoring.js'
 import {embroider} from './sleeve-embroidery.js'
 import {courier,streetwear} from './human-gear.js'
+import {addNeck} from './portrait-face.js'
 import { anatomy } from './human-anatomy.js'
 import { PI,TAU,sin,cos,sat,smooth,mix,shade,skin,metal,glass,cloth,print,leather,jamdani,khadi,check,denim } from './human-geometry.js'
 
@@ -251,7 +252,8 @@ function torso(b,look) {
   const neck=[[1.259,.091*w,.068,-.017],[1.32,.121*w,.074],[1.372,.099*w,.071],
     [1.44,.064*w,.062],[1.476,.057*w,.058],[1.498,.057*w,.059],[1.511,.056*w,.059,-.004],[1.541,.052*w,.058,-.014],[1.577,.036,.042,-.028]]
   b.blend=(_,y)=>[2,.5*smooth(1.424,1.538,y)]
-  b.grid(look.detail?36:12,look.detail?26:10,(u,t)=>{
+  if(look.art)addNeck(b,look,look.art)
+  else b.grid(look.detail?36:12,look.detail?26:10,(u,t)=>{
     const y=mix(1.259,1.577,t),a=TAU*u
     const [rx,rz,oz]=sections(neck,y)
     const cord=gaussian(sin(a),.14+2.86*(y-1.375),.22)*sat(cos(a))*smooth(1.334,1.433,y)
