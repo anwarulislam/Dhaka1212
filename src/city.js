@@ -1,6 +1,8 @@
+import {inArea,island} from './bijoy-plan.js'
 import {closestPier} from './metro-corridor.js'
 import {assetUrl} from './assets.js'
 import {playerRouter} from './navigation-routing.js'
+import {createReservations} from './road-reservations.js'
 // All game queries, map markers and road meshes use metres in the same
 // local projection. See scripts/compile-dhaka.mjs for the OSM data import.
 export const places=[
@@ -88,7 +90,7 @@ export function readCity(data){
   }
   // Pavement can widen a rideable strip, never the gap through a metro pier.
   function surface(x,z,extra=0,clearance=Math.max(0,-extra)){
-    if(closestPier(x,z,1.32+clearance))return null
+    if(closestPier(x,z,1.32+clearance)||island(x,z,clearance))return null
     let best=null,d=Infinity
     for(const edge of nearby(x,z,15)){
       const p=projection(x,z,edge)
@@ -137,7 +139,11 @@ export function readCity(data){
     }
     return pick
   }
-  const city={data,nodes,segments,nearby,nearest,waterAt,parkAt,district,surface,spawn,
+  // People who have part of a street to themselves for a while. Empty most of
+  // the time, and always empty again soon after they are gone.
+  const reservations=createReservations()
+  // Some crossings bring their own paint, see bijoy-street.js.
+  const city={ownPaint:inArea,data,nodes,segments,nearby,nearest,waterAt,parkAt,district,surface,spawn,reservations,
     isWater:(x,z)=>inside(waterAt(x,z),x,z),isPark:(x,z)=>inside(parkAt(x,z),x,z)}
   // Fixed routes and existing two-argument callers retain their old path.
   let player

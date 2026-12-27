@@ -102,10 +102,12 @@ export function createTakeover(g,scene,actors,walkable=()=>true){
   const motion=vehicleMotion(g,actors,walkable)
   let shot=null
   const target=()=>shot?null:vehicleTarget(g)
+  // Cars under a footbridge are no wall for whoever walks across it.
+  const level=c=>Math.abs((g.pos.y||0)-(c.pos.y||0))<2.2
   function blocked(x,z){
     if(!g.city)return false
     for(const c of g.traffic.drivers){
-      if(!c.active||!c.rig.visible||Math.abs(x-c.pos.x)+Math.abs(z-c.pos.z)>c.l+1||!inside(c,x,z,.23))continue
+      if(!c.active||!c.rig.visible||!level(c)||Math.abs(x-c.pos.x)+Math.abs(z-c.pos.z)>c.l+1||!inside(c,x,z,.23))continue
       if(dist({x,z},c.pos)<dist(g.pos,c.pos))return true
     }
     return false

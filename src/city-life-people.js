@@ -35,6 +35,7 @@ function at(w){
 }
 
 export function createCrowd(scene,city,graph,random){
+  const road=city.reservations
   const shadow=new T.MeshBasicMaterial({map:decalTexture('#141108',.37),transparent:true,depthWrite:false,opacity:.79})
   const foot=new T.PlaneGeometry(.95,.61).rotateX(-Math.PI/2)
   let game
@@ -205,7 +206,9 @@ export function createCrowd(scene,city,graph,random){
     const offset=(e.id*7)%people.length
     walk.edgeId=e.id;walk.side=0
     const onKerb=Math.min(start,walk.length-start)<walk.half
-    assign(people[offset],walk,start,-sign,g.type==='foot'&&onKerb?1.8:0)
+    // Not into the middle of a march that is passing.
+    if(!road?.near(walk.x+walk.dx*start,walk.z+walk.dz*start,1)&&!city.ownPaint?.(p.x,p.z))
+      assign(people[offset],walk,start,-sign,g.type==='foot'&&onKerb?1.8:0)
     for(const s of [1,-1]){
       const m=e.width*.5+1.4
       const q=path(e.start.x+dz*m*sign*s,e.start.z-dx*m*sign*s,dx,dz,e.length)
@@ -224,7 +227,8 @@ export function createCrowd(scene,city,graph,random){
       if(!e||e.length<5||e.kind==='motorway')continue
       const dx=(e.end.x-e.start.x)/e.length,dz=(e.end.z-e.start.z)/e.length
       let p,station
-      if(w.i%13===0&&e.length>23&&e.width>=9){
+      // Where a crossing has lights and railings, nobody crosses halfway.
+      if(w.i%13===0&&e.length>23&&e.width>=9&&!city.ownPaint?.((e.start.x+e.end.x)/2,(e.start.z+e.end.z)/2)){
         const mark=node=>Math.max(...graph.links(node).map(q=>q.width))*.56+2.35
         const d=graph.links(e.start).length>=3?mark(e.start):graph.links(e.end).length>=3?e.length-mark(e.end):e.length*.5
         p=crossing(e,d)
@@ -250,6 +254,38 @@ export function createCrowd(scene,city,graph,random){
       if(w.i%8===5)family(w,g,limit)
       return
     }
+  }
+  // People have part of this street to themselves. Wait at the kerb until
+  // they are past. Nobody waits in the middle of the road for long.
+  function marchPast(w,dt){
+    const p=w.path,e=city.segments?.[p.edgeId]
+    if(!e||!road.on(e))return w.patience=0
+    const along=((p.x-e.start.x)*e.dx+(p.z-e.start.z)*e.dz)/e.length
+    if(!road.crosses(e,along,w.t-p.length*.5,w.dir))return w.patience=0
+    const progress=w.dir===1?w.t:p.length-w.t
+    w.patience=(w.patience||0)+dt
+    if(w.patience>(progress<p.half?16:2.2)){
+      w.patience=0;w.dir*=-1;w.wait=.34
+      w.cross.scan=w.cross.held=0
+    }
+    return true
+  }
+  // Step round somebody from the march who stands or walks on the pavement.
+  function sidestep(w,position,dt){
+    let x=0,z=0
+    for(const o of road.people){
+      if(!o.visible)continue
+      const u=position.x-o.position.x,v=position.z-o.position.z,d=u*u+v*v
+      if(d>.64||d<1e-6)continue
+      const q=Math.sqrt(d),push=(.8-q)/q
+      x+=u*push;z+=v*push
+    }
+    const l=Math.hypot(x,z),k=1-Math.exp(-dt*6)
+    if(l>.8){x*=.8/l;z*=.8/l}
+    w.asideX=(w.asideX||0)+(x-(w.asideX||0))*k;w.asideZ=(w.asideZ||0)+(z-(w.asideZ||0))*k
+    if(Math.abs(w.asideX)+Math.abs(w.asideZ)<.004)return false
+    position.x+=w.asideX;position.z+=w.asideZ
+    return true
   }
   // A pavement sometimes runs into an unrelated mapped road before the
   // graph reaches a junction. Keep ordinary walkers on their pavement,
@@ -381,13 +417,18 @@ export function createCrowd(scene,city,graph,random){
           local.routine==='Commuting'||local.routine==='Going home'?1.28:
           local.routine==='Shopping'||local.routine==='Meeting friends'?.76:1
         const step=reacting&&!call?2.52:react?1.63:p.half?Math.max(.98/w.speed,hurry):hurry
-        if((beside||d2(g.pos,b.position)<.98**2)&&ahead(g.pos)>.05){
+        if((beside||d2(g.pos,b.position)<.98**2&&Math.abs(g.pos.y-b.position.y)<2.2)&&ahead(g.pos)>.05){
           w.wait=.35
         }else if(!p.half&&pavementEnds(w)){
           w.dir*=-1;w.wait=.93+w.i%4*.29
           local.stop=undefined
+        }else if(w.cross&&road?.size&&marchPast(w,dt)){
+          checking=true;w.pace=0
         }else if(w.cross&&!checkCrossing(w.cross,w,g,dt,w.speed*step*(1-.32*pain))){
-          if(w.cross.reverse){
+          // In the middle of the road a stopped car and a person can wait for
+          // each other for good. After a while the person goes back.
+          const between=w.t>p.half&&w.t<p.length-p.half
+          if(w.cross.reverse||between&&w.cross.held>5){
             w.dir*=-1;w.wait=.34;w.cross.scan=w.cross.held=0
           }else{
             checking=true;w.pace=0
@@ -428,7 +469,8 @@ export function createCrowd(scene,city,graph,random){
       }
     }else{
       b.position.copy(w.goal)
-      const detour=g.cycles?.avoid?.(b.position,p)
+      let detour=g.cycles?.avoid?.(b.position,p)
+      if(road?.people.length&&sidestep(w,b.position,dt))detour=true
       if(w.cross&&dt>0){
         w.cross.vx=(b.position.x-x)/dt;w.cross.vz=(b.position.z-z)/dt
       }

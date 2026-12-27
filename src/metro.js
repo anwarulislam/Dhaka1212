@@ -1,173 +1,303 @@
 import * as T from 'three'
 import {Batch} from './streetlife-geometry.js'
-import {alongTrack,spacing,supports,trackLength,metroStations} from './metro-corridor.js'
+import {ahead} from './build-ahead.js'
+import {alongTrack,metroStations,piers,rise,trackLength} from './metro-corridor.js'
+import {box as shell,gateLine,pitch,platformOver} from './metro-plan.js'
+import {car,column,cut,deck,doorways,frame,island,lamps,mast,nose,shed,tracks,wires} from './metro-models.js'
+import {stationHall,stationShell} from './metro-station-art.js'
+import {island as kerbAround,solids,squares} from './metro-ground.js'
+import {stationRooms} from './transit-platform.js'
+import {paintSigns} from './metro-signs.js'
+import {trains} from './metro-timetable.js'
 
-const steel=0x40474a,stone=0xaaa69d,deck=0xd0cdc1,shadow=0x817f79,white=0xeae9dc
-// Parts are in metres. +Z follows the track, Y=0 is the road surface.
-function column(b){
-  b.tube([0,-.16,0],[0,.4,0],1.27,0x585450,14,1.11,true)
-  b.tube([0,.35,0],[0,6.7,0],1.05,stone,16,.83,true)
-  for(let i=0;i<6;i++)b.tube([0,.36+i*.21,0],[0,.57+i*.21,0],1.08-i*.006,i%2?0x363431:0xe4ab35,16,1.074-i*.006)
-  for(const h of [1.66,3.63,5.63])b.tube([0,h,0],[0,h+.038,0],1.08-h*.034,shadow,16)
-  b.loft(0,0,0,[[5.1,1,.89],[5.8,1.47,.95],[6.66,3.95,1.26],[7.01,4.02,1.26]],stone,12)
-  b.box(0,7.14,0,7.44,.47,2.1,0x938e86)
-  for(const s of [-1,1]){
-    b.box(2.05*s,7.52,0,2.34,.39,1.65,steel)
-    b.tube([.81*s,1.58,.67],[.81*s,6.76,.67],.055,0x605d51,5)
-    b.tube([.81*s,6.76,.67],[2.33*s,7.59,.67],.053,0x544a41,5)
-  }
+// How far anything of the railway is drawn. The haze leaves nothing beyond.
+const reach=355,perBlock=6,hidden=13
+
+// Piers that another part of the game draws itself, by number. The deck above
+// them stays. Say it before the street is built, or at any time later.
+const elsewhere=new Set(),stale=new Set()
+const blockOf=index=>Math.floor(index/perBlock)
+export function leavePier(number,left=true){
+  const p=piers.find(p=>p.number===number)
+  if(!p||elsewhere.has(number)===left)return
+  if(left)elsewhere.add(number);else elsewhere.delete(number)
+  stale.add(blockOf(p.index))
 }
-function span(b){
-  const l=spacing+.16
-  for(const s of [-1,1]){
-    b.box(2.09*s,7.95,0,3.84,.67,l,shadow)
-    b.box(2.12*s,8.44,0,4.27,.39,l,stone)
-    b.box(4.14*s,8.96,0,.25,1.23,l,stone)
-    b.box(4.31*s,9.53,0,.25,.18,l,deck)
-    b.box(4.245*s,8.58,0,.13,.17,l,shadow)
-    b.box(4.265*s,8.78,0,.064,.13,l,0x7c9186)
-    b.box(3.99*s,7.9,0,.114,.12,l,0x6d706c)
-    for(const x of [1.35,2.8])b.box(x*s,8.784,0,.105,.3,l,steel)
-    for(let i=-6;i<=6;i++){
-      const z=i*spacing/13
-      b.box(4.276*s,9.01,z,.052,.93,.028,0x716d66)
-      b.box(2.1*s,7.61,z,3.76,.046,.039,0x504e4c)
-    }
-    b.tube([3.84*s,9.28,0],[3.84*s,14.08,0],.063,steel,7)
-    b.tube([3.84*s,13.81,0],[1.68*s,13.81,0],.05,steel)
-    b.tube([3.84*s,12.78,0],[2.95*s,13.81,0],.046,steel)
-    b.tube([2*s,13.72,-l*.5],[2*s,13.72,l*.5],.026,steel,4)
-  }
+
+// The line is cut into blocks of six spans. A block is one mesh that follows
+// the curve, built on approach and dropped again far away.
+const blocks=[]
+for(let i=0;i<piers.length;i+=perBlock){
+  const from=i?piers[i].at:0,next=piers[i+perBlock],to=next?next.at:trackLength
+  if(!next&&to-from<60&&blocks.length){blocks.at(-1).to=to;blocks.at(-1).last=piers.length;break}
+  blocks.push({id:blocks.length,first:i,last:Math.min(piers.length,i+perBlock),from,to})
 }
-function train(b,lit){
-  // Silver body with extruded windows, inset doors and roof equipment.
-  const hull=0xd6ddda,green=0x14815e,glass=0x123442
-  b.box(0,10.37,0,2.91,2.96,17.86,hull)
-  b.box(0,11.88,0,2.7,.25,17.6,0xa0aaae)
-  b.box(0,9,0,2.77,.55,17.38,steel)
-  for(const z of [-5.8,0,5.8])b.box(0,12.21,z,1.86,.54,3.14,0x9eaaa8)
-  for(const s of [-1,1]){
-    const x=s*1.464
-    b.box(x,10.69,0,.036,1.43,17.84,0x13302e)
-    b.box(x,9.61,0,.057,.58,17.93,green)
-    b.box(x,9.92,0,.058,.095,17.91,0xde301f)
-    b.box(x,11.59,0,.038,.15,17.86,green)
-    for(let i=-4;i<=4;i++){
-      const z=i*1.947
-      if(i%2===0){
-        b.box(x,10.75,z,.071,1.17,1.69,glass)
-        lit.box(x*1.024,11.15,z,.018,.076,1.51,0xffefbe)
-      }else{
-        b.box(x,10.47,z,.081,2.25,1.54,hull)
-        for(const w of [-.36,.36])b.box(x*1.032,10.76,z+w,.025,1.02,.54,glass)
-        b.box(x*1.032,10.47,z,.025,2.26,.035,steel)
-      }
-    }
-    b.box(0,10.53,s*8.97,2.86,2.66,.18,green)
-    b.box(0,10.95,s*9.064,2.46,1.37,.08,glass)
-    for(const w of [-1,1])lit.box(w,9.81,s*9.078,.43,.21,.11,0xfff6df)
-  }
-  b.box(0,10.33,-9.29,2.3,2.37,.63,0x303938)
-  b.tube([0,12.24,-5],[0,13,-4],.057,steel)
-  b.tube([0,13,-4],[0,13.69,-5.31],.057,steel)
-  b.box(0,13.72,-5.31,1.63,.061,.12,steel)
+const cell=400,cells=new Map(),keyOf=(i,j)=>i*4096+j
+for(const b of blocks){
+  Object.assign(b,alongTrack((b.from+b.to)/2,{}));b.half=(b.to-b.from)/2
+  const k=keyOf(Math.floor(b.x/cell),Math.floor(b.z/cell))
+  if(!cells.has(k))cells.set(k,[])
+  cells.get(k).push(b)
 }
-function station(b,lit){
-  b.box(0,7.61,0,16.91,1.13,73,stone)
-  for(const s of [-1,1]){
-    b.box(6.26*s,8.96,0,4.57,1.81,72,deck)
-    b.box(8.47*s,10.99,0,.13,3.76,72,0x294749)
-    b.box(8.52*s,9.53,0,.33,.81,72,0x117563)
-    for(let j=-11;j<=11;j++){
-      const z=j*3.17
-      b.box(8.54*s,11.52,z,.19,3.72,.155,stone)
-      lit.box(8.55*s,12.28,z+1.53,.06,.097,2.72,0xffedca)
-      b.box(5.4*s,7.05,z,6.23,.38,.36,shadow)
-    }
-    for(let k=0;k<12;k++){
-      const P=(i,z)=>[s*9.28*Math.sin(i*.12),13.45+3.96*Math.cos(i*.12),z]
-      b.quad(P(k,-37),P(k,37),P(k+1,37),P(k+1,-37),0x4a797d)
-      for(const z of [-37,37])b.tube(P(k,z),P(k+1,z),.163,white)
-    }
+export function* buildBlock(b,city){
+  const g=new Batch(),rings=new Map()
+  const at=s=>{
+    if(!rings.has(s)){const p=alongTrack(s,{});p.y=rise(s);rings.set(s,p)}
+    return rings.get(s)
   }
+  const on=(s,u,y)=>{const p=at(s);return [p.x+p.dz*u-b.x,y+p.y,p.z-p.dx*u-b.z]}
+  const indoors=s=>metroStations.some(a=>Math.abs(a.at-s)<shell.half+2)
+  deck(g,on,b.from,b.to,8,s=>!indoors(s))
+  yield
+  wires(g,on,b.from,b.to)
+  for(let i=b.first;i<b.last;i++){
+    const p=piers[i],q=new Batch()
+    if(!indoors(p.at))mast(g,on,p.at)
+    const half=kerbAround(city,p),left=elsewhere.has(p.number)
+    if(half)island(q,half)
+    else if(left)continue
+    // The head follows the track, the column stands where the map script put it.
+    const c=Math.cos(p.yaw),s=Math.sin(p.yaw),m=alongTrack(p.at,{}),x=p.legs?m.x:p.x,z=p.legs?m.z:p.z
+    if(p.legs)frame(q,p.height,p.legs.map(l=>l.side));else if(!left)column(q,p.height,{side:-p.side})
+    const k=g.p.length/3
+    for(let j=0;j<q.p.length;j+=3)g.p.push(x-b.x+q.p[j]*c+q.p[j+2]*s,q.p[j+1],z-b.z-q.p[j]*s+q.p[j+2]*c)
+    for(const v of q.c)g.c.push(v)
+    for(const v of q.uv)g.uv.push(v)
+    for(const v of q.i)g.i.push(v+k)
+  }
+  if(!b.first){shed(g,on,26,0);cut(g,on,0)}
+  if(b.last===piers.length){shed(g,on,trackLength-26,trackLength);cut(g,on,trackLength)}
+  yield
+  const geo=yield* g.assemble()
+  const {position:p,uv}=geo.attributes
+  for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)+p.getZ(i))*.41,p.getY(i)*.32-p.getZ(i)*.37)
+  return geo
 }
+
 export function createMetro(scene,texture){
-  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
-  const glass=new T.MeshStandardMaterial({vertexColors:true,metalness:.48,roughness:.29})
-  const emit=new T.MeshBasicMaterial({vertexColors:true,color:new T.Color(2.17,2,1.67)})
-  const concrete=new T.MeshLambertMaterial({vertexColors:true,map:texture,side:T.DoubleSide,color:new T.Color(1.46,1.46,1.46)})
-  const meshes=[]
-  function make(b,m=mat,count=27){
-    const geo=b.geometry()
-    if(m===concrete){
-      const {position:p,uv}=geo.attributes
-      for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)+p.getZ(i))*.41,p.getY(i)*.32-p.getZ(i)*.37)
-    }
-    const mesh=new T.InstancedMesh(geo,m,count)
-    mesh.frustumCulled=false;mesh.receiveShadow=mesh.castShadow=m!==emit
-    if(m!==concrete)mesh.layers.set(1)
-    mesh.count=0;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
-    meshes.push(mesh);scene.add(mesh)
+  const both={vertexColors:true,side:T.DoubleSide}
+  const concrete=new T.MeshLambertMaterial({...both,map:texture,color:new T.Color(1.46,1.46,1.46)})
+  const body=new T.MeshStandardMaterial({vertexColors:true,metalness:.48,roughness:.29})
+  const lit=new T.MeshBasicMaterial({vertexColors:true,color:new T.Color(2.17,2,1.67)})
+  const solid=new T.MeshLambertMaterial(both)
+  const glass=new T.MeshStandardMaterial({...both,transparent:true,opacity:.3,metalness:.35,roughness:.16,depthWrite:false})
+  // Rooms get no sun. A little of their own colour stands for the lamps.
+  const indoors=new T.MeshLambertMaterial(both),lamp={value:.3}
+  indoors.onBeforeCompile=shader=>{
+    shader.uniforms.lamp=lamp
+    shader.fragmentShader='uniform float lamp;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*lamp;')
+  }
+  const materials={solid,inner:indoors,glass,lit}
+
+  // Trains: closed cars, their lit windows, both driver's ends and the lamps.
+  const pools=[]
+  function pool(draw,material,count,shadow=true){
+    const b=new Batch();draw(b)
+    const mesh=new T.InstancedMesh(b.geometry(),material,count)
+    mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=shadow
+    mesh.layers.set(1);mesh.count=0;mesh.visible=false;mesh.name='metro-train'
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    pools.push(mesh);scene.add(mesh)
     return mesh
   }
-  const body=new Batch(),lamp=new Batch(),deck=new Batch(),pier=new Batch(),roof=new Batch(),light=new Batch()
-  train(body,lamp);span(deck);column(pier);station(roof,light)
-  const pillars=make(pier,concrete),track=make(deck,concrete),cars=make(body,glass,20),windows=make(lamp,emit,20)
-  const halt=make(roof,mat,5),ceiling=make(light,emit,5)
-  const matrix=new T.Matrix4(),scale=new T.Vector3()
-  function put(o,p,side=0,length=1,reverse=false){
-    if(o.count===o.instanceMatrix.count)return
-    matrix.makeRotationY(p.yaw+(reverse?Math.PI:0))
-    if(length!==1)matrix.scale(scale.set(1,1,length))
-    matrix.setPosition(p.x+Math.cos(p.yaw)*side,0,p.z-Math.sin(p.yaw)*side)
-    o.setMatrixAt(o.count++,matrix)
+  const window=new Batch(),hull=new Batch()
+  car(hull,window)
+  const cars=pool(b=>Object.assign(b,{p:hull.p,c:hull.c,i:hull.i,uv:hull.uv}),body,26)
+  const windows=pool(b=>Object.assign(b,{p:window.p,c:window.c,i:window.i,uv:window.uv}),lit,26,false)
+  const noses=pool(nose,new T.MeshStandardMaterial({...both,metalness:.4,roughness:.26}),10)
+  const beams=pool(lamps,new T.MeshBasicMaterial({vertexColors:true}),10,false)
+  const headlight=new T.Color(2.2,2.1,1.8),taillight=new T.Color(1.9,.12,.08)
+  for(let i=0;i<10;i++)beams.setColorAt(i,headlight)
+  const matrix=new T.Matrix4(),spot={}
+  const near=(p,x,z,r=reach)=>(p.x-x)**2+(p.z-z)**2<r*r
+  function put(mesh,s,sign,turned){
+    if(mesh.count===mesh.instanceMatrix.count)return
+    alongTrack(s,spot)
+    const u=sign*tracks
+    matrix.makeRotationY(spot.yaw+(sign<0!==turned?Math.PI:0))
+    matrix.setPosition(spot.x+spot.dz*u,rise(s),spot.z-spot.dx*u)
+    mesh.setMatrixAt(mesh.count++,matrix)
   }
-  const sections=supports.slice(0,-1).map((a,i)=>{
-    const b=supports[i+1]
-    return {x:(a.x+b.x)*.5,z:(a.z+b.z)*.5,yaw:Math.atan2(b.x-a.x,b.z-a.z)}
-  })
-  let time=0,inView=false
+  // Six cars around their middle. `without` is a car somebody else draws.
+  function show(middle,sign,x,z,without=-1){
+    for(let k=0;k<6;k++){
+      const s=middle+sign*(2.5-k)*pitch
+      if(s<hidden||s>trackLength-hidden||!near(alongTrack(s,spot),x,z))continue
+      if(k!==without){put(cars,s,sign,false);put(windows,s,sign,false)}
+      if(k===0||k===5){
+        put(noses,s,sign,k===5)
+        if(beams.count<beams.instanceMatrix.count)beams.setColorAt(beams.count,k?taillight:headlight)
+        put(beams,s,sign,k===5)
+      }
+    }
+  }
+
+  // Blocks of the line.
+  const built=new Set(),round=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4)])
+  let grounds=null
+  let seen=[],from=0,to=-1,atX=Infinity,atZ=Infinity
+  function look(x,z){
+    atX=x;atZ=z
+    const next=[],i=Math.floor(x/cell),j=Math.floor(z/cell)
+    for(let a=i-2;a<=i+2;a++)for(let c=j-2;c<=j+2;c++)for(const b of cells.get(keyOf(a,c))||[])
+      if(near(b,x,z,reach+b.half))next.push(b)
+    for(const b of built)if(!near(b,x,z,reach+b.half+130))drop(b)
+    seen=next;from=Infinity;to=-Infinity
+    for(const b of seen){from=Math.min(from,b.from);to=Math.max(to,b.to)}
+  }
+  function drop(b){scene.remove(b.mesh);b.mesh.geometry.dispose();b.mesh=null;b.release?.();b.release=null;built.delete(b)}
+  function finish(b,geo){
+    if(b.mesh)drop(b)
+    b.mesh=new T.Mesh(geo,concrete)
+    b.mesh.position.set(b.x,0,b.z);b.mesh.name='metro-line'
+    b.mesh.castShadow=b.mesh.receiveShadow=true
+    b.mesh.updateMatrixWorld();b.mesh.matrixAutoUpdate=false
+    scene.add(b.mesh);built.add(b)
+    // Columns beside the road stop a walker like the wall of a house does.
+    b.release=grounds?.register([],piers.slice(b.first,b.last).flatMap(p=>p.legs||p).map(p=>round.map(([c,s])=>({x:p.x+c*1.1,y:p.z+s*1.1}))))
+  }
+  function wantBlock(b,urgent,city){
+    ahead('metro-'+b.id,function*(){finish(b,yield* buildBlock(b,city))},urgent)
+  }
+
+  // Stations: the building from afar, the hall inside for whoever is close.
+  const halts=metroStations.map(s=>({station:s,x:s.x,z:s.z,plan:stationRooms(s).plan,group:null,hall:null}))
+  const groupOf=function*(kit,sheet,solidMaterial,shadow){
+    const group=new T.Group()
+    for(const [name,b] of Object.entries(kit)){
+      if(!b.i.length)continue
+      const geo=yield* b.assemble()
+      const mesh=new T.Mesh(geo,name==='sign'?sheet:name==='solid'?solidMaterial:materials[name])
+      mesh.castShadow=shadow&&name==='solid';mesh.receiveShadow=name==='solid'
+      mesh.layers.set(1);mesh.name=name
+      if(name==='glass')mesh.renderOrder=2
+      group.add(mesh)
+      yield
+    }
+    return group
+  }
+  function* raise(h,quality,city){
+    const s=h.station,lite=quality==='Performance',free=city?squares(city,s):[]
+    yield
+    const kit=yield* stationShell(h.plan,s.level,lite,free)
+    const e=h.plan.hub.c,f=-h.plan.hub.s,compass=k=>{const x=e*k,z=f*k;return Math.abs(x)>Math.abs(z)?(x>0?1:3):z>0?2:0}
+    const canvas=yield* paintSigns(s,[compass(1),compass(-1)],lite?.5:quality==='High'?.75:1)
+    const map=new T.CanvasTexture(canvas)
+    map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+    h.sheet=new T.MeshBasicMaterial({map,toneMapped:false})
+    yield true
+    const group=yield* groupOf(kit,h.sheet,solid,true)
+    group.position.set(s.x,0,s.z);group.rotation.y=h.plan.hub.yaw;group.name='metro-station'
+    h.leaves=gates();group.add(h.leaves);moveLeaves(h,1,0);moveLeaves(h,-1,0)
+    h.group=group;scene.add(group)
+    h.release=grounds?.register(solids(s,free),[])
+  }
+  function* furnish(h,quality){
+    const kit=yield* stationHall(h.plan,h.station.level,quality==='Performance')
+    const hall=yield* groupOf(kit,h.sheet,indoors,false)
+    h.flaps=flaps(h);hall.add(h.flaps)
+    h.hall=hall;h.group.add(hall)
+  }
+  function strip(group){group?.traverse(o=>{if(o.isMesh&&!o.userData.shared)o.geometry.dispose();if(o.isInstancedMesh)o.dispose()})}
+  function leave(h){
+    strip(h.group);scene.remove(h.group);h.release?.()
+    h.sheet.map.dispose();h.sheet.dispose()
+    h.group=h.hall=h.sheet=h.leaves=h.flaps=h.release=null
+  }
+  function empty(h){h.group.remove(h.hall);strip(h.hall);h.hall=h.flaps=null}
+
+  // Platform gates: two sliding leaves at each of the 24 doors, both sides.
+  let leaf,flap
+  function gates(){
+    if(!leaf){
+      const b=new Batch()
+      b.box(0,.86,0,.07,.98,.9,0x6d8c8f);b.box(0,.24,0,.1,.34,.96,0xb6bfbd)
+      for(const z of [-.45,.45])b.box(0,.74,z,.1,1.3,.06,0x4a565a)
+      b.box(0,1.36,0,.11,.08,.96,0x14815e)
+      leaf=b.geometry()
+    }
+    const m=new T.InstancedMesh(leaf,solid,96)
+    m.frustumCulled=false;m.receiveShadow=true;m.layers.set(1);m.userData.shared=true
+    return m
+  }
+  function moveLeaves(h,side,open){
+    const y=h.station.level+platformOver
+    let i=side>0?0:48
+    for(let k=0;k<6;k++)for(const d of doorways)for(const e of [-1,1]){
+      matrix.makeTranslation(side*4.19,y,(2.5-k)*pitch+d+e*(.49+open*.97))
+      h.leaves.setMatrixAt(i++,matrix)
+    }
+    h.leaves.instanceMatrix.needsUpdate=true
+  }
+  function flaps(h){
+    if(!flap){const b=new Batch();b.box(.24,.62,0,.46,.62,.05,0xc4574a);flap=b.geometry()}
+    const m=new T.InstancedMesh(flap,indoors,10)
+    m.frustumCulled=false;m.layers.set(1);m.userData.shared=true
+    return m
+  }
+  function moveFlaps(h,lane,open){
+    gateLine.lanes.forEach((p,i)=>{for(const e of [0,1]){
+      const swing=i===lane?open*1.45:0
+      matrix.makeRotationY(e?Math.PI-swing:swing)
+      matrix.setPosition(p+(e?.5:-.5),h.plan.floor,h.plan.line)
+      h.flaps.setMatrixAt(i*2+e,matrix)
+    }})
+    h.flaps.instanceMatrix.needsUpdate=true
+  }
+
+  // Trains that pass. A train in sight always runs on, also after the last
+  // hour, and a new one comes from afar. Only after a jump in time or place do
+  // they simply stand where the clock puts them.
+  const met=new Map(),mine=[false,false]
+  let turn=0,then=0,wasX=Infinity,wasZ=Infinity
+  function traffic(g,x,z,own){
+    const now=g.clock.ordinal*1440+g.clock.minute,jump=Math.abs(now-then)>2||(x-wasX)**2+(z-wasZ)**2>80**2
+    then=now;wasX=x;wasZ=z;turn++
+    for(const sign of [1,-1]){
+      const i=sign>0?1:0
+      // The train of the passenger comes from transit.js instead.
+      if(own?.sign===sign){mine[i]=true;if(!own.drawn)show(own.at,sign,x,z,own.exterior?-1:own.car);continue}
+      const fresh=jump||mine[i],open=trains.serving(g.clock,sign,(from+to)/2);mine[i]=false
+      trains.visible(g.clock,sign,from-60,to+60,(s,time,k)=>{
+        const key=k*2+i
+        if(met.get(key)!==turn-1&&!(open&&(fresh||!near(alongTrack(s,spot),x,z,330))))return
+        met.set(key,turn);show(s,sign,x,z)
+      })
+    }
+    if(met.size>80)for(const [key,at] of met)if(at<turn)met.delete(key)
+  }
+
   return (dt,g)=>{
-    const {x,z}=g.pos
-    const near=p=>(p.x-x)**2+(p.z-z)**2<355**2
-    const show=x< -2010&&z< -2790&&supports.some(near)
-    if(!show){
-      if(inView)for(const o of meshes)o.visible=false
-      inView=false;return
+    const {x,z}=g.pos,quality=g.settings?.quality||'High',own=g.transit?.train,visit=g.transit?.visit
+    grounds=g.city?.footpaths
+    if((x-atX)**2+(z-atZ)**2>64)look(x,z)
+    if(stale.size){for(const id of stale)if(blocks[id].mesh)drop(blocks[id]);stale.clear()}
+    for(const b of seen){
+      if(!b.mesh)wantBlock(b,near(b,x,z,b.half+130),g.city)
     }
-    if(!inView)time=0
-    inView=true;time+=dt
-    for(const o of meshes)o.count=0
-    for(let i=0;i<supports.length;i++)if(near(supports[i])){
-      put(pillars,supports[i])
-      if(sections[i])put(track,sections[i],0,1.02)
-    }
-    for(const p of metroStations)if(near(p)){put(halt,p);put(ceiling,p)}
-    // Run paired six-car services. Each car's transform samples the
-    // curve independently, including the track offset on a bend.
-    for(const sign of [-1,1]){
-      const ride=g.transit?.train
-      if(ride&&ride.sign===sign){
-        // The player occupies car two. Its exterior is hidden in the
-        // carriage camera so that windows show the real passing street.
-        for(let j=-1;j<=4;j++){
-          if(j===0&&!ride.exterior)continue
-          const p=alongTrack(ride.at-j*18.74*sign)
-          put(cars,p,sign*2.08,1,sign<0);put(windows,p,sign*2.08,1,sign<0)
-        }
-        continue
-      }
-      const interval=655
-      const head=((sign<0?647:125)+time*sign*15.4+interval*10000)%interval
-      for(let start=head-interval;start<trackLength+interval;start+=interval){
-        for(let j=0;j<6;j++){
-          const s=start-j*18.74*sign
-          if(s<=0||s>=trackLength)continue
-          const p=alongTrack(s)
-          if(near(p)){put(cars,p,sign*2.08,1,sign<0);put(windows,p,sign*2.08,1,sign<0)}
-        }
+    for(const h of halts){
+      const d2=(h.x-x)**2+(h.z-z)**2
+      if(d2>560**2){if(h.group)leave(h);continue}
+      if(!h.group){if(d2<430**2)ahead('metro-station-'+h.station.id,()=>raise(h,quality,g.city),visit?.station.id===h.station.id||d2<150**2)}
+      else{
+        const here=visit?.station.id===h.station.id
+        if(!h.hall&&(here||d2<75**2&&!g.transit?.riding))ahead('metro-hall-'+h.station.id,()=>furnish(h,quality),here)
+        else if(h.hall&&!here&&d2>140**2)empty(h)
+        const side=own?.station?.id===h.station.id?own.side:0
+        if(side&&h.open!==own.open){h.open=own.open;moveLeaves(h,side,own.open);h.moved=side}
+        else if(!side&&h.moved){moveLeaves(h,h.moved,0);h.moved=0;h.open=0}
+        if(h.flaps&&(h.swing!==(here?visit.swing:0)||h.lane===undefined)){h.swing=here?visit.swing:0;h.lane=here?visit.lane:-1;moveFlaps(h,h.lane,h.swing)}
+        const dim=g.blackout?.1:1
+        if(h.dim!==dim)h.sheet.color.setScalar(h.dim=dim)
       }
     }
-    for(const o of meshes){o.instanceMatrix.needsUpdate=true;o.visible=o.count>0&&!(g.blackout&&o.material===emit)}
+    lamp.value=g.blackout?.05:.3
+    lit.visible=!g.blackout
+    for(const m of pools)m.count=0
+    if(to>from&&g.clock)traffic(g,x,z,own)
+    for(const m of pools){
+      m.visible=m.count>0
+      if(m.visible){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
+    }
   }
 }

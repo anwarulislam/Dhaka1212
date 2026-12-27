@@ -48,6 +48,14 @@ test('only approachable slow civilian vehicles in free roam can be targeted',()=
   source.type='sedan';g.city=null;assert.equal(vehicleTarget(g),null)
 })
 
+test('cars in the way stop a walker on the road, not one on a footbridge above them',()=>{
+  const {g,source,pos}=setup()
+  const into=pos(0,0)
+  assert.equal(g.takeover.blocked(into.x,into.z),true)
+  g.pos.y=5.95;assert.equal(g.takeover.blocked(into.x,into.z),false)
+  source.pos.y=5.95;assert.equal(g.takeover.blocked(into.x,into.z),true)
+})
+
 test('a parked vehicle remains a normal mount and bystanders cannot be pulled through a wall',()=>{
   const {g,source}=setup()
   const parked={...source,active:false,pos:g.pos.clone()}

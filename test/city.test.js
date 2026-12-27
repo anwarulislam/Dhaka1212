@@ -58,7 +58,7 @@ test('a street projection clamps to the segment and handles same-street navigati
 })
 
 import {districtStyle} from '../src/district.js'
-import {supports,alongTrack,spacing,closestPier} from '../src/metro-corridor.js'
+import {alongTrack,closestPier,piers,supports} from '../src/metro-corridor.js'
 import {cricketGround} from '../src/cricket.js'
 
 test('the three feature streets start inside the correct scenery and traffic areas',()=>{
@@ -74,15 +74,17 @@ test('the three feature streets start inside the correct scenery and traffic are
 })
 
 test('metro has continuous spans, finite tangents and solid piers',()=>{
-  for(const [i,p] of supports.entries()){
+  for(const p of supports){
     assert.equal(closestPier(p.x,p.z),p)
     assert.equal(city.surface(p.x,p.z),null)
     assert.ok(Math.abs(Math.hypot(p.dx,p.dz)-1)<.0001)
-    if(i===0)continue
-    assert.ok(Math.abs(distance(p,supports[i-1])-spacing)<.35)
-    const centre=alongTrack((i-.5)*spacing)
+  }
+  // The spans differ, because no pier may stand in anybody's lane.
+  for(const [i,p] of piers.entries())if(i){
+    const q=piers[i-1],span=p.at-q.at,centre=alongTrack((p.at+q.at)/2)
+    assert.ok(span>18&&span<46)
     assert.ok(Number.isFinite(centre.yaw))
-    assert.ok(Math.abs(distance(centre,p)-spacing/2)<.35)
+    assert.ok(Math.abs(distance(centre,p)-span/2)<.35)
   }
 })
 

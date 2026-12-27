@@ -40,7 +40,7 @@ export function createBuildings(scene,city){
   const footpaths=city.footpaths=pedestrianSpace(city)
   const active=new Map(),shopLights=doorstepLights(scene)
   function* bake(ix,iz){
-    const lots=frontages(city,ix,iz).filter(lot=>!city.reserved?.(lot.x-lot.fx*lot.d/2,lot.z-lot.fz*lot.d/2,Math.max(lot.d,lot.w)*.55)||
+    const lots=frontages(city,ix,iz).map(lot=>city.setBack?.(lot)??lot).filter(lot=>!city.reserved?.(lot.x-lot.fx*lot.d/2,lot.z-lot.fz*lot.d/2,Math.max(lot.d,lot.w)*.55)||
       stores.get(Math.round(lot.x))?.some(({wall})=>Math.abs(wall.x-lot.x)<.1&&Math.abs(wall.z-lot.z)<.1)).map(design)
     const b=new Block(tiles)
     const rings=[]

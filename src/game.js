@@ -98,7 +98,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     if(airfield!==undefined)return airfield
     if(g.cycles?.blocked?.(x,z))return false
     if(g.flashmob?.blocked(x,z)||g.living?.blocked(x,z)||g.lane?.blocked(x,z)||g.moholla?.blocked(x,z)||g.outings?.blocked?.(x,z))return false
-    const y=g.landmarks.height(x,z)
+    const y=g.living?.ground?.(x,z)??g.landmarks.height(x,z)
     if(y!==undefined)return y!==null
     return g.pos.y<.64&&(g.ferry?.walkable(x,z)||!!g.city.surface(x,z,2.44)||cricketGround(x,z)||g.city.footpaths.canStand(x,z))
   }
@@ -203,7 +203,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
   // The footpath of a street also counts where it crosses the grounds of a
   // landmark, which know only their own floors.
   const floorAt=(x,z)=>{
-    const y=g.transit?.platformHeight??g.landmarks?.height(x,z)
+    const y=g.transit?.platformHeight??g.living?.ground?.(x,z)??g.landmarks?.height(x,z)
     return y||y===null?y:g.city?.surface(x,z,0)?0:g.city?.surface(x,z,2.44)?.13:y??null
   }
   const storyFloor=p=>{
@@ -635,7 +635,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
       }
       if(!walkable(X,Z)||g.takeover.blocked(X,Z))return false
       for(const c of traffic.parked){
-        if(Math.abs(c.pos.x-X)+Math.abs(c.pos.z-Z)>c.l+2)continue
+        if(Math.abs(c.pos.x-X)+Math.abs(c.pos.z-Z)>c.l+2||Math.abs((c.pos.y||0)-g.pos.y)>2.2)continue
         if(overlap({...foot,pos:{x:X,z:Z}},c)&&dist(c.pos,{x:X,z:Z})<dist(c.pos,g.pos))return false
       }
       return true
@@ -686,7 +686,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
       driven.yaw=g.yaw;driven.rig.rotation.y=g.yaw
       if(g.exiting&&Math.abs(g.speed)<=1)unmount(true)
     }else if(metro){
-      g.pos.y=g.transit?.platformHeight??(g.flight?.walkable(g.pos.x,g.pos.z)?g.flight.ground:undefined)??g.landmarks.height(g.pos.x,g.pos.z)??(g.city.surface(g.pos.x,g.pos.z,0)?0:(g.ferry?.walkable(g.pos.x,g.pos.z)||g.city.surface(g.pos.x,g.pos.z,2.44))?.13:-.02)
+      g.pos.y=g.transit?.platformHeight??(g.flight?.walkable(g.pos.x,g.pos.z)?g.flight.ground:undefined)??g.living?.ground(g.pos.x,g.pos.z)??g.landmarks.height(g.pos.x,g.pos.z)??(g.city.surface(g.pos.x,g.pos.z,0)?0:(g.ferry?.walkable(g.pos.x,g.pos.z)||g.city.surface(g.pos.x,g.pos.z,2.44))?.13:-.02)
     }else g.pos.y=storyFloor(g.pos)
   }
   function people(dt){

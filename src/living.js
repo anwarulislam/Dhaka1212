@@ -5,7 +5,9 @@
 //   update(dt)          every street frame, after the player has moved
 //   prompt()/interact() E and the touch button. Return [key,label] or nothing
 //   input(code)         a key press. Return true when it was used here
-//   blocked(x,z)        moving obstacles on foot
+//   blocked(x,z)        obstacles on foot that no landmark knows
+//   ground(x,z)         how high one stands here, where a part has steps or a
+//                       kerb of its own. Undefined everywhere else
 //   holding             true while the player must not walk
 //   camera(cam,tilt,actor) take over the picture after the normal camera
 //   clears(person)      true hides a standing resident who is in the way
@@ -44,6 +46,7 @@ export function createLiving(g,scene,cam,panel=()=>{}){
     interact:()=>parts.find(p=>p.prompt?.())?.interact(),
     input:code=>!!find(p=>p.input?.(code)),
     blocked:(x,z)=>!!find(p=>p.blocked?.(x,z)),
+    ground(x,z){for(const p of parts){const v=p.ground?.(x,z);if(v!==undefined)return v}},
     sees(x,z){for(const p of parts){const v=p.sees?.(x,z);if(v!==undefined)return v}},
     clears:person=>!!find(p=>p.clears?.(person)),
     camera(...a){for(const p of parts)p.camera?.(...a)},

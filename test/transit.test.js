@@ -106,22 +106,26 @@ test('campus stairs reach the public galleries and terraces',()=>{
   }
 })
 
-test('five train stations pair an accessible kerb and a platform on the rendered track',()=>{
-  assert.deepEqual(stations.map(s=>s.name),['Shewrapara','Kazipara','Mirpur 10','Mirpur 11','Pallabi'])
+test('sixteen train stations pair accessible kerbs on both sides and a platform on the rendered track',()=>{
+  assert.equal(stations.length,16)
+  assert.deepEqual(stations.slice(3,8).map(s=>s.name),['Pallabi','Mirpur 11','Mirpur 10','Kazipara','Shewrapara'])
   for(const s of stations){
-    assert.ok(city.surface(s.door.x,s.door.z,2.44))
-    assert.ok(!city.surface(s.gate.x,s.gate.z))
-    assert.ok(!city.isWater(s.gate.x,s.gate.z))
     const point=alongTrack(s.at)
     assert.ok(Math.hypot(s.x-point.x,s.z-point.z)<.01)
-    assert.ok(Math.hypot(s.x-s.door.x,s.z-s.door.z)<38)
+    assert.equal(s.gates.length,2)
+    for(const {door} of s.gates){
+      assert.ok(city.surface(door.x,door.z,2.44))
+      assert.ok(!city.surface(door.x,door.z))
+      assert.ok(!city.isWater(door.x,door.z))
+      assert.ok(Math.hypot(s.x-door.x,s.z-door.z)<80)
+    }
   }
 })
 
 test('Line 6 rides accelerate, coast, brake and arrive exactly in either direction',()=>{
   for(const a of stations)for(const b of stations){
     if(a===b)continue
-    assert.equal(ticketFare(a.index,b.index),ticketFare(b.index,a.index))
+    assert.equal(ticketFare(a,b),ticketFare(b,a))
     const {duration,position,speed}=journey(a.at,b.at,0)
     assert.equal(position,a.at);assert.equal(speed,0)
     let last=position

@@ -1,18 +1,23 @@
 import * as T from 'three'
-import {liftZ} from './transit-platform.js'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {Batch} from './streetlife-geometry.js'
 import {createWalker} from './streetlife-people.js'
-import {alongTrack} from './metro-corridor.js'
+import {alongTrack,rise} from './metro-corridor.js'
+import {pitch} from './metro-plan.js'
+import {doorways,tracks} from './metro-models.js'
+import {bangla} from './metro-stations.js'
 
 const jade=0x16805e,silver=0xbac3be,black=0x222c30,bone=0xe7e7dc,red=0xbb3d2e,lemon=0xffc442
 const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
-function board(parent,x,y,z,w,h,text,yaw=0){
+// `back` is the thickness of a board that reads the same from behind.
+function board(parent,x,y,z,w,h,text,yaw=0,back=0){
   const canvas=document.createElement('canvas')
   canvas.width=768;canvas.height=180
   const ctx=canvas.getContext('2d')
   const map=new T.CanvasTexture(canvas)
   map.anisotropy=4;map.colorSpace=T.SRGBColorSpace
-  const obj=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,toneMapped:false}))
+  const face=new T.PlaneGeometry(w,h)
+  const obj=new T.Mesh(back?mergeGeometries([face,face.clone().rotateY(Math.PI).translate(0,0,-back)]):face,new T.MeshBasicMaterial({map,toneMapped:false}))
   obj.rotation.y=yaw;obj.position.set(x,y,z);parent.add(obj)
   function lines(label){
     const [top,bottom]=label.split('|')
@@ -28,45 +33,6 @@ function board(parent,x,y,z,w,h,text,yaw=0){
   lines(text)
   return {map,lines}
 }
-export function stationEntrance(scene,station){
-  const {name,bn,gateYaw,gate}=station
-  const g=new T.Group(),b=new Batch()
-  g.position.set(gate.x,.13,gate.z);g.rotation.y=gateYaw
-  for(const s of [-1,1]){
-    b.box(s*1.75,1.66,0,.13,3.32,.15,silver)
-    b.box(s*1.75,.32,0,.21,.64,.21,black)
-    b.box(s*1.75,2.15,0,.17,.34,.17,jade)
-    b.box(s*1.3,1.03,0,.36,2.06,.61,black)
-    b.box(s*1.3,1.42,.312,.28,.46,.025,0x4d9cb1)
-    b.box(s*1.3,1.1,.316,.18,.06,.03,lemon)
-    b.box(s*1.3,.66,.313,.21,.055,.027,silver)
-  }
-  b.box(0,3.16,0,3.97,.98,.27,jade)
-  b.box(0,3.66,0,4.32,.17,1.58,silver)
-  b.box(0,3.77,0,4.3,.11,1.52,jade)
-  b.box(0,3.55,.53,3.6,.05,.12,bone)
-  g.add(b.mesh(material))
-  board(g,0,3.16,.14,3.9,.95,bn+'|MRT 6   •   '+name)
-  const platform=new T.Group()
-  platform.position.set(station.x,0,station.z);platform.rotation.y=station.yaw
-  // Keep platform lettering legible to riders travelling either way.
-  const fixtures=new Batch()
-  for(const s of [1,-1]){
-    board(platform,8.07*s,11.28,0,5.5,1.22,bn+'|'+name,-s*Math.PI*.5)
-    fixtures.box(s*4.47,9.88,0,.31,.04,69,lemon)
-    for(let i=-4;i<=4;i++){
-      fixtures.box(s*8.14,11.47,i*5.87+2.93,.22,3.8,.25,silver)
-      fixtures.box(s*8.17,12.51,i*5.87,.27,.12,5.65,bone)
-      fixtures.box(s*7.58,10.24,i*5.87,.67,.21,3.43,silver)
-      for(const side of [-1,1])fixtures.box(s*7.65,10.04,i*5.87+side*1.4,.5,.4,.22,black)
-    }
-  }
-  platform.add(fixtures.mesh(material,false))
-  scene.add(g,platform)
-  g.visible=platform.visible=false
-  return {group:g,platform}
-}
-
 function cabin(scene){
   const g=new T.Group(),b=new Batch(),doors=[]
   // Seen from the silver carriage, the windows are actual openings through
@@ -115,18 +81,20 @@ function cabin(scene){
 }
 export function trainCamera(scene,cam){
   let inside,last=''
-  const prev=new T.Vector3(),aim=new T.Vector3()
+  const prev=new T.Vector3(),aim=new T.Vector3(),here={}
   return (ride,g)=>{
     if(!ride){if(inside)inside.g.visible=false;return}
     inside??=cabin(scene)
-    const {sign,at,exterior,open,next}=ride
-    const p=alongTrack(at),yaw=p.yaw+(sign<0?Math.PI:0)
+    // The camera sits at a door of the car the player got into, so that the
+    // doors stand where the gates of the platform are.
+    const {sign,car=3,exterior,open,next}=ride,at=ride.at+sign*((2.5-car)*pitch+doorways[2])
+    const p=alongTrack(at,here),yaw=p.yaw+(sign<0?Math.PI:0)
     const root=inside.g
-    root.position.set(p.x+Math.cos(yaw)*2.08,0,p.z-Math.sin(yaw)*2.08)
+    root.position.set(p.x+Math.cos(yaw)*tracks,rise(at),p.z-Math.sin(yaw)*tracks)
     root.rotation.y=yaw
     root.visible=!exterior
     root.updateMatrixWorld()
-    g.pos.copy(root.position);g.pos.y=10.44;g.camYaw=g.yaw=yaw+Math.PI
+    g.pos.copy(root.position);g.pos.y+=10.44;g.camYaw=g.yaw=yaw+Math.PI
     if(inside.led&&last!==next.name){
       last=next.name
       inside.led.lines(next.bn+'|NEXT  •  '+next.name)
@@ -223,129 +191,105 @@ export function riders(scene){
   return {clear,update}
 }
 
-// The same open carriage replaces car two in the viaduct batch while it
-// pulls up. A pair of platform doors slides independently of the train.
-export function waitingService(scene){
-  const car=new T.Group(),platform=new T.Group(),people=[],doors=[]
-  const b=new Batch(),p=new Batch(),t=new Batch()
-  const pi=Math.PI,shadowLine=0x87857b,alloy=0xc5cdcb,trim=0x51676a,glass=0x193940,gold=0xf6bb26
-  const lit=new T.MeshBasicMaterial({vertexColors:true})
-  const smoke=new T.MeshStandardMaterial({vertexColors:true,roughness:.24,metalness:.36})
+// The train that a waiting passenger can see into. Six open cars take the
+// place of the closed ones, with leaves that slide at the platform side.
+const leaves=doorways.length*2*6
+function openCar(b){
+  const alloy=0xc5cdcb,trim=0x51676a,glass=0x193940,seat=0x287568
+  const wall=[[-8.92,-6.82],[-4.87,-2.92],[-.97,.97],[2.92,4.87],[6.82,8.92]]
   b.box(0,9.33,0,2.92,1.06,17.91,trim)
   b.box(0,9.555,0,2.961,.55,17.78,jade)
   b.box(0,9.844,0,2.94,.042,17.9,0xaeaea8)
   b.box(0,11.96,0,2.96,.2,17.94,bone)
   for(const z of [-5.8,0,5.8])b.box(0,12.21,z,1.86,.54,3.14,0x9eaaa8)
   for(const s of [-1,1]){
-    b.box(0,10.53,s*8.93,2.86,2.66,.18,jade)
-    b.box(0,10.95,s*9.039,2.46,1.37,.08,glass)
-    b.box(0,10.73,s*8.75,2.83,1.79,.1,bone)
-    b.box(0,10.83,s*8.678,1.1,1.94,.087,glass)
     const x=s*1.428
+    b.box(0,10.53,s*8.93,2.86,2.66,.18,silver)
+    b.box(0,10.73,s*8.83,2.83,1.79,.06,bone);b.box(0,10.83,s*8.78,1.1,1.94,.06,glass)
     b.box(x,11.72,0,.12,.37,17.81,alloy)
-    b.box(x*1.048,11.71,0,.058,.111,17.81,jade)
-    b.box(x*1.048,11.82,0,.058,.042,17.81,red)
-    b.box(x*1.049,9.63,0,.053,.12,17.76,red)
-    b.tube([s*.71,11.61,-8.65],[s*.71,11.61,8.65],.027,trim,8)
-    for(let i=-4;i<=4;i++){
-      if(i===0&&s>0)continue
-      const z=i*1.968
-      b.box(x,10.14,z,.13,.56,1.97,alloy)
-      b.box(x,10.41,z,.18,.095,1.97,glass)
-      b.box(x,11.52,z,.18,.12,1.97,glass)
-      b.box(x,10.96,z+.93,.18,1.12,.185,trim)
-      b.box(s*1.068,10.28,z,.622,.139,1.96,0x287568)
-      b.box(s*1.326,10.56,z,.134,.497,1.96,0x406e6e)
-      if(i%2===0)b.tube([s*.721,9.87,z-.87],[s*.721,11.83,z-.87],.026,trim,8)
-      for(const h of [-.44,.44]){
-        b.box(s*.71,11.46,z+h,.05,.27,.049,trim)
-        for(const v of [-1,1])b.tube([s*.71,11.38,z+h],[s*.71,11.2,z+h+v*.089],.019,bone)
-        b.box(s*.71,11.2,z+h,.033,.031,.2,bone)
+    b.box(x*1.048,11.71,0,.058,.111,17.81,jade);b.box(x*1.048,11.82,0,.058,.042,17.81,red);b.box(x*1.049,9.63,0,.053,.12,17.76,red)
+    b.tube([s*.71,11.61,-8.65],[s*.71,11.61,8.65],.027,trim,6)
+    for(const [a,c] of wall){
+      const z=(a+c)/2,l=c-a
+      b.box(x,10.14,z,.13,.56,l,alloy);b.box(x,10.41,z,.18,.095,l,glass);b.box(x,11.52,z,.18,.12,l,glass)
+      for(const e of [a+.09,c-.09])b.box(x,10.96,e,.18,1.12,.18,trim)
+      b.box(s*1.068,10.28,z,.622,.139,l-.1,seat);b.box(s*1.326,10.56,z,.134,.497,l-.1,0x406e6e)
+      b.tube([s*.721,9.87,a],[s*.721,11.83,a],.026,trim,6)
+      for(const h of [-.44,.44]){b.box(s*.71,11.4,z+h,.04,.36,.04,trim);b.box(s*.71,11.2,z+h,.033,.031,.2,bone)}
+    }
+    // Doors of the far side stay shut.
+    if(s<0)for(const z of doorways){
+      b.box(x,10.1,z,.1,.52,1.95,alloy);b.box(x,11.53,z,.1,.2,1.95,alloy)
+      for(const e of [-.93,-.04,.04,.93])b.box(x,10.9,z+e,.1,1.1,.09,trim)
+    }
+  }
+}
+function leaf(b){
+  const alloy=0xc5cdcb,trim=0x51676a
+  b.box(1.51,10.135,0,.096,.55,.971,alloy);b.box(1.51,11.53,0,.11,.196,.971,alloy)
+  b.box(1.57,10.05,0,.036,.101,.965,jade);b.box(1.57,10.14,0,.036,.034,.965,red)
+  for(const v of [-1,1])b.box(1.51,10.94,v*.416,.118,1.12,.14,trim)
+}
+export function waitingService(scene){
+  const cars=new T.Group(),platform=new T.Group(),people=[],matrix=new T.Matrix4(),here={}
+  const smoke=new T.MeshStandardMaterial({vertexColors:true,roughness:.24,metalness:.36})
+  function pool(draw,mat,n){
+    const b=new Batch();draw(b)
+    const m=new T.InstancedMesh(b.geometry(),mat,n)
+    m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    cars.add(m);return m
+  }
+  const bodies=pool(openCar,smoke,6),panels=pool(leaf,material,leaves)
+  // Hanging boards beside the usual door and further along, clear of the way
+  // out of the lift, where one would hang right in front of the camera.
+  const boards=[[9.2,Math.PI],[-7.6,0]].map(([z,yaw])=>{
+    const y=11.62,b=board(platform,5.9,y+1.15,z,3.7,.87,'',yaw,.12)
+    const frame=new Batch()
+    frame.box(5.9,y+1.15,z+(yaw?.06:-.06),3.84,.98,.08,0x2b3a3d)
+    for(const x of [4.6,7.2])frame.box(x,y+2.1,z+(yaw?.06:-.06),.05,1.1,.05,0x4a565a)
+    platform.add(frame.mesh(material,false))
+    return b
+  })
+  // Where people wait and sit, seen from the train: x to the platform, z ahead.
+  // The lift opens between 4 m behind the middle and 4 m ahead of it.
+  const places=[[3,6.4,6.4,1.7],[7,6.5,-6.1,1.35],[10,5.35,9.6,1.6],[5,6.7,-13.4,1.9],[8,.2,-9.1,-1.4],[9,-.35,-5.6,2.9]]
+  scene.add(platform,cars);platform.visible=cars.visible=false
+  let shown=null,said=''
+  return (visit,end,time,few=false)=>{
+    platform.visible=cars.visible=!!visit
+    if(!visit){shown=null;return}
+    const s=visit.service,{station,sign,at,open}=s,lift=rise(station.at)
+    if(!people.length)for(const [i,x,z,yaw] of places.slice(0,few?3:6)){
+      const a=createWalker(i)
+      a.userData.at=[x,z,yaw];people.push(a);platform.add(a)
+    }
+    if(shown!==s){
+      shown=s;said=''
+      platform.position.set(station.x,lift,station.z);platform.rotation.y=station.yaw+(sign<0?Math.PI:0)
+    }
+    // After the last train nobody waits, and none stands down the line.
+    const quiet=s.phase==='closed'
+    cars.visible=!quiet
+    const wait=Math.ceil(s.wait()),line=s.phase==='stand'&&open>0?'ট্রেনে উঠুন|BOARDING':s.phase==='in'&&wait<9?'ট্রেন আসছে|ARRIVING':
+      wait<1e3?'পরের ট্রেন '+bangla(wait)+' সেকেন্ড|NEXT TRAIN  '+wait+' s':'আপাতত ট্রেন নেই|NO TRAIN NOW'
+    const label=end.bn+'  ·  '+line.split('|')[0]+'|'+end.name.toUpperCase()+'  ·  '+line.split('|')[1]
+    if(label!==said){said=label;for(const b of boards)b.lines(label)}
+    let n=0
+    for(let k=0;k<6;k++){
+      const place=at+sign*(2.5-k)*pitch,p=alongTrack(place,here),a=p.yaw+(sign<0?Math.PI:0),c=Math.cos(a),d=Math.sin(a),x=p.x+c*tracks,z=p.z-d*tracks,y=rise(place)
+      matrix.makeRotationY(a).setPosition(x,y,z);bodies.setMatrixAt(k,matrix)
+      for(const w of doorways)for(const e of [-1,1]){
+        const v=w+e*(.487+open*.96)
+        matrix.makeRotationY(a).setPosition(x+d*v,y,z+c*v);panels.setMatrixAt(n++,matrix)
       }
     }
-    const door=new Batch()
-    door.box(1.51,10.135,0,.096,.55,.971,alloy)
-    door.box(1.51,11.53,0,.11,.196,.971,alloy)
-    door.box(1.57,10.05,0,.036,.101,.965,jade)
-    door.box(1.57,10.14,0,.036,.034,.965,red)
-    door.box(1.58,10.77,-s*.446,.042,1.84,.047,lemon)
-    for(const v of [-1,1])door.box(1.51,10.94,v*.416,.118,1.12,.14,trim)
-    const panel=door.mesh(material,false)
-    car.add(panel)
-    const shield=new Batch()
-    for(const j of [-1,1])shield.box(4.19,10.585,j*.46,.086,1.44,.078,trim)
-    for(const y of [9.977,10.929,11.28])shield.box(4.19,y,0,.105,.067,1.0,y===10.929?lemon:alloy)
-    const gate=shield.mesh(material,false)
-    platform.add(gate)
-    doors.push({s,panel,gate})
-    // Tactile guide and the yellow two-sided queue brackets.
-    for(const x of [4.87,4.95,5.03])p.box(x,9.888,s*18.1,.045,.041,33.68,gold)
-    for(let i=0;i<20;i++){
-      const z=s*(1.89+i*1.68)
-      p.box(4.19,10.57,z,.115,1.42,.138,trim)
-      p.box(4.19,10.04,z,.14,.33,1.681,alloy)
-      p.box(4.19,10.98,z,.132,.082,1.681,lemon)
-      p.box(4.19,11.28,z,.132,.064,1.681,trim)
-      p.box(4.19,10.615,z,.072,.668,1.54,glass)
-      p.box(5.89,9.868,z,3.29,.004,.013,shadowLine)
+    bodies.instanceMatrix.needsUpdate=panels.instanceMatrix.needsUpdate=true
+    for(let i=0;i<people.length;i++){
+      const a=people[i],[x,z,yaw]=a.userData.at,inside=x<3
+      // Those in the train come and go with it.
+      a.visible=!quiet&&(!inside||s.phase!=='gap')
+      a.position.set(x,9.866,z+(inside?(at-station.at)*sign:0));a.rotation.y=yaw
+      a.userData.idle(time+i*1.7)
     }
-    for(let i=0;i<10;i++){
-      const z=s*(1.97+i*3.5)
-      for(let j=0;j<7;j++){
-        const theta=j*.153
-        const end=a=>[9.14*Math.sin(a),13.29+3.92*Math.cos(a),z]
-        p.tube(end(theta),end(theta+.153),.076,trim)
-      }
-      p.tube([8.17,12.53,z],[6.16,15.87,z],.091,alloy)
-      p.box(6.12,13.327,z,.17,.11,3.48,trim)
-      t.box(6.12,13.261,z,.123,.041,2.91,bone)
-    }
-    p.box(5.74,9.882,1.13*s,2.6,.017,.106,gold)
-    p.box(7,9.882,1.49*s,.105,.017,.79,gold)
-    p.box(5.85,9.882,1.85*s,2.37,.017,.096,gold)
-    p.box(6.27,10.34,35.37*s,4.05,.948,.114,trim)
-    p.box(6.27,10.86,35.37*s,4.12,.085,.17,lemon)
-    p.box(6,12.87,3.4*s,4.1,.838,.147,jade)
-    for(const x of [4.48,7.52])p.box(x,14.08,3.4*s,.061,2.11,.061,trim)
-  }
-  // Doors open across the short sill between side platform and carriage.
-  p.box(3.966,9.834,0,.67,.078,1.969,trim)
-  for(let i=0;i<10;i++)p.box(3.72+i*.057,9.878,0,.021,.015,1.928,alloy)
-  p.box(7.64,11.58,liftZ,1.91,3.44,2.67,trim)
-  for(const s of [-1,1])p.box(6.66,11.139,liftZ+s*.583,.086,2.53,1.14,alloy)
-  board(platform,6.563,12.883,liftZ,2.48,.591,'বহির্গমন  ↓  Lift|STREET EXIT',-Math.PI*.5)
-  const departure=board(platform,6,12.87,3.492,4,.827,'')
-  board(platform,6,12.87,-3.492,4,.827,'প্রস্থান  ↑|EXIT    •    LIFT    20 m',Math.PI)
-  const route=board(car,1.557,11.7,0,2.01,.366,'',Math.PI/2)
-  const name=board(platform,8,11.61,12.01,4.23,.917,'',-Math.PI/2)
-  car.add(b.mesh(smoke,false))
-  platform.add(p.mesh(material,false),t.mesh(lit,false))
-  for(const [i,x,z,yaw] of [[3,6.91,6.86,1.02],[7,6.71,-6.73,1.83],[10,4.88,-3.89,1.48],[8,.28,-1.35,-1.03],[9,-.48,3.12,pi]]){
-    const a=createWalker(i)
-    a.position.set(x,9.866,z);a.rotation.y=yaw
-    ;(x>4?platform:car).add(a)
-    people.push(a)
-  }
-  scene.add(platform,car)
-  let previous
-  return (waiting,end,time)=>{
-    platform.visible=car.visible=!!waiting
-    if(!waiting){previous=null;return}
-    const {station,sign,yaw,at,open}=waiting
-    if(previous!==waiting){
-      previous=waiting
-      platform.position.set(station.x,0,station.z);platform.rotation.y=yaw
-      departure.lines(end.bn+'  •  '+end.name+'|PLATFORM '+(sign>0?'1':'2')+'  ·  BOARD HERE')
-      route.lines('MRT 6|'+end.name)
-      name.lines(station.bn+'|'+station.name)
-    }
-    const track=alongTrack(at),a=track.yaw+(sign<0?Math.PI:0)
-    car.position.set(track.x+Math.cos(a)*2.08,0,track.z-Math.sin(a)*2.08)
-    car.rotation.y=a
-    for(const {panel,gate,s} of doors){
-      panel.position.z=s*(.49+open*.99)
-      gate.position.z=s*(.5+open*1.02)
-    }
-    for(let i=0;i<people.length;i++)people[i].userData.idle(time+i*1.7)
   }
 }

@@ -1,5 +1,5 @@
 import {field as clubPoint,yaw as clubYaw} from './flight-runway.js'
-import {corridor} from './metro-corridor.js'
+import {drawMetro,drawStations,entrances,metroColor,metroGlyph,metroRows} from './metro-map.js'
 import {concourses,facilityIcons} from './gateway-map.js'
 import {shuttles,stopTarget} from './gateway-network.js'
 import {drives} from './gateway-paths.js'
@@ -39,9 +39,7 @@ function features(city){
     outside[key]=new Path2D()
     for(const line of lines)path(outside[key],line)
   }
-  const metro=new Path2D()
-  path(metro,corridor.flat())
-  const cache={water,land,roads,rails,metro,outside}
+  const cache={water,land,roads,rails,outside}
   objects.set(city,cache);return cache
 }
 function stroke(c,line,color,w){
@@ -102,11 +100,7 @@ function mapBase(c,g,x,z,scale,angle,w,h,mini=false){
     c.restore()
   }
   concourses(c,g,x,z,scale,r,mini)
-  if(scale>.1){
-    c.setLineDash([4/scale,2.7/scale])
-    stroke(c,atlas.metro,'#18665e',Math.max(1.9/scale,3.1))
-    c.setLineDash([])
-  }
+  drawMetro(c,x,z,r,scale)
   if(scale>.96){
     c.setLineDash([3.7,4])
     for(const l of lines.slice(1))stroke(c,l,'#23393866',.76)
@@ -129,13 +123,15 @@ function badge(c,x,y,color,r){
 }
 const placesIcons={
   plane:{color:'#a9d9ff',kind:'plane'},helicopter:{color:'#a9d9ff',kind:'helicopter'},
-  cycle:{color:'#84efaf',kind:'cycle'},dining:{color:'#ffbb74',kind:'dining'}
+  cycle:{color:'#84efaf',kind:'cycle'},dining:{color:'#ffbb74',kind:'dining'},
+  metro:{color:metroColor,kind:'metro'}
 }
 const glyphs={
   plane:'M0 -11V10M-10 2L0 -4L10 2M-4 10L0 8L4 10',
   helicopter:'M-8 -9H8M0 -9V-5M-10 -5L-5 1H8Q7 -5 1 -5H-5V1M3 1V6M-2 1V6M-6 6H8',
   cycle:'M-3 4A4 4 0 1 1 -11 4A4 4 0 1 1 -3 4M11 4A4 4 0 1 1 3 4A4 4 0 1 1 11 4M-7 4L-3 -4H4L-1 4H-7M-1 4L-4 -7M-6 -7H-2M7 4L3 -8H6',
   dining:'M-8 -10V-3Q-5 1 -2 -3V-10M-5 -10V10M7 10V-10Q2 -7 3 1H7',
+  metro:metroGlyph,
   tea:'M-9 -4H5V1Q5 7 0 7H-4Q-9 7 -9 1ZM5 -3H7Q13 0 7 3H5M-9 10H7M-5 -8V-10M1 -8V-10',
   tech:'M-6 -10H6V10H-6ZM-1 6H1',
   garage:'M-10 6L-2 -2Q-4 -10 5 -10L1 -6L6 -1L10 -5Q10 4 2 2L-6 10Z',
@@ -237,7 +233,7 @@ export function cityMini(canvas,g){
   shade.addColorStop(0,'#03171b11');shade.addColorStop(1,'#001116be')
   c.fillStyle=shade;c.fillRect(0,0,440,440)
   const link=g.transit?.connection
-  if(link){
+  if(link?.line){
     const line=link.line,end=line.length-1
     const at=Math.round(link.at/line[end].at*end),part=[project(g.pos)]
     for(let i=at;i>=0&&i<=end&&Math.abs(i-at)<170;i+=link.sign){
@@ -277,6 +273,7 @@ export function cityMini(canvas,g){
       }
     }
     if(!flying)for(const dock of g.cycles?.docks||[])drawPoint(dock,'cycle')
+    if(!flying)for(const e of entrances)drawPoint(e,'metro')
     for(const target of g.flight?.targets||[])drawPoint(target,target.kind)
     if(!flying)for(const site of g.landmarks?.sites||[])if(site.dining)drawPoint(site.entry,'dining')
   }
@@ -292,8 +289,8 @@ export function cityMini(canvas,g){
   c.translate(220,220);c.rotate(angle-g.yaw)
   symbol(c,'hero',0,0,1.65);c.restore()
 }
-function drawNames(c,city,project,scale,x,z,w,h,g,pins,district,street,size){
-  const occupied=pins.map(p=>({x:p.x,y:p.y,dx:p.r,dy:p.r}))
+function drawNames(c,city,project,scale,x,z,w,h,g,pins,district,street,size,taken=[]){
+  const occupied=[...pins.map(p=>({x:p.x,y:p.y,dx:p.r,dy:p.r})),...taken]
   function label(name,u,v,size,color,rotation=0,padding=14){
     if(u<15||v<18||u>w-15||v>h-18)return
     c.font=font(size)
@@ -313,7 +310,12 @@ function drawNames(c,city,project,scale,x,z,w,h,g,pins,district,street,size){
   for(const place of list){
     const [u,v]=project(place),major=place.id<12
     if(!major&&scale<.093)continue
-    label(district(place.name).toUpperCase(),u,v-24*size,(major?32:25)*size,place.name===now?GOLD:major?OFFWHITE:'#c8d6cd')
+    // Where the metro line has names already, the district moves aside.
+    const text=district(place.name).toUpperCase(),tall=(major?32:25)*size
+    c.font=font(tall)
+    const aside=c.measureText(text).width/2+30*size
+    for(const [a,b] of [[0,-24*size],[0,34*size],[aside,-8*size],[-aside,-8*size],[aside*1.5,-30*size],[-aside*1.5,-30*size]])
+      if(label(text,u+a,v+b,tall,place.name===now?GOLD:major?OFFWHITE:'#c8d6cd'))break
   }
   if(scale>.16)for(const [x,z,name] of city.data.labels){
     if(places.some(a=>a.name===name))continue
@@ -392,6 +394,7 @@ export function cityMap(canvas,info,g){
   if(g.landmarks?.byId.has('airport'))for(const {id,spot,bn} of shuttles)if(spot)
     extras.set('visit-'+id,{...stopTarget(g,id),bn})
   const destinations=mapDestinations(city,shops,landmarks,extras)
+  for(const row of metroRows(g))destinations.set(row.id,row)
   const rows=[...destinations.values()]
   let landmarkPins=[]
   function menu(filter,selected=''){
@@ -413,6 +416,7 @@ export function cityMap(canvas,info,g){
     group(t('Restaurants & coffee','রেস্তোরাঁ ও কফি'),landmarks.filter(s=>s.dining).map(s=>({...s,id:'visit-'+s.id})),
       s=>display(s)+' · '+district(s.district)+(s.digital?' · QR':t(' · Book',' · বুকিং')))
     group(t('Bicycle hire','সাইকেল ভাড়া'),ofKind('cycle'))
+    group(t('Metro Rail · MRT 6','মেট্রোরেল · এমআরটি ৬'),ofKind('metro'))
     group(t('Airport & railway','বিমানবন্দর ও রেলস্টেশন'),ofKind('airport','rail'),r=>r.point.spot?t('Shahjalal · ','শাহজালাল · ')+display(r):display(r))
     group(t('Mosques','মসজিদ'),ofKind('mosque'),civic)
     group(t('Schools & academies','স্কুল ও একাডেমি'),ofKind('school','academy'),civic)
@@ -459,14 +463,25 @@ export function cityMap(canvas,info,g){
     const size=clamp(830/(canvas.clientWidth||800),1.15,2.3)
     pins=shopPins(shops,project,project(g.pos),scale,g.waypoint?.shop,area.value,size,w,h)
     const factor=Math.max(1,size*.84)
-    drawNames(c,city,project,scale,x,z,w,h,g,pins,district,street,factor)
     landmarkPins=[]
     const mapped=landmarks.map(site=>['visit-'+site.id,site.target,site.dining?'dining':null,site.university,site.civic])
     for(const [id,p] of extras)if(!p.spot)mapped.push([id,p,p.flight||'cycle'])
-    for(const [id,target,kind,university,civic] of mapped){
-      const [u,v]=project(target)
-      if(u<0||u>w||v<0||v>h||scale<.14)continue
-      const radius=scale>.52?15*size:7*size
+    const radius=scale>.52?15*size:7*size,seen=scale<.14?[]:mapped
+      .map(([id,target,kind,university,civic])=>[id,target,kind,university,civic,...project(target)])
+      .filter(([,,,,,u,v])=>u>=0&&u<=w&&v>=0&&v<=h)
+    // Station names look for room between the pins, and the names of
+    // districts and streets between those.
+    const taken=pins.map(p=>({x:p.x,y:p.y,dx:p.r+3,dy:p.r+3}))
+    const [hx,hy]=project(g.pos);taken.push({x:hx,y:hy,dx:30*factor,dy:30*factor},{x:60,y:70,dx:50,dy:62},{x:110,y:h-60,dx:120,dy:50})
+    c.font=font(19*size)
+    for(const [id,,,,,u,v] of seen){
+      taken.push({x:u,y:v,dx:radius+3,dy:radius+3})
+      if(scale>.52)taken.push({x:u,y:v+radius+3+12.5*size,dx:c.measureText(display(destinations.get(id))).width/2+8,dy:12.5*size})
+    }
+    const metro=drawStations(c,g,project,scale,{size:factor,css:w/(canvas.clientWidth||800),w,h,bn,taken,icon:(c,u,v,k)=>shopIcon(c,u,v,placesIcons.metro,k)})
+    drawNames(c,city,project,scale,x,z,w,h,g,pins,district,street,factor,[...taken.slice(pins.length),...metro.used])
+    landmarkPins.push(...metro.hits)
+    for(const [id,target,kind,university,civic,u,v] of seen){
       if(kind)shopIcon(c,u,v,placesIcons[kind],size*(scale>.52?.9:.63))
       else{
         badge(c,u,v,INK,radius+3);badge(c,u,v,university?'#bda8ff':civic==='mosque'?'#8aedd8':civic?'#ffd585':MINT,radius)
@@ -483,6 +498,7 @@ export function cityMap(canvas,info,g){
       landmarkPins.push({u,v,radius:kind?Math.max(radius,12*size):radius,id,target})
     }
     for(const car of g.traffic.parked)if(scale>.6&&dist(car.pos,g.pos)*scale>36)symbol(c,'parked',...project(car.pos),1.22)
+    metro.letterDoors()
     routeLine(c,route.map(project),false,factor)
     if(g.waypoint)symbol(c,'target',...project(navigationPoint(g,g.waypoint)),1.63*factor)
     for(const cop of g.traffic.cops)if(cop.active)symbol(c,'police',...project(cop.pos),1.3)
@@ -584,7 +600,7 @@ export function cityMap(canvas,info,g){
     $('destination').value=''
     const location={x:x+(u-w/2)/scale,z:z+(v-h/2)/scale}
     const distanceToTap=p=>Math.hypot(u-p.u,v-p.v)
-    const hit=landmarkPins.filter(p=>distanceToTap(p)<p.radius+4)
+    const hit=landmarkPins.filter(p=>p.dx?Math.abs(u-p.u)<p.dx&&Math.abs(v-p.v)<p.dy:distanceToTap(p)<p.radius+4)
       .sort((a,b)=>distanceToTap(a)-distanceToTap(b))[0]
     if(hit){destination.value=hit.id;set(hit.target,hit.id);return}
     const closest=(a,b)=>Math.hypot(a.x-u,a.y-v)-Math.hypot(b.x-u,b.y-v)

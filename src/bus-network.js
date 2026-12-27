@@ -5,11 +5,13 @@ import {projection} from './city.js'
 import {closestPier} from './metro-corridor.js'
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 const position=(e,s,n=0)=>({x:e.a.x+s*e.dx+n*e.dz,z:e.a.z+s*e.dz-n*e.dx})
-const closed=(city,e)=>city.strikeBlocked?.(e.edge)||city.constructionBlocked?.(e.edge)||city.flooded?.(e.edge)
+const closed=(city,e)=>city.strikeBlocked?.(e.edge)||city.constructionBlocked?.(e.edge)||city.flooded?.(e.edge)||
+  city.reservations?.size>0&&city.reservations.closed(e.edge,2.42)
 function service(city,line,dir,byEdge){
   const board=busBoard(line,dir),segments=[],stops=[]
   let length=0
-  const ids=dir===1?paths[line.variant]:paths[line.variant].map(id=>-id).reverse()
+  // On divided roads the way back is a list of its own, see compile-bus-flow.mjs.
+  const ids=dir===1?paths[line.variant]:paths[line.variant+'-back']??paths[line.variant].map(id=>-id).reverse()
   for(const id of ids){
     const edge=city.segments[Math.abs(id)-1]
     const a=id>0?edge.start:edge.end,b=id>0?edge.end:edge.start,l=edge.length
@@ -66,7 +68,8 @@ export function createBusNetwork(city){
         while(e.prev&&e.at>at)e=e.prev
         const wide=(stop.drawOut||0)>3&&lead<=26
         const start={...position(e,at-e.at,e.edge.width/2-1.85+(wide?stop.drawOut:0)),yaw:Math.atan2(-e.dx,-e.dz)}
-        if(!city.surface(start.x,start.z,-1.22)||closed(city,e)||!clear(start)||closestPier(start.x,start.z,5))continue
+        if(!city.surface(start.x,start.z,-1.22)||closed(city,e)||!clear(start)||closestPier(start.x,start.z,5)||
+          city.reservations?.near(start.x,start.z,7,1))continue
         return {start,stops,run}
       }
     }

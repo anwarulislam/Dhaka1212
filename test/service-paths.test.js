@@ -5,6 +5,7 @@ import {readCity} from '../src/city.js'
 import {createBusNetwork,linePath} from '../src/bus-network.js'
 import {groupBays} from '../src/bus-stands.js'
 import {busStops,lines} from '../src/dhaka-lines.js'
+import {metroStations} from '../src/metro-corridor.js'
 import {newLedger} from '../src/para-life.js'
 import {beginSwim,stroke} from '../src/river-swim.js'
 import {rubbleWorld,stackSites} from '../src/market-physics.js'
@@ -29,7 +30,9 @@ test('all named services stay on connected full-width roads without u-turns',()=
       }
     }
     for(const [i,s] of r.stops.entries()){
-      assert.ok(Math.hypot(s.x-busStops[s.id].x,s.z-busStops[s.id].z)<235)
+      // The bus from Mirpur stops at the metro station of that name, 600 m west.
+      const named=[busStops[s.id],...s.id==='bijoy'?[metroStations.find(m=>m.id==='bijoy-sarani')]:[]]
+      assert.ok(named.some(p=>Math.hypot(s.x-p.x,s.z-p.z)<235),r.board.to+': '+s.name)
       assert.ok(city.surface(s.x,s.z,-1.22))
       assert.ok(city.surface(s.kerb.x,s.kerb.z,2.44))
       assert.ok((s.kerb.x-s.x)*s.dz-(s.kerb.z-s.z)*s.dx>1)

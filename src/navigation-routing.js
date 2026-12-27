@@ -19,7 +19,7 @@ function attach(city,p){
 // slot for the target projection. The heap stores ids rather than allocating
 // an object per visited junction whenever the driver needs a new route.
 export function playerRouter(city){
-  const direction=carriageways(city)
+  const direction=carriageways(city),people=city.reservations
   const goal=city.nodes.length,size=goal+1
   const cost=new Float64Array(size),score=new Float64Array(size),base=new Float64Array(size)
   const parent=new Int32Array(size),heap=new Int32Array(size),slot=new Int32Array(size)
@@ -69,7 +69,8 @@ export function playerRouter(city){
         const wrong=!walking&&direction(edge)*fraction<0
         if(strict&&wrong)return
         const weight=driving?1+Math.max(0,2-edge.rank)*.09:edge.kind==='motorway'?10:1
-        const step=length*weight
+        // Driving behind a march takes a while. On foot one simply walks along.
+        const step=length*weight+(people?.size&&!walking?people.cost(edge)*Math.abs(fraction):0)
         const next=(prev<0?0:cost[prev])+step+(wrong?length*penalty:0)
         if(next>=cost[id])return
         const p=id===goal?t:city.nodes[id]
@@ -98,7 +99,7 @@ export function playerRouter(city){
           const forward=e.start===node,next=forward?e.end.id:e.start.id
           if(next===parent[id]||cost[next]<=cost[id]+e.length)continue
           if(!motorway&&e.kind==='motorway')continue
-          if(blocked(city,e))continue
+          if(blocked(city,e)||people?.size&&!walking&&people.closed(e))continue
           offer(id,next,e,forward?1:-1)
         }
       }

@@ -74,11 +74,20 @@ function facingAway(g,path){
   return false
 }
 
+// Does the planned way use a street that people have just taken or left?
+function meets(path,people){
+  for(const {edge,soft} of people.entries)if(!soft)for(let i=2;i<path.length-1;i++){
+    const a=path[i-1],b=path[i],{start:s,end:e}=edge
+    if(a.x===s.x&&a.z===s.z&&b.x===e.x&&b.z===e.z||a.x===e.x&&a.z===e.z&&b.x===s.x&&b.z===s.z)return true
+  }
+  return false
+}
+
 // The update owns only the route and its derived cue. Passenger, quest and
 // phone code retain control of the destination, agreed fare and objective.
 export function createNavigation(g,nextTurn){
   let target,mode,city,goal,route=[],previous,drift=0,cooldown=0,flash=0
-  let flood,strike,works,scheduled=false,approach=0
+  let flood,strike,works,taken=0,scheduled=false,approach=0
   const nav=g.nav={next:null,offRoute:false,blocked:false}
   function clear(){
     nav.next=null;nav.offRoute=nav.blocked=false
@@ -103,7 +112,9 @@ export function createNavigation(g,nextTurn){
     const nextMode=riding||g.rally?.active||g.race||g.story||g.viewfinder||g.knockedOut?'inactive':travelMode(g.type)
     const end=navigationPoint(g,dest)
     const changed=c!==city||mode!==nextMode||target!==dest||end&&goal&&distance(goal,end)>.5
-    const refresh=changed||g.pathTime<=0||flood!==c.flooded||strike!==c.strikeBlocked||works!==c.constructionBlocked
+    const people=c?.reservations,met=people&&people.version!==taken&&g.type!=='foot'&&meets(route,people)
+    taken=people?.version??0
+    const refresh=changed||met||g.pathTime<=0||flood!==c.flooded||strike!==c.strikeBlocked||works!==c.constructionBlocked
     if(changed){
       clear()
       city=c;mode=nextMode;target=dest

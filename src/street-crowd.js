@@ -368,27 +368,30 @@ export function createCrowd(g,parent,cam,{name='Crowd',kinds,clips,holds={},room
       p.at+=c.gait?d/(c.length*p.size):dt/c.seconds*p.rate
       p.at-=floor(p.at)
       if(!p.visible)continue
-      const away=hypot(p.x-ex,p.y+.9-ey,p.z-ez)
-      if(view&&(away>range||!view.intersectsSphere(ball.set(spot.set(p.x,p.y+.9,p.z),casts&&away<near?3:1.35))))continue
+      // Where the joints are, also for somebody just outside the picture whose
+      // hand holds something that is in it.
       const f=p.at*c.frames,a=min(c.frames-1,floor(f))
       if(p.blend<1){
         p.blend=min(1,p.blend+dt/.28)
         p.rowA=p.from;p.rowB=c.first+a;p.mix=smooth(p.blend)
       }else{p.rowA=c.first+a;p.rowB=c.first+(a+1)%c.frames;p.mix=f-a}
+      const away=hypot(p.x-ex,p.y+.9-ey,p.z-ez)
+      if(view&&(away>range||!view.intersectsSphere(ball.set(spot.set(p.x,p.y+.9,p.z),casts&&away<near?3:1.35))))continue
       const l=away<near||!view?p.data.near:p.data.far,i=l.n++
       bearing(p,place).toArray(l.mesh.instanceMatrix.array,i*16)
       const q=i*4,{array:pose}=l.pose,{array:look}=l.look,{array:dye}=l.dye
       pose[q]=p.rowA;pose[q+1]=p.rowB;pose[q+2]=p.mix;pose[q+3]=min(1,p.speed/6)
       look[q]=p.look[0];look[q+1]=p.look[1];look[q+2]=p.look[2];look[q+3]=p.look[3]
       dye[q]=p.dye[0];dye[q+1]=p.dye[1];dye[q+2]=p.dye[2];dye[q+3]=c.gait?p.at*TAU:0
-      if(away>46&&view)continue
+      // Small things are left out further off. `range` keeps a placard longer.
+      const far=view?away:0
       for(const key of Array.isArray(p.hold)?p.hold:[p.hold]){
         const hold=key&&holds[key]
-        if(!hold)continue
+        if(!hold||far>(hold.range||46))continue
         hold.index??={};const b=hold.index[p.data.order]??=max(0,p.data.bones.indexOf(hold.bone||'rightHand'))
         lay(item(key,hold.geometry,hold.material),thing.multiplyMatrices(place,joint(p,b,local)).multiply(hold.offset))
       }
-      for(const {geometry,material:mat,places,shown} of p.data.props){
+      if(far<46)for(const {geometry,material:mat,places,shown} of p.data.props){
         if(!shown[p.rowB])continue
         const from=shown[p.rowA]?p.rowA:p.rowB,e=local.elements
         for(let k=0;k<16;k++)e[k]=places[from*16+k]+(places[p.rowB*16+k]-places[from*16+k])*p.mix

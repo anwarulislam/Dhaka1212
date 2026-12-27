@@ -61,7 +61,7 @@ export function junctionAt(city,pos,edges){
     if(e.length<16||e.width<7||!active(city,e))continue
     for(const at of [e.start,e.end]){
       const d=distance(at,pos)
-      if(at.links.length<3||!at.links.some(l=>l.width>=9)||d>100||d>score)continue
+      if(at.links.length<3||!at.links.some(l=>l.width>=9)||d>100||d>score||city.signal?.has(at))continue
       const dx=e.dx/e.length*(at===e.start?1:-1),dz=e.dz/e.length*(at===e.start?1:-1)
       const setback=Math.max(...at.links.map(a=>a.width))*.5+1.78
       for(const sign of [-1,1]){
@@ -77,7 +77,9 @@ export function junctionAt(city,pos,edges){
 }
 const materials=new T.MeshStandardMaterial({vertexColors:true,roughness:.74,side:T.DoubleSide})
 const green=0x0a5049,navy=0x163431,lime=0xd1e52d,white=0xfff4de
-function officer(scene){
+// The traffic police in their high-visibility vest. `stand` puts one anywhere;
+// `open` waves the traffic through, otherwise the arm says stop.
+export function officer(scene){
   const body=createWalker(6,{campus:true})
   body.name='Traffic constable'
   body.userData.setOutfit?.(green);body.userData.protected=true
@@ -105,16 +107,19 @@ function officer(scene){
   bone('rightHand').add(baton.mesh(materials))
   const arm=bone('rightUpperArm'),elbow=bone('rightForearm'),hand=bone('rightHand'),left=bone('leftUpperArm')
   scene.add(body)
-  return {body,pose(j,t,dt){
-    const phase=(t+j.node.id)%20,open=phase<8.65
-    body.visible=true;body.position.set(j.x,.132,j.z)
-    const yaw=Math.atan2(j.x-j.node.x,j.z-j.node.z)+(open?.43:-.37)*j.sign
-    body.rotation.y+=Math.atan2(Math.sin(yaw-body.rotation.y),Math.cos(yaw-body.rotation.y))*(1-Math.exp(-dt*12))
+  function stand(x,y,z,yaw,open,t,dt,ease=12){
+    body.visible=true;body.position.set(x,y,z)
+    body.rotation.y+=Math.atan2(Math.sin(yaw-body.rotation.y),Math.cos(yaw-body.rotation.y))*(1-Math.exp(-dt*ease))
     body.userData.idle(t)
+    if(open===null)return                      // just watching
     arm.rotation.set(open?1.23:1.58,0,.34)
     elbow.rotation.x=open?.67+.55*Math.sin(t*5.6):1.48
     hand.rotation.x=open?-.9:.08
     left.rotation.z=open?-1.31:-.42
+  }
+  return {body,stand,pose(j,t,dt){
+    const open=(t+j.node.id)%20<8.65
+    stand(j.x,.132,j.z,Math.atan2(j.x-j.node.x,j.z-j.node.z)+(open?.43:-.37)*j.sign,open,t,dt)
   }}
 }
 

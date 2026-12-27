@@ -55,7 +55,7 @@ export function* districtMesh(city,centre,profile=renderProfile({})){
     const stripe=(s,e,t,r,col)=>{
       for(let q=s;q<e;q+=3.6){
         const end=Math.min(q+3.6,e),[x,,z]=pt((q+end)/2,t,0)
-        if(conflicts.some(e=>projection(x,z,e).distance<e.width*.5+.16))continue
+        if(city.ownPaint?.(x,z)||conflicts.some(e=>projection(x,z,e).distance<e.width*.5+.16))continue
         surface(marks,q,end,t-r,t+r,.012,col)
       }
     }
@@ -68,15 +68,19 @@ export function* districtMesh(city,centre,profile=renderProfile({})){
         if(w>=6.4)for(let s=start;s<l-end;s+=6.5)stripe(s,Math.min(l-end,s+2.83),side*w*.49,.061,0xc9c9bc)
       }
       if(w>=6&&l-start-end>9){
-        for(const base of [start?start+1.35:null,end?l-end-1.35:null])if(base!==null){
+        for(const base of [start?start+1.35:null,end?l-end-1.35:null])if(base!==null&&!city.ownPaint?.(pt(base,0,0)[0],pt(base,0,0)[2])){
           for(let s=-w+.76;s<w-.7;s+=.91)surface(marks,base-.91,base+.91,s,s+.5,.018,0xd1d1bd)
         }
       }
     }
+    // A street that simply goes on, and is no wider, takes no pavement from this
+    // one beside the joint. It would leave a gap of four metres there.
+    const onward=new Set(nearby.filter(q=>q!==edge&&q.width<=edge.width&&(q.start===a||q.start===b||q.end===a||q.end===b)&&Math.abs(u*q.dx+v*q.dz)/q.length>.92))
     const free=(x,z)=>!nearby.some(e=>{
       if(e===edge)return false
       const qx=x-e.start.x,qz=z-e.start.z
       const k=Math.max(0,Math.min(1,(qx*e.dx+qz*e.dz)/(e.length**2)))
+      if((k===0||k===1)&&onward.has(e))return false
       return (qx-k*e.dx)**2+(qz-k*e.dz)**2<(e.width*.5+.36)**2
     })
     if(depth<profile.details)roadFittings(fittings,pt,edge,start,l-end,free)

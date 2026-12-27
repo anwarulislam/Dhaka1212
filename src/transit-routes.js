@@ -1,30 +1,19 @@
 // Pure route and fare computation. Points are in the same local metres as
 // the road mesh. Vehicles stop in the left lane, queues wait on the kerb.
 import {metroStations,closestPier} from './metro-corridor.js'
+import {stationRooms} from './transit-platform.js'
 import {projection} from './city.js'
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
+export {ticketFare} from './metro-fares.js'
 export const transportTypes={bike:'Motorbike',cng:'CNG',rickshaw:'Rickshaw',bus:'Local bus'}
-export const ticketFare=(a,b)=>20+Math.max(0,Math.abs(a-b)-2)*5
-export function stationsFor(city){
-  return metroStations.map(p=>{
-    const choices=[]
-    for(const along of [8,-12,19,-23,1,30])for(const side of [1,-1]){
-      const x=p.x+p.dx*along+p.dz*17*side,z=p.z+p.dz*along-p.dx*17*side
-      const stop=city.nearest(x,z),e=stop.edge
-      if(e.width<10)continue
-      const nx=e.dz/e.length,nz=-e.dx/e.length
-      const sign=Math.sign(nx*(stop.x-p.x)+nz*(stop.z-p.z))||side
-      const at=d=>({x:stop.x+nx*sign*d,z:stop.z+nz*sign*d})
-      const gate=at(e.width/2+1.38),door=at(e.width/2+.38)
-      if(city.isWater(gate.x,gate.z)||city.surface(gate.x,gate.z,0)||!city.surface(door.x,door.z,2.42))continue
-      const yaw=Math.atan2(-nx*sign,-nz*sign)
-      choices.push({gate,door,gateYaw:yaw,cost:Math.abs(along)+stop.distance+(e.name.includes('Rokeya')?0:40)})
-    }
-    const entry=choices.sort((a,b)=>a.cost-b.cost)[0]
-    if(!entry)throw Error('No street access for '+p.name)
-    return {...p,...entry}
+// Every station with its entrances. The plan of the building says where a
+// person stands before the gate, so tickets, prompts and walls agree.
+export function stationsFor(){
+  return metroStations.map(s=>{
+    const {plan}=stationRooms(s),gates=plan.gates
+    return {...s,plan,gates,gate:gates[0],door:gates[0].door,gateYaw:gates[0].yaw}
   })
 }
 // Time-compressed journey between two stations with continuous speed at
