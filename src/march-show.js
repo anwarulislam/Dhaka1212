@@ -15,6 +15,10 @@ const {min,max,hypot,sin,cos}=Math
 const palm={leftHand:[-.24,.77,-.09],rightHand:[.24,.77,-.09]}
 const offer=2.3                                         // metres at which somebody hands over a sheet
 
+// Behind walls the march is a dull sound without words. The hall names a zone
+// for the whole street as well, so only its rooms count.
+export const indoors=g=>g.tsc?.zone==='hall'||g.tsc?.zone==='stage'||!!g.shops?.inside
+
 export function createMarchShow(g,road,figures){
   const {state,walkers}=road,{list}=walkers,voice=createMarchVoice(g)
   const hands=[0,1,2,3].map(()=>new Vector3()),ahead={x:0,z:0},word={i:0},mood=figures.mood
@@ -58,7 +62,7 @@ export function createMarchShow(g,road,figures){
     banner(dt)
     const lead=list[word.now?.kind==='speech'?speaker:2].position,middle=list[15].position,at=voice.places
     at.call.x=lead.x;at.call.z=lead.z;at.answer.x=middle.x;at.answer.z=middle.z
-    voice.update(word,walkers.list.some(p=>p.visible)?max(0,1-road.distance/215):0,{indoors:!!g.tsc?.zone&&g.tsc.zone!=='lawn'&&g.tsc.zone!=='foyer'||!!g.shops?.inside})
+    voice.update(word,walkers.list.some(p=>p.visible)?max(0,1-road.distance/215):0,{indoors:indoors(g)})
     fresh=false
   }
   // Whoever carries the handbills, when the player is within reach of one. One

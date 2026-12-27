@@ -207,6 +207,20 @@ test('the street carries voices a long way, and an early end is kept in the save
   assert.equal(m.show.word,null)
 })
 
+test('call and answer can be read on every street and lawn, and not behind the walls of the hall',()=>{
+  const r=game({t:120}),{m,g}=r,seen=zone=>{
+    // The same eight seconds each time, or some zones would meet their pause.
+    g.tsc={zone};r.set(112);r.run(.2);const words=new Set()
+    r.run(8,()=>{const p=m.road.walkers.list[6].position;g.pos.set(p.x-3,.13,p.z);if(document.strip&&!document.strip.hidden)words.add(document.strip.key)})
+    return words.size
+  }
+  r.beside();r.run(1)
+  for(const zone of ['away','street','lawn','porch','foyer'])assert.ok(seen(zone)>1,zone)
+  g.tsc={zone:'hall'};r.run(.2);assert.equal(seen('hall'),0)
+  // Without the hall in the game at all.
+  assert.ok(seen(undefined)>1)
+})
+
 test('the radio talks about the jam in the real queue behind them, standing or creeping, and stops on a free road',()=>{
   for(const [t,seconds,name] of [[150,22,'creeping'],[times.halts+12,30,'standing']]){
     const r=lab({t:t-2,quality:'High'}),{g,route,traffic}=r,plays=[]
