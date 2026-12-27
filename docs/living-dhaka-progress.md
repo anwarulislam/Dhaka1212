@@ -8,21 +8,49 @@ Working log for the full A–E programme in [dhaka-neighbourhood-plan.md](dhaka-
 
 ## Status
 
-| Phase | State | Local commits |
+| Phase | State on 27 December 2026, 18:15 | Local commits |
 | --- | --- | --- |
-| A · Drawing, overlays, inventory, baseline | In progress | – |
-| B · TSC auditorium, programme, stall | Blockout walkable | – |
-| C1 · Basic march with moving lane reservations | Not started | – |
-| C2 · Campus clusters, DUCSU, election, full march | Not started | – |
-| D1 · 16 metro stations, Bijoy Sarani, pier art | Not started | – |
-| D2 · Parliament precinct, July museum | Not started | – |
-| E · Old Dhaka, Gulshan, Banani, Uttara, Nikunja, airport | Not started | – |
+| A · Drawing, overlays, inventory, baseline | Baseline, sources, overlay compiler and hall drawing done. Campus overlay and inventory with a worker. Drawing sheet follows the fitted metro line | `d8f4529` |
+| B · TSC auditorium, programme, stall | Working: calendar, seats, audience, board, microphone, fuchka queue, tea circle, saved cursor. Programmes are silent stand-ins until the recordings arrive. Finished interior with a worker | `60e35d6` `0c9b057` `7533ad5` |
+| C1 · Basic march with moving lane reservations | With a worker | – |
+| C2 · Campus clusters, DUCSU, election, full march | DUCSU Bhaban, Modhur Canteen and the election with a worker. Full march after C1 | – |
+| D1 · 16 metro stations, Bijoy Sarani, pier art | Line and stations with a worker. Bijoy Sarani and pier art after them | – |
+| D2 · Parliament precinct, July museum | With a worker | – |
+| E · Old Dhaka, Gulshan, Banani, Uttara, Nikunja, airport | Five workers, three at a time: kits, old-lanes, arrivals, uttara-nikunja, gulshan-banani | – |
+
+### Who owns what while the workers run
+
+One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, landmark-gardens.js, audio.js, para-life.js, story-clock.js, city-systems.js, hud.js, outings.js, living*.js, du-plan.js, tsc*.js, hall-*.js, programme-*.js, locomotion.js, streetlife-people.js, actor-presence.js, street-*.js`. Every worker writes only its own modules and hands back a list of changes for shared files. Task texts are in `tmp/living-dhaka/tasks/` (not in git), shared rules in `tmp/living-dhaka/brief.md`, their notes in `tmp/living-dhaka/notes/`.
+
+| Worker | Files |
+| --- | --- |
+| metro | `metro*.js`, `transit*.js`, `city-map.js`, `metro-track.json`, `compile-dhaka-overlays.mjs` |
+| roads | `road-reservations.js`, `march*.js`, `city-life.js`, `city-life-people.js`, `dhaka-traffic.js`, `dhaka-junctions.js`, `bus-network.js`, `navigation*.js` (not the search names), `city.js` |
+| campus | `docs/du-campus-inventory.md`, `docs/living-dhaka-sources.md`, `compile-campus.mjs`, `campus-*.js`, `landmark-campus.js` |
+| voices | `tsc-programmes.js`, `tsc-lines.js`, `public/audio/tsc`, `public/audio/march`, `art/voices`, `scripts/voices` |
+| civic | `landmark-sangsad.js`, `landmark-july.js`, `sangsad-*.js`, `july-*.js` |
+| election | `landmark-ducsu.js`, `election*.js`, `ducsu-*.js`, `madhur-*.js` |
+| hall-art | `art/du`, `public/dhaka/du`, `tsc-model.js` |
+| kits | `district.js`, `street-districts.js`, `city-facade-*.js`, `city-build-districts.js`, `city-road.js`, `city-life-props.js`, `place-audio.js`, `district-*.js` |
+| old-lanes | `old-lane*.js`, `landmark-old-lanes.js`, `shankhari*.js`, `chawk-*.js`, `old-dhaka*.js` |
+| arrivals | `airport-*.js`, `arrivals-*.js`, `landmark-arrivals.js`, `gateway-traffic.js` |
+| uttara-nikunja | `uttara*.js`, `nikunja-*.js`, `landmark-north.js`, `place-search.js`, `navigation-search-names.js` |
+| gulshan-banani | `gulshan*.js`, `banani*.js`, `landmark-lakeside.js` |
+
+### Next actions
+
+1. Swap the silent programmes for the recordings, wire the leftover lines, check sound, captions, mute and coming back in the browser.
+2. Take in each finished worker: read its result, look at its pictures, apply its changes to shared files, run all tests, commit by milestone.
+3. Drawing sheet of TSC and the metro line in `docs/living-dhaka/`.
+4. Then: full march, Bijoy Sarani signal and pier art, remaining campus clusters, recorded lines for the districts.
+5. Independent reviews by lens, fixes, final walkthroughs, before and after pictures, speed on High and Performance, ten minutes on the phone, production build.
 
 ## Where things are
 
 - `src/du-plan.js` is the dimensioned drawing. The blockout, collision, seats, sound and the finished model read the same numbers. `test/du-plan.test.js` walks from the gate to all 384 seats, the aisles, the foyer, the stage and back.
 - `src/tsc-hall.js` is the walkable blockout. It stays as the collision plan, the far view and the fallback while the model streams.
 - `src/living.js` is the one hook in the game loop for all new parts. `src/living-sites.js` registers new destinations. `src/living-state.js` holds the saved fields and moves them when the date changes.
+- `src/street-crowd.js`, `src/street-flow.js` and `src/living-sound.js` are shared by all districts: many people as a few instanced bodies with baked movements, movement in lanes and on pavements, and small street sounds made from noise and tones. `src/tsc-adda.js` is the first user.
 - `scripts/living-shot.mjs` takes pictures of the running game from fixed places. `scripts/perf-kit.mjs` has three new routes: `tsc`, `campus` and `mirpur`.
 
 ## Checks so far
@@ -32,6 +60,11 @@ Working log for the full A–E programme in [dhaka-neighbourhood-plan.md](dhaka-
 | Branch, starting commit, clean tree | Confirmed 27 December 2026 |
 | `npm test` on the starting commit | 827 of 827 pass |
 | `npm test` with the hub and the hall blockout | 834 of 834 pass |
+| Clean copy of `60e35d6`, `0c9b057`, `7533ad5` | 847, 849 and 867 tests, all pass |
+| Hall reviewed by an independent reader (geometry, routes, sight lines, collisions) | Side doors, ways under the vault and the floor corrected in `0c9b057`. Left for the art pass: stage height 1.0 instead of 1.2 m, sign partly behind canopy posts, front gable details |
+| Forty people in the shared crowd | About 0.02 ms a frame for the crowd and 0.02 ms for walking in a 2.6 m lane, worst overlap 0.14 m |
+| Ordinary seat, food queue, tea, exit, save and reload in the browser | Work. Food is paid once |
+| Trial production build of `60e35d6` | Succeeds |
 | Blockout pictures from the gate, lawn, foyer, back row, a seat, the stage and the side aisle | No page errors. Scale and sightlines hold. Sign behind a canopy post and the bare ends above the stage go to the art pass |
 
 ### Speed of the starting commit
@@ -49,6 +82,8 @@ Main-thread work per frame in ms, headless Chrome on an M1 Pro Mac, 1280 × 720,
 | campus | Performance | 3.1 | 4.2 | 5.8 | 170 | 0.71 M |
 | shahbag | Performance | 3.2 | 4.1 | 4.6 | 184 | 0.84 M |
 
+The hall with 13 separate full bodies at the stalls measured 1.7 ms more p95 than the start on the `tsc` route, over the limit of 1 ms. That is why the stalls moved to the shared crowd. The new measurement waits until the machine is quiet.
+
 ## Decisions
 
 - **Voices.** No performers or Bangla reviewer are booked, and the generator behind the existing voices is not available here. Speech is made on this Mac with OmniVoice voice *design*: described voices, no reference recording, nobody imitated. Its code is Apache 2.0, but the **model weights are CC BY-NC**, so these recordings are placeholders for a non-commercial build until people record them. Every line is a separate file with a stable name, so recordings can be dropped in.
@@ -57,5 +92,7 @@ Main-thread work per frame in ms, headless Chrome on an M1 Pro Mac, 1280 × 720,
 
 ## Known gaps
 
+- Street sounds are checked by numbers and in the browser. Nobody has judged them by ear yet.
+- The cached map tiles hold five separate metro entrance points (four at Mirpur 10, one near Shahbag), not eighteen as counted at first: the others were the same points repeated at tile edges.
 - No Bangla-speaking University of Dhaka reviewer and no recorded performers.
 - The attached phone is a Pixel 10, which is not a low-end reference phone.
