@@ -348,6 +348,12 @@ export function paintFacades({g,tiles,finish,width,height}){
   // Plain render, cut from the clear plaster below the ventilator.
   const [l,b,,t]=tiles.vent
   tiles.render=[l+6/width,b+18/height,l+80/width,t-214/height];finish.set('render',1)
+  // A curtained room with its lamp on, cut from the lit brick bay. The wide
+  // glass tiles only have strip lights, which leaves homes dark at night.
+  const [u,,,v]=tiles.surround1
+  tiles.room=[u+57/width,v-267/height,u+185/width,v-114/height];finish.set('room',8)
+  // Its half without the curtain, lit as an office is: neutral, not warm.
+  tiles.desks=[u+126/width,v-267/height,u+184/width,v-114/height];finish.set('desks',3)
   // Older callers name window tiles by number. Point them at the new strips.
   for(let n=0;n<26;n++){tiles['facade'+n]=tiles[strips[n%strips.length]];finish.set('facade'+n,8)}
 }

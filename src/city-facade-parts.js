@@ -2,6 +2,7 @@
 // the caller's batch in local metres: X along the footpath, Z out to the
 // street. Faces nobody can see are left out to pay for the extra depth.
 import {random} from './city-build-plots.js'
+import {settle} from './district-kits.js'
 
 export const bay=4.36,step=3.12
 // Nothing belonging to the upper storeys may hang lower than this. Shop signs,
@@ -134,8 +135,10 @@ export const skin=a=>a.look.fresh>.42?'trim':'render'
 // many flanks stay in raw cement or brick behind a coloured front.
 const raw=0xe2ded3
 export function carcass(b,a){
+  if(a.zone)settle(a)
   const {w,d,h,floors,look,glass,seed}=a
   b.box(0,-.112,.693,w,.228,1.74,0x8f867b,'concrete')
+  if(look.houses)return rows(b,a)
   const l=-w/2,r=w/2,z=-d,y=-.39
   const styles=glass?['offices','offices']:
     [['party','party'],['cement','party'],['flats','party'],['redbrick','redbrick']][look.flank]
@@ -161,6 +164,29 @@ export function carcass(b,a){
     }
   }
 }
+// The same for every house of a divided plot. A party wall only shows above a
+// lower neighbour, and a house with a yard keeps its parking open.
+const flankTiles=[['party','party'],['cement','party'],['flats','party'],['redbrick','redbrick']]
+function rows(b,a){
+  const {look}=a,y=-.39
+  if(!look.walled)b.panel(0,y,-2.57,a.w,bay-y,'concrete',0x605248)
+  for(const h of look.houses)within(b,h.x,h.z,()=>{
+    const {w,d,floors,glass,seed}=h,r=w/2,z=-d,f=h.look.flank,plain=!glass&&f!==2
+    const tint=f===3&&!glass?0xe9dfd2:plain?raw:h.look.wall
+    b.quad([r,y,z],[-r,y,z],[-r,h.h,z],[r,h.h,z],plain?0xcfc9bd:tint,'render',.86,.6)
+    b.quad([-r,h.h,0],[r,h.h,0],[r,h.h,z],[-r,h.h,z],0xa49e90,'plaster')
+    for(const s of [-1,1]){
+      const from=h.from[(s+1)/2],x=r*s,A=s===1?0:z,B=s===1?z:0
+      if(from>=floors)continue
+      if(from<0)b.quad([x,y,A],[x,y,B],[x,bay,B],[x,bay,A],tint,'render',.95,.62)
+      const tile=glass?'offices':flankTiles[f][(s+1)/2^seed&1],parts=d>13?2:1
+      for(let k=Math.max(0,from);k<floors;k++)for(let j=0;j<parts;j++){
+        const v=bay+k*step,p=A+(B-A)*j/parts,q=A+(B-A)*(j+1)/parts
+        b.quad([x,v,p],[x,v,q],[x,v+step,q],[x,v+step,p],tint,tile,.93)
+      }
+    }
+  })
+}
 // The cricket club advertises on the wall overlooking the practice ground.
 function club(b,a,x,A,B,s,tint){
   const {h}=a,y=-.39,steel=0x403933
@@ -181,6 +207,7 @@ function club(b,a,x,A,B,s,tint){
 // Roofs carry most of the skyline: parapets, stair heads, tanks on stands,
 // tin sheds and the starter bars of the storey somebody means to add.
 export function roofscape(b,a,{front=.86,tint=a.look.wall,cap=white,stair}={}){
+  if(a.look.roof===6)return hipped(b,a)
   const {w,h,d,look,seed}=a,rnd=random(seed^0x51ab3d),r=w/2,edge=front>.3?.82:.3
   for(const s of [-1,1]){
     const x=s*r,A=s===1?0:-d,B=s===1?-d:0
@@ -203,6 +230,7 @@ export function roofscape(b,a,{front=.86,tint=a.look.wall,cap=white,stair}={}){
       b.quad([x,h-.1,A],[x,h-.1,B],[x,t+.09,B],[x,t+.09,A],tint,'render',.86)
     }
   }
+  if(look.roof===7)rooftopGarden(b,a,front)
   if(d<4.6)return
   const sw=Math.min(3.3,w*.46),inner=r-sw/2-.27
   // A stair in the end bay still keeps its roof slab inside the party wall.
@@ -231,6 +259,52 @@ export function roofscape(b,a,{front=.86,tint=a.look.wall,cap=white,stair}={}){
   }
   if(look.roof===4||look.roof===3)for(const [u,v] of stubs(a))crate(b,u,h,v,.32,.62,.32,concrete,'concrete')
 }
+// A hipped roof in clay tiles, its eaves a little outside the walls. The ribs
+// of the tin sheet run down the slope like rows of tiles.
+export const clay=seed=>[0xb5523e,0xa84a3b,0xbd6446,0xb5523e,0xc68f4c][seed%5]
+export function hipped(b,a){
+  const {w,d,h}=a,tint=clay(a.seed),r=w/2+.26,f=.46,k=-d-.2,y=h+.1,half=Math.min(r,(f-k)/2),t=y+half*.52
+  const mix=(p,q,s)=>p.map((v,i)=>v+(q[i]-v)*s)
+  // From p to q along the eaves, with v above p and u above q.
+  const face=(p,q,u,v,shade)=>{
+    const n=Math.max(1,Math.round(Math.hypot(q[0]-p[0],q[2]-p[2])/2.7))
+    for(let i=0;i<n;i++)b.quad(mix(p,q,i/n),mix(p,q,(i+1)/n),mix(v,u,(i+1)/n),mix(v,u,i/n),tint,'sheet',shade)
+  }
+  const A=[-r,y,f],B=[r,y,f],C=[r,y,k],D=[-r,y,k]
+  // The ridge follows the longer side of the house.
+  if(f-k>2*r){
+    const P=[0,t,f-half],Q=[0,t,k+half]
+    face(A,B,P,P,1);face(B,C,Q,P,.92);face(C,D,Q,Q,.84);face(D,A,P,Q,.92)
+  }else{
+    const P=[-r+half,t,(f+k)/2],Q=[r-half,t,(f+k)/2]
+    face(A,B,Q,P,1);face(B,C,Q,Q,.92);face(C,D,P,Q,.84);face(D,A,P,P,.92)
+  }
+  // From below only the edge of the tiles shows, over the white board along
+  // the eaves, and the underside.
+  const e=y-.16
+  b.panel(0,e,f,r*2,.17,'trim',white)
+  b.panel(0,y,f+.012,r*2,.11,'trim',tint)
+  b.quad([r,y,f],[r,y,k],[r,y+.11,k],[r,y+.11,f],tint,'trim',.9)
+  b.quad([-r,y,k],[-r,y,f],[-r,y+.11,f],[-r,y+.11,k],tint,'trim',.9)
+  b.quad([r,e,f],[r,e,k],[r,y+.01,k],[r,y+.01,f],white,'trim',.9)
+  b.quad([-r,e,k],[-r,e,f],[-r,y+.01,f],[-r,y+.01,k],white,'trim',.9)
+  b.quad([-r,e,k],[r,e,k],[r,e,f],[-r,e,f],white,'trim',.6)
+}
+// Tubs along the parapet. From the street only the tops of the plants show.
+// The leaves are painted for creepers that hang down, so here they stand on
+// their head, like the hedges of the yards.
+export function rooftopGarden(b,a,front){
+  const {w,h,d,seed}=a,r=w/2-.3,n=w>6?3:2,y=h+Math.max(.05,front-.45),long=Math.min(3.4,d*.4)
+  const green=i=>[0xa9c47e,0x8fb269,0xc3d89a][(seed>>>i)%3]
+  for(let i=0;i<n;i++)if((seed>>>i+3)%4){
+    const x=((i+.5)/n-.5)*r*2,p=r/n*1.06,z=-.32-.16*(i%2),t=y+1.15+.3*(seed>>>i+6&1)
+    b.quad([x+p,t,z],[x-p,t,z],[x-p,y,z],[x+p,y,z],green(i),'leaves')
+  }
+  for(const s of [-1,1])if((seed>>>(s+9))%3){
+    const x=s*r,A=s>0?-.2:-.2-long,B=s>0?-.2-long:-.2,t=y+1.15+.25*(seed>>>(s+12)&1)
+    b.quad([x,t,B],[x,t,A],[x,y,A],[x,y,B],green(s+5),'leaves',.95)
+  }
+}
 // Column stubs for a storey somebody means to add. Their steel is thinner than
 // a pixel from afar, so it arrives with the close detail.
 const stubs=({w,d})=>[-1,1].flatMap(s=>[.3,d-.4].map(t=>[s*(w/2-.32),-t]))
@@ -248,6 +322,20 @@ export function pillar(b,x,y,z,w,h,d,col,tex='render'){
   b.quad([r,y,k],[l,y,k],[l,t,k],[r,t,k],col,tex,.85)
   b.quad([l,y,k],[l,y,f],[l,t,f],[l,t,k],col,tex,.86)
   b.quad([r,y,f],[r,y,k],[r,t,k],[r,t,f],col,tex,.86)
+}
+
+// Condenser of a split air conditioner on its bracket.
+export function condenser(b,x,y,z=.02){
+  ledge(b,x,y,.86,.6,z+.36,0xd8d5c9,'trim',true,true,z)
+  b.panel(x,y+.02,z+.382,.82,.56,'ac')
+}
+// Draw something with its own origin, moved along the footpath and back from
+// it: one of several houses on a plot, or a tower behind its podium.
+export function within(b,dx,dz,draw){
+  const {x,z}=b
+  b.x=x+dx*b.fz+dz*b.fx;b.z=z+dz*b.fz-dx*b.fx
+  draw()
+  b.x=x;b.z=z
 }
 
 // Creepers hang from planters, but stop above the shop signs.

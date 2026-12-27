@@ -60,6 +60,7 @@ export function checkCrossing(s,w,g,dt,pace){
       inspect(s,b,dx,dz,pace,reach,g)
     for(const c of g.traffic.drivers)if(c.active)inspect(s,b,dx,dz,pace,reach,c)
     for(const c of g.traffic.cops)if(c.active)inspect(s,b,dx,dz,pace,reach,c)
+    for(const c of g.traffic.lake||[])if(c.active)inspect(s,b,dx,dz,pace,reach,c)
     for(const c of g.traffic.parked)if(c.rig.visible)inspect(s,b,dx,dz,pace,reach,c,true)
   }
   if(kerb)s.scan+=dt

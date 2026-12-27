@@ -90,7 +90,7 @@ export class Mixer {
     set(this.gains.rock,inGame&&game.radio===2?.38*vol:0)
     set(this.gains.folk,inGame&&game.radio===3?.58*vol:0)
     this.hushed=hush
-    set(this.gains.city,inGame?(inside?.46:this.layer?.46:1.8)*duck*hush:.19)
+    set(this.gains.city,inGame?(inside?.46:1.8)*duck*hush:.19)
   }
   effect(kind,traffic){
     if(!this.ctx)return
@@ -135,7 +135,7 @@ export class Mixer {
       o.frequency.setValueAtTime(hz,t)
       o.frequency.exponentialRampToValueAtTime(impact?22:horn?hz*.98:siren?1047:250,t+length)
       g.gain.setValueAtTime(.0001,t)
-      g.gain.exponentialRampToValueAtTime(impact?.14:siren?.039:.036*level,t+.006)
+      g.gain.exponentialRampToValueAtTime(impact?.14:(siren?.039:.036)*level,t+.006)
       g.gain.exponentialRampToValueAtTime(.0001,t+length)
       o.connect(g).connect(out);o.start(t);o.stop(t+length)
     }

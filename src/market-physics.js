@@ -2,6 +2,8 @@ import {Mesh,MeshStandardMaterial,Group} from 'three'
 import {Batch} from './streetlife-geometry.js'
 import {projection} from './city.js'
 import {remember} from './para-life.js'
+import {zoneAt} from './district.js'
+import {hawkers} from './district-kerbs.js'
 
 // Only wake a rigid-body island when something actually hits a stack.
 // Local coordinates keep the centimetre-scale contacts stable citywide.
@@ -43,7 +45,7 @@ export function stackSites(city,pos){
   for(const edge of roads){
     if(edge.length<33||edge.width<7||edge.width>16)continue
     const market=/Tatibazar|Islampur|Johnson Road|Chawk|Bangshal|English Road/i.test(edge.name)
-    if(!market&&edge.id%7!==0)continue
+    if(!market&&(edge.id%7!==0||!hawkers(zoneAt(edge.start.x,edge.start.z))))continue
     const t=projection(pos.x,pos.z,edge)
     if(t.distance>92)continue
     const dx=edge.dx/edge.length,dz=edge.dz/edge.length

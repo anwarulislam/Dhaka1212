@@ -10,7 +10,8 @@ import {atmosphere,roads} from './world.js'
 import {projection} from './city.js'
 import {createCricket} from './cricket.js'
 import {createMetro} from './metro.js'
-import {districtStyle} from './district.js'
+import {districtStyle,zoneAt} from './district.js'
+import {kerbs} from './district-kerbs.js'
 
 const tau=Math.PI*2
 const mesh=(scene,mat)=>{
@@ -27,7 +28,7 @@ function set(object,geo){
 // while generating the next one so curbs, markings and asphalt swap together.
 export function* districtMesh(city,centre,profile=renderProfile({})){
   const deck=new Batch(),marks=new Batch(),paving=new Batch(),rail=new Batch(),fittings=new Batch()
-  const junctions=new Set(),distances=[]
+  const junctions=new Set(),distances=[],grains=[]
   let stepCount=0
   for(const edge of city.nearby(centre.x,centre.z,profile.roadRadius+9)){
     if(++stepCount%6===0)yield
@@ -79,7 +80,7 @@ export function* districtMesh(city,centre,profile=renderProfile({})){
       return (qx-k*e.dx)**2+(qz-k*e.dz)**2<(e.width*.5+.36)**2
     })
     if(depth<profile.details)roadFittings(fittings,pt,edge,start,l-end,free)
-    const style=districtStyle((a.x+b.x)*.5,(a.z+b.z)*.5)
+    const mx=(a.x+b.x)*.5,mz=(a.z+b.z)*.5,style=districtStyle(mx,mz),look=kerbs[zoneAt(mx,mz)]
     const n=Math.ceil(l/(depth<90?1.32:4)),step=l/n
     for(const side of [-1,1]){
       const t=side*w,out=side*(w+footpathWidth)
@@ -87,16 +88,18 @@ export function* districtMesh(city,centre,profile=renderProfile({})){
       for(let i=0;i<n;i++){
         const s=i*step,e=s+step,d=(s+e)*.5,[x,,z]=pt(d,t,0)
         if(!free(x,z)||!free(x-v*side*1.66,z+u*side*1.66))continue
-        const tint=style==='old'?[0x766252,0x6d6158,0x65574d][i%3]
+        const tint=look?look.kerb[(i+edge.id)%look.kerb.length]
           :style==='gulshan'?((i+edge.id)%2?0x333f43:0xeeeae1)
           :((i+edge.id)%2?0x363e40:0xebbd6c)
         const shade=[0x81776b,0x82796e,0x897e70,0x84796d][(i*3+edge.id)%4]
-        surface(paving,s,e,t,out,footpathHeight,style==='gulshan'?(i%2?0xc2c1ba:0xbec0ba):style==='old'?(i%3?0x937461:0xa0846e):style==='mirpur'?0xb29981:shade)
+        surface(paving,s,e,t,out,footpathHeight,look?look.slab[(i*3+edge.id)%look.slab.length]:style==='gulshan'?(i%2?0xc2c1ba:0xbec0ba):style==='mirpur'?0xb29981:shade)
         if(depth<profile.details){
           paving.quad(pt(s,t,-.06),pt(s,t,.14),pt(e,t,.14),pt(e,t,-.06),tint)
           surface(paving,s,e,t,t+side*.18,.14,tint)
           surface(paving,s,s+.016,t,out,.134,0x332e2a)
-          surface(paving,s,e,t+side*1.38,t+side*1.4,.134,0x3c3935)
+          // The joint along the middle, or a tactile strip in its place.
+          if(look?.strip)surface(paving,s,e,t+side*1.24,t+side*1.52,.134,look.strip)
+          else surface(paving,s,e,t+side*1.38,t+side*1.4,.134,0x3c3935)
         }
         const [xx,,zz]=pt(d,out+side*1.4,0)
         fence=city.isWater(xx,zz)&&Math.hypot(x-720.53,z-6216.05)>5&&!city.reserved?.(x,z,2)
@@ -107,6 +110,7 @@ export function* districtMesh(city,centre,profile=renderProfile({})){
 
       }
     }
+    grains.push([paving.p.length/3,look?.grain??1])
   }
   for(const p of junctions){
     if(++stepCount%32===0)yield
@@ -126,7 +130,12 @@ export function* districtMesh(city,centre,profile=renderProfile({})){
   yield
   const sidewalk=paving.geometry()
   const v=sidewalk.attributes.position,uvs=sidewalk.attributes.uv
-  for(let i=0;i<v.count;i++)uvs.setXY(i,v.getX(i)/3+v.getY(i),v.getZ(i)/3+v.getY(i))
+  for(let i=0,k=0;i<v.count;i++){
+    while(i>=grains[k][0])k++
+    // Each zone lays slabs of its own size with the same material.
+    const m=grains[k][1]/3
+    uvs.setXY(i,(v.getX(i)+v.getY(i)*3)*m,(v.getZ(i)+v.getY(i)*3)*m)
+  }
   yield
   const markings=marks.geometry()
   yield

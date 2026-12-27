@@ -2,16 +2,23 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {design,shell,trim} from '../src/city-build-facades.js'
-import {forms,near} from '../src/city-facade-forms.js'
+import {forms,above} from '../src/city-facade-forms.js'
 import {bay} from '../src/city-facade-parts.js'
 import {plan} from '../src/city-facade-plan.js'
 import {CityBlock} from '../src/city-build-textures.js'
-import {load,sample,hosts,build,triangles} from '../scripts/city-facade-survey.mjs'
+import {settle} from '../src/district-kits.js'
+import {zones} from '../src/district.js'
+import {load,sample,quarters,hosts,build,triangles} from '../scripts/district-survey.mjs'
 
 const kit=await load('.')
-const plots=[...sample(kit)].map(s=>({...s,a:design({...s.lot})}))
+// Around the 30 starting points, and a few tiles from every named zone.
+const plots=[...new Map([...sample(kit),...quarters(kit)].map(s=>[s.id,s])).values()].map(s=>({...s,a:design({...s.lot})}))
 const ordinary=plots.filter(({a})=>!a.special)
 const some=ordinary.filter((_,i)=>i%3===0)
+// A divided plot counts once per house. The broad base below an avenue tower
+// belongs to its tower.
+const fronts=a=>a.look.houses?.filter(h=>h.look.form!=='podium')
+  .map(h=>({look:h.look,w:h.w,x:a.x+h.x*a.fz,z:a.z-h.x*a.fx,fx:a.fx,fz:a.fz}))??[a]
 
 // Made-up plots, so this stays valid if the street data changes later.
 function* synthetic(){
@@ -63,7 +70,7 @@ test('upper storeys stay above shop signs, banners and doors',()=>{
   for(const {a,id} of ordinary){
     if(a.home)continue
     const b=new CityBlock(kit.atlas.tiles),detail=new CityBlock(kit.atlas.tiles)
-    forms[a.look.form].body(b,a);near(detail,a)
+    settle(a);forms[a.look.form].body(b,a);above(detail,a)
     let low=9
     for(const mesh of [b,detail])for(let i=1;i<mesh.pos.length;i+=3)low=Math.min(low,mesh.pos[i])
     assert.ok(low>=4.3,id+' '+a.look.form+' hangs down to '+low.toFixed(2))
@@ -88,12 +95,18 @@ test('every playable shop keeps its doorway open',()=>{
 
 test('neighbourhoods mix several families and rarely repeat next door',()=>{
   const mixes={},kerbs={}
-  for(const {a,id} of ordinary){
-    const m=mixes[a.look.mix]??={total:0};m.total++;m[a.look.form]=(m[a.look.form]||0)+1
-    ;(kerbs[id.split('/')[0]+'/'+a.fx.toFixed(3)+'/'+a.fz.toFixed(3)]??=[]).push(a)
+  for(const {a,id} of ordinary)for(const p of fronts(a)){
+    const m=mixes[p.look.mix]??={total:0};m.total++;m[p.look.form]=(m[p.look.form]||0)+1
+    ;(kerbs[id.split('/')[0]+'/'+a.fx.toFixed(3)+'/'+a.fz.toFixed(3)]??=[]).push(p)
   }
-  assert.equal(Object.keys(mixes).length,10)
+  // One mix for each named zone. The ten ordinary neighbourhoods share the
+  // rest: the old town lies wholly inside the zones, and of the lake side only
+  // a handful of plots is left, too few to judge a mix by.
+  const named=new Set(zones.map(zone=>zone.id))
+  for(const id of named)assert.ok(mixes[id]?.total>40,'no houses in '+id)
+  assert.equal(Object.keys(mixes).filter(id=>!named.has(id)).length,9)
   for(const [name,{total,...families}] of Object.entries(mixes)){
+    if(total<40)continue
     assert.ok(Object.keys(families).length>=5,name+' has too few families')
     assert.ok(Math.max(...Object.values(families))/total<.5,name+' leans on one family')
   }

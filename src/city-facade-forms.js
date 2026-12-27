@@ -3,13 +3,17 @@
 // by its silhouette and shadow alone: verandas, fins, bands, hoods and roofs.
 import {streetBoard} from './street-signs.js'
 import {hash,random} from './city-build-plots.js'
-import {bay,step,white,iron,concrete,blend,ledge,post,crate,slice,loggia,balcony,railing,cage,bow,bowFloor,columns,equal,skin,roofscape,roofDetail,bars,foliage} from './city-facade-parts.js'
+import {houses} from './district-forms.js'
+import {doorstep} from './district-furniture.js'
+import {bay,step,white,iron,concrete,blend,ledge,post,crate,loggia,balcony,railing,cage,bow,bowFloor,columns,equal,skin,roofscape,roofDetail,bars,foliage,condenser,within} from './city-facade-parts.js'
 
 const brickTint=0xfff0e4,limestone=0xe9dfc8
 const pickBit=(a,k,i,n)=>hash(a.seed%8191+k*17,i*23+k)%n
 const veranda=a=>k=>'veranda'+(pickBit(a,k,3,3)===0?1:0)
 // Windows stay in one column from floor to floor. Only the light changes.
 const sash=(a,c,k)=>c.w<1.9||(a.seed+c.i)%7===3?'vent':(a.seed>>>c.i)%3===2?'slider2':pickBit(a,k,c.i,5)<2?'slider1':'slider0'
+// Glass fronts. In the named zones some rooms have the light on after dark.
+const pane=(a,k,i)=>a.zone&&pickBit(a,k,i+11,3)===0?'room':'glazing'+pickBit(a,k,i,4)
 const hood=(b,x,y,w,out,col)=>ledge(b,x,y,w,.1,out,col,'trim',false,false)
 
 function stairs(b,a,c,tex='jali'){
@@ -20,10 +24,41 @@ function stairs(b,a,c,tex='jali'){
 function courses(b,a,out=.13,col=white,h=.17){
   for(let k=1;k<a.floors;k++)ledge(b,0,bay+k*step-.12,a.w,h,out,col,'trim',false,false)
 }
+// Draw every house of a divided plot from its own front line.
+function each(b,a,draw){
+  const {wear}=b
+  for(const h of a.look.houses){b.wear=h.wear;within(b,h.x,h.z,()=>draw(h,forms[h.look.form]))}
+  b.wear=wear
+}
+// Tenants who advertise on the upper floors of a house, in plot metres.
+const tenants=h=>(forms[h.look.form].boards?.(h)??[]).map(p=>({...p,x:p.x+h.x,y:Math.max(p.y,4.33),z:p.z+h.z}))
 // The first slab doubles as the canopy over the shops.
 const canopy=(b,a,out=.62,col=a.look.accent)=>ledge(b,0,bay-.07,a.w,.2,out,col,'trim',true)
 
 export const forms={
+  ...houses,
+  // Several houses on one plot, or one that stands back from the street, as
+  // divided in district-kits.js.
+  row:{
+    body(b,a){
+      each(b,a,(h,form)=>form.body(b,h))
+      for(const h of a.look.houses)for(const p of tenants(h))b.panel(p.x,p.y,p.z,p.w,p.h,'trim',p.plate)
+    },
+    near(b,a){
+      each(b,a,(h,form)=>{
+        const rnd=random(h.seed^0x1f7a9d)
+        form.near(b,h,rnd)
+        if(!houses[h.look.form])roofDetail(b,h,rnd)
+      })
+      // Only the lowest boards get lettering of their own. Those above are
+      // read from the footpath at a slant and share the painted atlas.
+      for(const h of a.look.houses)for(const [i,p] of tenants(h).entries()){
+        const label=p.sign.startsWith('front')?+p.sign.slice(5):-1
+        if(i<2)streetBoard(b,a,p.x,p.y+.02,p.z+.02,p.w-.06,p.h-.04,p.sign,{sign:label<0?+p.sign.slice(4):0,label,code:h.seed>>>12^i*77},label<0?undefined:label)
+        else b.panel(p.x,p.y+.02,p.z+.03,p.w-.06,p.h-.04,p.sign,0xfff8ec)
+      }
+    }
+  },
   // Rendered walk-up flats: stacked verandas, hooded windows, pierced stair.
   walkup:{
     body(b,a){
@@ -267,7 +302,7 @@ export const forms={
       const glass=['bronze','emerald','bronze','ribbon0'][f.variant],width=f.variant===1?.42:.7
       for(let k=0;k<floors;k++){
         const y=bay+k*step
-        for(const c of equal(w,n))b.panel(c.x,y,.003,c.w,step,glass,0xf4f3ec,.97,.95)
+        for(const c of equal(w,n))b.panel(c.x,y,.003,c.w,step,a.zone&&pickBit(a,k,c.i+23,7)===0?'desks':glass,0xf4f3ec,.97,.95)
         if(k)b.panel(0,y-.2,.09,w,.4,'trim',blend(f.accent,0x2f3335,.5))
       }
       for(let j=0;j<=n;j++)post(b,(j/n-.5)*(w-width),bay-.05,width,h-bay+.1,.66,f.wall,tex)
@@ -414,7 +449,7 @@ export const forms={
       const {look:f,w,h,floors,seed}=a,n=Math.max(2,Math.round(w/2.9)),cols=equal(w,n),raw=f.variant%2===0,edge=raw?concrete:white
       for(let k=0;k<floors;k++){
         const y=bay+k*step
-        for(const c of cols)b.panel(c.x,y,.003,c.w,step,'glazing'+(pickBit(a,k,c.i,4)),0xe8efec,.96,.9)
+        for(const c of cols)b.panel(c.x,y,.003,c.w,step,pane(a,k,c.i),0xe8efec,.96,.9)
         const width=w*(k%2?.74:.9),x=(k%2?1:-1)*f.turn*(w-width)/2
         ledge(b,x,y-.18,width,.78,1.26,edge,raw?'render':'trim',true)
         foliage(b,x-width*.08,y-.52,1.3,width*.66,1.24,0xc3d89a)
@@ -454,7 +489,7 @@ export const forms={
             b.panel(x,y+.1,.05,c.w*.86,step-.3,veranda(a)(k),f.wall)
             continue
           }
-          windowBox(b,x,y+.52,c.w*.74,2.08,.52,white,pickBit(a,k,c.i,4)===0?'glazing1':'glazing2')
+          windowBox(b,x,y+.52,c.w*.74,2.08,.52,white,a.zone&&pickBit(a,k,c.i+11,3)===0?'room':pickBit(a,k,c.i,4)===0?'glazing1':'glazing2')
         }
       }
       for(const s of [-1,1])post(b,s*(w/2-.22),bay-.1,.44,h-bay+1.3,.86,white)
@@ -482,7 +517,7 @@ export const forms={
       for(let k=0;k<floors;k++){
         const y=bay+k*step
         for(const c of cols){
-          b.panel(c.x,y,.003,c.w,step,'glazing'+pickBit(a,k,c.i,4),0xdfe7e4,.96,.9)
+          b.panel(c.x,y,.003,c.w,step,pane(a,k,c.i),0xdfe7e4,.96,.9)
           if(pickBit(a,k,c.i+5,5)<2)ledge(b,c.x+(pickBit(a,k,c.i,3)-1)*.2,y+.14,c.w*.66,step-.36,.9,0xd9a87f,'battens',false,true,.8)
         }
         ledge(b,0,y-.16,w,.3,1.2,f.variant%2?limestone:white,'trim',true)
@@ -521,10 +556,6 @@ function slope(b,x,y,w,out,col){
   const l=x-w/2,r=x+w/2
   b.quad([l,y-.34,out],[r,y-.34,out],[r,y,.02],[l,y,.02],col,'sheet')
   b.quad([l,y-.34,.02],[r,y-.34,.02],[r,y-.36,out],[l,y-.36,out],col,'sheet',.5)
-}
-function condenser(b,x,y,z=.02){
-  ledge(b,x,y,.86,.6,z+.36,0xd8d5c9,'trim',true,true,z)
-  b.panel(x,y+.02,z+.382,.82,.56,'ac')
 }
 function cornice(b,a,col,crown){
   const {w,h,look:f}=a
@@ -588,7 +619,9 @@ function tower(b,a,type){
   const run=w*core,x0=type===2?-s*(w-run)/2:0,out=type===0?.72:0
   for(let k=0;k<floors;k++){
     const y=bay+k*step
-    for(const c of equal(run,Math.max(1,Math.round(run/3.4))))b.panel(x0+c.x,y,out+.003,c.w,step,tex,0xf6f8f6)
+    // Now and then a whole office floor is still at work, or a single room.
+    const late=i=>a.zone&&(pickBit(a,k,3,5)===0||pickBit(a,k,i+23,8)===0)
+    for(const c of equal(run,Math.max(1,Math.round(run/3.4))))b.panel(x0+c.x,y,out+.003,c.w,step,late(c.i)?'desks':tex,0xf6f8f6)
     if(type===2)ledge(b,x0,y-.24,run,.62,f.variant%2?.72:.46,solid,'trim',true)
     else if(k&&(type===0||k%(2+f.variant%2)===0))b.panel(x0,y-.14,out+.07,run,.26,'trim',blend(f.accent,0x4a5054,.55))
     if(type===0){
@@ -652,8 +685,14 @@ function signs(b,a,out){
   streetBoard(b,a,x,bay+.18,out+.14,width-.08,width*.25-.06,'sign'+sign,{sign,code:seed>>>5})
 }
 
-export function near(b,a){
+// Close detail of the upper storeys, which hangs clear of the shops, and what
+// stands on the ground before them in the named zones.
+export function above(b,a){
   const rnd=random(a.seed^0x1f7a9d)
   forms[a.look.form].near(b,a,rnd)
-  roofDetail(b,a,rnd)
+  if(!a.look.houses)roofDetail(b,a,rnd)
+}
+export function near(b,a){
+  above(b,a)
+  if(a.zone)doorstep(b,a)
 }

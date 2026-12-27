@@ -1,6 +1,8 @@
 import {ShapeUtils,Vector2} from 'three'
 import {assetUrl} from './assets.js'
 import {CELL,hash,random,districtStyle} from './city-build-plots.js'
+import {zoneAt} from './district.js'
+import {storeyLimit} from './district-kits.js'
 
 // Keep the original packed rings in memory. The hot path visits just the
 // footprint offsets in each loaded cell, rather than half a million objects.
@@ -81,8 +83,8 @@ export function* backdropSteps(b,city,ix,iz,rings){
     const seed=hash(x,z),rnd=random(seed)
     // Most footprints have only the tile provider's fallback height.
     // Keep supplied multistorey heights. Infer the others by neighbourhood.
-    const floors=height>6?Math.min(40,Math.round(height/3.17)):
-      1+Math.floor(rnd()**1.3*Math.min(Math.sqrt(r2),business?12:historic?5:8))
+    const floors=Math.min(storeyLimit(zoneAt(x,z)),height>6?Math.min(40,Math.round(height/3.17)):
+      1+Math.floor(rnd()**1.3*Math.min(Math.sqrt(r2),business?12:historic?5:8)))
     const glass=floors>=7&&business&&seed%5<2,h=floors*3.17
     const strip=glass?'facade'+(26+seed%6):mixes[style][seed%mixes[style].length]
     const raw=strip==='cement'||seed%7===0,colours=raw?cement:paint[style]

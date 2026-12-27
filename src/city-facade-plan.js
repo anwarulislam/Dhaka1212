@@ -3,6 +3,7 @@
 // sequence, so a building keeps its shops, height and appearance on return.
 import {places} from './city.js'
 import {hash,random} from './city-build-plots.js'
+import {kitPlan} from './district-kits.js'
 
 const golden=.6180339887,plastic=.7548776662
 const frac=v=>v-Math.floor(v)
@@ -79,6 +80,8 @@ const rhythms={
 
 export function plan(a){
   if(a.special)return null
+  // Named quarters have a building kit of their own.
+  if(a.zone)return kitPlan(a)
   const {w,d,seed,floors,glass,factory,home}=a
   const mix=neighbourhoodMix(a),rnd=random(seed^0x2d51a7c3)
   const area=hash(Math.floor(a.x/330)*331,Math.floor(a.z/330)*337)/4294967296

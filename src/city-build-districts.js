@@ -4,6 +4,8 @@ import {posterStrip} from './city-posters.js'
 // This file identifies the parcels of three districts and fits out their
 // ground floors. Storeys above the shops belong to city-facade-forms.js.
 import {random} from './city-build-plots.js'
+import {yard,yardDetail,cafes,cafesDetail,platforms,guardBox} from './district-yards.js'
+import {chair} from './district-furniture.js'
 
 const bay=4.36,step=3.12
 const stone=0xe2c89e,iron=0x413a31,bronze=0xac8154,pearl=0xeee8db,onyx=0x26373f
@@ -81,8 +83,13 @@ function canopy(a,draw){
   const w=(a.w-a.storeWidth)/2
   for(const s of [-1,1])draw(s*(a.w-w)/2,w)
 }
+// Banani's shopping roads have a row of small raised fronts. A plot with a
+// playable shop keeps the canopy and lobby that leave its bay clear.
+const eatery=a=>a.zone==='banani-commercial'&&!a.storeWidth&&a.look?.houses
 // Recessed lobby and shaded forecourt of a Gulshan plot.
 export function forecourt(b,a){
+  if(a.look?.walled)return yard(b,a)
+  if(eatery(a))return cafes(b,a)
   const {w,seed,glass,trim}=a
   // A continuous canopy provides shade above the recessed lobby.
   const count=Math.max(3,Math.floor(w/3.13)|1),p=w/count
@@ -121,6 +128,7 @@ export function millBoard(b,a){
 export function alleyServices(f,a){
   const {seed,w,shops,home,storeWidth}=a
   if(home||w<5)return
+  platforms(f,a)
   const s=seed%2?1:-1,u=s*(w*.5-.186)
   // Individual circuit boxes and looms dropping from the first floor.
   const count=1+seed%3
@@ -153,11 +161,17 @@ export function alleyServices(f,a){
 }
 
 export function forecourtDetail(b,f,a){
-  const {w,glass,trim}=a
+  if(a.look?.walled)return yardDetail(b,f,a)
+  if(eatery(a))return cafesDetail(b,f,a)
+  const {w,glass,trim}=a,guard=a.zone==='gulshan-avenue'&&w>11&&a.look.turn
   for(const s of [-1,1]){
     b.box(.172*s,1.073,-.219,.045,.797,.112,bronze)
     b.box((w*.5-.311)*s,.3,.54,.036,2.9,.049,0xffd194,'lamp')
-    if(w>9){
+    if(s===guard){
+      // Towers on the avenue post a guard where others have a planter.
+      guardBox(b,f,s*(w*.5-1.72),.28,0xe8e4d8)
+      chair(f,s*(w*.5-2.62),.42,0x2b3b52)
+    }else if(w>9){
       const x=(w*.5-1.72)*s
       b.box(x,.134,.455,1.82,.431,.831,0x585452,'plaster')
       b.box(x,.568,.46,1.91,.091,.85,trim)

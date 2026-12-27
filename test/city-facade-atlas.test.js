@@ -8,6 +8,7 @@ import {CityBlock,districtAtlas} from '../src/city-build-textures.js'
 import {makeAtlas} from '../src/arch-atlas.js'
 import {bays,strips} from '../src/city-facade-tiles.js'
 import {forms} from '../src/city-facade-forms.js'
+import {quarters} from '../scripts/district-survey.mjs'
 
 // Paint the real atlas into a canvas that ignores every stroke. What remains
 // is the table of tiles, which is all the geometry depends on.
@@ -32,8 +33,13 @@ test('facade art stays inside the shared 4096 x 5120 atlas without overlaps',()=
     assert.ok(rect,key)
     assert.ok(rect.every(v=>v>=0&&v<=1)&&rect[2]>rect[0]&&rect[3]>rect[1],key)
   }
-  // Plain render is deliberately a slice of the ventilator bay.
-  const kept=Object.entries(tiles).filter(([key])=>key!=='render'&&(!key.startsWith('facade')||+key.slice(6)>25))
+  // Plain render and the lit rooms are deliberately slices of other bays.
+  const slices={render:'vent',room:'surround1',desks:'surround1'}
+  const kept=Object.entries(tiles).filter(([key])=>!slices[key]&&(!key.startsWith('facade')||+key.slice(6)>25))
+  for(const [part,whole] of Object.entries(slices)){
+    const [l,b,r,t]=tiles[part],[u,v,w,x]=tiles[whole]
+    assert.ok(l>u&&b>v&&r<w&&t<x&&r>l&&t>b,part+' leaves '+whole)
+  }
   for(const [key,[l,b,r,t]] of cells)for(const [other,[u,v,w,x]] of kept){
     if(other===key)continue
     assert.ok(r<=u||w<=l||t<=v||x<=b,key+' overlaps '+other)
@@ -43,13 +49,15 @@ test('facade art stays inside the shared 4096 x 5120 atlas without overlaps',()=
 test('every family draws only textures that exist in the atlas',()=>{
   const city=readCity(JSON.parse(readFileSync('public/dhaka/streets.json','utf8'))),used=new Set(),seen=new Set()
   const known=new Proxy(tiles,{get(o,key){assert.ok(o[key],'Missing atlas tile '+String(key));used.add(key);return o[key]}})
-  for(const place of places){
+  const lots=places.flatMap(place=>{
     const p=city.spawn(place.id)
-    for(const lot of frontages(city,Math.floor(p.x/CELL),Math.floor(p.z/CELL))){
-      const a=design(lot),b=new CityBlock(known),f=new CityBlock(known)
-      if(a.look)seen.add(a.look.form)
-      shell(b,a);trim(b,f,a)
-    }
+    return frontages(city,Math.floor(p.x/CELL),Math.floor(p.z/CELL))
+  })
+  for(const {lot} of quarters({city,CELL,frontages}))lots.push(lot)
+  for(const lot of lots){
+    const a=design(lot),b=new CityBlock(known),f=new CityBlock(known)
+    shell(b,a);trim(b,f,a)
+    if(a.look)for(const {look} of [a,...a.look.houses??[]])seen.add(look.form)
   }
   assert.deepEqual([...seen].sort(),Object.keys(forms).sort())
   // Blocks behind the street use every strip. Fronts and flanks use the bays.

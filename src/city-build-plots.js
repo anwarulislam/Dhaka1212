@@ -1,4 +1,5 @@
-import {districtStyle as districtAt} from './district.js'
+import {districtStyle as districtAt,zoneAt} from './district.js'
+import {rows,stands} from './district-kerbs.js'
 // Measurements in metres. A parcel's origin is the centre of its shopfront.
 // +Z in local space points into the street, local +X follows the footpath.
 export const CELL=80
@@ -90,10 +91,20 @@ function forbidden(city,p){
   return false
 }
 
+// Poles, trees and planters at the kerb in front of a plot, as [x, half
+// length] in its own metres, so that a yard can put its gate between them.
+function kerbBefore(a,{edge:e,side}){
+  const row=rows[zoneAt((e.start.x+e.end.x)/2,(e.start.z+e.end.z)/2)]
+  if(!row?.slots)return
+  const tx=(e.end.x-e.start.x)/e.length,tz=(e.end.z-e.start.z)/e.length
+  const at=(a.x-e.start.x)*tx+(a.z-e.start.z)*tz
+  return stands(e,row).map(([t,r])=>[(at-t)*side,r]).filter(([x,r])=>Math.abs(x)<a.w/2+r)
+}
+
 export function frontages(city,ix,iz) {
   const cx=(ix+.5)*CELL,cz=(iz+.5)*CELL
   const nearby=Array.from(city.nearby(cx,cz,CELL*.71+95))
-  const sites=[]
+  const sites=[],street=new Map()
   for(const e of nearby){
     if(e.length<4.95||e.bridge||e.kind==='motorway'||e.tunnel)continue
     const dx=e.end.x-e.start.x,dz=e.end.z-e.start.z
@@ -130,6 +141,7 @@ export function frontages(city,ix,iz) {
         if(best){
           best.owner=owner
           sites.push(best)
+          if(owner)street.set(best,{edge:e,side})
         }
       }
     }
@@ -146,7 +158,9 @@ export function frontages(city,ix,iz) {
       const u=sign*(a.w*.5+3)
       if(city.isPark?.(a.x+a.fz*u-a.fx*d*.5,a.z-a.fx*u-a.fz*d*.5))commons=sign
     }
-    result.push({...a,d,style,district,commons})
+    // The zone only shapes what is drawn. It never enters a random sequence.
+    const zone=zoneAt(a.x,a.z),kerb=zone&&kerbBefore(a,street.get(a))
+    result.push({...a,d,style,district,commons,zone,...(kerb&&{kerb})})
   }
   return result
 }
