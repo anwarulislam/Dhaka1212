@@ -226,8 +226,19 @@ test('the radio talks about the jam in the real queue behind them, standing or c
     const r=lab({t:t-2,quality:'High'}),{g,route,traffic}=r,plays=[]
     const ad={paused:true,currentTime:0,readyState:4,play(){ad.paused=false;plays.push(r.t);return Promise.resolve()},pause(){ad.paused=true}},radio=jamRadio(ad)
     r.at(progress(r.t)-4,9);for(let i=0;i<40;i++)r.step(.05)
-    // The last car in the queue, and the player's right behind it.
-    const last=traffic.drivers.filter(c=>c.active&&(c.queued||c.held)).map(c=>({c,at:route.locate(c.pos.x,c.pos.z)})).filter(o=>o.at?.distance<9).sort((a,b)=>a.at.u-b.at.u)[0]
+    // The last car in the queue, and the player's right behind it. Somebody who
+    // is only catching up is no queue yet: wait until two in one lane creep.
+    let last
+    for(let i=0;i<1200&&!last;i++){
+      if(i)r.step(.05)
+      const row=traffic.drivers.filter(c=>c.active).map(c=>({c,at:route.locate(c.pos.x,c.pos.z)})).filter(o=>o.at?.distance<9&&o.at.u<progress(r.t)).sort((a,b)=>a.at.u-b.at.u)
+      last=row.find((o,n)=>{
+        const rest=row.slice(n+1).filter(b=>abs(b.at.side-o.at.side)<1),next=rest[0]
+        return o.c.speed<1.9&&next?.c.speed<1.9&&next.at.u-o.at.u<(o.c.l+next.c.l)/2+3&&!row.slice(0,n).some(b=>abs(b.at.side-o.at.side)<1&&o.at.u-b.at.u<14)
+      })
+    }
+    assert.ok(last,name+': no queue')
+    const from=r.t
     let u=last.at.u-(last.c.l+4.4)/2-1.6
     const side=last.at.side,p=route.at(u,side)
     g.pos.set(p.x,0,p.z);g.yaw=p.yaw;g.type='sedan';g.speed=0;g.body={type:'sedan',pos:g.pos,w:1.8,l:4.4,yaw:g.yaw,speed:0};g.keys.add('KeyW')
@@ -242,7 +253,7 @@ test('the radio talks about the jam in the real queue behind them, standing or c
       const q=route.at(u,side);g.pos.set(q.x,0,q.z);g.yaw=g.camYaw=g.body.yaw=q.yaw;g.body.speed=g.speed
       r.step(.05);radio.update(g,true)
     }
-    assert.equal(plays.length,1,name+': '+plays.length);assert.ok(plays[0]-t>=5,name+' too early')
+    assert.equal(plays.length,1,name+': '+plays.length);assert.ok(plays[0]-from>=5,name+' too early')
     // Nobody in front: the same speed says nothing.
     for(const c of [...traffic.drivers])if(c.active)traffic.discard(c)
     g.time+=130
