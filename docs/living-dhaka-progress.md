@@ -8,13 +8,13 @@ Working log for the full A–E programme in [dhaka-neighbourhood-plan.md](dhaka-
 
 ## Status
 
-| Phase | State on 27 December 2026, 18:15 | Local commits |
+| Phase | State on 27 December 2026, 18:25 | Local commits |
 | --- | --- | --- |
 | A · Drawing, overlays, inventory, baseline | Baseline, sources, overlay compiler and hall drawing done. Campus overlay and inventory with a worker. Drawing sheet follows the fitted metro line | `d8f4529` |
-| B · TSC auditorium, programme, stall | Working: calendar, seats, audience, board, microphone, fuchka queue, tea circle, saved cursor. Programmes are silent stand-ins until the recordings arrive. Finished interior with a worker | `60e35d6` `0c9b057` `7533ad5` |
+| B · TSC auditorium, programme, stall | Working: calendar, seats, audience, board, microphone, fuchka queue, tea circle, saved cursor. On the lawn: groups that head for the next act, reading and guitar circles, handbills, chalk notices, rickshaws, rain shelter, an usher at the door. Programmes are silent stand-ins until the recordings arrive. Finished interior with a worker | `60e35d6` `0c9b057` `7533ad5` `e8b1e3d` |
 | C1 · Basic march with moving lane reservations | With a worker | – |
 | C2 · Campus clusters, DUCSU, election, full march | DUCSU Bhaban, Modhur Canteen and the election with a worker. Full march after C1 | – |
-| D1 · 16 metro stations, Bijoy Sarani, pier art | Line and stations with a worker. Bijoy Sarani and pier art after them | – |
+| D1 · 16 metro stations, Bijoy Sarani, pier art | Line and stations with a worker. The integration owner draws the pier art now (`pier-art*.js`, `public/dhaka/piers`, `art/piers`) and Bijoy Sarani after it | – |
 | D2 · Parliament precinct, July museum | With a worker | – |
 | E · Old Dhaka, Gulshan, Banani, Uttara, Nikunja, airport | Five workers, three at a time: kits, old-lanes, arrivals, uttara-nikunja, gulshan-banani | – |
 
@@ -50,7 +50,7 @@ One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, lan
 - `src/du-plan.js` is the dimensioned drawing. The blockout, collision, seats, sound and the finished model read the same numbers. `test/du-plan.test.js` walks from the gate to all 384 seats, the aisles, the foyer, the stage and back.
 - `src/tsc-hall.js` is the walkable blockout. It stays as the collision plan, the far view and the fallback while the model streams.
 - `src/living.js` is the one hook in the game loop for all new parts. `src/living-sites.js` registers new destinations. `src/living-state.js` holds the saved fields and moves them when the date changes.
-- `src/street-crowd.js`, `src/street-flow.js` and `src/living-sound.js` are shared by all districts: many people as a few instanced bodies with baked movements, movement in lanes and on pavements, and small street sounds made from noise and tones. `src/tsc-adda.js` is the first user.
+- `src/street-crowd.js`, `src/street-flow.js` and `src/living-sound.js` are shared by all districts: many people as a few instanced bodies with baked movements, movement in lanes and on pavements, and small street sounds made from noise and tones. `src/tsc-adda.js` (stalls) and `src/tsc-lawn.js` (lawn) are the first users and share one crowd.
 - `scripts/living-shot.mjs` takes pictures of the running game from fixed places. `scripts/perf-kit.mjs` has three new routes: `tsc`, `campus` and `mirpur`.
 
 ## Checks so far
@@ -60,10 +60,11 @@ One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, lan
 | Branch, starting commit, clean tree | Confirmed 27 December 2026 |
 | `npm test` on the starting commit | 827 of 827 pass |
 | `npm test` with the hub and the hall blockout | 834 of 834 pass |
-| Clean copy of `60e35d6`, `0c9b057`, `7533ad5` | 847, 849 and 867 tests, all pass |
+| Clean copy of `60e35d6`, `0c9b057`, `7533ad5`, `e8b1e3d` | 847, 849, 867 and 872 tests, all pass |
 | Hall reviewed by an independent reader (geometry, routes, sight lines, collisions) | Side doors, ways under the vault and the floor corrected in `0c9b057`. Left for the art pass: stage height 1.0 instead of 1.2 m, sign partly behind canopy posts, front gable details |
 | Forty people in the shared crowd | About 0.02 ms a frame for the crowd and 0.02 ms for walking in a 2.6 m lane, worst overlap 0.14 m |
 | Ordinary seat, food queue, tea, exit, save and reload in the browser | Work. Food is paid once |
+| Lawn, circles, handbill table, readers, rain shelter and usher in the browser, High and Performance | 14 pictures without page errors. Nobody has listened to the sounds, and the frame cost of the lawn is not measured yet |
 | Trial production build of `60e35d6` | Succeeds |
 | Blockout pictures from the gate, lawn, foyer, back row, a seat, the stage and the side aisle | No page errors. Scale and sightlines hold. Sign behind a canopy post and the bare ends above the stage go to the art pass |
 
