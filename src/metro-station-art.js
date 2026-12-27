@@ -343,7 +343,10 @@ export function* stationHall(plan,level,lite=false){
     solid.box(0,F+1.06,z+(yaw?-.03:.03),16.6,.1,.05,jade)
     for(const x of [-5.6,5.6]){solid.box(x,F+1.05,z+(yaw?-.04:.04),1.1,2.1,.07,0x6e7f82);solid.box(x+.42,F+1.02,z+(yaw?-.09:.09),.05,.14,.06,steel)}
   }
-  board(b,0,F+1.75,far-.08,8.6,Math.PI,'map')
+  board(b,0,F+1.72,far-.08,8.6,Math.PI,'map')
+  // For whoever leaves: the buses at every exit, above the map and over both ways out.
+  board(b,0,F+2.66,far-.08,5.8,Math.PI,'change')
+  for(const g of gates)board(b,g.side*(I-.1),F+2.74,g.mouth,3.8,-g.side*Math.PI/2,'change')
   board(b,-3.2,F+1.45,near+.08,1.35,0,'fares');board(b,3.2,F+1.62,near+.08,2.1,0,'info')
   // Tiles and plaster around the piers, whose heads are inside the room.
   for(const c of columns)if(c.w>near&&c.w<far){
@@ -372,8 +375,6 @@ export function* stationHall(plan,level,lite=false){
   for(const s of [-1,1])board(b,s*2.3,F+2.42,line+.12,4,0,s*sgn>0?'south':'north')
   // Whoever leaves looks the other way: the side with positive p is on the left.
   for(const s of [-1,1])if(gates.some(g=>g.side===s))board(b,s*1.6,F+2.44,line-.12,2.7,Math.PI,s>0?'exitA':'exitB')
-  // Further on, for whoever leaves: the buses at every exit.
-  board(b,0,F+2.5,[3.4,5.2,7].map(d=>line+d).find(z=>columns.every(c=>Math.abs(c.w-z)>1.7))??line+3.4,5.6,Math.PI,'change')
   yield
   // Machines along the free side, and a counter.
   for(const s of [-1,1])for(let i=0;i<2;i++){

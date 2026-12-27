@@ -4,7 +4,7 @@
 
 // TSC: the board, a plate of ফুচকা, tea, the grass, a handbill, then through
 // the arcade into the hall, a seat, three views, and out again.
-export async function tsc({check,pass,press,open,walkTo,along,reach,put,at,row,shut,prompt}){
+const visit=async({check,pass,press,open,walkTo,along,reach,put,at,row,shut,prompt})=>{
   const plan=await import('/src/du-plan.js'),{circles,table}=await import('/src/tsc-lawn.js'),{cart,tong,hall,toPlot,rowZ}=plan
   const site=g.landmarks.byId.get('tsc'),W=([u,v])=>{const p=site.world([u,v]);return [p.x,p.z]},H=(x,z)=>W(toPlot(x,z))
   const away=([x,z])=>Math.hypot(g.pos.x-x,g.pos.z-z),front=(s,d)=>[s.u+Math.sin(s.yaw)*d,s.v+Math.cos(s.yaw)*d]
@@ -90,6 +90,55 @@ export async function tsc({check,pass,press,open,walkTo,along,reach,put,at,row,s
   check('No page left open and no seat kept',!open()&&!g.seat)
   check('Nothing else was charged',g.cash===cash,'৳'+g.cash)
 }
+
+// Waiting at the board for a talk, a seat in it, and the game closed with
+// somebody still speaking.
+const evening=async({check,pass,press,open,walkTo,reach,put,at,row,alerts,prompt})=>{
+  const plan=await import('/src/du-plan.js'),{hall,toPlot,rowZ}=plan,{isAct}=await import('/src/programme-clock.js')
+  const site=g.landmarks.byId.get('tsc'),W=([u,v])=>{const p=site.world([u,v]);return [p.x,p.z]},H=(x,z)=>W(toPlot(x,z))
+  at(17.5);await put(...W([5.6,30.4]),{yaw:site.yaw,seconds:14})
+  check('The board again',await reach(W([5.6,31.6]),/programme board/),prompt())
+  press('KeyE')
+  const wait=[...open()?.querySelectorAll('[data-row^="wait:"]')||[]].map(b=>b.dataset.row).find(id=>{const m=+id.slice(5)/4;return isAct(g.tsc.now.plan.find(p=>Math.abs(p.start-m)<.2)?.item||{kind:'night'})})
+  const start=+(wait||'').slice(5)/4,item=g.tsc.now.plan.find(p=>Math.abs(p.start-start)<.2)?.item
+  if(!check('A talk to wait for',!!item,item?.en))return
+  check('Waiting takes the clock close to it',await row(wait)&&!open()&&start-g.clock.minute>0&&start-g.clock.minute<17,(start-g.clock.minute).toFixed(1)+' minutes left · '+alerts.at(-1))
+  await reach(W([5.6,31.6]),/programme board/);press('KeyE')
+  check('and the page leads to the hall',await row('enter')&&!open(),g.tsc.zone);await pass(2)
+  check('Inside',['hall','foyer'].includes(g.tsc.zone),g.tsc.zone)
+  await walkTo(...H(0,11.4),{near:.5})
+  check('It begins on time',await pass(40,()=>g.tsc.now?.slot?.item.id===item.id),g.tsc.now?.slot?.item.en+' at '+g.clock.stamp)
+  let found=''
+  for(let row=12;row>2&&!found;row--){
+    await walkTo(...H(0,rowZ(row)-.44),{near:.3,limit:12})
+    for(const side of [1,-1]){g.yaw=g.camYaw=site.yaw+hall.yaw+side*Math.PI/2;step(1/60);if(/Sit down/.test(prompt())){found=prompt();break}}
+  }
+  press('KeyE');check('A seat during the talk',!!g.tsc.seat,found)
+  const words=new Set()
+  await pass(25,()=>{const c=document.querySelector('.living-cue:not([hidden])');if(c)words.add(c.textContent);return false})
+  check('The words can be read',words.size>2,[...words][1]?.slice(0,90))
+  g.settings.mute=true;await pass(3);check('Muted, they go on',!!g.tsc.now.slot);g.settings.mute=false
+  g.settings.subtitle='বাংলা';await pass(2);await picture('bangla');g.settings.subtitle='English'
+  g.saveWallet();sessionStorage.setItem('tsc',JSON.stringify([item.id,g.tsc.now.t,g.clock.ordinal,g.clock.minute]))
+}
+const again=async({check,pass,press,along,put,at,alerts,prompt})=>{
+  const plan=await import('/src/du-plan.js'),{toPlot,hall}=plan,[id,t,ordinal,minute]=JSON.parse(sessionStorage.getItem('tsc'))
+  const site=g.landmarks.byId.get('tsc'),W=([u,v])=>{const p=site.world([u,v]);return [p.x,p.z]},H=(x,z)=>W(toPlot(x,z))
+  await pass(.5)
+  check('The clock goes on where the game was closed',g.clock.ordinal===ordinal&&g.clock.minute-minute<4&&g.clock.minute>=minute-.1,g.clock.stamp)
+  await put(...H(0,11),{yaw:site.yaw+hall.yaw,seconds:8})
+  const now=g.tsc.now
+  check('The same talk, further on',now?.slot?.item.id===id&&Math.abs(now.t-t-(g.clock.minute-minute)*2)<1,now?.slot?.item.en+' '+t.toFixed(0)+' s → '+now?.t.toFixed(0)+' s')
+  check('People are in their seats',g.tsc.house>5,g.tsc.house+' people')
+  // The stage while it is being set
+  const gap=now.plan.find(p=>p.item.kind==='changeover'&&p.start>g.clock.minute+2)
+  at((gap.start+3)/60);await pass(3)
+  const lost=await along([[0,-7.7],[8.55,-7.2],[8.55,-10.6],[5.6,-11.7],[.7,-11.4]].map(([x,z])=>H(x,z)),{near:.5,limit:20})
+  check('Up the side steps to the stage',!lost&&g.tsc.zone==='stage'&&g.pos.y>.95,g.tsc.zone+' '+g.pos.y.toFixed(2)+' m')
+  if(check('The microphone is free',/microphone/.test(prompt()),prompt())){press('KeyE');check('Hello, one, two',/মাইক টেস্ট/.test(alerts.at(-1)),alerts.at(-1));await pass(3);await picture('mic')}
+  check('Down again',!await along([[5.6,-11.7],[8.55,-10.6],[8.55,-7.2],[0,-7.7],[0,11]].map(([x,z])=>H(x,z)),{near:.5,limit:25})&&g.pos.y<.1,g.tsc.zone)
+}
+export const tsc=[visit,evening,again]
 
 // Bijoy Sarani: the desk in the police box, a turn given by hand, the
 // footbridge up and down, a zebra on red, a stop line run twice, and night.
@@ -247,3 +296,169 @@ export const march=[async({check,pass,press,open,walkTo,at,shut,alerts,prompt})=
   const next=g.living.rows().find(r=>r.id==='march')
   check('The card names the next day',/Next:/.test(next?.info||''),next?.info.slice(0,90))
 }]
+
+// MRT Line 6: up from the pavement at the university, a gate that stays shut
+// without a ticket, a ticket, the platform, a train to Shahbag, out on the far
+// side of the avenue, then the lift, the other platform and a long ride that is
+// cut short. At night the station waits for its first train.
+export async function metro({check,pass,press,open,walkTo,put,at,row,shut,prompt}){
+  const {metroStations}=await import('/src/metro-corridor.js'),{stationRooms,sideOf}=await import('/src/transit-platform.js')
+  const {wayIn}=await import('/src/metro-plan.js'),{ticketFare}=await import('/src/metro-fares.js')
+  const T=g.transit,by=id=>metroStations.find(s=>s.id===id),from=by('dhaka-university'),to=by('shahbag'),sign=Math.sign(to.index-from.index)
+  const {plan}=stationRooms(from),gate=plan.gates[1]||plan.gates[0],way=wayIn(plan,gate,sideOf(from,sign)),line=way.findIndex(p=>p.zone==='paid')
+  const go=async(points,o={near:.3,limit:14})=>{for(const p of points)if(!await walkTo(p.x,p.z,o))return false;return true}
+  at(16);g.cash=1000
+  const start=gate.at(-.3,-1.3)
+  await put(start.x,start.z,{y:.13,seconds:14})
+  check('A ticket can be bought at the entrance',/Dhaka University.*ticket/.test(prompt()),prompt())
+  await picture('entrance')
+  check('Up the stairs and over the bridge',await go(way.slice(1,line)),(T.visit?.zone||'outside')+' '+g.pos.y.toFixed(1)+' m')
+  check('In the ticket hall',T.visit?.zone==='hall free'&&Math.abs(g.pos.y-plan.floor)<.05,T.visit?.zone)
+  await picture('hall')
+  check('The gate stays shut without a ticket',!await go([way[line]],{near:.3,limit:4})&&!T.visit.paid,T.visit.zone)
+  const till=[6.6,-6.6].map(p=>plan.hub.world(p,plan.line+3.6)).sort((a,b)=>Math.hypot(a.x-g.pos.x,a.z-g.pos.z)-Math.hypot(b.x-g.pos.x,b.z-g.pos.z))[0]
+  await go([way[line-2],till])
+  check('A machine sells tickets',/ticket/i.test(prompt()),prompt())
+  press('KeyE');check('Fifteen places to go to',open()?.querySelectorAll('[data-out^="rail-"]').length===15,open()?.querySelectorAll('[data-out^="rail-"]').length+'')
+  await picture('tickets')
+  const fare=ticketFare(from,to)
+  check('One to Shahbag',await row('rail-shahbag')&&!open()&&g.cash===1000-fare,'৳'+(1000-g.cash))
+  check('Through the gate and up to the platform',await go(way.slice(line-2))&&T.visit.zone==='platform',T.visit?.zone+' '+g.pos.y.toFixed(1)+' m')
+  await picture('platform')
+  const side=T.visit.side,stand=plan.hub.world(side*5.6,side*(-.5*18.74+1.947))
+  await go([stand])
+  const t0=g.time
+  check('A train comes',await pass(80,()=>/Board/.test(prompt())),(g.time-t0).toFixed(0)+' s · '+prompt())
+  await picture('train')
+  press('KeyE');check('On board, and nothing more to pay',T.riding&&g.cash===1000-fare)
+  await pass(12);await picture('inside')
+  press('KeyC');await pass(3);await picture('outside');press('KeyC')
+  check('It stops at Shahbag',await pass(120,()=>!T.riding)&&T.visit?.station.id==='shahbag',T.visit?.station.id+' '+T.visit?.zone)
+
+  // Out on the other side of the avenue
+  const there=stationRooms(to).plan,exit=there.gates.find(q=>q.side!==T.visit.side)||there.gates[0],back=wayIn(there,exit,T.visit.side).reverse()
+  check('Down, across and out to the street',await go([...back,exit.at(-.3,-2.1)])&&!T.active&&g.pos.y<.3,(T.visit?.zone||'street')+' '+g.pos.y.toFixed(2)+' m')
+  await pass(1);await picture('street')
+  check('One fare for the whole way',g.cash===1000-fare,'৳'+(1000-g.cash))
+
+  // Back up by lift, to the platform for the other direction
+  const door=exit.lift
+  await go([exit.at(-.3,-1.2)]);await walkTo(door.x,door.z,{near:.5,limit:8})
+  if(check('The lift offers itself',/[Ll]ift/.test(prompt()),prompt())){
+    press('KeyE');await pass(1)
+    check('It goes to the ticket hall',!!T.visit&&Math.abs(g.pos.y-there.floor)<.05,T.visit?.zone+' '+g.pos.y.toFixed(1)+' m')
+  }
+  g.openActivities('transit');const cash=g.cash
+  check('A ticket to Motijheel, at the other end',await row('rail-motijheel')&&g.cash===cash-ticketFare(to,by('motijheel')),'৳'+(cash-g.cash))
+  if(!T.riding){
+    const seat=wayIn(there,exit,sideOf(to,-sign)),at0=seat.findIndex(p=>p.zone==='hall')
+    check('To the platform of the south',await go(seat.slice(at0))&&T.visit.side===sideOf(to,-sign),T.visit?.zone+' '+T.visit?.side)
+    const s2=T.visit.side,w=there.hub.world(s2*5.6,s2*(-.5*18.74+1.947));await go([w])
+    await pass(80,()=>/Board/.test(prompt()));press('KeyE')
+  }
+  check('Going south',T.riding&&T.train.sign===-sign)
+  await pass(14);const t1=g.time;press('KeyE')
+  check('E ends the long ride at the right place',await pass(30,()=>!T.riding)&&T.visit?.station.id==='motijheel'||Math.hypot(g.pos.x-by('motijheel').x,g.pos.z-by('motijheel').z)<70,(g.time-t1).toFixed(0)+' s · '+(T.visit?.station.id||'street'))
+  await picture('motijheel')
+  T.cancel();await pass(1)
+  check('R or leaving ends the visit',!T.active&&!open())
+
+  // After the last train
+  at(23.75);await put(start.x,start.z,{y:.13,seconds:4});g.openActivities('transit')
+  await row('metro-platform');await pass(1)
+  check('At night one can wait for the first train',/first train/i.test(prompt())||!T.active,prompt()||'closed at the entrance')
+  await picture('night');if(open())await shut();T.cancel()
+}
+
+// The invented election: the notice board and a leaflet, a chair in the open
+// forum, then polling day with a ballot, a booth and the box. The game is closed
+// and opened again, the vote is still there and nobody gets a second paper, the
+// evening brings a result, and a promise that wins changes a price.
+const election1=async({check,pass,press,open,walkTo,reach,put,row,shut,alerts,prompt})=>{
+  const {wayTo}=await import('/src/election-ways.js'),{polls,atDesk,atBooth,atBox}=await import('/src/election-places.js'),plan=await import('/src/ducsu-plan.js')
+  const E=g.election,site=g.landmarks.byId.get('ducsu'),W=([u,v])=>{const p=site.world([u,v]);return [p.x,p.z]},here=()=>site.local(g.pos.x,g.pos.z)
+  const when=(o,m)=>{for(let left=(o-g.clock.ordinal)*1440+m-g.clock.minute;left>.01;){const s=Math.min(700,left);g.calendar.skip(g.time,((g.clock.minute+s)%1440)/60);g.clock=g.calendar.update(g,0);left-=s}step(1/60)}
+  const go=async([u,v],o={near:.45,limit:20})=>{for(const q of wayTo('ducsu',here(),[u,v]))if(!await walkTo(...W([q.u??q[0],q.v??q[1]]),o))return false;return Math.hypot(here()[0]-u,here()[1]-v)<.8}
+  g.ledger.living.base=g.clock.ordinal+1;when(g.clock.ordinal+1,30);g.cash=300
+  const day=E.phaseOf().plan
+  check('This cycle has an election',day.first>g.clock.ordinal,'day '+(day.first-g.ledger.living.base)+' and '+(day.vote-g.ledger.living.base))
+  when(day.first,700);await put(...W([18.4,16]),{seconds:16})
+  check('Two hand out leaflets in front of DUCSU',E.state.phase==='campaign'&&E.troupe('ducsu')?.people.size===2,E.state.phase+', '+E.troupe('ducsu')?.people.size+' people')
+  await picture('campaign')
+
+  // The board inside, up the steps
+  check('In to the notice board',await go([9.6,-4.95])&&await reach(W([9.6,-4.95]),/notice board/,{near:.3}),here().map(v=>v.toFixed(1)).join()+' '+prompt())
+  press('KeyE');check('It opens',!!open());await picture('board')
+  await row('people');check('Six candidates',open()?.querySelectorAll('.faces [data-row]').length===6);await picture('six')
+  await row('umeching');check('A leaflet that says it is invented',/invented|fiction/i.test(open()?.textContent||''));await picture('leaflet');await shut()
+
+  // A chair in the forum
+  when(day.first,933);await pass(2);await go([20.4,9.5])
+  let sat=false
+  for(const c of plan.audience){
+    if(!E.troupe('ducsu')||sat)break
+    await go([c.u,c.v-.5],{near:.4,limit:9})
+    if(/Sit down/.test(prompt()))sat=true
+  }
+  if(check('A free chair in the forum',sat,prompt())){
+    press('KeyE');check('Seated with the others',g.seat?.forum!==undefined&&E.crowd?.count!==0)
+    const said=new Set(),t0=g.time
+    await pass(75,()=>{const c=document.querySelector('.living-cue:not([hidden])');if(c)said.add(c.textContent.trim().slice(0,90));return false})
+    check('One question after another',said.size>5,said.size+' lines in '+(g.time-t0).toFixed(0)+' s · '+[...said][2])
+    await picture('forum');press('KeyE');check('Up again',!g.seat)
+  }
+
+  // Polling day
+  when(day.vote,640);await put(...W([12,14]),{seconds:8})
+  const p=polls.ducsu,desk=atDesk(p),box=atBox(p)
+  check('To the desk',await go([desk.u,desk.v])&&await reach(W([desk.u,desk.v]),/officer|ballot/i,{near:.3}),prompt())
+  press('KeyE');check('The officer asks who one is',!!open());await picture('officer')
+  await row('yes');check('One paper',!!E.ballot.paper&&!open(),alerts.at(-1))
+  let booth=-1
+  for(let i=0;i<p.booths.length&&booth<0;i++){const b=atBooth(p,i);await go([b.u,b.v]);if(await pass(20,()=>/Mark/.test(prompt())))booth=i}
+  check('A free booth',booth>=0,prompt())
+  press('KeyE');await picture('ballot')
+  check('Nothing can be folded before it is marked',!await row('fold'))
+  await row('umeching');check('Marked and folded',await row('fold')&&E.ballot.paper?.folded&&!open(),alerts.at(-1))
+  await go([box.u,box.v]);check('The box',await reach(W([box.u,box.v]),/Drop it/,{near:.3}),prompt())
+  press('KeyE');await pass(.6);await picture('box')
+  const key='c'+day.n
+  check('The vote is kept',g.ledger.living.votes[key]==='umeching'&&!E.ballot.paper,JSON.stringify(g.ledger.living.votes))
+  await go([desk.u,desk.v]);await reach(W([desk.u,desk.v]),/officer/,{near:.3});press('KeyE');await pass(1)
+  check('No second paper',!E.ballot.paper&&!open(),document.querySelector('.living-cue:not([hidden])')?.textContent.slice(0,80))
+  g.saveWallet();sessionStorage.setItem('election',JSON.stringify([day.n,g.clock.ordinal,g.clock.minute]))
+}
+const election2=async({check,pass,press,open,walkTo,reach,put,row,shut,prompt})=>{
+  const {resultOf,planOf}=await import('/src/election-cycle.js'),E=g.election,[n,ordinal,minute]=JSON.parse(sessionStorage.getItem('election'))
+  const when=(o,m)=>{for(let left=(o-g.clock.ordinal)*1440+m-g.clock.minute;left>.01;){const s=Math.min(700,left);g.calendar.skip(g.time,((g.clock.minute+s)%1440)/60);g.clock=g.calendar.update(g,0);left-=s}step(1/60)}
+  const at=(id,uv)=>{const p=g.landmarks.byId.get(id).world(uv);return [p.x,p.z]}
+  await pass(1)
+  check('The same day after closing and opening the game',g.clock.ordinal===ordinal&&Math.abs(g.clock.minute-minute)<3,g.clock.stamp)
+  check('The vote is still there',g.ledger.living.votes['c'+n]==='umeching'&&E.ballot.voted(n))
+  g.settings.weather='Dynamic';when(ordinal,1204);await put(...at('ducsu',[18.4,15]),{seconds:14})
+  const r=resultOf(n,'umeching')
+  check('The result is read out',E.state.phase==='result',E.state.phase);await picture('result')
+  check('and counts from now on',E.effect.id===r.proposal,r.winner.en+' · '+r.proposal)
+
+  // A cycle in which the canteen promise has won
+  let m=0;while(resultOf(m).proposal!=='canteen'&&m<60)m++
+  const base=g.clock.ordinal-m*8-7;let o=g.clock.ordinal
+  g.ledger.living.votes={};g.ledger.living.base=base
+  when(o+1,770);const plan=planOf(E.phaseOf().n,g.ledger.living.base)
+  check('The canteen promise is at work',E.effect.id==='canteen',E.effect.id+', cycle '+E.effect.n+' of '+plan.n)
+  await put(...at('modhu',[0,13]),{seconds:14});g.cash=200
+  let inside=true
+  for(const v of [9.9,7.6,-3.4])inside=inside&&await walkTo(...at('modhu',[0,v]),{near:.4,limit:20})
+  check('Into the canteen',inside&&Math.abs(g.pos.y-.44)<.05,g.pos.y.toFixed(2)+' m')
+  await picture('tables')
+  let menu=false
+  for(const v of [-4,-4.4,-4.8,-5.2]){await walkTo(...at('modhu',[0,v]),{near:.3,limit:5});if(/Modhur Canteen/.test(prompt())){menu=true;break}}
+  if(check('Somebody takes orders at the counter',menu,prompt())){
+    press('KeyE');const lunch=[...open()?.querySelectorAll('[data-out]')||[]].find(b=>b.dataset.out==='ask-lunch')
+    const price=+(lunch?.textContent.match(/৳(\d+)/)||[])[1]
+    check('Rice and dal costs thirty taka at most',price<=30,(lunch?.textContent||[...open()?.querySelectorAll('[data-out]')||[]].map(b=>b.dataset.out).join()).slice(0,120))
+    await picture('canteen');g.input('Escape',true)
+  }
+}
+export const election=[election1,election2]
+

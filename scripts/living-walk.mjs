@@ -61,7 +61,8 @@ const tools=()=>{
     await pass(seconds);g.pos.set(x,y,z);g.speed=0;step(1/60)
   }
   const at=hour=>{g.calendar.skip(g.time,hour);g.clock=g.calendar.update(g,0);step(1/60)}
-  const row=async id=>{const b=open()?.querySelector('[data-row="'+id+'"]');if(!b||b.disabled)return false;b.click();await wait(30);return true}
+  // A button of an open sheet, or of the activity menu.
+  const row=async id=>{const b=open()?.querySelector('[data-row="'+id+'"],[data-out="'+id+'"]');if(!b||b.disabled)return false;b.click();await wait(30);return true}
   const shut=async()=>{open()?.querySelector('[data-shut]')?.click();await wait(30)}
   const alerts=[],alert=g.alert.bind(g);g.alert=(...a)=>{alerts.push(a[0]);return alert(...a)}
   const tools=window.walkTools={wait,check,pass,press,open,walkTo,along,reach,put,at,row,shut,alerts,results,prompt:()=>{const p=g.prompt();return p?p.slice(0,2).join(' ').replace(/<[^>]+>/g,''):''}}

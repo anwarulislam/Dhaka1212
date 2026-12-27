@@ -71,7 +71,7 @@ export function createTransfers(g,stations){
     if(far)return [{id:'change-0',label:'Nearest bus stop  ·  '+far.stop.name,tag:'↗',
       description:far.stop.bn+'  ·  No bus of this map stops at the station  ·  Exit '+exits[far.letter][0]+', '+about(far.metres)+' m'}]
     return near.slice(0,6).map((t,i)=>{
-      const {board}=t.run,due=schedule(g,board,t.stop).split(' · ').filter(Boolean).join('  ·  ')
+      const {board}=t.run,[wait,room]=schedule(g,board,t.stop).split(' · '),due=wait&&(wait==='Due'?'bus due now':'next bus in '+wait)+'  ·  '+room.toLowerCase()
       return {id:'change-'+i,label:'Bus to '+board.to+'  ·  '+board.name,tag:'↗',description:board.toBn+'  ·  '+way(t)+(due?'  ·  '+due:'')}
     })
   }
