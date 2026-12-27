@@ -3,7 +3,7 @@
 // chalk on the paving. Two rickshaws wait outside. The people belong to the
 // crowd of tsc-adda.js. Frame of the plot (u west, v north), see du-plan.js.
 import * as T from 'three'
-import {forecourt} from './du-plan.js'
+import {forecourt,pavementAt} from './du-plan.js'
 import {hashOf} from './hall-crowd.js'
 import {P,grass} from './hall-poses.js'
 import {gear} from './human-campus.js'
@@ -42,8 +42,9 @@ const sides=[-1,1],roof={
 }
 export const table={u:-4.15,v:27.2,w:.56,l:1.3,student:[-4.78,27.2]}
 export const chalk={u:.7,v:22.6,w:3.6,h:2.7}
-// West of the gate: on the other side they hid the programme board from the road.
-export const stand=[{u:-3.6,v:40.5,yaw:PI-.05},{u:-5.3,v:40.2,yaw:PI+.04}]
+// Along the slanting edge of the pavement, past the van. In front of the gate
+// they hid the programme board or stood among the students who gather to march.
+export const stand=[{u:13.5,v:40.4,yaw:2.43},{u:15.6,v:37.95,yaw:2.4}]
 
 // How many are out. The afternoon is for adda, the morning for reading.
 export function lawnPlan(clock,quality){
@@ -312,7 +313,7 @@ export function createLawn(g,site,plot,{student,flat,cam,sound,voice}){
     yield
     for(const [i,s] of (few?stand.slice(0,1):stand).entries()){
       const car=createVehicle('rickshaw',[0xc8233f,0x1f7a4d][i])
-      car.position.set(s.u,-forecourt.y,s.v);car.rotation.y=s.yaw;things.add(car);bikes.push(car);yield
+      car.position.set(s.u,pavementAt(s.u,s.v)-forecourt.y,s.v);car.rotation.y=s.yaw;things.add(car);bikes.push(car);yield
     }
     const at=site.world(circles[1].at);music=sound.place({kind:'guitar',x:at.x,z:at.z,reach:15,level:.42,on:false})
   }
