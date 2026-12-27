@@ -133,7 +133,8 @@ export function createLandmarks(g,scene){
         const d=(remote?a!==remote:a.remote)?Infinity:a.path(p.x,p.z)?0:Math.hypot(p.x-a.x,p.z-a.z)-a.radius
         const level=landmarkLevel(d,quality,old&&!old.distant?'full':'shell')
         if(level==='unload'){old?.dispose();active.delete(a)}
-        else if(level==='hidden'){if(old)old.node.visible=false}
+        // Out of sight it also lets go of a model that it fetched for a close look.
+        else if(level==='hidden'){if(old){old.node.visible=false;old.focus?.(a.local(p.x,p.z),quality)}}
         // Whoever lives there still asks for the ground. As a shell it would be
         // compiled again at once, and again five metres further on.
         else queue.push({a,d,distant:level==='shell'&&!(old&&!old.distant&&Math.abs(g.time-(a.asked??-9))<2)})

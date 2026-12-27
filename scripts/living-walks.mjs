@@ -202,7 +202,8 @@ export async function bijoy({check,pass,press,open,walkTo,reach,put,at,row,alert
     check('An ambulance call is never fined',g.cash===before)
   }
   // Night
-  at(23.4);await pass(2)
+  // Somebody who has pressed a button keeps the lights by hand for a while.
+  at(23.4);await pass(110,()=>signal.mode==='night');await pass(1)
   check('Amber blinks at night',order.every(id=>signal.lights[id]==='flash'),signal.mode)
   at(8.2);await pass(8)
   check('By hand in the rush',['hand','auto'].includes(signal.mode),signal.mode+' '+g.clock.label)
