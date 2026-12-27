@@ -408,6 +408,30 @@ export async function metro({check,pass,press,open,walkTo,put,at,row,shut,prompt
   await picture('night');if(open())await shut();T.cancel()
 }
 
+// The stairs inside a station, up and down, in both cameras. Pictures only: the
+// player has to stay in them, with no ceiling between the two.
+export const stairs=async({check,pass,walkTo,put,at,row,open,shut})=>{
+  const {metroStations}=await import('/src/metro-corridor.js'),{stationRooms,sideOf}=await import('/src/transit-platform.js'),{wayIn}=await import('/src/metro-plan.js'),T=g.transit
+  at(16);g.cash=1000
+  for(const [id,to,sign] of [['farmgate','motijheel',1],['shahbag','agargaon',-1]]){
+    const s=metroStations.find(s=>s.id===id),{plan}=stationRooms(s),gate=plan.gates[0],way=wayIn(plan,gate,sideOf(s,sign)),line=way.findIndex(p=>p.zone==='paid'),start=gate.at(-.3,-1.3)
+    // Every two metres on the stairs one point more.
+    const fine=way.flatMap((p,i)=>{const q=way[i-1];if(!q||Math.abs(p.y-q.y)<1)return [p];const n=4;return Array.from({length:n},(_,k)=>({x:q.x+(p.x-q.x)*(k+1)/n,z:q.z+(p.z-q.z)*(k+1)/n,y:q.y+(p.y-q.y)*(k+1)/n,zone:'stairs'}))})
+    await put(start.x,start.z,{y:.13,seconds:10})
+    for(const camera of ['Chase','Wide']){
+      g.settings.camera=camera;let n=0,ok=true
+      for(const list of [fine,[...fine].reverse()]){
+        for(const p of list){
+          if(p.zone==='paid'&&!T.visit?.paid){g.openActivities('transit');await row('rail-'+to);if(open())await shut()}
+          ok&&=await walkTo(p.x,p.z,{near:.4,limit:14});if(!ok)break
+          if(p.y>1&&(p.zone==='stairs'||p.zone==='platform')){await pass(.15);await picture(id+'-'+camera.toLowerCase()+'-'+String(n++).padStart(2,0))}
+        }
+        if(ok)check(id+' '+camera+(list===fine?' up':' down'),true,(T.visit?.zone||'street')+' '+g.pos.y.toFixed(1)+' m');else{check(id+' '+camera+' on foot',false,(T.visit?.zone||'street')+' '+g.pos.y.toFixed(1)+' m');break}
+      }
+    }
+  }
+}
+
 // The invented election: the notice board and a leaflet, a chair in the open
 // forum, then polling day with a ballot, a booth and the box. The game is closed
 // and opened again, the vote is still there and nobody gets a second paper, the
