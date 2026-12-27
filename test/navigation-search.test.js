@@ -87,3 +87,17 @@ test('Nikunja by either spelling, Sector 7 and Rajlaxmi are found, not Kuril or 
   // The districts themselves are still there.
   for(const name of ['Kuril','Khilkhet','Uttara'])assert.equal(search(name,start)[0].name,name)
 })
+
+test('every place of the living city is found in the spellings people type',()=>{
+  const said={tsc:['TSC','টিএসসি','TSC auditorium','Raju','রাজু ভাস্কর্য'],ducsu:['DUCSU','ডাকসু ভবন','ducsu building'],modhu:['Modhur Canteen','Madhur canteen','মধুর ক্যান্টিন'],
+    arts:['Kala Bhaban','Kola Bhobon','কলা ভবন','Arts building','Aparajeyo Bangla','অপরাজেয় বাংলা','Bottola','বটতলা'],library:['Central Library','কেন্দ্রীয় গ্রন্থাগার'],
+    charukala:['Charukala','চারুকলা','Fine Arts'],hakim:['Hakim Chattar','হাকিম চত্বর'],curzon:['Curzon Hall','কার্জন হল'],doyel:['Doyel Chattar','Doel Chattar','দোয়েল চত্বর'],minar:['Shahid Minar','শহীদ মিনার'],
+    smhall:['SM Hall','Salimullah Muslim Hall'],jagannath:['Jagannath Hall','জগন্নাথ হল'],dhakagate:['Dhaka Gate','Mir Jumla gate'],
+    sangsad:['Parliament','সংসদ ভবন'],'july-museum':['July museum','জুলাই জাদুঘর','July Mass Uprising Memorial Museum'],ganabhaban:['Ganabhaban','গণভবন'],
+    novotheatre:['Novotheatre','planetarium','নভোথিয়েটার'],'military-museum':['Military Museum','সামরিক জাদুঘর'],
+    'nikunja-1':['Nikunja 1','Nikunjo 1','নিকুঞ্জ ১','নিকুঞ্জ-১'],'nikunja-2':['Nikunja 2','Nikunjo 2','নিকুঞ্জ ২'],rajlaxmi:['Rajlaxmi','Rajlokkhi','রাজলক্ষ্মী'],
+    shankhari:['Shankhari Bazar','Sakhari bazar','শাঁখারী বাজার','শাঁখারিবাজার'],chawk:['Chawk Bazar','Chawkbazar','চকবাজার'],tatibazar:['Tantibazar'],'gulshan-lane':['Gulshan night market'],airport:['Shahjalal airport']}
+  for(const [id,list] of Object.entries(said))for(const query of list)assert.equal(search(query,start)[0]?.id,'visit-'+id,query)
+  // The lanes behind the main streets come right after them.
+  for(const [query,id] of [['Tatibazar','tatibazar-lane'],['চকবাজার','chawk-lane'],['Banani Road 11','banani-11']])assert.ok(search(query,start).some(r=>r.id==='visit-'+id),query)
+})
