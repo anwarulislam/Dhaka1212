@@ -15,6 +15,14 @@ export function nextGait(previous,amount,speed,drive=0){
   if(speed>(previous==='jog'?2.43:2.58))return 'jog'
   return 'walk'
 }
+// Clothes, skin and features of a passer-by. The same seed is always the same
+// person: a colour as three parts and how far they differ from their model.
+export function variant(seed,id,out=[]){
+  const next=rng((Math.trunc(seed)*65537+id*9137)^0x87be19d)
+  const colour=dyes[Math.floor(next()*dyes.length)]
+  out[0]=(colour>>>16)/255;out[1]=((colour>>>8)&255)/255;out[2]=(colour&255)/255;out[3]=.05+.95*next()
+  return out
+}
 export function actorPresence(group,mesh,joints,look){
   const user=group.userData
   const cloth=new Vector4(0,0,0,0),traits=new Vector4(0,0,0,0),wind=new Vector4(0,0,0,0)
@@ -66,9 +74,7 @@ export function actorPresence(group,mesh,joints,look){
       if(last===seed)return
       last=seed
       if(seed==null){traits.set(0,0,0,0);dye.sync();return}
-      const next=rng((Math.trunc(seed)*65537+look.id*9137)^0x87be19d)
-      const colour=dyes[Math.floor(next()*dyes.length)]
-      traits.set((colour>>>16)/255,((colour>>>8)&255)/255,(colour&255)/255,.05+.95*next())
+      traits.set(...variant(seed,look.id))
       dye.sync()
     }
   }

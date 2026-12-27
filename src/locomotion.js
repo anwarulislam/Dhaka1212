@@ -3,7 +3,7 @@ import {PI,TAU,sin,cos,mix,smooth,sat} from './human-geometry.js'
 
 // One stride is a complete left-right cycle. The two feet share a clock
 // that advances with ground distance (including collision response).
-function stride(speed){
+export function stride(speed){
   const run=smooth(2.55,3.93,speed)
   return mix(.96+.205*Math.min(2.7,speed),1.015+.318*speed,run)
 }

@@ -17,7 +17,7 @@ const wake=92,rest=128                                // metres from the hall
 const company=6                                       // speakers with a body at one time
 const swing=v=>Math.atan2(Math.sin(v),Math.cos(v))
 
-export function createTsc(g,scene){
+export function createTsc(g,scene,cam){
   const site=g.landmarks?.byId?.get('tsc')
   if(!site)return {}
   const clock=createProgrammeClock(programmes),spot={},sound={},shot={eye:[],at:[],fov:48}
@@ -25,7 +25,7 @@ export function createTsc(g,scene){
   const centre=site.world(hall.at),turn=site.yaw+hall.yaw
   root.name='TSC hall life';root.position.set(centre.x,0,centre.z);root.rotation.y=turn;root.visible=false
   const player=createPlayer(g.mixer,{where}),voice=createLineVoice(g,'audio/tsc/')
-  const adda=createAdda(g,scene,site,{voice,now:()=>state,go:goToHall})
+  const adda=createAdda(g,scene,site,{voice,cam})
   let state=null,zone='away',at=[0,0],stamp=0,minutes=0
   let notice=null,audience=null,build=0,queue=[]
   const troupe=new Map(),leaving=[],guests=[]
@@ -129,11 +129,11 @@ export function createTsc(g,scene){
     return true
   }
   function seen(s){
-    root.localToWorld(v.set(s.x,s.y+1,s.z)).sub(cam.position)
-    cam.getWorldDirection(w)
+    root.localToWorld(v.set(s.x,s.y+1,s.z)).sub(eye.position)
+    eye.getWorldDirection(w)
     return v.dot(w)>.42*v.length()
   }
-  let cam=null
+  let eye=null
   function settleHouse(dt){
     if(!audience?.ready||!fill)return
     if(direct){
@@ -149,7 +149,7 @@ export function createTsc(g,scene){
     const limit=g.settings.quality==='Performance'?1:3
     for(const id of goes){
       const s=seatById.get(id)
-      if(!cam||!seen(s)||mine(id)){audience.remove(id);return}
+      if(!eye||!seen(s)||mine(id)){audience.remove(id);return}
       if(guests.length<limit&&wayClear(s)){
         const p=createPerson(root,'TSC guest '+id,audience.look(s,day()))
         audience.remove(id);p.place({x:s.x,z:s.z,y:s.y,yaw:0,kind:'floor'});p.go(wayOut(s))
@@ -159,7 +159,7 @@ export function createTsc(g,scene){
     }
     for(const id of comes){
       const s=seatById.get(id)
-      if(!cam||!seen(s)){audience.add(s,day());wanted.splice(wanted.indexOf(id),1);return}
+      if(!eye||!seen(s)){audience.add(s,day());wanted.splice(wanted.indexOf(id),1);return}
       if(guests.length<limit&&wayClear(s)){
         const p=createPerson(root,'TSC guest '+id,audience.look(s,day())),path=wayIn(s)
         p.place({x:path[0][0],z:path[0][1],yaw:0,kind:'way'});p.go(path.slice(1),{x:s.x,z:s.z,y:s.y,yaw:0,kind:'floor'})
@@ -258,7 +258,7 @@ export function createTsc(g,scene){
   // Runs after the ordinary camera. It keeps that one inside the building and
   // takes over for a visitor in a seat.
   function camera(camera,tilt=0,actor){
-    cam=camera
+    eye=camera
     adda.camera?.(camera,tilt,actor)
     if(g.photo?.active)return
     if(!seated()){
@@ -351,8 +351,8 @@ export function createTsc(g,scene){
     root.visible=inside()||at[1]<hall.gable+26&&Math.abs(at[0])<24
     if(root.visible){
       settleHouse(dt);react(dt)
-      if(cam)root.worldToLocal(v.copy(cam.position))
-      audience.update(dt,g.time,moodName,moodLevel,cam?[v.x,v.z]:at)
+      if(eye)root.worldToLocal(v.copy(eye.position))
+      audience.update(dt,g.time,moodName,moodLevel,eye?[v.x,v.z]:at)
       for(let i=leaving.length;i--;){const p=leaving[i];p.update(dt,g.time);if(!p.path){p.dispose();leaving.splice(i,1)}}
       for(let i=guests.length;i--;){
         const q=guests[i];q.p.update(dt,g.time)

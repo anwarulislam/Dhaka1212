@@ -187,9 +187,10 @@ function person(key,make){
 }
 function* draft(key,make){store(key,yield* make())}
 // The street body of somebody about to be created, such as a CNG driver.
-export function prepareBody(index,urgent){
-  if(cache.has(index)||!underway())return true
-  ahead(index,()=>draft(index,()=>body(index,false)),urgent)
+export function prepareBody(index,urgent,campus=false){
+  const key=campus?'campus'+index:index
+  if(cache.has(key)||!underway())return true
+  ahead(key,()=>draft(key,()=>body(index,false,campus)),urgent)
   return false
 }
 
@@ -729,6 +730,8 @@ export function createWalker(index=0,{portrait=false,campus=false,senior=false}=
     move(phase,speed,smooth(.07,.51,weight),seconds)
   }
   group.userData.run=(phase,seconds=phase*.06)=>move(phase,6.8,1,seconds)
+  // One moment of a full stride, for movements that are made in advance.
+  group.userData.stride=(phase,speed,seconds)=>move(phase,speed,1,seconds)
   group.userData.idle(0)
   return group
 }
