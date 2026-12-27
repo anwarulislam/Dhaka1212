@@ -39,8 +39,10 @@ export function lab({makers,quality='High',date='2026-04-09',hour=14.5,seed=1212
   const t={g,city,scene,cam,sites,byId,parts,pages,said,
     set(h){calendar.skip(g.time,h);g.clock=calendar.update(g,0)},
     place(x,z,y=0,yaw=g.yaw){g.pos.set(x,y,z);g.yaw=g.camYaw=yaw},
+    // Building goes by steps here, not by milliseconds: a busy computer must
+    // not change who stands where.
     step(dt=1/30){
-      g.time+=dt;g.clock=calendar.update(g,dt);work(6,12)
+      g.time+=dt;g.clock=calendar.update(g,dt);work(1e9,1e9)
       const f=[-sin(g.camYaw),-cos(g.camYaw)];cam.position.set(g.pos.x-f[0]*4,g.pos.y+2,g.pos.z-f[1]*4);cam.lookAt(g.pos.x+f[0]*4,g.pos.y+1.4,g.pos.z+f[1]*4);cam.updateMatrixWorld()
       for(const p of parts)p.update?.(dt);feet.update(dt,!!find(p=>p.holding))
       for(const p of parts)p.camera?.(cam,0,{})
