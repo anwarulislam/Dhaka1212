@@ -29,14 +29,15 @@ test('pasted ads use the original paper area and finish at all panel widths',()=
 })
 
 test('campaign and Explore shutters use the same paper finish and crop',()=>{
-  function shutter(Builder){
+  function shutter(Builder,door=10){
     const b=new Builder(tiles)
     b.face(0,0)
-    shopBay(b,null,0,6,10,true,93,false)
+    shopBay(b,null,0,6,door,true,93,false)
     return b
   }
   const campaign=shutter(Block),city=shutter(CityBlock)
-  assert.deepEqual(campaign.finish.slice(-4),[7,7,7,7])
+  assert.deepEqual(campaign.finish.slice(-4),[13,13,13,13])
+  for(const door of [5,15])assert.deepEqual(shutter(CityBlock,door).finish.slice(-4),[7,7,7,7])
   assert.deepEqual(city.finish.slice(-4),campaign.finish.slice(-4))
   assert.deepEqual(city.uv,campaign.uv)
   assert.deepEqual(city.uv.slice(-8,-6),tiles[posterStrip(93,6*.68/1.18)].slice(0,2))

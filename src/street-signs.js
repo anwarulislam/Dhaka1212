@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {standardKinds,signStyle,paintShopSign} from './shop-sign-art.js'
+import {weatherSign} from './sign-weather.js'
 import {assetUrl} from './assets.js'
 import {businesses} from './arch-atlas.js'
 import {boards} from './city-build-textures.js'
@@ -117,7 +118,7 @@ export function streetBoard(b,a,x,y,z,w,h,original,shop,label=shop?.label){
     y+=trim*.5;h-=trim;w-=trim*1.4
   }
   b.panel(x,y,z,w,h,'trim',parseInt(style.bg,16))
-  const board={...style,x,y,z,w,h}
+  const board={...style,x,y,z,w,h,wear:a.wear}
   a.boards.push(board)
   if(shop)shop.board=board
 }
@@ -174,7 +175,10 @@ export function* makeStreetSigns(lots,quality){
     const i=n%cols,j=Math.floor(n++/cols)
     ctx.save();ctx.translate(i*320,j*80)
     if(board.layout)paintShopSign(ctx,board)
-    else paintCivic(ctx,board)
+    else{
+      paintCivic(ctx,board)
+      weatherSign(ctx,board)
+    }
     ctx.restore()
     const {x,y,z,w,h,blade}=board
     function quad(l,p,r,q,bottom,top){

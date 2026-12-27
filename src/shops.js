@@ -476,8 +476,8 @@ export function createShops(g,scene,actors,renderer,cam){
       }
       const shut=nextOpening(s,g.clock)!=null
       const hoursStamp=g.clock.ordinal+g.clock.festival+shut
-      if(moved||f.hoursStamp!==hoursStamp){
-        f.hoursStamp=hoursStamp;f.hours(s,g.clock,shut)
+      if(moved||f.hoursStamp!==hoursStamp||f.wear!==s.wear){
+        f.hoursStamp=hoursStamp;f.wear=s.wear;f.hours(s,g.clock,shut)
       }
       f.roller??=roller(f.group)
       f.roller(shut,dt,moved)

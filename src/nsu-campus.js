@@ -2,7 +2,6 @@
 // with the street and keep one uniform scale for the mesh, cast and stairs.
 import plan from './nsu-plan.json' with {type:'json'}
 import {createNsuFloor} from './nsu-floor.js'
-import {alpona} from './nsu-alpona.js'
 import {study} from './nsu-study.js'
 import {wayfinding} from './nsu-signs.js'
 import {garden,bench,ink,ivory,gold} from './uni-court.js'
@@ -149,15 +148,13 @@ function build(b,site){
   entrance(b)
   b.moving('nsu-shell',()=>shell(b))
   if(b.distant)return
-  // The paint and type share the game's existing instanced landmark kit.
+  // The court mesh owns the alpona. The kit adds signs and study furniture.
   const local={
-    tri:(a,c,d,color)=>b.tri(point(...a),point(...c),point(...d),color),
     person:(x,z,yaw,y)=>b.person(X(x),Z(z),yaw,Y(y)),
     sign:(x,y,z,w,h,...args)=>b.sign(...point(x,y,z),w*scale,h*scale,...args),
     box:(x,y,z,w,h,d,...args)=>b.box(...point(x,y,z),w*scale,h*scale,d*scale,...args),
     beam:(x,y,z,a,c,d,r,col)=>b.beam(...point(x,y,z),...point(a,c,d),r*scale,col)
   }
-  alpona(local)
   wayfinding(local)
   study(local,plan)
   b.room(X(64),Y(1.05),Z(10),25.3,6.75,19.5,3.4,.3)

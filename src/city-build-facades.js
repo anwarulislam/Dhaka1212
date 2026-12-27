@@ -1,6 +1,7 @@
 import {counter} from './street-counter.js'
 import {streetBoard} from './street-signs.js'
 import {posterStrip} from './city-posters.js'
+import {wearLevel} from './facade-wear.js'
 import {streetHall} from './street-halls.js'
 import {neighborhood,forecourt,forecourtDetail,millBoard,alleyServices,jerseys,shade,inventory} from './city-build-districts.js'
 import {plan} from './city-facade-plan.js'
@@ -18,6 +19,7 @@ const offices=[0x778789,0xa0c6ca,0xa4bcbc,0xd8d0c2,0x9dced8,0x87bfc4,0xb8c2b8]
 const steel=0x403933,pale=0xdecdb7,white=0xfff8e9,roof=0xa39b88
 const bay=4.36,level=3.12
 function align(b,a,depth=0){
+  b.wear=a.wear
   b.x=a.x-a.fx*depth;b.z=a.z-a.fz*depth
   b.fx=a.fx;b.fz=a.fz
 }
@@ -28,6 +30,7 @@ export function design(a){
   const lot=a.district&&a.district!=='central'?neighborhood(a):general(a)
   // Appearance has its own seed. Special buildings keep their landmark form.
   const look=lot.look=plan(lot)
+  lot.wear=wearLevel(lot)
   if(look){lot.wall=look.wall;lot.trim=look.accent}
   return lot
 }

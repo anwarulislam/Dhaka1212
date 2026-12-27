@@ -8,6 +8,7 @@ import decoder from 'three/addons/libs/draco/gltf/draco_decoder.wasm?url'
 import {assetUrl} from './assets.js'
 import {leafMaterial} from './landmark-leaves.js'
 import {campusFinish} from './nsu-surfaces.js'
+import {alponaGeometry} from './nsu-alpona.js'
 
 const paint={
   brick:0xd3bba4,frame:0x373c38,glassBlind:0x587371,glassDark:0x274345,ochre:0xc28131,roof:0x908372,
@@ -34,6 +35,8 @@ function kind(name){
   if(name==='books')return 5
   if(/^(wood|slat|tableTop)/.test(name))return 6
   if(/steel|truss|frame/i.test(name))return 8
+  if(name==='alpona')return 9
+  if(/^(stone|stoneDark|concrete)$/.test(name))return 10
   return 0
 }
 
@@ -95,7 +98,7 @@ function foliage(geometry,name){
 }
 
 function assemble(scene,plan,sky){
-  const root=new T.Group(),groups=new Map(),opaque=campusFinish(sky,plan)
+  const root=new T.Group(),groups=new Map(),opaque=campusFinish(sky,plan,paint.court)
   const glass=new T.MeshPhongMaterial({color:0x8ac8c5,transparent:true,opacity:.25,
     shininess:86,specular:0xc4ddd9,depthWrite:false,side:T.DoubleSide})
   root.name='NSU campus'
@@ -108,6 +111,8 @@ function assemble(scene,plan,sky){
     if(!groups.has(key))groups.set(key,[])
     groups.get(key).push(mesh)
   })
+  // Paint before paving, so the slabs beneath are never shaded twice.
+  groups.get('court')?.unshift({name:'court__alpona',geometry:alponaGeometry()})
   const ob=new T.Object3D()
   for(const [name,parts] of groups){
     const [group,kind]=name.split('/'),pane=kind==='pane',leaf=kind==='leaf'

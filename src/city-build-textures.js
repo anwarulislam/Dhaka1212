@@ -8,10 +8,7 @@ import {paintFacades} from './city-facade-tiles.js'
 
 const finish=new Map([['sheet',9],['shutter',9],['tank',9],['rail',9]])
 export class CityBlock extends Block{
-  quad(a,b,c,d,tint,tex,dim,lower){
-    super.quad(a,b,c,d,tint,tex,dim,lower)
-    if(finish.has(tex))this.finish.fill(finish.get(tex),this.finish.length-4)
-  }
+  constructor(tiles){super(tiles,finish)}
 }
 
 // Geometry uses metres in an arbitrary street bearing. Project dirt along the
@@ -47,7 +44,7 @@ export function streetMaterial(scene,map){
       outgoingLight+=mask*sheen*(.74+fresnel*2.35)*skyStrength*mirror;
       `)
   }
-  mat.customProgramCacheKey=()=>'metro-wall-06-'+Boolean(scene.environment)
+  mat.customProgramCacheKey=()=>'metro-wall-07-'+Boolean(scene.environment)
   return mat
 }
 
@@ -235,7 +232,7 @@ export function districtAtlas(base){
     }
     stains()
   })
-  cell('sportswear',7,7,()=>{
+  cell('sportswear',7,10,()=>{
     for(let j=0;j<5;j++){
       const x=j*102,main=pick(['#145243','#0c7259','#ad2926','#dbac36','#2c446c'])
       stroke('#49382f',2,()=>{g.moveTo(x+34,48);g.lineTo(x+51,17);g.lineTo(x+69,48)})

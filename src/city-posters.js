@@ -13,6 +13,66 @@ export function posterStrip(seed,aspect){
   return key((n>>>1)%(flyers+1-count),count,h)
 }
 
+// Scuffed ink and fibres belong to the sheet, independent of the dirt on
+// its host wall. Draw once into the original cell, with a separate random
+// stream so a new tear never moves a flyer or changes a street prop.
+export function wornPaper(g,x,y,w,h,seed){
+  const rnd=random(hash(seed,821)),height=h*128/w,short=height<90
+  g.save();g.translate(x,y);g.scale(w/128,w/128)
+  g.beginPath();g.rect(0,0,128,height);g.clip()
+  g.lineJoin='round';g.lineCap='round'
+
+  // Tide marks left by damp paste. Concentrate them near the margins.
+  for(let i=0;i<(short?2:4);i++){
+    g.save()
+    g.translate(i%2?127:1,rnd()*height);g.rotate((rnd()-.5)*.87)
+    g.scale(.39+rnd()*.43,1.3)
+    const r=19+rnd()*38
+    const wash=g.createRadialGradient(0,0,0,0,0,r)
+    wash.addColorStop(0,'#6a472343');wash.addColorStop(.72,'#955d300e')
+    wash.addColorStop(.86,'#70391015');wash.addColorStop(1,'#65341100')
+    g.fillStyle=wash;g.fillRect(-r,-r,2*r,2*r);g.restore()
+  }
+  // Fine buckles catch light on one side. A raised ridge peters out
+  // part-way across the print rather than crossing the whole design.
+  const folds=short?2:3+Math.floor(rnd()*3)
+  for(let i=0;i<folds;i++){
+    g.save();g.translate(i%2?128:0,rnd()*height)
+    g.scale(i%2?-1:1,1);g.rotate((rnd()-.5)*1.55)
+    const d=14+rnd()*51,k=rnd()*7-3.5
+    g.beginPath();g.moveTo(0,0);g.lineTo(d*.29,k);g.lineTo(d*.69,k*.4);g.lineTo(d,1)
+    g.strokeStyle='#41230823';g.lineWidth=1.5;g.stroke()
+    g.beginPath();g.moveTo(0,-1.5);g.lineTo(d*.29,k-1);g.lineTo(d*.69,k*.4-.9)
+    g.strokeStyle='#fff4cf42';g.lineWidth=1.2;g.stroke()
+    g.restore()
+  }
+  // Fragments of an older print remain under the ragged, white pulp.
+  const tears=short?3:3+Math.floor(rnd()*5)
+  for(let i=0;i<tears;i++){
+    g.save()
+    if(i%3===0){
+      g.translate(rnd()*128,i%2?height:0);g.rotate(i%2?-Math.PI/2:Math.PI/2)
+    }else{
+      g.translate(i%2?128:0,rnd()*height);g.scale(i%2?-1:1,1)
+    }
+    const length=4+rnd()*16,depth=1+rnd()**2*9
+    g.beginPath();g.moveTo(-4,-length)
+    for(let v=-length;v<length;v+=1+rnd()*2.6){
+      const reach=depth*(1-Math.abs(v)/length)
+      g.lineTo(reach*(.5+.6*rnd())+rnd()*2,v)
+    }
+    g.lineTo(-4,length)
+    g.lineWidth=2.7;g.strokeStyle='#3c201538';g.stroke()
+    g.lineWidth=1.6;g.strokeStyle='#ede0c4df';g.stroke()
+    g.fillStyle=rnd()<.5?'#b3a087':'#c9bc9c';g.fill()
+    g.clip();g.rotate((rnd()-.5)*.68)
+    g.fillStyle=rnd()<.5?'#86412b91':'#30404488'
+    g.fillRect(-6,-7,18,3);g.fillRect(-6,-1,12,1);g.fillRect(-6,2,12,1)
+    g.restore()
+  }
+  g.restore()
+}
+
 export function paintStreetPosters(g,tiles,size){
   // Recover the logical pixel origin before the three-pixel UV inset.
   const left=Math.round(tiles.poster0[0]*size)-3,top=Math.round((1-tiles.poster0[3])*size)-3
@@ -190,23 +250,23 @@ export function paintStreetPosters(g,tiles,size){
   rect(0,0,1024,320,'#93867370')
   for(const [i,paint] of [tuition,recharge,biryani,cycle,festival,rent,chai,studio].entries()){
     g.save();g.translate(i*pitch,0)
-    // Wavering paste lines, dog ears, fold shadows and cheap overprinted slips.
+    // Wavering paste lines, dog ears and cheap overprinted slips.
     g.translate(64,117);g.rotate((rnd()-.5)*.044);g.translate(-64,-117)
     rect(3,5,124,234,'#463831');rect(1,3,125,233,'#e7dbc3')
     paint()
-    const x=37+rnd()*43
-    rect(x,6,2,226,'#3617092b');rect(x+2,6,2,226,'#fff8e833')
-    rect(4,116,119,2,'#4018002b');rect(4,118,119,1,'#fff8e844')
+    const seed=Math.floor(rnd()*65536)
     if(i%3!==1){
       const l=i%2?124:4,s=i%2?-1:1,d=10+i
       path('#39201577',0,l,236-d,l+s*d,236,l,236)
       path('#e5d7b8',0,l,236-d,l+s*d*.88,236-d*.6,l+s*d,236)
     }
+    wornPaper(g,1,3,125,233,seed)
     g.translate(0,241+rnd()*8);g.rotate(.09*(rnd()-.5))
     const [a,b]=classifieds[i],ink=i%3?coal:red
     rect(2,1,125,78,['#f2b7a8','#efe7c5','#aaccc1','#ead37b'][i%4])
     rect(6,6,116,2,ink);type(a,26,24,ink);type(b,50,15,ink)
     for(let k=0;k<11;k++)rect(8+10*k,63,1,13,ink)
+    wornPaper(g,2,1,125,78,seed+1)
     g.restore()
   }
   // A little paper loss across seams helps break up the regular grid.

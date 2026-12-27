@@ -1,4 +1,5 @@
 import { posterStrip } from './city-posters.js'
+import { wearLevel } from './facade-wear.js'
 import { landmark,customRoof,customFront,farmgateBridge,streetEnds,northBank } from './arch-landmarks.js'
 import { shopBay } from './arch-stores.js'
 import * as THREE from 'three'
@@ -19,8 +20,10 @@ const inventory=[9,1,2,3,4,7,6,18,8,9,3,11,12,13,14,7,16,17,18,19,
 // Local +Z faces out to the pavement. Collect each block into indexed triangles
 // with flat normals so even a full intersection only needs a few draw calls.
 export class Block {
-  constructor(tiles) {
+  constructor(tiles,finishes) {
     this.tiles=tiles
+    this.finishes=finishes
+    this.wear=0
     this.pos=[]; this.normal=[]; this.uv=[]; this.col=[]; this.index=[]
     this.colors=new Map(); this.finish=[]
   }
@@ -28,7 +31,7 @@ export class Block {
     this.x=x; this.z=z
     ;[this.fx,this.fz]=fronts[side]
   }
-  quad(a,b,c,d,tint,tex='trim',dim=1,lower=1) {
+  quad(a,b,c,d,tint,tex='trim',dim=1,lower=1,finish) {
     const idx=this.pos.length/3
     const u=b[0]-a[0],v=b[1]-a[1],w=b[2]-a[2]
     const x=d[0]-a[0],y=d[1]-a[1],z=d[2]-a[2]
@@ -46,14 +49,16 @@ export class Block {
       const f=k<2?dim*lower:dim
       this.col.push(col.r*f,col.g*f,col.b*f)
     }
-    const type=coating(tex)
+    // A face's four vertices belong to one parcel. Share one byte between
+    // the material class (low four bits) and the parcel's exposure.
+    const type=(this.wear<<4)|(finish??this.finishes?.get(tex)??coating(tex))
     this.finish.push(type,type,type,type)
     const [u0,v0,u1,v1]=this.tiles[tex]
     this.uv.push(u0,v0,u1,v0,u1,v1,u0,v1)
     this.index.push(idx,idx+1,idx+2,idx,idx+2,idx+3)
   }
-  panel(x,y,z,w,h,tex,tint=white,dim=1,lower=1) {
-    this.quad([x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z],tint,tex,dim,lower)
+  panel(x,y,z,w,h,tex,tint=white,dim=1,lower=1,finish) {
+    this.quad([x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z],tint,tex,dim,lower,finish)
   }
   // y is the lower face. Use the same tint and a subtle occlusion value under overhangs.
   box(x,y,z,w,h,d,tint,tex='trim',sides=tex,dim=1) {
@@ -153,6 +158,7 @@ export function buildArchitecture(scene) {
       tex:glass?26+any(6):any(26), side:!glass&&random()<.33?'brick':'concrete'}
   }
   function body(b,house) {
+    b.wear=wearLevel(house)
     const {x,z,w,d,h,glass,wall,side,special}=house
     // Use two orthogonal spans for corner lots; local Z is street depth.
     const base=special?-.1:3.913
@@ -264,6 +270,7 @@ export function buildArchitecture(scene) {
     }
   }
   function front(b,house,corner=0) {
+    b.wear=detail.wear=wearLevel(house)
     detail.face(b.x,b.z,fronts.findIndex(([x,z])=>x===b.fx&&z===b.fz))
     const {w,h,glass,wall,tex,special,floors}=house
     const edge=house.trim, period=glass?4.4:5.9, count=Math.max(1,Math.round(w/period))
@@ -384,6 +391,7 @@ export function buildArchitecture(scene) {
         base=end
       }
     }
+    b.wear=0
     if(cx===-200&&cz===-40)farmgateBridge(b)
 
     b.add(scene,material,'Block '+cx+' / '+cz)

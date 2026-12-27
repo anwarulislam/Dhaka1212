@@ -51,7 +51,9 @@ export function createBuildings(scene,city){
       if(++count%3===0)yield
       // Playable stores are centred on their host parcel. Split the existing
       // shop bays around that entrance before baking signs, stalls and lights.
-      if(stores.get(Math.round(lot.x))?.some(({wall})=>Math.abs(wall.x-lot.x)<.1&&Math.abs(wall.z-lot.z)<.1)){
+      const site=stores.get(Math.round(lot.x))?.find(({wall})=>Math.abs(wall.x-lot.x)<.1&&Math.abs(wall.z-lot.z)<.1)
+      if(site){
+        site.wear=lot.wear
         lot.storeWidth=4.9
         if(!lot.upscale)for(const bay of lot.shops){
           bay.sw=(lot.w-lot.storeWidth)/2

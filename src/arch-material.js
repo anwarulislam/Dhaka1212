@@ -11,12 +11,14 @@ const classes = new Map([
   ['goods',5],['pantry',5],['sweets',5],['restaurant',5],['tailor',5],['cashier',5],
   ['kazi',6],['arcadia',6],['horizon',6],['farmgate',6],['stadium',6],['clock',6],
   ['gate',6],['cargo',6],['north',6],['south',6],['workshop',6],
-  ['sack',7],['sari',7],['leaves',7],['film',7],['poster0',7],['poster1',7]
+  // Keep printed paper separate from cloth, foliage and light boxes.
+  ['sack',10],['sari',10],['leaves',10],['film',7],['poster0',7],['poster1',7],['awning',12]
 ])
 for(let i=0;i<40;i++){
-  classes.set('sign'+i,6)
-  classes.set('hanging'+i,6)
-  classes.set('shop'+i,i%5?5:1)
+  classes.set('sign'+i,i===39?6:11)
+  classes.set('hanging'+i,11)
+  // Shops 0 and 10 have rolled metal shutters. 5 and 15 have timber.
+  classes.set('shop'+i,i%5?5:i%10?1:9)
   classes.set('facade'+i,i>=26?3:8)
 }
 export const coating = key=>classes.get(key)??(key.startsWith('paste')?7:0)
@@ -81,29 +83,66 @@ export function cityMaterial(scene,map) {
     `+shader.fragmentShader
       .replace('#include <emissivemap_fragment>',`
         #include <emissivemap_fragment>
-        float kind = vSurface.w;
+        float tileInfo = floor(vSurface.w+.5);
+        float level = floor(tileInfo/16.);
+        float kind = tileInfo-16.*level;
+        float wear = level<.5?.44:level/15.;
         float heightM = vSurface.z;
         float glow = clamp((1.0-diffuseColor.a)*2.0,0.0,1.0);
         vec4 marks = texture2D(facadeNoise,vSurface.xy*.132);
         vec4 grit = texture2D(facadeNoise,vSurface.xy*vec2(.321,.083)+.33);
         float ao = mix(.42,1.,smoothstep(.06,.87,heightM));
-        if (kind<1.5||kind>7.5){
-          float rough = (kind<.5?.22:1.);
-          float drip = smoothstep(.54,.93,grit.b*.74+marks.r*.26);
-          float peel = smoothstep(.692,.804,marks.a*.6+grit.b*.28+grit.g*.12);
-          vec3 aged = vec3(.89,.891,.88)+.21*(marks.g-.5)+.29*(marks.r-.5)+.19*(grit.g-.5);
+        // A shared rain path runs down the plaster, across the pasted
+        // sheets and onto metal. Road splash rises unevenly from the kerb.
+        float runoff = smoothstep(.54,.93,grit.b*.74+marks.r*.26);
+        float splash = 1.-smoothstep(.13,.78+1.2*marks.r,heightM);
+        if (kind<1.5||(kind>7.5&&kind<9.5)){
+          float rough = kind<.5?.09+.48*wear:.52+.48*wear;
+          float drip = runoff*(.42+.98*wear);
+          float peel = smoothstep(.72,.824,marks.a*.6+grit.b*.28+grit.g*.12+.13*(wear-.42));
+          vec3 aged = vec3(.97,.971,.96)-.17*wear+.21*(marks.g-.5)+.29*(marks.r-.5)+.19*(grit.g-.5);
           aged *= (1.-drip*vec3(.44,.39,.43));
           vec3 base = diffuseColor.rgb;
           diffuseColor.rgb=mix(base,mix(base*aged,vec3(.078,.059,.049),peel*.68),rough);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.155,.10,.063),wear*splash*(.22+.38*grit.g));
           float damp=wallWetness*(1.-smoothstep(.4,1.7+1.9*marks.a,heightM))*(.38+.62*marks.r);
           diffuseColor.rgb*=1.-vec3(.48,.42,.32)*damp;
           if(kind>8.5){
-            float oxide=smoothstep(.69,.86,marks.a*.48+grit.b*.31+marks.g*.21+.11*damp);
+            float oxide=smoothstep(.69,.86,marks.a*.48+grit.b*.31+marks.g*.21+.11*damp+.14*(wear-.46));
             diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.271,.071,.026)*(.66+.47*grit.g),oxide);
           }
+        }else if(abs(kind-7.)<.5||kind>10.5){
+          // Pigment loss on paper, painted signs and canvas. World metres
+          // keep the grain the same size on a leaflet and a full shutter.
+          vec4 fine = texture2D(facadeNoise,vSurface.xy*vec2(1.31,1.78));
+          float paper = kind<7.5||kind>12.5?1.:0.;
+          float age = wear*(.64+.36*paper);
+          float fade = age*(.18+.49*marks.r+.25*fine.r);
+          float rub = smoothstep(.68,.85,fine.a*.58+marks.a*.42+.13*(age-.44));
+          float dust = age*(.17+.36*grit.g+.28*fine.g+.39*splash);
+          vec3 dry = diffuseColor.rgb;
+          dry = mix(dry,vec3(dot(dry,vec3(.3,.59,.11)))*vec3(1.08,1.,.85),fade*.75);
+          dry = mix(dry,vec3(.48,.37,.23),min(.65,.33*dust+rub*age*.68));
+          dry *= max(.16,1.-age*(runoff*.49+.21*grit.r+.23*splash+.24*wallWetness));
+          if(paper>.5){
+            // A worn edge can expose the real wood or metal underneath.
+            // Each 128 px handbill occupies 1/32 of both facade atlases.
+            float seam=abs(fract(vMapUv.x*32.+.5)-.5);
+            float fray=1.-smoothstep(.016,.1,seam);
+            float broken=age*.29+fray*.22+fine.a*.49+marks.g*.32;
+            if(broken>1.08)discard;
+            dry=mix(dry,vec3(.55,.43,.29),.65*smoothstep(.99,1.08,broken));
+            if(kind>12.5){
+              // Same 8 px ribs as the 320 px shutter behind the paper.
+              float rib=(3.+(3.25-heightM)*(314./3.1))/8.;
+              float relief=1.-smoothstep(.14,.59,fwidth(rib));
+              dry*=1.-relief*(.09+.14*age)*cos(6.2831853*(rib-.125));
+            }
+          }
+          diffuseColor.rgb=dry;
         }
         diffuseColor.rgb*=ao;
-        if (abs(kind-2.)<.5 || abs(kind-7.)<.5) glow=0.;
+        if (abs(kind-2.)<.5 || abs(kind-7.)<.5 || abs(kind-10.)<.5 || kind>11.5) glow=0.;
         if (abs(kind-4.)<.5){
           totalEmissiveRadiance+=diffuseColor.rgb*cityPower*(2.55+2.4*blueHour);
           diffuseColor.rgb*=.35;
@@ -116,6 +155,7 @@ export function cityMaterial(scene,map) {
           diffuseColor.rgb*=.69;
         }
         if(abs(kind-6.)<.5) glow=max(glow,.07+.36*blueHour);
+        if(abs(kind-11.)<.5) glow=max(glow,.07+.36*blueHour)*(1.-.26*wear);
         totalEmissiveRadiance += cityPower*glow*diffuseColor.rgb*(1.08+.56*blueHour);
         diffuseColor.rgb*=mix(1.,.22,glow*(1.-cityPower));
       `)
@@ -139,7 +179,7 @@ export function cityMaterial(scene,map) {
         }`:''}
       `)
   }
-  mat.customProgramCacheKey=()=> 'dhaka-facade-v3-'+Boolean(env)
+  mat.customProgramCacheKey=()=> 'dhaka-facade-v4-'+Boolean(env)
   mat.userData.lighting=(blackout,wetness=0)=>{
     wet.value=wetness
     power.value=blackout?0:1

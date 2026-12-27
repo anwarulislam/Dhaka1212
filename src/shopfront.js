@@ -18,7 +18,7 @@ const painted=new T.MeshStandardMaterial({vertexColors:true,roughness:.68})
 const ivory=0xffefca,brass=0xe0ad59
 // One batch per trade, within the 4.9 m host bay. Keep the window displays
 // clear of the sliding leaves and behind the rolling shutter at z=1.296.
-function mouldings({kind,district,color},paint,variant){
+function mouldings({kind,district,color},paint,variant,wear){
   const b=new Batch()
   const pharmacy=kind==='pharmacy',hotel=kind==='hotel',books=kind==='books'
   const awning=kind==='tea'||kind==='bakery'||kind==='tailor'
@@ -75,6 +75,17 @@ function mouldings({kind,district,color},paint,variant){
     if(hotel||books)for(let i=-6;i<=6;i++)b.box(i*.35,2.855,1.626+depth/2,.059,.059,.02,brass)
   }
   b.box(0,3.86,1.025,4.76,.079+.025*variant,.23,trim)
+  // Street splash at the base, chalky exposed stripes and darker hems.
+  // Bake into the existing trim vertices once each time this shop moves.
+  for(let i=0;i<b.p.length;i+=3){
+    const y=b.p[i+1],sun=awning&&y>=2.6&&y<3&&b.p[i+2]>1.53
+    const soil=Math.max(0,1-y/.95)+(awning&&y>2.3&&y<2.61?.47:0)
+    const amount=wear/15*(.08+soil*.55+(sun?.28:0))
+    const tone=sun?.38:soil?.079:.23
+    b.c[i]+=(tone*1.18-b.c[i])*amount
+    b.c[i+1]+=(tone-b.c[i+1])*amount
+    b.c[i+2]+=(tone*.71-b.c[i+2])*amount
+  }
   return b.geometry()
 }
 
@@ -128,7 +139,7 @@ export function storefront(scene,shop){
   function hours(site,clock,shut){
     // The street reuses one storefront per trade when the player changes area.
     // Even storefronts with the same opening times need a new sign.
-    if(group.name!==site.name)letter(site)
+    if(group.name!==site.name||design.wear!==site.wear)letter(site)
     const times=tradingHours(site,clock)
     const headline=times?times.map(n=>String(n).padStart(2,'0')+':00').join(' – '):'24 HOURS'
     const label=times&&clock?.friday?'FRI BREAK 12:30 – 14:00':site.keeper
@@ -167,7 +178,7 @@ export function storefront(scene,shop){
     const variant=style==='old'?0:style==='gulshan'?1:style==='mirpur'?2:(site.district+site.kind.length)%3
     const paint=enamel[site.kind][variant]
     frame.color.set(paint)
-    const geometry=mouldings(site,paint,variant)
+    const geometry=mouldings(site,paint,variant,site.wear??0)
     if(trim){
       trim.geometry.dispose()
       trim.geometry=geometry
@@ -179,6 +190,7 @@ export function storefront(scene,shop){
     const {c,map}=sign,w=map.image.width,h=map.image.height
     const seed=Math.imul(site.district*11+site.kind.length+1,2654435761)>>>0
     design=signStyle(site.kind,seed)
+    design.wear=site.wear
     lastHours=null
     const en=site.name.toUpperCase()
     const english=style==='gulshan'||(style!=='old'&&['tech','gym','hotel','garage'].includes(site.kind))

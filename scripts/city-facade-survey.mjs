@@ -67,7 +67,8 @@ export function* triangles(a,...blocks){
       const n=b.index[i+k]*3,x=b.pos[n]-a.x,z=b.pos[n+2]-a.z
       t.push([x*a.fz-z*a.fx,b.pos[n+1],x*a.fx+z*a.fz])
     }
-    yield {t,finish:b.finish[b.index[i]]}
+    // The high four bits hold weathering, independent of surface relief.
+    yield {t,finish:b.finish[b.index[i]]&15}
   }
 }
 // How far the front stands forward or sits back, in 25 cm cells above the
@@ -77,7 +78,7 @@ export function relief({a,body,detail},cell=.25){
   const top=a.h+3.4,cols=Math.max(1,Math.floor(a.w/cell)),rows=Math.ceil((top-4.6)/cell)
   const map=new Float32Array(cols*rows).fill(-9)
   for(const {t,finish} of triangles(a,body,detail)){
-    if(finish===2||finish===7)continue
+    if(finish===2||finish===7||finish===10||finish===13)continue
     const [p,q,r]=t,area=(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])
     if(area<1e-6)continue
     const x0=Math.max(0,Math.floor((Math.min(p[0],q[0],r[0])+a.w/2)/cell)),x1=Math.min(cols-1,Math.floor((Math.max(p[0],q[0],r[0])+a.w/2)/cell))

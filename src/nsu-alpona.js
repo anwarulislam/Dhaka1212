@@ -1,7 +1,7 @@
 // The plaza alpona. Draw one twelfth as adjoining patches of pigment, then
 // turn the stencil around the centre. Shared edges keep every colour on the
 // same plane, even along the white outlines and the cutouts in the petals.
-import {ShapeUtils,Vector2} from 'three'
+import {BufferAttribute,BufferGeometry,Color,ShapeUtils,Vector2} from 'three'
 
 const cream=0xfff3d4,gold=0xffc33c,vermilion=0xd93a34,rose=0x992a42
 const indigo=0x25396a,teal=0x057479,leaf=0x78ad50,sky=0x40b9bb
@@ -87,12 +87,26 @@ function stencil(){
   return pieces
 }
 
-export function alpona(b){
-  if(b.distant)return
+// The paint belongs to the court mesh, where it can wear through to the slabs.
+export function alponaGeometry(){
   tile??=stencil()
+  const count=tile.length*36,xyz=new Float32Array(count*3),up=new Float32Array(count*3),tint=new Float32Array(count*3)
+  const index=new Uint32Array(count),color=new Color()
+  let n=0
   for(let i=0;i<12;i++){
     const c=Math.cos(i*angle),s=Math.sin(i*angle)
-    const turn=p=>[-17.2+c*p.x+s*p.y,-3.284,4.4-s*p.x+c*p.y]
-    for(const [a,d,e,col] of tile)b.tri(turn(a),turn(d),turn(e),col)
+    for(const [a,d,e,col] of tile){
+      color.set(col)
+      for(const p of [a,d,e]){
+        xyz.set([-17.2+c*p.x+s*p.y,-3.284,4.4-s*p.x+c*p.y],n*3)
+        up[n*3+1]=1
+        color.toArray(tint,n*3)
+        index[n]=n
+        n++
+      }
+    }
   }
+  return new BufferGeometry().setAttribute('position',new BufferAttribute(xyz,3))
+    .setAttribute('normal',new BufferAttribute(up,3)).setAttribute('color',new BufferAttribute(tint,3))
+    .setIndex(new BufferAttribute(index,1))
 }

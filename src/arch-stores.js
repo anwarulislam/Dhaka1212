@@ -16,7 +16,11 @@ export function shopBay(b,f,x,w,shop,shut,seed,corner) {
   b.panel(x,3.02,.007,w,1.34,'plaster',0x665944,.67)
   if(shut) {
     for(const xx of [l+.14,r-.14])b.box(xx,.16,-.04,.073,2.93,.12,zinc)
-    if(seed%3===0)b.panel(x,.44,-.089,w*.68,1.18,posterStrip(seed,w*.68/1.18))
+    if(seed%3===0){
+      // Shop tiles 5 and 15 are timber. The others have a roll-up door.
+      const paper=shop===5||shop===15?7:13
+      b.panel(x,.44,-.089,w*.68,1.18,posterStrip(seed,w*.68/1.18),0xffffff,1,1,paper)
+    }
     return
   }
   // Recessed floor, returns, soffit, kick plate and fluted shutter head.

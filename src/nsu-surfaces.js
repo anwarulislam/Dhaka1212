@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {weather} from './landmark-surfaces.js'
+import {wearMap,wearing} from './nsu-wear.js'
 
 // The campus light volume packs sky exposure and artificial light in RG.
 // Sample it in model metres, after any prototype placement but before the
@@ -20,7 +21,7 @@ const details=`
     vec2 lines=(1.-smoothstep(vec2(gap),gap+f,d))*(1.-smoothstep(vec2(.08),vec2(.41),f));
     return max(lines.x,lines.y);
   }
-`
+`+wearing
 const shade=`
   #include <color_fragment>
   vec3 p=campusPoint,n=normalize(campusFace);
@@ -41,10 +42,14 @@ const shade=`
     diffuseColor.rgb*=mix(.82+.28*grain,.96,farFade);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.41,.354,.30),.74*joint(brick,.026));
     diffuseColor.rgb*=.95+.06*cellNoise(floor(q*2.));
-  }else if(t>1.5&&t<2.5){
+  }else if(t>1.5&&t<2.5||t>8.5&&t<9.5){
+    // Paint is laid over the same slabs and joints as the bare court.
+    bool painted=t>8.5;
+    vec3 pigment=diffuseColor.rgb;
+    if(painted)diffuseColor.rgb=courtTone;
     vec2 tile=q*1.71;
-    float jointMask=joint(tile,.008);
-    diffuseColor.rgb*=.91+.09*cellNoise(floor(tile))-.17*jointMask;
+    float jointMask=joint(tile,.008),slabId=cellNoise(floor(tile));
+    diffuseColor.rgb*=.91+.09*slabId-.17*jointMask;
     if(abs(p.y)<.021&&flatFace){
       float radius=length(p.xz-vec2(39.2,-13.3));
       if(radius<13.72){
@@ -56,6 +61,12 @@ const shade=`
         float band=step(.392,max(motif.x,motif.y));
         diffuseColor.rgb*=1.-.29*band;
       }
+    }
+    float open=max(smoothstep(.1,.6,grid.r),p.y<-3.2?.45:0.);
+    if(flatFace&&open>0.){
+      vec2 gap=.5-abs(fract(tile)-.5);
+      vec3 aged=worn(diffuseColor.rgb,pigment,painted,q,slabId,min(gap.x,gap.y)/1.71,jointMask,open);
+      diffuseColor.rgb=mix(diffuseColor.rgb,aged,min(1.,open*1.6));
     }
     diffuseColor.rgb*=1.-.22*wet*sky;
   }else if(t>2.5&&t<3.5){
@@ -74,6 +85,14 @@ const shade=`
     if(fract(p.y*3.1)<.09)diffuseColor.rgb+=.25;
   }else if(t>5.5&&t<6.5){
     diffuseColor.rgb*=.88+.12*sin(q.x*18.+sin(q.y*2.))+.06*cos(q.y*123.);
+  }else if(t>9.5){
+    // Stone steps and copings: rain stains on the faces, dust on the treads.
+    float open=max(smoothstep(.1,.6,grid.r),.3);
+    vec4 stain=texture(wearMap,q*.21+n.xz*.3);
+    vec4 broad=texture(wearMap,p.xz*.049+vec2(.37,.11));
+    float age=stain.g*.6+broad.a*.4;
+    diffuseColor.rgb*=1.-open*(.06+.3*smoothstep(.4,.95,age)+.12*(stain.r-.5));
+    diffuseColor.rgb=mix(diffuseColor.rgb,dustTone,open*(flatFace?.1+.3*smoothstep(.5,.95,broad.a):.1));
   }else if(t>7.5){
     shine=diffuseColor.rgb*.11*sky*(1.-night);
   }
@@ -118,8 +137,8 @@ function studyShadows(props){
   return map
 }
 
-export function campusFinish(bytes,{sky,props}){
-  const shadows=studyShadows(props)
+export function campusFinish(bytes,{sky,props},court){
+  const shadows=studyShadows(props),wear=wearMap()
   const [w,h,d]=sky.n
   if(bytes.length!==2*w*h*d)throw Error('Invalid NSU light grid')
   const grid=new T.Data3DTexture(bytes,w,h,d)
@@ -129,6 +148,7 @@ export function campusFinish(bytes,{sky,props}){
   const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,{siteWeather:weather,exposureGrid:{value:grid},contact:{value:shadows},
+      wearMap:{value:wear},courtTone:{value:new T.Color(court)},
       boundsMin:{value:new T.Vector3(...sky.min)},boundsSize:{value:new T.Vector3(...sky.size)}})
     s.vertexShader='attribute float finish;'+vary+s.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
@@ -141,6 +161,6 @@ export function campusFinish(bytes,{sky,props}){
     s.fragmentShader=vary+details+s.fragmentShader.replace('#include <color_fragment>',shade)
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=shine;')
   }
-  m.addEventListener('dispose',()=>{grid.dispose();shadows.dispose()})
+  m.addEventListener('dispose',()=>{grid.dispose();shadows.dispose();wear.dispose()})
   return m
 }

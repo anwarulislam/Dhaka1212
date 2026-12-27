@@ -1,3 +1,4 @@
+import {weatherSign} from './sign-weather.js'
 // All coordinates are in one existing 320 x 80 sign cell. The larger walk-in
 // counter signs use the same artwork at their own texture resolution.
 const swatches={
@@ -319,6 +320,7 @@ export function paintShopSign(c,board){
   if(!['atelier','filigree'].includes(layout)){
     for(const u of [5,315])for(const v of [5,75])box(c,'#261d18a6',u,v,2,2)
   }
+  weatherSign(c,board)
   c.restore()
 }
 
@@ -331,6 +333,7 @@ export function paintShopBlade(c,style,shut){
   box(c,base,0,0,128,172)
   product(c,style.kind,64,39,69,ink,base)
   type(c,blades[style.kind],64,87,116,32,ink,'bold')
+  weatherSign(c,style,128,108)
   box(c,shut?'#902a23':'#ffedc4',0,108,128,64)
   const text=shut?'#fff8e3':'#124332'
   type(c,shut?'বন্ধ':'খোলা',64,124,112,22,text)

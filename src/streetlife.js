@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { Batch } from './streetlife-geometry.js'
 import { createWalker } from './streetlife-people.js'
+import { wornPaper } from './city-posters.js'
 export { createWalker, atlas, rigPole, cable, cables, tree, contact, cart, flutter, lampGlow, signal, teaShop, streetDebris }
 
 const tea=[0,0,1024,206],lower=[0,214,1024,240],poster=[1030,0,300,408],
@@ -108,6 +109,8 @@ function atlas(rand,campaign=false) {
   grad.addColorStop(0,'#0c0804b0');grad.addColorStop(.6,'#10090464');grad.addColorStop(1,'#0a081000')
   rect(...shade,grad)
   rect(2000,2000,48,48,'#fff')
+  if(!campaign)wornPaper(c,...cricketFlyer,517)
+  wornPaper(c,...poster,campaign?913:212)
   const map=new T.CanvasTexture(cv)
   map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
   return map
