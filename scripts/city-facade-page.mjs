@@ -44,17 +44,21 @@ export async function open(browser,{quality='High',width=1600,height=900,baselin
     if(body.length<text.length+40)throw Error('Camera hook no longer matches game.js')
     await r.fulfill({response:res,body})
   })
-  await page.goto(address,{waitUntil:'networkidle'})
-  await page.click('#free')
-  // A broken module never opens the HUD. Report its error straight away.
-  for(let i=0;!await page.locator('#hud:not([hidden])').count();i++){
-    if(errors.length||i>180)throw Error('The game did not start: '+(errors[0]||'no HUD after 45 seconds'))
-    await page.waitForTimeout(250)
+  // Start again in the same browser, as after closing the game: saves stay.
+  async function start(){
+    await page.goto(address,{waitUntil:'networkidle'})
+    await page.click('#free')
+    // A broken module never opens the HUD. Report its error straight away.
+    for(let i=0;!await page.locator('#hud:not([hidden])').count();i++){
+      if(errors.length||i>180)throw Error('The game did not start: '+(errors[0]||'no HUD after 45 seconds'))
+      await page.waitForTimeout(250)
+    }
+    if(hooks){
+      // Advance the game by hand, so every run takes the same number of steps.
+      await page.addStyleTag({content:'#hud,#utilities{visibility:hidden!important}'})
+      await page.evaluate(()=>{window.step=g.frame;g.frame=()=>{}})
+    }
   }
-  if(hooks){
-    // Advance the game by hand, so every run takes the same number of steps.
-    await page.addStyleTag({content:'#hud,#utilities{visibility:hidden!important}'})
-    await page.evaluate(()=>{window.step=g.frame;g.frame=()=>{}})
-  }
-  return {page,errors}
+  await start()
+  return {page,errors,start}
 }

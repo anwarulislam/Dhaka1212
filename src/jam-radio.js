@@ -1,3 +1,5 @@
+// A queue that creeps along at walking pace, as behind a march, is a jam too.
+const crawl=2
 // Find the next slow vehicle in this lane, measuring bumper gaps rather
 // than centre distances so the same check works for a bicycle and a bus.
 function ahead(traffic,{pos,yaw,w,l}){
@@ -19,7 +21,7 @@ function ahead(traffic,{pos,yaw,w,l}){
   }
   // A bus boarding passengers and the scripted 14s pickup are scheduled
   // stops, not evidence that the traffic in front is backed up.
-  return Math.abs(nearest?.speed)<=1.4&&!nearest.doors&&!(nearest.braked>2)?nearest:null
+  return Math.abs(nearest?.speed)<=crawl&&!nearest.doors&&!(nearest.braked>2)?nearest:null
 }
 
 // The Mama Express recording starts with “জ্যামে বসে বয়স বেড়ে যাচ্ছে?”
@@ -49,7 +51,7 @@ export function jamRadio(ad){
     // a parked vehicle, including a fresh spawn, does not start a queue.
     const keys=g.keys
     if(g.speed>.25||((keys?.has('KeyW')||keys?.has('ArrowUp'))&&!keys.has('Space')))drive=now
-    if(g.speed>1.4||g.speed<-.1||(!played&&now-drive>8))return clear()
+    if(g.speed>crawl||g.speed<-.1||(!played&&now-drive>8))return clear()
     if(now<check)return
     const first=!g.traffic.parked?.includes(body)&&ahead(g.traffic,body)
     if(!first||!ahead(g.traffic,first)){

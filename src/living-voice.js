@@ -8,15 +8,20 @@ const {min,max,hypot}=Math
 // Time to read a line, for lines that have no recording.
 export const reading=line=>min(7,max(1.7,.9+line.bn.length*.062))
 
-// The caption strip shared by every programme and passer-by of this module.
+// The caption strip shared by the hall, the march and every passer-by of this
+// module. Whoever is speaking (`by`) keeps it until they stop, and nobody
+// wipes away the words of somebody else.
 let strip
-export function caption(name,bn,en){
+export function caption(name,bn,en,by=''){
   if(typeof document==='undefined')return
   if(!strip){
     strip=document.createElement('div')
     strip.className='voice-cue living-cue';strip.hidden=true
     document.body.appendChild(strip)
   }
+  const now=performance.now()
+  if(strip.by!==by&&!strip.hidden&&(!bn||now-strip.at<300))return
+  strip.by=by;strip.at=now
   const key=bn?name+'|'+bn:''
   if(strip.key===key)return
   strip.key=key;strip.hidden=!bn
@@ -82,12 +87,12 @@ export function createLineVoice(g,folder){
       // Off when nobody could hear it, or when it has been said.
       if(since>length+.25||near<=0&&since>.4){
         if(near<=0)waiting=[]
-        line=null;at=null;caption('','','')
+        line=null;at=null;caption('','','','line')
         return
       }
-      if(near>.1&&!captionBusy())caption(nameOf(g,line),line.bn,line.en)
+      if(near>.1&&!captionBusy())caption(nameOf(g,line),line.bn,line.en,'line')
     },
-    stop(){waiting=[];if(line)caption('','','');line=at=null},
+    stop(){waiting=[];if(line)caption('','','','line');line=at=null},
     get speaking(){return line},get busy(){return !!line||waiting.length>0},
     dispose(){this.stop();media?.pause();mixer?.shows?.delete(show)}
   }

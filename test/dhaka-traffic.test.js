@@ -1,10 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {lab} from './march-lab.js'
 import {readCity} from '../src/city.js'
+import {overlap} from '../src/traffic.js'
 import {createBusNetwork} from '../src/bus-network.js'
-import {carriageways,junctions} from '../src/dhaka-junctions.js'
-import {busWithFlow,nextBusSegment,chooseLine,createSight,driverProfile,followLimit,pace,requestRoom,steerAcross} from '../src/dhaka-traffic.js'
+import {carriageways,circles,junctions} from '../src/dhaka-junctions.js'
+import {busWithFlow,nextBusSegment,trap,chooseLine,createSight,creeping,depth,driverProfile,followLimit,knot,pace,requestRoom,steerAcross} from '../src/dhaka-traffic.js'
 import {streetStop,trafficSounds} from '../src/dhaka-kerb.js'
 import {laneOffset} from '../src/transit-traffic.js'
 
@@ -196,4 +198,158 @@ test('short links share priority across a junction, respect the officer, then le
   assert.ok(j.limit(a,Infinity,2.3)<2)
   j.clear()
   assert.equal(b.box,null)
+})
+
+test('two outlines know how deep they are in each other, so whoever touches may still move apart',()=>{
+  const a={pos:{x:0,z:0},yaw:0,w:1.8,l:4.4},at=(x,z,yaw=0)=>({pos:{x,z},yaw,w:1.8,l:4.4})
+  assert.equal(depth(a,at(2,0)),0);assert.equal(depth(a,at(0,-4.5)),0)
+  assert.ok(Math.abs(depth(a,at(1.7,0))-.1)<1e-9);assert.ok(Math.abs(depth(a,at(0,4.2))-.2)<1e-9)
+  assert.ok(depth(a,at(1,1,.6))>depth(a,at(1.4,1,.6)))
+})
+
+test('seconds without getting anywhere are counted, and a ring of waiting drivers is found',()=>{
+  const all=['sedan','bike','cng'].map((t,i)=>({...car(t,i*4,0),id:i}))
+  for(const c of all)creeping(c,0)
+  // A hand's width to and fro is not progress, a metre is.
+  for(let t=.5;t<9;t+=.5)for(const c of all){c.pos.z=Math.sin(t*9)*.2;creeping(c,t)}
+  assert.ok(all.every(c=>c.stuck>8))
+  all.forEach((c,i)=>{c.by=all[(i+1)%3];c.byAt=8.6})
+  assert.deepEqual(knot(all[0],8.7)?.map(c=>c.id),[0,1,2])
+  assert.equal(knot(all[0],11),null,'that was a while ago')
+  all[2].by=car('bus');assert.equal(knot(all[0],8.7),null,'a queue is not a ring')
+  all[1].pos.z=3;creeping(all[1],9);assert.equal(all[1].stuck,0)
+})
+
+test('making room for a siren ends at whoever stands there and never behind a parked car',()=>{
+  const c=car('sedan'),g=game(),sight=createSight(overlap)
+  const room=(others,parked=[])=>{sight.read(c,g,others,[],parked,[]);return sight.over(3)}
+  assert.equal(room([]),3)
+  // Left of a car that drives north is west.
+  const beside=room([car('cng',-2.4,0)])
+  assert.ok(beside>.4&&beside<.7,beside)
+  assert.equal(room([car('cng',2.4,0)]),3,'on the other side')
+  assert.equal(room([car('cng',-2.4,-9)]),3,'far enough ahead')
+  assert.ok(room([],[{...car('sedan',-2.4,-9),yaw:0}])<.6,'but a parked car will still be there')
+})
+
+test('out from behind a parked car: sideways first, then the nose, and away from a neighbour at any time',()=>{
+  const c=car('sedan'),g=game(),sight=createSight(overlap)
+  c.speed=0;c.stuck=3
+  // Somebody comes up in the lane one wants to get into.
+  const rival=car('sedan',2.3,7);rival.speed=5
+  const free=move=>{sight.read(c,g,[rival],[],[],[]);return sight.free(move,true)}
+  assert.equal(free(-2),false)
+  c.stuck=12;assert.equal(free(-2),true,'nobody lets one out, so in the end the nose goes first')
+  rival.pos.z=1;assert.equal(free(-2),false,'but not into the door of the one beside')
+  rival.pos.x=1.95;rival.speed=2;assert.equal(free(1),true,'away from them is always possible')
+})
+
+test('who waits at a street that comes back at a sharp angle stands further up',()=>{
+  const node=(x,z)=>({x,z,links:[]}),limit=angle=>{
+    const j=junctions(),center=node(0,0),south=node(0,90),north=node(0,-90),arm=node(Math.sin(angle)*80,Math.cos(angle)*80)
+    const road=(a,b)=>{
+      const dx=b.x-a.x,dz=b.z-a.z,length=Math.hypot(dx,dz),edge={start:a,end:b,width:13,dx,dz,length}
+      a.links.push(edge);b.links.push(edge)
+      return {a,b,edge,dx:dx/length,dz:dz/length,l:length}
+    }
+    const own=road(south,center);road(center,north);road(center,arm)
+    // Somebody else has the junction. Where does the next one stop?
+    const other={...car('sedan'),segment:road(node(90,1),center),station:85,next:{dx:-1,dz:0}}
+    j.limit(other,Infinity,1)
+    const c={...car('sedan'),segment:own,next:{dx:0,dz:-1},curb:false}
+    let at=0
+    for(c.station=55;c.station<89;c.station+=.25)if(j.limit(c,Infinity,1.1)<.05){at=c.station;break}
+    return 90-at
+  }
+  const square=limit(Math.PI/2),sharp=limit(.62)
+  assert.ok(square<12,square);assert.ok(sharp>square+2,sharp+' against '+square);assert.ok(sharp<23)
+})
+
+test('round an island everybody drives clockwise',()=>{
+  const circle=circles(city),flow=e=>circle(e)
+  // The ring round Raju in front of TSC.
+  const ring=[...city.nearby(-415,3035,60)].filter(e=>flow(e))
+  assert.ok(ring.length>4,ring.length)
+  let x=0,z=0
+  for(const e of ring){x+=(e.start.x+e.end.x)/2/ring.length;z+=(e.start.z+e.end.z)/2/ring.length}
+  for(const e of ring){
+    const s=flow(e),mx=(e.start.x+e.end.x)/2-x,mz=(e.start.z+e.end.z)/2-z
+    // Seen from above, clockwise with z to the south.
+    assert.ok((mx*e.dz-mz*e.dx)*s>0,'link '+e.id)
+  }
+  // An ordinary block of houses is not a circle.
+  assert.equal(flow(city.spawn(0).edge),0)
+})
+
+test('a bus line that meets a wrong way is left while there is another street, and nobody starts on such a piece',()=>{
+  const r=lab({march:false}),{graph}=r.traffic,buses=r.city.busNetwork
+  let turned=0,shut=0
+  for(const run of buses.runs)for(const e of run.segments){
+    if(!busWithFlow(e,graph.avenue))continue
+    if(trap(e,graph)){shut++;continue}
+    const next=nextBusSegment(e,graph,()=>0)
+    if(!next){assert.equal(e.next,undefined,'stands at '+e.edge.id+' on '+run.board.id);continue}
+    if(next!==e.next)turned++
+    // Still on the line: then there is a way on from there as well.
+    else assert.equal(trap(next,graph),false)
+  }
+  assert.ok(turned>20&&shut>0&&shut<turned*9,turned+' turn off, '+shut+' pieces are left out')
+})
+
+test('drivers never choose a street that only leads into blind alleys',()=>{
+  const {graph}=lab({march:false}).traffic
+  let seed=7
+  const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  for(const type of ['sedan','rickshaw','bike']){
+    let walks=0,ends=0
+    for(let k=0;k<160;k++){
+      const edge=city.segments[Math.floor(rng()*city.segments.length)]
+      if(!edge||edge.width<4.5)continue
+      const flow=graph.direction(edge)
+      let lane=graph.lane(edge,flow?flow<0:rng()<.5),next=graph.onward(lane,type,rng)
+      if(!next)continue                       // nobody is put on such a street
+      walks++
+      for(let i=0;i<120&&next;i++)next=graph.onward(next,type,rng)
+      if(!next)ends++
+    }
+    assert.ok(walks>60&&!ends,`${type}: ${ends} of ${walks} end somewhere`)
+  }
+})
+
+test('real traffic: nobody jumps, slides sideways or drives backwards round a corner, whatever they brake for',()=>{
+  const r=lab({quality:'High',march:false,t:60}),{traffic}=r
+  for(const u of [12,470]){
+    r.at(u,8.4);r.step()
+    let turns=0
+    for(let i=0;i<45*20;i++){
+      const was=traffic.drivers.filter(c=>c.active).map(c=>[c,c.pos.x,c.pos.z,c.yaw,c.backing>0])
+      // Somebody steps out now and then.
+      if(i%160===0)for(const c of traffic.drivers)if(c.active&&(c.id+i/160)%3===0)c.braked=1.2
+      r.step()
+      for(const [c,x,z,yaw,back] of was)if(c.active&&!back&&!(c.backing>0)){
+        const dx=c.pos.x-x,dz=c.pos.z-z,s=Math.sin(yaw),k=Math.cos(yaw),far=Math.hypot(dx,dz)
+        assert.ok(far<c.cruise*.05*2.4+.02,`${c.type} jumps ${far.toFixed(2)} m`)
+        assert.ok(-(dx*s+dz*k)>-.02,`${c.type} goes backwards`)
+        assert.ok(Math.abs(dx*k-dz*s)<.2,`${c.type} slides ${Math.abs(dx*k-dz*s).toFixed(2)} m sideways`)
+        if(Math.abs(Math.sin(c.yaw-yaw))>.02)turns++
+      }
+    }
+    assert.ok(turns>60,'corners: '+turns)
+  }
+})
+
+test('real traffic keeps moving round Raju and at Shahbag: no permanent knot, and nobody inside another',()=>{
+  const r=lab({quality:'High',march:false,t:60}),{traffic}=r
+  for(const u of [12,620]){
+    r.at(u,8.4);r.step()
+    let longest=0,still=0,n=0
+    for(let i=0;i<100*20;i++){
+      r.step()
+      const all=traffic.drivers.filter(c=>c.active)
+      for(const c of all){longest=Math.max(longest,c.stuck||0);if(i>400){n++;if(c.speed<.2)still++}}
+      if(i%10===0)for(let a=0;a<all.length;a++)for(let b=0;b<a;b++)
+        if(Math.abs(all[a].pos.x-all[b].pos.x)+Math.abs(all[a].pos.z-all[b].pos.z)<14)assert.ok(depth(all[a],all[b])<.55,`${all[a].type} in ${all[b].type}`)
+    }
+    assert.ok(longest<75,longest);assert.ok(still/n<.5,(still/n).toFixed(2))
+  }
 })
