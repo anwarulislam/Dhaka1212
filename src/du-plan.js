@@ -79,19 +79,42 @@ export const speakers=[
 ].map(s=>{const [u,v]=toPlot(s.x,s.z);return {...s,u,v}})
 export const horn={id:'horn',u:6.1,y:4.3,v:6.55,yaw:0}
 
-// Outside. The food stands on the pavement between the plot and the kerb of
-// the roundabout, west of the gate, clear of both seasonal fairs.
+// Outside. The corner between the two roads is paved from the gate to the
+// point where they meet, level with the city's footpaths. All of it is
+// measured from the map: `corner` has v and the inner edge of the footpath on
+// both sides, `forecourt` the kerb itself, and `tip` how far the paving goes
+// for every metre of u in front of the roundabout. The kerb is dropped across
+// the gate, so arriving visitors and rickshaws find no step.
 export const gate={u:0,v:33,half:6}
 export const kerb=43.7
+export const corner=[[42,-5,9.9],[39,-7.8,12.5],[36,-10.2,15.1],[33,-12.5,17.6],[30,-14.8,20.2],[27,-17.1,22.8],
+  [21,-21.8,27.9],[15,-26.4,33.1],[9,-31.1,38.4],[4.5,-34.6,46.3],[0,-38,51.5]]
+export const forecourt={from:33,to:42.6,y:.112,drop:6,west:[-15.6,-8.15],east:[20.85,12.65]}
+export const pavementAt=(u,v)=>v>forecourt.from&&Math.abs(u)>forecourt.drop?forecourt.y:0
+export const tip={from:-8,ends:[42.8,43.55,44.25,45,45.7,45.5,45.3,45.1,44.9,44.7,44.6,44.6,44.65,44.85,45.1,45.4,45.65,45.65,44.5,43.35]}
+export function cornerEdge(v){
+  let i=0
+  while(i<corner.length-2&&corner[i+1][0]>v)i++
+  const [a,p,q]=corner[i],[b,r,s]=corner[i+1],t=(v-a)/(b-a)
+  return [p+(r-p)*t,q+(s-q)*t]
+}
 export const boards=[
   {id:'gate',u:7.7,v:32.3,yaw:0,w:2.5,h:1.7,y:.75},
   {id:'foyer',hall:{x:-4.35,z:13.38},yaw:hall.yaw,w:2.5,h:1.7,y:1.05}
 ].map(b=>b.hall?{...b,u:toPlot(b.hall.x,b.hall.z)[0],v:toPlot(b.hall.x,b.hall.z)[1]}:b)
-export const cart={u:11.7,v:36.7,yaw:-Math.PI/2,l:1.75,w:.86,      // serves towards the gate
-  vendor:[12.75,36.7],queue:[[10.25,36.7],[9.7,37.62],[9.35,38.6],[9.6,39.6]],
-  stools:[[13.4,39.3],[12.3,39.9],[14.4,38.6],[14.7,39.9],[13.2,40.7]]}
-export const tong={u:-12.3,v:37,yaw:Math.PI/2,l:2.1,w:1.15,        // tea under a tin roof
-  vendor:[-13.35,37],stools:[[-9.4,35.6],[-8.6,36.6],[-8.9,37.8],[-10.1,38.4],[-10.9,34.9],[-9.9,34.3]]}
+// Both stalls stand with their back to a road and serve towards the gate.
+// The last stool of the tea circle and the fourth of the food are for the
+// player. +Z of a stall faces its customers.
+export const cart={u:14.2,v:35.6,yaw:-2.281,l:1.75,w:.86,
+  vendor:[14.94,36.24],queue:[[13.12,34.67],[12.32,34.26],[11.48,34.06],[10.62,34.1]],
+  circle:[10.6,37.5],stools:[[11.62,37.5],[10.9,38.47],[9.77,38.1],[9.77,36.9],[10.92,36.53]]}
+export const tong={u:-11.27,v:36.83,yaw:2.239,l:2.1,w:1.15,
+  vendor:[-11.95,37.37],circle:[-9.15,35.16],stools:[[-8.33,34.5],[-9.42,34.02],[-8.18,35.55],[-10.15,34.76],[-9,36.3],[-9.97,35.81]]}
+// Is a point inside a stall, with some room around it?
+export function inStall(plan,u,v,room=0){
+  const c=Math.cos(plan.yaw),s=Math.sin(plan.yaw),a=u-plan.u,b=v-plan.v
+  return Math.abs(a*c-b*s)<plan.l/2+room&&Math.abs(a*s+b*c)<plan.w/2+room
+}
 
 // Clearance a visitor keeps when the camera and other people are around.
 export const walker=.24

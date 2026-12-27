@@ -1,0 +1,94 @@
+// One person near the player who says one thing. Food stalls, the usher and
+// overheard adda all use this single voice, so nobody talks over anybody.
+// The caption stays for a reading time when the sound is off or missing.
+import {assetUrl} from './assets.js'
+import {captionLine} from './cinematic.js'
+
+const {min,max,hypot}=Math
+// Time to read a line, for lines that have no recording.
+export const reading=line=>min(7,max(1.7,.9+line.bn.length*.062))
+
+// The caption strip shared by every programme and passer-by of this module.
+let strip
+export function caption(name,bn,en){
+  if(typeof document==='undefined')return
+  if(!strip){
+    strip=document.createElement('div')
+    strip.className='voice-cue living-cue';strip.hidden=true
+    document.body.appendChild(strip)
+  }
+  const key=bn?name+'|'+bn:''
+  if(strip.key===key)return
+  strip.key=key;strip.hidden=!bn
+  if(!bn)return
+  strip.innerHTML='<b></b>'+captionLine(bn,en)
+  strip.firstChild.textContent=name
+}
+export const nameOf=(g,p)=>g.settings?.subtitle==='বাংলা'?p.who:p.name||p.who
+// An older system may be showing somebody's words at the same spot.
+export const captionBusy=()=>typeof document!=='undefined'&&!!document.querySelector('.voice-cue:not(.living-cue):not([hidden])')
+
+export function createLineVoice(g,folder){
+  const {mixer}=g
+  let media,graph,line=null,at=null,since=0,length=0,sound=false,waiting=[]
+  function build(){
+    const ctx=mixer?.ctx
+    if(graph||!ctx||typeof Audio==='undefined')return
+    media=new Audio();media.preload='auto'
+    media.addEventListener('error',()=>{sound=false})
+    const tone=ctx.createBiquadFilter(),pan=ctx.createStereoPanner(),gain=ctx.createGain()
+    tone.type='lowpass';tone.frequency.value=16000;gain.gain.value=0
+    ctx.createMediaElementSource(media).connect(tone).connect(pan).connect(gain).connect(mixer.bus)
+    graph={ctx,tone,pan,gain}
+  }
+  function level(){
+    if(!at)return 0
+    const dx=at.x-g.pos.x,dz=at.z-g.pos.z,d=hypot(dx,dz)
+    if(graph)graph.pan.pan.setTargetAtTime(max(-.7,min(.7,(dx*Math.cos(g.camYaw)-dz*Math.sin(g.camYaw))/max(d,2.2)*.75)),graph.ctx.currentTime,.08)
+    return max(0,1-d/(at.reach||15))**1.6
+  }
+  const show={
+    quiet:1,hush:1,
+    mix(opts,enabled){
+      if(!graph)return
+      const v=line&&sound&&enabled&&!opts.mute&&!document.hidden?level()*opts.voices/100:0
+      graph.gain.gain.setTargetAtTime(v,graph.ctx.currentTime,.06)
+      if(line&&sound&&enabled&&!document.hidden){if(media.paused&&!media.ended)media.play().catch(()=>{})}
+      else if(!media.paused)media.pause()
+    }
+  }
+  mixer?.shows?.add(show)
+  function begin(next){
+    line=next.line;at=next.at;since=0;length=line.seconds||reading(line)
+    build()
+    sound=!!graph&&!!line.seconds&&!line.silent
+    if(sound)media.src=assetUrl(folder+line.id+'.mp3')
+  }
+  return {
+    // `where` is {x,z,reach}. Several lines wait for each other.
+    say(next,where,{now=false}={}){
+      if(!next)return
+      if(now){waiting=[];line=null}
+      waiting.push({line:next,at:where})
+      if(waiting.length>12)waiting.shift()
+    },
+    update(dt){
+      if(!line){
+        if(waiting.length)begin(waiting.shift())
+        return
+      }
+      since+=dt
+      const near=level()
+      // Off when nobody could hear it, or when it has been said.
+      if(since>length+.25||near<=0&&since>.4){
+        if(near<=0)waiting=[]
+        line=null;at=null;caption('','','')
+        return
+      }
+      if(near>.1&&!captionBusy())caption(nameOf(g,line),line.bn,line.en)
+    },
+    stop(){waiting=[];if(line)caption('','','');line=at=null},
+    get speaking(){return line},get busy(){return !!line||waiting.length>0},
+    dispose(){this.stop();media?.pause();mixer?.shows?.delete(show)}
+  }
+}

@@ -9,7 +9,7 @@ import {audience,createPose} from './flashmob-moves.js'
 
 const looks=[[4,'claps'],[10,'claps'],[8,'cheers'],[3,'cheers'],[7,'films'],[11,'sits'],[6,'sits'],[11,'claps']]
 export const variants=looks.length
-const dyes=[0xf0b429,0xd63a4a,0x1f8f88,0xe8792f,0xf4e3b0,0xb63a78,0x3f7fae,0xf3efe2,0x7aa23c,0xf7c9d2,0x8a3b6e,0xd9b23f]
+export const dyes=[0xf0b429,0xd63a4a,0x1f8f88,0xe8792f,0xf4e3b0,0xb63a78,0x3f7fae,0xf3efe2,0x7aa23c,0xf7c9d2,0x8a3b6e,0xd9b23f]
 
 // Merge vertices that share a small cell and a material. Both poses use the
 // cells of the first, so the arms can still move between them.
@@ -50,12 +50,17 @@ export function thin(source,cell=.055){
 }
 export function bakeFan(k){
   const [body,kind]=looks[k]
+  return bakeBody(body,(p,open)=>audience[kind](p,open))
+}
+// Two poses of one student as a single thinned body. `pose(p,open)` fills the
+// resting pose first and the lively one second.
+export function bakeBody(body,shape,cell){
   const actor=createWalker(body,{campus:true}),mesh=actor.children[0],geo=mesh.geometry
   const pose=rigPose(actor),p=createPose(),v=new T.Vector3()
   const {position,color,surface,skinIndex}=geo.attributes,n=position.count
   const at=open=>{
     actor.userData.idle(0)
-    pose(audience[kind](p,open))
+    pose(shape(p,open))
     actor.updateMatrixWorld(true)
     mesh.skeleton.update()
     const out=new Float32Array(n*3)
@@ -73,13 +78,13 @@ export function bakeFan(k){
     fine[i]=joint===2||joint>=12&&joint!==13?1:0
     rgb[i*3]=color.getX(i);rgb[i*3+1]=color.getY(i);rgb[i*3+2]=color.getZ(i)
   }
-  const result=thin({a,b,color:rgb,tint,part,fine,index:geo.index.array})
+  const result=thin({a,b,color:rgb,tint,part,fine,index:geo.index.array},cell)
   actor.userData.disposeDye?.()
   mesh.skeleton.dispose()
   return result
 }
 let cloth
-function fanMaterial(){
+export function fanMaterial(){
   if(cloth)return cloth
   cloth=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide})
   cloth.onBeforeCompile=shader=>{

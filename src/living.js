@@ -10,9 +10,12 @@
 //   camera(cam,tilt,actor) take over the picture after the normal camera
 //   clears(person)      true hides a standing resident who is in the way
 //   help                the hint line under the map
-//   rows()              cards for the activity menu, see outings.js
+//   rows()              cards {id,name,info,tag} for the activity menu, see outings.js
 //   act(id)             a card was pressed. Return true when it was one of ours
+//   sees(x,z)           inside a hall: may the camera stand here? See game.js
 //   reset()             a new game or a loaded one
+// `g.living.sheet` opens a board, a menu or a panel, see living-sheet.js.
+import {createSheet} from './living-sheet.js'
 import {createTsc} from './tsc.js'
 import {createMarch} from './march.js'
 import {createElection} from './election.js'
@@ -27,22 +30,30 @@ const makers={tsc:createTsc,march:createMarch,election:createElection,bijoySaran
   july:createJulyMuseum,oldLanes:createOldLanes,gulshanBanani:createGulshanBanani,
   uttaraNikunja:createUttaraNikunja,arrivals:createArrivals}
 
-export function createLiving(g,scene,cam){
-  const parts=[]
+export function createLiving(g,scene,cam,panel=()=>{}){
+  const parts=[],sheet=createSheet(g,panel)
+  g.living={sheet}
   for(const [name,make] of Object.entries(makers)){
     const part=make(g,scene,cam)||{}
     part.name=name;parts.push(part);g[name]=part
   }
   const find=test=>{for(const p of parts){const v=test(p);if(v)return v}}
   return {
-    parts,
+    parts,sheet,
     prompt:()=>find(p=>p.prompt?.()),
     interact:()=>parts.find(p=>p.prompt?.())?.interact(),
     input:code=>!!find(p=>p.input?.(code)),
     blocked:(x,z)=>!!find(p=>p.blocked?.(x,z)),
+    sees(x,z){for(const p of parts){const v=p.sees?.(x,z);if(v!==undefined)return v}},
     clears:person=>!!find(p=>p.clears?.(person)),
     camera(...a){for(const p of parts)p.camera?.(...a)},
-    update(dt){for(const p of parts)p.update?.(dt)},
+    update(dt){
+      // The campus cycle starts on the first day this save sees it.
+      const book=g.ledger?.living
+      if(book&&!book.base&&g.clock)book.base=g.clock.ordinal
+      if(g.mixer)g.mixer.lightRoom=g.settings.quality==='Performance'
+      for(const p of parts)p.update?.(dt)
+    },
     reset(){for(const p of parts)p.reset?.()},
     rows:()=>parts.flatMap(p=>p.rows?.()||[]),
     act:id=>!!find(p=>p.act?.(id)),

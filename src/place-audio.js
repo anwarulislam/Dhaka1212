@@ -16,7 +16,7 @@ export function soundscape(mixer,game,enabled){
     game?.onFerry?'ghat':ambience(game?.landmarks?.current))
   const inside=game?.type==='sedan'||game?.type==='bus'
   const volume=next==='ambulance'?.22:inside?.23:.61
-  const level=volume*(mixer.areaSpeaking?.33:1)
+  const level=volume*(mixer.areaSpeaking?.33:1)*(mixer.hushed??1)
   if(mixer.layer&&mixer.layer.level!==level){
     mixer.layer.gain.gain.setTargetAtTime(level,mixer.ctx.currentTime,.18)
     mixer.layer.level=level

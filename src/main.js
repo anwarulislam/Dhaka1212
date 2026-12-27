@@ -192,6 +192,7 @@ function panel(name){
   if(dialog==='phone')game?.alap?.dismiss()
   if(dialog==='scanner'&&name!==dialog)game.scanner.dismiss()
   if(dialog==='dining'&&name!==dialog)game.dining.dismiss()
+  if(dialog==='living'&&name!==dialog)game.living.sheet.dismiss()
   if(dialog==='activities'&&name!=='activities'&&game?.outings?.companion)game.stopPlaceVoice?.()
   game?.clearKeys()
   dialog=name
@@ -201,6 +202,7 @@ function panel(name){
   if(!name)return
   if(name==='scanner')return game.scanner.render(sheet)
   if(name==='dining')return game.dining.render(sheet)
+  if(name==='living')return game.living.sheet.render(sheet)
   let body='',title=name,wide=false
   if(name==='phone'&&game?.alap)return game.alap.render(sheet,()=>panel(''))
   if(name==='activities'&&game?.outings){
@@ -255,6 +257,7 @@ window.addEventListener('keydown',e=>{
   if(dialog){
     if(dialog==='scanner'&&game.scanner.input(e)){e.preventDefault();return}
     if(dialog==='dining'&&game.dining.menuKey(e)){e.preventDefault();return}
+    if(dialog==='living'&&game.living.sheet.key(e)){e.preventDefault();return}
     if(['INPUT','TEXTAREA'].includes(e.target.tagName)&&code!=='Escape')return
     if(dialog==='activities'&&!e.repeat&&game.outings.input(e)){e.preventDefault();return}
     if(dialog==='phone'&&code==='Escape'&&game?.alap?.back())return

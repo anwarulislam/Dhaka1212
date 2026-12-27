@@ -4,6 +4,7 @@
 import {publicSites} from './landmark-du-public.js'
 import {lectureHall,cafeteria} from './landmark-rooms.js'
 import {auditorium} from './tsc-hall.js'
+import {cornerEdge,forecourt,tip} from './du-plan.js'
 const pi=Math.PI, sides=[-1,1]
 const brick=0xb65336, terracotta=0x963b28,clay=0xcc7953,stone=0xe0cdb9,ivory=0xffedcf
 const charcoal=0x25292b, bronze=0x65492d,steel=0x535351,glass=0x293738,paving=0xb8a28c,shade=0x62392b
@@ -276,10 +277,32 @@ function curzonTower(b){
 
 // Student Centre, with the entrance block on the north and the long axis
 // of the vaulted auditorium perpendicular to the arcade across the lawn.
+// The corner between the two roads: paved in front of the gate, level with
+// the footpaths except for the drive, and green beside the front lawn.
+function corner(b){
+  const {from,to,y,drop,west,east}=forecourt,n=8,step=(to-from)/n,tint=[0xa7937f,0xa08c79]
+  for(let i=0;i<n;i++){
+    const v=from+step*(i+.5),t=(i+1)/n,a=west[0]+(west[1]-west[0])*t,c=east[0]+(east[1]-east[0])*t
+    for(const [p,q] of [[a,-drop],[drop,c]]){
+      b.box((p+q)/2,y-.1,v,q-p,.1,step+.004,tint[i%2],'tile');b.floor((p+q)/2,y,v,q-p,step)
+    }
+  }
+  b.box(0,-.06,(from+to)/2,drop*2,.1,to-from+.01,paving,'tile')
+  for(const [i,end] of tip.ends.entries()){
+    const u=tip.from+i+.5,d=end-to-.03,low=Math.abs(u)<drop
+    b.box(u,low?-.06:y-.1,to+d/2,1.004,.1,d,low?paving:tint[0],'tile')
+    if(!low)b.floor(u,y,to+d/2,1,d)
+  }
+  for(let v=-.5;v<from;v+=2){
+    const [a,c]=cornerEdge(v+1),depth=Math.min(2,from-v)
+    for(const [p,q] of v<4?[[a-.8,-34],[34,c+.8]]:[[a-.8,-13.9],[13.9,c+.8]])if(q-p>.3)b.box((p+q)/2,-.06,v+depth/2,q-p,.075,depth+.004,0x799349,'grass')
+  }
+}
 function tsc(b){
+  corner(b)
   lawn(b,0,-36,93,70)
-  lawn(b,0,18,28,29)
-  path(b,0,14,12,50)
+  lawn(b,0,18.25,28,29.5)
+  path(b,0,11,12,44)
   path(b,0,9,68,5.4)
   path(b,0,-9,77,5)
   path(b,-31,-34,4,53)

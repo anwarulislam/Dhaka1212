@@ -13,7 +13,7 @@ export function readLiving(raw){
     talk:null,heard:{},votes:{},enacted:null,  // programme cursor, library, election
     march:{day:int(raw.march?.day),walked:int(raw.march?.walked,1e6),joined:int(raw.march?.joined,9999)},
     visits:{},treats:int(raw.treats,9999)}
-  if(id(raw.talk?.id))state.talk={id:raw.talk.id,at:int(raw.talk.at,7200),day:int(raw.talk.day),minute:int(raw.talk.minute,1439)}
+  if(id(raw.talk?.id))state.talk={id:raw.talk.id,at:int(raw.talk.at,7200),day:int(raw.talk.day),minute:int(raw.talk.minute,1439),mode:int(raw.talk.mode,7)}
   for(const [k,v] of pairs(raw.heard,60))state.heard[k]=int(v)
   for(const [k,v] of pairs(raw.votes,24))if(id(v))state.votes[k]=v
   if(id(raw.enacted?.id))state.enacted={id:raw.enacted.id,day:int(raw.enacted.day)}

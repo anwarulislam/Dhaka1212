@@ -137,7 +137,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     g.flight=createFlight(g,scene,cam)
     g.dining=createDining(g,scene,actors,cam,panel)
     g.flashmob=createFlashmob(g,scene,cam)
-    g.living=createLiving(g,scene,cam)
+    g.living=createLiving(g,scene,cam,panel)
     const system=(name,get)=>({name,prompt:()=>get()?.prompt?.(),interact:()=>get().interact()})
     // Named people come before places. A resident only claims E within a
     // couple of steps, so counters and stops beside them stay reachable.
@@ -200,7 +200,12 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
   canvas.onlostpointercapture=()=>drag=false
   canvas.oncontextmenu=e=>e.preventDefault()
   const first=()=>settings.camera==='First person'&&!g.takeover.busy&&!g.roofHop?.active&&!g.seat
-  const floorAt=(x,z)=>g.transit?.platformHeight??g.landmarks?.height(x,z)??(g.city?.surface(x,z,0)?0:g.city?.surface(x,z,2.44)?.13:null)
+  // The footpath of a street also counts where it crosses the grounds of a
+  // landmark, which know only their own floors.
+  const floorAt=(x,z)=>{
+    const y=g.transit?.platformHeight??g.landmarks?.height(x,z)
+    return y||y===null?y:g.city?.surface(x,z,0)?0:g.city?.surface(x,z,2.44)?.13:y??null
+  }
   const storyFloor=p=>{
     const near=closest(p)
     return Math.max(Math.abs(near.x-p.x),Math.abs(near.z-p.z))>8?.133:0
@@ -470,6 +475,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     }
     if(g.seat){
       if(g.dining?.seated)return g.dining.input(code)
+      if(g.seat.living&&g.living.input(code))return
       if(['KeyY','KeyE','KeyW','KeyS','KeyA','KeyD','KeyG','KeyR'].includes(code))g.outings.stand()
       if(code!=='KeyG')return
     }
@@ -746,7 +752,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     if(hood){
       distance=slow?-.19:-g.body.l*.46;height=slow?1.59:bus?2.74:van?1.85:twoWheels?1.55:1.62
     }else{
-      const free=d=>g.roofHop?.active?true:metro?walkable(p.x+dx*d,p.z+dz*d):accessible(p.x+dx*d,p.z+dz*d,9.95)
+      const free=d=>g.roofHop?.active?true:metro?g.living?.sees(p.x+dx*d,p.z+dz*d)??walkable(p.x+dx*d,p.z+dz*d):accessible(p.x+dx*d,p.z+dz*d,9.95)
       if(slow&&metro&&(g.transit?.onPlatform||g.landmarks.find(p.x,p.z))){
         for(let u=.32;u<distance;u+=.17)if(!free(u)){distance=Math.max(.36,u-.15);height=Math.min(height,1.59+distance*.18);break}
       }else while(distance>1.18&&!free(distance)){distance-=.24;height+=.027}

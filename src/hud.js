@@ -184,6 +184,7 @@ export function createHud(g,scene,camera,panel){
     const visiblePrompt=prompt&&prompt[0]!=='F'&&!prompt[1].startsWith('Enter ')
     html('prompt',visiblePrompt?'<kbd>'+prompt[0]+'</kbd>'+prompt[1]:'')
     $('prompt').classList.toggle('tap-interact',!!(g.city&&visiblePrompt&&prompt[0]==='E'))
+    $('hud').toggleAttribute('data-seated',!!g.seat?.living)
     if(!intro&&!g.traffic?.patrol?.detained&&g.canHit&&foot&&!g.viewfinder&&(!prompt||prompt[0]==='F'))html('prompt','<kbd>J</kbd> Punch &nbsp; <kbd>K</kbd> Block')
     const actions=g.rally?.run?.phase==='race'&&!foot?'<kbd>W A S D</kbd> Drive <kbd>Shift</kbd> Boost <kbd>E</kbd> Focus <kbd>R</kbd> Recover':foot?'<kbd>W A S D</kbd> Walk <kbd>Shift</kbd> Sprint <kbd>J</kbd> Punch <kbd>K</kbd> Block':'<kbd>W A S D</kbd> Drive <kbd>Space</kbd> Brake'+(g.city?' <kbd>H</kbd> '+(g.type==='rickshaw'?'Bell':'Horn'):'')
     if(intro){

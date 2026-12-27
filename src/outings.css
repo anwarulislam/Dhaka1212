@@ -38,6 +38,9 @@
 .conversation .out-head,.conversation output:not(:empty),.conversation .out-list button,.conversation footer{background:var(--underlay);padding:.54em .8em;text-shadow:inherit}
 .conversation .out-list button:hover{border-color:var(--dialogue-gold)}
 .conversation .out-list button span,.conversation footer span{color:#fff7df}
+/* Halls, stalls and the march: their words sit where the E hint would be. */
+body:has(.living-cue:not([hidden])) #hud #prompt{bottom:31%}
+@media(pointer:fine){#hud[data-seated] #prompt{display:none}}
 body:has(#panel:not([hidden]) .conversation) .voice-cue{left:3vw;transform:none;width:43vw;bottom:6%}
 @media(max-width:750px) and (orientation:portrait){
   .voice-cue{width:90vw;max-width:90vw;bottom:32%;font-size:14px}
