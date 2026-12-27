@@ -1,4 +1,4 @@
-import test from 'node:test'
+import test,{beforeEach} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {ahead,complete,rush,underway,waiting,work} from '../src/build-ahead.js'
@@ -9,8 +9,11 @@ import {installPortrait} from '../src/portrait-art.js'
 import {portraitPacks} from '../src/portrait-packs.js'
 
 const pen=new Proxy({},{get:(o,k)=>k in o?o[k]:/^create/.test(k)?()=>({addColorStop(){}}):()=>{},set:(o,k,v)=>(o[k]=v,true)})
-// Frames are being drawn, but no time is left in them: one step each.
-const tick=()=>work(0,0)
+// One build step per simulated frame. A long pause on a busy host must
+// not trigger the idle fallback between steps or strand work in the queue.
+let now=0
+beforeEach(t=>{t.mock.method(performance,'now',()=>now)})
+const tick=()=>{now+=1000/60;work(0,0)}
 const canvas=t=>{globalThis.document={createElement:()=>({getContext:()=>pen})};t.after(()=>{delete globalThis.document})}
 const arrays=geo=>[...Object.values(geo.attributes),geo.index,...Object.values(geo.morphAttributes).flat()].map(a=>a.array)
 function until(ready,limit=400){
@@ -38,6 +41,8 @@ test('work advances the pressing job first, finishes on demand and forgets what 
   ahead('broken',function*(){yield;throw Error('no such mesh')})
   tick();assert.throws(tick,/no such mesh/);assert.equal(waiting(),0)
   assert.equal(complete((function*(){yield;return 9})()),9)
+  now+=251
+  assert.equal(underway(),false,'a real gap between frames enables immediate builds')
 })
 
 test('a close body made in slices is byte for byte the one made at once',()=>{
@@ -126,12 +131,6 @@ test('art that lands on the street replaces a body in slices and frees the old o
 
 test('builds that take turns in any order, with others made in between, stay exact',async t=>{
   canvas(t)
-  // The two module instances have separate mesh caches but share the queue.
-  // A slow host can trip underway()'s idle cutoff between ticks and leave
-  // the first cache's jobs for the reference build. Use simulated frame time.
-  let now=0
-  t.mock.method(performance,'now',()=>now)
-  const frame=()=>{now+=1000/60;tick()}
   const fresh=await Promise.all(['vehicles','streetlife-people'].map(f=>import('../src/'+f+'.js?turns')))
   const plain=await Promise.all(['vehicles','streetlife-people'].map(f=>import('../src/'+f+'.js?plain')))
   const types=['cng','bus','bike','sedan','police','rickshaw','ambulance'],ids=[3,5,7,9,12]
@@ -139,12 +138,12 @@ test('builds that take turns in any order, with others made in between, stay exa
   const pick=n=>(seed=Math.imul(seed,1664525)+1013904223>>>0)%n
   const walkers=ids.map(id=>fresh[1].createWalker(id))
   let asks=[...types.map(type=>[type,urgent=>fresh[0].prepareVehicle(type,urgent)]),...walkers.map((w,i)=>['person '+ids[i],urgent=>w.userData.prepare(urgent)])]
-  frame()
+  tick()
   for(let frames=0;asks.length;frames++){
     assert.ok(frames<4000)
     const turn=pick(asks.length)
     asks=asks.filter(([,ask],i)=>!ask(i===turn))
-    frame()
+    tick()
     // Somebody else is needed at once, right in the middle of it all.
     if(frames===40)fresh[0].createVehicle('sedan',0x2a597d,true)
     if(frames===90)walkers[2].userData.detail(true)

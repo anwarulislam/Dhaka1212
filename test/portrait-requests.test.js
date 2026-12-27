@@ -12,7 +12,9 @@ test('a passer-by prepared on the way costs no download until they are close',as
   globalThis.fetch=async url=>{asked.push(/([\w-]+)\.bin/.exec(url)[1]);return {ok:false,status:503}}
   t.after(()=>{globalThis.fetch=fetch;delete globalThis.document})
   wakePortraits()
-  const tick=()=>work(0,0),walker=createWalker(5),{prepare,detail}=walker.userData
+  let now=0
+  t.mock.method(performance,'now',()=>now)
+  const tick=()=>{now+=1000/60;work(0,0)},walker=createWalker(5),{prepare,detail}=walker.userData
   tick()
   assert.equal(prepare(),false)
   await portraitsReady()
