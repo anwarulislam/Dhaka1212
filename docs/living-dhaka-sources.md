@@ -374,7 +374,7 @@ How the houses, signs, plants and vehicles of the districts are drawn, with 48 l
 | [BSS: Students fulfill dream with visit to Jatiya Sangsad](https://www.bssnews.net/others/399806) · direct | 25 Jun 2026 | the Visitor Branch of the Parliament Secretariat shows a group of 43 teachers and pupils round: both plazas, Crescent Lake, library, chamber and a sitting | High for the branch and the tour |
 | Photographs on Wikimedia Commons, category "National Parliament Building of Bangladesh" · direct | several years | openings, bands, bridges and trees, read by eye. None is in the project | Medium |
 
-The main building is for authorised people only, so the game lets nobody in. **Ours:** the table of the Visitors Branch, the walk with a group and its hours. The official visiting page could not be opened because of a certificate error.
+The main building is for authorised people only, so the game lets nobody in. **Ours:** the table of the Visitor Branch, the walk with a group and its hours. The official visiting page could not be opened because of a certificate error.
 
 ### July Mass Uprising Memorial Museum (former Ganabhaban)
 
@@ -406,6 +406,8 @@ Open to visitors since **6 August 2026**. The calendar of the game starts in Apr
 | 3 August, Central Shaheed Minar, one demand | [Prothom Alo English](https://en.prothomalo.com/bangladesh/rd12isd6ni) · direct | High |
 | 4 to 8 August 2024 | [EU Agency for Asylum](https://www.euaa.europa.eu/coi/bangladesh/2025/country-focus/annex-1-timeline-protests-july-august-2024/4-5-august-2024-last-days-protests-hasina-flees-country), OHCHR paragraph 53, Prothom Alo 8 Aug 2024 · direct | High |
 | Number of the dead: official lists between 834 and 844, OHCHR up to 1,400 between 1 July and 15 August | [Prothom Alo, 18 Jul 2026](https://www.prothomalo.com/bangladesh/xu1zu3gdkv), OHCHR 12 Feb 2025 · direct | High that both numbers were published |
+
+**How the UN report was read.** The report of the UN human rights office of 12 February 2025 could not be opened (refused, not found, expired certificate). Its totals come from the UN press release, its paragraph numbers from the timeline of the EU Agency for Asylum. The panels say so.
 
 **Ours:** porch, windows and all inner walls; the pictures in most rooms, which say so on the mark or through the guide; one ticket for the day instead of a slot of two hours; the exact places of pond, cells and memorial. The only names in the texts are Abu Sayed, reported by OHCHR, and the architects. Nobody in the museum stands for a real person.
 
@@ -465,4 +467,21 @@ Read on 27 December 2026, facts only.
 
 ### Airport
 
-*Empty.*
+| Source | Published | What it is used for | Confidence |
+| --- | --- | --- | --- |
+| [JICA: Terminal 3](https://www.jica.go.jp/english/information/press/2026/20261217_11.html) · direct | 17 Dec 2026 | Partial opening on 16 Dec 2026, four flights a day at first | High |
+| [UNB](https://unb.com.bd/category/Bangladesh/dhaka-airports-third-terminal-begins-partial-operations/202970) · direct | 16 Dec 2026 | The same, two arrivals and two departures | High |
+| [Financial Express](https://thefinancialexpress.com.bd/national/two-biman-flights-bring-388-arrivals-to-shahjalal-airports-newly-opened-third-terminal) · direct | 17 Dec 2026 | Arrivals from Bangkok and Singapore in the early evening | High |
+| [HSIA: FAQ](https://www.hsia.gov.bd/faq-us) · direct | undated | Two exits after customs, Canopy 1 and Canopy 2; trolleys, help desks, taxi counters | High |
+| [HSIA: guidelines for visitors](https://www.hsia.gov.bd/hsia-notice/new-guidelines-for-airport-passengers-and-visitors-6) · direct | 10 Aug 2025 | At most two visitors for a passenger, at most two minutes for a car | High |
+| [Dhaka Tribune](https://www.dhakatribune.com/bangladesh/415390/hsia-canopies-still-mired-in-chaos-two-years-on) · direct | 17 Jul 2026 | How crowded the canopies really are | High |
+| [HSIA: shuttle bus](https://www.hsia.gov.bd/our-services/shuttle-bus-51) and [BSS](https://www.bssnews.net/others/403660) · direct | 8 Jul 2026 | Free shuttle to the railway station | High |
+| [BSS](https://www.bssnews.net/news-flash/223386) · direct | 14 Nov 2024 | Waiting lounge in the car park | High |
+| [Bangla Tribune](https://www.banglatribune.com/law-and-crime/969275/) · direct | 18 Sep 2026 | CNGs may only drop off, and wait along the exit road | High |
+| Newspaper reports on winter fog · extract | 27 Dec 2025, 2 Jan 2026 | Night and morning flights sent to Chattogram, Kolkata and Bangkok | Medium |
+
+**Invented:** airlines, flight numbers, times other than the two at Terminal 3, all passengers and what they say, the numbers of the
+bays, the places of counters, kiosk and benches, the arrangement at the exit of Terminal 3, the exact place of the CNG rank.
+
+**Map difference:** the real Terminal 3 is larger and lies further north-east (about x 860–1420, z −9590 to −9000) than the plot in the
+game (1115, −9240, 380 × 190 m). The site was not moved.

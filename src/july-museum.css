@@ -1,0 +1,21 @@
+/* Reading a panel in the museum, or a card at the visitors' desk. The words
+   come first: large, calm and scrollable with a thumb. */
+#panel:has(.civic){background:linear-gradient(#0b0f10f2,#0b0f10fa)}
+.sheet.civic{width:min(94vw,44rem);--sea:#d9c7a0}
+.civic h2{font-size:clamp(1.7rem,4.6vw,2.9rem);line-height:1.16}
+.civic .out-head{border-bottom:1px solid #ffffff24;padding-bottom:.7em;margin-bottom:1em}
+.civic-read{max-height:none;margin:0 0 1.1em}
+.civic-read p{font-size:clamp(1.12rem,2.1vw,1.34rem);line-height:1.62;color:#f2ede1;margin:.2em 0 .7em;max-width:36em}
+.civic-read p[lang=bn]{line-height:1.74}
+.civic-read p.second{font-size:clamp(.98rem,1.7vw,1.08rem);color:#c3c0b5}
+.civic-read time{display:block;font:700 1.1rem var(--head);letter-spacing:.04em;color:#d9c7a0;margin-bottom:.5em}
+.civic-read cite{display:block;font-style:normal;font-size:.86rem;line-height:1.45;color:#97a09d;border-left:2px solid #d9c7a055;padding-left:.8em;margin-top:1em}
+.civic-read .kind{display:inline-block;font-size:.78rem;color:#0f1516;background:#d9c7a0;border-radius:.2em;padding:.14em .55em;margin-bottom:.7em}
+.civic .out-list button strong{font-weight:600}
+@media (max-width:700px),(max-height:520px){
+  .sheet.civic{width:96vw}
+  .civic-read p{font-size:max(17px,1.14rem)}
+  .civic-read p.second{font-size:max(15px,.98rem)}
+  .civic-read cite,.civic-read .kind{font-size:max(12.5px,.8rem)}
+  .civic .out-list button{min-height:46px}
+}

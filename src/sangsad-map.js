@@ -73,6 +73,11 @@ export const kerbside=[[out(from,0),out(lawn[1],0),...kerbs[0]],[out(from,0),...
 export const shore=[[353.2,-278.7],[350.1,-277],[120.3,-277.7],[119.1,-286.8],[3.6,-286.7],[-118.8,-287.3],[-119.6,-277.3],[-333.3,-278.7]]
 export const promenade=[[489,-274.5],[489,-277.8],[354,-277.8],[352,-279.5],[121.5,-279.5],[120.4,-288],[-120,-288.5],[-121,-279.5],[-332.5,-279.5],[-332.5,-274.5]]
 export const farShore=[[-261.4,-309.6],[-161.3,-329.1],[-80.3,-338.1],[-4.8,-340.7],[93.2,-336.2],[183.5,-324.4],[255.6,-310.2],[353.7,-283.7]]
+// The park itself. The city paints lawns with the photo of its asphalt, which
+// makes them nearly black, so this one gets the grass of the grounds. In the
+// west it runs on under the bank of the canal, which the museum draws.
+export const park=[[-262.4,-308.6],[-347.2,-287],[-348.4,-317],[-345.4,-656],[480.7,-651.1],[487.1,-434.8],[485.4,-402.8],[487.6,-277.3],
+  [355,-277.3],[353,-282.4],[255.4,-309],[183.3,-323.2],[93.1,-335],[-4.8,-339.5],[-80.2,-336.9],[-161.1,-327.9],[-261.2,-308.4]]
 // The city draws its footpath street by street, with slits and open corners
 // where two of them meet. A little lower than the road the paving runs on under
 // both, in strips along such an edge.

@@ -4,7 +4,7 @@ import * as T from 'three'
 import {mason,straight,mortar,outline} from './sangsad-mason.js'
 import {leafGeometry,leafMaterial} from './landmark-leaves.js'
 import {trackDistance} from './metro-corridor.js'
-import {lake,drives,gates,front,back,sides,lawn,strip,plaza,inner,corner,flank,kerbs,kerbside,skirts,yard,quarter,shore,farShore,promenade,fields,hostels,shut,inside,edgeDistance,toWorld} from './sangsad-map.js'
+import {lake,drives,gates,front,back,sides,lawn,strip,plaza,inner,corner,flank,kerbs,kerbside,skirts,yard,quarter,shore,farShore,promenade,park,fields,hostels,shut,inside,edgeDistance,toWorld} from './sangsad-map.js'
 
 // The city's air is thick so that streets can stream. A building 135 m wide on
 // an open lawn is seen from much further, so all of the precinct uses less.
@@ -23,7 +23,7 @@ export function* ground(){
   yield
   for(const p of kerbside)m.sheet(p,.015,'paving',tile)
   for(const line of kerbs)for(const p of skirts(line,paved))m.sheet(p,-.035,'paving',tile)
-  m.sheet(quarter,-.045,'grass',0x5b6b39);m.sheet(promenade,-.035,'paving',tile)
+  m.sheet(quarter,-.045,'grass',0x5b6b39);m.sheet(promenade,-.035,'paving',tile);m.sheet(park,-.0475,'grass',0x5b6b39)
   // Drives over the lawn. Each piece ends square, so corners need a patch.
   for(const [k,{w,line,low}] of drives.entries())for(let i=1;i<line.length;i++){
     const [a,b]=line[i-1],[p,q]=line[i],l=Math.hypot(p-a,q-b),x=(q-b)/l*w/2,z=-(p-a)/l*w/2,y=low?-.024+k*.001:.03+k*.004,edge=low?.02:.1
@@ -87,15 +87,18 @@ export function planting(){
   const railway=(x,z)=>{const p=toWorld(x,z);return trackDistance(p.x,p.z,10)<10}
   const dry=([x,z])=>inside(yard,x,z)&&edgeDistance(yard,x,z)>2.9&&!(inside(lake,x,z)||edgeDistance(lake,x,z)<3)&&!built(x,z)&&!(x>380&&railway(x,z))
   // Outside, along the road to the west gate and the lane beside the fence. Then
-  // across Lake Road, by the crescent lake and in a row along its far shore.
-  const park=farShore.slice(1).flatMap(([p,q],i)=>{
+  // across Lake Road, by the crescent lake, in a row along its far shore, and
+  // two loose rows behind that, so that the park closes the view over the water.
+  const along=(deep,step,loose=0)=>farShore.slice(1).flatMap(([p,q],i)=>{
     const [a,b]=farShore[i],l=Math.hypot(p-a,q-b)
-    return between(8,l-8,17).map(t=>[a+(p-a)*t/l+(q-b)/l*5,b+(q-b)*t/l-(p-a)/l*5])
+    return between(8,l-8,step).map((t,k)=>{const d=deep+loose*wobble(i*9+k,61),s=(t+loose*wobble(i*9+k,67))/l;return [a+(p-a)*s+(q-b)/l*d,b+(q-b)*s-(p-a)/l*d]})
   })
+  const row=[...along(5,17),...[...along(27,21,4),...along(49,23,5)].filter(([x])=>Math.abs(x-4)>13)]
   const beside=[...between(-578,-506,12).map(x=>[x,125]),...between(-576,-550,13).map(x=>[x,141.4]),...between(-236,106,19).map(z=>[-500.6,z]),
-    ...[-108,-79,-50,50,79,108].map(x=>[x,-283.2]),...park]
-    .map(([x,z],i)=>[x+wobble(i,51),z+wobble(i,53),9.2+2*wobble(i,59),0])
-  // The last number marks a tree behind the hedge, where nobody can walk into it.
+    ...[-108,-79,-50,50,79,108].map(x=>[x,-283.2]),...row]
+    .map(([x,z],i)=>[x+wobble(i,51),z+wobble(i,53),9.2+2*wobble(i,59),z<back?2:0])
+  // The last number is 1 behind the hedge, where nobody can walk into a tree, and
+  // 2 north of Lake Road.
   return {palms:palms.filter(dry),trees:[...trees.filter(dry).map(([x,z,h])=>[x,z,h,z<inner?1:0]),...beside]}
 }
 // Keep trunks off the drives, the plazas and the hostels.
@@ -218,9 +221,14 @@ export function grove(quality,plants=planting()){
     return mesh
   }
   // Performance leaves some out, but none that still has a trunk to walk into.
-  const tall=low?trees.filter((t,i)=>!t[3]||i%2):trees
+  const tall=low?trees.filter((t,i)=>t[3]!==1||i%2):trees
   put(palms,stem.geometry(),mortar(haze),null,1);put(palms,frond(low?20:34),fronds,null,1)
-  put(tall,bole.geometry(),mortar(haze),null,2);put(tall,crown(bunches),foliage,[0x5f8a45,0x6d9549,0x587f3f,0x7b9a50,0x638c4c,0x537a3c],2)
+  // The trees by the crescent lake are meshes of their own, in two halves, which
+  // are skipped whenever the camera looks elsewhere or stands far off.
+  const wood=bole.geometry(),leaves=crown(bunches)
+  for(const part of [tall.filter(t=>t[3]!==2),tall.filter(t=>t[3]===2&&t[0]<4),tall.filter(t=>t[3]===2&&t[0]>=4)])if(part.length){
+    put(part,wood,mortar(haze),null,2);put(part,leaves,foliage,[0x5f8a45,0x6d9549,0x587f3f,0x7b9a50,0x638c4c,0x537a3c],2)
+  }
   return node
 }
 

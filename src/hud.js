@@ -53,6 +53,9 @@ export function createHud(g,scene,camera,panel){
     html('hints','<kbd>W</kbd> Run <kbd>A D</kbd> Dodge <kbd>Space</kbd> Jump')
     html('prompt','');html('dialogue','')
   }
+  // One plot of the Parliament also carries the road beside it. While somebody
+  // is on the grounds, the plot says what it is shown as.
+  const place=()=>g.landmarks?.current?.shownAs||g.landmarks?.current
   function hud(dt){
     g.talkTime-=dt;g.bannerTime-=dt;g.alertTime-=dt
     if(g.bannerTime<=0)html('banner','')
@@ -108,7 +111,7 @@ export function createHud(g,scene,camera,panel){
     }
     markerUpdate()
     if(miniTime<=0){(g.city?cityMini:drawMini)($('mini'),g);miniTime=.095}
-    html('district',g.landmarks?.current?.name||(g.onBoat?'Buriganga':g.city?areaName(g.pos.x,g.pos.z)||g.city.district(g.pos):district(g.pos)))
+    html('district',place()?.name||(g.onBoat?'Buriganga':g.city?areaName(g.pos.x,g.pos.z)||g.city.district(g.pos):district(g.pos)))
     const speed=Math.abs(g.speed)*3.6
     if(!flying)html('speed',g.type==='foot'?'<span>On foot</span>':'<strong>'+Math.round(speed).toString().padStart(2,'0')+'</strong><div><b style="width:'+Math.min(100,speed/1.17)+'%"></b></div>'+(g.onBoat||flying||g.type==='cycle'||g.type==='rickshaw'?'':(g.motion.gear||'R')+' &nbsp; / &nbsp; ')+g.type+' &nbsp; <span>KM/H</span>')
     if(flying)html('speed','<strong>'+Math.round(speed)+'</strong><span>KM/H · '+g.type+'</span>')
@@ -129,7 +132,7 @@ export function createHud(g,scene,camera,panel){
         objective=''
       }
       if(!g.waypoint&&!g.delivery){
-        const site=g.landmarks?.current
+        const site=place()
         sub=g.clock.label+' · '+g.clock.stamp+' · '+(g.clock.festival||g.clock.season)
         if(site)title=site.name
         objective=site?site.bn:'M for flights, bicycle hire & dining'
