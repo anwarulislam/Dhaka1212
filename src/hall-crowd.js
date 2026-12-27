@@ -5,6 +5,7 @@
 import * as T from 'three'
 import {createDancer,releaseDancer} from './flashmob-dancer.js'
 import {bakeBody,dyes,fanMaterial} from './flashmob-crowd.js'
+import {prepareBody} from './streetlife-people.js'
 import {createPose,listeners,listensOnStage,mixPose,sit,speaks,stand} from './hall-poses.js'
 import {hall,rowZ,seatById,seating,seats,stage} from './du-plan.js'
 
@@ -250,3 +251,5 @@ export function wayOut(seat){
 }
 export const wayIn=seat=>[...wayOut(seat)].reverse().slice(1)
 export {rowZ,seating}
+// True once the body of this look can be created without a wait.
+export const bodyReady=look=>prepareBody(look[0],true,true)
