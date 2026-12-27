@@ -195,7 +195,8 @@ export function createPlayer(mixer,{folder='audio/tsc/',where}){
     get failed(){return failed.size>0},
     get clip(){return decks?.[active].clip||null},
     get time(){return decks?.[active].media.currentTime??null},
-    release(){level=0;unload();for(const e of loops.values()){e.media.pause();e.media.removeAttribute('src')}loops.clear()},
+    // The city must not stay hushed when the listener is suddenly elsewhere.
+    release(){level=0;quiet=hush=1;unload();for(const e of loops.values()){e.media.pause();e.media.removeAttribute('src')}loops.clear()},
     dispose(){this.release();mixer?.shows?.delete(show)}
   }
 }

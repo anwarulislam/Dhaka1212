@@ -19,6 +19,7 @@
 // `g.living.sheet` opens a board, a menu or a panel, see living-sheet.js.
 import {createSheet} from './living-sheet.js'
 import {createLamps} from './living-lamps.js'
+import {createFooting} from './make-room.js'
 import {createTsc} from './tsc.js'
 import {createMarch} from './march.js'
 import {createElection} from './election.js'
@@ -36,8 +37,8 @@ const makers={tsc:createTsc,march:createMarch,election:createElection,bijoySaran
   pierArt:createPierArt,campusSouth:createCampusSouth,campusWest:createCampusWest,july:createJulyMuseum,oldLanes:createOldLanes,gulshanBanani:createGulshanBanani,
   uttaraNikunja:createUttaraNikunja,arrivals:createArrivals}
 
-export function createLiving(g,scene,cam,panel=()=>{}){
-  const parts=[],sheet=createSheet(g,panel),lamps=createLamps(scene)
+export function createLiving(g,scene,cam,panel=()=>{},walkable){
+  const parts=[],sheet=createSheet(g,panel),lamps=createLamps(scene),feet=createFooting(g,parts,walkable)
   g.living={sheet}
   for(const [name,make] of Object.entries(makers)){
     const part=make(g,scene,cam)||{}
@@ -49,7 +50,7 @@ export function createLiving(g,scene,cam,panel=()=>{}){
     prompt:()=>find(p=>p.prompt?.()),
     interact:()=>parts.find(p=>p.prompt?.())?.interact(),
     input:code=>!!find(p=>p.input?.(code)),
-    blocked:(x,z)=>!!find(p=>p.blocked?.(x,z)),
+    blocked:feet.blocked,
     ground(x,z){for(const p of parts){const v=p.ground?.(x,z);if(v!==undefined)return v}},
     sees(x,z){for(const p of parts){const v=p.sees?.(x,z);if(v!==undefined)return v}},
     clears:person=>!!find(p=>p.clears?.(person)),
@@ -60,6 +61,7 @@ export function createLiving(g,scene,cam,panel=()=>{}){
       if(book&&!book.base&&g.clock)book.base=g.clock.ordinal
       if(g.mixer)g.mixer.lightRoom=g.settings.quality==='Performance'
       for(const p of parts)p.update?.(dt)
+      feet.update(dt,!!find(p=>p.holding))
       lamps.update()
     },
     reset(){for(const p of parts)p.reset?.()},

@@ -35,7 +35,7 @@ export const captionBusy=()=>typeof document!=='undefined'&&!!document.querySele
 
 export function createLineVoice(g,folder){
   const {mixer}=g
-  let media,graph,line=null,at=null,since=0,length=0,sound=false,waiting=[]
+  let media,graph,line=null,at=null,since=0,length=0,sound=false,waiting=[],clear=false
   function build(){
     const ctx=mixer?.ctx
     if(graph||!ctx||typeof Audio==='undefined')return
@@ -64,7 +64,7 @@ export function createLineVoice(g,folder){
   }
   mixer?.shows?.add(show)
   function begin(next){
-    line=next.line;at=next.at;since=0;length=line.seconds||reading(line)
+    line=next.line;at=next.at;since=0;clear=false;length=line.seconds||reading(line)
     build()
     sound=!!graph&&!!line.seconds&&!line.silent
     if(sound)media.src=assetUrl(folder+line.id+'.mp3')
@@ -91,10 +91,12 @@ export function createLineVoice(g,folder){
         return
       }
       // The older strip stands at the same place: while it is used, ours goes.
-      if(near>.1){if(captionBusy())caption('','','','line');else caption(nameOf(g,line),line.bn,line.en,'line')}
+      clear=near>.1
+      if(clear){if(captionBusy())caption('','','','line');else caption(nameOf(g,line),line.bn,line.en,'line')}
     },
     stop(){waiting=[];if(line)caption('','','','line');line=at=null},
-    get speaking(){return line},get busy(){return !!line||waiting.length>0},
+    // `heard` is true while the words are near enough to be shown.
+    get speaking(){return line},get heard(){return !!line&&clear},get busy(){return !!line||waiting.length>0},
     dispose(){this.stop();media?.pause();mixer?.shows?.delete(show)}
   }
 }

@@ -138,7 +138,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     g.flight=createFlight(g,scene,cam)
     g.dining=createDining(g,scene,actors,cam,panel)
     g.flashmob=createFlashmob(g,scene,cam)
-    g.living=createLiving(g,scene,cam,panel)
+    g.living=createLiving(g,scene,cam,panel,walkable)
     const system=(name,get)=>({name,prompt:()=>get()?.prompt?.(),interact:()=>get().interact()})
     // Named people come before places. A resident only claims E within a
     // couple of steps, so counters and stops beside them stay reachable.
