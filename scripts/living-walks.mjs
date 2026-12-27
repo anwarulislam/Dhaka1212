@@ -611,3 +611,96 @@ export const uttara=async({check,pass,press,walkTo,put,at,prompt})=>{
     await pass(3);check('Three shots, then free again',!g.living.holding&&!g.seat)
   }
 }
+
+// The campus: through its lanes to three gates, into a hall court and round a
+// pond, then across the avenue into the park. Nothing may block a mapped way.
+export const campus=async({check,pass,put,along,at})=>{
+  const ground=()=>g.campus.state,data=await fetch('/dhaka/overlay/campus.json').then(r=>r.json())
+  const {unpack}=await import('/src/campus-plan.js')
+  // The mapped lanes as a net, so that the walk follows what is really there.
+  const lanes=data.ways.filter(w=>data.surfaces[w[0]]!=='corridor').map(([,,flat])=>unpack(flat)),key=(x,z)=>Math.round(x/1.6)+','+Math.round(z/1.6)
+  const nodes=new Map(),join=(a,b)=>{for(const [p,q] of [[a,b],[b,a]]){const k=key(...p);if(!nodes.has(k))nodes.set(k,{p,to:[]});nodes.get(k).to.push([key(...q),Math.hypot(p[0]-q[0],p[1]-q[1])])}}
+  for(const ps of lanes)for(let i=1;i<ps.length;i++){
+    const [a,b]=[ps[i-1],ps[i]],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.5))
+    for(let k=1;k<=n;k++)join([a[0]+(b[0]-a[0])*(k-1)/n,a[1]+(b[1]-a[1])*(k-1)/n],[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])
+  }
+  // Lanes that end within two metres of another one belong together.
+  const all=[...nodes.values()]
+  for(const n of all)if(n.to.length<2)for(const m of all)if(m!==n&&Math.hypot(m.p[0]-n.p[0],m.p[1]-n.p[1])<2.6)join(n.p,m.p)
+  const near=(x,z)=>[...nodes].reduce((b,[k,n])=>{const d=Math.hypot(n.p[0]-x,n.p[1]-z);return d<b[1]?[k,d]:b},['',1e9])
+  const way=(from,to)=>{
+    const [a]=near(...from),[b]=near(...to),cost=new Map([[a,0]]),back=new Map(),open=[a],done=new Set()
+    while(open.length){
+      open.sort((p,q)=>cost.get(q)-cost.get(p));const k=open.pop();if(k===b)break;if(done.has(k))continue;done.add(k)
+      for(const [m,l] of nodes.get(k)?.to||[]){const c=cost.get(k)+l;if(c<(cost.get(m)??1e9)){cost.set(m,c);back.set(m,k);open.push(m)}}
+    }
+    if(!cost.has(b))return null
+    const out=[];for(let k=b;k;k=back.get(k))out.unshift(nodes.get(k).p)
+    return out.filter((_,i)=>i%2===0||i===out.length-1)
+  }
+  const go=async(name,from,to,far)=>{
+    const ps=way(from,to);if(!check(name+': the map knows a way',ps?.length>1,ps?.length+' points'))return
+    const l=ps.slice(1).reduce((n,p,i)=>n+Math.hypot(p[0]-ps[i][0],p[1]-ps[i][1]),0)
+    await put(...ps[0],{seconds:7})
+    const lost=await along(ps.slice(1),{near:1.5,limit:16,run:true})
+    check(name+': walked to the end',!lost&&l>=far,l.toFixed(0)+' m'+(lost?', stopped before '+lost.map(Math.round):''))
+  }
+  at(10.5)
+  await go('From the library past the Arts Building',[-560,2985],[-840,2960],250);await picture('lane')
+  let s=ground();check('Ground, houses and trees are there',s.squares>3&&s.trees>60&&!s.pending,JSON.stringify(s))
+  await pass(6);s=ground();check('Students are about',s.students>3,s.students+' students')
+  await go('Salimullah Muslim Hall',[-947,3530],[-947,3496],20);await picture('hall')
+  await go('Round the pond of Jagannath Hall',[-633,3400],[-640,3520],60);await picture('pond')
+  await go('Through the park',[-330,2930],[-120,3110],150);await picture('park')
+  s=ground();check('Trees stand in the park',s.trees>60,s.trees+' trees')
+  const {geometries}=g.renderer.info.memory
+  await put(-1316,140,{seconds:12});s=ground()
+  check('Far away nothing of it is kept',s.away&&!s.squares&&!s.details,geometries+' to '+g.renderer.info.memory.geometries+' geometries')
+}
+
+// Shahjalal: the rail, the board, tea, the desk, a name board and a drive, and
+// the few flights of Terminal 3.
+export const airport=async({check,pass,press,open,put,at,along,shut,prompt})=>{
+  const site=id=>g.landmarks.byId.get(id),W=(id,u,v)=>{const p=site(id).world([u,v]);return [p.x,p.z]},yaw=(id,a=0)=>site(id).yaw+a
+  const stand=async(id,u,v,a=0,seconds=1.5)=>{const [x,z]=W(id,u,v);await put(x,z,{yaw:yaw(id,a),seconds})}
+  at(20.9);g.cash=900
+  await stand('airport',-60,25,0,10);await pass(8,()=>g.arrivals.awake&&!g.arrivals.working);await pass(2)
+  check('The canopy is awake',g.arrivals.awake&&g.arrivals.field.folk.length>8,g.arrivals.field.folk.length+' people')
+  await along([W('airport',-60.6,21.6),W('airport',-59.95,19.3)],{near:.5,limit:14})
+  check('A gap at the rail',/Wait at the rail/.test(prompt()),prompt())
+  press('KeyE');await pass(5);check('Waiting among the families',g.arrivals.visitor.mode==='rail',prompt());await picture('rail')
+  press('KeyE');await pass(.4)
+  const rows=[...open()?.querySelectorAll('[data-row]')||[]];check('The board lists the flights',rows.length>=5,rows.length+' rows');await picture('board')
+  const before=g.clock.stamp,pick=rows.find(b=>/Wait \d/.test(b.innerText));pick?.click();await pass(11)
+  check('Waiting for a flight moves the clock',g.clock.stamp!==before,before+' to '+g.clock.stamp)
+  check('and its people come out',g.arrivals.stages.some(s=>s.parties.some(o=>o.on)));await picture('home')
+  if(open())await shut();press('KeyS');await pass(.5);check('A step back leaves the rail',!g.arrivals.visitor.mode)
+
+  await stand('airport',-33.6,18.2);let cash=g.cash
+  check('Tea at the kiosk',/৳/.test(prompt()),prompt());press('KeyE');await pass(4)
+  check('Paid once',g.cash<cash&&cash-g.cash<100,'৳'+(cash-g.cash));press('KeyE');await pass(.5);check('and drunk',!g.arrivals.visitor.mode)
+  await stand('airport',-39.4,18.2);await pass(3,()=>/information desk/.test(prompt()))
+  check('The information desk answers',/information desk/.test(prompt()),prompt());press('KeyE');await pass(.3);check('with a page',!!open());await shut()
+
+  // The name board: the car waits in a bay, the guest pays at the door.
+  const [cx,cz]=W('airport',-28.6,30.4);g.collectRide('sedan',0x2f4c66,{x:cx,z:cz});g.pos.set(cx,0,cz);g.yaw=g.camYaw=yaw('airport',-Math.PI/2);g.speed=0
+  await pass(1);g.toFoot();await pass(1.5);at(20.95);await pass(8,()=>!g.arrivals.working)
+  const c=g.arrivals.stages[0].c;for(const b of c.boards){await stand('airport',c.u+b.x,b.z+.2,0,.6);if(/name/.test(prompt()))break}
+  if(check('A driver may hold up a name',/name/.test(prompt()),prompt())){
+    press('KeyE');await pass(4);await picture('name')
+    check('The guest finds it',await pass(240,()=>g.arrivals.visitor.guest?.met))
+    await pass(3);const [u]=site('airport').local(g.lastRide.pos.x,g.lastRide.pos.z)
+    await along([[-50.5,22.8],[-48.6,25.2],[-34,25.4],[u-1.4,26.4],[u-.6,28.4]].map(p=>W('airport',...p)),{near:.7,limit:16});await pass(5)
+    press('KeyF');await pass(6)
+    if(check('Both sit in the car',!!g.arrivals.fare&&g.type!=='foot',g.type)){
+      const f=g.arrivals.fare;cash=g.cash;g.pos.set(f.x,0,f.z);g.speed=0;await pass(3)
+      check('The fare is paid at the door',g.cash>cash&&!g.arrivals.fare,'৳'+(g.cash-cash))
+    }
+    g.toFoot()
+  }
+
+  at(18.5);await stand('terminal-3',-86,46,0,10);await pass(8,()=>g.arrivals.awake&&!g.arrivals.working);await stand('terminal-3',-85.85,41.95)
+  await pass(4,()=>/Wait at the rail/.test(prompt()))
+  check('Terminal 3 has a rail of its own',/Wait at the rail/.test(prompt()),prompt());press('KeyE');await pass(6);await picture('three');press('KeyS')
+  await put(-428,3112,{seconds:4});check('Away from it nobody is kept',!g.arrivals.awake)
+}
