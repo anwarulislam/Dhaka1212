@@ -11,6 +11,7 @@
 import * as T from 'three'
 import {createCrowd} from './street-crowd.js'
 import {complete,underway} from './build-ahead.js'
+import {unveil} from './wake-steps.js'
 import {bodyIn,createWheelRoom} from './make-room.js'
 import {createFlow,createParty,createWay,walkRound} from './street-flow.js'
 import {rng} from './human-geometry.js'
@@ -64,7 +65,7 @@ export function* placeSteps(g,scene,cam,def,site,{sound,voice,heard=new Map()}={
   const {id}=def,few=g.settings?.quality==='Performance',limit=limitOf(few),dice=rng(floor(g.clock?.ordinal||0)*7+id.length*3),pick=a=>a[floor(dice()*a.length)%a.length]
   const root=new T.Group();root.name='Life · '+id
   const [x0,z0]=(p=>[p.x,p.z])(site.world([0,0]))
-  root.position.set(x0,0,z0);root.rotation.y=site.yaw;scene.add(root)
+  root.position.set(x0,0,z0);root.rotation.y=site.yaw;root.visible=false;scene.add(root)
   const at=(u,v)=>site.world([u,v]),local=(x,z)=>site.local(x,z)
   // The floor somebody stands on. Beyond the plots there is only pavement.
   const ground=(u,v,y=.1)=>{const w=at(u,v),h=g.landmarks?.height?.(w.x,w.z,y,.1);return typeof h==='number'?h:h===null?y:def.outside?.(u,v)??.13}
@@ -403,6 +404,7 @@ export function* placeSteps(g,scene,cam,def,site,{sound,voice,heard=new Map()}={
     chat(dt)
   }
   const solid=createWheelRoom(g,site,crowd.people,rolls)
+  unveil(g.shadersReady,root)
   return {id,def,site,root,crowd,flows,groups,scenes,update,you,few,folk,w,
     get ready(){return crowd.ready},get size(){return crowd.size},get state(){return state},get today(){return today},
     blocked(px,pz){

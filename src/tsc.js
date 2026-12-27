@@ -413,7 +413,7 @@ export function createTsc(g,scene,cam){
   // no frames are drawn, all of it at once.
   function* wakeUp(){
     scene.add(root);notice=createBoards(site,scene);yield
-    audience=createAudience(root,detail=g.settings.quality);yield
+    audience=createAudience(root,detail=g.settings.quality,g.shadersReady);yield
     yield* adda.wake()
   }
   function update(dt){
@@ -429,7 +429,7 @@ export function createTsc(g,scene,cam){
     if(!awake){awake=true;waking=wakeUp();if(!underway())complete(waking)}
     if(waking){if(!waking.next().done)return;waking=null}
     // Another quality in the settings: another audience, seated at once.
-    if(detail!==g.settings.quality){audience.dispose();audience=createAudience(root,detail=g.settings.quality);house='';fill=wanted=null;direct=true}
+    if(detail!==g.settings.quality){audience.dispose();audience=createAudience(root,detail=g.settings.quality,g.shadersReady);house='';fill=wanted=null;direct=true}
     state=read()
     const total=g.clock.ordinal*1440+g.clock.minute,jump=Math.abs(total-minutes)>dt*.5+1.5
     minutes=total

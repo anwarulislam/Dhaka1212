@@ -9,6 +9,7 @@
 // with it, so u, v of the plan are x, z of everything inside.
 import * as T from 'three'
 import {complete} from './build-ahead.js'
+import {unveil} from './wake-steps.js'
 import {createCrowd,moves} from './street-crowd.js'
 import {bodyIn,createWheelRoom} from './make-room.js'
 import {createFlow,createWay} from './street-flow.js'
@@ -120,7 +121,7 @@ export function* laneSteps(g,scene,cam,site,{sound,voice,heard=new Map()}={}){
   const {id}=site,plan=planOf(id),few=g.settings?.quality==='Performance',dice=rng(floor(g.clock?.ordinal||0)*7+id.length),pick=a=>a[floor(dice()*a.length)%a.length]
   const root=new T.Group();root.name='Life · '+id
   const [x0,z0]=(p=>[p.x,p.z])(site.world([0,0]))
-  root.position.set(x0,0,z0);root.rotation.y=site.yaw;scene.add(root)
+  root.position.set(x0,0,z0);root.rotation.y=site.yaw;root.visible=false;scene.add(root)
   // What the ground is like at a place of the plan. Beyond the plot there is
   // only pavement.
   const ground=(u,v)=>{const w=site.world([u,v]),y=g.landmarks?.height?.(w.x,w.z,.1,.1);return typeof y==='number'&&y<.3?y:y===null?.06:.13}
@@ -741,6 +742,7 @@ export function* laneSteps(g,scene,cam,site,{sound,voice,heard=new Map()}={}){
   }
   const thing=(u,v,pu,pv)=>{if(barred(u,v,pu,pv))return true;for(const s of scenes)if(s.blocked?.(u,v,pu,pv))return true;return false}
   const solid=createWheelRoom(g,site,crowd.people,(u,v)=>thing(u,v,1e4,1e4))
+  unveil(g.shadersReady,root)
   return {id,site,root,crowd,flows,shops,scenes,update,you,few,
     get ready(){return crowd.ready},get walkers(){return flows.reduce((n,f)=>n+count(f),0)},get size(){return crowd.size},get info(){return info},get today(){return today},get inside(){return inside},
     blocked(px,pz){

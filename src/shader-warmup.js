@@ -1,32 +1,41 @@
 import * as T from 'three'
 import {heroMaterial} from './vehicle-detail.js'
 import {vehicleMaterial} from './vehicles.js'
+import {cabinGlass} from './vehicle-finish.js'
 
 // Tiny meshes that need the same shaders as traffic which is not in the first
-// view of a street: a painted bus, a detailed bike and its rider, a parked
-// row. They are never drawn or uploaded. [mesh, whether it is for the shadows]
+// view of a street: the glass of a car, a painted bus, a detailed bike and its
+// rider, a rickshaw, a parked row. They are never drawn or uploaded.
+// [mesh, whether it is for the shadows]
 function standIns(){
   const points=n=>new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(new Float32Array(9),n))
-  const flat=points(3),bent=points(3),tucked=points(3),map=new T.Texture()
-  for(const geo of [flat,bent,tucked]){
+  const flat=points(3),bent=points(3),tucked=points(3),pedalled=points(3),map=new T.Texture()
+  for(const geo of [flat,bent,tucked,pedalled]){
     geo.setAttribute('normal',geo.attributes.position);geo.setAttribute('color',geo.attributes.position)
     geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(6),2))
   }
-  // The rider's tuck and planted foot, as in vehicles.js.
+  // The rider's tuck and planted foot, and the pedals of a rickshaw, as in
+  // vehicles.js.
   tucked.morphAttributes.position=[flat.attributes.position]
+  pedalled.morphAttributes.position=[flat.attributes.position,flat.attributes.position]
   bent.morphAttributes.position=bent.morphAttributes.normal=[flat.attributes.position,flat.attributes.position]
-  const finish=heroMaterial(vehicleMaterial(),0xc92327)
+  const paint=vehicleMaterial(),finish=heroMaterial(paint,0xc92327)
   const row=material=>new T.InstancedMesh(flat,material,1)
   const lit=new T.MeshStandardMaterial(),tinted=row(lit)
   tinted.setColorAt(0,new T.Color())
   const livery=new T.MeshStandardMaterial({map,emissiveMap:map,emissive:0xffffff,side:T.FrontSide})
   // Shadows of single-sided things are drawn from the back.
   return [
+    [new T.Mesh(flat,cabinGlass(paint))],
     [new T.Mesh(flat,livery)],
     [new T.Mesh(flat,new T.MeshDepthMaterial({side:T.BackSide})),true],
     [new T.Mesh(bent,finish)],
     [new T.Mesh(bent,new T.MeshDepthMaterial({map,side:T.DoubleSide})),true],
     [new T.Mesh(tucked,new T.MeshDepthMaterial({map,side:T.DoubleSide})),true],
+    [new T.Mesh(pedalled,finish)],
+    // Name boards of a site, and the shadow of whatever a crowd carries.
+    [new T.Mesh(flat,new T.MeshLambertMaterial({map}))],
+    [row(new T.MeshDepthMaterial({side:T.DoubleSide})),true],
     [row(finish)],
     [tinted]
   ]
@@ -43,6 +52,21 @@ export function createShaderWarmup(renderer,scene,cam,offscreen,first=standIns){
   // 2048 pixels square stop the game for 40 ms on a fast computer. In strips it
   // is a few ms in each of some frames. True when all of it is there.
   const strip=256,part=new T.Box2(),at=new T.Vector2()
+  // The same as copyTextureToTexture for a plain picture. That one asks for five
+  // settings each time, and each question waits until the card has drawn all
+  // that it was given: 14 ms in a full street.
+  function sendRows(map,image,from,to){
+    const gl=renderer.getContext(),{state}=renderer,texture=renderer.properties.get(map).__webglTexture
+    if(!state?.bindTexture||!gl.pixelStorei||!texture||map.format!==T.RGBAFormat||map.type!==T.UnsignedByteType)return false
+    state.activeTexture(gl.TEXTURE0);state.bindTexture(gl.TEXTURE_2D,texture)
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,map.flipY);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,map.premultiplyAlpha);gl.pixelStorei(gl.UNPACK_ALIGNMENT,map.unpackAlignment)
+    gl.pixelStorei(gl.UNPACK_ROW_LENGTH,image.width);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,from)
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,from,image.width,to-from,gl.RGBA,gl.UNSIGNED_BYTE,image)
+    gl.pixelStorei(gl.UNPACK_ROW_LENGTH,0);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,0)
+    if(map.generateMipmaps)gl.generateMipmap(gl.TEXTURE_2D)
+    state.unbindTexture()
+    return true
+  }
   function send(job,all){
     const {map}=job,image=map.image,most=renderer.capabilities?.maxTextureSize||0
     // Thrown away in the meantime, or finished in a hurry.
@@ -59,8 +83,8 @@ export function createShaderWarmup(renderer,scene,cam,offscreen,first=standIns){
     do{
       const from=job.next,to=Math.min(image.height,from+strip)
       map.generateMipmaps=mips&&to===image.height
-      part.min.set(0,from);part.max.set(image.width,to)
-      renderer.copyTextureToTexture(job.from,map,part,at.set(0,from));job.next=to
+      if(!sendRows(map,image,from,to)){part.min.set(0,from);part.max.set(image.width,to);renderer.copyTextureToTexture(job.from,map,part,at.set(0,from))}
+      job.next=to
     }while(job.next<image.height&&(all||performance.now()-start<1.5))
     map.generateMipmaps=mips
     return job.next>=image.height
@@ -118,7 +142,15 @@ export function createShaderWarmup(renderer,scene,cam,offscreen,first=standIns){
         const kinds=new Map(),pictures=new Set(root.userData?.maps)
         root.traverse(mesh=>{
           if(!mesh.isMesh)return
-          if(parallel&&!shown.has(kind(mesh)))kinds.set(kind(mesh),mesh)
+          if(parallel&&!shown.has(kind(mesh)))kinds.set(kind(mesh),{mesh})
+          // A shadow with a shader of its own, set up as three.js will do it.
+          const shade=mesh.castShadow&&mesh.customDepthMaterial
+          if(parallel&&shade){
+            const {side,shadowSide,map=null}=[mesh.material].flat()[0]
+            shade.side=shadowSide??[T.BackSide,T.FrontSide,T.DoubleSide][side];shade.map=map
+            const stand=mesh.isInstancedMesh?new T.InstancedMesh(mesh.geometry,shade,1):new T.Mesh(mesh.geometry,shade),key='shadow '+kind(stand)
+            if(!shown.has(key))kinds.set(key,{mesh:stand,shadow:true})
+          }
           for(const m of [mesh.material].flat())for(const v of Object.values(m||{}))if(v?.isTexture)pictures.add(v)
         })
         const news=[...pictures].filter(unsent)
@@ -134,7 +166,7 @@ export function createShaderWarmup(renderer,scene,cam,offscreen,first=standIns){
           done()
         }}
         for(const map of news)maps.push({map,group})
-        for(const mesh of kinds.values())wanted.push({mesh,group})
+        for(const one of kinds.values())wanted.push({...one,group})
       })
     }
   }

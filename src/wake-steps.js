@@ -4,6 +4,13 @@
 // drawn, as in tests and behind the map, everything is made at once.
 import {complete,underway} from './build-ahead.js'
 
+// Nothing of a place is drawn before its shaders are linked and its pictures
+// are on the card. Everything else about it works meanwhile.
+export function unveil(ready,root){
+  if(!ready||!underway()){root.visible=true;return}
+  root.visible=false;ready(root).then(()=>{root.visible=true})
+}
+
 export function createWaking(){
   let steps=null,mark=null
   const end=s=>{steps=mark=null;return s}

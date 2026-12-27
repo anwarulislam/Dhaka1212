@@ -59,12 +59,15 @@ export function plaqueStone(){
   write(c,plaque.en,44,at+18,428,17.5,{color:'#cfc8b4',lead:1.36})
   return canvas
 }
-// ---- five shelves of books
+// ---- five shelves of books, one per frame: 150 titles in one go stop the
+// picture. Whole sizes of the letters, so that each is made only once.
 const cloth=['#7a2f2a','#2f4d42','#2d3f59','#b0925c','#6d4a2c','#4a3b60','#d8cba6','#86321f','#1f5b66','#93814b','#3a3a3a','#a34a56']
-export function bookWall(){
+export function* bookWall(){
   const [canvas,c]=paper(1024,512),row=512/5
   c.fillStyle='#22170f';c.fillRect(0,0,1024,512)
-  for(let r=0;r<5;r++)for(let x=4,i=0;x<1018;i++){
+  for(let r=0;r<5;r++){
+   if(r)yield true
+   for(let x=4,i=0;x<1018;i++){
     const k=r*97+i,w=9+15*noise(k),h=row*(.62+.26*noise(k*3)),y=(r+1)*row-7,col=cloth[floor(noise(k*5)*cloth.length)]
     if(noise(k*11)>.94){x+=w*1.6;continue}
     // Some lean, some lie flat on top of others.
@@ -72,8 +75,9 @@ export function bookWall(){
     c.save();c.translate(x,y);c.rotate(lean)
     c.fillStyle=col;c.fillRect(0,-h,w-1.2,h);c.fillStyle='rgba(255,255,255,.14)';c.fillRect(1,-h,2,h);c.fillStyle='rgba(0,0,0,.24)';c.fillRect(w-3.4,-h,2.2,h)
     c.fillStyle=noise(k*17)>.4?'rgba(240,220,170,.85)':'rgba(30,20,12,.55)';c.fillRect(2.4,-h*.82,w-6,3);c.fillRect(2.4,-h*.24,w-6,2)
-    if(w>13&&noise(k*19)>.35){c.save();c.translate(w*.62,-h*.34);c.rotate(-PI/2);c.fillStyle='rgba(245,232,200,.9)';c.font='600 '+(w*.52).toFixed(1)+'px '+face;c.textAlign='left';c.fillText(['নদীর নাম','পুরোনো শহর','বর্ষার চিঠি','অঙ্কের গল্প','মেঘের দিন','দূরের ট্রেন','ব্যাকরণ','ইতিহাস'][floor(noise(k*23)*8)],0,0,h*.44);c.restore()}
+    if(w>13&&noise(k*19)>.35){c.save();c.translate(w*.62,-h*.34);c.rotate(-PI/2);c.fillStyle='rgba(245,232,200,.9)';c.font='600 '+Math.round(w*.52)+'px '+face;c.textAlign='left';c.fillText(['নদীর নাম','পুরোনো শহর','বর্ষার চিঠি','অঙ্কের গল্প','মেঘের দিন','দূরের ট্রেন','ব্যাকরণ','ইতিহাস'][floor(noise(k*23)*8)],0,0,h*.44);c.restore()}
     c.restore();x+=w+(lean?h*.13:0)
+   }
   }
   return canvas
 }

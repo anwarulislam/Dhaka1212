@@ -5,7 +5,7 @@
 // own without any of it. Each site is made when the player comes near and
 // thrown away when they are gone.
 import * as T from 'three'
-import {ahead,complete,underway} from './build-ahead.js'
+import {ahead,complete,linked,underway} from './build-ahead.js'
 import {plainPaint} from './old-lane-craft.js'
 import {Batch} from './streetlife-geometry.js'
 import {boards,charukala,hakim,library,arts} from './campus-west-plan.js'
@@ -187,6 +187,7 @@ export function createThings(g,scene,{site,lamps}){
   // The same sheet of books serves the library and the stall.
   const share=(name,make,set)=>sheets[name]??={material:picture(make(),set),by:new Set()}
   const paint=(id,name,make,set)=>{const s=share(name,make,set);s.by.add(id);return s.material}
+  function* bookSheet(id){const canvas=sheets.books?null:yield* bookWall();return paint(id,'books',()=>canvas)}
   const mesh=(kit,name,geometry,material,{shadow=false}={})=>{const m=new T.Mesh(geometry,material);m.name='Campus west · '+name;m.castShadow=shadow&&!low();m.receiveShadow=true;kit.group.add(m);kit.parts[name]=m;return m}
   const makers={
     *arts(kit){
@@ -214,7 +215,8 @@ export function createThings(g,scene,{site,lamps}){
       mesh(kit,'chairs',b.geometry(),plainPaint(),{shadow:true})
       yield
       const books=Array.from({length:6},(_,i)=>{const [u,z]=library.shelf(i);return [u,.03+1.275,z+.03,6.7,2.55,0,0,0,1,1]})
-      mesh(kit,'books',pictures(books,[1,1]),paint('library','books',bookWall))
+      mesh(kit,'books',pictures(books,[1,1]),yield* bookSheet('library'))
+      yield
       const bags=new Batch();for(let i=0;i<7;i++)satchel(bags,library.line[1][0]+.2+i*.62,library.line[1][1]+.05*sin(i*4),i);mesh(kit,'bags',bags.geometry(),plainPaint(),{shadow:true})
       const n=notices.findIndex(o=>o.id===boardOf.library[0]),cellsOf=id=>{const k=notices.findIndex(o=>o.id===id);return [k%5,floor(k/5)]}
       if(n>=0)mesh(kit,'notices',pictures(boardOf.library.map((id,i)=>[-6.2+i*.6,1.71+.03*sin(i*5),8.95+.1,.5,.66,0,...cellsOf(id),1,1,.05*sin(i*7)]),noticeCells),paint('library','notices',noticeSheet))
@@ -226,7 +228,7 @@ export function createThings(g,scene,{site,lamps}){
       mesh(kit,'clay',clayCorner(low()),plainPaint(),{shadow:true})
     },
     *hakim(kit){
-      const [x,z]=hakim.books;mesh(kit,'books',pictures([[x,.14+.96,z-1.42,6.3,1.92,0,0,0,1,4]],[1,5]),paint('hakim','books',bookWall))
+      const [x,z]=hakim.books;mesh(kit,'books',pictures([[x,.14+.96,z-1.42,6.3,1.92,0,0,0,1,4]],[1,5]),yield* bookSheet('hakim'))
       yield
       const [blocks,covers]=bookMat(low());mesh(kit,'mat',blocks,plainPaint());mesh(kit,'covers',pictures(covers,coverCells),picture(coverSheet(),{glow:.1}))
       yield
@@ -279,7 +281,7 @@ export function createThings(g,scene,{site,lamps}){
         const dark=(clock.dark||0)>.25&&!clock.blackout&&!g.blackout&&!clock.eid
         light(id,gap<170&&dark&&!(id==='library'&&late)&&(within(m,id==='library'&&!day.exams?[1080,1320]:id==='charukala'&&day.masks?[1080,1440]:lit[id])||m<420&&m>300))
         if(!kit){
-          if(gap<105)make('west '+id,function*(){const k=wake(id);yield* makers[id](k);if(kits.has(id))return;kits.set(id,k);k.ready=true;scene.add(k.group)},gap<12)
+          if(gap<105)make('west '+id,function*(){const k=wake(id);yield* makers[id](k);yield* linked(g.shadersReady,k.group);if(kits.has(id))return;kits.set(id,k);k.ready=true;scene.add(k.group)},gap<12)
           continue
         }
         if(id==='library'){

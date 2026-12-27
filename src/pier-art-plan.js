@@ -24,7 +24,9 @@ function random(seed){
   let s=seed*7919+17|0
   return ()=>((s=Math.imul(s^s>>>15,2246822519)+0x9e3779b9|0)>>>0)/4294967296
 }
-const near=(id,n)=>{const s=metroStations.find(s=>s.id===id);let best;for(const p of piers)if(!best||abs(p.at-s.at)<abs(best.at-s.at))best=p;return best.number+n}
+// Asked for every pier, so the search is done once for each station.
+const found=new Map()
+const near=(id,n)=>{let k=found.get(id);if(k===undefined){const s=metroStations.find(s=>s.id===id);let best;for(const p of piers)if(!best||abs(p.at-s.at)<abs(best.at-s.at))best=p;found.set(id,k=best.number)}return k+n}
 export const spots={hate:541,second:542,demand:520,terror:464,subodh:near('shewrapara',-3),flag:near('shewrapara',-2),
   row:near('farmgate',3),remake:near('mirpur-10',4)}
 

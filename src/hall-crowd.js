@@ -8,6 +8,7 @@ import {bakeSteps,dyes,fanMaterial} from './flashmob-crowd.js'
 import {hallModel} from './tsc-model.js'
 import {prepareBody} from './streetlife-people.js'
 import {complete,underway} from './build-ahead.js'
+import {unveil} from './wake-steps.js'
 import {P,createPose,listeners,listensOnStage,mixPose,sit,speaks,stand} from './hall-poses.js'
 import {Batch} from './streetlife-geometry.js'
 import {hall,rowZ,seatById,seating,seats,stage} from './du-plan.js'
@@ -47,7 +48,7 @@ export function onChair(geo){
   }
   return geo
 }
-export function createAudience(parent,quality){
+export function createAudience(parent,quality,ready){
   const few=quality==='Performance',kinds=few?bodies.slice(0,5):bodies
   // Everybody in the rows is coarse. Whoever sits next to the camera changes
   // into a finer copy of the same body, on High and Ultra.
@@ -74,7 +75,7 @@ export function createAudience(parent,quality){
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
     mesh.count=0;mesh.castShadow=false;mesh.receiveShadow=!few
     mesh.boundingSphere=new T.Sphere(new T.Vector3(0,1.6,1),13)
-    parent.add(mesh)
+    parent.add(mesh);unveil(ready,mesh)
     list.push({mesh,raise,cloth,kind,room,level,people:[]})
     return list.length<kinds.length*levels.length
   }

@@ -27,7 +27,7 @@ import {stride} from './locomotion.js'
 import {variant} from './actor-presence.js'
 import {createPose} from './flashmob-moves.js'
 import {sit} from './hall-poses.js'
-import {ahead,complete,underway} from './build-ahead.js'
+import {ahead,complete,linked,underway} from './build-ahead.js'
 
 const {PI,floor,min,max,hypot,exp,sin,cos}=Math,TAU=PI*2
 const smooth=t=>{t=min(1,max(0,t));return t*t*(3-2*t)}
@@ -259,14 +259,15 @@ export function createCrowd(g,parent,cam,{name='Crowd',kinds,clips,holds={},room
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
     mesh.receiveShadow=true
     if(casting){mesh.castShadow=true;mesh.customDepthMaterial=data.shade}
-    parent.add(mesh)
     return {mesh,shape,pose,look,dye,n:0,borrowed:geo===data.shape}
   }
-  function attach(data){
+  // Whoever comes first links the shaders of all crowds, so that is done before
+  // anybody is drawn.
+  function* dress(data){
     data.cloth=clothes(data.texture);data.shade=casts?shade(data.texture):null
     data.shape=data.near
     data.near=layer(data,data.near,casts);data.far=layer(data,data.far,false)
-    list.push(data)
+    yield* linked(g.shadersReady,{traverse(see){see(data.near.mesh);see(data.far.mesh)}})
   }
   function item(key,geometry,mat){
     let it=items.get(key)
@@ -285,7 +286,7 @@ export function createCrowd(g,parent,cam,{name='Crowd',kinds,clips,holds={},room
     if(gone||baking>=kinds.length)return true
     const kind=kinds[baking]
     if(!prepareBody(kind.body??kind,urgent,!!kind.campus))return false
-    const i=baking,job=function*(){const data=yield* bakeKind(kinds[i],clips,i,few?.07:.052);if(!gone&&baking===i){attach(data);baking++}}
+    const i=baking,job=function*(){const data=yield* bakeKind(kinds[i],clips,i,few?.07:.052);yield* dress(data);if(!gone&&baking===i){parent.add(data.near.mesh,data.far.mesh);list.push(data);baking++}}
     if(underway())ahead('crowd/'+id+'/'+i,job,urgent);else complete(job())
     return baking>=kinds.length
   }

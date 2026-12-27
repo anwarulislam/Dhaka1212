@@ -135,3 +135,29 @@ test('a large picture goes in strips that cover it once, also when time runs out
   const c=lab(),lost=c.picture(1024,2048);c.model.userData.maps=[lost];const gone=c.warm.ready(c.model,60000)
   c.warm.frame();c.known.delete(lost);lost.image.close();c.warm.frame();await gone;assert.equal(c.sent.length,2)
 })
+
+test('strips are sent without asking the card for its settings, which would wait for it',async t=>{
+  globalThis.ImageBitmap=class{constructor(w,h){this.width=w;this.height=h}}
+  t.after(()=>{delete globalThis.ImageBitmap})
+  let now=0;t.mock.method(performance,'now',()=>now)
+  const r=rig(),known=new Map(),rows=[],set={},gl=r.renderer.getContext()
+  Object.assign(gl,{UNPACK_ROW_LENGTH:'row',UNPACK_SKIP_ROWS:'skip',RGBA:'rgba',UNSIGNED_BYTE:'byte',TEXTURE_2D:'2d',pixelStorei(k,v){set[k]=v},small:0,generateMipmap(){this.small++},
+    getParameter(){throw Error('asked')},texSubImage2D(target,level,x,y,w,h,format,type,image){assert.equal(set.skip,y);assert.equal(set.row,image.width);assert.equal(image.width,w);rows.push([y,y+h]);now+=1}})
+  Object.assign(r.renderer,{getContext:()=>gl,capabilities:{maxTextureSize:4096},properties:{get:m=>known.get(m)||{}},state:{activeTexture(){},bindTexture(a,b){assert.equal(b,'here')},unbindTexture(){}},
+    initTexture(m){known.set(m,{__version:m.version,__webglTexture:'here'})},copyTextureToTexture(){throw Error('the slow way')}})
+  const map=new T.Texture(new ImageBitmap(1024,700));map.needsUpdate=true
+  const model=new T.Group();model.userData.maps=[map]
+  const warm=createShaderWarmup(r.renderer,r.scene,null,()=>true,()=>[]),ready=warm.ready(model,60000)
+  for(let i=0;i<3;i++)warm.frame();await ready
+  assert.deepEqual(rows,[[0,256],[256,512],[512,700]]);assert.equal(gl.small,1);assert.equal(map.generateMipmaps,true)
+  assert.equal(set.row,0);assert.equal(set.skip,0)
+})
+
+test('a shadow with a shader of its own is linked with its model, the way the shadow pass will ask',async()=>{
+  const r=rig(),warm=createShaderWarmup(r.renderer,r.scene,null,()=>true,()=>[]),model=box('crowd'),shade=new T.MeshDepthMaterial()
+  model.material.side=T.DoubleSide;model.castShadow=true;model.customDepthMaterial=shade
+  const ready=warm.ready(model,60000)
+  for(let i=0;i<5;i++){warm.frame();for(const p of r.info.programs)p.linked=true}
+  await ready
+  assert.equal(shade.side,T.DoubleSide);assert.equal(r.calls.length,2)
+})
