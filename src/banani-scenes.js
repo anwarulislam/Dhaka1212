@@ -12,17 +12,13 @@ import {friends,lost,orders} from './gulshan-lines.js'
 import {pair,panes,upper} from './banani-eleven.js'
 import {eleven} from './gulshan-plan.js'
 import {thing} from './gulshan-props.js'
-import {walk} from './street-flow.js'
 import {createVehicle,prepareVehicle} from './vehicles.js'
 import {Batch} from './streetlife-geometry.js'
 import {plainPaint} from './old-lane-craft.js'
 
 const {PI,abs,cos,floor,hypot,max,min,sin}=Math
 const step=(w,p,dt,speed=1.25)=>{
-  // Whoever is about to walk into you waits for a moment.
-  if(p.path?.length&&w.off(p.x,p.z)<.72&&(w.you[0]-p.x)*-sin(p.yaw)+(w.you[1]-p.z)*-cos(p.yaw)>.1&&(p.held=(p.held||0)+dt)<2.5)return false
-  p.held=w.off(p.x,p.z)<.72?p.held:0
-  const there=walk(p,dt,speed);aside(w,p,dt);p.y+=(w.ground(p.x,p.z,p.y)-p.y)*min(1,dt*8);return there
+  const there=w.walk(p,dt,speed);aside(w,p,dt);p.y+=(w.ground(p.x,p.z,p.y)-p.y)*min(1,dt*8);return there
 }
 
 // ---- four friends --------------------------------------------------------------
@@ -85,7 +81,7 @@ export function createFriends(w){
         for(const f of folks){const to=(floor(time/3.2)+f.i)%folks.length===0?'talk':'listen';if(f.p.usual!==to)pose(f.p,to)}
         if(time>30){say(friends.go,b);go('leave')}
       }else if(phase==='leave'&&time>4.5){
-        for(const [i,f] of folks.entries())if(!f.home&&time>4.5+i*1.1){f.home=true;f.there=false;free(f.p);f.p.face=0;f.p.path=[[cafe.door[0],5.4],[cafe.door[0],3],[-10.6+i*.7,.9],[-12.6+i*.4,-1.5]]}
+        for(const [i,f] of folks.entries())if(!f.home&&time>4.5+i*1.1){f.home=true;f.there=false;free(f.p);f.p.face=0;f.p.path=w.state.open?[[cafe.door[0],5.4],[cafe.door[0],3],[-10.6+i*.7,.9],[-12.6+i*.4,-1.5]]:[[four[f.i][3]*21.5,9.3],far(four[f.i][3])]}
         // Inside they are guests like any others and go up to the first floor.
         for(const f of [...folks])if(f.home&&f.there&&(w.hidden(f.p.x,f.p.z)||w.off(f.p.x,f.p.z)>7||time>30)){crowd.remove(f.p);folks.splice(folks.indexOf(f),1)}
         if(!folks.length){phase='away';on=false;told=0;next=20+25*w.dice()}
@@ -166,7 +162,7 @@ export function createRiders(w,cars){
       if(!w.state.riders)for(const r of [...list])if((r.phase==='wait'||r.phase==='bike')&&r.time>5){r.phase='back';free(r.p);r.p.path=[[r.slot.u+.45,11.2]];r.time=0}
     },
     folk(role){return list.find(r=>r.p.role===role&&(r.phase==='wait'&&!r.p.path||r.phase==='bike'))?.p||null},
-    blocked:(u,v)=>slots.some(s=>s.by&&hypot(u-s.body.x,v-s.body.z)<.62),
+    blocked(u,v){for(const s of slots)if(s.by&&hypot(u-s.body.x,v-s.body.z)<.62)return true;return false},
     dispose(){for(const r of [...list])drop(r);for(const m of models){m.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose()});m.removeFromParent()}models.length=0}
   }
 }
@@ -190,7 +186,7 @@ export function createPickup(w,cars){
           runner=crowd.size<w.limit?w.person({who:'man',dye:0x2b2f38,carry:null,cap:['gbApron','gbParcelR'],seed:77},{x:home[0][0],z:home[0][1]}):null
           if(runner){runner.role='waiter';runner.usual='idle';runner.y=w.ground(...home[0]);const [x,z]=cars.beside(d.car,-1.35,-.5);runner.path=[home[1],[-6.6,5.6],[x-.3,z-1.7],[x,z]];runner.face=PI}else if(time>9)go('wait')
         }
-        if(runner&&step(w,runner,dt,1.55)){if(!runner.given){runner.given=time;runner.rest='gbTap'}else if(time-runner.given>1.7){runner.hold=['gbApron'];runner.rest='idle';runner.face=null;runner.path=[[-6.6,5.6],home[1],home[0]];go('wait')}}
+        if(runner&&step(w,runner,dt,1.55)){if(!runner.given){runner.given=time;runner.rest='gbTap'}else if(time-runner.given>1.7){runner.hold=['gbApron'];runner.rest='idle';runner.face=null;runner.path=w.state.open?[[-6.6,5.6],home[1],home[0]]:[[-6.6,5.6],[-20,9.4],[-45,11.4]];go('wait')}}
       }else if(phase==='wait'){
         if(time>1.6)d.car.hazard=false
         // Back into the lane only when nobody comes.
@@ -267,6 +263,7 @@ export function createLost(w){
 export function createRoller(w,list,open,name='Shutters'){
   const b=new Batch();b.box(0,-.5,0,1,1,.6,0x87928f);for(let i=0;i<15;i++)b.box(0,-(i+.5)/15,.42,1,.011,.3,0x727d7a)
   const mesh=new T.InstancedMesh(b.geometry(),plainPaint(),list.length),m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),s=new T.Vector3(),state=list.map(()=>1)
+  const bars=list.map(([u,z,wide,h,yaw=0,long=h])=>({u,z,half:wide/2+.1,c:cos(yaw),s:sin(yaw),low:h-long<=1.6}))
   mesh.name=name;mesh.frustumCulled=false;mesh.receiveShadow=true;w.root.add(mesh)
   const lay=()=>{for(const [i,[u,z,wide,h,yaw=0,long=h]] of list.entries())mesh.setMatrixAt(i,m.compose(v.set(u,h,z),q.setFromEuler(e.set(0,yaw,0)),s.set(wide,max(.02,long*state[i]),.05)));mesh.instanceMatrix.needsUpdate=true}
   const aim=i=>open(w.state,i)?0:1
@@ -284,7 +281,19 @@ export function createRoller(w,list,open,name='Shutters'){
       }
       if(moved)lay()
     },
-    blocked:(u,z)=>list.some(([a,c,wide,h,yaw=0,long=h],i)=>{if(state[i]<.4||h-long>1.6)return false;const x=(u-a)*cos(yaw)-(z-c)*sin(yaw),y=(u-a)*sin(yaw)+(z-c)*cos(yaw);return abs(x)<wide/2+.1&&abs(y)<.3}),
+    // A shutter holds whoever comes from the street. Somebody who is behind it,
+    // however they got there, walks out: `pu`, `pz` is where the player is.
+    blocked(u,z,pu=1e4,pz=1e4){
+      for(let i=0;i<bars.length;i++){
+        const o=bars[i];if(state[i]<.4||!o.low)continue
+        const a=u-o.u,b=z-o.z,x=a*o.c-b*o.s,y=a*o.s+b*o.c
+        if(abs(x)>=o.half||abs(y)>=.3)continue
+        const p=pu-o.u,q=pz-o.z,e=p*o.c-q*o.s,f=p*o.s+q*o.c
+        // Beside it, close to the wall, one is inside only well behind it.
+        if(!(f>-7&&(abs(e)<o.half?f<.28:abs(e)<o.half+.6&&f<-.3)))return true
+      }
+      return false
+    },
     dispose(){mesh.removeFromParent();mesh.geometry.dispose();mesh.dispose()}
   }
 }
@@ -316,7 +325,7 @@ export function createGlass(w,list){
 }
 export function createRoadFood(w){
   const {terrace,window:q,cafe}=eleven,seat=(table,k,y,turn,off)=>{const s=pair(table,y,off,turn)[k];return {at:s.at,yaw:s.yaw,y,seat:true,height:.45,out:true}}
-  const glass=createGlass(w,panes),roller=createRoller(w,[[-21.15,4.06,5.2,3.02],[-16.6,4.2,2.9,2.36,0,1.4],[8.9,4.3,3.6,2.5,0,1.44],[17,4.06,6.7,3.02]],(t,i)=>i===1?t.k>.1:i===2?t.window:t.open,'Shutters of Road 11')
+  const glass=createGlass(w,panes),roller=createRoller(w,[[-21.15,4.06,5.2,3.02],[-16.6,4.2,2.9,2.36,0,1.4],[8.9,4.3,3.6,2.5,0,1.44],[17,4.06,6.7,3.02],[-6.85,4.04,2.2,2.5]],(t,i)=>i===1?t.k>.1:i===2?t.window:t.open,'Shutters of Road 11')
   const food=createFood(w,{id:'banani-11',name:'Banani Road 11',
     stalls:[
       {id:'window',who:'window',lines:orders.window,title:'Smoke Burger',caption:'ধোঁয়া বার্গার • টেকঅ্যাওয়ে',note:pay+' There is room on the terrace, up the stairs.',short:'the takeaway window',prompt:'Order takeaway',menu:takeaway,seconds:5.4,counter:[q.at[0],4.85],vendor:q.vendor,queue:q.queue,open:t=>t.window,away:packed},
@@ -324,7 +333,7 @@ export function createRoadFood(w){
     spots:[
       // The player sits where nobody else does: on the terrace and downstairs.
       // Upstairs only the chair that looks out over the road.
-      ...[2,1].map(i=>({...seat(terrace.tables[i],1,upper,PI/2,.72),label:'Sit down over Road 11'})),...[0,1].map(k=>({...seat(cafe.tables[2],k,.05,0),label:'Sit down in the café'})),
+      ...[2,1].map(i=>({...seat(terrace.tables[i],1,upper,PI/2,.72),label:'Sit down over Road 11'})),...[0,1].map(k=>({...seat(cafe.tables[2],k,.05,0),label:'Sit down in the café',free:w=>!!w.state.open})),
       {at:[6.2,8],yaw:.7},{at:[5.4,7.2],yaw:-2.2},{at:[14.6,7.6],yaw:1.1}],
     routes:[[[-40,11.4],[-26,11],[-20,9.4],[-6,9],[5,8.6],[14,8.8],[22,9.4],[40,11.4]]],
     want:(t,few)=>t.window&&t.hungry?Math.round((few?2:4)*t.k):0,
@@ -332,7 +341,7 @@ export function createRoadFood(w){
   return {...food,roller,
     get order(){return food.order},get plate(){return food.plate},get seated(){return food.seated},get help(){return food.help},
     set(){glass.set();roller.set();food.set()},update(dt){glass.update();roller.update(dt);food.update(dt)},
-    blocked:(u,v)=>roller.blocked(u,v),dispose(){food.dispose();roller.dispose();glass.dispose()}
+    blocked:roller.blocked,dispose(){food.dispose();roller.dispose();glass.dispose()}
   }
 }
 // Friends, and couples of friends who only pass.

@@ -1,8 +1,8 @@
 // People who walk side by side: three colleagues on the way to lunch, three
 // friends who take up a pavement, and the men who carry tiffin boxes for a
 // dozen others. Three abreast are one traveller on their way, so nobody else
-// walks through the middle of them (crew, see street-flow.js).
-import {createFlow,createWay} from './street-flow.js'
+// walks through the middle of them (createParty, see street-flow.js).
+import {createFlow,createParty,createWay} from './street-flow.js'
 
 const {abs,cos,floor,hypot,min,round,sin}=Math
 // Two ways that share a pavement do not know of each other. Here everybody near
@@ -45,14 +45,16 @@ export function aside(w,p,dt){
     const right=dz*fx-dx*fz;push+=(right>0||right===0&&p.id%2?-1:1)*(1-d/.7)
   }
   if(!push)return
-  const k=(push>0?1:-1)*min(1,abs(push)*2)*.62*dt,x=p.x-fz*k,z=p.z+fx*k,q=w.world(x,z)
+  const k=(push>0?1:-1)*min(1,abs(push)*2)*.62*dt,x=p.x-fz*k,z=p.z+fx*k,q=w.world(x,z),d=w.off(x,z)
+  // Not into the player either.
+  if(d<.5&&d<w.off(p.x,p.z))return
   if(w.g.landmarks?.height?.(q.x,q.z,p.y+.05,.26)!==null){p.x=x;p.z=z}
 }
 // The people of a way of the place itself.
 export const walkersOf=f=>f?f.units.flatMap(u=>u.list.map(m=>m.p)):[]
 export function createGroups(w,{points,on,half=1.5,size=3,speed=1.12,count,look,level,gait,seed=31}){
   // `on`: the name of a way of the place, which moves everybody on it.
-  const {crowd}=w,shared=on&&w.flowOf(on),way=shared?.way||createWay(points,half),flow=shared?.flow||createFlow(way,{seed}),units=[]
+  const {crowd}=w,shared=on&&w.flowOf(on),way=shared?.way||createWay(points,half),flow=shared?.flow||createFlow(way,{seed,polite:true}),units=[]
   let tick=1,n=floor(w.dice()*30)
   const y=(p,dt)=>{const to=level?level(p.x,p.z):w.ground(p.x,p.z,p.y);p.y+=(to-p.y)*min(1,dt*9)}
   const drop=u=>{flow.remove(u.m);for(const p of u.list)crowd.remove(p);units.splice(units.indexOf(u),1)}
@@ -65,9 +67,10 @@ export function createGroups(w,{points,on,half=1.5,size=3,speed=1.12,count,look,
     }
     if(list.length<size){for(const p of list)crowd.remove(p);return false}
     const u={list,wait},gap=.62,sides=size===3?[[-.1,gap],[.08,-gap]]:[[-.08,gap]]
-    u.m=flow.add(list[0],{s,dir,speed:speed*(.95+.1*w.dice()),wide:size===3?.88:size===2?.58:.26,long:.3,busy:true,keep:-.2,crew:list.slice(1).map((p,i)=>({p,ahead:sides[i][0],right:sides[i][1]})),
+    u.m=flow.add(list[0],{s,dir,speed:speed*(.95+.1*w.dice()),wide:size===3?.88:size===2?.58:.26,long:.3,busy:true,keep:-.2,
       end:m=>{if(w.hidden(m.p.x,m.p.z)){u.over=true;return true}m.s=min(way.length,Math.max(0,m.s));m.dir=-m.dir;m.wait=1.4;return true}})
-    for(const p of list){p.at=w.dice()*2}
+    u.party=createParty(way,u.m,list.slice(1).map((p,i)=>({p,ahead:sides[i][0],right:sides[i][1]})));u.party.lay()
+    for(const p of list){p.goes=u.m;p.at=w.dice()*2}
     units.push(u);return true
   }
   const want=()=>round(count(w.state,w.few))
@@ -82,7 +85,9 @@ export function createGroups(w,{points,on,half=1.5,size=3,speed=1.12,count,look,
       }
       for(const u of [...units])if(u.over)drop(u)
       if(!shared)flow.update(dt,w.you)
-      for(const u of units)for(const p of u.list)y(p,dt)
+      for(const u of units){
+        u.party.update(dt,w.g.seat?null:w.you);for(const p of u.list)y(p,dt)
+      }
     },
     folk(role){if(role!=='group')for(const u of units)for(const p of u.list)if(p.role===role)return p;return null},
     dispose(){for(const u of [...units])drop(u)}

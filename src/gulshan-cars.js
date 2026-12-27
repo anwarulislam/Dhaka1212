@@ -115,6 +115,12 @@ export function createCars(w,{room=8}={}){
   return {add,drive,list,draw,
     // Beside the middle line of a car, in its own frame: +x to its right.
     beside(c,x,z){const s=sin(c.yaw),k=cos(c.yaw);return [c.x+k*x+s*z,c.z-s*x+k*z]},
-    blocked:(u,v)=>list.some(c=>{if(!c.shown)return false;const x=u-c.x,z=v-c.z,s=sin(c.yaw),k=cos(c.yaw);return abs(x*k-z*s)<1.12&&abs(x*s+z*k)<2.5}),
+    blocked(u,v){
+      for(const c of list){
+        const x=u-c.x,z=v-c.z;if(!c.shown||abs(x)>2.8||abs(z)>2.8)continue
+        const s=sin(c.yaw),k=cos(c.yaw);if(abs(x*k-z*s)<1.12&&abs(x*s+z*k)<2.5)return true
+      }
+      return false
+    },
     dispose(){for(const d of drives)d.end();fleet?.dispose();lamps.removeFromParent();lamps.geometry.dispose();lamps.material.dispose();lamps.dispose()}}
 }

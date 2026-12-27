@@ -6,6 +6,8 @@
 //   prompt()/interact() E and the touch button. Return [key,label] or nothing
 //   input(code)         a key press. Return true when it was used here
 //   blocked(x,z)        obstacles on foot that no landmark knows
+//   solid(x,z,r)        the same for wheels: may a vehicle not go there? See
+//                       createWheelRoom in make-room.js
 //   ground(x,z)         how high one stands here, where a part has steps or a
 //                       kerb of its own. Undefined everywhere else
 //   holding             true while the player must not walk
@@ -75,6 +77,7 @@ export function createLiving(g,scene,cam,panel=()=>{},walkable){
     interact:()=>parts.find(p=>p.prompt?.())?.interact(),
     input:code=>!!find(p=>p.input?.(code)),
     blocked:feet.blocked,
+    solid(x,z,r){for(const p of parts)if(p.solid?.(x,z,r))return true;return false},
     ground(x,z){for(const p of parts){const v=p.ground?.(x,z);if(v!==undefined)return v}},
     sees(x,z){for(const p of parts){const v=p.sees?.(x,z);if(v!==undefined)return v}},
     clears:person=>!!find(p=>p.clears?.(person)),

@@ -10,7 +10,8 @@
 // turned with it, so u, v of the plan are x, z of everything inside.
 import * as T from 'three'
 import {createCrowd} from './street-crowd.js'
-import {createFlow,createWay,walk} from './street-flow.js'
+import {bodyIn,createWheelRoom} from './make-room.js'
+import {createFlow,createParty,createWay,walkRound} from './street-flow.js'
 import {rng} from './human-geometry.js'
 import {caps,clipOf,holdsFor,shawls} from './uttara-craft.js'
 import {dayOf} from './uttara-hours.js'
@@ -121,7 +122,7 @@ export function createPlace(g,scene,cam,def,site,{sound,voice,heard=new Map()}={
 
   // ---- the ways
   const flows=(def.ways||[]).map(({name,at:points,half,closed,open,y:floorY,level,stops=[]},i)=>{
-    const way=createWay(points,half,{closed}),flow=createFlow(way,{stops:stops.map(q=>{const n=way.near(...q.at);return {...q,s:n.s,o:n.o,by:null}}),seed:11+i}),n=Math.ceil(way.length)
+    const way=createWay(points,half,{closed}),flow=createFlow(way,{stops:stops.map(q=>{const n=way.near(...q.at);return {...q,s:n.s,o:n.o,by:null}}),seed:11+i,polite:true}),n=Math.ceil(way.length)
     let rise=null
     const f={name,way,flow,open,units:[],member:new Map(),rise(s){
       rise??=Float32Array.from({length:n+1},(_,k)=>{const p=way.at(k*way.length/n);return level?level(p.x,p.z):ground(p.x,p.z,floorY)})
@@ -162,6 +163,8 @@ export function createPlace(g,scene,cam,def,site,{sound,voice,heard=new Map()}={
       if(i)m.follows=unit.list[0]
       p.member=m;p.y=f.rise(s);unit.list.push(m);dress(m)
     }
+    // Two who go together walk side by side, the second one on the inner side.
+    if(unit.list.length>1){const [a,...more]=unit.list;unit.party=createParty(f.way,a,more.map(m=>({p:m.p,m,right:a.o*a.dir<0?.58:-.58})));unit.party.lay()}
     f.units.push(unit)
     return unit
   }
@@ -249,12 +252,20 @@ export function createPlace(g,scene,cam,def,site,{sound,voice,heard=new Map()}={
       }
     }
   }
+  // Everybody with a path of their own goes round the player. Nobody does while
+  // the player sits: a seat is out of the way.
+  const me={x:0,z:0,room:.62}
+  const open=(x,z,p)=>{const q=at(x,z);return g.landmarks?.height?.(q.x,q.z,(p.y||0)+.05,.24)!==null&&!thing(x,z,1e4,1e4)}
+  const step=(p,dt,speed)=>walkRound(p,dt,speed,g.seat||abs((p.y||0)-(g.pos?.y||0))>1.4?null:me,open)
+  // Everything that stands in this place, without its people.
+  const thing=(u,v,pu,pv)=>{for(const s of scenes)if(s.blocked?.(u,v,pu,pv))return true;return false}
+  const rolls=(u,v)=>{for(const s of scenes)if(s.wheels?s.wheels(u,v):s.blocked?.(u,v,1e4,1e4))return true;return false}
   function move(dt){
     for(const d of groups)for(let i=d.folk.length;i--;){
       const p=d.folk[i]
       if(p.settled)continue
       if((p.wait=(p.wait||0)-dt)>0)continue
-      const there=walk(p,dt,1.2)
+      const there=step(p,dt,1.2)
       p.y+=(ground(p.x,p.z,p.y)-p.y)*min(1,dt*8)
       if(!there)continue
       if(p.leaving){crowd.remove(p);d.folk.splice(i,1);if(!d.folk.length)d.on=false}
@@ -339,7 +350,7 @@ export function createPlace(g,scene,cam,def,site,{sound,voice,heard=new Map()}={
     lights.count=n;lights.visible=n>0;lights.instanceMatrix.needsUpdate=true;if(lights.instanceColor)lights.instanceColor.needsUpdate=true
   }
 
-  const w={g,id,def,site,root,crowd,cam,flows,flowOf,few,you,dice,pick,voice,sound,heard,ground,world,local,tell,ring,hum,off,hidden,folk,person,stranger,limit,groups,
+  const w={g,id,def,site,root,crowd,cam,flows,flowOf,few,you,dice,pick,voice,sound,heard,ground,world,local,tell,ring,hum,off,hidden,folk,person,stranger,limit,groups,walk:step,
     get today(){return today},get state(){return state},get near(){return near},get fresh(){return fresh},get time(){return time},get ready(){return crowd.ready}}
   const scenes=(def.scenes||[]).map(make=>make(w)).filter(Boolean)
 
@@ -352,7 +363,7 @@ export function createPlace(g,scene,cam,def,site,{sound,voice,heard=new Map()}={
     stage();people();fresh=false;shining()
   }
   function update(dt,px,pz,distance){
-    const [u,v]=local(px,pz);you[0]=u;you[1]=v;near=distance;time+=dt
+    const [u,v]=local(px,pz);you[0]=me.x=u;you[1]=me.z=v;me.room=g.type&&g.type!=='foot'?1.1:.62;near=distance;time+=dt
     const jump=jumped(mark,g.clock)
     if(!crowd.ready){
       if(crowd.prepare(distance<18))wakeUp()
@@ -370,9 +381,10 @@ export function createPlace(g,scene,cam,def,site,{sound,voice,heard=new Map()}={
       follow()
       for(const f of flows){
         f.flow.update(dt,you)
-        for(const unit of f.units)for(const m of unit.list){
-          if(m.follows){const a=m.follows;m.s=a.s;m.dir=a.dir;m.v=a.v;const half=f.way.half(m.s)-m.wide,o=a.o*a.dir;m.o=min(half,max(-half,o+(o<0?.58:-.58)))*a.dir;f.way.at(m.s,m.o,spare);m.p.x=spare.x;m.p.z=spare.z;m.p.yaw=a.p.yaw}
-          m.p.y+=((m.p.base??f.rise(m.s))-m.p.y)*min(1,dt*10)
+        for(const unit of f.units){
+          const [a]=unit.list
+          if(unit.party){unit.party.update(dt,g.seat?null:you);for(const q of unit.party.list){q.m.s=q.s;q.m.o=q.o;q.m.dir=a.dir;q.m.v=a.v;q.m.wait=a.wait}}
+          for(const m of unit.list)m.p.y+=((m.p.base??f.rise(m.s))-m.p.y)*min(1,dt*10)
         }
       }
       move(dt)
@@ -380,13 +392,15 @@ export function createPlace(g,scene,cam,def,site,{sound,voice,heard=new Map()}={
     }
     chat(dt)
   }
-  const spare={}
+  const solid=createWheelRoom(g,site,crowd.people,rolls)
   return {id,def,site,root,crowd,flows,groups,scenes,update,you,few,folk,w,
     get ready(){return crowd.ready},get size(){return crowd.size},get state(){return state},get today(){return today},
     blocked(px,pz){
       const [u,v]=local(px,pz)
-      return hypot(u-you[0],v-you[1])<3&&scenes.some(s=>s.blocked?.(u,v,you[0],you[1]))
+      return hypot(u-you[0],v-you[1])<3&&(thing(u,v,you[0],you[1])||bodyIn(crowd.people,u,v,g.pos.y))
     },
+    // The same for wheels, see make-room.js.
+    solid,
     ground(px,pz){for(const s of scenes)if(s.floor){const y=s.floor(...local(px,pz),g.pos.y);if(y!==undefined)return y}},
     sees(px,pz){for(const s of scenes)if(s.sees){const v=s.sees(...local(px,pz));if(v!==undefined)return v}},
     prompt(){for(const s of scenes){const q=s.prompt?.();if(q)return q}},

@@ -112,7 +112,7 @@ const silver={
 // where the handcart is unloaded, and a rope to the upper floor.
 const market={
   plot:{id:'chawk-lane',name:'Chawk Bazar · Side lane',bn:'চকবাজার • পাশের গলি',
-    x:-510.46,z:4877.72,yaw:-.1045,w:20.4,d:52.6,spawn:[7.7,-24.6],meet:[7.9,-22.9],weathered:true},
+    x:-510.46,z:4877.72,yaw:-.1045,w:20.4,d:52.6,spawn:[7.7,-24.6],arrivalYaw:PI,meet:[7.9,-22.9],weathered:true},
   lane:[[4.3,-26.3,3.2],[4.3,-12,3.2],[1.9,-5.5,2.65],[1.9,9.3,2.65],[1.9,9.5,1.9],[1.9,11.3,1.9],[1.9,11.5,3],[1.5,14,3],[.4,18.2,2.8],[.4,26.3,2.8]],
   pinch:[9.4,11.4],
   houses:[

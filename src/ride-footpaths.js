@@ -26,7 +26,7 @@ function approaching(people,x,z,r,prev){
   return false
 }
 
-function median(city,hit,x,z){
+export function median(city,hit,x,z){
   const {edge}=hit,dx=edge.dx/edge.length,dz=edge.dz/edge.length
   const side=(x-hit.x)*dz-(z-hit.z)*dx
   if(!directions.has(city))directions.set(city,carriageways(city))
@@ -98,6 +98,8 @@ function pose(front,rear,ride,road){
 // that step; a zero height is valid asphalt, including road bridges over water.
 export function rideSurface(g,x,z,radius){
   const {city}=g
+  // People and things of the districts that stand on or beside the road.
+  if(g.living?.solid?.(x,z,radius))return
   const ride=axles(g)
   if(!ride)return city.surface(x,z,.04-radius)?flat:undefined
   const hit=city.surface(x,z,ridingWidth-radius,radius-.04)

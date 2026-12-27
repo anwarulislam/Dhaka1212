@@ -9,6 +9,7 @@
 // with it, so u, v of the plan are x, z of everything inside.
 import * as T from 'three'
 import {createCrowd,moves} from './street-crowd.js'
+import {bodyIn,createWheelRoom} from './make-room.js'
 import {createFlow,createWay} from './street-flow.js'
 import {createLamps} from './living-lamps.js'
 import {rng} from './human-geometry.js'
@@ -16,7 +17,7 @@ import {Batch} from './streetlife-geometry.js'
 import {before,lanes,shopsOf} from './old-lane-plan.js'
 import {shankhari} from './shankhari-plan.js'
 import {clips as work,holdsFor,plainPaint,posts,armShape,swing,strikes,working} from './old-lane-craft.js'
-import {crowdFor,dayOf,isOpen,isWork,spanOf} from './old-lane-hours.js'
+import {crowdFor,dayOf,isOpen,isWork,spanOf,teaOpen} from './old-lane-hours.js'
 import {remarks,rush,street} from './old-lane-lines.js'
 import {createGhugni,createHaul,createJamScene,createTea,obstacle} from './old-lane-scenes.js'
 
@@ -129,7 +130,7 @@ export function createLaneLife(g,scene,cam,site,{sound,voice,heard=new Map()}={}
   const holds=holdsFor(carried)
   const crowd=createCrowd(g,root,cam,{name:id,kinds,clips,holds,room:few?56:92,dyes:null,range:105,sharp:13})
   const flows=waysOf(id).map(([way,share],i)=>{
-    const yard=id==='shankhari'&&i===2,flow=createFlow(way,{stops:yard?[]:stopsOf(id,way,few,free),seed:11+i}),n=Math.ceil(way.length)
+    const yard=id==='shankhari'&&i===2,flow=createFlow(way,{stops:yard?[]:stopsOf(id,way,few,free),seed:11+i,polite:true}),n=Math.ceil(way.length)
     const rise=Float32Array.from({length:n+1},(_,k)=>{const p=way.at(k*way.length/n);return ground(p.x,p.z)})
     return {flow,way,share,yard,rise:s=>{const t=min(n-1e-6,max(0,s/way.length*n)),k=floor(t);return rise[k]+(rise[min(n,k+1)]-rise[k])*(t-k)}}
   })
@@ -281,7 +282,7 @@ export function createLaneLife(g,scene,cam,site,{sound,voice,heard=new Map()}={}
     const r=dice(),porters=id==='chawk-lane'?.3:id==='shankhari'?.07:.12,{yard}=f
     const have=role=>flows.reduce((n,q)=>n+q.flow.list.filter(m=>m.role===role).length,0)
     if(info.guard&&!yard&&!have('guard'))return 'guard'
-    if(id==='tatibazar-lane'&&info.shoppers&&!have('teaBoy'))return 'teaBoy'
+    if(id==='tatibazar-lane'&&info.shoppers&&teaOpen(g.clock)&&!have('teaBoy'))return 'teaBoy'
     // A few pairs of children, however full the lane is.
     if(info.school&&!yard&&r<.16&&have('school')<info.walkers*(id==='chawk-lane'?.08:.17))return 'school'
     if(info.worship&&r<(yard?.4:.14))return 'worship'
@@ -715,20 +716,29 @@ export function createLaneLife(g,scene,cam,site,{sound,voice,heard=new Map()}={}
     chat(dt)
   }
   // The iron shutter of the one shop you can step into.
-  function barred(u,v){
+  function barred(u,v,pu,pv){
     for(const s of shops)if(s.h.step&&s.k<.8){
       const c=cos(s.h.yaw),n=sin(s.h.yaw),a=u-s.h.u,b=v-s.h.v,x=a*c-b*n,z=a*n+b*c
-      if(abs(x)<s.h.w/2&&z>-.42&&z<.2)return true
+      if(abs(x)<s.h.w/2&&z>-.42&&z<.2){
+        // It holds whoever comes from the street, and nobody who is in there,
+        // however they got in.
+        const p=pu-s.h.u,q=pv-s.h.v
+        if(!(abs(p*c-q*n)<s.h.w/2&&p*n+q*c<.2&&p*n+q*c>-(s.h.recess||1.75)-.5))return true
+      }
     }
     return false
   }
+  const thing=(u,v,pu,pv)=>{if(barred(u,v,pu,pv))return true;for(const s of scenes)if(s.blocked?.(u,v,pu,pv))return true;return false}
+  const solid=createWheelRoom(g,site,crowd.people,(u,v)=>thing(u,v,1e4,1e4))
   return {id,site,root,crowd,flows,shops,scenes,update,you,few,
     get ready(){return crowd.ready},get walkers(){return flows.reduce((n,f)=>n+count(f),0)},get size(){return crowd.size},get info(){return info},get today(){return today},get inside(){return inside},
     blocked(px,pz){
       const [u,v]=local(px,pz)
       if(hypot(u-you[0],v-you[1])>3)return false
-      return barred(u,v)||scenes.some(s=>s.blocked?.(u,v,you[0],you[1]))
+      return thing(u,v,you[0],you[1])||bodyIn(crowd.people,u,v,g.pos.y)
     },
+    // The same for wheels, see make-room.js.
+    solid,
     prompt(){for(const s of scenes){const q=s.prompt?.();if(q)return q}},
     interact(){for(const s of scenes)if(s.prompt?.())return s.interact()},
     input:code=>scenes.some(s=>s.input?.(code)),

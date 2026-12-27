@@ -5,6 +5,7 @@
 // comes near and puts it to sleep behind them. Who is there and when:
 // gulshan-places.js, gulshan-hours.js. How it runs: uttara-life.js. Nothing is
 // saved but the day of the last visit.
+import {unpack} from './gulshan-food.js'
 import {statusOf} from './gulshan-hours.js'
 import {places,titles} from './gulshan-places.js'
 import {createStreetSound} from './living-sound.js'
@@ -32,6 +33,7 @@ export function createGulshanBanani(g,scene,cam){
     update(dt){
       if((look-=dt)<=0){
         look=.5;near=null;gap=Infinity
+        if(g.clock)unpack(g)
         if(g.pos)for(const def of places){
           // Far away this is one comparison for each of the four.
           const s=site(def)
@@ -58,6 +60,7 @@ export function createGulshanBanani(g,scene,cam){
     input:code=>!!place?.input(code),
     clears:person=>!!person.host&&own.has(person.a?.id),
     blocked:(x,z)=>!!place&&gap<12&&place.blocked(x,z),
+    solid:(x,z,r)=>!!place&&gap<12&&place.solid(x,z,r),
     ground:(x,z)=>place&&gap<12?place.ground(x,z):undefined,
     sees:(x,z)=>place&&gap<12?place.sees(x,z):undefined,
     camera(...a){place?.camera(...a)},

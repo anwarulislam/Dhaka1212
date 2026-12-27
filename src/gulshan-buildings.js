@@ -55,15 +55,22 @@ function supershop(b,{w}){
   b.solid(0,0,-9.5,w,4,11.8,0x9da39c);for(const s of sides){b.solid(s*(w/2-.25),0,-deep/2,.5,4,deep,0x3c4a47,'tile')}
   b.box(0,3.05,-.35,w,.95,.8,0x17604a,'metal');plate(b,0,3.12,.07,w-.8,.78,'নিত্যদিন সুপারশপ',0x17604a,0xfff0c4)
   b.box(0,0,-deep/2,inner,.08,deep,0xd9d4c6,'tile');b.box(0,3,-deep/2,inner,.06,deep,0xefeee6)
-  // The glass stands a little back and has a door in its middle.
+  // The glass stands a little back and has two doors in its middle. They are
+  // shut, for the cool air, and one sees that before one walks into them.
   for(const s of sides)b.solid(s*(inner/4+.55),.08,-.55,inner/2-1.1,2.9,.05,0xb9d2d0,'glass')
-  b.block(0,0,-.9,2.4,2.5,.3)
+  for(const s of sides)b.solid(s*.55,.08,-.55,1.06,2.9,.05,0xb9d2d0,'glass')
   if(b.distant)return
+  for(const s of sides){
+    for(const x of [.03,1.07])b.box(s*x,.08,-.53,.05,2.3,.05,0x3c4a47,'metal')
+    for(const y of [.08,2.34])b.box(s*.55,y,-.53,1.08,.07,.05,0x3c4a47,'metal')
+    b.box(s*.15,.85,-.47,.035,.7,.035,0xd9dcd6,'metal')
+  }
   b.room(0,0,-deep/2,inner,3,deep,2.6,.35)
   for(let j=0;j<4;j++){b.box(0,.45+j*.55,-deep+.3,inner-.4,.04,.45,0xd9dcd6,'metal');for(let i=0;i<26;i++)b.box(-inner/2+.5+i*.41,.49+j*.55,-deep+.3,.3,.24+.18*noise(i+j*7),.3,vivid[floor(noise(i*3+j)*6)],'plain')}
   for(const x of [-3.4,-1.9,2.6,4.1]){b.box(x,.08,-1.9,.55,1.35,1.7,0xc9ccc4,'metal');for(let i=0;i<5;i++)b.box(x,1.43,-1.25-.32*i,.5,.2,.24,vivid[(i+round(x))%6<0?0:(i+round(x+6))%6],'plain')}
-  b.box(3.2,.95,.0,2.2,.7,.02,0xf4d34a,'plain');plate(b,3.2,1,.02,2.1,.6,'তাজা ফল • দেশি ডিম',0xf4d34a,0x8c1f22)
-  plate(b,-1.1,1.2,.02,2.1,.42,'সাড়ে ৯টা – রাত ৮টা',0xeef0e8,0x17604a)
+  // Both notices are stuck to the glass, clear of the doors.
+  b.box(3.2,.95,-.51,2.2,.7,.02,0xf4d34a,'plain');plate(b,3.2,1,-.49,2.1,.6,'তাজা ফল • দেশি ডিম',0xf4d34a,0x8c1f22)
+  plate(b,-2.35,1.2,-.5,2.1,.42,'সাড়ে ৯টা – রাত ৮টা',0xeef0e8,0x17604a)
 }
 // Where offices eat: a counter with bowls of bhorta, two tables, a hand-basin.
 function riceRoom(b,h){
@@ -81,7 +88,7 @@ function riceRoom(b,h){
   for(let i=0;i<8;i++){const x=cx-1.5+.42*i;b.cyl(x,.97,cz+(i%2?.12:-.12),.15,.07,0xb8bfbd,.17,12,'metal');b.ball(x,1.0,cz+(i%2?.12:-.12),.13,.055,.13,mash[i])}
   b.cyl(cx+1.45,.97,cz-.1,.24,.32,0xaab1af,.24,14,'metal');b.cyl(cx+1.45,1.29,cz-.1,.23,.05,0xf4f0e6,.2,14,'plain')
   b.box(cx,1.75,-deep+.16,3.2,.04,.3,wood,'wood');for(let i=0;i<9;i++)b.cyl(cx-1.4+i*.35,1.79,-deep+.16,.09,.02+.03*(i%4),0xe9ebe6,.09,12,'plain')
-  list(b,cx,2.02,-deep+.1,3,.76,['ভাত + ৩ ভর্তা + ডাল  ১১০/-','ডিম বা মাছসহ  ১৬০/-'],0xf3ead2,0x8c1f22)
+  list(b,cx,2.02,-deep+.1,3,.76,['ভাত + ৩ ভর্তা + ডাল  ১১০/-','ডিমসহ ১৩০/-  •  মাছসহ ১৬০/-'],0xf3ead2,0x8c1f22)
   for(const [x,z] of tables){
     b.block(x,0,z,.8,.75,.8);b.box(x,.72,z,.82,.04,.82,0xb8402f,'plain');for(const s of sides)for(const q of sides)b.box(x+s*.34,0,z+q*.34,.05,.72,.05,0x8a2f22,'plain')
     b.cyl(x,.76,z,.05,.14,0xc23a2f,.03,8,'plain');b.cyl(x+.16,.76,z-.12,.04,.11,0xd3e0db,.04,8,'glass')
@@ -106,7 +113,7 @@ function towerBack(b,{w,d}){
   b.solid(0,0,-d/2,w,4,d,0x7d8780,'tile');b.box(-5.6,.05,.03,4.4,3.1,.08,0x3a4446,'metal');for(let i=0;i<10;i++)b.box(-5.6,.2+i*.3,.08,4.3,.03,.02,0x556063,'metal')
   b.box(3.4,.05,.03,1.1,2.2,.06,0x55606a,'metal');b.box(3.4,2.5,.4,2.2,.1,.9,0x4c5654,'metal');b.box(3.4,2.42,.4,.9,.06,.12,0xfff0d0,'light')
   if(b.distant)return
-  plate(b,-5.6,3.35,.09,3.6,.42,'গাড়ি রাখা নিষেধ • দিনে ভিজিটর',0xf3f0e2,0xa22c2c);list(b,7.2,1.6,.09,1.6,.6,['ঢোকার পথ','অ্যাভিনিউতে'],0x24403c,cream)
+  plate(b,-5.6,3.35,.09,3.6,.42,'গেটের সামনে গাড়ি রাখবেন না',0xf3f0e2,0xa22c2c);list(b,7.2,1.6,.09,1.6,.6,['ঢোকার পথ','অ্যাভিনিউতে'],0x24403c,cream)
   for(let i=0;i<6;i++)cooler(b,-1.6+(i%3)*1.1,2.5+.75*floor(i/3),.04)
   for(const x of [.4,.75])b.beam(x,.1,.09,x,30,.09,.05,0xb9b7ab)
 }

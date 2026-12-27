@@ -11,6 +11,13 @@
 //   flow.add(cart,{s,wide:.5,long:1.2,solid:true,crew:[{p:pusher,ahead:-1.5}]})
 //   flow.update(dt,[x,z])                   the player, in the same frame
 //   flow.blocks(x,z)                        solid things in the player's way
+//   walkRound(person,dt,speed,you,open)     one person with a path of points
+//   createParty(way,m,[{p:friend,right}])   friends of a traveller, abreast
+//
+// `polite`: whoever crosses to a shop does not walk through a player who stands
+// between them and the shop, and chooses no stop where the player is. Whoever
+// finds no room beside the player turns round after a while, and whoever stands
+// at a stop goes on when the player presses against them.
 //
 // Everybody keeps left, slows down behind somebody slower, goes round whoever
 // stands there and makes room for the player. `end` says what happens at the
@@ -75,8 +82,9 @@ export function createWay(points,half=1.2,{closed=false}={}){
   }
 }
 
-export function createFlow(way,{stops=[],seed=7,look=3}={}){
+export function createFlow(way,{stops=[],seed=7,look=3,polite=false}={}){
   const list=[],dice=rng(seed),at={}
+  let here=null
   for(const s of stops)s.by=null
   const right=m=>m.o*m.dir                              // seen by the traveller
   function add(p,{s=0,dir=1,speed=1.2,wide=.27,long=wide,keep,end='turn',crew=[],solid=false,shy=0,...rest}={}){
@@ -118,9 +126,9 @@ export function createFlow(way,{stops=[],seed=7,look=3}={}){
   }
 
   // Somebody or something ahead: slow down, and pass where there is room.
-  function mind(m,aim,ds,o,wide,long,theirs,opposite,reach){
+  function mind(m,aim,ds,o,wide,long,theirs,opposite,reach,slack=0){
     const gap=ds-m.long-long,beside=m.wide+wide+.07,mine=right(m),other=o*m.dir
-    if(ds<-(m.long+long)*.6||gap>reach||abs(other-mine)>=beside)return aim
+    if(ds<-(m.long+long)*.6||gap>reach||abs(other-mine)>=beside-slack)return aim
     if(theirs>m.want-.06&&!opposite)return aim
     const room=max(0,way.half(m.s)-m.wide)
     const left=other-beside,rightward=other+beside
@@ -142,6 +150,7 @@ export function createFlow(way,{stops=[],seed=7,look=3}={}){
     }
     const n=list.length,you=player?way.near(player[0],player[1]):null
     if(you&&you.d>way.half(you.s)+1.4)you.d=Infinity
+    here=polite&&you&&you.d<Infinity?you:null;if(here){here.x=player[0];here.z=player[1]}
     for(let i=0;i<n;i++){
       const m=list[i]
       m.pace=m.want
@@ -162,7 +171,7 @@ export function createFlow(way,{stops=[],seed=7,look=3}={}){
       }
       if(you&&you.d<Infinity){
         const ds=apart(m,you)*m.dir
-        aim=mind(m,aim,ds,you.o,m.solid?.42:.4,.36,0,false,1.9)
+        aim=mind(m,aim,ds,you.o,m.solid?.42:.4,.36,0,false,1.9,m.loose)
       }
       const drift=clamp(aim-right(m),-1,1)
       // Sidesteps are quick in front of the player and lazy otherwise.
@@ -172,6 +181,10 @@ export function createFlow(way,{stops=[],seed=7,look=3}={}){
       const before=m.s
       m.s+=m.v*dt*m.dir
       m.dead=m.v<.08?m.dead+dt:0
+      // Kept by the player on one spot for a while: back where they came from.
+      if(!here||m.solid||hypot(apart(m,here),here.o-m.o)>2.2)m.stay=0
+      else if(!m.stay||abs(m.s-m.mark)>.4){m.mark=m.s;m.stay=dt}
+      else if((m.stay+=dt)>3.5){m.dir=-m.dir;m.side=m.stay=0}
       consider(m,before)
     }
     settle(you,min(.05,1.3*dt))
@@ -193,6 +206,7 @@ export function createFlow(way,{stops=[],seed=7,look=3}={}){
       const mark=stop.s-m.dir*1.4
       if((before-mark)*(m.s-mark)>0||before===m.s)continue
       if(stop.who&&!stop.who(m)||dice()>(stop.odds??.25))continue
+      if(here&&hypot(stop.s-here.s,stop.o-here.o)<.8)continue
       stop.by=m;m.stop=stop;m.wait=0
       return
     }
@@ -201,6 +215,8 @@ export function createFlow(way,{stops=[],seed=7,look=3}={}){
     const {stop}=m,ds=stop.s-m.s,off=stop.o-m.o,d=hypot(ds,off)
     if(m.wait>0){
       m.v=0;m.aside=abs(stop.o)>way.half(m.s)-m.wide
+      // You lean on them: they have seen enough of the shop and let you past.
+      m.push=here&&hypot(m.p.x-here.x,m.p.z-here.z)<.5?(m.push||0)+dt:0;if(m.push>1.6)m.wait=m.push=0
       if((m.wait-=dt)>0&&!stop.shut)return
       m.wait=0;m.aside=false;m.out=true;m.last=stop;stop.by=null;m.stop=null;m.side=0
       m.p.rest=m.usual;stop.left?.(m)
@@ -213,6 +229,12 @@ export function createFlow(way,{stops=[],seed=7,look=3}={}){
       return
     }
     const step=min(d,min(m.want,1)*dt)
+    if(here){
+      // You stand in between: a moment of patience, then on without a stop.
+      const a=hypot(here.s-m.s,here.o-m.o),b=hypot(here.s-m.s-ds/d*step,here.o-m.o-off/d*step)
+      if(b<.52&&b<a){m.v=0;if((m.kept=(m.kept||0)+dt)>2){m.kept=0;m.side=0;m.out=true;m.last=stop;stop.by=null;m.stop=null}return}
+      m.kept=0
+    }
     m.s+=ds/d*step;m.o+=off/d*step;m.v=step/dt
   }
   // Nobody stands inside anybody. The heavier one stays where it is.
@@ -285,4 +307,89 @@ export function walk(p,dt,speed=1.24){
   }
   if(p.face!==undefined&&p.face!==null)p.yaw+=swing(p.face-p.yaw)*(1-exp(-dt*5))
   return true
+}
+
+// The same for somebody who may meet the player, `you`={x,z,room}: round them
+// at `room` metres, on the side that is free (`open(x,z,p)`), never through
+// them. Where there is no way round, or the player stands on the very spot
+// somebody wants, they wait, and after a while the player is asked to step
+// aside (`press`, see make-room.js). Nobody waits for ever.
+const calm=p=>{if(p.press||p.kept||p.round){p.press=null;p.kept=p.round=0}}
+const on=(p,dt,speed)=>{const there=walk(p,dt,speed);if(there)calm(p);return there}
+function wait(p,dt,x,z){
+  p.kept=(p.kept||0)+dt
+  if(p.kept>3&&!p.press)p.press=[x,z]
+  else if(p.kept>7){p.press=null;p.kept=p.round=0}
+  return false
+}
+const face=(p,dx,dz,dt)=>{p.yaw+=swing(yawOf(dx,dz)-p.yaw)*(1-exp(-dt*7))}
+export function walkRound(p,dt,speed,you,open=()=>true){
+  const to=p.path?.[0]
+  if(!to||!you||dt<=0){calm(p);return on(p,dt,speed)}
+  const {room}=you,ex=you.x-p.x,ez=you.z-p.z,far=hypot(ex,ez)
+  if(far>room+1.2){calm(p);return on(p,dt,speed)}
+  const gx=to[0]-p.x,gz=to[1]-p.z,d=hypot(gx,gz)||1e-6,dx=gx/d,dz=gz/d,step=speed*(p.hurry||1)*dt
+  const along=ex*dx+ez*dz,k=clamp(along,0,d),miss=hypot(ex-dx*k,ez-dz*k),last=p.path.length<2
+  if(along<=0||miss>room-.02){if(far>room+.3)calm(p);return on(p,dt,speed)}
+  if(hypot(you.x-to[0],you.z-to[1])<room-.04){
+    // The player is on this point of the way: on to the next one, or wait.
+    if(!last){if(far<room+.6)p.path.shift();else on(p,dt,speed);return false}
+    if(far>room+.03){const n=min(step,far-room);p.x+=ex/far*n;p.z+=ez/far*n;face(p,ex,ez,dt);return false}
+    face(p,ex,ez,dt);return wait(p,dt,to[0],to[1])
+  }
+  // `round` is 1 on the right of the player and -1 on the left.
+  const beside=q=>open(you.x-dz*q*room*1.05,you.z+dx*q*room*1.05,p)
+  if(!p.round){const q=ex*-dz+ez*dx>0?-1:1;p.round=beside(q)?q:beside(-q)?-q:0}
+  if(!p.round){face(p,ex,ez,dt);if(far>room+.03){const n=min(step,far-room);p.x+=ex/far*n;p.z+=ez/far*n;return false}return wait(p,dt,you.x,you.z)}
+  // Along the tangent of a circle round the player, or out of it.
+  const b=min(1,room/far),a=far>room?Math.sqrt(1-b*b):-.25,mx=(ex*a-ez*b*p.round)/far,mz=(ez*a+ex*b*p.round)/far,x=p.x+mx*step,z=p.z+mz*step
+  if(!open(x,z,p)&&open(p.x,p.z,p)){p.round=beside(-p.round)?-p.round:0;return wait(p,dt,you.x,you.z)}
+  p.x=x;p.z=z;p.kept=max(0,(p.kept||0)-dt);face(p,mx,mz,dt)
+  return false
+}
+
+// Friends who walk beside a traveller `m` of a flow. Where the player is in the
+// way they fall in behind each other, everybody where the first one went, and
+// close up again afterwards. Nobody of them ever walks into the player.
+//   const party=createParty(way,m,[{p,right:.6,ahead:-.1}])
+//   party.update(dt,you)        after the flow, `you` [x,z] of the player
+export function createParty(way,m,mates,{gap=.78,slim=.27}={}){
+  const n=40,grid=.12,trail=new Float32Array(n),broad=m.wide,at={},list=mates.map((q,i)=>{const w=way.near(q.p.x,q.p.z);return {...q,i,s:w.s,o:w.o}})
+  let file=0,gone=0,marks=0,dir=m.dir,last=m.s
+  // They do not creep the last centimetres on the way round the player.
+  m.loose=.06
+  const apart=d=>{if(way.closed){if(d>way.length/2)d-=way.length;else if(d<-way.length/2)d+=way.length}return d}
+  // To the right of the way, where the first one was so many metres ago.
+  const track=back=>{const k=floor((gone-back)/grid);return k<0||k<=marks-n?m.o:trail[k%n]}
+  // Not closer to the player than half a metre, unless it leads away from them.
+  const free=(q,i,k,you,now)=>{if(!you)return true;way.at(q.s+i,q.o+k,at);const f=hypot(at.x-you[0],at.z-you[1]);return f>.5||f>=now}
+  return {list,get file(){return file},
+    // They stand here now, wherever they came from.
+    lay(){for(const q of list){q.s=m.s+(q.ahead||0)*m.dir;q.o=m.o+q.right*m.dir;const w=way.at(q.s,q.o,at);q.p.x=w.x;q.p.z=w.z;q.p.yaw=m.p.yaw}},
+    update(dt,you=null){
+      if(dt<=0)return
+      if(m.dir!==dir){dir=m.dir;gone=marks=0}
+      gone+=min(1,abs(apart(m.s-last)));last=m.s
+      while(marks*grid<=gone)trail[marks++%n]=m.o
+      const w=you&&way.near(you[0],you[1]),tail=gap*list.length,ds=w?apart(w.s-m.s)*dir:Infinity
+      const tight=!!w&&w.d<way.half(w.s)+1.4&&ds<3.6&&ds>-tail-.9&&abs(w.o-m.o)<broad+1.3
+      file=clamp(file+(tight?1.6:-.8)*dt,0,1);m.wide=broad+(slim-broad)*min(1,broad>slim?file:0)
+      for(const q of list){
+        const back=gap*(q.i+1),room=max(.05,way.half(m.s)-.2),e=file*file*(3-2*file)
+        const s=m.s+dir*((q.ahead||0)*(1-e)-back*e)
+        // Where the way ends there is no behind, only beside.
+        const past=way.closed?0:max(0,-s,s-way.length),o=clamp((m.o+q.right*dir)*(1-e)+(track(back)+(q.right*dir<0?-1:1)*min(.55,past))*e,-room,room)
+        let a=apart(s-q.s),b=o-q.o;const d=hypot(a,b),x=q.p.x,z=q.p.z
+        if(d>1e-5){
+          const step=min(d,min(2.4,(m.v||0)+d*2.6)*dt);a*=step/d;b*=step/d
+          const now=you?hypot(x-you[0],z-you[1]):9
+          // Along the way, or sideways out of it, if not straight there.
+          if(free(q,a,b,you,now)){q.s+=a;q.o+=b}else if(free(q,a,0,you,now))q.s+=a;else{const away=(q.o>(w?.o??0)?1:-1)*step;if(abs(q.o+away)<room&&free(q,0,away,you,now))q.o+=away}
+          q.s=way.wrap(q.s)
+        }
+        way.at(q.s,q.o,at);q.p.x=at.x;q.p.z=at.z
+        const mx=at.x-x,mz=at.z-z,want=hypot(mx,mz)>.3*dt?yawOf(mx,mz):m.p.yaw
+        q.p.yaw+=swing(want-q.p.yaw)*(1-exp(-dt*7))
+      }
+    }}
 }

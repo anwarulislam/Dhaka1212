@@ -63,6 +63,7 @@ export function createUttaraNikunja(g,scene,cam){
     // walk through that person. The caretaker of the Sector 7 houses stays.
     clears:person=>!!person.host&&plotsOf.has(person.a?.id),
     blocked:(x,z)=>!!place&&gap<12&&place.blocked(x,z),
+    solid:(x,z,r)=>!!place&&gap<12&&place.solid(x,z,r),
     ground:(x,z)=>place&&gap<12?place.ground(x,z):undefined,
     sees:(x,z)=>place&&gap<12?place.sees(x,z):undefined,
     camera(...a){place?.camera(...a)},

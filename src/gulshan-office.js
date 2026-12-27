@@ -10,7 +10,7 @@ import {createCars} from './gulshan-cars.js'
 import {free,mingle,pose,walkersOf} from './gulshan-groups.js'
 import {office} from './gulshan-plan.js'
 import {shape,thing} from './gulshan-props.js'
-import {createFlow,createWay,walk} from './street-flow.js'
+import {createFlow,createWay} from './street-flow.js'
 
 const {PI,abs,exp,floor,max,min,round}=Math
 const suits=[0xe9ecee,0xbfd0dc,0x8fa9c2,0xd9d2c0,0x5f7896,0xb7c4b2,0x3f4b5c,0xcfb9a4]
@@ -29,7 +29,7 @@ export function createOffice(w){
   const rests=['gbLookout','gbPhone','gbLookout','phone','gbPhone','talk','gbLookout']
   const kerbside=createWay(office.west,1.15),circle=createWay(office.east,1.05)
   const stops=office.waiting.slice(0,few?4:7).map((at,i)=>{const n=kerbside.near(...at);return {s:n.s,o:n.o,yaw:PI+(i%3-1)*.35,rest:rests[i],time:[34,80],odds:.92,who:m=>m.dir<0}})
-  const flows=[createFlow(kerbside,{stops,seed:5}),createFlow(circle,{seed:9})]
+  const flows=[createFlow(kerbside,{stops,seed:5,polite:true}),createFlow(circle,{seed:9,polite:true})]
   const front=w.flowOf('front'),mix=mingle(w,[...flows.map((flow,i)=>({flow,people:()=>folks.filter(f=>f.m&&f.way===i).map(f=>f.p)})),...(front?[{flow:front.flow,people:()=>walkersOf(front)}]:[])])
   const lanes=readers.lanes.map((u,i)=>({u,shut:i===readers.shut,list:[],open:0,want:0,busy:null,light:0})),working=lanes.filter(l=>!l.shut)
   // ---- things
@@ -68,11 +68,13 @@ export function createOffice(w){
   // them go where nobody sees it.
   function travel(f,way,s,dir){
     f.way=way;later(f,'way')
+    const off=()=>{f.m=f.p.goes=null}
     f.m=flows[way].add(f.p,{s,dir,speed:speed*(.9+.22*w.dice()),wide:.25,busy:dir>0,end:m=>{
-      if(dir<0){if(w.hidden(f.p.x,f.p.z)||w.off(f.p.x,f.p.z)>30){f.m=null;m.done=true;f.over=true;return false}m.s=max(0,m.s);m.wait=1.2;return true}
+      if(dir<0){if(w.hidden(f.p.x,f.p.z)||w.off(f.p.x,f.p.z)>30){off();m.done=true;f.over=true;return false}m.s=max(0,m.s);m.wait=1.2;return true}
       const l=shortest();if(!l){m.s=min(flows[way].way.length,m.s);m.wait=.7;return true}
-      f.m=null;join(f,l);return false
+      off();join(f,l);return false
     }})
+    f.p.goes=f.m
   }
   const deep=few?3:6
   const shortest=()=>{const l=[...working].sort((a,b)=>a.list.length-b.list.length||abs(a.u)-abs(b.u))[0];return l.list.length<deep?l:null}
@@ -177,7 +179,7 @@ export function createOffice(w){
     const {p}=f;f.time+=dt
     if(f.over){gone(f);return}
     if(f.phase==='way')return
-    const there=walk(p,dt,f.phase==='queue'?1.1:speed)
+    const there=w.walk(p,dt,f.phase==='queue'?1.1:speed)
     p.y+=(y(p.x,p.z)-p.y)*min(1,dt*9)
     const l=f.lane
     if(f.phase==='fromcar'){if(there){const q=shortest();if(q)join(f,q);else pose(p,'gbPhone')}return}
@@ -249,7 +251,7 @@ export function createOffice(w){
       const f=u-boom.at[0]
       if(lift.open<.5&&abs(v-boom.at[1])<.32&&f>.2&&f<boom.reach)return true
       // The wings stay shut without a card. The wide lane is for visitors.
-      if(lanes.some(l=>abs(u-l.u)<.62&&abs(v-readers.at+.1)<.3&&l.open<.5))return true
+      for(const l of lanes)if(abs(u-l.u)<.62&&abs(v-readers.at+.1)<.3&&l.open<.5)return true
       return cars.blocked(u,v)
     },
     dispose(){clear();cars.dispose();arm.removeFromParent();for(const m of [wings,lights]){m.removeFromParent();m.material.dispose();m.dispose()}lights.geometry.dispose()}

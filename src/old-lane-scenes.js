@@ -14,7 +14,7 @@ import {Batch} from './streetlife-geometry.js'
 import {createVehicle,prepareVehicle} from './vehicles.js'
 import {cartHours,teaOpen} from './old-lane-hours.js'
 import {adda,dark,ghugni,giving,please,quarrels,seats,street,tea as teaLines,waving} from './old-lane-lines.js'
-import {bars,createCart,createJam,inFront,jamPaths} from './old-lane-ride.js'
+import {bars,createCart,createJam,inFront,jamPaths,shafts} from './old-lane-ride.js'
 import {boxes,cartLoad,cartPiece,cartShape,plainPaint,slingShape,wheelShape} from './old-lane-craft.js'
 
 const {PI,abs,cos,floor,hypot,max,min,sin}=Math
@@ -88,7 +88,7 @@ export function createJamScene(w){
       jam.update(dt,w.near<14?w.you:null,m>405&&m<1335&&w.near<60,clear)
       for(const [i,c] of jam.cars.entries()){place(c,models[i],dt);ghosts[i](c.x,c.z,c.yaw)}
     },
-    blocked:(x,z,px,pz)=>models.length>1&&jam.cars.some(c=>bars(c,x,z,px,pz)),
+    blocked(x,z,px,pz){if(models.length>1)for(const c of jam.cars)if(bars(c,x,z,px,pz))return true;return false},
     // Geometry and paint are shared by all rickshaws, the drivers' bones not.
     dispose(){for(const m of models){m.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose()});m.removeFromParent()}models.length=0}
   }
@@ -149,8 +149,17 @@ export function createTea(w){
     w.tell(paid?teaLines.welcome[floor(dice()*2)]:teaLines.poor[0],spot('hashem'),12,{now:true})
     g.alert?.(paid?'Milk tea  ·  '+taka(price):'Sit as long as you like')
   }
+  // Paid once, and it does its work once: when the glass is empty, or in one go
+  // when somebody gets up earlier.
+  function drink(quick){
+    if(!cup||cup.done)return
+    cup.done=true;g.health=min(100,(g.health??100)+heal);g.energyUntil=max(g.energyUntil||0,g.time+sprint)
+    const book=g.ledger?.living;if(book)book.treats=(book.treats||0)+1
+    g.saveWallet?.()
+    if(quick)g.alert?.('You finish your tea in one go  ·  +'+heal+' health')
+  }
   function rise(){
-    g.seat=null;g.eatAt=null;cup=null;g.clearKeys?.()
+    drink(true);g.seat=null;g.eatAt=null;cup=null;g.clearKeys?.()
     if(open())w.tell(teaLines.leave[floor(dice()*2)],spot('hashem'),12,{now:true})
   }
   const lens=new T.Vector3()
@@ -163,14 +172,8 @@ export function createTea(w){
       if(keeper&&(clink-=dt)<0){clink=3.5+5*dice();w.ring(dice()<.5?'clink':'spoon',plan.stall,{reach:9,level:.55,pitch:.95+.2*dice(),y:1})}
       // Whoever stood in front of the lens is there again.
       if(veiled&&!seated()){veiled=false;for(const m of w.flow.list)m.p.visible=true}
-      if(cup&&seated()){
-        cup.t+=dt
-        if(cup.t>26&&!cup.done){
-          cup.done=true;g.health=min(100,(g.health??100)+heal);g.energyUntil=max(g.energyUntil||0,g.time+sprint)
-          const book=g.ledger?.living;if(book)book.treats=(book.treats||0)+1
-          g.saveWallet?.()
-        }
-      }
+      if(cup&&!seated()){drink(true);cup=null}
+      if(cup&&(cup.t+=dt)>26)drink()
       overhear(dt)
     },
     prompt(){
@@ -198,7 +201,7 @@ export function createTea(w){
       veiled=true
     },
     get help(){return seated()?'C  View   ·   E  Stand up':undefined},
-    dispose(){if(seated()){g.seat=null;g.eatAt=null}kettle?.end()}
+    dispose(){drink(true);cup=null;if(seated()){g.seat=null;g.eatAt=null}kettle?.end()}
   }
 }
 
@@ -296,7 +299,7 @@ export function createHaul(w){
       if(roll){roll.on=body.v>.15;const p=w.world(body.x,body.z);roll.x=p.x;roll.z=p.z}
       raise(dt)
     },
-    blocked:(x,z,px,pz)=>bars(body,x,z,px,pz),
+    blocked:(x,z,px,pz)=>bars(body,x,z,px,pz)||crew.length>1&&(shafts(body,body.puller,x,z,px,pz)||shafts(body,body.pusher,x,z,px,pz)),
     dispose(){roll?.end();line.dispose()}
   }
 }

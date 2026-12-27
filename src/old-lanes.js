@@ -57,6 +57,7 @@ export function createOldLanes(g,scene,cam){
     // crowd would walk through that person, and has more to say.
     clears:person=>!!person.host&&placeIds.includes(person.a?.id),
     blocked:(x,z)=>!!place&&gap<12&&place.blocked(x,z),
+    solid:(x,z,r)=>!!place&&gap<12&&place.solid(x,z,r),
     camera(...a){place?.camera(...a)},
     get help(){return place?.help},
     // One line for each lane: what is going on there now.

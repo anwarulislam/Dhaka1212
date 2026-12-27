@@ -64,6 +64,13 @@ export function bridgeSolid(u,v,before=0){
   }
   return false
 }
+// For wheels on the ground: the piers, and the steps as far as a head reaches.
+// The island in the middle is no road anyway.
+export function bridgeWheels(u,v){
+  for(const [x,z,r] of bridge.posts)if(abs(u-x)<1&&abs(v-z)<1&&hypot(u-x,v-z)<r+.1)return true
+  for(const q of flights){const t=rising(q,u);if(t>0&&t<1&&deck*t<2.05&&abs(v-q.v)<q.w/2)return true}
+  return false
+}
 // The same without a past, for people who only ever follow the way.
 export function bridgeLevel(u,v){
   if(over(u,v))return deck

@@ -59,7 +59,8 @@ const lunch=(t,i)=>{const c=clerk(i);return {...c,cap:c.cap.slice(0,1),roles:c.w
 // ---- where they eat -------------------------------------------------------------------
 const place=(q,rest)=>({at:home(...q.at),yaw:spin(q.yaw),...rest})
 const highs=few=>lane.high.slice(0,few?2:3).flatMap((c,k)=>ring(c,.66,3,.4+k).map(q=>place(q,{table:'h'+k})))
-const lows=few=>lane.low.slice(0,few?1:2).flatMap((c,k)=>ring(c,.74,4,PI/4).map((q,i)=>place(q,{table:'l'+k,seat:true,height:.4,label:'Sit down on a stool',ink:i%2})))
+// The stools come and go with the carts, see `laid` in createStalls.
+const lows=few=>lane.low.slice(0,few?1:2).flatMap((c,k)=>ring(c,.74,4,PI/4).map((q,i)=>place(q,{table:'l'+k,seat:true,height:.4,label:'Sit down on a stool',ink:i%2,free:w=>!!w.state.food&&w.laid!==false})))
 // Beside the carts, plate in hand, where somebody always stands.
 const loose=few=>[[8.7,17.1,.7],[6.1,14.2,2.6],[8.4,5.6,1.3],[5.2,7.9,-1],[-1.9,12.1,-1.9],[-.6,8.1,1]].slice(0,few?3:6).map(([u,v,yaw])=>({at:home(u,v),yaw:spin(yaw)}))
 export const nightSpots=few=>[...highs(few),...lows(few),...loose(few)]
@@ -76,7 +77,7 @@ const ways=[[[-1.4,.1]],[[.3,.1]],[[.4,.1],[.4,-2.1]],[[-.6,.2]],[[.45,.1],[.55,
 export const createRice=w=>createFood(w,{id:'gulshan-rice',name:'Gulshan 2 · Road 46',
   stalls:[{id:'rice',who:'cook',lines:orders.rice,title:'Rice and bhorta',caption:'দুপুরের ভাত • ভর্তা ঘর',note:'As much dal as you like. '+pay,short:'the rice counter',prompt:'Order lunch',menu:menus.rice,seconds:4.4,
     counter:inHouse(rice.counter[0],.35),vendor:inHouse(...rice.vendor),queue:rice.queue.map(q=>inHouse(...q)),open:t=>t.rice,away:.12,more:2}],
-  spots:[...riceSeats.map(({at:[x,z],yaw},i)=>({at:inHouse(x,z),yaw:riceYaw(yaw),y:.02,seat:true,height:.4,table:i<4?'r0':'r1',via:ways[i].map(p=>inHouse(...p)),label:'Sit down at the table'})),
+  spots:[...riceSeats.map(({at:[x,z],yaw},i)=>({at:inHouse(x,z),yaw:riceYaw(yaw),y:.02,seat:true,height:.4,table:i<4?'r0':'r1',via:ways[i].map(p=>inHouse(...p)),label:'Sit down at the table',free:w=>!!w.state.rice})),
     ...rice.out.flatMap(([x,z],k)=>[-.55,.55].map(d=>({at:inHouse(x+d,z),yaw:riceYaw(d<0?-PI/2+.3:PI/2-.3),table:'o'+k})))],
   routes:[[[-51,25.6],[-28,25.5],[-7,25.2],[-4.9,23.4],[-3.5,16.8],[-2.9,13.4],[-1.5,10.7]].map(p=>home(...p)).concat([inHouse(-3.2,4.3),inHouse(-1.3,2),inHouse(.6,1.2),inHouse(3.4,2.3)],[[.1,-5],[3.6,-13],[10.6,-24.4],[14,-31]].map(p=>home(...p)))],
   want:(t,few)=>t.rice?round((few?6:14)*t.noon):0,cast:lunch})
@@ -119,9 +120,10 @@ export function createStalls(w){
   const cars=createCars(w,{room:few?3:5}),bays=lane.cars.slice(0,few?2:4).map(([u,v],i)=>{const [x,z]=home(u,v);return cars.add({x,z,yaw:turn(i%2?PI/2:-PI/2)+.02*(i-1),ink:[0xe6e7e4,0x20262c,0x7a2a2e,0x8b9195][i],type:i===2?'micro':'sedan',shown:false})})
   const [bx,bz]=home(...stalls.boot.car),boot=cars.add({x:bx,z:bz,yaw:turn(-PI/2),ink:0x1f3f5f,shown:false})
   let laid=false,parked=null,wet=false
+  const solids=[...lane.high.slice(0,few?2:3).map(p=>[p,.44]),...lane.low.slice(0,few?1:2).map(p=>[p,.52]),[lane.generator,.75],[stalls.boot.at,.72,true]].map(([p,r,boot])=>{const [x,z]=home(...p);return {x,z,r,boot}})
   const box=(c,u,v)=>{const s=sin(c.yaw),k=cos(c.yaw),x=u-c.u,z=v-c.v;return abs(x*k-z*s)<c.s.w/2+.12&&abs(x*s+z*k)<.55}
   const unseen=()=>w.hidden(...home(9.5,14))&&w.hidden(...home(9.5,4))
-  const lay=on=>{laid=on;for(const m of sets)m.visible=on;table.visible=on&&!!w.state.boot;boards.mesh.visible=on;boot.shown=on&&!!w.state.boot;boot.boot=boot.shown?1:0}
+  const lay=on=>{laid=w.laid=on;for(const m of sets)m.visible=on;table.visible=on&&!!w.state.boot;boards.mesh.visible=on;boot.shown=on&&!!w.state.boot;boot.boot=boot.shown?1:0}
   const wants=c=>w.state.food&&(c.id!=='sweet'||w.state.sweet)
   return {carts,cars,boot,bulbs,sets,engine,get laid(){return laid},get wet(){return wet},
     set(){
@@ -155,10 +157,10 @@ export function createStalls(w){
       boot.shown=laid&&!!t.boot;table.visible=laid&&!!t.boot;cars.draw()
     },
     blocked(u,v){
-      if(carts.some(c=>c.k>.98&&box(c,u,v))||cars.blocked(u,v))return true
-      if(!laid)return false
-      const near=([a,b],r)=>{const [x,z]=home(a,b);return hypot(u-x,v-z)<r}
-      return lane.high.slice(0,few?2:3).some(p=>near(p,.44))||lane.low.slice(0,few?1:2).some(p=>near(p,.52))||near(lane.generator,.75)||!!w.state.boot&&near(stalls.boot.at,.72)
+      for(const c of carts)if(c.k>.98&&box(c,u,v))return true
+      if(cars.blocked(u,v))return true
+      if(laid)for(const q of solids)if(hypot(u-q.x,v-q.z)<q.r&&(!q.boot||w.state.boot))return true
+      return false
     },
     dispose(){cars.dispose();bulbs.dispose();boards.dispose();for(const c of carts)c.m.removeFromParent();covers.removeFromParent();covers.dispose();for(const m of sets){m.removeFromParent();m.dispose()}}
   }

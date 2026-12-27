@@ -154,29 +154,35 @@ export function createTea(w){
   let cup=null,clink=4
   const seated=()=>!!g.seat?.corner,keeper=()=>w.folk('tea')
   function sit(){
-    const p=site.world([su,sv]),back=site.world([u,v]),free=!!w.gift,paid=free||g.cash>=glass.price
+    const p=site.world([su,sv]),back=site.world([u,v]),free=!!w.heard.get('gift'),paid=free||g.cash>=glass.price
     g.seat={living:true,bench:true,corner:true,x:p.x,y:w.ground(u,v),z:p.z,yaw:site.yaw+PI,height:benchHeight,start:g.time}
     g.pos.set(back.x,g.landmarks?.height?.(back.x,back.z)??0,back.z);g.yaw=g.seat.yaw;g.speed=0;g.clearKeys?.()
     // Along the shop fronts to the end of the road, where the trucks pass.
     g.camYaw=site.yaw-PI/2+.34
-    if(paid){if(!free)g.cash-=glass.price;w.gift=false;cup={t:0};g.saveWallet?.()}
+    if(paid){if(!free)g.cash-=glass.price;w.heard.delete('gift');cup={t:0};g.saveWallet?.()}
     w.voice?.stop?.();w.tell(paid?teaTalk.welcome[floor(w.dice()*2)%2]:teaTalk.poor,tea.stall,12,{now:true})
     g.alert?.(free?'Milk tea on the house':paid?'Milk tea  ·  '+taka(glass.price):'Sit as long as you like')
   }
-  function rise(){g.seat=null;g.eatAt=null;cup=null;g.clearKeys?.();if(keeper())w.tell(teaTalk.leave,tea.stall,12,{now:true})}
+  // Paid once, and it does its work once: when the glass is empty, or in one go
+  // when somebody gets up earlier.
+  function drink(quick){
+    if(!cup||cup.done)return
+    cup.done=true;treat(g,{price:0,heal:glass.heal,sprint:glass.sprint});g.eatAt=null
+    if(quick)g.alert?.('You finish your tea in one go  ·  +'+glass.heal+' health')
+  }
+  function rise(){drink(true);g.seat=null;g.eatAt=null;cup=null;g.clearKeys?.();if(keeper())w.tell(teaTalk.leave,tea.stall,12,{now:true})}
   return {get seated(){return seated()},get cup(){return cup},
     update(dt){
       // In Ramadan the stall waits for sunset behind a cloth.
       cloth.visible=!!w.state.curtain
       if(keeper()&&(clink-=dt)<0){clink=3.5+5*w.dice();w.ring(w.dice()<.5?'clink':'spoon',tea.stall,{reach:10,level:.5,pitch:.95+.2*w.dice(),y:1})}
       if(!cup)return
-      if(!seated()){cup=null;return}
-      cup.t+=dt
-      if(cup.t>18&&!cup.done){cup.done=true;treat(g,{price:0,heal:glass.heal,sprint:glass.sprint});g.eatAt=null}
+      if(!seated()){drink(true);cup=null;return}
+      if((cup.t+=dt)>18)drink()
     },
     prompt(){
       if(g.seat||!keeper()||w.off(u,v)>1.45)return
-      return ['E',w.gift?'Sit down for tea · on the house':g.cash>=glass.price?'Sit down for tea · '+taka(glass.price):'Sit down on the bench']
+      return ['E',w.heard.get('gift')?'Sit down for tea · on the house':g.cash>=glass.price?'Sit down for tea · '+taka(glass.price):'Sit down on the bench']
     },
     interact:sit,
     input(code){
@@ -186,7 +192,7 @@ export function createTea(w){
     },
     camera(cam,tilt,actor){if(seated()&&cup&&actor?.visible)actor.userData.tea?.(cup.t%16,0)},
     get help(){return seated()?'Drag  Look round   ·   E  Stand up':undefined},
-    dispose(){if(seated()){g.seat=null;g.eatAt=null}cloth.removeFromParent()}
+    dispose(){drink(true);cup=null;if(seated()){g.seat=null;g.eatAt=null}cloth.removeFromParent()}
   }
 }
 
@@ -242,7 +248,7 @@ export function createCarrom(w){
     if(foul){const back=coins.pop()||null;if(back){back.gone=false;back.x=220;back.y=220;for(let i=0;i<40&&discs.some(d=>d!==back&&!d.gone&&hypot(d.x-back.x,d.y-back.y)<21);i++){back.x=150+140*w.dice();back.y=150+140*w.dice()}}}
     mine.score+=coins.length;mine.left--;mine.got=[]
     w.tell(foul?says.foul:red?says.red:coins.length?says.good[mine.said++%2]:says.miss[mine.said++%2],spot,14,{now:true})
-    if(red&&!foul&&!mine.red){mine.red=true;w.gift=true}
+    if(red&&!foul&&!mine.red){mine.red=true;w.heard.set('gift',true)}
     striker.gone=true;mine.phase='wait';mine.t=0;moved=true
   }
   function finish(){

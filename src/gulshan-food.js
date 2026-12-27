@@ -10,7 +10,6 @@
 // `w` from uttara-life.js. Prices are the game's; the kinds of food are from
 // the articles in the notes of this task.
 import {aside,free,pose} from './gulshan-groups.js'
-import {walk} from './street-flow.js'
 import {taka,treat} from './uttara-scenes.js'
 
 const {abs,cos,floor,hypot,max,min,sin}=Math
@@ -24,6 +23,21 @@ export function sitOn(w,tag,{at:[u,v],yaw=0,y,height=.4,back=.62,look}){
 }
 export const seatedAt=(g,tag)=>!!g.seat?.gb&&(!tag||g.seat.gb===tag)
 export function riseFrom(g){g.seat=null;g.eatAt=null;g.clearKeys?.()}
+// Food packed before sunset and carried off waits in the player's bag. It is
+// kept with the days of the visits, so a closed game does not lose it either,
+// and it helps once, at sunset, wherever that is.
+const shelf=g=>g.ledger?.living?(g.ledger.living.visits??={}):(g.iftarBag??={})
+export function pack(g,{heal,sprint}){
+  const bag=shelf(g);let n=1,key
+  do key='iftar-'+n+++'-'+heal+'-'+sprint;while(key in bag)
+  bag[key]=g.clock.ordinal;g.saveWallet?.()
+}
+export function unpack(g){
+  const {ordinal,minute,sunset=1080}=g.clock,bag=shelf(g);let heal=0,sprint=0
+  for(const key in bag)if(key.startsWith('iftar-')&&(ordinal!==bag[key]||minute>=sunset)){const q=key.split('-');heal+=+q[2]||0;sprint=max(sprint,+q[3]||0);delete bag[key]}
+  if(!heal&&!sprint)return false
+  treat(g,{price:0,heal,sprint});g.eatAt=null;g.alert?.('Sunset  ·  You open your iftar bag  ·  +'+heal+' health',3);return true
+}
 
 export function createFood(w,{id,stalls,spots,routes,want,cast,name}){
   const {g,crowd,few}=w,guests=[],open=new Map(),places=spots.map(q=>({...q,by:null}))
@@ -127,6 +141,11 @@ export function createFood(w,{id,stalls,spots,routes,want,cast,name}){
     const {item}=plate;plate=null;g.eatAt=null;treat(g,{price:0,heal:item.heal,sprint:item.sprint});g.eatAt=null
     g.alert?.(text+'+'+item.heal+' health  ·  Sprint '+item.sprint+' s',3)
   }
+  // Gone with it: eaten on the way, or kept in the bag until sunset.
+  function carry(){
+    if(!plate.packed)return finish('You finish it on the way  ·  ')
+    pack(g,plate.item);plate=null;g.alert?.('Your iftar stays in the bag until sunset',3)
+  }
   const seated=()=>seatedAt(g,id)
   const stool=()=>{let best=null,d=1.35;for(const q of places)if(q.seat&&!q.by&&!q.npc&&(!q.free||q.free(w))){const e=w.off(...q.at);if(e<d&&abs((q.y??0)-(g.pos.y||0))<.8){d=e;best=q}}return best}
   function sit(q){seat=q;q.by='you';sitOn(w,id,{at:q.at,yaw:q.yaw,y:q.y,height:q.height??.4});if(plate&&!plate.packed)plate.eating=true}
@@ -135,8 +154,9 @@ export function createFood(w,{id,stalls,spots,routes,want,cast,name}){
 
   function eat(dt){
     if(!plate)return
-    // Gone with it: it is eaten on the way.
-    if(!plate.eating){if(w.near>16)finish(plate.packed?'It goes home with you for iftar  ·  ':'You finish it on the way  ·  ');return}
+    // The sun is down: what was packed may be opened.
+    if(plate.packed&&!(g.clock.ramadan&&g.clock.minute>300&&g.clock.minute<(g.clock.sunset??1080))){plate.packed=false;if(seated())plate.eating=true;else g.alert?.('Sunset  ·  Time to open your iftar',3)}
+    if(!plate.eating){if(w.near>16)carry();return}
     const k=floor(plate.t/biteTime)
     if(plate.t===0||k!==floor((plate.t-dt)/biteTime))if(k<bites)g.eatAt=g.time
     plate.t+=dt;if(plate.t>=bites*biteTime)finish()
@@ -158,11 +178,7 @@ export function createFood(w,{id,stalls,spots,routes,want,cast,name}){
   const lasts=(f,dt)=>{if(lines.some(on)){over=0;return true}over+=dt;if(over>.5){over=0;off(f);return false}return true}
   function step(f,dt){
     const {p}=f;f.time+=dt
-    // Nobody walks through you.
-    const ahead=p.path?.length&&w.off(p.x,p.z)<.75&&(w.you[0]-p.x)*-sin(p.yaw)+(w.you[1]-p.z)*-cos(p.yaw)>.1
-    if(ahead&&(f.held=(f.held||0)+dt)<2.5)return
-    if(!ahead)f.held=0
-    const there=walk(p,dt,f.phase==='carry'?1.02:1.24);aside(w,p,dt)
+    const there=w.walk(p,dt,f.phase==='carry'?1.02:1.24);aside(w,p,dt)
     if(f.phase!=='eat')p.y+=(w.ground(p.x,p.z,p.y)-p.y)*min(1,dt*8)
     if(f.phase==='queue'){
       const l=lines.find(l=>l.list.includes(f)),i=l?l.list.indexOf(f):-1
@@ -186,6 +202,8 @@ export function createFood(w,{id,stalls,spots,routes,want,cast,name}){
     set(){clear();if(order&&!on(order.l))shut(order.l.s.short+' has shut  ·  Nothing paid');const k=want(w.state,few);for(let i=0;i<k*2&&guests.length<k;i++)comes(true)},
     update(dt){
       if(seat&&!seated()){seat.by=null;seat=null;if(plate)plate.eating=false}
+      // They shut, or carry the stools away in the rain: up you get.
+      if(seat?.free&&!seat.free(w)){rise();g.alert?.('They are putting the seats away',2.4)}
       if(crowd.ready){
         if((tick-=dt)<=0){
           tick=1.1+1.6*w.dice();const k=want(w.state,few),here=guests.filter(f=>f.phase!=='leave')
@@ -217,6 +235,6 @@ export function createFood(w,{id,stalls,spots,routes,want,cast,name}){
     input(code){if(!seated())return false;if(leave.includes(code)){rise();return true}return false},
     get help(){return seated()?'Drag  Look round   ·   E  Stand up':plate&&!plate.eating?plate.item.name+(plate.packed?' packed for iftar':' in your hand'):order?(before()?before()+' before you at '+order.l.s.short:'You are next at '+order.l.s.short):undefined},
     get seated(){return seated()},
-    dispose(){if(plate)finish(plate.packed?'It goes home with you for iftar  ·  ':'You finish it on the way  ·  ');if(order)order=null;clear();if(seated())riseFrom(g);seat=null}
+    dispose(){if(plate)carry();if(order)order=null;clear();if(seated())riseFrom(g);seat=null}
   }
 }

@@ -5,7 +5,7 @@
 // stays on the plot of the school and on the pavement: the cars stand in its
 // yard and not on the road, nobody here needs the carriageway.
 import {createCars} from './gulshan-cars.js'
-import {createFlow,createWay,walk} from './street-flow.js'
+import {createFlow,createParty,createWay} from './street-flow.js'
 import {aside,free,pose} from './gulshan-groups.js'
 import {school} from './gulshan-plan.js'
 import {thing} from './gulshan-props.js'
@@ -19,7 +19,7 @@ export function createSchool(w){
   const cars=createCars(w,{room:4}),yard=school.cars.map(([x,z,ink],i)=>cars.add({x,z,ink,yaw:PI,shown:false,type:i===2?'micro':'sedan'}))
   const shaws=school.rickshaws.slice(0,few?1:2).map(([u,v,yaw],i)=>{const m=thing('rickshaw',{shadow:!few});m.position.set(u,0,v);m.rotation.y=yaw+(i?.12:-.08);m.visible=false;root.add(m);return m})
   // Pairs go home along the pavement and keep out of the way of others there.
-  const shared=w.flowOf('pavement'),way=shared?.way||createWay(school.pavement,.95),flow=shared?.flow||createFlow(way,{seed:21})
+  const shared=w.flowOf('pavement'),way=shared?.way||createWay(school.pavement,.95),flow=shared?.flow||createFlow(way,{seed:21,polite:true})
   let wave=null,next=3,n=floor(w.dice()*40),shown=false,whistle=0
   const outside=()=>w.you[1]>3.7
   const unseen=(u,v)=>w.hidden(u,v)||outside()&&abs(u)>5&&v<2.6              // the wall is higher than a child
@@ -83,17 +83,19 @@ export function createSchool(w){
     q.time+=dt;const lead=q.p||q.kid
     if(q.car){
       const {car}=q;car.door=q.time>1?min(1,car.door+dt*1.6):0
-      let there=true;for(const p of [q.p,q.kid])if(p){there=walk(p,dt,1.1)&&there;y(p,dt)}
+      let there=true;for(const p of [q.p,q.kid])if(p){there=w.walk(p,dt,1.1)&&there;y(p,dt)}
       if(there&&car.door>=1&&!q.in){q.in=true;w.ring('thud',[car.x,car.z],{reach:15,level:.3});for(const p of [q.p,q.kid])if(p)crowd.remove(p);q.p=q.kid=null;pairs.splice(pairs.indexOf(q),1);car.closing=true}
       return
     }
     if(!q.m){
-      const a=walk(lead,dt,1.15);y(lead,dt);if(lead!==q.kid){walk(q.kid,dt,1.2);y(q.kid,dt)}
+      const a=w.walk(lead,dt,1.15);y(lead,dt);if(lead!==q.kid){w.walk(q.kid,dt,1.2);y(q.kid,dt)}
       if(!a)return
       q.kid.path=null;const s=way.near(lead.x,lead.z).s
-      q.m=flow.add(lead,{s,dir:q.dir,speed:1.08,wide:.3,busy:true,crew:q.p?[{p:q.kid,ahead:-.12,right:q.dir>0?.55:-.55}]:[],end:m=>{if(w.hidden(m.p.x,m.p.z)){q.over=true;return false}m.s=min(way.length,Math.max(0,m.s));m.wait=1.5;return true}})
+      q.m=flow.add(lead,{s,dir:q.dir,speed:1.08,wide:.3,busy:true,end:m=>{if(w.hidden(m.p.x,m.p.z)){q.over=true;return false}m.s=min(way.length,Math.max(0,m.s));m.wait=1.5;return true}})
+      lead.goes=q.kid.goes=q.m;if(q.p)q.party=createParty(way,q.m,[{p:q.kid,ahead:-.12,right:q.dir>0?.55:-.55}])
       return
     }
+    q.party?.update(dt,g.seat?null:w.you)
     y(lead,dt);if(lead!==q.kid)y(q.kid,dt)
     if(q.over||q.time>14&&w.hidden(lead.x,lead.z)){flow.remove(q.m);for(const p of [q.p,q.kid])if(p)crowd.remove(p);pairs.splice(pairs.indexOf(q),1)}
   }
@@ -121,11 +123,11 @@ export function createSchool(w){
       }
       for(const e of elders){
         e.time+=dt;if(e.ready){if(!e.kid&&e.time>7+4*(e.i%3)&&!e.p.talks&&!e.mood){e.mood=8;pose(e.p,mood(e))}if(e.mood)e.mood=e.mood-dt>0?e.mood-dt:0;if(e.kid&&!e.waved){e.waved=true;e.p.talks=false;pose(e.p,'gbWave')}continue}
-        e.ready=walk(e.p,dt,1.15);aside(w,e.p,dt);y(e.p,dt);if(e.ready)pose(e.p,mood(e))
+        e.ready=w.walk(e.p,dt,1.15);aside(w,e.p,dt);y(e.p,dt);if(e.ready)pose(e.p,mood(e))
       }
       for(const f of [...kids]){
         const {p}=f;if((p.wait=(p.wait||0)-dt)>0)continue
-        const there=walk(p,dt,f.phase==='find'?1.5:1.25);y(p,dt)
+        const there=w.walk(p,dt,f.phase==='find'?1.5:1.25);y(p,dt)
         if(there&&f.phase==='find'){if(wave){const k=wave.list.indexOf(f);if(k>=0)wave.list.splice(k,1)}home(f.old,f)}
       }
       if(wave)lead(dt)
@@ -134,7 +136,7 @@ export function createSchool(w){
       cars.draw()
     },
     folk(role){const e=elders.find(e=>e.p.role===role&&e.ready&&!e.kid);if(e)return e.p;return kids.find(f=>f.p.role===role&&!f.p.path)?.p||null},
-    blocked:(u,v)=>cars.blocked(u,v)||shaws.some(m=>m.visible&&abs(u-m.position.x)<.75&&abs(v-m.position.z)<1.45),
+    blocked(u,v){if(cars.blocked(u,v))return true;for(const m of shaws)if(m.visible&&abs(u-m.position.x)<.75&&abs(v-m.position.z)<1.45)return true;return false},
     dispose(){clear();cars.dispose();for(const m of shaws)m.removeFromParent()}
   }
 }

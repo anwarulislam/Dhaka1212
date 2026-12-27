@@ -106,7 +106,7 @@ export function crowdFor(place,clock,quality,today=dayOf(clock)){
   const most=few?20:40,walkers=max(m<300||m>1400?(few?1:2):few?2:4,round(most*k))
   // Fridays and holidays have no school.
   const school=!friday&&!eid&&!clock.rain&&(m>=415&&m<485||m>=715&&m<775||m>=1015&&m<1055)
-  return {walkers,school,tiffin:!friday&&m>=705&&m<850,porters:!closed&&m>=420&&m<1230,shoppers:!closed&&m>=640&&m<1290,
+  return {walkers,school,tiffin:!friday&&!eid&&!today.ramadan&&m>=705&&m<850,porters:!closed&&m>=420&&m<1230,shoppers:!closed&&m>=640&&m<1290,
     worship:place==='shankhari'&&(m>=380&&m<560||m>=1040&&m<1230),guard:m>=1385||m<290}
 }
 

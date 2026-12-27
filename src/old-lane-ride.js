@@ -56,6 +56,14 @@ export function bars(body,x,z,px,pz,pad=.18){
   const to=depth(body,x,z,pad)
   return to>0&&to>max(0,depth(body,px,pz,pad))+1e-4
 }
+// The shafts and the bar between a cart and the man `p` who holds it. Without
+// them there is a gap just wide enough to get caught in.
+const pole={x:0,z:0,yaw:0,wide:.12,long:0}
+export function shafts(body,p,x,z,px,pz){
+  const a=p.x-body.x,b=p.z-body.z
+  pole.x=body.x+a/2;pole.z=body.z+b/2;pole.yaw=Math.atan2(a,b);pole.long=max(0,hypot(a,b)/2-.18)
+  return bars(pole,x,z,px,pz)
+}
 
 // ---- the narrow place ------------------------------------------------------
 // In the frame of the goldsmiths' lane. West is +v. One line leads in from

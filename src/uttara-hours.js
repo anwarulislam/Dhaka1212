@@ -125,7 +125,8 @@ export function corner(clock,today=dayOf(clock)){
     walkers:min(1,k*(rain?.55:1)*(eid?.5:1)),
     carrom:tea&&!rain&&(within(m,1005,1420)||(friday||today.saturday)&&within(m,600,780)),
     students:today.school&&within(m,985,1130)&&!rain,tenants:within(m,500,640)||within(m,1080,1350),
-    pitha:today.winter&&!rain&&(within(m,395,560)||within(m,1020,1290)),curtain:ramadan&&m<sunset&&within(m,teaHours[0],sunset)}
+    // Like every food of the street: not on Eid, and in Ramadan after sunset.
+    pitha:today.winter&&!rain&&!eid&&(ramadan?within(m,sunset+8,1290):within(m,395,560)||within(m,1020,1290)),curtain:ramadan&&m<sunset&&within(m,teaHours[0],sunset)}
 }
 
 // ---- one line for the activity menu -----------------------------------------

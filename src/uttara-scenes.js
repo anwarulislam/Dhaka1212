@@ -8,8 +8,8 @@
 // People come and go with the `stands` of uttara-places.js; a scene only moves
 // what they play with. Positions are those of the plan.
 import * as T from 'three'
-import {createWay,walk,yawOf} from './street-flow.js'
-import {bridge,bridgeHeight,bridgeSolid} from './uttara-bridge.js'
+import {createWay,yawOf} from './street-flow.js'
+import {bridge,bridgeHeight,bridgeSolid,bridgeWheels} from './uttara-bridge.js'
 import {beats} from './uttara-craft.js'
 import {ball as ballLines,jhalmuri} from './uttara-lines.js'
 import {home,market,park,sector} from './uttara-plan.js'
@@ -84,7 +84,7 @@ export function createVan(w){
       if(!q.home&&(!here||now.left<3+q.i*2)){q.home=true;q.there=false;p.rest='idle';p.path=[...door].reverse().map(d=>[...d]);p.face=null}
       if(q.there)continue
       if((p.wait=(p.wait||0)-dt)>0)continue
-      const done=walk(p,dt,1.15);p.y+=(w.ground(p.x,p.z,p.y)-p.y)*min(1,dt*8)
+      const done=w.walk(p,dt,1.15);p.y+=(w.ground(p.x,p.z,p.y)-p.y)*min(1,dt*8)
       if(!done)continue
       if(q.home){crowd.remove(p);guests.splice(k,1)}else{q.there=true;p.yaw=PI;p.rest=q.i?'listen':'browse'}
     }
@@ -106,7 +106,7 @@ export function createVan(w){
       serve(dt)
     },
     folk(role){if(role==='seller')return seller;return guests.find(q=>q.role===role&&q.there)?.p||null},
-    blocked(a,b){if(!on)return false;const [x,z]=local(a,b);return abs(x)<1.25&&abs(z)<.78},
+    blocked(a,b){const x=a-u,z=b-v,c=cos(turn),s=sin(turn);return on&&abs(x*c-z*s)<1.25&&abs(x*s+z*c)<.78},
     dispose(){leave();creak?.end();mesh.removeFromParent()}
   }
 }
@@ -116,7 +116,7 @@ export function createVan(w){
 // Nothing moves here. It only says how high one stands and where a railing is.
 export function createBridge(w){
   const {g,you}=w,above=()=>g.pos.y>bridge.deck-1.3&&bridgeHeight(you[0],you[1],g.pos.y)===bridge.deck
-  return {floor:bridgeHeight,blocked:(u,v)=>bridgeSolid(u,v,g.pos.y),
+  return {floor:bridgeHeight,blocked:(u,v)=>bridgeSolid(u,v,g.pos.y),wheels:bridgeWheels,
     // Up there the camera may hang over the road.
     sees:()=>above()||undefined,get above(){return above()}}
 }
@@ -219,7 +219,7 @@ export function createCricket(w,{bat,bowl,stumps,players,asks=false}){
       else if(phase==='yours'){if((waited+=dt)>22||w.off(ball.position.x,ball.position.z)>14)fetch()}
       else if(phase==='fetch'){
         const p=man;if(!p||!crowd.people.includes(p))return rest()
-        if(walk(p,dt,3)){
+        if(w.walk(p,dt,3)){
           if(ball.visible){ball.visible=false;p.path=[[...p.spot.at]];p.face=p.spot.yaw}else back(p)
         }
       }
