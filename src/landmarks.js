@@ -12,8 +12,9 @@ import {sites as universities,remoteSites} from './landmark-uni.js'
 import {sites as districts} from './landmark-districts.js'
 import {neighborhoods,coast,createNeighborhoodLife} from './neighborhoods.js'
 import {diningSites} from './dining-sites.js'
+import {livingSites} from './living-sites.js'
 
-export function sitesFor(city,sources=[...du,...old,...universities,...districts,banani,...residences,...neighborhoods,...diningSites,...mosques,...education]){
+export function sitesFor(city,sources=[...du,...old,...universities,...districts,banani,...residences,...neighborhoods,...diningSites,...mosques,...education,...livingSites]){
   return sources.map(source=>{
     const site={yaw:0,...source}
     const {x,z,yaw,w,d}=site,s=Math.sin(yaw),c=Math.cos(yaw)
@@ -177,7 +178,7 @@ export function createLandmarks(g,scene){
         const agents=a.home?[]:[{...a.host,yaw:a.yaw,y:0,host:true},...[...chunk.people,...(a.iftarPeople||[]),...(a.gathering?.people||[])].map(v=>({...v,...a.world([v.x,v.z]),yaw:a.yaw+v.yaw}))]
         for(const person of agents){
           const d=Math.hypot(p.x-person.x,p.z-person.z)
-          if(d<58&&!g.flashmob?.clears(person))list.push({...person,a,d})
+          if(d<58&&!g.flashmob?.clears(person)&&!g.living?.clears(person))list.push({...person,a,d})
         }
       }
       list.sort((a,b)=>a.d-b.d)

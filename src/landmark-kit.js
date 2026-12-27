@@ -142,6 +142,8 @@ export function compileSite(site,draw=true){
     block:(...args)=>rectangle(0,...args),
     solid(x,y,z,w,h,d,col,tex,yaw=0){box(x,y,z,w,h,d,col,tex,yaw);rectangle(0,x,y,z,w,h,d,yaw)},
     floor(x,y,z,w,d,yaw=0){rectangle(1,x,y,z,w,0,d,yaw)},
+    // A sloping floor without treads, rising towards -Z.
+    ramp(x,y,z,w,rise,run,yaw=0){rectangle(2,x,y,z,w,rise,run,yaw)},
     stairs(x,y,z,w,rise,run,col,yaw=0){
       rectangle(2,x,y,z,w,rise,run,yaw)
       const count=Math.ceil(rise/.168)

@@ -304,6 +304,7 @@ export function createOutings(g,scene,cam,panel){
         const best=g.flashmob.best
         rows.push(option('flashmob','Flashmob at North South University',best?'Your best clip has '+best.toLocaleString('en-US')+' views.':'Watch the linked line and the pass beneath it, then film your own clip.','Watch',blocked()))
       }
+      for(const r of g.living?.rows()||[])rows.push(option(r.id,r.name,r.info,r.tag||'Go',r.off?.()||blocked()))
       const offers=tours.filter(t=>t.start===here()?.id)
       for(const t of offers)rows.push(option('run-'+t.id,t.name,t.info,'+'+money(t.pay),blocked()))
       if(here()?.id==='dmc')rows.push(option('treat','Visit reception','Restore health and clear injuries.','৳80',g.health>=100||g.cash<80))
@@ -641,6 +642,10 @@ export function createOutings(g,scene,cam,panel){
       if(g.clock.hour<8||g.clock.hour>=17)g.calendar.skip(g.time,16)
       g.flashmob.start('menu')
       return
+    }
+    if(g.living?.parts.some(p=>p.rows?.().some(r=>r.id===id))){
+      if(blocked())return
+      close();g.living.act(id);return
     }
     if(id==='trade')return open('business')
     if(id==='rent'){

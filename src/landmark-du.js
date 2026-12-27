@@ -3,6 +3,7 @@
 // Arcade bays, court interiors, garden paths and carvings are hand-modelled.
 import {publicSites} from './landmark-du-public.js'
 import {lectureHall,cafeteria} from './landmark-rooms.js'
+import {auditorium} from './tsc-hall.js'
 const pi=Math.PI, sides=[-1,1]
 const brick=0xb65336, terracotta=0x963b28,clay=0xcc7953,stone=0xe0cdb9,ivory=0xffedcf
 const charcoal=0x25292b, bronze=0x65492d,steel=0x535351,glass=0x293738,paving=0xb8a28c,shade=0x62392b
@@ -355,6 +356,7 @@ function tsc(b){
   b.sign(2,2.71,-6.47,7.5,.96,'ঢাকা বিশ্ববিদ্যালয়  •  টি এস সি',0x184541,ivory,pi)
   // Brick vault seen from the lawn. The roof is a parabola extruded on
   // its axis, with a deep overhang and visible fascia at both gable ends.
+  // The doors are open and the hall inside is walkable, see tsc-hall.js.
   b.with(22.7,0,-33.5,-pi/2,()=>auditorium(b))
   b.with(-13.5,0,-59.7,0,()=>{
     cafeteria(b)
@@ -385,35 +387,6 @@ function lattice(b,x,y,z,w,h){
     const dx=w/8
     b.box(x-w/2+(i+.29+(j%2)*.35)*dx,y+j*(h-.109)/4,z,.132,h/4,.24,stone)
   }
-}
-
-function auditorium(b){
-  const r=11.55,w=40,h=11.08,steps=36,cream=0xdad7c8
-  const edge=(i,z,off=0)=>{
-    const x=i*2/steps-1
-    return [x*(r+off*.74),h*(1-x*x)+off,z]
-  }
-  b.block(0,0,-.5,r*2,h,w)
-  for(let i=0;i<steps;i++){
-    const a=i,c=i+1
-    quad(b,edge(a,w/2,.35),edge(c,w/2,.35),edge(c,-w/2,.35),edge(a,-w/2,.35),cream)
-    quad(b,edge(a,w/2),edge(c,w/2),edge(c,-w/2),edge(a,-w/2),0x8e8d83)
-    for(const s of sides){
-      const z=s*w/2
-      quad(b,edge(a,z),edge(c,z),edge(c,z,.35),edge(a,z,.35),ivory)
-      const u=edge(a,z-s*1.28),v=edge(c,z-s*1.28)
-      quad(b,u,v,[v[0],0,v[2]],[u[0],0,u[2]],0x964e37)
-    }
-  }
-  for(let i=-5;i<=5;i++){
-    const x=i*1.94
-    b.box(x,0,18.76,.137,h*(1-(x/r)**2),.18,cream)
-    if(Math.abs(i)<5)b.box(x+.93,0,18.89,1.85,3.33,.19,glass,'darkglass')
-  }
-  for(const y of [3.3,5.24,7.18,9.2])b.box(0,y,18.84,2*r*Math.sqrt(1-y/h),.15,.18,cream)
-  b.box(0,3.38,20.55,35.7,.19,4.45,cream,'stone')
-  for(let i=-4;i<=4;i++)b.solid(i*4,0,22.12,.115,3.4,.115,steel,'metal')
-  b.sign(0,2.31,19.12,5.1,.78,'মিলনায়তন',0x3e3c35,ivory)
 }
 
 function statue(b,s,index,linked=false){

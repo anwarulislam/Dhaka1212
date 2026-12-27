@@ -37,6 +37,7 @@ import {readLane} from './lane-story.js'
 import {readMeeting} from './meeting-state.js'
 import {readRegulars} from './fare-state.js'
 import {newMoholla} from './moholla-state.js'
+import {readLiving} from './living-state.js'
 import {aliases,personName} from './people-names.js'
 export function newLedger(raw={}){
   if(!raw||typeof raw!=='object')raw={}
@@ -67,6 +68,7 @@ export function newLedger(raw={}){
   state.lane=readLane(raw.lane)
   state.regulars=readRegulars(raw.regulars,state.lastDay?state.lastDay*1440+state.lastMinute:0)
   state.moholla=newMoholla(raw.moholla)
+  state.living=readLiving(raw.living)
   state.damage={}
   for(const [k,v] of pairs(raw.damage,120))if(/^fruit-\d{1,6}-\d{1,4}$/.test(k))state.damage[k]={day:int(v.day)}
   return state

@@ -56,6 +56,16 @@ function kit(){
     hold('KeyW',Math.abs(g.speed)<fast)
     hold('KeyS',Math.abs(g.speed)>fast+4)
   }
+  // A fixed line of points on foot, so a changed building never changes the walk.
+  const trail=(...points)=>{route=points.map(([x,z])=>({x,z}))}
+  const stroll=()=>{
+    while(route.length>1&&Math.hypot(route[0].x-g.pos.x,route[0].z-g.pos.z)<1.6)route.shift()
+    const t=route[0]
+    if(Math.hypot(t.x-g.pos.x,t.z-g.pos.z)<1.2){hold('KeyW',false);g.camYaw+=.006;return}
+    const want=Math.atan2(g.pos.x-t.x,g.pos.z-t.z)
+    g.camYaw+=Math.atan2(Math.sin(want-g.camYaw),Math.cos(want-g.camYaw))*.16
+    hold('KeyW',true)
+  }
   const free=()=>{for(const c of ['KeyW','KeyA','KeyS','KeyD','ShiftLeft','Space','ArrowLeft','ArrowRight'])hold(c,false)}
   const calm=()=>{g.immunity=9;g.heat=0;g.health=100}
   const at=s=>{if(!g.fastTravel(g.landmarks.byId.get(s).target))throw Error('Cannot travel to '+s)}
@@ -71,6 +81,15 @@ function kit(){
       // On foot past Shahbag in the morning rush.
       shahbag:{frames:900,setup(){world({weather:'Dynamic',hour:8});g.toFoot();place(6);plan();route=route.slice(0,40)},
         step(i){hold('ShiftLeft',i%300>200);hold('ArrowLeft',i%300>120&&i%300<150);hold('ArrowRight',i%300>150&&i%300<180);hold('KeyW',true)}},
+      // From Raju through the TSC arcade, along the auditorium front and back.
+      tsc:{frames:1080,setup(){world({hour:16});g.toFoot();g.pos.set(-440,0,3066);g.speed=0;g.camYaw=g.yaw=Math.PI
+        trail([-433.2,3078.4],[-429.4,3103.1],[-426.6,3120.9],[-423.6,3123.4],[-420.8,3141.1],[-417.6,3155.5],[-422,3134],[-426.6,3120.9],[-429.4,3103.1],[-433.2,3078.4])},
+        step(i){hold('ShiftLeft',i%360>250);stroll()}},
+      // A motorbike down the avenue from Charukala, past TSC to Doyel.
+      campus:{frames:1200,setup(){world({hour:16});place(6,'bike');g.pos.set(-449,0,2720);g.body.pos.copy(g.pos);g.yaw=g.camYaw=g.body.yaw=Math.PI
+        trail([-449,2800],[-449.5,2860],[-449.5,2897],[-439,2995],[-436,3026],[-427,3041],[-385.5,3089],[-337.5,3141],[-317.5,3162],[-263,3221],[-190,3300])},step(){follow(17)}},
+      // Under the viaduct on Begum Rokeya Sharani.
+      mirpur:{frames:900,setup(){world({hour:9});place(10,'bike');plan()},step(){follow()}},
       // The bus stop beside NSU on a wet night.
       nsu:{frames:720,setup(){world({night:true,rain:true});g.toFoot();at('nsu')},
         step(i){hold('KeyW',i%240<150);hold('ArrowLeft',i%240>150&&i%240<200);hold('ArrowRight',i%480>440)}},
