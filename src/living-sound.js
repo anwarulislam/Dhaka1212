@@ -110,6 +110,21 @@ const kinds={
     s.add(0,s.seconds,()=>.2*a()+.17*b())
     return s
   },
+  // Somebody on the lawn with a guitar: four chords, one string after another.
+  guitar(r){
+    const s=tape(r,9.6,23),beat=.3
+    // A plucked string is a short noise that goes round and loses its top.
+    const string=(hz,level)=>{
+      const n=max(2,floor(r/hz)),ring=new Float32Array(n);let i=0
+      for(let k=0;k<n;k++)ring[k]=(s.dice()*2-1)*level
+      for(let pass=0;pass<2;pass++)for(let k=0;k<n;k++)ring[k]=.5*(ring[k]+ring[(k+1)%n])
+      return ()=>{const v=ring[i],next=ring[(i+1)%n];ring[i]=.4975*(v+next);i=(i+1)%n;return v}
+    }
+    const chords=[[110,165,220,262,330],[87.3,175,220,262,349],[131,196,262,330,392],[98,196,247,294,392]],order=[0,2,3,4,3,2,4,1]
+    for(let c=0;c<4;c++)for(const [k,o] of order.entries())
+      s.add((c*8+k)*beat+.012*s.dice(),1.9,(f=>t=>.5*f()*min(1,(1.9-t)*6))(string(chords[c][o],k%4?.62:1)))
+    return s
+  },
   // Once only.
   clink:r=>{const s=tape(r,.3,31);s.add(0,.29,glass(1));return s},
   coins:r=>{const s=tape(r,.5,32);for(const at of [0,.07,.16,.2])s.add(at,.26,(m=>t=>.5*m(t))(metal(1.5+.3*s.dice())));return s},

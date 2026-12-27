@@ -46,5 +46,5 @@ test('rain sends the queue home and at night the vendors leave',()=>{
   assert.equal(crowd.filter(p=>p.rest==='eat').length,0);assert.ok(crowd.filter(p=>p.rest==='tea').length<=5)
   g.clock.rain=false;g.clock.minute=1420;run(40);assert.equal(adda.people.crowd.filter(p=>p.rest==='cook').length,0)
   assert.equal(adda.prompt(),null)
-  const few=world('Performance');few.run(60);assert.ok(few.adda.people.crowd.length<=9)
+  const few=world('Performance');few.run(60);assert.ok(few.adda.people.guests+few.adda.people.queue<=7)
 })

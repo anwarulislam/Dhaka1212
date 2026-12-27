@@ -32,6 +32,21 @@ export function stand(p){
   return p
 }
 
+// Cross-legged on the grass, hands on the knees. Everything is as low as the
+// joints allow, so the ground may be a few centimetres higher than y 0.
+export function grass(p,beat=0){
+  p.fill(0)
+  put(p,P.hip,0,.15,.12)
+  put(p,P.footL,.13,.075,-.22,.9,-.3)
+  put(p,P.footR,-.13,.075,-.3,-.9,-.3)
+  p[P.turn]=.1;p[P.chest]=-.15+.015*sin(beat);p[P.head]=.1
+  put(p,P.handL,-.27,1.03,-.24)
+  put(p,P.handR,.27,1.03,-.25)
+  put(p,P.flareL,.3,.3)
+  p[P.curl]=.3
+  return p
+}
+
 // Two poses for each kind of listener: at rest, and when something happens.
 export const listeners={
   claps(p,open){                                      // attentive, claps along
@@ -83,6 +98,10 @@ export function speaks(p,kind,time,lively,seed=0,height=.44){
   }else if(kind==='reader'){
     put(p,P.handL,-.09,1.16+.012*slow,-.36);put(p,P.handR,.11,1.17+.1*lively*(1+slow)*.5,-.36)
     p[P.head]=-.18+.14*(1+slow)*.5;p[P.curl]=.6
+  }else if(kind==='usher'){
+    // Shows the way in with an open hand.
+    put(p,P.handL,-.12,.95,-.24);put(p,P.handR,.24+.14*lively,.92+.2*lively+.03*slow,-.22-.16*lively)
+    put(p,P.flareL,.1,.35);p[P.curl]=.12;p[P.smile]=.5
   }else if(seated){
     put(p,P.handL,-.2,.8,-.38);put(p,P.handR,.2+.05*slow,.82+.24*lively*(1+quick)*.5,-.42)
     p[P.curl]=.2

@@ -1,26 +1,30 @@
 // Outside the gate of TSC: ফুচকা with a queue, tea under a tin roof, and
 // friends who talk whether or not anybody listens. Everything stands on the
-// pavement of du-plan.js, in the frame of the plot (u west, v north).
+// pavement of du-plan.js, in the frame of the plot (u west, v north). The
+// lawn behind the gate is in tsc-lawn.js and shares these people.
 import * as T from 'three'
 import {food} from './para-life.js'
 import {cart,forecourt,inStall,pavementAt,tong} from './du-plan.js'
 import {createStalls} from './tsc-stalls.js'
 import {hashOf} from './hall-crowd.js'
-import {P,sit,stand} from './hall-poses.js'
+import {P,createPose,grass,sit,stand} from './hall-poses.js'
+import {rigPose} from './flashmob-dancer.js'
 import {dyes} from './flashmob-crowd.js'
 import {createCrowd,moves} from './street-crowd.js'
 import {walk,yawOf} from './street-flow.js'
 import {createStreetSound} from './living-sound.js'
-import {adda as talks,queue as chatter,stall as mama,tea as teaMan} from './tsc-lines.js'
+import {circles,createLawn,holds,clips as onLawn} from './tsc-lawn.js'
+import * as lines from './tsc-lines.js'
 
 const {abs,min,max,hypot,sin,PI}=Math,TAU=PI*2
+const {adda:talks,queue:chatter,stall:mama,tea:teaMan}=lines
 const [,fuchkaBn,,price,heal,sprint]=food.find(f=>f[0]==='fuchka')
 const [,,,teaPrice,teaHeal,teaSprint]=food.find(f=>f[0]==='chai')
 export const hours={food:[720,1330],tea:[420,1390]}  // 12:00–22:10 and 7:00–23:10
 const heat=[['কম','A little'],['মাঝারি','Medium'],['বেশি','Hot']],sour=[['কম','A little'],['মাঝারি','Medium'],['বেশি','Extra']]
 const serving=4.6,strolling=9.5,bites=5,biteTime=3.4  // he hurries for a waiting visitor
 const face=([a,b],[c,d])=>yawOf(c-a,d-b)              // yaw to look from one point at another
-const gateway=[1.5,31.5],away=[2,14]
+const gateway=[1.5,31.5]
 const open=(clock,[from,to])=>{
   const m=clock.minute
   // In Ramadan the stalls light their fires for iftar.
@@ -37,10 +41,12 @@ const cook=speaks=>({seconds:4.83,frames:32,act:speaks?(u,t)=>u.talk?.(.35+.3*si
 }})
 const clips={idle:moves.idle,walk:moves.walk,talk:moves.talk,tea:moves.tea,eat:moves.eat,sit:{seconds:6,frames:12,pose:p=>{sit(p)}},
   chat:{seconds:7,frames:42,act(u,t){u.tea(t,1);u.talk?.(.4+.3*sin(t*17)*sin(t*7),t)}},cook:cook(false),call:cook(true)}
+Object.assign(clips,onLawn)
 const work=['cook','call'],learn=Object.keys(clips).filter(k=>!work.includes(k))
 // The two vendors first, then students in clothes that take any colour.
 const cooks=[13,9].map(body=>({body,campus:true,only:work}))
-const students=[[4],[3],[11,2],[10],[8],[6,2]].map(([body,cut])=>({body,campus:true,cut,only:learn}))
+// Women and men by turns, so that a voice finds a face that fits.
+const students=[[4],[3],[11,2],[10],[8],[6,2]].map(([body,cut])=>({body,campus:true,cut,only:learn})),women=new Set([4,8,11])
 // How many people are out, by hour, weather and what the player can draw.
 export function crowdOutside(clock,quality){
   const busy=clock.minute>930&&clock.minute<1260,few=quality==='Performance'
@@ -52,7 +58,7 @@ export function createAdda(g,scene,site,{voice,cam}){
   const plot=new T.Group(),bodies={},line=[],guests=[],sound=createStreetSound(g,{channels:3})
   plot.name='TSC adda'
   let stalls=null,crowd=null,noises=null,awake=false,build=0,plan=null,serve=0,served=0,n=0
-  let order=null,plate=null,cup=null,talk=null,talkAt=0,idle=6,called=0,join=0,started=0
+  let order=null,plate=null,cup=null,talk=null,talkAt=0,idle=6,called=0,join=0,started=0,coming=0,nudged=20,floorPose=null,floorOf=null
   const local=()=>site.local(g.pos.x,g.pos.z)
   const reachOf=([u,v])=>{const [a,b]=local();return hypot(a-u,b-v)}
   const at=([u,v],reach=15)=>{const p=site.world([u,v]);return {x:p.x,z:p.z,reach}}
@@ -64,10 +70,11 @@ export function createAdda(g,scene,site,{voice,cam}){
   const flat=(u,v)=>pavementAt(u,v)-forecourt.y
 
   const place=([x,z],yaw=0)=>({x,y:flat(x,z),z,yaw})
-  function student(k,spot,rest,yaw=0){
+  function student(k,spot,rest,yaw=0,kind){
     const h=hashOf('adda'+k+g.clock.ordinal),known=crowd.kinds-cooks.length
-    return known>0?crowd.add({...place(spot,yaw),kind:cooks.length+h%known,seed:h%9973,dye:dyes[(h>>>5)%dyes.length],rest}):null
+    return known>0?crowd.add({...place(spot,yaw),kind:cooks.length+(kind??h)%known,seed:h%9973,dye:dyes[(h>>>5)%dyes.length],rest}):null
   }
+  const lawn=createLawn(g,site,plot,{student,flat,cam,sound,voice})
   const vendor=(kind,stall,dye)=>crowd.kinds>kind?crowd.add({...place(stall.vendor,face(stall.vendor,[stall.u,stall.v])),kind,dye,rest:'cook'}):null
   function grow(){
     const {queue,eaters,adda}=plan
@@ -77,7 +84,7 @@ export function createAdda(g,scene,site,{voice,cam}){
     const circle=guests.filter(q=>q.kind==='adda'),plates=guests.filter(q=>q.kind==='eat')
     if(bodies.tea&&circle.length<min(adda,tong.stools.length-1)){
       const i=[0,1,2,3,4].find(k=>!circle.some(q=>q.i===k)),s=tong.stools[i]
-      const p=student('t'+i,s,'tea',face(s,middle))
+      const p=student('t'+i,s,'tea',face(s,middle),i)
       if(p)guests.push({kind:'adda',i,p,spot:s});return
     }
     if(!bodies.food)return
@@ -85,10 +92,15 @@ export function createAdda(g,scene,site,{voice,cam}){
       const i=[0,1,2].find(k=>!plates.some(q=>q.i===k))
       if(i!==undefined){const p=student('f'+i,cart.stools[i],'eat',face(cart.stools[i],cart.circle));if(p)seatEater(p,i,9*i);return}
     }
-    if((join-=.12)<0&&line.filter(q=>q.p).length<queue&&guests.length+line.length<(g.settings.quality==='Performance'?7:14)){
-      join=started<3?0:4+n%3*2;started++
-      const p=student('q'+n++,gateway,'idle')
-      if(p){line.push({p});shuffle()}
+    // The first ones are simply there. After that they come across the lawn.
+    if((join-=.12)<0&&line.filter(q=>q.p).length+coming<queue&&guests.length+line.length<(g.settings.quality==='Performance'?7:14)){
+      if(started<3){
+        const p=student('q'+n++,gateway,'idle')
+        if(p){line.push({p});shuffle();started++}
+      }else{
+        join=5+n%3*2
+        if(lawn.visitor(p=>{coming=max(0,coming-1);if(bodies.food&&!g.clock.rain){p.hold=null;line.push({p});shuffle()}else lawn.take(p)}))coming++
+      }
     }
   }
   const middle=tong.circle
@@ -106,7 +118,7 @@ export function createAdda(g,scene,site,{voice,cam}){
     }
   }
   function leave(p){
-    p.path=[[7.4,35.6],gateway,away];p.face=null;p.rest='idle'
+    p.path=[[7.4,35.6],gateway];p.face=null;p.rest='idle'
     guests.push({kind:'gone',p})
   }
 
@@ -158,11 +170,11 @@ export function createAdda(g,scene,site,{voice,cam}){
     })
     g.living.sheet.open(page)
   }
-  function takeSeat(stool,height,kind){
+  function takeSeat(stool,height,kind,hub=kind==='tea'?middle:cart.circle){
     // The body waits half a step behind the stool.
-    const hub=kind==='tea'?middle:cart.circle,out=1/hypot(stool[0]-hub[0],stool[1]-hub[1])
+    const out=1/hypot(stool[0]-hub[0],stool[1]-hub[1])
     const p=site.world(stool),back=site.world([0,1].map(k=>stool[k]+(stool[k]-hub[k])*out*.62))
-    g.seat={bench:true,living:true,adda:kind,x:p.x,y:forecourt.y,z:p.z,yaw:site.yaw+face(stool,hub),height,start:g.time}
+    g.seat={bench:true,living:true,adda:kind,x:p.x,y:kind==='lawn'?0:forecourt.y,z:p.z,yaw:site.yaw+face(stool,hub),height,start:g.time}
     g.pos.set(back.x,g.landmarks.height(back.x,back.z)??g.pos.y,back.z);g.yaw=g.camYaw=g.seat.yaw;g.speed=0;g.clearKeys?.()
   }
   function finishPlate(){
@@ -190,13 +202,16 @@ export function createAdda(g,scene,site,{voice,cam}){
   const front=(plan,z)=>[plan.u+Math.sin(plan.yaw)*z,plan.v+Math.cos(plan.yaw)*z]
   const nearFood=()=>bodies.food&&min(reachOf(cart.queue[0]),reachOf(front(cart,1)))<1.75
   const nearTea=()=>bodies.tea&&min(reachOf(front(tong,1.3)),reachOf(tong.stools[5]))<1.5
+  const room=()=>!g.clock.rain&&lawn.free()
   function prompt(){
     if(!awake)return null
     if(seated())return ['E','Stand up']
     if(g.seat||g.heat>0||g.knockedOut)return null
     if(plate)return reachOf(cart.stools[3])<3.4?['E','Sit down and eat']:['E','Eat standing up']
     if(nearFood())return order?['E','Your plate is coming']:['E','Order ফুচকা  ·  ৳'+price]
-    return nearTea()?['E','Sit down for tea  ·  ৳'+teaPrice]:null
+    if(nearTea())return ['E','Sit down for tea  ·  ৳'+teaPrice]
+    if(lawn.nearBills())return ['E','Take a handbill']
+    return room()?['E','Sit with them on the grass']:null
   }
   function interact(){
     if(seated())return rise()
@@ -206,7 +221,10 @@ export function createAdda(g,scene,site,{voice,cam}){
       return
     }
     if(nearFood())return order?g.alert(line.findIndex(q=>q.player)+' before you'):menu()
-    if(nearTea())drink()
+    if(nearTea())return drink()
+    if(lawn.nearBills()){lawn.give();return handbill?.()}
+    const c=room()
+    if(c){takeSeat(c.seats[0],0,'lawn',c.at);const l=pick(lines.scoot);if(l)voice.say(l,at(c.seats[1]))}
   }
   function input(code){
     if(!seated())return false
@@ -214,21 +232,38 @@ export function createAdda(g,scene,site,{voice,cam}){
     return false
   }
 
-  // Overheard: one conversation at a time, only while somebody is close.
+  // Overheard: one conversation at a time, only while somebody is close. It
+  // belongs to the nearest circle, on the stools or on the grass.
   function overhear(dt){
-    const d=reachOf(middle),circle=guests.filter(q=>q.kind==='adda')
     if(talk){
-      if(d>17){talk=null;voice.stop();return}
+      if(reachOf(talk.at)>17){talk=null;voice.stop();return}
       if(!voice.busy){
         const l=talk.lines[talkAt++]
         if(!l){talk=null;idle=9;return}
-        const names=[...new Set(talk.lines.map(q=>q.who))],who=circle[names.indexOf(l.who)%max(1,circle.length)]
-        talk.speaker=who;voice.say(l,at(who?.spot||middle,14))
+        talk.speaker=talk.cast.get(l.who);voice.say(l,at(talk.speaker?[talk.speaker.x,talk.speaker.z]:talk.at,14))
       }
       return
     }
-    if(voice.busy||d>10||circle.length<2)return
-    if((idle-=dt)<0){talk=pick(talks);talkAt=0}
+    if(voice.busy)return
+    const rings=[{at:middle,people:guests.filter(q=>q.kind==='adda'&&!q.p.path).map(q=>q.p)},...lawn.rings()]
+    const near=rings.filter(r=>r.people.length>1).map(r=>[reachOf(r.at),r]).sort((a,b)=>a[0]-b[0])[0]
+    if(!near||near[0]>10)return
+    if((idle-=dt)<0){
+      talk={...pick(talks),at:near[1].at,floor:near[1].floor,cast:new Map()};talkAt=0
+      const left=[...near[1].people]
+      for(const l of talk.lines||[])if(!talk.cast.has(l.who)){
+        const i=max(0,left.findIndex(p=>women.has(p.data.body)===!!l.female))
+        talk.cast.set(l.who,left.length?left.splice(i,1)[0]:near[1].people[0])
+      }
+      if(!talk.lines)talk=null
+      return
+    }
+    // A friend on the grass has seen the board, or the length of the queue.
+    const tips=lines.nudge
+    if(tips&&near[1].floor&&near[0]<6&&(nudged-=dt)<0&&idle>5){
+      const {slot,next}=now||{},soon=next&&(next.start-g.clock.minute)<14,food=bodies.food&&line.length<2&&!order&&!plate
+      nudged=90;say(tips[slot&&slot.item.kind!=='changeover'||soon?'hall':food?'stall':'madhu'],near[1].at)
+    }
   }
 
   // Everyone keeps doing something: stirring, eating, sipping, waiting. The
@@ -243,13 +278,14 @@ export function createAdda(g,scene,site,{voice,cam}){
     for(let i=guests.length;i--;){
       const q=guests[i],{p}=q,there=walk(p,dt)
       p.y=flat(p.x,p.z)
-      if(q.kind==='gone'){if(there){crowd.remove(p);guests.splice(i,1)}continue}
+      if(q.kind==='gone'){if(there){guests.splice(i,1);lawn.take(p)}continue}
       if(!there)continue
-      if(q.kind==='adda'){p.rest=talk?.speaker===q&&l?'chat':'tea';continue}
+      if(q.kind==='adda'){p.rest=talk?.speaker===p&&l?'chat':'tea';continue}
       q.t+=dt;p.rest=q.t<0?'sit':'eat'
       if(q.t>q.until&&(line.some(o=>o.p)||guests.filter(o=>o.kind==='eat').length>plan.eaters)){guests.splice(i,1);leave(p)}
     }
-    crowd.update(dt)
+    lawn.update(dt,{state:now,within,speaker:talk?.floor?l&&talk.speaker||null:undefined})
+    if(!within)crowd.update(dt)
   }
   function eating(dt){
     if(!plate?.eating)return
@@ -265,22 +301,25 @@ export function createAdda(g,scene,site,{voice,cam}){
   function clear(){
     for(const k of Object.keys(bodies))delete bodies[k]
     crowd?.clear()
-    line.length=guests.length=0;started=0
+    line.length=guests.length=0;started=coming=0;lawn.clear()
     if(seated())rise()
     order=plate=cup=talk=null
   }
   function release(){
     if(!awake)return
-    awake=false;clear();voice.stop();crowd.dispose();crowd=null
+    awake=false;clear();lawn.release();voice.stop();crowd.dispose();crowd=null
     for(const s of noises)s.end()
     stalls?.dispose();stalls=null;plot.removeFromParent()
   }
-  function update(dt){
+  let now=null,within=false,handbill=null
+  function update(dt,hall={}){
+    now=hall.state||null;within=!!hall.within;handbill=hall.bill
     if(!awake){
       awake=true;stalls=createStalls(scene,site,price)
       stalls.ground(forecourt.y)
       const p=site.world([0,0]);plot.position.set(p.x,forecourt.y,p.z);plot.rotation.y=site.yaw;scene.add(plot)
-      crowd=createCrowd(g,plot,cam,{name:'TSC adda',kinds:[...cooks,...(g.settings.quality==='Performance'?students.slice(0,4):students)],clips,room:20,range:95})
+      crowd=createCrowd(g,plot,cam,{name:'TSC adda',kinds:[...cooks,...(g.settings.quality==='Performance'?students.slice(0,4):students)],clips,holds:holds(),room:g.settings.quality==='Performance'?20:48,range:95})
+      lawn.wake(crowd)
       const from=([u,v])=>{const w=site.world([u,v]);return {x:w.x,z:w.z}}
       noises=[sound.place({kind:'kettle',...from(tong.vendor),reach:7,level:.55}),sound.place({kind:'spoon',...from(tong.circle),reach:9,level:.4}),sound.place({kind:'frying',...from(cart.vendor),reach:7,level:.3})]
     }
@@ -314,15 +353,26 @@ export function createAdda(g,scene,site,{voice,cam}){
   const circle=([u,v],r,a,b)=>hypot(a-u,b-v)<r
   return {update,release,prompt,interact,input,
     // The glass in the player's own hand.
-    camera(cam,tilt,actor){if(cup&&seated()&&actor?.visible)actor.userData.tea?.(cup.t%16,0)},
+    camera(cam,tilt,actor){
+      if(!seated()||!actor?.visible)return
+      if(cup)actor.userData.tea?.(cup.t%16,0)
+      if(g.seat.adda!=='lawn')return
+      if(floorOf!==actor){floorOf=actor;floorPose={rig:rigPose(actor),pose:createPose()}}
+      floorPose.rig(grass(floorPose.pose,g.time*.9),1)
+      if(g.photo?.active||g.settings.camera==='First person')return
+      // Down on the grass with the others, over the visitor's shoulder.
+      const p=g.seat,s=sin(g.camYaw),c=Math.cos(g.camYaw),far=cam.aspect<1?3.4:2.3
+      cam.position.set(p.x+s*far+c*.5,1.4+.8*max(0,tilt),p.z+c*far-s*.5)
+      cam.lookAt(p.x-s*1.2,.58-1.4*tilt,p.z-c*1.2);cam.updateMatrixWorld()
+    },
     blocked(x,z){
       if(!awake)return false
       const [a,b]=site.local(x,z)
       return inStall(cart,a,b,.27)||inStall(tong,a,b,.27)||
         circle(cart.vendor,.5,a,b)||circle(tong.vendor,.5,a,b)||guests.some(q=>!q.p.path&&q.spot&&circle(q.spot,.46,a,b))||
-        line.some(q=>q.p&&!q.p.path&&circle([q.p.x,q.p.z],.36,a,b))
+        line.some(q=>q.p&&!q.p.path&&circle([q.p.x,q.p.z],.36,a,b))||lawn.blocked(a,b)
     },
     reset(){release();served=0;called=0},
     get help(){return seated()?'E  Stand up':plate&&!plate.eating?'E  Eat your ফুচকা':null},
-    get people(){return {queue:line.length,guests:guests.length,order,plate,cup,talk,crowd:crowd?.people||[]}}}
+    lawn,get people(){return {queue:line.length,guests:guests.length,order,plate,cup,talk,crowd:crowd?.people||[]}}}
 }

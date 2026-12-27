@@ -103,6 +103,13 @@ function umbrella(b,col){
   }
 }
 
+// The same things for crowds that draw many people at once, in chest space.
+const things={bag:backpack,book,umbrella}
+export function gear(kind,color){
+  const {geometry,material}=mesh(kind+color,b=>things[kind](b,color))
+  return {geometry,material,bone:'chest',at:[0,1,0]}
+}
+
 const bags=[0x5a4142,0x2f4358,0x335645,0x815027]
 const rain=[0x2e374c,0x66577f,0x9c2338,0x337781,0x343234]
 export function campusGear(actor,identity){

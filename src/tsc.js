@@ -3,6 +3,7 @@
 // gate. The food and the tea outside are in tsc-adda.js.
 import * as T from 'three'
 import {cast,programmes} from './tsc-programmes.js'
+import * as lines from './tsc-lines.js'
 import {clipAt,createProgrammeClock,isAct,lineAt,stampOf} from './programme-clock.js'
 import {createPlayer} from './programme-player.js'
 import {createAudience,createPerson,fillSeats,floorSeat,hashOf,lookOf,spotOf,turnout,wayIn,wayOut,wing} from './hall-crowd.js'
@@ -32,6 +33,7 @@ export function createTsc(g,scene,cam){
   let roster='',house='',wanted=null,fill=null,step=0,direct=true
   let seat=null,view=0,focus=null,focusFor=0,moodName='',moodLevel=0,lastT=0,dark=false,murmur=0
   let listened=0,listening='',saved=0,clapIn=0
+  let usher=null,was='away',quietFor=0,stayed=0,said=0
   const world=(x,z)=>site.world(toPlot(x,z))
   const life=()=>g.ledger?.living
   const day=()=>g.clock.ordinal-(life()?.base||0)
@@ -210,12 +212,17 @@ export function createTsc(g,scene,cam){
   const boardNear=()=>g.type==='foot'&&boards.find(b=>{const p=site.world([b.u,b.v]);return hypot(p.x-g.pos.x,p.z-g.pos.z)<2.5})
   const micNear=()=>zone==='stage'&&!(state?.slot&&isAct(state.slot.item))&&hypot(at[0]-stage.stand.x,at[1]-stage.stand.z)<1.3
 
+  function handbill(){
+    g.living.sheet.open(()=>({...boardPage(g,read(),{wait,go:goToHall,here:inside()}),title:'হ্যান্ডবিল',caption:'Handbill  ·  টিএসসি মিলনায়তন'}))
+  }
   function sit(s){
     const p=world(s.x,s.z),[fx,fz]=footing(s),f=world(fx,fz)
     seat={living:true,bench:true,hall:s,x:p.x,y:s.y,z:p.z,yaw:turn,height:seating.height,start:g.time}
     g.pos.set(f.x,s.y,f.z);g.yaw=g.camYaw=turn;g.speed=0;g.clearKeys?.();g.seat=seat
     view=0;audience?.remove('r'+(s.row+2)+'-'+s.n)
     g.alert(s.label+'  ·  C changes the view  ·  E to stand up',3)
+    // Whoever sits next to it moves a bag.
+    if([-1,1].some(k=>audience?.taken.has('r'+(s.row+1)+'-'+(s.n+k))))voice.say(pick(lines.scoot),{x:p.x,z:p.z,reach:9})
   }
   function stand(){
     if(seated()){g.seat=null;g.clearKeys?.()}
@@ -253,6 +260,27 @@ export function createTsc(g,scene,cam){
     }
     const s=choice()
     if(s)sit(s)
+  }
+
+  // Parul keeps the inner door. She whispers to people who come late, and
+  // whoever has been sitting for a while gets a goodbye.
+  const post={x:2.05,z:hall.inner+.85,yaw:Math.PI,kind:'usher'}
+  const pick=list=>list?.length?list[said++%list.length]:null
+  function door(dt){
+    const {slot,next}=state,m=g.clock.minute,late=!next&&(!slot||slot.item.kind==='night'),works=(slot||next)&&m>580&&m<1330
+    if(usher&&!works){usher.dispose();usher=null}
+    if(!usher&&works&&queue.length===0)usher=createPerson(root,'TSC usher',lookOf('parul',true)),usher.place(post)
+    quietFor-=dt;if(seated())stayed+=dt
+    if(zone!==was){
+      const from=was;was=zone
+      if(usher&&zone==='foyer'&&quietFor<0){
+        const leaves=from==='hall'&&stayed>20
+        const line=leaves?pick(lines.door?.leave):from==='hall'?null:pick(late?lines.door?.closed:slot&&isAct(slot.item)&&state.t>6?lines.usher:lines.door?.pause)
+        if(line){quietFor=24;const p=world(post.x,post.z);voice.say(line,{x:p.x,z:p.z,reach:13})}
+      }
+      if(!inside())stayed=0
+    }
+    usher?.update(dt,g.time,voice.speaking&&zone==='foyer'?1:0)
   }
 
   // Runs after the ordinary camera. It keeps that one inside the building and
@@ -320,7 +348,7 @@ export function createTsc(g,scene,cam){
     for(const p of leaving)p.dispose()
     for(const q of guests)q.p.dispose()
     troupe.clear();leaving.length=guests.length=0;queue=[]
-    audience?.dispose();audience=null;notice?.dispose();notice=null
+    audience?.dispose();audience=null;notice?.dispose();notice=null;usher?.dispose();usher=null
     player.release();caption('','','')
     root.visible=false;root.removeFromParent()
     roster=house='';fill=wanted=focus=null;direct=true
@@ -350,7 +378,7 @@ export function createTsc(g,scene,cam){
     followStage(jump||!inside());followHouse(jump)
     root.visible=inside()||at[1]<hall.gable+26&&Math.abs(at[0])<24
     if(root.visible){
-      settleHouse(dt);react(dt)
+      settleHouse(dt);react(dt);door(dt)
       if(eye)root.worldToLocal(v.copy(eye.position))
       audience.update(dt,g.time,moodName,moodLevel,eye?[v.x,v.z]:at)
       for(let i=leaving.length;i--;){const p=leaving[i];p.update(dt,g.time);if(!p.path){p.dispose();leaving.splice(i,1)}}
@@ -366,7 +394,7 @@ export function createTsc(g,scene,cam){
     if(!state.slot)sound.quiet=1
     sound.hand=!!g.blackout
     player.place(sound)
-    voice.update(dt);speak(dt);remember(dt);adda.update(dt,far)
+    voice.update(dt);speak(dt);remember(dt);adda.update(dt,{state,within:zone==='hall'||zone==='stage',bill:handbill})
   }
   function reset(){stand();if(awake){awake=false;release()}adda.reset();voice.stop();state=null;zone='away';minutes=0}
   const headline=()=>{
@@ -375,7 +403,7 @@ export function createTsc(g,scene,cam){
   }
   return {
     update,prompt,interact,input,camera,reset,stand,
-    blocked:(x,z)=>awake&&(adda.blocked(x,z)||[...troupe.values()].some(p=>!p.path&&!p.seat&&hypot(...spread(p,x,z))<.42)),
+    blocked:(x,z)=>awake&&(adda.blocked(x,z)||[usher,...troupe.values()].some(p=>p&&!p.path&&!p.seat&&hypot(...spread(p,x,z))<.42)),
     sees:(x,z)=>{if(!inside())return;const [a,b]=site.local(x,z);return open(...toHall(a,b))},
     rows(){
       const n=headline()

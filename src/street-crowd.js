@@ -382,10 +382,11 @@ export function createCrowd(g,parent,cam,{name='Crowd',kinds,clips,holds={},room
       look[q]=p.look[0];look[q+1]=p.look[1];look[q+2]=p.look[2];look[q+3]=p.look[3]
       dye[q]=p.dye[0];dye[q+1]=p.dye[1];dye[q+2]=p.dye[2];dye[q+3]=c.gait?p.at*TAU:0
       if(away>46&&view)continue
-      const hold=p.hold&&holds[p.hold]
-      if(hold){
+      for(const key of Array.isArray(p.hold)?p.hold:[p.hold]){
+        const hold=key&&holds[key]
+        if(!hold)continue
         hold.index??={};const b=hold.index[p.data.order]??=max(0,p.data.bones.indexOf(hold.bone||'rightHand'))
-        lay(item(p.hold,hold.geometry,hold.material),thing.multiplyMatrices(place,joint(p,b,local)).multiply(hold.offset))
+        lay(item(key,hold.geometry,hold.material),thing.multiplyMatrices(place,joint(p,b,local)).multiply(hold.offset))
       }
       for(const {geometry,material:mat,places,shown} of p.data.props){
         if(!shown[p.rowB])continue
