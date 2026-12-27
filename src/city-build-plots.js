@@ -1,5 +1,6 @@
 import {districtStyle as districtAt,zoneAt} from './district.js'
 import {rows,stands} from './district-kerbs.js'
+import {facesTwin,divided,inMedian} from './median.js'
 // Measurements in metres. A parcel's origin is the centre of its shopfront.
 // +Z in local space points into the street, local +X follows the footpath.
 export const CELL=80
@@ -101,30 +102,18 @@ function kerbBefore(a,{edge:e,side}){
   return stands(e,row).map(([t,r])=>[(at-t)*side,r]).filter(([x,r])=>Math.abs(x)<a.w/2+r)
 }
 
-// The strip between the two carriageways of a big street is no building
-// ground. True for the side of this street that faces its twin close by.
-// The map writes the same highway with and without spaces.
-const twins=new WeakMap(),plain=name=>(name||'').replace(/[^\p{L}\p{N}]/gu,'')
-function facesTwin(city,e,fx,fz,side){
-  let found=twins.get(e)
-  if(!found){
-    twins.set(e,found={})
-    const x=(e.start.x+e.end.x)/2,z=(e.start.z+e.end.z)/2,ax=e.end.x-e.start.x,az=e.end.z-e.start.z
-    const name=plain(e.name)
-    for(const o of city.nearby(x,z,e.width+26)){
-      if(o===e||plain(o.name)!==name||o.length<12||o.width<9)continue
-      const bx=o.end.x-o.start.x,bz=o.end.z-o.start.z
-      if(Math.abs(ax*bx+az*bz)<.97*Math.hypot(ax,az)*Math.hypot(bx,bz))continue
-      const along=((x-o.start.x)*bx+(z-o.start.z)*bz)/(bx*bx+bz*bz)
-      if(along<-.1||along>1.1)continue
-      const u=o.start.x+bx*along-x,v=o.start.z+bz*along-z,away=Math.hypot(u,v),strip=away-(e.width+o.width)/2
-      // Which side it lies on, for the lots that look away from the median.
-      if(strip>.5&&strip<16)found[u*fx*side+v*fz*side<0?1:-1]=true
-    }
-  }
-  return found[side]
+// The plots of a tile for whoever only has to keep off them. A tile asks for
+// its neighbours too, so they are kept for a while.
+const kept=new WeakMap()
+export function plotsAt(city,ix,iz,ready=false){
+  if(!kept.has(city))kept.set(city,new Map())
+  const map=kept.get(city),key=ix*100000+iz
+  let list=map.get(key)
+  if(list||ready)return list
+  if(map.size>300)map.clear()
+  map.set(key,list=frontages(city,ix,iz).map(({x,z,fx,fz,w,d})=>({x,z,fx,fz,w,d})))
+  return list
 }
-
 export function frontages(city,ix,iz) {
   const cx=(ix+.5)*CELL,cz=(iz+.5)*CELL
   const nearby=Array.from(city.nearby(cx,cz,CELL*.71+95))
@@ -137,7 +126,8 @@ export function frontages(city,ix,iz) {
     const arterial=e.width>=11
     for(const side of [-1,1]){
       const fx=tz*side,fz=-tx*side
-      if(arterial&&e.name&&facesTwin(city,e,fx,fz,side))continue
+      // The strip between two carriageways is no building ground.
+      if(arterial&&e.name&&facesTwin(city,e,side))continue
       const jitter=random(hash(e.start.x+fx,e.start.z+fz))
       const n=Math.max(1,Math.round(length/(arterial?13+jitter()*8:8.8+jitter()*5)))
       const span=length/n
@@ -171,9 +161,11 @@ export function frontages(city,ix,iz) {
       }
     }
   }
-  const result=[]
+  const result=[],pairs=divided(city,nearby)
   for(const a of sites){
     if(!a.owner)continue
+    // Nor does a link between them get houses, which would stand on the median.
+    if(pairs.length&&inMedian(city,a.x-a.fx*a.d/2,a.z-a.fz*a.d/2,pairs))continue
     const d=depthAgainstNeighbours(a,sites)
     if(d<3.48)continue
     const style=districtStyle(city.district(a))

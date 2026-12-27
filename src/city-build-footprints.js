@@ -1,6 +1,9 @@
 import {ShapeUtils,Vector2} from 'three'
 import {assetUrl} from './assets.js'
-import {CELL,hash,random,districtStyle} from './city-build-plots.js'
+import {CELL,hash,random,districtStyle,plotsAt} from './city-build-plots.js'
+import {areaOf,centreOf,cutBack,samples,within} from './city-build-cut.js'
+import {inMedian} from './median.js'
+import {trackDistance} from './metro-corridor.js'
 import {zoneAt} from './district.js'
 import {storeyLimit} from './district-kits.js'
 
@@ -44,16 +47,32 @@ const mixes={
 }
 const roof=[0xb3ada0,0xa79a88,0xbab6ab,0xa5a7a2,0xc0b8a7]
 
-function visible(x,z,radius,roads){
-  for(const e of roads){
-    const u=x-e.start.x,v=z-e.start.z
-    const t=Math.min(1,Math.max(0,(u*e.dx+v*e.dz)/(e.length*e.length)))
-    const dx=u-t*e.dx,dz=v-t*e.dz
-    // The main street is remodelled for playable widths and footpaths,
-    // so retain surveyed outlines only where they cannot intersect it.
-    if(dx*dx+dz*dz<(radius+e.width*.5+5.1)**2)return false
+// The main street is remodelled for playable widths and footpaths, so retain
+// surveyed outlines only where they cannot intersect it.
+const crowds=(x,z,radius,e)=>{
+  const u=x-e.start.x,v=z-e.start.z
+  const t=Math.min(1,Math.max(0,(u*e.dx+v*e.dz)/(e.length*e.length)))
+  const dx=u-t*e.dx,dz=v-t*e.dz
+  return dx*dx+dz*dz<(radius+e.width*.5+5.1)**2
+}
+// A passenger of the metro looks over the first row of houses. Within sight of
+// the line a house in the way of a street or a plot is cut back instead of left
+// out, or whole blocks would be bare ground.
+const sight=430
+function* remains(city,ring,x,z,r,roads){
+  yield
+  const close=roads.filter(e=>crowds(x,z,r,e)),plots=[]
+  const from=v=>Math.floor((v-r-20)/CELL),to=v=>Math.floor((v+r+20)/CELL)
+  for(let i=from(x);i<=to(x);i++)for(let j=from(z);j<=to(z);j++){
+    if(!plotsAt(city,i,j,true))yield
+    for(const l of plotsAt(city,i,j))if((l.x-x)**2+(l.z-z)**2<(r+20)**2)plots.push(l)
   }
-  return true
+  const p=cutBack(ring,close,plots)
+  if(!p)return
+  yield
+  for(const [u,v] of samples(p))if(city.isWater(u,v)||city.isPark?.(u,v)||city.reserved?.(u,v,1.2))return
+  const c=centreOf(p)
+  return within(p,c.x,c.z)&&!inMedian(city,c.x,c.z,close)?p:undefined
 }
 
 export function* backdropSteps(b,city,ix,iz,rings){
@@ -64,14 +83,14 @@ export function* backdropSteps(b,city,ix,iz,rings){
   const style=districtStyle(city.district({x:cx,z:cz}))
   const business=style==='office',historic=style==='historic'
   b.face(0,0)
+  const seen=trackDistance(cx,cz,sight)<sight
   let step=0
   for(const i of entries){
     if(++step%10===0)yield
     const tag=data.getUint8(i),height=data.getUint8(i+1)
     const n=tag&127,wide=tag>=128
-    const x=data.getInt16(i+2,true)*.5,z=data.getInt16(i+4,true)*.5
-    const pts=[]
-    let r2=0,cursor=i+6
+    let x=data.getInt16(i+2,true)*.5,z=data.getInt16(i+4,true)*.5
+    let pts=[],r2=0,cursor=i+6
     for(let k=0;k<n;k++){
       const dx=(wide?data.getInt16(cursor,true):data.getInt8(cursor))*.5
       const dz=(wide?data.getInt16(cursor+2,true):data.getInt8(cursor+1))*.5
@@ -79,19 +98,27 @@ export function* backdropSteps(b,city,ix,iz,rings){
       r2=Math.max(r2,dx*dx+dz*dz)
       cursor+=wide?4:2
     }
-    if(city.reserved?.(x,z,Math.sqrt(r2))||!visible(x,z,Math.sqrt(r2),roads)||city.isWater(x,z)||city.isPark?.(x,z))continue
-    const seed=hash(x,z),rnd=random(seed)
+    const size=Math.sqrt(r2),seed=hash(x,z),rnd=random(seed)
+    if(city.reserved?.(x,z,size)||city.isWater(x,z)||city.isPark?.(x,z))continue
+    if(roads.some(e=>crowds(x,z,size,e))){
+      if(!seen||size<6||size>90||areaOf(pts)<90)continue
+      pts=yield* remains(city,pts,x,z,size,roads)
+      if(!pts)continue
+      const c=centreOf(pts)
+      x=c.x;z=c.z;r2=c.r**2
+    }
     // Most footprints have only the tile provider's fallback height.
     // Keep supplied multistorey heights. Infer the others by neighbourhood.
     const floors=Math.min(storeyLimit(zoneAt(x,z)),height>6?Math.min(40,Math.round(height/3.17)):
-      1+Math.floor(rnd()**1.3*Math.min(Math.sqrt(r2),business?12:historic?5:8)))
+      1+Math.floor(rnd()**1.3*Math.min(size,business?12:historic?5:8)))
     const glass=floors>=7&&business&&seed%5<2,h=floors*3.17
     const strip=glass?'facade'+(26+seed%6):mixes[style][seed%mixes[style].length]
     const raw=strip==='cement'||seed%7===0,colours=raw?cement:paint[style]
     const pigment=glass?0xdfe6e6:strip==='redbrick'?brick:colours[(seed>>>5)%colours.length]
     const flat=roof[(seed>>>8)%roof.length],flank=strip==='redbrick'?'redbrick':'party'
-    for(let j=0;j<n;j++){
-      const a=pts[j],p=pts[(j+1)%n]
+    const sides=pts.length
+    for(let j=0;j<sides;j++){
+      const a=pts[j],p=pts[(j+1)%sides]
       const len=a.distanceTo(p)
       if(len<.1)continue
       // One strip of windows covers about eleven metres of a storey. Party
@@ -115,7 +142,7 @@ export function* backdropSteps(b,city,ix,iz,rings){
       b.quad(pos(p),pos(r),pos(q),pos(q),flat,'plaster')
       b.index.length-=3
     }
-    if(n>8||r2<28)continue
+    if(sides>8||r2<28)continue
     // Stair heads and tanks sit along the longer axis of the roof.
     const far=pts.reduce((m,p)=>Math.hypot(p.x-x,p.y-z)>Math.hypot(m.x-x,m.y-z)?p:m)
     const u=(far.x-x)*.32,v=(far.y-z)*.32

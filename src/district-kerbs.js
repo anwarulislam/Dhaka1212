@@ -58,7 +58,7 @@ export const rows={
 
 // Whether anybody sells from a cart or a stall at the kerb of a zone, for
 // whoever wants to put one there. Streets outside the zones have hawkers.
-const stalls=new Set(['cart','tea','spice'])
+export const stalls=new Set(['cart','tea','spice'])
 export const hawkers=zone=>!rows[zone]||(rows[zone].row??rows[zone].slots.flatMap(([,kinds])=>kinds.map(([kind])=>kind))).some(kind=>stalls.has(kind))
 
 // The cycle racks of the starting points inside the zones found these places

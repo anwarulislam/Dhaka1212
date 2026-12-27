@@ -9,6 +9,7 @@ import {quarters as voices} from '../src/district-sound.js'
 import {yardPlan} from '../src/district-yards.js'
 import {doorstep} from '../src/district-furniture.js'
 import {streetLayout} from '../src/city-life-props.js'
+import {onMedian} from '../src/median.js'
 
 const kit=await load('.'),{city,CELL}=kit
 const ids=[...new Set(zones.map(zone=>zone.id))]
@@ -153,7 +154,10 @@ test('kerb rows leave the walking line, the shop doors and the cycle racks free'
       assert.ok(near>1.9,zone+' '+p.type+' before a door')
       if(p.type!=='pole'&&p.type!=='bollard')for(const [x,z] of racks)assert.ok(Math.hypot(p.x-x,p.z-z)>3,zone+' '+p.type+' on a cycle rack')
       // A gate looks at the same list when it chooses its place.
-      if(free&&p.type!=='bollard')assert.ok(free.some(([t,r])=>Math.abs(t-along)<.01&&r>.3),zone+' '+p.type+' is not announced')
+      // No yard opens on a median, where hedges grow between the poles.
+      const median=onMedian(city,e,Math.sign((p.z-e.start.z)*dx-(p.x-e.start.x)*dz),along)
+      if(median)assert.ok(!['cart','tea','spice'].includes(p.type),zone+' '+p.type+' on a median')
+      if(free&&p.type!=='bollard'&&!(median&&p.hedge))assert.ok(free.some(([t,r])=>Math.abs(t-along)<.01&&r>.3),zone+' '+p.type+' is not announced')
     }
   }
   // Wires and poles belong everywhere, the rest is what tells kerbs apart.

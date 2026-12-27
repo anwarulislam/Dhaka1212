@@ -167,13 +167,41 @@ export function carcass(b,a){
 // The same for every house of a divided plot. A party wall only shows above a
 // lower neighbour, and a house with a yard keeps its parking open.
 const flankTiles=[['party','party'],['cement','party'],['flats','party'],['redbrick','redbrick']]
+// Lanes of the old town show shutters and verandas at the back, the planned
+// quarters kitchens and stairs, a commercial street mostly bare cement.
+const rears={shankhari:['townhouse','gallery'],chawk:['cement','gallery'],'old-lanes':['gallery','townhouse'],
+  'gulshan-residential':['flats','gallery'],'banani-residential':['gallery','flats'],'uttara-sector':['flats','gallery'],
+  'nikunja-1':['flats','townhouse'],'nikunja-2':['gallery','flats']}
+// How many equal parts a storey of eleven metres divides into without cutting
+// through a window. A narrow house shows only as many as fit.
+const cells={flats:4,gallery:2,redbrick:4,townhouse:5,cement:3,party:2,offices:8}
+function rear(b,h,low,tint){
+  const {w,floors,glass,seed}=h,r=w/2,z=-h.d,f=h.look.flank,across=w>15?2:1
+  const own=rears[h.zone]?.[seed>>>5&1]??(f===2?'flats':'cement')
+  for(let k=low;k<floors;k++){
+    const v=bay+k*step,tile=glass?'offices':f===3?'redbrick':f===0&&(k+seed)%3===0?'party':own
+    const n=cells[tile],seen=Math.min(n,Math.max(1,Math.round(w/across/11*n)))/n
+    for(let j=0;j<across;j++){
+      const u=r-j*w/across,q=u-w/across
+      b.quad([u,v,z],[q,v,z],[q,v+step,z],[u,v+step,z],tint,tile,.86)
+      if(seen<1)slice(b,tile,1-seen,1)
+    }
+  }
+  // One soil pipe from the roof to the drain. From afar it is a single line.
+  if(glass||low||floors<2)return
+  const x=(seed>>>7&1?.31:-.36)*w,e=z-.07
+  b.quad([x+.07,-.2,e],[x-.07,-.2,e],[x-.07,h.h,e],[x+.07,h.h,e],0x9b9588,'trim',.8,.6)
+}
 function rows(b,a){
-  const {look}=a,y=-.39
+  const {look}=a,y=-.39,podium=look.houses.at(-1).look.form==='podium'
   if(!look.walled)b.panel(0,y,-2.57,a.w,bay-y,'concrete',0x605248)
   for(const h of look.houses)within(b,h.x,h.z,()=>{
     const {w,d,floors,glass,seed}=h,r=w/2,z=-d,f=h.look.flank,plain=!glass&&f!==2
     const tint=f===3&&!glass?0xe9dfd2:plain?raw:h.look.wall
-    b.quad([r,y,z],[-r,y,z],[-r,h.h,z],[r,h.h,z],plain?0xcfc9bd:tint,'render',.86,.6)
+    // The base of a tower already closes the back of its lowest storeys.
+    const low=podium&&h.look.form!=='podium'?1:0
+    if(!low)b.quad([r,y,z],[-r,y,z],[-r,bay,z],[r,bay,z],plain?0xcfc9bd:tint,'render',.82,.55)
+    rear(b,h,low,tint)
     b.quad([-r,h.h,0],[r,h.h,0],[r,h.h,z],[-r,h.h,z],0xa49e90,'plaster')
     for(const s of [-1,1]){
       const from=h.from[(s+1)/2],x=r*s,A=s===1?0:z,B=s===1?z:0

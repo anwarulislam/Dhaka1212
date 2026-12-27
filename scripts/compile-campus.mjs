@@ -7,7 +7,7 @@
 //         docs/living-dhaka/campus-evidence.json (names, façades, sources)
 //         docs/living-dhaka/campus-design.json (walls, trees: our reading)
 //         the road graph and the landmark plots of the game itself
-// Writes  public/dhaka/overlay/campus.json, src/campus-land.js,
+// Writes  public/dhaka/overlay/campus.json and parks.json, src/campus-land.js,
 //         and, through campus-inventory.mjs, docs/du-campus-inventory.md with
 //         docs/living-dhaka/campus-inventory.json and campus-map.svg
 //
@@ -21,7 +21,8 @@ import {compileSite} from '../src/landmark-kit.js'
 import {sites as own} from '../src/landmark-campus.js'
 import {footpathWidth} from '../src/ride-footpaths.js'
 import {takeInventory,writeInventory} from './campus-inventory.mjs'
-import {area,bounds,cut,doorways,edges,flanks,inside,pack,toLine,toSegment,treeTrunk} from '../src/campus-plan.js'
+import {plantParks} from './campus-parks.mjs'
+import {area,bounds,cut,doorways,edges,flanks,inside,onCampus,pack,toLine,toSegment,treeTrunk} from '../src/campus-plan.js'
 import {createPen} from '../src/campus-pen.js'
 import {building} from '../src/campus-facades.js'
 import {monuments as statues,toron} from '../src/campus-monuments.js'
@@ -843,6 +844,7 @@ const inventory=takeInventory({evidence,groups,structures:university(structures)
 // Nothing of ours may stand on railway ground, except what crosses the road.
 for(const b of drawn)if(b.outline[0].some(p=>metroGround(...p,0,city)))problems.push(['stands on railway ground',b.id])
 for(const m of points)if(m.draw&&metroGround(m.x,m.z,2.6,city))problems.push(['stands on railway ground',m.id])
+const parks=plantParks(city,{metroGround,onCampus}),parksText='{\n"about":'+JSON.stringify('Trees and paths of two parks in decimetres, x east, z south. Made by scripts/campus-parks.mjs. Paths of Ramna Park © OpenStreetMap contributors, ODbL 1.0. Every tree and the walks of Chandrima Udyan are interpretation.')+',\n"parks":[\n'+parks.map(p=>JSON.stringify(p)).join(',\n')+'\n]\n}\n'
 if(!check){
   mkdirSync('public/dhaka/overlay',{recursive:true})
   // One item a line, so a change of the map stays readable in a diff.
@@ -873,12 +875,15 @@ ${Object.entries(plans).map(([k,v])=>'  '+k+':'+JSON.stringify(v)).join(',\n')}
 }
 `)
   console.log('campus.json',(text.length/1024).toFixed(0)+' KB')
+  // Two parks nearby get their trees from here too, in a file of their own.
+  writeFileSync('public/dhaka/overlay/parks.json',parksText)
   const totals=writeInventory({evidence,design,inventory,structures:university(structures),neighbours,points:monuments,ways:university(ways),links:university(links),walls,gates,mouths,fields:university(fields),ponds:university(ponds),trees,lamps,cuts:cuts.filter(c=>!c.b.beside),problems,reach,land,blocks:campusBlocks,all:blocks,ours,plots,ownPlots,roads})
   console.table(Object.fromEntries(totals.map(t=>[t.id,{buildings:t.buildings,named:t.named,points:t.points,unlocated:t.unlocated,located:t.located,'blocked out':t['blocked out'],modelled:t.modelled,reviewed:t.reviewed}])))
 }
 console.log('blocks',blocks.length,'points',blocks.reduce((n,r)=>n+r.length,0),'area',round(blocks.reduce((n,r)=>n+area(r),0)),'mapped land',round(land.reduce((n,r)=>n+abs(area(r)),0)))
 console.log('structures',structures.length,'drawn',drawn.length,'ways',ways.length,'walls',walls.length,round(walls.reduce((n,w)=>n+length(w.ps),0))+' m','links',links.length,'gates',gates.length,'placed',gates.filter(g=>g.at).length,'mouths',mouths.length,'kerbs',kerbs.length,'lawn rims',rims.length,round(rims.reduce((n,r)=>n+length(r),0))+' m')
 console.log('trees',trees.length,[0,1,2,3,4,5,6].map(k=>trees.filter(t=>t.k===k).length).join('/'),'lamps',lamps.length,'wickets',wickets)
+for(const p of parks)console.log(p.name,p.ha,'ha',p.trees.length/4,'trees',p.ways.length,'ways')
 console.log('passages',drawn.flatMap(b=>b.passes.map(p=>b.id+' '+p.ps.flat().map(round).join(',')+' w'+p.w.toFixed(1))).join(' | '))
 console.log(problems.map(p=>p.join(': ')).join('\n'))
 console.log('unreached doors',reach.door.join(' '));console.log('unreached ways',reach.way.join(' | '));console.log('unreached plots',reach.plot.join(' '));console.log('pockets',reach.pocket.map(p=>p.x+','+p.z+' '+p.area+(p.court?' court of '+p.court:'')).join(' | '))

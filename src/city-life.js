@@ -4,6 +4,7 @@ import {createBusNetwork} from './bus-network.js'
 import {AdditiveBlending} from 'three'
 import {districtStyle} from './district.js'
 import {closestPier} from './metro-corridor.js'
+import {onMedian} from './median.js'
 import {projection} from './city.js'
 import {automobile,stats,overlap} from './traffic.js'
 import {clamp,delta,lerp} from './routes.js'
@@ -495,6 +496,8 @@ export function createCityLife(scene,city){
       const lane=graph.lane(edge,flow?flow<0:rng()<.5),margin=Math.min(edge.length*.4,11+l*.5)
       const route=type==='bus'?buses.byEdge.get(edge.id).filter(v=>v.a===lane.a):null
       if(route&&!route.length)continue
+      // Nobody parks along the median of a divided road.
+      if(onMedian(city,edge,lane.dx*edge.dx+lane.dz*edge.dz<0?1:-1,edge.length/2))continue
       // In a narrow street everybody stands hard against the kerb, or a car
       // could not get past them in its own half.
       const off=edge.width*.5-w*.5-(edge.width<8?.05:.27)

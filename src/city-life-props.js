@@ -1,7 +1,9 @@
 import * as T from 'three'
 import {districtKits,paintDistrictProps} from './district-props.js'
 import {districtStyle,zoneAt} from './district.js'
-import {rows,racks,kerbRun,poleAt,choose} from './district-kerbs.js'
+import {rows,racks,kerbRun,poleAt,choose,stalls} from './district-kerbs.js'
+import {medianAt,onMedian} from './median.js'
+import {median,ridingWidth} from './ride-footpaths.js'
 import {zoneLamps} from './district-lamps.js'
 import {closestPier} from './metro-corridor.js'
 import {Batch} from './streetlife-geometry.js'
@@ -97,6 +99,33 @@ function doorsBeside(city){
 // same list. Named zones have a row of their own in district-kerbs.js.
 export function streetLayout(city,doorsByEdge=doorsBeside(city)){
   const cache=new Map()
+  // Clipped hedges along a median, with a gap at every pole and tree so that
+  // people still get through. Uses no random number, or all other props of the
+  // street would change places.
+  function hedges(e,side,{from,to},point,free,out,since,dx,dz){
+    // Where a two-wheeler can get across, by the rule it rides by, no hedge may
+    // close the way.
+    const shut=(t,o)=>{const q=point(t,o),hit=city.surface(q.x,q.z,ridingWidth);return !hit||median(city,hit,q.x,q.z)}
+    // The middle of the strip nearly always settles it.
+    const barred=(t,wide)=>{
+      if(shut(t,wide/2))return true
+      for(let o=.2;o<wide;o+=.4)if(shut(t,o))return true
+      return false
+    }
+    const taken=out.slice(since).map(p=>[(p.x-e.start.x)*dx+(p.z-e.start.z)*dz,p.type==='bed'||p.type==='palm'?4.3:2.9])
+    let t=from+4.2,next
+    for(;t<to-4;t=next){
+      const clash=taken.find(([at,r])=>Math.abs(at-t)<r)
+      // Always onwards, whatever the rounding says.
+      next=clash?Math.max(t+.3,clash[0]+clash[1]+.01):t+5.4
+      if(clash)continue
+      const wide=medianAt(city,e,-side,t),q=point(t,.68)
+      // Two hedges need a little over two metres. A narrower strip has one row.
+      if(wide<1.15||wide<2.1&&side<0||medianAt(city,e,-side,t-2)<1.15||medianAt(city,e,-side,t+2)<1.15||!free(q)||!free(point(t-2,.68))||!free(point(t+2,.68)))continue
+      if(![0,-2.4,2.4].every(d=>barred(t+d,wide)))continue
+      out.push({...q,type:'bed',dx:dx*side,dz:dz*side,hedge:true,style:0})
+    }
+  }
   return function generate(e){
     if(cache.has(e))return cache.get(e)
     const out=[]
@@ -116,6 +145,9 @@ export function streetLayout(city,doorsByEdge=doorsBeside(city)){
     for(const side of [1,-1]){
       const point=(t,offset)=>({x:e.start.x+t*dx+side*dz*(e.width*.5+offset),z:e.start.z+t*dz-side*dx*(e.width*.5+offset)})
       let prev
+      // Nobody sells on the strip between two carriageways. Where a stall would
+      // stand grows a low hedge, and more of it between the poles and trees.
+      const planted=t=>onMedian(city,e,-side,t),row0=out.length
       const isOpen=p=>!city.reserved?.(p.x,p.z,2.25)&&!city.surface(p.x,p.z,.14)&&!closestPier(p.x,p.z,4.6)
       for(let i=0;i<count;i++){
         const t=poleAt(run,i),p=point(t,.53)
@@ -137,6 +169,7 @@ export function streetLayout(city,doorsByEdge=doorsBeside(city)){
             const type=choose(kinds,random()),pick=random(),large=type==='tree'||type==='palm'
             const q=point(t+share*step,large||type==='bed'?.61:.63)
             if(!type||t+share*step>to||!isOpen(q)||rack(q,type==='bed'?4.1:3.1)||doorway(q,large?2.3:type==='bed'?3.6:3))continue
+            if(stalls.has(type)&&planted(t+share*step))continue
             out.push({...q,type,dx:dx*side,dz:dz*side,hedge:type==='bed'&&!!row.hedge,style:type==='tree'?row.trees[Math.floor(pick*row.trees.length)]:Math.floor(pick*3)})
           }
         }else if(garden&&step>12){
@@ -155,10 +188,12 @@ export function streetLayout(city,doorsByEdge=doorsBeside(city)){
             const type=row?row.row[(i+(side===1?0:2)+e.id)%6]
               :sports?(random()<.24?'tree':random()<.57?'cart':'tea')
               :random()<.18&&e.kind!=='motorway'?'cart':'tree'
-            out.push({...q,type,dx:dx*side,dz:dz*side,style:Math.floor(random()*3)})
+            const style=Math.floor(random()*3)
+            if(!stalls.has(type)||!planted(t+.48*step))out.push({...q,type,dx:dx*side,dz:dz*side,style})
           }
         }
       }
+      if(!bridge)hedges(e,side,run,point,q=>isOpen(q)&&!rack(q,4.1)&&!doorway(q,3.6),out,row0,dx,dz)
       // Bollards guard the first metres behind a crossing.
       if(row?.bollards&&step>18)for(const [node,at] of [[e.start,u=>run.from+u],[e.end,u=>to-u]]){
         if(node.links.length<3)continue

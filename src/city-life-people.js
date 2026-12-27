@@ -11,6 +11,7 @@ import {passerby,residentSlot} from './foot-talk-life.js'
 import {decalTexture} from './world.js'
 import {clamp,delta} from './routes.js'
 import {crossingState,checkCrossing} from './dhaka-crossing.js'
+import {onMedian} from './median.js'
 
 const d2=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2
 const sqdist=(x,z,p)=>(x-p.x)**2+(z-p.z)**2
@@ -234,7 +235,9 @@ export function createCrowd(scene,city,graph,random){
         p=crossing(e,d)
         station=random()<.5?.33:p.length-.33
       }else{
-        const side=random()<.5?-1:1
+        // Nobody strolls along a median when there is a pavement across the road.
+        let side=random()<.5?-1:1
+        if(onMedian(city,e,-side,e.length/2))side=-side
         const off=side*(e.width*.5+1.31+random()*.5)
         const start=margin(graph,e.start),end=e.length-margin(graph,e.end)
         if(end-start<3.8)continue

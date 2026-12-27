@@ -136,3 +136,27 @@ test('special buildings keep their own drawing',()=>{
   const b=new CityBlock(kit.atlas.tiles),f=new CityBlock(kit.atlas.tiles)
   shell(b,special[0].a);trim(b,f,special[0].a);assert.ok(b.index.length)
 })
+
+test('the back of a tall house has storeys, not one blank sheet',()=>{
+  const windows=new Set(['flats','offices','party','redbrick','gallery','townhouse','works','cement']),zonesSeen=new Set()
+  let tall=0
+  for(const {lot} of ordinary.filter(({a})=>a.look.houses)){
+    const quad=kit.CityBlock.prototype.quad,seen=[]
+    kit.CityBlock.prototype.quad=function(...p){seen.push(p);return quad.apply(this,p)}
+    let a;try{({a}=build(kit,lot))}finally{kit.CityBlock.prototype.quad=quad}
+    const top=Math.max(...a.look.houses.map(h=>h.h))
+    if(top<10)continue
+    tall++;zonesSeen.add(a.zone)
+    let tiled=0,all=0
+    for(const [A,B,C,D,,tile] of seen){
+      // Wide faces that look away from the street, well behind the front.
+      if(![A,B,C,D].every(p=>Array.isArray(p)&&Math.abs(p[2]-A[2])<.001)||A[2]>-3||A[0]-B[0]<2.5)continue
+      const h=C[1]-A[1]
+      if(h<1)continue
+      assert.ok(h<bay+.5,'a sheet of '+h.toFixed(1)+' m behind a house in '+a.zone)
+      all+=h*(A[0]-B[0]);if(windows.has(tile))tiled+=h*(A[0]-B[0])
+    }
+    assert.ok(tiled>all*.4,'too much bare wall behind a house in '+a.zone+', '+(tiled/all).toFixed(2))
+  }
+  assert.ok(tall>60&&zonesSeen.size>=8,tall+' tall houses in '+zonesSeen.size+' zones')
+})
