@@ -1,0 +1,21 @@
+# welcome
+kind welcome
+bn স্বাগতম
+en Welcome
+note-bn দরজা খোলা, টিকিট নেই।
+note-en The doors are open and there are no tickets.
+people labonno lectern
+
+01 labonno
+শুভেচ্ছা সবাইকে। টিএসসি মিলনায়তনে স্বাগতম।
+say: শুভেচ্ছা সবাইকে। টি এস সি মিলনায়তনে স্বাগতম।
+Hello, everyone. Welcome to the TSC auditorium.
+
+02 labonno
+যেকোনো সময় আসবেন, যেকোনো সময় যাবেন। শুধু দরজাটা আস্তে বন্ধ করবেন।
+Come whenever you like, leave whenever you like. Just close the door softly.
+
+03 labonno
+ফোনটা চুপ করান, আর পাশের মানুষটাকে একটু হাসি দিন। শুরু করছি।
+Hush your phone, and give the person beside you a smile. We’re starting.
+* applause .15 3.4

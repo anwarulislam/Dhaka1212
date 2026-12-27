@@ -1,0 +1,196 @@
+# drama
+kind drama
+bn ঘাস ছিল আলাদা
+en The grass was separate
+note-bn এক বাড়িওয়ালা, এক ভূত, একশ বছরের ভাড়া বাকি, আর একটা ভুলে যাওয়া সংলাপ।
+note-en A landlord, a ghost, a hundred years of unpaid rent, and one forgotten line.
+people shiuli floor, roni stand, joya left, tutul right
+
+01 shiuli
+সবাই জায়গায় যান। তৃতীয় দৃশ্য। বাড়িওয়ালা আসছে ভূতের কাছে ভাড়া চাইতে।
+Places, everyone. Scene three. The landlord comes to ask the ghost for the rent.
+
+02 shiuli
+টুটুল, তুমি প্রম্পট দিবা আস্তে। গতবার গুলিস্তান থেকে শোনা গেছে।
+Tutul, prompt them quietly. Last time they could hear you in Gulistan.
+* laugh .05 1.9
+
+03 tutul gap=1.3
+জি আপু।
+Yes, apu.
+
+04 joya
+আপু, আমি কি সাদা চাদরটা পরব? নাকি চাদর ছাড়াই ভূত?
+Apu, do I wear the white sheet? Or am I a ghost without it?
+
+05 shiuli
+চাদর ছাড়া। চাদর পরলে ভূত লাগে না, ধোপাবাড়ি লাগে।
+Without. In the sheet you don’t look like a ghost, you look like a laundry.
+* laugh .05 2
+
+06 shiuli
+রনি, এইবার ঢোকো।
+Now, Roni, in you come.
+
+07 roni gap=1.4
+এই যে, কে আছ ভিতরে? আমি এই বাড়ির মালিক!
+You there, who’s inside? I own this house!
+
+08 joya gap=.7
+আস্তে কথা বলেন। দেয়ালের পলেস্তারা খুলে পড়ছে।
+Keep your voice down. The plaster is coming off the walls.
+
+09 roni
+তুমি কে? অন্ধকারে বসে আছ কেন?
+Who are you? Why are you sitting in the dark?
+
+10 joya gap=.8
+আমি ভূত। একশ বছর ধরে এই ঘরে আছি।
+I’m a ghost. I’ve been in this room for a hundred years.
+
+11 roni gap=.4
+একশ বছর! তাহলে তো বারোশ মাসের ভাড়া বাকি!
+A hundred years! Then you owe me twelve hundred months!
+* laugh .05 2.4
+
+12 joya
+আমি মরে গেছি, বাড়িওয়ালা সাহেব। মরা মানুষের আবার মাস কী?
+I’m dead, landlord sahib. What’s a month to the dead?
+
+13 roni
+মরো আর বাঁচো, পাঁচ তারিখের মধ্যে ভাড়া চাই। আর, আর…
+Dead or alive, I want the rent by the fifth. And, and…
+
+14 tutul gap=.9 level=-5
+গ্যাস বিল আলাদা।
+Gas bill is separate.
+
+15 roni gap=.5
+আর কী? শুনতেছি না!
+And what? I can’t hear you!
+
+16 tutul gap=.3
+গ্যাস বিল আলাদা!
+Gas bill is separate!
+
+17 roni gap=.8
+আর ঘাস ছিল আলাদা?
+And the grass was separate?
+* laugh .1 2.6
+
+18 joya gap=1.8
+ভূতের বাড়িতে ঘাস? আমি তো গরু না ভাই!
+Grass, in a haunted house? I’m not a cow, bhai!
+* laugh .05 2.2
+
+19 shiuli gap=1.4
+কাট, কাট! ঘাস কই থেকে আসলো?
+Cut, cut! Where did grass come from?
+
+20 roni gap=.4
+আপু, ও তো বলছে ঘাস!
+Apu, he did say grass!
+
+21 tutul gap=.15
+গ্যাস, আপু! আমি বলছি গ্যাস বিল আলাদা!
+Gas, apu! I said the gas bill is separate!
+
+22 shiuli gap=.5
+এখন তো পুরা হল শুনল। রনি, আগে শুনলা না কেন?
+Now the whole hall’s heard it. Roni, why didn’t you hear it before?
+
+23 roni gap=.6
+আপু, লাইনটা আমি জানি। কিন্তু জয়ার চোখের দিকে তাকাইলে সত্যি ভয় লাগে।
+Apu, I do know the line. But when I look Joya in the eye I really get scared.
+
+24 joya gap=.6
+এইটা আমার জীবনের সেরা রিভিউ।
+That’s the best review of my life.
+* laugh .05 2.2
+
+25 shiuli
+শোনো রনি। লাইন ভুললে আকাশের দিকে তাকাবা না। আকাশে লেখা নাই।
+Listen, Roni. When you lose a line, don’t look at the sky. It isn’t written up there.
+
+26 shiuli
+ভুলে গেলে মানুষটা কী চায়, সেইটা ভাবো। বাড়িওয়ালা কী চায়?
+Think of what the man wants. What does the landlord want?
+
+27 roni gap=.6
+টাকা।
+Money.
+
+28 shiuli gap=.4
+আর?
+And?
+
+29 roni gap=1.5
+আর কেউ যেন তারে একটু ভয় পায়। সে নিজেই তো ভয়ে আছে।
+And for somebody to be a little scared of him. Because he’s scared himself.
+
+30 shiuli gap=.8
+এই তো! এইটা স্ক্রিপ্টেও নাই। এখন ওইভাবে বলো।
+There it is! That isn’t even in the script. Now say it like that.
+
+31 roni gap=1.6
+মরো আর বাঁচো, পাঁচ তারিখের মধ্যে ভাড়া চাই! আর গ্যাস বিল আলাদা!
+Dead or alive, I want the rent by the fifth! And the gas bill is separate!
+* applause .1 2.4
+
+32 joya gap=1.9
+গ্যাস? আমি তো একশ বছর রান্নাই করি নাই।
+Gas? I haven’t cooked in a hundred years.
+* laugh .05 1.8
+
+33 roni gap=1.2
+তাহলে, তাহলে খাও কী?
+Then, then what do you eat?
+
+34 joya gap=.9
+ভয়। আপনারটা আজকে ভালো রান্না হইছে।
+Fear. Yours is nicely done today.
+* laugh .05 2.6
+
+35 tutul gap=1.6
+আপু, এই লাইন তো স্ক্রিপ্টে নাই!
+Apu, that line isn’t in the script!
+
+36 shiuli gap=.3
+চুপ করো টুটুল। লিখে রাখো।
+Be quiet, Tutul. Write it down.
+* laugh .05 1.8
+
+37 joya gap=1.5
+আপু, ভূত কিন্তু রসিদও চাইতে পারে। একশ বছরে একটাও দেয় নাই।
+Apu, the ghost could ask for a receipt, too. He hasn’t given one in a hundred years.
+* laugh .05 2
+
+38 roni gap=1.2
+কোন বাড়িওয়ালা আবার রসিদ দেয়!
+What landlord ever gives a receipt!
+
+39 shiuli gap=.5
+এইটাও লিখে রাখো।
+Write that down as well.
+
+40 shiuli gap=1.7
+আবার শুরু থেকে। রনি, ঢোকার আগে দরজায় টোকা দিবা। ভূতেরও একটা সম্মান আছে।
+From the top. Roni, knock before you come in. Even a ghost has her dignity.
+
+41 roni gap=.5
+দরজাই তো বানানো হয় নাই আপু।
+Nobody’s built the door yet, apu.
+
+42 shiuli gap=.4
+মুখে করো।
+Do it with your mouth.
+
+43 roni gap=.9
+ঠক ঠক ঠক।
+Knock, knock, knock.
+
+44 joya gap=1.1
+কে? বাসায় কেউ নাই!
+Who is it? Nobody’s home!
+* laugh .05 2.4
+* applause 2.2 4.2

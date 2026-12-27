@@ -1,0 +1,55 @@
+# change-switch
+kind changeover
+bn ফ্যানের সুইচ কোনটা?
+en Which switch is the fan?
+note-bn ফোন সাইলেন্ট করার নিয়ম, আর যে নিয়মটা বানিয়েছে, তার ফোন।
+note-en A rule about silent phones, and the phone of the person who made it.
+people labonno stand, kashem left, tuhin right
+
+01 kashem
+তুহিন, ফ্যানের সুইচ কোনটা? এইটা?
+Tuhin, which switch is the fan? This one?
+
+02 tuhin gap=.7
+ওইটা লাইট! ওইটাও লাইট!
+That’s a light! That’s a light, too!
+
+03 kashem gap=.8
+কুড়ি বছর ধরে এই বোর্ড চালাই। প্রতিদিন নতুন লাগে।
+Twenty years I’ve run this board. Every day it feels brand new.
+* laugh .05 1.8
+
+04 labonno
+থাক, হাতপাখা যার কাছে আছে, পাশের জনকেও একটু বাতাস দেন।
+Never mind. If you’ve got a hand fan, share the breeze with your neighbour.
+
+05 labonno gap=.9
+আর ফোনটা সাইলেন্ট করেন। যার ফোন বাজবে, সে একটা কবিতা শোনাবে।
+And phones on silent. If yours rings, you owe us a poem.
+
+06 tuhin gap=2
+আপু, আপনার ফোন বাজতেছে।
+Apu. It’s your phone that’s ringing.
+* laugh .05 2.6
+
+07 labonno gap=1.9
+মা, আমি মঞ্চে। হ্যাঁ, মাইকে। হ্যাঁ, খাইছি। রাখি।
+Ma, I’m on stage. Yes, at the microphone. Yes, I’ve eaten. Bye.
+* laugh .05 2.6
+
+08 kashem gap=1.7
+আর কবিতাটা, আপা?
+And the poem, Apa?
+
+09 labonno gap=.5
+পরে, কাশেম ভাই, পরে।
+Later, Kashem bhai. Later.
+
+10 labonno gap=1
+ওই যে, দরজায় কারা? আসেন, আসেন। ডান পাশে জায়গা আছে।
+Who’s that at the door? Come in, come in. There’s room on the right.
+
+11 labonno gap=1.6
+সবাই বসছেন? তাহলে আলো মঞ্চে, কান এইদিকে। শুরু করি।
+Everyone sitting? Then lights on the stage, ears this way. Let’s begin.
+* applause .15 3.4

@@ -40,6 +40,8 @@
 .conversation .out-list button span,.conversation footer span{color:#fff7df}
 /* Halls, stalls and the march: their words sit where the E hint would be. */
 body:has(.living-cue:not([hidden])) #hud #prompt{bottom:31%}
+@media(max-height:480px){body:has(.living-cue:not([hidden])) #hud #prompt{bottom:49%}}
+body:has(#menu:not([hidden])) .living-cue,body:has(#panel:not([hidden])) .living-cue{display:none}
 @media(pointer:fine){#hud[data-seated] #prompt{display:none}}
 body:has(#panel:not([hidden]) .conversation) .voice-cue{left:3vw;transform:none;width:43vw;bottom:6%}
 @media(max-width:750px) and (orientation:portrait){

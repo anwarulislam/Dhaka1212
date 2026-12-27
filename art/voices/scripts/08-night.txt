@@ -1,0 +1,143 @@
+# night
+kind night
+bn খালি হলে
+en The empty hall
+note-bn সবাই চলে গেছে। দুজন চেয়ার গোছায়, আর একটা পুরোনো খাতা খুলে পড়ে।
+note-en Everyone has gone. Two people stack the chairs and read from an old notebook.
+people kashem stand, ila lectern
+
+01 kashem
+হ্যালো, হ্যালো। এক, দুই। মাইক টেস্টিং। এক, দুই, তিন।
+Hello, hello. One, two. Mic testing. One, two, three.
+
+02 ila gap=1.4
+কাশেম ভাই, হল তো খালি। কারে শোনান?
+Kashem bhai, the hall’s empty. Who are you talking to?
+
+03 kashem gap=.8
+খালি হলেই তো আসল শব্দ বোঝা যায়। মানুষ থাকলে মানুষ শব্দ খায়।
+You only hear the real sound in an empty hall. People swallow it.
+
+04 ila gap=1.6
+একসাথে কয়টা চেয়ার রাখব?
+How many chairs to a stack?
+
+05 kashem
+আটটা করে। এর বেশি রাখলে পড়ে, আর পড়লে আমার নাম হয়।
+Eight. Any more and they fall, and when they fall it’s my name they shout.
+
+06 ila gap=3.4
+ছয়, সাত, আট। এইটা কী? কাশেম ভাই, টেবিলের নিচে একটা খাতা।
+Six, seven, eight. What’s this? Kashem bhai, there’s a notebook under the table.
+
+07 kashem gap=.9
+ওইটা আমার খাতা। হলে কে কী ফেলে যায়, লিখে রাখি। কুড়ি বছরের হিসাব।
+That’s mine. What people leave behind in the hall, I write it down. Twenty years of it.
+
+08 ila gap=.9
+পড়ি একটু? মাইকে?
+Can I read some? Into the microphone?
+
+09 kashem gap=1.2
+পড়ো। এই হলে কত মানুষ কত কথা কইল। আমার খাতাটা কেউ পড়ে নাই।
+Go on. All the people who’ve talked in this hall. Nobody’s ever read my notebook.
+
+10 ila gap=2
+সোমবার। একটা নীল ছাতা, ছয় নম্বর সারি। তিন দিন পরে বৃষ্টি নামছে, তাও কেউ নিতে আসে নাই।
+Monday. A blue umbrella, row six. It rained three days later and still nobody came for it.
+
+11 ila gap=1.3
+মঙ্গলবার। একটা স্যান্ডেল, শুধু বাম পায়ের। মানুষটা বাসায় গেল কেমনে?
+Tuesday. One sandal, left foot. How did that person get home?
+
+12 kashem gap=.9
+আজও জানি না। ওইটা এখনো আলমারিতে আছে।
+I still don’t know. It’s in the cupboard to this day.
+
+13 ila gap=1.3
+বুধবার। একটা বাচ্চার দুধের বোতল। বিকালেই নিয়া গেছে, বাবা দৌড়ায় আসছে।
+Wednesday. A baby’s bottle. Gone by the afternoon, the father came running.
+
+14 kashem gap=.9
+বাচ্চাটাও কোলে ছিল। একটু পানি খাওয়াইলাম, তারপর বোতল দিলাম।
+He had the baby on his arm, too. I gave him a little water, then the bottle.
+
+15 ila gap=1.3
+বৃহস্পতিবার। একটা চিঠি, খামে নাম নাই। খুলি নাই। রাইখা দিলাম।
+Thursday. A letter, no name on the envelope. Didn’t open it. Put it away.
+
+16 ila gap=1
+কাশেম ভাই, খুলেন নাই কেন?
+Kashem bhai, why didn’t you open it?
+
+17 kashem gap=1
+নাম নাই তো কী হইছে। আমার নাম তো আর লেখা নাই।
+So it had no name on it. It didn’t have my name on it either.
+
+18 ila gap=1.8
+শুক্রবার। কিছু পাই নাই। সবাই সবকিছু নিয়া বাড়ি গেছে। ভালো দিন।
+Friday. Found nothing. Everyone went home with everything. A good day.
+
+19 ila gap=1.4
+শনিবার। একটা হাততালি। হাততালি?
+Saturday. One clapping of hands. Clapping?
+
+20 kashem gap=1
+হাততালিই তো। পরের লাইনটা পড়ো।
+Clapping, yes. Read the next line.
+
+21 ila gap=1.2
+নাটক শেষ, সবাই চলে গেছে। শেষ সারিতে একজন বসে একা তালি দিতেছে।
+The play is over, everyone’s gone. In the last row one person sits and claps, all alone.
+
+22 ila gap=.9
+আমি বললাম, আপা, নাটক তো শেষ। সে বলল, জানি। তাই তো দিতেছি।
+I said, apa, the play is over. She said, I know. That’s why I’m clapping.
+
+23 ila gap=2.2
+এইটা কবেকার?
+When was this?
+
+24 kashem gap=1.1
+তারিখ লিখি নাই। ওই একটা জিনিস কেউ ফেলে যায় নাই, দিয়া গেছে।
+I didn’t write the date. That’s the one thing nobody left behind. They gave it.
+
+25 ila gap=1.8
+তাহলে আজকের তারিখে কী লিখব?
+So what do I write for today?
+
+26 kashem gap=1.4
+লেখো, একজন আমার খাতাটা পড়ছে।
+Write: somebody read my notebook.
+
+27 ila gap=1.4
+আর কী ফেলে গেল, সেইটা লিখব না?
+And what they left behind, don’t I write that?
+
+28 kashem gap=1.2
+সেইটা কালকে সকালে দেখা যাবে। ঝাড়ু দেওয়ার সময়।
+We’ll see tomorrow morning. When I sweep.
+
+29 ila gap=1.6
+কলমটা দেন।
+Give me the pen.
+
+30 kashem gap=.8
+আগে চেয়ার। আরও চব্বিশটা বাকি।
+Chairs first. There’s another twenty-four.
+
+31 kashem gap=4
+লাইটটা আমি নিভাই। মাইকটা তুমি বন্ধ করো।
+I’ll do the lights. You switch off the microphone.
+
+32 ila gap=1.4
+সবাইকে শুভরাত্রি।
+Good night, everyone.
+
+33 kashem gap=1
+কারে কইলা? হলে তো কেউ নাই।
+Who did you say that to? There’s nobody in the hall.
+
+34 ila gap=1.3
+যারা ছিল।
+Whoever was here.

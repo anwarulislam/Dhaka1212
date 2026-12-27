@@ -8,12 +8,12 @@ Working log for the full A–E programme in [dhaka-neighbourhood-plan.md](dhaka-
 
 ## Status
 
-| Phase | State on 28 December 2026, 01:50 | Local commits |
+| Phase | State on 28 December 2026, 02:35 | Local commits |
 | --- | --- | --- |
 | A · Drawing, overlays, inventory, baseline | Done. Baseline, sources, overlay compiler, one dimensioned sheet of TSC and the metro line (`scripts/draw-du-sheet.mjs`), campus overlay with ground, lanes, walls and 475 buildings, inventory in `docs/du-campus-inventory.md`, Suhrawardy Udyan beside it | `d8f4529`, `0ee8111`, `21c4a24` |
 | B · TSC auditorium, programme, stall | Working: calendar, seats, audience, board, microphone, fuchka queue, tea circle, saved cursor, lawn, usher, eight programmes. The finished hall model from Blender stands with its new light. The voices worker is speaking its last lines, then model, wiring and sound are committed together | `60e35d6`, `0c9b057`, `7533ad5`, `e8b1e3d`, `bd806c7`, `ba5a1d2`, `f276354` |
 | C1 · Basic march with moving lane reservations | Done: 36 people, traffic waits, yields and recovers | `0ee8111`, `e54746f` |
-| C2 · Campus clusters, DUCSU, election, full march | March, DUCSU Bhaban, Modhur Canteen and election done. Campus ground, lanes and students done. Raju, Aparajeyo Bangla and the birds of Doyel Chattar are modelled. Curzon Hall, Doyel Chattar and Shaheed Minar live by the hour. Kala Bhaban, Library, Charukala and Hakim Chattar are with the last worker | `b2c371a`, `e54746f`, `54df658`, `3b1e4c1`, `21c4a24`, `1fd9b86` |
+| C2 · Campus clusters, DUCSU, election, full march | March, DUCSU Bhaban, Modhur Canteen and election done. Campus ground, lanes and students done. Raju, Aparajeyo Bangla and the birds of Doyel Chattar are modelled. Curzon Hall, Doyel Chattar and Shaheed Minar live by the hour. Kala Bhaban, Library, Charukala and Hakim Chattar live by the hour, with lessons, books and tea | `b2c371a`, `e54746f`, `54df658`, `3b1e4c1`, `9086cd7`, `21c4a24`, `1fd9b86` |
 | D1 · 16 metro stations, Bijoy Sarani, pier art | Done, with changes between metro and buses at every station. All nine findings of the independent reader corrected. Planetarium with a real evening sky and Military Museum beside the crossing | `0ee8111`, `a20c65c`, `175a43d`, `4285d4b`, `cf4c96a`, `04214e3` |
 | D2 · Parliament precinct, July museum | Done | `e566108`, `fd3ca29` |
 | E · Old Dhaka, Gulshan, Banani, Uttara, Nikunja, airport | Houses, kerbs, street furniture and sound per district, Uttara, Nikunja 1 and 2, airport arrivals, Gulshan with Banani, and the lanes of Tatibazar, Chawk and Shankhari Bazar done | `87b89af`, `02fa422`, `4d1301d`, `6f840ef`, `b6326fc`, `5b83b52` |
@@ -24,17 +24,17 @@ One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, lan
 
 | Worker | Files |
 | --- | --- |
-| metro, roads, kits, election, hall-art, uttara-nikunja, campus, civic, arrivals, sculptures, gulshan-banani, bijoy-landmarks, campus-south, old-lanes | Finished, their files belong to the integration owner now |
-| voices | `tsc-programmes.js`, `tsc-lines.js`, `public/audio/tsc`, `public/audio/march`, `art/voices`, `scripts/voices` |
-| campus-west | `landmark-du-west.js`, `charukala` and `hakim` in `landmark-du-public.js`, `campus-west*.js`, `art/campus-west` |
+| metro, roads, kits, election, hall-art, uttara-nikunja, campus, campus-west, civic, arrivals, sculptures, gulshan-banani, bijoy-landmarks, campus-south, old-lanes | Finished, their files belong to the integration owner now |
+| voices | `tsc-programmes.js`, `tsc-lines.js`, `public/audio/tsc`, `public/audio/march`, `public/audio/election`, `art/voices`, `scripts/voices` |
+| airport corrections | `airport-arrivals.js`, `arrivals-*.js`, `gateway-paths.js` and their tests |
+| district corrections | `gulshan*.js`, `banani*.js`, `uttara*.js`, `nikunja*.js`, `old-lane*.js`, `street-crowd.js`, `street-flow.js`, `make-room.js`, `ride-footpaths.js` and their tests |
 
 ### Next actions
 
-1. Voices and campus-west are the last two workers. When the voices end: two sentences of the truth review, build, then one commit with the TSC wiring, the hall model and the fixes of the hall review. When campus-west ends: tests, pictures, commit.
-2. Loading on approach (within 900 m) is tried out in a private copy: code at the start 2.20 instead of 3.07 MB gzip (2.00 in the starting commit), the walk `approach` passes. It goes in when campus-west has finished.
-3. Second independent review: old lanes and districts, airport, truth and Bangla, running cost now; campus, Parliament and museums, and the look of everything after campus-west.
-4. Recorded lines for the election are being spoken by the voices worker, others as time allows.
-5. Final walkthroughs (`scripts/living-walk.mjs all`), before and after pictures, speed comparisons, ten minutes on the phone, a production build and the report.
+1. Second independent review. Airport (11 findings) and districts (11) are with the two correcting workers, facts and Bangla (6) are corrected in `5d4fb17` except two signs that go with the districts and the usher that goes with the auditorium. Running cost is being read. Then: civic places, and the look of everything after the final pictures.
+2. When the voices end: two sentences of the truth review and one of the library hours spoken again, build, then one commit with the TSC wiring, the hall model and the corrections of the hall review.
+3. Recorded lines exist for auditorium, march and election. The districts, the airport, the museum and the rest of the campus have captions only.
+4. Final walkthroughs (`scripts/living-walk.mjs all`), the pictures after, speed comparisons on High and Performance, a soak run, ten minutes on the phone, a production build and the report.
 
 ## Where things are
 
@@ -48,6 +48,12 @@ One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, lan
 
 | Check | Result |
 | --- | --- |
+| Loading on approach (`f6c85e4`): code at the start, gzip | 2.00 MB in the starting commit, 3.07 MB before, about 2.20 MB now. The site plans stay in the start package, because the ground needs them at once |
+| All 17 walks in the browser with loading on approach, High, 02:00 to 02:15 | All good: `approach`, `west`, `south`, `stars`, `gulshan`, `lanes`, `campus`, `airport`, `uttara`, `bijoy`, `museum`, `parliament`, `change`, `metro`, `tsc`, `march`, `election` |
+| Phone-sized touch screen, Performance: `approach`, `campus`, `west`, `south`, `stars`, `change` | All good |
+| Stairs inside Farmgate and Shahbag, up and down, Chase and Wide camera (`stairs`) | The player stays in the picture on all 112 pictures |
+| Clean copy of `9086cd7` (western campus) | 1,361 tests, all pass |
+| Search: usual spellings of campus and new places | 6 of 6 in `test/navigation-search.test.js` |
 | Branch, starting commit, clean tree | Confirmed 27 December 2026 |
 | `npm test` on the starting commit | 827 of 827 pass |
 | `npm test` with the hub and the hall blockout | 834 of 834 pass |

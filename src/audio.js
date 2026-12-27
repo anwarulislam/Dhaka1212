@@ -80,9 +80,12 @@ export class Mixer {
     // A live show nearby plays its own music and quietens the radio.
     this.stage?.mix(opts,inGame)
     let quiet=this.stage?.quiet??1,hush=1
+    // Two games stay alive side by side. A show of the one that rests says
+    // nothing and leaves the sound of the other alone.
     for(const show of this.shows){
-      show.mix(opts,inGame)
-      quiet=Math.min(quiet,show.quiet);hush=Math.min(hush,show.hush)
+      const here=!show.owner||show.owner===game
+      show.mix(opts,inGame&&here)
+      if(here){quiet=Math.min(quiet,show.quiet);hush=Math.min(hush,show.hush)}
     }
     if(!inGame)quiet=hush=1
     const vol=opts.music/100*duck*(inside?.3:1)*quiet

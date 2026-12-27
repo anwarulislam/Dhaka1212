@@ -108,7 +108,7 @@ export function createJulyDay(g){
   const byId=g.landmarks?.byId,site=byId?.get('july-museum')
   if(!site)return null
   const hosts=sites.map(a=>byId.get(a.id)?.host),voice=createLineVoice(g,'audio/civic/')
-  const air={quiet:1,hush:1,mix(){}}
+  const air={owner:g,quiet:1,hush:1,mix(){}}
   let node=null,crowds=null,chunk=null,slide=0,shown=-1,state=museumState(g.clock||{ordinal:0,minute:720}),read=0,minutes=0
   let seat=null,card=null,note=-9,warned=false,late=0,guiding=true,heard=new Set(),room='',since=0,greeted=false
   let grow=0,look=0,line=[],serial=0,plan=''

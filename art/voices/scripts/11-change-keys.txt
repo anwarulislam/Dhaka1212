@@ -1,0 +1,51 @@
+# change-keys
+kind changeover
+bn একটা চাবি পাওয়া গেছে
+en Found: one bunch of keys
+note-bn হারানো চাবি, ঘুমিয়ে পড়া মাইক আর একজন, যাকে লোক ডাকতে পাঠানো হয়েছিল।
+note-en Lost keys, a microphone that keeps nodding off, and the man who was sent to fetch people.
+people labonno stand, kashem left, tuhin right
+
+01 labonno
+এক মিনিট। একটা চাবির গোছা পাওয়া গেছে, সাথে একটা ছোট কাপড়ের মাছ।
+One minute, please. Somebody lost a bunch of keys, with a little cloth fish on it.
+
+02 labonno
+যার মাছ, এসে নিয়ে যান। চাবি আপনার। মাছটা আমি রেখে দিতে চাই।
+If it’s your fish, come and get it. The keys are yours. The fish I’d like to keep.
+* laugh .05 2
+
+03 kashem
+আপা, মাইকটা আবার ঘুমায়া পড়ছে। খাড়া করলেই শুইয়া যায়।
+Apa, this microphone’s nodded off again. I stand it up and it lies down.
+
+04 labonno
+টেপ আছে না? একটু পেঁচায় দেন।
+Don’t we have tape? Wrap some round it.
+
+05 kashem gap=1.7
+দিলাম। এখন দাঁড়ায়া আছে। কাশি দিয়েন না কেউ।
+Done. It’s standing. Nobody cough.
+* laugh .05 1.7
+
+06 labonno
+তুহিন কই? ওরে পাঠাইলাম চায়ের দোকান থেকে লোক ডাকতে।
+Where’s Tuhin? I sent him to call people in from the tea stall.
+
+07 tuhin gap=.9
+আসছি, আসছি! ডাকতে গিয়ে দেখি, চা হয়ে গেছে।
+Coming, coming! I went to call them and the tea was just ready.
+
+08 labonno gap=.5
+কয় কাপ?
+How many cups?
+
+09 tuhin gap=.9
+দুই।
+Two.
+* laugh .05 2
+
+10 labonno
+আচ্ছা, সবাই আছেন। পেছনের দরজাটা টেনে দেন কেউ। এইবার শুরু।
+All right, we’re all here. Somebody pull the back door shut. Now we begin.
+* applause .15 3.4

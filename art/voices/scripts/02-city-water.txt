@@ -1,0 +1,157 @@
+# city-water
+kind lecture
+bn বৃষ্টির পানি যায় কোথায়?
+en Where does the rain go?
+note-bn একটা থালা, একটা স্পঞ্জ আর এক জগ পানি। ঢাকার খাল, নদী আর নালার গল্প।
+note-en A plate, a sponge and a jug of water. The story of Dhaka’s canals, rivers and drains.
+people rehana lectern, tushar stand, shapla floor
+
+01 rehana
+আজ আমি একটা থালা, একটা স্পঞ্জ আর এক জগ পানি নিয়ে এসেছি।
+Today I’ve brought a plate, a sponge and a jug of water.
+
+02 rehana
+ভয় নেই, রান্না শেখাব না। আমি ভূগোল পড়াই।
+Don’t worry, this isn’t a cooking class. I teach geography.
+* laugh .05 2.2
+
+03 rehana
+প্রশ্নটা সহজ। ঢাকায় যে বৃষ্টি পড়ে, সেই পানি যায় কোথায়?
+The question is simple. Rain falls on Dhaka. Where does the water go?
+
+04 rehana gap=.9
+তুষার, স্পঞ্জটা ধরো। দেখো, আমি আস্তে আস্তে পানি ঢালছি।
+Tushar, hold the sponge. Watch, I’m pouring slowly.
+
+05 tushar gap=1.6
+ম্যাডাম, এক ফোঁটাও পড়ছে না।
+Madam, not a drop is coming through.
+
+06 rehana
+পড়বে, তবে দেরিতে। এই স্পঞ্জটা হলো মাঠ, ঝিল, নিচু জমি আর গাছের গোড়া।
+It will, but late. This sponge is our fields, our lakes, low ground, the soil under a tree.
+
+07 rehana
+বৃষ্টি এলে এরা আগে শুষে নেয়, ধরে রাখে, তারপর ধীরে ধীরে ছাড়ে।
+When it rains they drink first, they hold it, and then they let go slowly.
+
+08 rehana gap=.9
+এবার থালা। একই পানি, একই হাত।
+Now the plate. Same water, same hand.
+
+09 tushar gap=1.1
+ম্যাডাম, আমার জুতা!
+Madam! My shoes!
+* laugh .05 2.6
+
+10 rehana
+এই হলো জলাবদ্ধতা। আপনাদের সামনে, দশ সেকেন্ডে।
+And that is waterlogging. Ten seconds, right in front of you.
+
+11 rehana
+থালাটা হলো পিচ, ছাদ, আর কংক্রিট। এক গবেষণার হিসাবে, ঢাকার পাঁচ ভাগের চার ভাগ।
+The plate is asphalt, roofs, concrete. By one study’s count, four fifths of Dhaka.
+
+12 rehana gap=.9
+তাহলে পানি নামবে কোথায়? শহরের চারপাশে তাকান।
+So where can the water go? Look around the edges of the city.
+
+13 rehana
+দক্ষিণে বুড়িগঙ্গা, পশ্চিমে তুরাগ, পূর্বে বালু, উত্তরে টঙ্গী খাল।
+The Buriganga to the south, the Turag west, the Balu east, Tongi Khal in the north.
+
+14 rehana
+আগে বৃষ্টির পানি শহরের ভেতরের খাল ধরে নদীতে নেমে যেত।
+Rain used to run down to those rivers through canals inside the city.
+
+15 rehana gap=.9
+ধোলাইখালের নাম শুনেছেন? আমরা এখন সেখানে গাড়ির যন্ত্রপাতি কিনি।
+You know Dholaikhal? These days it’s where we buy car parts.
+* laugh .05 1.7
+
+16 rehana
+নামটা রয়ে গেছে। খালটা রাস্তার নিচে, ঢাকনা দেওয়া নালা।
+The name stayed. The canal is under the road, a drain with a lid on it.
+
+17 rehana
+পান্থপথের নিচেও একটা খাল ছিল। ওই রাস্তায় হাঁটা মানে একটা খালের ওপর দিয়ে হাঁটা।
+There was a canal under Panthapath, too. Walk that road and you walk over it.
+
+18 rehana
+ঢাকায় খাল কয়টা, এ নিয়ে একেক অফিসের তালিকায় একেক সংখ্যা।
+How many canals does Dhaka have? Every office has its own list, and its own number.
+
+19 rehana gap=.45
+যে জিনিসের হিসাব নেই, সেটা হারালে টেরও পাওয়া যায় না।
+If nobody has counted a thing, nobody notices when it’s gone.
+
+20 tushar gap=.7
+কিন্তু ম্যাডাম, খাল তো পরিষ্কার করা হয়।
+But madam, they do clean the canals.
+
+21 rehana
+হয়। সিটি করপোরেশন একবার হিসাব দিয়েছিল, উঠেছে দুইশ ট্রাক ডাবের খোসা।
+They do. The city once told us what came out. Two hundred truckloads of coconut shells.
+
+22 rehana
+আর একটা খাল থেকেই তেত্রিশটা জাজিম। খালটাকে আমরা সত্যিই ঘুম পাড়িয়ে দিয়েছি।
+And from a single canal, thirty-three mattresses. We really did put it to sleep.
+* laugh .05 2.6
+
+23 rehana
+নদীতে পানি বেশি থাকলে স্লুইস গেটও ঠিকমতো কাজ করে না। তখন পাম্পই ভরসা।
+When the rivers are high, the sluice gates can’t do their work. Then it’s up to the pumps.
+
+24 rehana
+কিন্তু পাম্প পর্যন্ত পানিকে পৌঁছাতে তো হবে। পথে জাজিম থাকলে পৌঁছাবে কীভাবে?
+But the water has to reach the pump first. How, with a mattress in the way?
+
+25 rehana gap=.9
+হাতিরঝিলে আপনারা বেড়াতে যান। ওটা কিন্তু বৃষ্টির পানি ধরে রাখার জন্যও বানানো।
+You go to Hatirjheel for a stroll. It was also built to hold rainwater.
+
+26 rehana
+মানে, শহরের ভেতরে একটা বড় স্পঞ্জ। এমন জায়গা আমাদের আরও দরকার।
+A big sponge, in other words, inside the city. We need more of those.
+
+27 shapla gap=1.2
+ম্যাডাম, একটা প্রশ্ন। আমরা তো আর খাল কাটতে পারব না। তাহলে কী করব?
+Madam, a question. We can’t exactly go and dig canals. So what do we do?
+
+28 rehana
+ভালো প্রশ্ন। তিনটা কাজ বলি, একটাতেও কোদাল লাগবে না।
+Good question. Three jobs, and you won’t need a spade for any of them.
+
+29 rehana
+এক, আপনার বাসার সবচেয়ে কাছের খাল বা নালাটার নাম খুঁজে বের করুন।
+One, find out the name of the canal or drain nearest to your home.
+
+30 rehana
+দুই, সিটি করপোরেশনকে জিজ্ঞেস করুন, ওটা শেষ কবে পরিষ্কার হয়েছে। বর্ষার আগে, পরে নয়।
+Two, ask the city corporation when it was last cleaned. Before the monsoon, not after.
+
+31 rehana
+তিন, উঠানের সবটা ঢালাই করবেন না। এক হাত মাটি খোলা রাখুন।
+Three, don’t pave the whole yard. Leave an arm’s length of soil open.
+
+32 shapla
+আর পলিথিন?
+And plastic bags?
+
+33 rehana gap=.35
+ওটা কি আর বলতে হবে? তুষারের জুতা দেখেছেন না?
+Do I have to say it? You saw Tushar’s shoes.
+* laugh .05 2.3
+
+34 rehana
+শেষ কথা। পানি তার পুরোনো রাস্তা ভোলে না। ভুলি আমরা।
+One last thing. Water never forgets its old road. We do.
+
+35 rehana gap=.8
+তাই প্রতি বর্ষায় সে এসে মনে করিয়ে দেয়, আমি এই পথে যেতাম।
+So every monsoon it comes back to remind us: this is the way I used to go.
+
+36 rehana gap=1.2
+ধন্যবাদ। তুষার, থালাটা মুছে দিও বাবা।
+Thank you. Tushar, dry the plate for me, will you?
+* applause .15 5

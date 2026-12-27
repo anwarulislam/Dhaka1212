@@ -1,0 +1,45 @@
+# tea
+kind lines
+bn চায়ের টং
+en The tea stall
+stall tea
+
+call-1 nuru
+রং চা, দুধ চা, আদা চা! বসেন, বেঞ্চ খালি আছে।
+Black tea, milk tea, ginger tea! Sit down, the bench is free.
+
+call-2 nuru
+চা খাইবেন মামা? চিনি কম, না বেশি?
+Tea for you? Easy on the sugar or plenty?
+
+ask-1 nuru
+আদা দিমু একটু? গলা ভালো থাকব।
+A bit of ginger? Good for the throat.
+
+wait-1 nuru
+বসেন, পানি ফুটতেছে। পানিরে তাড়া দেওয়া যায় না।
+Sit, the water’s coming up. You can’t hurry water.
+
+serve-1 nuru
+এই নেন। গরম, আস্তে খান।
+Here you are. It’s hot, take your time.
+
+serve-2 nuru
+নেন, আদা একটু বেশি দিছি। দাম একই।
+There you go, I put in extra ginger. Same price.
+
+serve-3 nuru
+কাপটা রাইখা যাইয়েন। কালকে একজন পকেটে কইরা নিয়া গেছে।
+Leave the cup when you go. Somebody walked off with one in his pocket yesterday.
+
+poor-1 nuru
+পরে দিয়েন। খাতায় লিখলাম, খাতা কিন্তু মোটা।
+Pay me later. I’ve put it in the book, and it’s a thick book.
+
+rain-1 nuru
+টিনের নিচে আসেন। বৃষ্টির শব্দ শুনেন, এইটার দাম রাখি না।
+Come under the tin. Listen to the rain, there’s no charge for that.
+
+close-1 nuru
+চুলা নিভাইলাম। কাইল সকালে আবার।
+That’s the stove out. Again tomorrow morning.

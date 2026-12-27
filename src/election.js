@@ -52,7 +52,7 @@ export function createElection(g,scene,cam){
   const book=()=>g.ledger?.living,save=()=>g.saveWallet?.(),site=id=>sites[id]
   const ballot=createBallot(book,save),voice=createLineVoice(g,'audio/election/')
   const props=createProps(g,scene),awake=new Map(),near={},eye=cam||null
-  const player=createPlayer(g.mixer,{folder:'audio/tsc/',where(out){out.clip=out.next=null;out.frozen=!awake.size}})
+  const player=createPlayer(g.mixer,{owner:g,folder:'audio/tsc/',where(out){out.clip=out.next=null;out.frozen=!awake.size}})
   const sounds=createStreetSound(g,{channels:3}),library=sites.library&&createLibrary(g,scene,sites.library,props.lamps),bus=sites.tsc&&createLateBus(g,scene,sites.tsc)
   const s={clock:null,choice:null,plan:null,last:null},states={},heard={what:'',level:0},open=[],stage={level:0}
   let crowd=null,detail='',noises=null,look=0,minutes=0,spot=null,spots=0,here=[0,0],taken=new Set(),mood='',seat=null,hits=null,slip=null

@@ -16,10 +16,23 @@ generation. Original game dialogue, radio, music and ambience use OpenAI
 Sound. Dialogue uses synthetic performances in Bangla. The flashmob music at
 North South University is original and synthesised by a script in this project.
 
+The voices of the TSC auditorium, its stalls, the student march and the campus
+election are placeholders of invented people. OmniVoice designed them from a
+written description. No recording of a real person was used. The weights of
+that model are licensed CC BY-NC 4.0, so these recordings must be replaced
+before any commercial use. See art/voices/README.md in the source.
+The laughter, the murmur and the surprised voices in a power cut are mixed from
+the same voices, so they are placeholders, too. Applause, chairs, the
+microphone and the other sounds of the hall are synthesised by scripts in this
+project.
+
 The pictures on the metro piers, the banners and handbills are original vector
 drawings lettered in Noto Sans Bengali, DM Sans and Anton. The drawing on pier
 541 is our own reading of news reports of December 2024. No photograph and no
 existing artwork was copied.
+The TSC auditorium was modelled for this game in Blender. Published
+descriptions and photographs were only looked at, nothing of them is
+included. See dhaka/du/NOTICE.txt.
 
 The Anti-Terrorism Raju Memorial Sculpture (Shyamal Chowdhury with Gopal Pal,
 1997), Aparajeyo Bangla (Syed Abdullah Khalid, 1979) and the two magpie-robins

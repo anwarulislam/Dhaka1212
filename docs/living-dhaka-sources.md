@@ -171,6 +171,7 @@ Photographs on Wikimedia Commons were looked at and never copied into the projec
 
 **Central Library**
 
+- Hours on the sign, 8:00 to 22:00 while the university is in session: rule 2 of the library, [sustainability.du.ac.bd](https://sustainability.du.ac.bd/sdg_menu_details/16) (undated, read 28 Dec 2026). The hours for Friday and Saturday could not be confirmed
 - DU Library.jpg, Wiki Ruhan, 18 Mar 2018, CC BY-SA 4.0; Central Library, University of Dhaka.jpg, Md. Fazla Rabbe Sarder, 6 Aug 2020, CC BY-SA 4.0
 - DU Library Gate Area ... 1939 and Library Entrance ... 2408, Biswarup Ganguly, 31 May 2015, CC BY 3.0
 - Text: The Daily Star 12 May 2016 (line from about 7, bags keep a place, doors at 8, 1,100 seats), bangla.thedailystar news-583361 (people from 5)
@@ -515,7 +516,7 @@ The main building is for authorised people only, so the game lets nobody in. **O
 
 ### July Mass Uprising Memorial Museum (former Ganabhaban)
 
-Open to visitors since **6 August 2026**. The calendar of the game starts in April 2026, four months earlier: the museum is open in the game all the same.
+Open to visitors since **6 August 2026**. A new game begins on the real date of the day, so the museum is open for everybody who starts after that.
 
 | Fact | Source | Confidence |
 | --- | --- | --- |

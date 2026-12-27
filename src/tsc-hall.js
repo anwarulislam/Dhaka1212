@@ -50,6 +50,19 @@ function solids(b){
   b.block(stage.lectern.x,s.height,stage.lectern.z,.72,1.16,.52)
   b.block(0,s.height,stage.backdrop.z,stage.backdrop.w,4.6,.1)
   for(const d of stage.desks)b.block(d.x,s.height,d.z,2.3,.78,.74,d.yaw)
+  // Loose things of the finished model (art/du): [x, y, z, w, h, d]. The door
+  // leaves stand open into the foyer, the rest is furniture along the walls.
+  const up=s.height
+  for(const [x,y,z,w,h,d] of [
+    ...sides.flatMap(k=>[[k*7.2,0,-9.1,.6,1.8,.55],[k*1.59,0,13.74,.14,2.5,.76],[k*1.89,0,18.14,.16,2.5,.86],
+      [k*7.36,0,13.8,.18,2.5,.88],[k*9.43,0,13.8,.18,2.5,.88],[k*5.78,0,18.14,.2,2.5,.86],[k*7.82,0,18.14,.2,2.5,.86],
+      [k*2.55,up,-9.99,.6,.36,.5]]),
+    [-5.34,up,-9.99,.62,.36,.55],[3.95,0,14.31,1.5,.78,.66],[4.05,0,13.68,.5,.85,.5],[4,0,18.02,2,.46,.38],
+    [-2.45,0,18.1,.4,1,.4],[-9.55,0,14.1,.4,1,.4],[9.5,0,17.9,.4,1,.4],[-4.9,0,18.12,.4,1,.4],[-3.8,0,11.46,.6,.88,.6],
+    [-9.34,up,-14.7,1.2,1.2,1.25],[-9.68,up,-13.2,.56,1.8,.44],[-7.75,up,-16.45,.98,.48,.55],[-9.54,up,-16.7,.4,1.9,.35],
+    [8.55,up,-16.75,2.5,2.4,.48],[7.55,up,-16.35,.7,.86,.7],[9.75,up,-15.75,.66,.44,.66],[9.72,up,-14.35,.44,1.55,1.55],
+    [-7.72,up,-11.05,.34,.5,.34],[5.22,up,-15.35,1.5,.3,.95]
+  ])b.block(x,y,z,w,h,d)
 }
 
 // A flat wall across the vault, open below `head` within the given spans.
@@ -89,7 +102,6 @@ function outside(b){
   for(const y of [3.3,5.24,7.18,9.2])b.box(0,y,gable+.12,2*r*Math.sqrt(1-y/h),.15,.18,cream)
   b.box(0,c.height,(c.from+c.to)/2,c.half*2,.19,c.to-c.from,cream,'stone')
   for(const s of sides)for(const x of c.posts)b.solid(s*x,0,c.line,.115,c.height+.02,.115,steel,'metal')
-  b.sign(0,2.62,gable+.4,5.1,.62,'মিলনায়তন',0x3e3c35,ivory)
 }
 
 function inside(b){

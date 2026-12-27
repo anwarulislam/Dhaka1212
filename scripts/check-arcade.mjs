@@ -86,7 +86,7 @@ try {
     await shot('nsu')
     await checkPortraits(page.request,game)
     for (const file of ['art/dhaka.png', 'audio/theme.mp3', 'dhaka/streets.json',
-      'dhaka/context.json', 'dhaka/buildings.bin', 'dhaka/nsu/campus.glb', 'dhaka/nsu/campus-sky.bin', 'texture/sky.hdr', 'texture/road_diff.jpg']) {
+      'dhaka/context.json', 'dhaka/buildings.bin', 'dhaka/nsu/campus.glb', 'dhaka/nsu/campus-sky.bin', 'dhaka/du/hall.glb', 'texture/sky.hdr', 'texture/road_diff.jpg']) {
       assert.ok(files.has(file), `No successful response for ${game.pathname}${file}`)
     }
     assert.deepEqual([...errors], [])

@@ -1,0 +1,148 @@
+# short-film
+kind film
+bn ছবির পরে কথা
+en After the film
+note-bn নয় মিনিটের একটা ছবি, এগারো মাসের কাজ, আর তৃতীয় সারি থেকে একটা ঝগড়া।
+note-en A nine-minute film, eleven months of work, and an argument from the third row.
+people orpa stand, dipto floor, nusrat floor
+
+01 orpa
+লাইটটা একটু বাড়ান ভাই। আচ্ছা, সবাই জেগে আছেন তো?
+A bit more light, bhai. All right, is everyone still awake?
+
+02 orpa
+ছবিটার নাম ‘চার তলা’। নয় মিনিটের ছবি, বানাতে লাগছে এগারো মাস।
+The film is called “Fourth Floor”. Nine minutes long, and it took eleven months.
+
+03 orpa
+এখন যা খুশি বলেন। খারাপ লাগলে খারাপ। শুধু ‘অন্যরকম’ বলবেন না।
+Now say what you like. If it was bad, say bad. Just don’t say “different”.
+
+04 dipto gap=1
+আমি বলি? আমি দীপ্ত, গণিত বিভাগ। ছবিটা আমার অন্যরকম লাগছে।
+Can I go? I’m Dipto, from maths. The film struck me differently.
+* laugh .05 2.2
+
+05 orpa gap=1
+বাইর হন।
+Get out.
+* laugh .1 2
+
+06 dipto gap=1.5
+না না, সিরিয়াস। পুরা ছবি একটা লিফটের ভিতরে। দরজা খুললে শুধু একেকটা ফ্লোর দেখি।
+No, seriously. The whole film is inside a lift. The door opens and all we see is a floor.
+
+07 dipto
+আর লিফটম্যান চাচা সবাইরে জিজ্ঞেস করে, কয় তলা? ওনারে কেউ কিছু জিজ্ঞেস করে না।
+The old liftman asks everybody, which floor? Nobody ever asks him anything.
+
+08 orpa gap=.8
+এইটা আপনি খেয়াল করছেন? আমি তো ভাবছিলাম কেউ ধরবে না।
+You noticed that? I was sure nobody would.
+
+09 dipto
+ধরছি। কিন্তু শেষটা নিয়া আমার ঝগড়া আছে।
+I noticed. But I have a quarrel with the ending.
+
+10 dipto
+নতুন লিফট আসলো, চাচার চাকরি শেষ, তারপর কাট! উনি কই গেলেন?
+The new lift comes, the old man’s job is gone, and cut! Where did he go?
+
+11 dipto
+আপু, দর্শকরে এইভাবে চার তলায় ফেলে যাওয়া ঠিক না।
+Apu, you can’t just leave an audience on the fourth floor like that.
+* laugh .05 2
+
+12 nusrat gap=1.7
+আমি একটু বলি? শেষটা তো ওইখানেই।
+May I say something? That is the ending.
+
+13 nusrat
+নতুন লিফটে বোতাম নিজে নিজে জ্বলে। তাও চাচা হাত বাড়ায়, অভ্যাসে।
+In the new lift the buttons light up by themselves. He still reaches out, from habit.
+
+14 nusrat gap=.7
+হাতটা মাঝপথে থেমে যায়। ওই থামা হাতটাই শেষ। তারপরে আর কী দেখাবে?
+And his hand stops halfway. That hand is the ending. What else is there to show?
+
+15 dipto gap=1.6
+আচ্ছা, হাতটা আমি মিস করছি। আমি তখন পপকর্ন খুঁজতেছিলাম।
+Okay, I missed the hand. I was looking for my popcorn.
+* laugh .05 2.6
+
+16 nusrat gap=2.2
+আমার নানা লিফট চালাতেন, মতিঝিলে। একুশ বছর।
+My grandfather ran a lift, in Motijheel. Twenty-one years.
+
+17 nusrat gap=.8
+বাসায় আসার পরও দরজা খুলে দাঁড়ায় থাকতেন। সবাই ঢুকলে তারপর ঢুকতেন।
+Even at home he’d hold the door open and wait. He only came in when everyone else was in.
+
+18 nusrat gap=.9
+আমরা হাসতাম। আজকে বুঝলাম, হাসার কিছু ছিল না।
+We used to laugh. Today I understood there was nothing to laugh at.
+
+19 orpa gap=2
+আপনার নানার নাম কী?
+What was your grandfather’s name?
+
+20 nusrat gap=.8
+ইদ্রিস। ইদ্রিস মিয়া।
+Idris. Idris Mia.
+
+21 orpa gap=1
+এই কথাটা জানলে আমি ছবির শেষে নামটা দিতাম।
+If I’d known, I would have put his name at the end of the film.
+
+22 dipto gap=1.6
+আপু, আরেকটা প্রশ্ন। মাঝখানে যে কারেন্ট গেল, ওইটা কেমনে করছেন? এত আসল লাগল।
+One more question. When the power goes off in the middle, how did you do that? It felt so real.
+
+23 orpa
+কারণ ওইটা আসল। শুটিংয়ের মধ্যে সত্যি সত্যি কারেন্ট গেছে। আমরা চারজন ভিতরে।
+Because it was real. The power really went, while we were shooting. Four of us inside.
+* laugh .05 2
+
+24 orpa
+ক্যামেরাম্যান কান্না শুরু করছে। সালাম চাচা বলে, ক্যামেরা চালু রাখো, এমন সিন পরে আর পাইবা না।
+The cameraman started crying. Salam chacha says, keep it rolling, you won’t get a scene like this again.
+
+25 orpa
+উনি সত্যিই লিফটম্যান ছিলেন। আমরা গেছি অভিনয় শিখাইতে, উনি আমাদের লিফট চালানো শিখাইছেন।
+He really had been a liftman. We went to teach him acting. He taught us to run a lift.
+
+26 nusrat
+উনি ছবিটা দেখছেন?
+Has he seen the film?
+
+27 orpa
+দেখছেন। আমি ভয়ে ছিলাম। দেখা শেষে বললেন, মা, মন খারাপ করো কেন?
+He has. I was scared. When it was over he said, child, why so sad?
+
+28 orpa gap=.7
+আমি তো এখন সিঁড়ি দিয়া উঠি। হাঁটু আগের চেয়ে ভালো।
+I take the stairs now. My knees are better than they were.
+* laugh .05 2.6
+
+29 dipto gap=1.7
+এইটা! এইটা শেষে দিলেই তো হইত!
+That! That’s what you should have ended on!
+
+30 orpa gap=.6
+দিলে আপনি আজকে শান্তিতে ঘুমাইতে পারতেন। আমি সেইটা চাই নাই।
+Then you’d have slept in peace tonight. I didn’t want that.
+* laugh .05 2
+
+31 nusrat gap=1.7
+নামার সময় আজকে আমি সিঁড়ি দিয়া নামব।
+I’m taking the stairs on the way down today.
+
+32 orpa gap=.7
+কিন্তু আপু, এই হলে তো লিফট নাই।
+But apu, there’s no lift in this hall.
+* laugh .05 2.6
+
+33 orpa
+ধন্যবাদ সবাইকে। দরজাটা যিনি খুলবেন, পরের মানুষটার জন্য একটু ধরে রাইখেন।
+Thank you, everyone. Whoever opens the door, hold it a moment for the person behind you.
+* applause .2 5

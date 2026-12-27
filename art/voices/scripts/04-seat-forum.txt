@@ -1,0 +1,158 @@
+# seat-forum
+kind forum
+bn সিটটা কার?
+en Whose bed is it?
+note-bn একজন প্রথম বর্ষ, একজন পুরোনো আবাসিক আর একজন হাউস টিউটর। কথা একটা সিট নিয়ে।
+note-en A first-year, an old resident and a house tutor talk about one bed in a hall.
+people rakib panel1, rupa panel2, nasima panel3
+
+01 rakib
+আচ্ছা শোনেন, আজকে কোনো বক্তৃতা নাই। শুধু তিনজন মানুষ আর একটা সিটের গল্প।
+Right, listen. No speeches today. Just three people and the story of one bed.
+
+02 rakib
+আমি রাকিব। প্রথম বছর গণরুমে ছিলাম, এক রুমে চল্লিশ জন। এখন সিট আছে, তাই ভদ্র হয়ে গেছি।
+I’m Rakib. First year I slept in a mass room, forty of us. Now I have a bed, so I’ve become polite.
+* laugh .05 2
+
+03 rakib
+ও রূপা, মাস দুয়েক হলো আসছে। আর ম্যাডাম রূপাদের হলের হাউস টিউটর।
+This is Rupa, she came about two months ago. And madam is the house tutor of Rupa’s hall.
+
+04 nasima gap=.6
+আমাকে বকা দেওয়ার জন্য ডেকেছ, আমি জানি। তাই পানি নিয়ে বসেছি।
+I know you’ve called me here to be scolded. That’s why I brought water.
+* laugh .05 2.4
+
+05 rakib
+রূপা, তুমি আগে বলো। তাড়াহুড়া নাই।
+Rupa, you first. There’s no hurry.
+
+06 rupa gap=1
+জি, আমি কুড়িগ্রাম থেকে আসছি। ভর্তি হইছি, ক্লাস করি, সব ঠিক আছে।
+Hello. I’m from Kurigram. I got in, I go to my classes, it’s all fine.
+
+07 rupa gap=.7
+খালি ঘুমানোর জায়গাটা একটু, মানে, আমরা থাকি বড় রুমে। খাট দশটা, মানুষ চব্বিশ জন।
+Only the sleeping is a bit, well, we’re in the big room. Ten beds, twenty-four people.
+
+08 rupa
+একটা ফ্যান ঘুরে ঘুরে সবাইকে বাতাস দেয়। আমার পালা রাত তিনটায়।
+One fan goes round and gives each of us some air. My turn comes at three in the morning.
+* laugh .1 1.7
+
+09 rupa gap=1.8
+মা ফোনে জিজ্ঞেস করে, সিট পাইছিস? আমি বলি, হ্যাঁ মা, জানালার পাশে।
+My mother asks on the phone, did you get a bed? I say yes, Ma. By the window.
+
+10 rupa gap=1
+জানালাটা সত্যি। সিটটা মিথ্যা।
+The window is true. The bed is a lie.
+
+11 rakib gap=2.2
+গণরুম তো কাগজে উঠে গেছে, ম্যাডাম। রূপাদেরটার নাম এখন বড় রুম।
+On paper the mass rooms are gone, madam. Rupa’s is called the big room now.
+
+12 rakib
+নামটা বদলাইছে। ভিড়টা বদলায় নাই।
+The name has changed. The crowd hasn’t.
+* murmur .1 2.4
+
+13 rupa gap=1.2
+আমাদের তলায় একটা সিট কিন্তু খালি। নাম আছে এক আপুর, আপু চাকরি করেন চট্টগ্রামে।
+There is an empty bed on our floor. It’s in an apu’s name. She has a job in Chattogram.
+
+14 rupa
+ওই খালি সিট আর আমরা চব্বিশ জন, এক বিল্ডিংয়েই থাকি। খালি দেখা হয় না।
+That empty bed and the twenty-four of us live in one building. We’ve just never met.
+* murmur .1 2
+
+15 nasima gap=1.4
+দেখো, অজুহাত আমার কাছে আছে। মেয়েদের হল কম, ছাত্রী বেশি। কথাটা মিথ্যাও না।
+Look, I do have an excuse. Too few halls for women, too many students. It isn’t even false.
+
+16 nasima
+কিন্তু কোন রুমে কে থাকে, সেই খাতাটা শেষ কবে মিলিয়েছি, আমার মনে নেই।
+But who lives in which room? I can’t remember when I last checked that book.
+
+17 nasima gap=.9
+এটা আমার লজ্জা। রূপার না।
+That shame is mine. It isn’t Rupa’s.
+
+18 rupa gap=1.2
+ম্যাডাম, আমি কাউকে দোষ দিতে আসি নাই। আমি খালি জানতে চাই, নিয়মটা কী।
+Madam, I didn’t come to blame anyone. I only want to know what the rule is.
+
+19 rupa
+সিটের জন্য কার কাছে যাব? একেকজন একেক আপুর নাম বলে।
+Who do I go to for a bed? Everyone gives me a different apu’s name.
+
+20 nasima
+কোনো আপুর কাছে না। কোনো ভাইয়ের কাছেও না। হল অফিসে, আমার টেবিলে।
+Not to any apu. Not to any bhai. To the hall office. To my desk.
+* applause .15 3
+
+21 rakib
+ম্যাডাম, কথাটা সুন্দর। কিন্তু টেবিল তো অনেক দিন ধরেই আছে।
+That’s nicely said, madam. But the desk has been there for years.
+* laugh .05 2.2
+
+22 nasima
+আচ্ছা, ধরা পড়লাম। তাহলে কাজের কথা বলি।
+All right, you’ve caught me. Then let’s get to work.
+
+23 nasima
+এক, দেয়ালে একটা তালিকা। রুম নম্বর, সিট নম্বর, নাম, আর কত দিন পর্যন্ত।
+One, a list on the wall. Room, bed, name, and until when.
+
+24 nasima
+দুই, পরীক্ষা শেষ মানে সিট শেষ। এক মাস সময়, তারপর চাবি ফেরত।
+Two, when your exams are over, so is your bed. One month, then the key comes back.
+
+25 rakib gap=.35
+তিন আমি বলি? নতুনদের মধ্যে যার বাড়ি দূরে আর অবস্থা খারাপ, সে আগে।
+Can I say three? Among the new ones, whoever lives far away and has the least goes first.
+
+26 nasima gap=.8
+লিখলাম। যার বাড়ি দূরে, সে আগে।
+Written. Far from home goes first.
+
+27 rupa gap=.8
+ম্যাডাম, একটা ছোট প্রশ্ন। তালিকাটা দেয়ালে উঠবে কবে?
+Madam, a small question. When does the list go up on the wall?
+
+28 nasima gap=.6
+উঠে যাবে, খুব তাড়াতাড়ি।
+It’ll be up, very soon.
+
+29 rupa gap=.9
+ম্যাডাম, খুব তাড়াতাড়ি কী বার?
+Madam, which day of the week is very soon?
+* laugh .05 1.6
+* applause 1.5 2.6
+
+30 nasima gap=2.6
+রবিবার। রবিবার বিকাল পাঁচটা। সবাই শুনেছেন, আমি আর পালাতে পারব না।
+Sunday. Sunday, five in the afternoon. You all heard me, I can’t run away now.
+
+31 rakib
+রবিবার পাঁচটায় আমরা গেটের সামনে থাকব। চা ম্যাডাম খাওয়াবেন।
+Sunday at five we’ll be at the gate. Madam is buying the tea.
+
+32 nasima gap=.5
+চা খাওয়ানোর কথাও লিখলাম।
+The tea is written down, too.
+* laugh .05 1.8
+
+33 rakib gap=1.7
+রূপা, শেষে কিছু বলবা?
+Rupa, anything you want to add?
+
+34 rupa gap=.9
+জি। রবিবার নাম উঠলে মাকে ফোন দিব।
+Yes. If my name goes up on Sunday, I’ll call my mother.
+
+35 rupa gap=.7
+বলব, মা, জানালাটা সত্যি। এইবার সিটটাও সত্যি।
+I’ll tell her, Ma, the window is true. And this time so is the bed.
+* applause .3 5

@@ -1,0 +1,131 @@
+# poetry
+kind poetry
+bn তিন কবি, এক মাইক
+en Three poets, one microphone
+note-bn একটা টিউশনি, একটা বাসের হাতল আর নানুর একটা ফোন। তিনটা ছোট কবিতা।
+note-en A home tutor, the strap on a bus, and a call from grandmother. Three short poems.
+people emon lectern, meghla stand, touhid left, jui right
+
+01 emon
+আচ্ছা, বসেন সবাই। কবিতার আসর। টিকিট নাই, শর্তও নাই।
+All right, sit down, everyone. Poetry. No tickets, no conditions.
+
+02 emon
+বুঝতে হবে না, শুনলেই হবে। না বুঝলে আমার মতো মাথা নাড়বেন।
+You don’t have to understand it, only listen. If you’re lost, nod like I do.
+* laugh .05 2
+
+03 emon
+প্রথমে মেঘলা। দিনে দুইটা টিউশনি করে, তাই কবিতা লেখে বাসে।
+First, Meghla. She teaches two pupils a day, so she writes on the bus.
+
+04 meghla gap=1
+মাইকটা একটু নামাই? আমি কবি, জিরাফ না।
+Can I bring this down a bit? I’m a poet, not a giraffe.
+* laugh .05 1.8
+
+05 meghla gap=2
+কবিতার নাম, টিউশনি।
+The poem is called “Home Tutor”.
+
+06 meghla gap=1.3 mood=recite
+চারতলার ছেলেটা ভগ্নাংশ বোঝে না। আমি আপেল কাটি, রুটি কাটি, শেষে নিজের মাসটাকেই কাটি।
+The boy on the fourth floor can’t do fractions. I cut an apple, I cut a roti, then I cut up my month.
+
+07 meghla gap=1.1 mood=recite
+তিন ভাগের এক ভাগ বাড়ি যায়, এক ভাগ মেসে, বাকি এক ভাগ রাস্তাতেই শেষ।
+One third goes home, one third to the mess. The last third is gone before I get off the bus.
+
+08 meghla gap=1.3 mood=recite
+ট্রেতে দুইটা বিস্কুট আসে। একটা আমি খাই। একটা রেখে দিই, ভদ্রতার জন্য।
+Two biscuits come on a tray. One I eat. One I leave, for good manners.
+
+09 meghla gap=1.3 mood=recite
+নামতে নামতে সিঁড়িতে মনে হয়, ভদ্রতাটা ভাঙলে খুব শব্দ হতো?
+Going down the stairs I wonder: if good manners broke, would it make much noise?
+* applause .7 3.4
+
+10 emon
+মেঘলা, পরের বার দুইটা বিস্কুটই খাবা। আমরা সবাই অনুমতি দিলাম।
+Meghla, next time eat both biscuits. You have permission from all of us.
+* laugh .05 2
+
+11 emon
+এরপর তৌহিদ ভাই। মাস্টার্সে পড়েন, আর প্রতিদিন গাজীপুর থেকে আসেন।
+Next, Touhid bhai. He’s doing his master’s, and every day he comes in from Gazipur.
+
+12 touhid gap=.9
+আসি মানে, ঝুলে ঝুলে আসি। কবিতাটাও ওইখান থেকেই। নাম, বাসের হাতল।
+Come in, well, I hang in. That’s where the poem comes from. “The Strap on the Bus”.
+
+13 touhid gap=1.4 mood=recite
+এই হাতলটা আমি কোনো দিন একা ধরিনি।
+I have never held this strap alone.
+
+14 touhid gap=1 mood=recite
+আমার আগে ধরেছিল একজন নার্স, তার আগে একজন রাজমিস্ত্রি, হাতে চুন।
+Before me a nurse was holding it. Before her a mason, with lime on his hands.
+
+15 touhid gap=.9 mood=recite
+তার আগে কেউ, যে কাঁদছিল।
+Before him somebody who was crying.
+
+16 touhid gap=1.2 mood=recite
+আমরা কেউ কারও নাম জানি না। শুধু হাতলটা জানে।
+None of us know each other’s names. Only the strap knows.
+
+17 touhid gap=1 mood=recite
+ফার্মগেট আসার আগে আমরা সবাই একই রকম দুলছিলাম।
+Until Farmgate we were all swaying the same way.
+* applause .7 3.4
+
+18 emon
+কালকে বাসে উঠলে হাতলটা একটু আস্তে ধরবেন, আচ্ছা?
+Tomorrow, on the bus, hold that strap a little more gently, all right?
+
+19 emon gap=.8
+শেষে জুঁই। প্রথম বর্ষ, আজকে প্রথমবার মাইকের সামনে। ও ভয় পাচ্ছে, আমরা পাচ্ছি না।
+Last, Jui. First year, first time at a microphone. She’s scared. We’re not.
+
+20 jui gap=1.2
+আমার হাত কাঁপতেছে। কাগজটা নড়লে মনে করবেন ফ্যানের বাতাস।
+My hands are shaking. If the paper moves, pretend it’s the fan.
+* laugh .05 1.8
+
+21 emon gap=1.3
+ফ্যান তো চলতেছেই। পড়ো, জুঁই।
+Well, the fan is on. Go ahead, Jui.
+
+22 jui gap=1
+নানুর ফোন।
+“Grandmother Calls”.
+
+23 jui gap=1.2 mood=recite
+নানু ফোন করে বলে, কথা নাই, এমনি। তারপর চল্লিশ মিনিট সেই এমনি চলে।
+Grandmother rings and says, nothing much, just calling. The nothing goes on for forty minutes.
+
+24 jui gap=1 mood=recite
+এমনির ভেতর বৃষ্টি হয়, মুরগি হারায়, পাশের বাড়ির মেয়েটার বিয়ে ভাঙে, আবার জোড়া লাগে।
+In it there is rain, a hen goes missing, the girl next door’s wedding is off, then on again.
+
+25 jui gap=1 mood=recite
+আমি বলি, নানু, রাখি? ক্লাস আছে। নানু বলে, রাখ, আমার তো কথাই নাই।
+I say, Nanu, can I go? I’ve got class. She says, go on, I had nothing to say anyway.
+
+26 jui gap=1.6 mood=recite
+এখন আমার ফোনে অনেক দরকারি নম্বর। কেউ এমনি ফোন করে না।
+Now my phone is full of useful numbers. Nobody calls for nothing.
+* applause 1.7 4
+
+27 emon gap=5.4
+আচ্ছা, আমি আর কিছু বলব না।
+All right. I won’t add anything to that.
+
+28 emon gap=.9
+বের হয়ে যে যার নানুকে, বা যাকে ইচ্ছা, একটা ফোন দেন।
+When you get outside, call your grandmother. Or anyone you like.
+
+29 emon gap=.7
+কোনো দরকার লাগবে না। এমনি।
+You don’t need a reason. Just call.
+* applause .3 4.6

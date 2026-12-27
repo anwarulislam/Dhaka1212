@@ -147,6 +147,8 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
       {name:'phone job',prompt:()=>g.alap.busy&&(g.alap.prompt()||['','']),interact:()=>g.alap.interact()},
       {name:'resident',prompt:()=>g.footTalk.arrivals()&&g.footTalk.prompt(),interact(){g.alap.stopChat();g.footTalk.interact()}},
       ...['lane','flight','dining','cycles','stands','poth','moholla','market','flashmob','living','happenings','landmarks','outings','shops'].map(id=>system(id,()=>g[id])),
+      // A plate in the hand gets eaten where nothing else is on offer.
+      {name:'plate',prompt:()=>g.tsc?.adda?.leftover(),interact:()=>g.tsc.adda.eat()},
       {name:'passer-by',prompt:()=>g.footTalk.prompt(),interact(){g.alap.stopChat();g.footTalk.interact()}}
     ])
     g.prompt=()=>{

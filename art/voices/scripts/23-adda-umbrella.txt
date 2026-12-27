@@ -1,0 +1,68 @@
+# adda-umbrella
+kind adda
+bn ছাতাটা কোথায়?
+en Where is the umbrella?
+
+01 ridi
+আমার ছাতাটা দেখছিস কেউ?
+Has anybody seen my umbrella?
+
+02 saad
+কোনটা? ওই হলুদটা?
+Which one? The yellow one?
+
+03 ridi
+হলুদ, একটা শিক ভাঙা। বাসে ছিল আমার সাথে।
+Yellow, one rib broken. It was with me on the bus.
+
+04 bappi gap=.6
+বাসে ছিল, নাকি বাসে আছে?
+It was on the bus, or it is on the bus?
+
+05 ridi gap=1
+আছে। ধুর, বাসেই আছে।
+It is. Damn. It’s still on the bus.
+
+06 saad
+তাহলে বাসটা ধর। ওই যে, মোড়ে দাঁড়ায় আছে।
+Then catch it. Look, it’s standing at the corner.
+
+07 ridi gap=.6
+ওইটা? ওইটা তো ছেড়ে দিল!
+That one? That one’s leaving!
+
+08 bappi gap=.3
+থাক, আর ধরতে পারবি না। হাত নাড়।
+Leave it, you won’t catch it now. Wave.
+
+09 ridi gap=.5
+হাত নাড়ব কেন?
+Why would I wave?
+
+10 bappi gap=.4
+বিদায় দে। ছাতাটা একা একা উত্তরা যাইতেছে।
+Say goodbye. That umbrella is going to Uttara all by itself.
+
+11 saad gap=.8
+কালকে একই বাসে উঠিস। ড্রাইভারের মাথার উপরে ঝুলায় রাখে, আমি দেখছি।
+Take the same bus tomorrow. They hang them up above the driver, I’ve seen it.
+
+12 ridi
+আর আজকে বৃষ্টি নামলে?
+And if it rains today?
+
+13 saad
+আজকে আমার ছাতা আছে।
+Today I’ve got mine.
+
+14 ridi gap=.6
+তুই ছাতা আনছিস?
+You brought an umbrella?
+
+15 saad gap=1.1
+আনছিলাম। সকালে। বাসে।
+I did. This morning. On the bus.
+
+16 bappi gap=.8
+মামা, তিনটা চা দেন। আর ছাতা দুইটার জন্য এক মিনিট নীরবতা।
+Three teas, mama. And a minute’s silence for two umbrellas.

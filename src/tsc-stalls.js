@@ -3,6 +3,7 @@
 // who are waiting and X runs along the counter. Metres, see du-plan.js.
 import * as T from 'three'
 import {Batch} from './streetlife-geometry.js'
+import {complete} from './build-ahead.js'
 import {cart,tong} from './du-plan.js'
 import {bangla} from './programme-clock.js'
 import {createLamps} from './living-lamps.js'
@@ -178,17 +179,20 @@ const label=(c,text,x,y,size,color,edge,width)=>{
   c.fillStyle=color;c.fillText(text,x,y,width)
 }
 
-export function createStalls(scene,site,price){
+// Yields between the pieces, so that they can be made one a frame.
+export function* stallSteps(scene,site,price){
   const solid=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.72}),
     glass=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,opacity:.2,roughness:.1,depthWrite:false}),
     glow=new T.MeshBasicMaterial({color:0xffe9b4,toneMapped:false}),shade=new T.MeshBasicMaterial({color:0x120d0a,transparent:true,opacity:.32,depthWrite:false})
   const made=[]
-  const mesh=(build,mat)=>{const b=new Batch();build(b);const m=new T.Mesh(b.geometry(),mat);made.push(m.geometry);return m}
+  const mesh=function*(build,mat){const b=new Batch();build(b);yield;const m=new T.Mesh(yield* b.assemble(),mat);made.push(m.geometry);return m}
   const root=new T.Group();root.name='TSC pavement'
   const at=(plan,node)=>{const p=site.world([plan.u,plan.v]);node.position.set(p.x,0,p.z);node.rotation.y=site.yaw+plan.yaw;root.add(node);return node}
   const food=at(cart,new T.Group()),shop=at(tong,new T.Group())
-  const blob=(node,w,d)=>{const m=mesh(b=>b.oval(0,.012,0,1,.002,1,0xffffff,18),shade);m.scale.set(w,1,d);node.add(m)}
-  const body=mesh(van,solid),panes=mesh(vanGlass,glass),stall=mesh(tea,solid)
+  const blob=(node,w,d)=>{const m=complete(mesh(b=>b.oval(0,.012,0,1,.002,1,0xffffff,18),shade));m.scale.set(w,1,d);node.add(m)}
+  const body=yield* mesh(van,solid);yield
+  const panes=yield* mesh(vanGlass,glass);yield
+  const stall=yield* mesh(tea,solid);yield
   body.castShadow=stall.castShadow=true;body.receiveShadow=stall.receiveShadow=true
   food.add(body,panes);shop.add(stall)
   blob(food,1.25,.75);blob(shop,1.5,.95)
@@ -198,15 +202,15 @@ export function createStalls(scene,site,price){
     label(c,'ঝাল · টক',w*.79,h*.33,h*.25,'#ffd6b0','',w*.34)
     label(c,'প্লেট ৳'+bangla(price),w*.79,h*.68,h*.3,'#fff7de','#7c1f18',w*.34)
   })
-  paint.position.set(-.02,1.63,.35);paint.rotation.x=-.05;food.add(paint)
+  paint.position.set(-.02,1.63,.35);paint.rotation.x=-.05;food.add(paint);yield
   const tin=board(1.5,.34,(c,w,h)=>{
     c.fillStyle='#9d2b22';c.fillRect(0,0,w,h);c.fillStyle='#e9b949';c.fillRect(0,h*.87,w,h*.05)
     label(c,'মামার চা',w*.32,h*.47,h*.52,'#fff3d2','#4d120d',w*.55)
     label(c,'দুধ · আদা · লেবু',w*.76,h*.45,h*.24,'#ffe1a0','',w*.42)
   })
-  tin.position.set(.05,2.3,tong.w/2+.6);tin.rotation.x=.1;shop.add(tin)
+  tin.position.set(.05,2.3,tong.w/2+.6);tin.rotation.x=.1;shop.add(tin);yield
   const bulbs=[[food,.06,2.02,-.18],[shop,-.2,2.12,.1]].map(([node,x,y,z])=>{
-    const m=mesh(b=>{b.oval(0,0,0,.045,.06,.045,0xffffff,10);b.tube([0,.05,0],[0,.13,0],.018,0xffffff,8)},glow)
+    const m=complete(mesh(b=>{b.oval(0,0,0,.045,.06,.045,0xffffff,10);b.tube([0,.05,0],[0,.13,0],.018,0xffffff,8)},glow))
     m.position.set(x,y,z);m.visible=false;node.add(m);return m
   })
   // Their light on the food and the faces, see living-lamps.js.

@@ -299,19 +299,20 @@ export function createLawn(g,site,plot,{student,flat,cam,sound,voice}){
     if(!crier.path&&!rain&&crier.clip!=='offer'&&flow.list.some(m=>abs(main.at(m.s).z-table.v)<1.1&&m.v>.3))crowd.play(crier,'offer')
   }
 
-  function wake(people){
+  // Yields between the pieces, so that they can be made one a frame.
+  function* wake(people){
     crowd=people
     const prop=new T.Mesh(furniture(),new T.MeshStandardMaterial({vertexColors:true,roughness:.85,side:T.DoubleSide}))
-    prop.position.y=-forecourt.y+.02;prop.castShadow=!few;prop.receiveShadow=true;things.add(prop)
+    prop.position.y=-forecourt.y+.02;prop.castShadow=!few;prop.receiveShadow=true;things.add(prop);plot.add(things);yield
     const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=768
     const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
     ink=new T.Mesh(new T.PlaneGeometry(chalk.w,chalk.h),new T.MeshStandardMaterial({map,transparent:true,roughness:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}))
     ink.rotation.x=-PI/2;ink.position.set(chalk.u,-forecourt.y+.05,chalk.v);ink.renderOrder=1;ink.userData={canvas,map};things.add(ink)
+    yield
     for(const [i,s] of (few?stand.slice(0,1):stand).entries()){
       const car=createVehicle('rickshaw',[0xc8233f,0x1f7a4d][i])
-      car.position.set(s.u,-forecourt.y,s.v);car.rotation.y=s.yaw;things.add(car);bikes.push(car)
+      car.position.set(s.u,-forecourt.y,s.v);car.rotation.y=s.yaw;things.add(car);bikes.push(car);yield
     }
-    plot.add(things)
     const at=site.world(circles[1].at);music=sound.place({kind:'guitar',x:at.x,z:at.z,reach:15,level:.42,on:false})
   }
   function write(state,dt){
@@ -353,7 +354,7 @@ export function createLawn(g,site,plot,{student,flat,cam,sound,voice}){
   return {
     wake,update,visitor,take,free,seats,flow,
     rings:()=>circles.map(c=>({at:c.at,floor:true,people:seats.filter(q=>q.c===c&&!q.dry&&!q.p.path).map(q=>q.p)})),
-    nearBills:()=>!!crier&&!crier.path&&reach([crier.x,crier.z])<1.75,
+    nearBills:()=>!!crier&&!crier.path&&reach([crier.x,crier.z])<2.3,
     give(){if(crier)crowd.play(crier,'offer')},
     blocked(a,b){
       return abs(a-table.u)<table.w/2+.26&&abs(b-table.v)<table.l/2+.26||bikes.some((c,i)=>c.visible&&block(a,b,stand[i]))||

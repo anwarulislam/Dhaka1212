@@ -157,7 +157,8 @@ export function createFinish(renderer,scene,cam){
     u.streetCount.value=lamps.update(scene.userData.streetLamps,cam,factor)
     const profile=renderProfile(g.settings)
     u.traceSteps.value=g.room?0:profile.contact
-    u.roadSteps.value=g.city&&!g.room&&!g.flight?.active&&g.settings.road!=='Off'?profile.roadSteps:0
+    // The tiles of the TSC hall mirror people and chairs like a wet road.
+    u.roadSteps.value=g.city&&(!g.room||g.room.polished)&&!g.flight?.active&&g.settings.road!=='Off'?profile.roadSteps:0
     if(solar?.groundMist&&scene.fog&&!g.room){
       const {r,g:green,b}=scene.fog.color
       u.haze.value.set(r,green,b,solar.groundMist)

@@ -55,6 +55,7 @@ export function createMarchVoice(g){
     set(d.air.frequency,inside?620:max(1500,11000-away*62),.15)
   }
   const show={
+    owner:g,
     get quiet(){return 1-.55*near},get hush(){return 1-.3*near},
     mix(opts,enabled){
       if(!near){if(graph)drop();return}

@@ -81,10 +81,11 @@ export const listeners={
 }
 
 // Somebody with something to say. `beat` runs with the voice, `lively` is how
-// strongly they use their hands. Kinds: lectern, stand, desk, reader, rises.
+// strongly they use their hands. Kinds: lectern, stand, desk, reader, usher, and
+// deskmic for a microphone in the hand on a chair.
 export function speaks(p,kind,time,lively,seed=0,height=.44){
   const slow=sin(time*.7+seed*3),quick=sin(time*2.3+seed*5),turn=sin(time*.31+seed*7)
-  const seated=kind==='desk'
+  const seated=kind==='desk'||kind==='deskmic'
   if(seated)sit(p,height);else stand(p)
   p[P.turn+1]=.1*turn
   p[P.chest]=-.03-.04*lively
@@ -102,6 +103,9 @@ export function speaks(p,kind,time,lively,seed=0,height=.44){
     // Shows the way in with an open hand.
     put(p,P.handL,-.12,.95,-.24);put(p,P.handR,.24+.14*lively,.92+.2*lively+.03*slow,-.22-.16*lively)
     put(p,P.flareL,.1,.35);p[P.curl]=.12;p[P.smile]=.5
+  }else if(kind==='deskmic'){
+    put(p,P.handR,.055,1.005+height-.44,-.19);put(p,P.handL,-.2-.04*slow,.8+.2*lively*(1+quick)*.5,-.38)
+    put(p,P.flareL,.15,.3);p[P.curl]=.7
   }else if(seated){
     put(p,P.handL,-.2,.8,-.38);put(p,P.handR,.2+.05*slow,.82+.24*lively*(1+quick)*.5,-.42)
     p[P.curl]=.2

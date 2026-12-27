@@ -17,7 +17,7 @@ export const hall={
   at:[22.7,-33.5],yaw:-Math.PI/2,
   radius:11.55,rise:11.08,length:40,        // parabolic vault, unchanged
   wall:10.35,clear:9.95,                    // side walls, and where heads still fit
-  gable:18.72,                              // glazed front and brick back
+  gable:18.72,                              // brick and lattice panels in a white concrete grid, both ends
   inner:13.2,foyer:3.7,                     // wall and ceiling of the foyer
   stage:{front:-9.6,back:-17.2,half:7.6,height:1,opening:6.6,head:6},
   canopy:{from:18.32,to:22.78,half:17.85,height:3.38,posts:[2,6,10,14],line:22.12},
@@ -54,14 +54,15 @@ export const seatById=new Map(seats.map(s=>[s.id,s]))
 
 // People and equipment on the stage. y is the height above the hall's zero.
 export const stage={
-  lectern:{x:-3.7,z:-11.35,yaw:Math.PI},stand:{x:0,z:-10.9,yaw:Math.PI},
+  // Far enough out that it hides the desks and chairs from two seats only.
+  lectern:{x:-5.6,z:-11.35,yaw:Math.PI},stand:{x:0,z:-10.9,yaw:Math.PI},
   desks:[{x:-4.3,z:-13,yaw:Math.PI-.32},{x:4.3,z:-13,yaw:Math.PI+.32}],
   chair:{x:0,z:-14.4,yaw:Math.PI},
   panel:[-2.7,-.9,.9,2.7].map(x=>({x,z:-13.2,yaw:Math.PI})),
   backdrop:{z:-16.6,w:11.6,h:4.1,y:1.5}
 }
 export const mics={
-  lectern:{x:-3.7,y:2.2,z:-11.2},stand:{x:0,y:2.52,z:-10.74},
+  lectern:{x:-5.6,y:2.2,z:-11.2},stand:{x:0,y:2.52,z:-10.74},
   left:{x:-4.1,y:2.05,z:-12.6},right:{x:4.1,y:2.05,z:-12.6},hand:{x:0,y:1.6,z:-8.4}
 }
 export const soundDesk={x:-3.7,z:10.55,w:2.2,d:.78}

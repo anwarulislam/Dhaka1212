@@ -1,15 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import * as T from 'three'
 import {readFileSync} from 'node:fs'
 import {readCity} from '../src/city.js'
 import {sitesFor} from '../src/landmarks.js'
 import {compileSite} from '../src/landmark-kit.js'
 import {makeCalendar} from '../src/dhaka-calendar.js'
 import {readLiving,shiftLiving} from '../src/living-state.js'
-import {clipAt,createProgrammeClock,dayPlan,isAct,lineAt,modeOf,nightFrom,pace,publicHours} from '../src/programme-clock.js'
+import {clipAt,createProgrammeClock,dayPlan,doorstep,isAct,lineAt,modeOf,nightFrom,pace,publicHours} from '../src/programme-clock.js'
 import {correction,createPlayer} from '../src/programme-player.js'
 import {footing,open,roomView,seatNear,seatedView,soundAt,speakerView,underVault,within,zoneOf} from '../src/tsc-house.js'
-import {fillSeats,spotOf,turnout,wayIn,wayOut} from '../src/hall-crowd.js'
+import {createPerson,fillSeats,lookOf,spotOf,turnout,wayIn,wayOut} from '../src/hall-crowd.js'
 import {crowdOutside,hours} from '../src/tsc-adda.js'
 import {cart,forecourt,gate,hall,seatById,seating,seats,stage,toPlot,tong,vault} from '../src/du-plan.js'
 
@@ -20,6 +21,21 @@ const act=(id,seconds,kind='debate')=>({id,kind,seconds,bn:id,en:id,
 const library=[act('a',170),act('b',190,'lecture'),act('c',150,'rehearsal'),act('d',200,'forum'),act('x',40,'changeover'),act('y',34,'changeover'),act('n',60,'night')]
 const clock=(ordinal,minute,flags={})=>({ordinal,minute,...flags})
 
+test('the usher only promises a start that is near, on every kind of day',()=>{
+  const programme=createProgrammeClock(library)
+  for(const flags of [{},{friday:true},{ramadan:true},{eid:true}]){
+    const said=new Set()
+    for(let m=581;m<1330;m++){
+      const s=programme.now(clock(40,m,flags),35),says=doorstep(s,m);said.add(says)
+      if(says==='soon'&&!(s.slot&&isAct(s.slot.item)))assert.ok(s.next&&s.next.start-m<=6,JSON.stringify(flags)+' '+m)
+      if(says==='act')assert.ok(isAct(s.slot.item))
+      if(says==='over')assert.ok(!s.next)
+    }
+    for(const says of ['act','soon','over'])assert.ok(said.has(says),says)
+  }
+  const friday=programme.now(clock(40,700,{friday:true}),35)
+  assert.equal(doorstep(friday,700),'early')
+})
 test('the hall has a full day of talks with a break before each',()=>{
   const plan=dayPlan(5,{},library),acts=plan.filter(s=>isAct(s.item))
   assert.equal(plan[0].start,600)
@@ -37,6 +53,16 @@ test('the hall has a full day of talks with a break before each',()=>{
   const first=n=>dayPlan(n,{},library).find(s=>isAct(s.item)).item.id
   assert.equal(new Set([0,1,2,3,4,5,6,7].map(first)).size,4)
   for(let n=0;n<9;n++)assert.notEqual(first(n),first(n+1))
+})
+test('somebody says hello once a day, and the board already names the first talk',()=>{
+  const hello=act('hello',17,'welcome'),all=[...library,hello]
+  for(const day of [{},{friday:true},{ramadan:true}]){
+    const plan=dayPlan(5,day,all)
+    assert.equal(plan[0].item,hello);assert.equal(plan[0].start,publicHours(day)[0][0]);assert.equal(plan.filter(s=>s.item===hello).length,1)
+    assert.deepEqual(plan.filter(s=>isAct(s.item)).map(s=>s.item.id),dayPlan(5,day,library).filter(s=>isAct(s.item)).map(s=>s.item.id))
+  }
+  const talks=createProgrammeClock(all),now=talks.now(clock(5,601),0)
+  assert.equal(now.slot.item,hello);assert.ok(isAct(now.next.item));assert.ok(isAct(talks.now(clock(5,540),0).next.item))
 })
 test('Jumma, iftar and Eid move the hours',()=>{
   const starts=flags=>dayPlan(3,flags,library).filter(s=>isAct(s.item)).map(s=>s.start)
@@ -164,6 +190,25 @@ test('the audience has a seat each and a clear way in and out',()=>{
   for(const id of ['r1-1','r1-9','r6-16','r9-8','r12-24','r16-12'])walk(wayOut(seatById.get(id)).slice(1,-1),id,seatById.get(id).y)
   assert.ok(wayIn(seatById.get('r3-3')).length>5)
 })
+test('a speaker takes a microphone in the hand when the power goes',()=>{
+  const world=new T.Group(),run=(p,talk,seconds)=>{for(let i=0;i<seconds*60;i++)p.update(1/60,i/60,talk)}
+  const held=p=>!!p.actor.getObjectByName('Hand microphone')
+  const speaker=place=>{const p=createPerson(world,'test '+place,lookOf('test',true));p.mic=true;p.place(spotOf(place));return p}
+  for(const place of ['lectern','left','panel2']){
+    const p=speaker(place)
+    run(p,1,1);assert.equal(held(p),false,place+' has a microphone on a stand')
+    p.cut=true;run(p,1,1);assert.equal(held(p),true,place)
+    const m=p.actor.getObjectByName('Hand microphone').position
+    assert.ok(m.y>.95&&m.y<1.5&&m.z<-.1,place+' holds it to the mouth: '+m.toArray())
+    run(p,0,2);assert.equal(held(p),false,place+' hands it on')
+    p.dispose()
+  }
+  const stand=speaker('stand');run(stand,0,1);assert.equal(held(stand),true);stand.go([[0,-9]]);run(stand,0,.2);assert.equal(held(stand),false)
+  const asks=speaker('floor');run(asks,0,1);assert.equal(held(asks),false);run(asks,1,2);assert.equal(held(asks),true)
+  for(const p of [stand,asks])p.dispose()
+  assert.equal(world.children.length,0)
+})
+
 test('the stalls keep their hours, their corner and a place for the visitor',()=>{
   const quiet=crowdOutside({minute:700},'High'),busy=crowdOutside({minute:1080},'High'),rain=crowdOutside({minute:1080,rain:true},'High'),light=crowdOutside({minute:1080},'Performance')
   assert.ok(busy.queue>quiet.queue&&rain.queue===0&&rain.eaters===0&&light.queue+light.eaters+light.adda<=5)

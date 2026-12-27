@@ -4,9 +4,12 @@
 // in the frame of the hall, see du-plan.js.
 import * as T from 'three'
 import {createDancer,releaseDancer} from './flashmob-dancer.js'
-import {bakeBody,dyes,fanMaterial} from './flashmob-crowd.js'
+import {bakeSteps,dyes,fanMaterial} from './flashmob-crowd.js'
+import {hallModel} from './tsc-model.js'
 import {prepareBody} from './streetlife-people.js'
-import {createPose,listeners,listensOnStage,mixPose,sit,speaks,stand} from './hall-poses.js'
+import {complete,underway} from './build-ahead.js'
+import {P,createPose,listeners,listensOnStage,mixPose,sit,speaks,stand} from './hall-poses.js'
+import {Batch} from './streetlife-geometry.js'
 import {hall,rowZ,seatById,seating,seats,stage} from './du-plan.js'
 
 const {sin,cos,min,hypot,floor}=Math
@@ -39,17 +42,24 @@ export function createAudience(parent,quality){
   // Everybody in the rows is coarse. Whoever sits next to the camera changes
   // into a finer copy of the same body, on High and Ultra.
   const levels=few?[[.088,22]]:[[.068,48],[.034,9]]
+  // Baked bodies know nothing of the lamps in the hall, see tsc-model.js.
+  const own=fanMaterial(),fabric=own.clone();fabric.onBeforeCompile=own.onBeforeCompile;fabric.customProgramCacheKey=own.customProgramCacheKey
   const list=[],taken=new Map(),ob=new T.Object3D(),paint=new T.Color(),tone=new Float32Array(3)
-  let sorted=0
-  // One body per call, so the caller can spread them over the walk in.
+  let sorted=0,making=null
+  // One step per call, so the caller can spread them over the walk in. Where
+  // no frames are drawn, a body is made in one go.
   function bake(){
     if(list.length>=kinds.length*levels.length)return false
     const [body,kind]=kinds[list.length%kinds.length],level=Math.floor(list.length/kinds.length),[cell,room]=levels[level]
-    const geo=bakeBody(body,(p,open)=>listeners[kind](p,open),cell)
+    if(!making&&!prepareBody(body,true,true))return true
+    making??=bakeSteps(body,(p,open)=>listeners[kind](p,open),cell)
+    const step=underway()?making.next():{done:true,value:complete(making)}
+    if(!step.done)return true
+    const geo=step.value;making=null
     const raise=new T.InstancedBufferAttribute(new Float32Array(room),1),cloth=new T.InstancedBufferAttribute(new Float32Array(room*3),3)
     raise.setUsage(T.DynamicDrawUsage)
     geo.setAttribute('raise',raise);geo.setAttribute('cloth',cloth)
-    const mesh=new T.InstancedMesh(geo,fanMaterial(),room)
+    const mesh=new T.InstancedMesh(geo,fabric,room)
     mesh.name='TSC audience '+list.length
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
     mesh.count=0;mesh.castShadow=false;mesh.receiveShadow=!few
@@ -121,6 +131,7 @@ export function createAudience(parent,quality){
   }
   // `mood` is what the script asks of the room, `level` how much of it.
   function update(dt,time,mood,level,eye){
+    fabric.color.setScalar(hallModel.level)
     if(eye&&(sorted-=dt)<=0){sorted=.3;focus(eye[0],eye[1])}
     for(const group of list){
       const {raise,kind,people,mesh}=group
@@ -151,7 +162,7 @@ export function createAudience(parent,quality){
     get ready(){return list.length>=kinds.length},get complete(){return list.length>=kinds.length*levels.length},get size(){return taken.size},
     set visible(v){for(const {mesh} of list)mesh.visible=v},
     clear(){for(const id of [...taken.keys()])remove(id)},
-    dispose(){for(const {mesh} of list){mesh.removeFromParent();mesh.geometry.dispose();mesh.dispose()}list.length=0;taken.clear()}
+    dispose(){for(const {mesh} of list){mesh.removeFromParent();mesh.geometry.dispose();mesh.dispose()}list.length=0;taken.clear();fabric.dispose()}
   }
 }
 
@@ -172,11 +183,35 @@ const spots={
   right:{x:stage.desks[1].x,z:stage.desks[1].z-.78,yaw:stage.desks[1].yaw,kind:'desk'}
 }
 stage.panel.forEach((p,i)=>{spots['panel'+(i+1)]={...p,kind:'desk'}})
-export const floorSeat=n=>seatById.get(['r9-8','r11-17','r7-19'][n%3])
-export function spotOf(name,n=0){
-  if(name==='floor'){const s=floorSeat(n);return {x:s.x,z:s.z,y:s.y,yaw:0,kind:'floor',seat:s}}
+// Seats for whoever speaks from the rows. Listeners never get one of them. An
+// act begins with the first, a changeover with the last, because its people
+// are still there when the next ones arrive.
+// True once the body of this look can be created without a wait.
+export const bodyReady=look=>prepareBody(look[0],true,true)
+export const askers=['r9-8','r11-17','r7-19']
+export const floorSeat=(n,free=()=>true)=>seatById.get([0,1,2].map(k=>askers[(n+k)%3]).find(free)||askers[n%3])
+export function spotOf(name,n=0,free){
+  if(name==='floor'){const s=floorSeat(n,free);return {x:s.x,z:s.z,y:s.y,yaw:0,kind:'floor',seat:s}}
   const s=spots[name]||spots.stand
   return {...s,y:hall.stage.height}
+}
+
+// A microphone in the right hand, placed from the pose so it never leaves it.
+let mic
+const up=new T.Vector3(0,1,0),aim=new T.Vector3()
+function grip(me,p){
+  if(!p){me.held?.removeFromParent();me.held=null;return}
+  if(!me.held){
+    if(!mic){
+      const b=new Batch()
+      b.tube([0,-.1,0],[0,.07,0],.012,0x1d2125,8,.018,true);b.tube([0,.045,0],[0,.06,0],.021,0xb23a2c,10,.021,true);b.oval(0,.1,0,.026,.031,.026,0x8d9396,10)
+      mic={shape:b.geometry(),skin:new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.25})}
+    }
+    me.held=new T.Mesh(mic.shape,mic.skin);me.held.castShadow=true;me.held.name='Hand microphone';me.actor.add(me.held)
+  }
+  const x=p[P.handR],y=p[P.handR+1],near=y>.95
+  me.held.position.set(x,y-.01,p[P.handR+2]-.02)
+  me.held.quaternion.setFromUnitVectors(up,near?aim.set(.012-x,.36,.1).normalize():aim.set(-.3,.6,-.7).normalize())
 }
 
 const swing=v=>Math.atan2(sin(v),cos(v))
@@ -213,6 +248,7 @@ export function createPerson(parent,id,look,ground=treads){
         me.path=null;me.done=true;me.settle=0
         if(me.spot)me.from=[p.x,p.z]
       }
+      if(me.mic)grip(me)
       return
     }
     u.idle(time+me.seed)
@@ -222,7 +258,9 @@ export function createPerson(parent,id,look,ground=treads){
     p.x+=(s.x-p.x)*min(1,dt*5);p.z+=(s.z-p.z)*min(1,dt*5);p.y+=((s.y??ground(s.x,s.z))-p.y)*min(1,dt*9)
     actor.rotation.y+=swing((s.yaw??0)-actor.rotation.y)*min(1,dt*5)
     me.speaking+=(talk-me.speaking)*(1-Math.exp(-dt*3.2))
-    const lively=me.speaking
+    // `mic`: this place has microphones. `cut`: the power is gone, the ones on
+    // stands are dead, and one with a battery goes from hand to hand.
+    const lively=me.speaking,cut=!!me.cut&&s.kind!=='floor'
     if(s.kind==='floor'){
       // A question from the rows: stand up, ask, sit down again.
       me.standing+=((talk>0?1:0)-me.standing)*(1-Math.exp(-dt*2.6))
@@ -231,14 +269,15 @@ export function createPerson(parent,id,look,ground=treads){
       pose(shown,me.settle)
       p.z+=(s.z-.2*me.standing-p.z)*min(1,dt*6)
     }else{
-      listensOnStage(now,s.kind,time,me.seed);speaks(want,s.kind,time,lively,me.seed)
-      mixPose(shown,now,want,s.kind==='desk'?lively:.35+.65*lively)
+      listensOnStage(now,s.kind,time,me.seed);speaks(want,cut?s.kind==='desk'?'deskmic':'stand':s.kind,time,lively,me.seed)
+      mixPose(shown,now,want,s.kind==='desk'||cut?lively:.35+.65*lively)
       pose(shown,me.settle)
     }
+    if(me.mic)grip(me,(s.kind==='floor'?me.standing>.3:cut?lively>.12:s.kind==='stand')&&shown)
     if(talk>0||lively>.03)u.talk?.(mouth?mouth.level:talk*(.35+.3*sin(time*17)*sin(time*7.3)),time,mouth||undefined)
   }
   me.rig=pose
-  me.dispose=()=>releaseDancer(body)
+  me.dispose=()=>{grip(me);releaseDancer(body)}
   return me
 }
 
@@ -251,5 +290,3 @@ export function wayOut(seat){
 }
 export const wayIn=seat=>[...wayOut(seat)].reverse().slice(1)
 export {rowZ,seating}
-// True once the body of this look can be created without a wait.
-export const bodyReady=look=>prepareBody(look[0],true,true)

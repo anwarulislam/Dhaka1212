@@ -35,7 +35,7 @@ function* room(ctx,seconds=1.25){
   return buffer
 }
 
-export function createPlayer(mixer,{folder='audio/tsc/',where}){
+export function createPlayer(mixer,{folder='audio/tsc/',where,owner}){
   // `where(out)` fills {clip,offset,left,next,frozen} for this moment.
   const spot={clip:null,offset:0,left:0,next:null,frozen:true},failed=new Map(),loops=new Map()
   let decks=null,active=0,graph=null,level=0,quiet=1,hush=1,started=0
@@ -109,6 +109,7 @@ export function createPlayer(mixer,{folder='audio/tsc/',where}){
 
   // Called by the mixer on every frame, and once when the game pauses.
   const show={
+    owner,
     get quiet(){return quiet},
     get hush(){return hush},
     mix(opts,enabled){

@@ -1,0 +1,60 @@
+# door
+kind lines
+bn হলের দরজায়
+en At the door of the hall
+
+usher-1 parul
+পেছন দিয়ে যান, সামনে আলোচনা চলছে।
+Go round the back, they’re in the middle of it at the front.
+
+usher-2 parul
+আস্তে আসেন, শুরু হয়ে গেছে। ডান পাশে জায়গা আছে।
+Come in quietly, it’s started. There’s room on the right.
+
+usher-3 parul
+ফোনটা একটু সাইলেন্ট করেন। দরজাটা আমি ধরছি।
+Put your phone on silent, please. I’ve got the door.
+
+pause-1 parul
+এখন মঞ্চ গোছাচ্ছে। চাইলে সামনে গিয়ে বসতে পারেন।
+They’re setting the stage. You can go and sit at the front if you like.
+
+pause-2 parul
+ঠিক টাইমে আসছেন। দুই মিনিটে শুরু হবে।
+You’re just in time. It starts in two minutes.
+
+closed-1 parul
+হল আজকের মতো বন্ধ। কাল সকাল দশটায় আসেন।
+The hall’s closed for today. Come tomorrow at ten.
+
+friday-1 parul
+হল আজকের মতো বন্ধ। কাল দুপুর আড়াইটায় আসেন।
+The hall’s closed for today. Come tomorrow at half past two.
+
+eid-1 parul
+হল আজকের মতো বন্ধ। কাল বিকাল চারটায় আসেন।
+The hall’s closed for today. Come tomorrow at four.
+
+wait-1 parul
+এখনো শুরু হয় নাই। কখন কী আছে, বোর্ডে লেখা আছে।
+It hasn’t started yet. The times are on the board.
+
+wait-2 parul
+হলটা ঘুরে দেখতে পারেন। শুরু হতে দেরি আছে।
+You can have a look round the hall. It’s a while before it starts.
+
+leave-1 parul
+চলে যাচ্ছেন? আবার আসবেন। বোর্ডে সময় লেখা আছে।
+Off already? Come again. The times are on the board.
+
+scoot-1 imran
+বসেন, এখানে খালি আছে।
+Sit here, it’s free.
+
+scoot-2 imran
+এক সেকেন্ড, ব্যাগটা সরাই। এই নেন, বসেন।
+One second, I’ll move my bag. There, sit down.
+
+scoot-3 imran
+আসেন, একটু চাপি। আপনি কিছু মিস করেন নাই।
+Come on, I’ll move over. You haven’t missed anything.

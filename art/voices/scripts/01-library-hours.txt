@@ -1,0 +1,161 @@
+# library-hours
+kind debate
+bn রাতভর লাইব্রেরি?
+en A library open all night?
+note-bn পরীক্ষার মাসে লাইব্রেরি কি সারা রাত খোলা থাকবে? পক্ষে একজন, বিপক্ষে একজন, আর পেছনের সারি থেকে একটা প্রশ্ন।
+note-en Should the library stay open all night in exam month? One for, one against, and a question from the back row.
+people nabila lectern, arif left, mitu right, sohel floor
+
+01 nabila
+পেছনের সারি থেকে শুনতে পাচ্ছেন? একটু হাত তুলুন।
+Can you hear me in the back row? Hands up, please.
+* hands .2 2.4
+
+02 nabila
+বাহ্, ধন্যবাদ। তার মানে মাইকটা আজকে বেঁচে আছে।
+Lovely, thank you. So the microphone is alive today.
+* laugh .05 1.9
+
+03 nabila
+আজকের প্রশ্ন, পরীক্ষার সময় লাইব্রেরি কি সারা রাত খোলা রাখা উচিত?
+Today’s question: during exams, should the library stay open all night?
+
+04 nabila
+পক্ষে বলবে আরিফ, বিপক্ষে মিতু। দুজনেরই কাল পরীক্ষা, তাই সময় কম।
+Arif is for it, Mitu against. Both have an exam tomorrow, so we’ll be quick.
+
+05 nabila
+আরিফ, শুরু করো।
+Arif, go ahead.
+
+06 arif gap=.8
+ধন্যবাদ। আমি একটা সকালের কথা দিয়ে শুরু করি।
+Thank you. Let me begin with one morning.
+
+07 arif
+গত পরীক্ষার আগে আমি ভোর সাড়ে ছয়টায় লাইব্রেরির গেটে গিয়েছি।
+Before the last exams I got to the library gate at half past six.
+
+08 arif
+গিয়ে দেখি, আমার আগে তেতাল্লিশটা ব্যাগ লাইনে দাঁড়িয়ে আছে। মানুষ নয়, ব্যাগ।
+Forty-three bags were already standing in line. Not people. Bags.
+* laugh .05 2.4
+
+09 arif
+আমরা হলে এক রুমে আটজন থাকি। একজন পড়ে, একজন ঘুমায়, একজন ফোনে ঝগড়া করে।
+We’re eight to a room in the hall. One studies, one sleeps, one is fighting on the phone.
+
+10 arif
+রাতে গেট বন্ধ হলে আমি বই নিয়ে কোথায় যাব?
+When the gate closes at night, where do I go with my books?
+
+11 arif gap=.7
+সিঁড়িতে, ক্যান্টিনে, বারান্দার আলোয়। আমরা রাতেই পড়ি, শুধু ভালো জায়গায় পড়ি না।
+The stairs, the canteen, a veranda light. We do study at night. Just nowhere good.
+
+12 arif
+আমি সারা বছর চাই না, শুধু পরীক্ষার মাসটা। আলো আছে, পাহারাও আছে। দরজাটা খোলা থাক।
+I don’t want it all year, only exam month. There’s light, there’s a guard. Leave the door open.
+* applause .15 3.4
+
+13 nabila
+সময়ের আগেই শেষ, এটা ক্লাবের ইতিহাসে প্রথম। মিতু, বলো।
+Finished early. That’s a first in the history of this club. Mitu?
+
+14 mitu gap=.8
+আরিফের ব্যাগের গল্পটা আমি জানি। ওই লাইনে আমার ব্যাগও ছিল।
+I know Arif’s story about the bags. One of them was mine.
+* laugh .05 1.8
+
+15 mitu
+তাই আমি পড়ার বিপক্ষে নই। আমার প্রশ্ন, রাত তিনটায় ওই দরজাটা খুলে রাখবে কে?
+So I’m not against studying. My question is, who holds that door open at three in the morning?
+
+16 mitu
+কাউন্টারের আনোয়ার ভাই সকাল আটটায় আসেন। রাতটাও কি উনিই থাকবেন?
+Anwar bhai at the counter comes in at eight. Does he do the night as well?
+
+17 mitu
+আর আমাদের হলের গেট রাতে বন্ধ হয়ে যায়। সারা রাতের লাইব্রেরি তাহলে কার জন্য?
+And our hall locks its gate at night. So who is this all-night library for?
+
+18 mitu gap=.8
+একজনের সুবিধা যেন আরেকজনের ঘুম কেটে না হয়।
+What helps one person shouldn’t be cut out of another’s sleep.
+
+19 mitu
+আমার প্রস্তাব অন্য। লাইব্রেরি এগারোটা পর্যন্ত থাকুক, লোক বাড়িয়ে, পালা করে।
+I’d do it differently. Keep the library open till eleven, with more staff, in shifts.
+
+20 mitu
+তারপর প্রতিটা হলে একটা ঘর খুলে দিন। টেবিল, চেয়ার, পাখা, আর চুপ থাকার নিয়ম।
+Then open one room in every hall. Tables, chairs, a fan, and a rule about silence.
+
+21 mitu gap=.8
+আমরা লাইব্রেরিতে যাই কেন? বই তো ব্যাগেই থাকে। আমরা যাই একটা চেয়ারের জন্য।
+Why do we go to the library? Our books are in our bags. We go there for a chair.
+* applause .15 3.4
+
+22 nabila
+একটা চেয়ার। আচ্ছা, এবার হল থেকে একটা প্রশ্ন নেব।
+A chair. All right, let’s take one question from the hall.
+
+23 nabila gap=.9
+একদম পেছনে একজন হাত তুলে আছেন। জি, আপনি। নামটা বলবেন।
+There’s a hand up right at the back. Yes, you. Tell us your name.
+
+24 sohel gap=1.3
+জি, আমি সোহেল। আমি হলে থাকি না, থাকি মিরপুরে।
+Hello, I’m Sohel. I don’t live in a hall. I live in Mirpur.
+
+25 sohel
+প্রশ্নটা আরিফ ভাইয়ের কাছে। শেষ বাস চলে গেলে আমি ফিরব কীভাবে?
+It’s a question for Arif bhai. Once the last bus has gone, how do I get home?
+
+26 sohel
+আপনারা তো হেঁটে হলে চলে যাবেন। আমার জন্য কি লাইব্রেরিতে একটা বালিশও থাকবে?
+You’ll all walk back to your halls. Will the library have a pillow for me?
+* laugh .05 2.6
+
+27 arif
+উম্, বালিশের কথাটা আমি ভাবিনি।
+Um. I hadn’t thought about the pillow.
+
+28 arif gap=.9
+না, সত্যি কথা বলি। আমি শুধু আমার হলের কথা ভেবে বলছিলাম।
+No, let me be honest. I was only thinking of my own hall.
+
+29 arif
+বাস ছাড়া রাতের লাইব্রেরি অর্ধেক মানুষের জন্য। আপনার কথাটা আমি প্রস্তাবে লিখে নিলাম।
+Without a bus, a night library is for half of us. I’m writing yours into the proposal.
+
+30 mitu gap=.35
+তাহলে আমারটাও লিখো। হলের পড়ার ঘর।
+Then write mine in, too. A study room in every hall.
+
+31 arif gap=.35
+লিখছি। তবে চেয়ার কিন্তু শক্ত হতে হবে, না হলে সবাই ঘুমিয়ে পড়বে।
+Writing it. But hard chairs, please, or everyone will fall asleep.
+* laugh .05 2.3
+
+32 nabila
+দেখুন, দুজন ঝগড়া করতে এসে একটা তালিকা বানিয়ে ফেলেছে।
+Look at that. Two people came to argue and ended up making a list.
+
+33 nabila
+লাইব্রেরি কত রাত পর্যন্ত, সে তর্ক চলুক। কিন্তু শেষ বাস আর হলের পড়ার ঘর?
+How late the library stays open, let’s keep arguing. But a last bus, and a room in each hall?
+
+34 nabila gap=.4
+এই দুইটা যাঁরা চান, হাত তুলুন।
+If you want those two, raise your hand.
+* hands .2 3.2
+
+35 nabila
+অনেক হাত। যাঁরা তোলেননি, বের হওয়ার সময় আমাদের বলে যাবেন, কেন।
+A lot of hands. If yours stayed down, tell us why on your way out.
+
+36 nabila
+কাল পরীক্ষা। গিয়ে পড়তে বসুন, যেখানে একটা চেয়ার পান।
+There’s an exam tomorrow. Go and study, wherever you find a chair.
+* applause .15 5

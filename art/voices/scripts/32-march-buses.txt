@@ -1,0 +1,92 @@
+# march-buses
+kind march
+bn রাতের শেষ বাস
+en A last bus home
+
+call-1 zahid mood=call
+রাত নয়টার পরে?
+After nine at night?
+
+answer-1 crowd
+বাস চাই, বাস চাই!
+We want a bus, want a bus!
+
+call-2 zahid mood=call
+মোড়ের বাতি?
+The light on the corner?
+
+answer-2 crowd
+জ্বলতে হবে, জ্বলতে হবে!
+Must be on, must be on!
+
+call-3 zahid mood=call
+রাতের রাস্তা কাদের?
+Whose street is it at night?
+
+answer-3 crowd
+আমাদেরও, আমাদেরও!
+Ours as well, ours as well!
+
+call-4 zahid mood=call
+ভয় নিয়ে ঘরে ফেরা?
+Going home afraid?
+
+answer-4 crowd
+আর না, আর না!
+No more, no more!
+
+call-5 zahid mood=call
+ক্লাস শেষ, টিউশন শেষ?
+Class is over, tuition is over?
+
+answer-5 crowd
+বাস কোথায়, বাস কোথায়?
+Where’s the bus, where’s the bus?
+
+call-6 zahid mood=call
+শেষ বাস ছাড়বে কখন?
+When does the last bus leave?
+
+answer-6 crowd
+সবাই উঠলে, সবাই উঠলে!
+When everyone’s on, when everyone’s on!
+
+say-1 sharmi
+সবাই একটু কাছে আসেন। কথাটা রাতের রাস্তা নিয়ে।
+Come a little closer, everyone. This is about the street at night.
+
+say-2 sharmi
+ল্যাব শেষ হয় রাতে। টিউশনি শেষ হয় রাতে। কিন্তু বাস শেষ হয় সন্ধ্যায়।
+Labs finish at night. Tuition finishes at night. But the buses finish in the evening.
+
+say-3 sharmi
+আমার এক বান্ধবী রোজ রাতে ফোন কানে দিয়ে হাঁটে। ওপাশে কেউ নেই, শুধু ভান করে।
+A friend of mine walks home every night with the phone to her ear. Nobody’s there. She pretends.
+
+say-4 sharmi
+এক, রাত দশটা পর্যন্ত প্রতিটা রুটে অন্তত একটা বাস চাই।
+One, until ten at night we want at least one bus on every route.
+
+say-5 sharmi
+দুই, বাস যাবে মেয়েদের হলের গেট পর্যন্ত। মোড়ে নামিয়ে দিলে হবে না।
+Two, it goes right to the gates of the women’s halls. Dropping us at the corner won’t do.
+
+say-6 sharmi
+চালক আর হেল্পার ভাইদের রাতের ভাতা দেন। ওনাদেরও তো বাড়ি ফিরতে হয়।
+And pay the driver and the helper for the late shift. They have to get home, too.
+
+say-7 sharmi
+তিন, ক্যাম্পাসের নষ্ট বাতি ঠিক করতে হবে। কোনটা কোনটা নষ্ট, তালিকা আমাদের কাছে আছে।
+Three, fix the broken lights on campus. We have a list of every one that’s out.
+
+say-8 sharmi gap=.8
+বাস দেবে পরিবহন অফিস, বাতি দেবে প্রকৌশল দপ্তর। চিঠি দুই জায়গাতেই যাচ্ছে।
+Buses are for the transport office, lights for the engineers. Both are getting this letter.
+
+say-9 sharmi gap=.8
+রাতের রাস্তা শুধু সাহসীদের না। যে ভয় পায়, রাস্তাটা তারও।
+The night isn’t only for the brave. If you’re afraid, it’s your street, too.
+
+say-10 sharmi
+এই কথা শুধু মেয়েদের না। যার বাড়ি দূরে, যার পকেট খালি, সবার।
+And this isn’t only about women. It’s for everyone who lives far away with an empty pocket.

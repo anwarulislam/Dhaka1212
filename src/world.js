@@ -291,6 +291,15 @@ export function atmosphere(scene,env){
     light.shadow.radius=1.67*(resolution/2048)*(53/span)
     frameSun(light,sunDirection,p,resolution)
     scene.environmentIntensity=Math.max(.19,.78-rain*.32-night*.48-mist*.06)
+    // A hall with lamps of its own, see tsc-model.js. By night it is brighter
+    // in there than under the sky, and dark in a power cut.
+    const lamp=g.room?.light
+    if(lamp!==undefined){
+      const shade=Math.min(1,lamp)
+      hemi.intensity=Math.max(hemi.intensity,1.55)*shade;light.intensity*=shade
+      hemi.color.lerp(warm,.5*night)
+      scene.environmentIntensity=Math.max(scene.environmentIntensity,.55)*shade
+    }
     const lamps=g.body?.obj?.userData?.headlights
     bulb.intensity=g.type==='foot'||g.type==='cycle'||g.flight?.active||lamps==='off'?0:(lamps==='on'?54:4)+rain*32+night*137
     const sx=Math.sin(g.yaw),sz=Math.cos(g.yaw)

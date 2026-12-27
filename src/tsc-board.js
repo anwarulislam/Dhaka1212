@@ -46,7 +46,7 @@ export function drawBoard(ctx,state,minute,label=''){
   const rows=listing(state,minute),tags={now:['এখন','NOW','#ffd66b'],next:['এরপর','NEXT','#bfe8d0'],later:['পরে','LATER','#8fb8a6']}
   if(!rows.length){
     chalk(ctx,'আজকের মতো শেষ',W/2,360,62,'#fff7e6',900,'center',800)
-    chalk(ctx,'That is all for today. The hall opens again in the morning.',W/2,430,30,'#bfe8d0',900,'center')
+    chalk(ctx,'That is all for today. See you tomorrow.',W/2,430,30,'#bfe8d0',900,'center')
   }
   for(const [i,row] of rows.entries()){
     const y=172+i*136,[bn,en,color]=tags[row.when],[kind,english]=kindOf(row.item)
@@ -102,12 +102,15 @@ export function createBoards(site,parent){
 // The same board as a page to read. A visitor can also wait for an item.
 export function boardPage(g,state,{wait,go,here}){
   const clock=g.clock,rows=listing(state,clock.minute)
+  // While the stage is being set nothing is on, but the doors are open.
+  const early=!here&&state.slot?.item.kind==='changeover'&&rows[0]
   return {
     title:'TSC auditorium',caption:'টিএসসি মিলনায়তন',cash:false,area:state.slot?.item.kind==='changeover'?'মঞ্চ প্রস্তুত হচ্ছে · Setting up':rows[0]?.when==='now'?'এখন চলছে · On now':'আজকের অনুষ্ঠান · Today',
     note:'Free entry · Come and go as you like',
-    rows:rows.map(r=>({id:r.when==='now'?'enter':'wait:'+Math.round(r.start*4),
+    rows:[...early?[{id:'enter',label:'ভেতরে গিয়ে বসুন  ·  Go in and take a seat',tag:'Open',
+      description:'They are setting the stage. It starts at '+stampOf(rows[0].start)}]:[],...rows.map(r=>({id:r.when==='now'?'enter':'wait:'+Math.round(r.start*4),
       label:r.item.bn+'  ·  '+r.item.en,tag:stampOf(r.start)+'–'+stampOf(r.end),
-      description:kindOf(r.item).join(' · ')+(r.item.note?'  —  '+r.item.note[1]:'')+(r.when==='now'?(here?'  ·  Take a seat':'  ·  Go to the hall'):'  ·  Wait here until it starts')})),
+      description:kindOf(r.item).join(' · ')+(r.item.note?'  —  '+r.item.note[1]:'')+(r.when==='now'?(here?'  ·  Take a seat':'  ·  Go to the hall'):'  ·  Wait here until it starts')}))],
     foot:'Original scripts · Fictional speakers',
     act(id){
       if(id==='enter')return go()

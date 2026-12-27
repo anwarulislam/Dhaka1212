@@ -1,0 +1,96 @@
+# march-seats
+kind march
+bn নিয়ম মেনে সিট
+en Beds by the rules
+
+call-1 zahid mood=call
+সিটের তালিকা কোথায়?
+Where is the list of beds?
+
+answer-1 crowd
+দেয়ালে চাই, দেয়ালে!
+On the wall, on the wall!
+
+call-2 zahid mood=call
+মেঝেতে আর কত রাত?
+How many more nights on the floor?
+
+answer-2 crowd
+একটাও না, একটাও না!
+Not one more, not one more!
+
+call-3 zahid mood=call
+সিট দেবে কে?
+Who gives out the beds?
+
+answer-3 crowd
+প্রশাসন, প্রশাসন!
+The hall office, the hall office!
+
+call-4 zahid mood=call
+কারও ভাইয়ের সুপারিশ?
+A word from somebody’s bhai?
+
+answer-4 crowd
+লাগবে না, লাগবে না!
+Don’t need it, don’t need it!
+
+call-5 zahid mood=call
+খালি সিট পড়ে আছে!
+There are beds standing empty!
+
+answer-5 crowd
+খাতা খোলো, খাতা খোলো!
+Open the book, open the book!
+
+call-6 zahid mood=call
+চার খাটে কয়জন?
+Four beds, how many people?
+
+answer-6 crowd
+চারজন, চারজন!
+Four of us, four of us!
+
+say-1 sharmi
+বন্ধুরা, একটু দাঁড়াই। পেছনের সবাই আসুক।
+Friends, let’s stop a moment. Let the people at the back catch up.
+
+say-2 sharmi
+আমার হলের একটা রুমে বাইশজন থাকি। খাট আটটা, বাকিরা মেঝেতে।
+In my hall there are twenty-two of us in one room. Eight beds. The rest sleep on the floor.
+
+say-3 sharmi
+আমাদের দাবি তিনটা, তিনটাই এক পাতায় ধরে।
+We have three demands. All three fit on one page.
+
+say-4 sharmi
+এক, প্রতিটা হলে সিটের তালিকা দেয়ালে টাঙাতে হবে। রুম, সিট, নাম, মেয়াদ।
+One, in every hall the list of beds goes on the wall. Room, bed, name, until when.
+
+say-5 sharmi
+দুই, সিট দেবে হল প্রশাসন, নিয়ম মেনে। কোনো বড় ভাই না, কোনো বড় আপুও না।
+Two, the hall gives out the beds, by the rules. No senior bhai does, and no senior apu.
+
+say-6 sharmi
+কে আগে পাবে, সেটাও লেখা থাকুক। যার বাড়ি দূরে, যার টানাটানি বেশি, সে আগে।
+Write down who comes first, too. Whoever lives furthest away and has the least.
+
+say-7 sharmi
+তিন, গণরুম বলেন আর বড় রুম বলেন, সেখানে যারা আছে, এই মাসেই সবার একটা করে খাট চাই।
+Three, call it a mass room or a big room, everyone in it needs a bed of their own this month.
+
+say-8 sharmi
+আর পাস করে চলে গেছে, এমন মানুষের নামে সিট থাকবে না।
+And no bed stays in the name of someone who has graduated and gone.
+
+say-9 sharmi gap=.8
+এই কাজ হল প্রাধ্যক্ষের অফিসের। চিঠিটা আমরা আজ তাঁদের হাতেই দেব।
+That is the job of the hall provost’s office. Today we put the letter in their hands.
+
+say-10 sharmi gap=.8
+আমরা কাউকে হারাতে আসিনি। একটা ঘুমানোর জায়গা চাইতে এসেছি।
+We didn’t come to beat anyone. We came to ask for a place to sleep.
+
+say-11 sharmi
+উত্তর চাই লিখিত, তারিখসহ। চলুন, এগোই।
+We want the answer in writing, with a date. Come, let’s go on.

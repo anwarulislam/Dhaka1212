@@ -1,0 +1,52 @@
+# change-mic
+kind changeover
+bn মঞ্চ গোছানো হচ্ছে
+en Setting the stage
+note-bn মাইক পরীক্ষা, আর একটা চেয়ার, যেটার ডান কোন দিকে কেউ জানে না।
+note-en A microphone test, and a chair that nobody can find the right side for.
+people labonno stand, kashem left, tuhin floor
+
+01 labonno
+একটু বসেন সবাই, দুই মিনিট। মঞ্চটা গুছিয়ে নিচ্ছি।
+Take a seat, everyone, two minutes. We’re just setting the stage.
+
+02 kashem gap=1
+হ্যালো, এক, দুই, তিন। পেছন থেকে শোনা যাচ্ছে?
+Hello, one, two, three. Can you hear this at the back?
+
+03 tuhin gap=.7
+শোনা যাচ্ছে! একটু বাড়ান, কাশেম ভাই!
+We can! A little louder, Kashem bhai!
+
+04 kashem
+বাড়াইলে আবার চিৎকার দিবে। এই যে, এখন?
+Any louder and it’ll scream again. There. And now?
+
+05 tuhin gap=.7
+এখন ঠিক আছে!
+Now it’s fine!
+
+06 labonno gap=1
+কাশেম ভাই, ওই চেয়ারটা একটু ডানে। না, আমার ডান না, দর্শকের ডান।
+Kashem bhai, that chair, a bit to the right. No, not my right. The audience’s right.
+
+07 kashem gap=.6
+দর্শকের ডান তো আমার বাম।
+The audience’s right is my left.
+
+08 labonno
+হ্যাঁ, ওইটাই। টাইনেন না, মঞ্চে দাগ পড়ে। তুলে নেন।
+Yes, that way. Don’t drag it, it marks the stage. Lift it.
+
+09 kashem gap=1.8
+নিলাম। তারের ওপর কেউ পাড়া দিয়েন না।
+Got it. Nobody step on the cable, please.
+
+10 labonno gap=1
+আচ্ছা, হয়ে গেছে। যাঁরা দাঁড়িয়ে আছেন, সামনে জায়গা আছে, বসে পড়েন।
+All right, done. If you’re standing, there’s room in front. Sit down.
+
+11 labonno gap=.9
+এরপর যাঁরা আসছেন, অনেক দিন ধরে তৈরি হয়েছেন। হাততালি দিয়ে ডাকি।
+The people coming up next have worked on this for a long time. Let’s clap them in.
+* applause .1 4.2

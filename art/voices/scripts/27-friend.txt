@@ -1,0 +1,28 @@
+# friend
+kind lines
+bn বন্ধু বলে
+en Your friend says
+
+hall-1 tonni
+মাইকের আওয়াজ শুনতেছ? হলে কিছু একটা শুরু হইছে। চলো, দেখি।
+Hear the microphone? Something’s started in the hall. Come on, let’s see.
+
+hall-2 tonni
+হলে একটু ঢুকি? দশ মিনিট বসব, খারাপ লাগলে বের হয়ে আসব।
+Shall we look into the hall? Ten minutes. If it’s bad, we leave.
+
+hall-3 tonni
+বোর্ডটা দেখো তো, এরপর কী আছে।
+Have a look at the board. What’s on next?
+
+madhu-1 tonni
+মধুর ক্যান্টিনে যাবা? কেউ না কেউ তর্ক করতেছেই। চা খাইতে খাইতে শুনি, চলো।
+Shall we go to Modhur Canteen? Somebody is always arguing there. Let’s listen over tea.
+
+madhu-2 tonni
+মধুতে যাবা? শিঙাড়া গরম থাকতে থাকতে।
+Want to go to Modhur? While the shingaras are still hot.
+
+stall-1 tonni
+লাইনটা ছোট এখন। ফুচকা খাইলে এখনই।
+The line’s short. If it’s fuchka, it’s now.

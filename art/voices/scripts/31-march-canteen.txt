@@ -1,0 +1,96 @@
+# march-canteen
+kind march
+bn থালায় ন্যায্য খাবার
+en A fair plate
+
+call-1 sharmi mood=call
+ডালের ভেতর ডাল কই?
+Where’s the dal in the dal?
+
+answer-1 crowd
+খুঁজে দেখো, খুঁজে দেখো!
+Look for it, look for it!
+
+call-2 sharmi mood=call
+দাম বেড়েছে, মাছের টুকরা?
+The price went up. And the fish?
+
+answer-2 crowd
+ছোট হয়েছে, ছোট হয়েছে!
+It got smaller, it got smaller!
+
+call-3 sharmi mood=call
+দামের তালিকা?
+The price list?
+
+answer-3 crowd
+টাঙাতে হবে, টাঙাতে হবে!
+Put it up, put it up!
+
+call-4 sharmi mood=call
+রান্নাঘর বন্ধ কেন?
+Why is the kitchen shut?
+
+answer-4 crowd
+খুলে দাও, খুলে দাও!
+Open it up, open it up!
+
+call-5 sharmi mood=call
+পেট ভরলে কী চাই?
+With a full stomach, what do we want?
+
+answer-5 crowd
+পড়তে চাই, পড়তে চাই!
+We want to study, want to study!
+
+call-6 sharmi mood=call
+ভালো খাবার কার হক?
+Who has a right to good food?
+
+answer-6 crowd
+সবার হক, সবার হক!
+Everyone, everyone!
+
+say-1 zahid
+একটু থামি। গলা জমিয়ে রাখেন, এখন কাজের কথা।
+Let’s stop here. Save your voices, now to business.
+
+say-2 zahid
+এক মাস ধরে আমরা খাতায় লিখেছি, কোন দিন কী দাম, থালায় কী ছিল।
+For a month we wrote it down. Every day the price, and what was on the plate.
+
+say-3 zahid
+একই দামে মাছের টুকরা ছোট হয়েছে, ডাল পাতলা হয়েছে।
+For the same money the fish got smaller and the dal got thinner.
+
+say-4 zahid
+দাবি এক, দামের তালিকা দরজায় টাঙান। দাম বাড়ানোর আগে আমাদের সঙ্গে বসেন।
+One, hang the price list on the door. Before you raise a price, sit down with us.
+
+say-5 zahid
+দুই, প্রতি সপ্তাহে রান্নাঘর দেখবে একটা দল। সেই দলে ছাত্রছাত্রীরাও থাকবে।
+Two, every week a team looks at the kitchen, and there are students on that team.
+
+say-6 zahid
+ওরা দেখবে তেলটা কবেকার, পানিটা কোথাকার, হাঁড়ি ধোয়া কি না।
+They check how old the oil is, where the water comes from, and whether the pots are clean.
+
+say-7 zahid
+তিন, খাবারের জন্য হল কত টাকা দেয়, কোথায় যায়, সেটা নোটিশ বোর্ডে চাই।
+Three, what the hall pays towards food, and where it goes. Put that on the notice board.
+
+say-8 zahid
+ভালো খাবার মানে পোলাও-মাংস না। পরিষ্কার ভাত, ডালের মতো ডাল, একটা তরকারি।
+Good food doesn’t mean polao and meat. Clean rice, dal that is dal, one curry.
+
+say-9 zahid gap=.8
+রান্নাঘরের মামাদের সঙ্গে আমাদের কোনো ঝগড়া নেই। ওনাদের বেতনও সময়মতো চাই।
+We have no quarrel with the men in the kitchen. They should be paid on time, too.
+
+say-10 zahid
+এই কাজ হল প্রশাসন আর ক্যান্টিন কমিটির। চিঠিতে দুইটা নামই লেখা আছে।
+This is for the hall administration and the canteen committee. Both are on the letter.
+
+say-11 zahid gap=.8
+সাত দিন সময় দিলাম। সাত দিন পরে আবার আসব, থালা হাতে।
+You have seven days. In seven days we’ll be back, with our plates in our hands.

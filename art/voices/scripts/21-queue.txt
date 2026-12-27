@@ -1,0 +1,96 @@
+# queue
+kind lines
+bn ফুচকার লাইন
+en In the queue
+
+order-1 rimi
+দুই প্লেট ফুচকা দেন, একটায় ঝাল কম।
+Two plates of fuchka, please. One with not much chilli.
+
+order-2 tanvir
+মামা, এক প্লেট, ঝাল বেশি। আজকে পরীক্ষা শেষ।
+One plate, mama, extra hot. Exams finished today.
+
+order-3 rimi
+মামা, আমারটায় পেঁয়াজ দিয়েন না।
+No onion in mine, please, mama.
+
+extra-1 tanvir
+মামা, একটা ফাও দিবেন না?
+Not even one on the house, mama?
+
+chat-1 tanvir
+লাইনটা ফুচকার, না চটপটির?
+Is this the line for fuchka or for chotpoti?
+
+chat-2 rimi
+দুইটারই। দাঁড়ায় থাকেন, কিছু একটা তো পাবেন।
+Both. Just stand here, you’ll end up with something.
+
+chat-3 tanvir
+কালকে আটটা খাইছি। আজকে ডায়েট, ছয়টা।
+I had eight yesterday. Today I’m on a diet. Six.
+
+chat-4 rimi
+ক্লাসে দেরি হইলে স্যারকে বলব, লাইন লম্বা ছিল। এইটা তো সত্যি কথা।
+If I’m late for class I’ll say the line was long. It’s true, after all.
+
+chat-5 rimi
+আপনি কি লাইনে, না এমনি দাঁড়ায় আছেন?
+Are you in the line, or just standing there?
+
+chat-6 tanvir
+এমনি দাঁড়াইছিলাম। গন্ধ পাইয়া লাইন হয়ে গেছি।
+I was just standing. Then I got the smell, and now I’m a line.
+
+chat-7 tanvir
+অ্যাসাইনমেন্ট জমা কবে, জানেন?
+When’s the assignment due, do you know?
+
+chat-8 rimi
+গতকাল ছিল। আগে খান, তারপর স্যারের কাছে যাইয়েন।
+It was yesterday. Eat first, then go and see sir.
+
+welcome-1 rimi
+বসেন, এখানে খালি আছে।
+Sit down, there’s a stool free.
+
+welcome-2 tanvir
+আসেন, বসেন। প্লেটটা এইদিকে রাখেন।
+Come, sit. Put your plate here.
+
+eat-1 rimi
+মামার টকটাই আসল। বাকি সব তো আলু।
+It’s all about his tamarind. The rest is just potato.
+
+eat-2 tanvir
+শেষেরটা কে খাবে, এই নিয়া বন্ধুত্ব নষ্ট হয়।
+Friendships have ended over who gets the last one.
+
+eat-3 rimi
+কথা পরে। আগে মুখেরটা শেষ করেন।
+Talk later. Finish what’s in your mouth.
+
+eat-4 tanvir
+একটা মুখে দিলে আরেকটা ডাকে। আলুর দোষ না, টকের দোষ।
+You eat one and the next one calls you. Don’t blame the potato, blame the tamarind.
+
+eat-5 rimi
+ছয়টায় পেট ভরে না, মন ভরে।
+Six won’t fill you up. They’ll cheer you up, though.
+
+eat-6 tanvir
+পেটের জন্য আরেক প্লেট তাহলে। মনেরটা পরে দেখা যাবে।
+Another plate for the stomach, then. We’ll see about the mood later.
+
+hot-1 tanvir
+উফ্! পানি, পানি! মামা, কী দিছেন এইটা?
+Oof! Water, water! Mama, what did you put in this?
+
+hot-2 rimi
+আপনার মুখ তো লাল হয়ে গেছে! পানি না, একটু টক খান, কমবে।
+You’ve gone all red! Not water. Take some tamarind, it helps.
+
+hot-3 tanvir
+কানে শুনতেছি না। আরেক প্লেট দেন।
+I can’t hear a thing. Another plate, please.

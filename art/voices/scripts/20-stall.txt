@@ -1,0 +1,85 @@
+# stall
+kind lines
+bn ফুচকার ভ্যান
+en The fuchka van
+stall food
+
+call-1 bashir
+ফুচকা, চটপটি! টক ঝাল দেইখা দেই!
+Fuchka, chotpoti! Hot and sour, made to measure!
+
+call-2 bashir
+আসেন আপা, আসেন ভাই। পরীক্ষা খারাপ হইলে ঝাল বেশি, ভালো হইলে টক বেশি।
+Come on, come on. Bad exam, extra chilli. Good exam, extra tamarind.
+
+call-3 bashir
+গরম আলু, ঠান্ডা টক। দাঁড়ায় থাকলে শুধু গন্ধ, লাইনে আসলে প্লেট।
+Warm potato, cold tamarind. Stand there and you get the smell. Stand in line and you get the plate.
+
+ask-1 bashir
+ঝাল কেমন? কম, মাঝারি, নাকি কান দিয়া ধোঁয়া?
+How hot? A little, medium, or smoke out of your ears?
+
+ask-2 bashir
+টক বেশি, না কম? তেঁতুল আজকে ভালো।
+Lots of tamarind or a little? It’s good today.
+
+order-1 bashir
+আচ্ছা, বুঝছি। দুই মিনিট খাড়ান, হাত তো দুইটাই।
+Right, got it. Give me two minutes, I’ve only the two hands.
+
+order-2 bashir
+হইব। লাইনে থাকেন, আপনারটা মনে আছে।
+Will do. Stay in line, I’ll remember yours.
+
+serve-1 bashir
+এই নেন। আগে মুখে দেন, তারপর কথা কন। নাইলে গইলা যাইব।
+Here you are. Eat first, talk later, or it’ll go soft.
+
+serve-2 bashir
+ধরেন। পুরাটা একবারে মুখে। অর্ধেক কামড় দিলে জামা শেষ।
+Take it. The whole thing in one go. Bite it in half and that’s your shirt gone.
+
+serve-3 bashir
+নেন মামা, যেমন চাইছেন, ঠিক তেমন। বেশি লাগলে আমারে বকা দিয়েন না।
+There you go, just as you asked. If it’s too much, don’t shout at me.
+
+change-1 bashir
+এই নেন ভাংতি। গুইনা নেন, আমি অঙ্কে কাঁচা।
+Here’s your change. Count it, I was never any good at sums.
+
+change-2 bashir
+বড় নোট? সকাল থেইকা সবাই খালি বড় নোটই দেয়।
+A big note? It’s been nothing but big notes since morning.
+
+poor-1 bashir
+টাকা কম? থাক মামা। কাল দিয়া খাইয়েন, আমি এইখানেই আছি।
+A bit short? Never mind. Come and eat tomorrow, I’ll be right here.
+
+poor-2 bashir
+পকেট খালি থাকা দোষের কিছু না। টক পানিটা খায়া যান, এইটা ফ্রি।
+No shame in an empty pocket. Have a sip of the tamarind water, that’s free.
+
+wait-1 bashir
+এক মিনিট, সামনে দুইজন আছে। লাইন ভাঙলে ফুচকাও ভাঙব।
+One minute, there are two ahead of you. Break the line and I’ll break the fuchka.
+
+extra-1 bashir
+একটা ফাও? আচ্ছা, একটা। দুইটা না।
+One on the house? All right, one. Not two.
+
+rain-1 bashir
+বৃষ্টি নামছে, ছাতার নিচে আসেন। ভিজলে ফুচকা আর ফুচকা থাকে না।
+Here comes the rain, get under the umbrella. Wet fuchka isn’t fuchka any more.
+
+rain-2 bashir
+বৃষ্টির পানি ফ্রি। টকের পানি হিসাব করা।
+Rainwater’s free. Tamarind water I count.
+
+close-1 bashir
+আজকের মতো শেষ। হাঁড়ি খালি, আমিও খালি।
+That’s it for today. The pot’s empty and so am I.
+
+close-2 bashir
+কালকে আসেন, একটু আগে আসেন।
+Come tomorrow. Come a little earlier.

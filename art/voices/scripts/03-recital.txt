@@ -1,0 +1,142 @@
+# recital
+kind rehearsal
+bn আবৃত্তির মহড়া
+en Recital rehearsal
+note-bn একটা নতুন কবিতা, দুইটা গলা, আর একটা শব্দ, যেটা বদলে গেলে পুরো রাত বদলে যায়।
+note-en A new poem, two voices, and one word that changes the whole night when it slips.
+people mansur floor, tithi stand, fahim lectern
+
+01 mansur
+আচ্ছা, শুরু থেকে। তিথি, মাইকটা এক হাত দূরে। ওটা খাওয়ার জিনিস না।
+All right, from the top. Tithi, an arm’s length from the microphone. It isn’t food.
+
+02 tithi
+জি ভাই।
+Yes, bhai.
+
+03 mansur
+ফাহিম, তুমি শেষ অংশে ঢুকবে। তার আগে শুধু শুনবে।
+Fahim, you come in near the end. Until then, just listen.
+
+04 fahim
+শুনছি ভাই।
+Listening, bhai.
+
+05 tithi gap=2.2 mood=recite
+রাত তিনটায় এই শহর ঘুমায় না, শুধু আলো কমিয়ে রাখে।
+At three in the morning this city does not sleep. It only turns the lights down.
+
+06 tithi gap=1.1 mood=recite
+একটা জানালায় কেউ সেলাই করে, একটা জানালায় কেউ মুখস্থ করে নদীর নাম।
+In one window someone is sewing. In one window someone learns the names of rivers.
+
+07 mansur gap=1
+ভালো। এবার ওই জায়গাটা ধরো, এই শহর।
+Good. Now take it from there: this city.
+
+08 tithi gap=1.2 mood=recite
+এই শহর জেগে ওঠে। যার ঘরে আলো নেই, তার জন্য জেগে ওঠে।
+This city wakes up. For the one with no light at home, it wakes up.
+
+09 mansur gap=.25
+থামো, থামো। কী বললে? জেগে ওঠে?
+Stop, stop. What did you say? Wakes up?
+
+10 tithi gap=.6
+জি, জেগে ওঠে। কাগজে কি অন্য কিছু?
+Yes, wakes up. Does the page say something else?
+
+11 mansur gap=.6
+কাগজে আছে, জেগে থাকে। ওঠে আর থাকে, এই দুইটার মধ্যে একটা পুরো রাত আছে।
+The page says stays awake. Between waking up and staying awake there’s a whole night.
+
+12 mansur gap=.8
+যে জেগে ওঠে, সে ঘুমিয়েছিল। যে জেগে থাকে, তার ঘুম আসেনি। তার গলা আলাদা।
+Someone who wakes up has slept. Someone who stays awake couldn’t. That voice is different.
+
+13 fahim
+ভাই, ও কাল রাতেও জেগে ছিল। আমাকে ফোন করে চারবার শুনিয়েছে।
+Bhai, she was awake last night, too. She rang and read it to me four times.
+* laugh .05 1.8
+
+14 mansur
+তাহলে তো তুমি জানোই। ওই গলাটাই চাই। জোরে নয়, জেগে।
+Then you know already. That’s the voice I want. Not loud. Awake.
+
+15 mansur
+আর একটা কথা। থামতে ভয় পেয়ো না। লাইনের শেষে মানুষকে একটু একা থাকতে দাও।
+One more thing. Don’t be afraid to stop. At the end of a line, leave people alone for a moment.
+
+16 mansur gap=.9
+আবার, প্রথম থেকে। ধরে নাও, হল অন্ধকার।
+Again, from the beginning. Imagine the hall is dark.
+
+17 tithi gap=3 mood=recite pace=0.8
+রাত তিনটায় এই শহর ঘুমায় না, শুধু আলো কমিয়ে রাখে।
+At three in the morning this city does not sleep. It only turns the lights down.
+
+18 tithi gap=1.5 mood=recite pace=0.84
+একটা জানালায় কেউ সেলাই করে, একটা জানালায় কেউ মুখস্থ করে নদীর নাম।
+In one window someone is sewing. In one window someone learns the names of rivers.
+
+19 tithi gap=1.5 mood=recite pace=0.92
+একটা ট্রাক নামিয়ে যায় গ্রামের সবুজ, কাঁধে কাঁধে, ঝুড়িতে ঝুড়িতে।
+A truck sets down the green of the villages, shoulder by shoulder, basket by basket.
+
+20 tithi gap=1.5 mood=recite pace=0.85
+আর হাসপাতালের বারান্দায় এক বাবা ঘড়ি দেখে না, দরজা দেখে।
+And on a hospital veranda a father does not watch the clock. He watches the door.
+
+21 fahim gap=1.7 mood=recite pace=0.8
+তোমরা যারা বলো শহর ঘুমিয়ে গেছে, তোমরা তার মুখ দেখেছ, চোখ দেখোনি।
+You who say the city has gone to sleep, you have seen its face and not its eyes.
+
+22 tithi gap=1.5 mood=recite pace=0.85
+এই শহর জেগে থাকে।
+This city stays awake.
+
+23 fahim gap=.8 mood=recite pace=0.72
+যার ঘরে আলো নেই, তার জন্য জেগে থাকে।
+For the one with no light at home, it stays awake.
+
+24 tithi gap=.8 mood=recite pace=0.82
+যার ফেরা হয়নি, তার জন্য জেগে থাকে।
+For the one who never made it back, it stays awake.
+
+25 fahim gap=1.7 mood=recite pace=0.84
+ভোরে যে বাসটা প্রথম আসে, তার ভেতরে বসে থাকে আমাদের না-ঘুমানো মুখ।
+In the first bus of the morning sit our own unslept faces.
+
+26 tithi gap=1.3 mood=recite pace=0.85
+তাকে জায়গা দাও।
+Make room for them.
+
+27 mansur gap=3.6
+হুম, আমি কিছু বলব না। এটাই রেখে দাও।
+Hm. I’m not going to say anything. Keep that one.
+
+28 tithi gap=.8
+ভাই, ভালো হয়েছে?
+Bhai, was it good?
+
+29 mansur gap=.8
+ভালো হলে হাততালি আসে। ঠিক হলে সবাই একটু চুপ থাকে। এখন চুপ ছিল।
+When it’s good, people clap. When it’s right, they go quiet for a moment. They were quiet.
+
+30 fahim gap=1.1
+ভাই, তাহলে চা?
+So, bhai. Tea?
+* laugh .05 1.6
+
+31 mansur
+চা পরে। আরেকবার, এবার মাইক ছাড়া।
+Tea later. Once more, this time without the microphone.
+
+32 tithi
+মাইক ছাড়া শেষ সারি শুনবে?
+Will the last row hear us without it?
+
+33 mansur gap=.5
+শেষ সারি কান পাতবে। ওটাই তো চাই।
+The last row will lean in. That’s exactly what I want.
+* applause .4 3.6

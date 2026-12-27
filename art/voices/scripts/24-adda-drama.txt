@@ -1,0 +1,80 @@
+# adda-drama
+kind adda
+bn সন্ধ্যায় নাটক
+en The play tonight
+
+01 mouri
+আজকে সন্ধ্যায় নাটক আছে। যাবি?
+There’s a play tonight. Are you coming?
+
+02 bappi
+কয় ঘণ্টা?
+How long is it?
+
+03 mouri
+দেড়।
+Hour and a half.
+
+04 bappi gap=.6
+মাঝখানে বিরতি আছে? না মানে, চায়ের জন্য।
+Is there an interval? I mean, for tea.
+
+05 saad
+তুই গতবার বিরতিতে বাইর হয়ে আর ফিরিস নাই।
+Last time you went out in the interval and never came back.
+
+06 bappi gap=.5
+ফিরছি তো। পরের দিন।
+I did come back. The next day.
+
+07 ridi
+কে কে আছে নাটকে?
+Who’s in it?
+
+08 mouri gap=.8
+আমি।
+I am.
+
+09 saad gap=.9
+তুই? তুই কবে থেকে?
+You? Since when?
+
+10 mouri
+তিন মাস। তোদের বলি নাই, কারণ তোরা আসবি, সামনে বসবি, আর হাসবি।
+Three months. I didn’t tell you, because you’d come, sit in front, and laugh.
+
+11 ridi gap=.4
+হাসব না! কী চরিত্র?
+We won’t laugh! What’s your part?
+
+12 mouri gap=.9
+একটা গাছ।
+A tree.
+
+13 bappi gap=1.2
+গাছের সংলাপ আছে?
+Does the tree have lines?
+
+14 mouri
+একটা। শেষ দৃশ্যে। ওইটার জন্যই তো আসবি।
+One. In the last scene. That’s the one you’re coming for.
+
+15 saad gap=.5
+কী সংলাপ?
+What does it say?
+
+16 mouri
+বলব না। টিকিট লাগে না, আসলে শুনবি।
+Not telling. There’s no ticket, just come and hear it.
+
+17 bappi gap=.7
+আচ্ছা, যাব। দূরে বসব। গাছ দূর থেকেই ভালো দেখায়।
+All right, I’ll come. I’ll sit far back. Trees look best from a distance.
+
+18 ridi gap=.5
+আমি সামনে বসব। গাছের ছবি তুলব।
+I’m sitting in front. I’ll take pictures of the tree.
+
+19 mouri gap=.5
+তুললে পাতা দিয়ে মুখ ঢাকব।
+Then I’ll hide behind my leaves.

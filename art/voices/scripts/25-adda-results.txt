@@ -1,0 +1,80 @@
+# adda-results
+kind adda
+bn রেজাল্ট দিছে
+en The results are out
+
+01 saad
+রেজাল্ট দিছে।
+The results are out.
+
+02 ridi gap=.6
+জানি।
+I know.
+
+03 mouri
+দেখছিস?
+Did you look?
+
+04 ridi gap=.6
+না। ফোনটা ব্যাগে রাখছি। ব্যাগটা চেয়ারের নিচে।
+No. The phone’s in my bag. The bag’s under the chair.
+
+05 saad
+আমি দেখে দেই?
+Shall I look for you?
+
+06 ridi
+দেখবি, কিন্তু বলবি না। মুখ দেখেই বুঝব।
+Look, but don’t say anything. I’ll know from your face.
+
+07 saad gap=1.6
+আচ্ছা। দেখলাম।
+Okay. I’ve seen it.
+
+08 mouri gap=.7
+সাদ, তোর মুখ এমন কেন?
+Saad, why’s your face like that?
+
+09 saad gap=.3
+আমার মুখ এমনই!
+My face is always like this!
+
+10 ridi gap=.6
+বল, এখন বল।
+Say it. Say it now.
+
+11 saad gap=.7
+পাস। একটা বিষয়ে আবার বসতে হবে। পরিসংখ্যান।
+You passed. There’s one you have to sit again. Statistics.
+
+12 ridi gap=.8
+একটা? শুধু একটা?
+One? Only one?
+
+13 mouri
+আমারও গত বছর একটা ছিল। ওই একই।
+I had one last year. The same one.
+
+14 ridi gap=.4
+তুই তো বলিস নাই!
+You never said!
+
+15 mouri gap=.6
+তখন কেউ জিজ্ঞেস করে নাই। আজকে তুই জিজ্ঞেস করলি।
+Nobody asked me then. Today you did.
+
+16 saad
+নোট আছে?
+Do you still have the notes?
+
+17 mouri
+আছে। সাথে আমিও আছি। শুক্রবার সকালে, এইখানে।
+I do. And you’ve got me as well. Friday morning, right here.
+
+18 ridi gap=.9
+চায়ের দাম কে দিবে?
+Who’s paying for the tea?
+
+19 saad gap=.6
+যে পাস করছে। মানে, তিনজনই।
+Whoever passed. So, all three of us.

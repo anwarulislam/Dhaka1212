@@ -40,7 +40,8 @@ export const captionBusy=()=>typeof document!=='undefined'&&!!document.querySele
 
 export function createLineVoice(g,folder){
   const {mixer}=g
-  let media,graph,line=null,at=null,since=0,length=0,sound=false,waiting=[],clear=false
+  let media,graph,line=null,at=null,since=0,length=0,sound=false,waiting=[],clear=false,late=0
+  const heardBy=()=>{const o=g.settings||{};return !!mixer?.ctx&&!o.mute&&o.voices>0&&o.volume>0}
   function build(){
     const ctx=mixer?.ctx
     if(graph||!ctx||typeof Audio==='undefined')return
@@ -58,7 +59,8 @@ export function createLineVoice(g,folder){
     return max(0,1-d/(at.reach||15))**1.6
   }
   const show={
-    quiet:1,hush:1,
+    // The street steps back a little while somebody near is speaking.
+    owner:g,quiet:1,get hush(){return line&&sound&&clear?.5:1},
     mix(opts,enabled){
       fade()
       if(!graph)return
@@ -70,7 +72,7 @@ export function createLineVoice(g,folder){
   }
   mixer?.shows?.add(show)
   function begin(next){
-    line=next.line;at=next.at;since=0;clear=false;length=line.seconds||reading(line)
+    line=next.line;at=next.at;since=0;late=0;clear=false;length=max(line.seconds||0,line.seconds&&heardBy()?0:reading(line))
     build()
     sound=!!graph&&!!line.seconds&&!line.silent
     if(sound)media.src=assetUrl(folder+line.id+'.mp3')
@@ -88,7 +90,8 @@ export function createLineVoice(g,folder){
         if(waiting.length)begin(waiting.shift())
         return
       }
-      since+=dt
+      // A file that is still loading does not eat up the line, for two seconds at most.
+      if(!(sound&&media.readyState<3&&!media.error&&(late+=dt)<2))since+=dt
       const near=level()
       // Off when nobody could hear it, or when it has been said.
       if(since>length+.25||near<=0&&since>.4){
