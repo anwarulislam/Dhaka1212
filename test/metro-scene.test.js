@@ -65,6 +65,27 @@ test('stations are built near the player, get their hall inside, and are dropped
   }
 })
 
+test('somebody who travels on while a hall is being built leaves nothing behind and stops nothing',t=>{
+  paper(t)
+  const {scene,g,run}=street(byId('shahbag').at),home={...g.pos}
+  const halls=()=>scene.children.filter(o=>o.name==='metro-station').flatMap(o=>o.children.filter(c=>c.isGroup))
+  run(2);assert.equal(halls().length,1)
+  // One small step of building per frame, until the hall has been begun.
+  const place=new Scene(),slow=createMetro(place,null),station=()=>place.children.find(o=>o.name==='metro-station')
+  let n=0
+  while(!station()&&n++<9000){slow(1/30,g);work(0,0)}
+  for(let i=0;i<4;i++){slow(1/30,g);work(0,0)}
+  assert.ok(station()&&!station().children.some(c=>c.isGroup),'the building stands, its hall is not ready')
+  // Off to a place without a metro. The hall is finished all the same.
+  Object.assign(g.pos,{x:9000,z:9000})
+  for(let i=0;i<30;i++){slow(1/30,g);work(1e3,1e3)}
+  assert.equal(station(),undefined);assert.equal(waiting(),0)
+  // Back again, everything is made anew.
+  Object.assign(g.pos,home);for(let i=0;i<30;i++){slow(1/30,g);work(1e3,1e3)}
+  assert.ok(station().children.some(c=>c.isGroup),'hall')
+  Object.assign(g.pos,{x:9000,z:9000});slow(1/30,g)
+})
+
 test('the shared meshes hold every train that can be in sight at once, anywhere and at any moment',()=>{
   let cars=0,ends=0;const clock={ordinal:wednesday,minute:720}
   for(let t=0;t<interval;t+=1.5){

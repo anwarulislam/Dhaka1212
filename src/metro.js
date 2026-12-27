@@ -193,8 +193,11 @@ export function createMetro(scene,texture){
     h.release=grounds?.register(solids(s,free),[])
   }
   function* furnish(h,quality){
-    const kit=yield* stationHall(h.plan,h.station.level,quality==='Performance')
-    const hall=yield* groupOf(kit,h.sheet,indoors,false)
+    const {group,sheet}=h,kit=yield* stationHall(h.plan,h.station.level,quality==='Performance')
+    const hall=yield* groupOf(kit,sheet,indoors,false)
+    // Somebody may travel on while the hall is being built, and the station
+    // around it is gone by the time it is ready.
+    if(!group||h.group!==group){strip(hall);return}
     h.flaps=flaps(h);hall.add(h.flaps)
     h.hall=hall;h.group.add(hall)
   }
