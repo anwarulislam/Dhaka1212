@@ -55,6 +55,8 @@ Visit Chawk Bazar during Ramadan or start **Iftar rush** for the decorated lane.
 | Gulshan 2 | Take the stairs to the lounge in the fictional Lake & Sky complex. | [Gulshan 2 skyline](https://commons.wikimedia.org/wiki/File:Gulshan_2_skyline.jpg) |
 | Banani Road 11 · Chondro Café | Find the lift behind the ground-floor café. Serve guests at the rooftop social or stop for fuchka. | Fictional venue on [Banani Road 11](https://www.openstreetmap.org/search?query=Road%2011%20Banani%20Dhaka). |
 | Sher-e-Bangla National Cricket Stadium | Follow the players’ tunnel onto the pitch in Mirpur. Try **Match day** for a trip to BUBT. | [Stadium photograph](https://commons.wikimedia.org/wiki/File:Sher-e-Bangla_Cricket_Stadium_001.jpg) |
+| Novo Theatre, Bijoy Sarani | Buy a ticket at the window beside the gate, climb the steps to the blue dome and take a seat for a minute of tonight’s stars. Closed on Wednesdays. | [Front of the planetarium](https://commons.wikimedia.org/wiki/File:Panorama_of_Bangabandhu_Sheikh_Mujibur_Rahman_Novo_Theatre_(02).jpg) |
+| Bangladesh Military Museum | Cross the bridge to the plaza, the glass dome in the pond and the round lake. A ramp leads up to the tanks. The galleries stay closed in the game. | [Front of the museum](https://commons.wikimedia.org/wiki/File:Outside_the_Military_Museum.jpg) |
 
 ## Private universities
 

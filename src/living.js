@@ -25,6 +25,8 @@ import {createTsc} from './tsc.js'
 import {createMarch} from './march.js'
 import {createElection} from './election.js'
 import {createBijoySarani} from './bijoy-sarani.js'
+import {createNovotheatre} from './novotheatre.js'
+import {createMilitaryMuseum} from './military-museum.js'
 import {createPierArt} from './pier-art.js'
 import {createCampusSouth} from './campus-south.js'
 import {createCampusWest} from './campus-west.js'
@@ -35,6 +37,8 @@ import {createUttaraNikunja} from './uttara-nikunja.js'
 import {createArrivals} from './airport-arrivals.js'
 
 const makers={campus:createCampus,tsc:createTsc,march:createMarch,election:createElection,bijoySarani:createBijoySarani,
+  // The museum asks the planetarium for its visitors and its voice.
+  novotheatre:createNovotheatre,militaryMuseum:createMilitaryMuseum,
   pierArt:createPierArt,campusSouth:createCampusSouth,campusWest:createCampusWest,july:createJulyMuseum,oldLanes:createOldLanes,gulshanBanani:createGulshanBanani,
   uttaraNikunja:createUttaraNikunja,arrivals:createArrivals}
 

@@ -104,6 +104,7 @@ export const searchKinds={
   metro:['Metro station','মেট্রো স্টেশন','MRT Line 6','MRT 6','মেট্রোরেল']
 }
 const aliases={
+  novotheatre:['Novotheatre','Planetarium','Dhaka Planetarium','Bhasani Novo Theatre','নভো থিয়েটার','প্ল্যানেটেরিয়াম'],'military-museum':['Bangladesh Military Museum','Shamorik Jadughor','বাংলাদেশ সামরিক জাদুঘর','Army Museum','আর্মি মিউজিয়াম'],
   nsu:['নর্থ সাউথ ইউনিভার্সিটি','এনএসইউ','North South','North South University Bashundhara'],
   brac:['BRACU','ব্র্যাক ইউনিভার্সিটি'],tsc:['টিএসসি','Teacher Student Centre'],
   airport:['HSIA','Hazrat Shahjalal International Airport','Dhaka Airport','DAC'],

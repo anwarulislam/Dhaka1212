@@ -749,3 +749,38 @@ export const gulshan=async({check,pass,press,open,put,at,row,shut,prompt})=>{
   at(17.4);await stand('banani-lake',lake.tea[0],lake.tea[1]-1.8,{seconds:9});check('Walkers at the lake',part.place?.id==='banani-lake'&&part.place.size>5,part.place?.size+' people');await picture('lake')
   await put(-428,3112,{seconds:4});check('Far away nobody is kept',!part.place)
 }
+
+// The two houses at Bijoy Sarani: a ticket, the steps, a seat and the whole
+// show, out again; the museum's plaza, map, ramp and ring; closing time.
+export const stars=async({check,pass,press,open,along,put,at,shut,prompt})=>{
+  const P=await import('/src/novotheatre-plan.js'),M=await import('/src/military-museum-plan.js')
+  const S=(u,v)=>P.ground.to(u,v),H=(a,c)=>P.house.to(a,c),L=(u,v)=>M.toWorld(u,v),ring=(r,a)=>M.toWorld(...M.around(r,a*Math.PI/180))
+  const wing=(...a)=>H(...P.wingAt(-1,...a)),turn=(r,a)=>H(r*Math.sin(a),r*Math.cos(a)),near=p=>Math.hypot(g.pos.x-p[0],g.pos.z-p[1])<1
+  g.settings.weather='Daylight';g.settings.festival='None'
+  // An ordinary Thursday or later: the planetarium rests on Wednesdays.
+  for(let i=0;i<7;i++){at(14.16);if(![3,5].includes((g.clock.ordinal+4)%7)&&!g.clock.eid)break}
+  g.cash=500;await put(...S(-6,67.4),{seconds:12});check('The planetarium wakes up',await pass(40,()=>g.novotheatre.ready),g.clock.label+', '+g.novotheatre.people?.size+' visitors');await picture('gate')
+  await along([S(-24,66.9),S(-31.6,60.4),S(-54.6,58.6)],{near:.5});check('The counter sells tickets',/ticket/i.test(prompt()),prompt())
+  press('KeyE');check('The window opens',!!open());await picture('counter')
+  ;[...document.querySelectorAll('#panel button')].find(b=>/আজকের টিকিট/.test(b.innerText))?.click();await pass(.6)
+  check('One ticket, paid once',g.cash===400&&!!g.novotheatre.ticket(),'৳'+(500-g.cash));if(open())await shut()
+  let lost=await along([S(-31.6,60.4),S(...P.gateAt(0,3)),S(...P.gateAt(0,-3)),S(-31,41.5),turn(39.6,-.56),turn(30,-.5),wing(3.9,2.7),wing(3.4,-4.6),wing(3.4,-9),H(-25.6,4.2),H(-24,-3),H(-19,-2.6),H(-14.2,-2)],{near:.6,limit:60})
+  check('Up the steps and into the hall',!lost&&g.pos.y>2,g.pos.y.toFixed(1)+' m up')
+  lost=await along([H(-13,6.6),H(0,5.9),H(0,.9)],{near:.5});check('A free chair',!lost&&/sit/i.test(prompt()),prompt());await picture('hall')
+  press('KeyE');check('Seated',!!g.seat);check('The show begins',await pass(60,()=>g.novotheatre.show.running),g.clock.label)
+  const heard=new Set();let best=0
+  check('and ends by itself',await pass(110,()=>{const c=document.querySelector('.voice-cue:not([hidden])')?.innerText;if(c)heard.add(c);if(!best&&g.novotheatre.show.t>26)best=1;return !g.novotheatre.show.running}),heard.size+' captions')
+  check('with something said',heard.size>4);if(g.seat)press('KeyE');await pass(1);check('Standing again',!g.seat)
+  lost=await along([H(0,5.9),H(-13,6.6),H(-14.2,-2),H(-20.4,-2.8),H(-24,-3),H(-25.6,4.2),wing(3.4,-9),wing(3.4,-4.6),wing(3.9,2.7),turn(30,-.5)],{near:.6,limit:60});check('Out into the daylight',!lost)
+
+  // The museum: the bridge, the plaza, the map and the tanks
+  await put(...L(26,76.2),{seconds:10});check('The museum wakes up',await pass(40,()=>g.militaryMuseum.ready),g.clock.label)
+  const [du,dv]=M.face(M.entrance.t,-M.recess)
+  lost=await along([L(28.1,66),L(28.1,55.4),L(25,41),L(23,21),L(du,dv+1.4)],{near:.6,limit:60});check('Over the bridge to the door',!lost,prompt());await picture('museum')
+  press('KeyE');await pass(1);if(open())await shut()
+  await along([L(23,21),L(15,54.4)],{near:.5});press('KeyE');await pass(.4);check('The map of the grounds',!!open());await picture('map');if(open())await shut()
+  const arc=(r,a,b,n)=>Array.from({length:n+1},(_,i)=>ring(r,a+(b-a)*i/n))
+  lost=await along([L(23,21),L(15,2),L(-7,1.4),...arc(47,31.5,90,14),ring(44.4,92),...arc(37.8,95,131,5)],{near:.7,limit:60});check('Up the ramp to the tanks',!lost&&g.pos.y>1,g.pos.y.toFixed(1)+' m up');await picture('ring')
+  at(18.4);await put(...L(25,41),{seconds:4});check('Led to the gate at closing time',await pass(90,()=>!near(L(25,41))),g.pos.toArray().map(Math.round).join())
+  await put(-428,3112,{seconds:4});check('Far away nobody is kept',!g.novotheatre.people?.size,''+(g.novotheatre.people?.size||0))
+}
