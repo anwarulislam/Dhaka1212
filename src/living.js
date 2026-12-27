@@ -22,6 +22,7 @@ import {createTsc} from './tsc.js'
 import {createMarch} from './march.js'
 import {createElection} from './election.js'
 import {createBijoySarani} from './bijoy-sarani.js'
+import {createPierArt} from './pier-art.js'
 import {createJulyMuseum} from './july-museum.js'
 import {createOldLanes} from './old-lanes.js'
 import {createGulshanBanani} from './gulshan-banani.js'
@@ -29,7 +30,7 @@ import {createUttaraNikunja} from './uttara-nikunja.js'
 import {createArrivals} from './airport-arrivals.js'
 
 const makers={tsc:createTsc,march:createMarch,election:createElection,bijoySarani:createBijoySarani,
-  july:createJulyMuseum,oldLanes:createOldLanes,gulshanBanani:createGulshanBanani,
+  pierArt:createPierArt,july:createJulyMuseum,oldLanes:createOldLanes,gulshanBanani:createGulshanBanani,
   uttaraNikunja:createUttaraNikunja,arrivals:createArrivals}
 
 export function createLiving(g,scene,cam,panel=()=>{}){
