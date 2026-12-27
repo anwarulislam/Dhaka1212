@@ -19,20 +19,28 @@ export function reserved(x,z,r=0){
 }
 
 const sides=[-1,1]
+// Terminals 1 and 2 stand across the far end of the strip, between 643 and
+// 900 m. Inside their grounds nothing of the field is drawn, so no fence,
+// lamp or lane runs through the arrivals porch.
+const plot=[643,900]
+const outside=(v,r=0)=>v<plot[0]-r||v>plot[1]+r
+function ribbon(b,x,y,from,to,w,h,col,tex){
+  for(const [a,c] of [[from,Math.min(to,plot[0])],[Math.max(from,plot[1]),to]])if(c>a)b.box(x,y,(a+c)/2,w,h,c-a,col,tex)
+}
 const ink=0x193448,white=0xfdf8df,orange=0xf88833,silver=0xb5bec1,green=0x347450
 const stripe=0xffdc5e
 function lines(b){
   // The centreline, touchdown blocks and approach lighting read through
   // the haze from either direction and match the assisted landing axis.
-  b.box(0,-.053,120,103,.042,1786,0x7c8c54,'grass')
-  b.box(0,-.083,120,40,.101,1760,0x666b6c,'plain')
-  b.box(0,.019,120,36,.012,1760,0x404649,'plain')
-  for(let i=-34;i<46;i++)b.box(0,.035,i*21,.471,.013,12.89,white,'plain')
+  ribbon(b,0,-.053,-773,1013,103,.042,0x7c8c54,'grass')
+  ribbon(b,0,-.083,-760,1000,40,.101,0x666b6c,'plain')
+  ribbon(b,0,.019,-760,1000,36,.012,0x404649,'plain')
+  for(let i=-34;i<46;i++)if(outside(i*21,7))b.box(0,.035,i*21,.471,.013,12.89,white,'plain')
   for(const s of sides){
-    b.box(s*17.28,.035,120,.292,.013,1760,white,'plain')
+    ribbon(b,s*17.28,.035,-760,1000,.292,.013,white,'plain')
     for(let i=-36;i<48;i++){
       const z=i*21
-      if(z===(s===1?609:42))continue
+      if(z===(s===1?609:42)||!outside(z,1))continue
       b.box(s*18.94,.023,z,.351,.192,.351,ink,'metal')
       b.box(s*18.94,.213,z,.274,.132,.274,Math.abs(i-5)>34?orange:0xdbf8ff,'light')
       if(i%2===0)b.box(s*.484,.046,z,.118,.056,.283,0xfff7c9,'light')
@@ -40,8 +48,8 @@ function lines(b){
     for(const end of sides){
       const z=120+end*843
       for(let j=0;j<6;j++)b.box(s*(2.85+2.43*j),.042,z,1.243,.013,27,white,'plain')
-      b.box(s*9.076,.037,z-end*133,5.422,.016,32.5,white,'plain')
-      for(let i=0;i<4;i++)for(let j=0;j<3;j++)b.box(s*(6.67+2.23*j),.037,z-end*(62+i*94),1.47,.015,21.58,white,'plain')
+      if(outside(z-end*133,17))b.box(s*9.076,.037,z-end*133,5.422,.016,32.5,white,'plain')
+      for(let i=0;i<4;i++)for(let j=0;j<3;j++)if(outside(z-end*(62+i*94),11))b.box(s*(6.67+2.23*j),.037,z-end*(62+i*94),1.47,.015,21.58,white,'plain')
       for(let n=0;n<7;n++)b.box(s*(1+n*2.55),.021,z+end*19,.269,.097,.43,0x64f49c,'light')
     }
   }
@@ -130,14 +138,13 @@ function serviceLane(b){
   for(const s of sides){
     const road=s*37
     for(const [a,c] of s===-1?[[-723,-25],[116,934]]:[[-723,538],[683,934]]){
-      const z=(a+c)/2
-      b.box(road,-.004,z,6.94,.028,c-a,0x787971,'plain')
-      for(const k of sides)b.box(road+k*3.14,.026,z,.093,.013,c-a,stripe,'plain')
-      for(let j=a+8;j<c-3;j+=16)b.box(road,.026,j,.189,.016,5.61,white,'plain')
+      ribbon(b,road,-.004,a,c,6.94,.028,0x787971,'plain')
+      for(const k of sides)ribbon(b,road+k*3.14,.026,a,c,.093,.013,stripe,'plain')
+      for(let j=a+8;j<c-3;j+=16)if(outside(j,3))b.box(road,.026,j,.189,.016,5.61,white,'plain')
     }
     for(let i=-45;i<=59;i++){
       const z=i*15.8
-      if(s===1&&Math.abs(z-610)<105||s===-1&&Math.abs(z-53)<113)continue
+      if(s===1&&Math.abs(z-610)<105||s===-1&&Math.abs(z-53)<113||!outside(z,3))continue
       const x=s*(48.74+1.249*Math.cos(i*1.28))
       const h=4.93+Math.sin(i*1.66+s)*1.32+Math.sin(i*.43)*1.68
       const tint=[0x506c36,0x668039,0x567934,0x76934f][Math.abs(i)%4]
@@ -156,8 +163,8 @@ function serviceLane(b){
   }
   // Shallow contrast marks under the touchdown paths. No new texture loads.
   for(const k of sides)for(const s of sides)for(let i=0;i<45;i++){
-    const x=s*(2.241+1.218*Math.cos(i*2.93))
-    b.box(x,.043,120+k*(521+Math.sin(i*.517)*77),.065+i*.004,.004,5.51+i*.78,0x30363a,'plain')
+    const x=s*(2.241+1.218*Math.cos(i*2.93)),v=120+k*(521+Math.sin(i*.517)*77)
+    if(outside(v,3))b.box(x,.043,v,.065+i*.004,.004,5.51+i*.78,0x30363a,'plain')
   }
 }
 
@@ -173,9 +180,8 @@ export function runway(b){
   for(const side of sides)for(let i=-8;i<=10;i++){
     const x=side*44.8,z=88*i
     if(Math.abs(z-610)<108||Math.abs(z-40)<109)continue
-    b.box(x,0,z,.19,1.798,.19,silver,'metal')
-    b.box(x,.61,z,.102,.109,88,slate,'metal')
-    b.box(x,1.54,z,.102,.109,88,slate,'metal')
+    if(outside(z))b.box(x,0,z,.19,1.798,.19,silver,'metal')
+    for(const h of [.61,1.54])ribbon(b,x,h,z-44,z+44,.102,.109,slate,'metal')
   }
 }
 const slate=0x63747b

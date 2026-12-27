@@ -4,6 +4,8 @@
 import {ink,green,red,white,brass,cream,steel,wood,lamp,sides,paving,portal,shop} from './neighborhood-kit.js'
 import {airliner,terminalCab} from './neighborhood-transit.js'
 import {glazing} from './airport-three-hall.js'
+import {canopyGrounds} from './arrivals-canopy.js'
+import {cities,clockTime,leaving} from './arrivals-timetable.js'
 export {airportMosque} from './airport-legacy-mosque.js'
 
 // The long concourse has hundreds of windows, wheels and hubcaps. Use
@@ -117,8 +119,6 @@ function facade(b){
       board(b,54*s,y+2.68,15.303,5.69,.73,y?'বহির্গমন  /  DEPARTURES':'আগমন  /  ARRIVALS',y?green:navy)
       board(b,54*s,y+2.68,14.696,5.69,.73,'বাহির  /  EXIT   ↑',green,white,pi)
     }
-    b.person(s*52,23.1,.875*s)
-    b.person(s*55.2,17,-.29*s)
     b.person(s*51,9.7,-.62*s,5)
     b.person(s*42,17,.84*s,5)
     b.person(s*10.92,18.6,1.3*s)
@@ -296,14 +296,11 @@ function forecourt(b){
   for(let i=-17;i<=17;i++){
     b.box(i*7,0.019,38.4,3.6,.014,.113,paint)
     b.box(i*6,5.026,21.29,3.12,.014,.107,paint)
-    if(Math.abs(i*7)>5&&Math.abs(Math.abs(i*7)-54)>5)
-      b.box(i*7,.023,31.36,.078,.012,6.07,warm)
   }
+  // Numbered bays, rails and counters. Cars and people come with the
+  // arrivals of the day, see airport-arrivals.js.
+  canopyGrounds(b)
   for(const s of sides){
-    for(const x of [13,25,41,66,76,95]){
-      const col=x===13||x===41?0xdca72c:x===25?slate:white
-      terminalCab(smallDetails(b,true),x*s,30.11+(x%3)*.52,half*s+.051*(x%3),col)
-    }
     for(const x of [24,80]){
       const cx=x*s
       b.box(cx,0,48.6,28,.31,5.42,silver,'stone')
@@ -322,18 +319,10 @@ function forecourt(b){
         b.box(cx+k*1.69,8.5,48,.91,.097,.31,cold,'light')
       }
     }
-    for(const x of [9,18,33,44,60,73,92,103]){
-      b.solid(x*s,0,27.4,.194,.94,.191,steel,'metal')
-      b.box(x*s,.73,27.4,.21,.088,.21,warm)
-      if(x%2){
-        b.box(x*s,.94,27.4,.061,2.37,.075,slate,'metal')
-        board(b,x*s,2.47,27.4,1.27,.75,'TAXI',warm,ink)
-      }
-    }
     board(b,s*54,3.23,26.29,12.67,1.103,
-      s===1?'ক্যানোপি ২   /   CANOPY 2':'ক্যানোপি ১   /   CANOPY 1',teal)
+      s===1?'ক্যানোপি ২   /   CANOPY 2':'ক্যানোপি ১   /   CANOPY 1',navy)
     for(const k of sides)b.box(s*54+k*6,4.37,26.29,.078,.25,.091,steel)
-    for(const x of [16,47,73])b.person(s*x,26.21,1.95)
+    b.person(s*3.4,26.21,1.95)
   }
 }
 
@@ -405,16 +394,18 @@ function counters(b,x,y,z,title,accent){
   })
 }
 
+// The evening flights for which families say goodbye at the doors, four on
+// each side. Painted plates know no delays, so they only give the time.
 function flightDisplay(b,x,y,z){
   b.with(x,y,z,0,()=>{
-    const routes=['MG 012   KUALA LUMPUR','RN 211   DUBAI','MM 108   KOLKATA','MG 173   MUSCAT']
+    const flights=x<0?leaving.slice(0,4):leaving.slice(4)
     b.box(0,0,0,7.39,3.08,.209,slate,'metal')
     b.sign(0,2.36,.111,7.21,.61,'প্রস্থান   /   DEPARTURES',teal,white)
-    for(const [i,label] of routes.entries()){
+    for(const [i,f] of flights.entries()){
       const ty=1.804-i*.549
       const bg=i%2?navy:0x233846
-      b.sign(-1.262,ty,.111,4.703,.535,label,bg,paint)
-      b.sign(2.348,ty,.111,2.469,.535,i===1?'BOARDING':'ON TIME',bg,i===1?warm:0x8be6b8)
+      b.sign(-1.262,ty,.111,4.703,.535,f.no+'   '+cities[f.city][0].toUpperCase(),bg,paint)
+      b.sign(2.348,ty,.111,2.469,.535,clockTime(f.at),bg,warm)
     }
     for(const k of sides)b.box(3.17*k,3.08,0,.066,.463,.061,chrome)
   })
@@ -460,14 +451,12 @@ function concourse(b){
     b.box(4.78*s,3.748,7.5,.066,.866,.065,steel,'metal')
     for(const x of [2.88,6.18,9.3]){
       b.person(x*s,21.11+Math.cos(x)*.69,1.49*s)
-      b.person((x+54)*s,20.78+Math.cos(x)*.718,2.14*s)
     }
     b.person(s*5.42,8.31,.682)
     b.person(s*7.31,-2.451,2.25*s)
     b.person(s*11.98,-5.992,.211*s)
     b.person(2.973*s,-9.04,.385*s)
     b.person(15*s,3.5,1.41*s)
-    b.person(55.641*s,2.4,1.798*s)
     b.person(70.38*s,-3.65,.104*s)
     b.person(41.2*s,-14.72,.378*s,5)
     b.person(61.7*s,-2.8,-.413*s,5)
@@ -481,7 +470,6 @@ function concourse(b){
     flightDisplay(b,16*s,7.46,2)
     flightDisplay(b,69*s,7.46,-12)
     board(b,32*s,3.04,14.27,7.82,1.02,'বহির্গমন  /  DEPARTURES  ↑',teal)
-    board(b,32*s,3.047,15.313,7.82,1.02,s>0?'বহির্গমন   ↑   ENTRY  →':'←  ENTRY   ↑   বহির্গমন',teal)
     for(const k of sides){
       const x=32*s+k*3.32
       b.box(x,4.07,14.26,.066,.52,.072,steel)
@@ -496,8 +484,8 @@ function concourse(b){
       seats(b,s*x,0,4)
       seats(b,s*x,5,-16,pi)
     }
-    // Stainless arrivals barriers with three slots for the hand carts.
-    for(const x of [10,44,64]){
+    // Barriers at the ticket hall. The arrivals have their own rail.
+    for(const x of [10]){
       b.solid(x*s,.137,22.8,7.45,.092,.075,steel,'metal')
       b.box(x*s,.956,22.8,7.45,.068,.078,chrome,'metal')
       b.block(x*s,0,22.8,7.45,1.011,.1)
@@ -522,7 +510,7 @@ function concourse(b){
       }
     }
     shop(b,s*14,-10,0,0,s>0?'চা ও নাশতা':'সিম কার্ড',s>0?green:navy,s>0?'food':'tech')
-    for(const x of [8,42,58,76]){
+    for(const x of [8,84]){
       trolley(b,s*x,17.87,-.59*s,x===8?navy:wood)
       trolley(b,s*x+.61,18.43,-.59*s)
       trolley(b,s*x+1.24,19.02,-.59*s)

@@ -15,6 +15,7 @@ Choose **Explore Dhaka** in the Web or Electron game. **M** opens the map. Look 
 | Place | What to try |
 | --- | --- |
 | Terminal 1 and Terminal 2 | Use the separate Canopy 1 and Canopy 2 entrances. Walk between them through the shared hall. Take either staircase to departures. |
+| Arrivals canopies | Stand at the rail at Canopy 1 or 2 around 21:00 and watch families meet. Read the board, ask at the information desk, help with a heavy trolley, or park in a bay and hold up a name board. Terminal 3 has two arrivals a day, at 18:05 and 18:35. |
 | Airport mosque | Explore the prayer hall and upper gallery. Press E near the centre of the hall to rest for ten in-game minutes. |
 | Flyover | From an airport stop, choose **G → Transport → Drive the Terminal 3 flyover**. Follow the rising road in the loaner sedan. Brake with Space, exit with F and cross the signed footbridge into the upper hall. |
 | Ticket counters | A flight to Cox’s Bazar costs ৳380. The long-distance train from Kamalapur costs ৳165. Press R in Cox’s Bazar to return. |

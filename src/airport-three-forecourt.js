@@ -156,6 +156,23 @@ function trolley(b,x,z){
     suitcase(b,0,.239,.064,x<0?navy:red)
   })
 }
+// What is open here and what is not. In part since 16 December 2026, with two
+// arrivals and two departures a day; all other flights still use Terminals 1
+// and 2. Sources are in the project notes. The kit paints every label on a cell
+// of 4.57 to 1, so a long line is split over plates of that shape: the letters
+// then keep their own width.
+const rows=[[2.14,.56,2.45,yellow,ink,['টার্মিনাল ৩ আংশিক চালু\nTerminal 3 is open in part']],
+  [1.66,.4,1.56,navy,white,['১৬ ডিসেম্বর ২০২৬ থেকে\nSince 16 December 2026','দিনে দুটি আগমন\nTwo arrivals a day','দিনে দুটি বহির্গমন\nTwo departures a day']],
+  [1.1,.48,1.95,white,navy,['অন্য সব ফ্লাইট\nAll other flights','টার্মিনাল ১ ও ২\nTerminals 1 and 2']]]
+function notice(b,x){
+  b.with(x,0,38.24,0,()=>{
+    b.box(0,1.02,0,5,1.78,.09,ink,'metal')
+    for(const [y,h,w,bg,fg,plates] of rows){
+      b.sign(0,y,.05,4.8,h,' ',bg,fg)
+      for(const [i,text] of plates.entries())b.sign((i-(plates.length-1)/2)*(w+.04),y+(h-w/4.57)/2,.058,w,w/4.57,text,bg,fg)
+    }
+  })
+}
 export function forecourt(b){
   b.box(0,-.238,30.5,379.97,.272,128.99,0xc4c2c2,'stone')
   b.box(0,.037,62.08,379.96,.036,25.92,road,'plain')
@@ -211,6 +228,7 @@ export function forecourt(b){
     b.person(23.18*s,43,-.62)
   }
   if(b.distant)return
+  for(const x of [-17,-64])notice(b,x)
   flag(b,-13.37,47.371)
   flag(b,10.38,47.371)
   shuttle(b,-15.36,51.55)

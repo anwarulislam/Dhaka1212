@@ -3,6 +3,8 @@ import {canopy} from './airport-three-canopy.js'
 import {concourse,deck,steps,baggage,panel,glazing} from './airport-three-hall.js'
 import {apron} from './airport-three-apron.js'
 import {forecourt} from './airport-three-forecourt.js'
+import {thirdGrounds} from './arrivals-canopy.js'
+import {doors,third as arrivals} from './arrivals-plan.js'
 
 const ivory=0xe9e9e3,slate=0x344858,metal=0x98a5af,navy=0x123149,gold=0xffde7e
 const sides=[-1,1],gates=[-80,-48,0,48,80]
@@ -127,7 +129,7 @@ export function animateTerminalThree(chunk,x,z,time,g,a,dt){
   baggage(chunk,time)
   for(const p of gates){
     const dist=Math.max(Math.abs(x-p)-3,Math.abs(z-38))
-    const open=Math.max(0,Math.min(1,(7-dist)*.26))
+    const open=Math.max(0,Math.min(1,(7-(p===arrivals.u?Math.min(dist,doors.third):dist))*.26))
     for(const s of sides)chunk.move('dac-door'+p+'/'+s,s*3.53*open,0,0)
   }
   if(g?.type==='foot'&&dt>0&&z>4&&z<16&&Math.abs(x)>.46&&Math.abs(x)<3.56&&
@@ -141,6 +143,7 @@ export function animateTerminalThree(chunk,x,z,time,g,a,dt){
 }
 
 export function terminalThree(b){
+  b.with(0,.08,arrivals.shift,0,()=>thirdGrounds(b))
   b.with(0,-1.48,0,0,()=>rooftop(b))
   canopy(b,12,5,20,18,51,19.52)
   front(b)
