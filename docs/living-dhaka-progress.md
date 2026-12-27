@@ -48,6 +48,9 @@ One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, lan
 
 | Check | Result |
 | --- | --- |
+| Clean copy of `5d4fb17` and `e1dcaed` (auditorium with hall model, eight programmes, voices of hall, march and election) | 1,366 and 1,415 tests, all pass |
+| Fourteen older browser checks on `e1dcaed` | Pass: NSU tour, driving, route guidance, first invitation, three shops, five phone games, Lane 12, airport with train and flyover, repair service, river trip, fare walk (second run, in the first the script's own driving cost money). `takeover`, `branches` and the bazaar part of `explore` stop at the same step in the starting build: the scripts are older than the game |
+| 57 pairs of pictures from fixed cameras, start and now | Taken on High in `tmp/living-dhaka/pairs/`, with day, night and rain at TSC |
 | Loading on approach (`f6c85e4`): code at the start, gzip | 2.00 MB in the starting commit, 3.07 MB before, about 2.20 MB now. The site plans stay in the start package, because the ground needs them at once |
 | All 17 walks in the browser with loading on approach, High, 02:00 to 02:15 | All good: `approach`, `west`, `south`, `stars`, `gulshan`, `lanes`, `campus`, `airport`, `uttara`, `bijoy`, `museum`, `parliament`, `change`, `metro`, `tsc`, `march`, `election` |
 | Phone-sized touch screen, Performance: `approach`, `campus`, `west`, `south`, `stars`, `change` | All good |

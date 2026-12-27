@@ -62,14 +62,14 @@ async function conversation(){
   await walkToSakib()
   await control('e')
   await visible('.conversation h2','Sakib')
-  await visible('.voice-cue','কী খবর?')
-  await p.locator('.voice-cue').waitFor({state:'hidden'})
+  await visible('.voice-cue:not(.living-cue)','কী খবর?')
+  await p.locator('.voice-cue:not(.living-cue)').waitFor({state:'hidden'})
   await option('tea')
-  await visible('.voice-cue','চলুন, চা খেতে খেতে গল্প করি।')
+  await visible('.voice-cue:not(.living-cue)','চলুন, চা খেতে খেতে গল্প করি।')
   await visible('.conversation output','চা')
   assert.equal(taka(await p.innerText('.conversation .date b')),before-15)
   await shot('tea')
-  await p.locator('.voice-cue').waitFor({state:'hidden'})
+  await p.locator('.voice-cue:not(.living-cue)').waitFor({state:'hidden'})
   if(!mac)for(const name of ['student-0','student']){
     assert.ok(recordings.has(name),'Expected a successful audio response for '+name)
   }
