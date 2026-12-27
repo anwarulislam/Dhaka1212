@@ -2,7 +2,7 @@
 // at its way in. The house itself is drawn by military-museum.js. Everything
 // is in metres of the lot, `u` to the west and `v` to the avenue.
 import {arc,face,front2,recess,pillars,bowl,bastion,upper,pond,seatWall,beds,mural,soldiers,promenade,ring,around,ramp,rampAt,relics,
-  trench,bridge,kiosk,sign,board,barrier,walls,low,hedges,yardGate,bollards,woods} from './military-museum-plan.js'
+  trench,bridge,kiosk,sign,board,barrier,walls,laneGate,low,hedges,yardGate,bollards,woods} from './military-museum-plan.js'
 
 const {PI,abs,atan2,hypot,max,round,tan}=Math,deg=PI/180
 // A thin block along the line from p to q.
@@ -49,6 +49,7 @@ function round_(b){
 }
 function outside(b){
   for(const line of walls)path(b,line,0,2.2,.3)
+  b.block(laneGate.u,0,laneGate.v,laneGate.w,2.2,.3)
   for(const line of low)path(b,line,0,1.1,.3)
   for(const line of hedges)path(b,line,0,1.2,.9)
   b.block(yardGate.u,0,yardGate.v,.2,1.2,yardGate.w+.4)

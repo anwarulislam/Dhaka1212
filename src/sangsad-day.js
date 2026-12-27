@@ -21,7 +21,9 @@ const walks=[[-92,-28,62,4],[58,84,30,-13],[-150,-100,-48,-120]]
 // Every bench: where it stands, and how far before it one gets up again.
 const seats=[...benches.at.map(u=>[u,front(u)+benches.out,.75]),...lakeBenches.at.map(u=>[u,lakeBenches.v,-.75])]
 const east=gates[1],visit='sangsad-tour',quiet=['KeyJ','KeyX','KeyZ','KeyY','KeyH']
-export const hours={from:600,to:960,end:1020}
+// The guide needs close to five hours of the game's clock to the doors and back.
+// The last group leaves at noon, so that everybody is out before the end.
+export const hours={from:600,to:720,end:1020}
 // What is sold on the pavement towards evening. Performance has the first one.
 export const vendors=[
   {id:'badam',u:-20,from:930,to:1290,price:20,heal:4,bn:'গরম বাদাম',en:'Warm peanuts',who:'Peanut seller',look:[3,0x8d7f63,0]},
@@ -64,7 +66,7 @@ export function createSangsadDay(g){
   const voice=createLineVoice(g,'audio/civic/')
   const parties=walks.map(()=>({stop:0,leave:0}))
   let node=null,crowd=null,stalls=[],lone=[],plan='',made=0,beat=0,age=0,leaf=0,shown=-1,chunk=null
-  let card=null,warned=false,seat=null,note=-9
+  let card=null,warned=false,seat=null,note=-9,late=0,seen=null
   site.prepare=c=>{chunk=c;shown=-1}
   // The people here have bodies and habits of their own.
   const hosts=sites.map(a=>g.landmarks.byId.get(a.id)?.host)
@@ -216,7 +218,7 @@ export function createSangsadDay(g){
     }
     const state=deskOpen(g.clock)
     return {title:'জাতীয় সংসদ ভবন',caption:'Manik Mia Avenue',area:'দর্শনার্থী শাখা · Visitors’ desk',cash:false,kind:'civic',
-      note:state==='open'?'Groups leave until 16:00':'Sunday to Thursday, 10:00–16:00',
+      note:state==='open'?'Last group at 12:00, back before 17:00':'Sunday to Thursday, 10:00–12:00',
       rows:[pass()?{id:'pass',label:'আপনার নাম লেখা আছে',description:'Your name is on today’s list. The east gate opens for you',tag:'✓',disabled:true}:
         {id:'join',label:'দলের সঙ্গে ঘুরে দেখা',description:state==='open'?'Join a group. The lawn, South Plaza and the bridge as far as the closed doors':'No group now',tag:'Free',disabled:state!=='open'},
         ...cards.map(c=>({id:c.id,label:c.bn,description:c.en,tag:'›'}))],
@@ -255,6 +257,17 @@ export function createSangsadDay(g){
     if(typeof matchMedia==='undefined'||!matchMedia('(prefers-reduced-motion: reduce)').matches)g.canvas?.animate?.([{opacity:0},{opacity:1}],{duration:420})
   }
 
+  // Closing time counts everywhere behind the fence, also where nobody of the
+  // people here is drawn. A group that is still on its way is left in peace.
+  function closing(dt){
+    const {ordinal,minute}=g.clock
+    // Whoever slept or let the hours pass has lost the group.
+    if(seen&&(seen[0]!==ordinal||Math.abs(minute-seen[1])>20))for(const a of crowd.list)if(a.tour)a.over=true
+    seen??=[0,0];seen[0]=ordinal;seen[1]=minute
+    if(!inside()||minute>=hours.from&&minute<hours.end||crowd.list.some(a=>a.tour&&!a.over)){warned=false;late=0;return}
+    if(!warned){warned=true;tell(lines.late)}
+    else if((late+=dt)>75&&g.type==='foot'&&!g.living.sheet.active&&!g.photo?.active){late=0;leave()}
+  }
   // The leaf rolls behind the pillar while somebody with a pass, or somebody
   // on the way out, comes near.
   function gate(dt){
@@ -284,15 +297,10 @@ export function createSangsadDay(g){
       if(!node)return
       const [u,v]=at(),busy=v>90&&v<450&&u>-480&&u<380
       node.visible=v>40&&hypot(u,v-300)<460
-      gate(dt);called(inside())
+      gate(dt);called(inside());closing(dt)
       if(!node.visible){if(crowd.size)crowd.clear();plan='';return}
       if(busy)people(dt)
       age+=dt;crowd.update(dt,g.time,u,v);voice.update(dt)
-      if(!inside()){warned=false;return}
-      if(g.clock.minute>=hours.end||g.clock.minute<hours.from){
-        if(!warned){warned=true;note=g.time;tell(lines.late)}
-        else if(g.time-note>75&&g.type==='foot'&&!g.living.sheet.active)leave()
-      }
     },
     prompt(){
       if(!node)return null
@@ -348,7 +356,7 @@ export function createSangsadDay(g){
       if(!g.clock)return []
       const open=deskOpen(g.clock)==='open'
       return [{id:'sangsad-go',name:'Jatiya Sangsad Bhaban',tag:open?'Open':'Outside',
-        info:'Manik Mia Avenue, the lawn and the water round the assembly building. The visitors’ desk takes small groups from Sunday to Thursday.'}]
+        info:'Manik Mia Avenue, the lawn and the water round the assembly building. The visitors’ desk takes small groups from Sunday to Thursday, 10:00–12:00.'}]
     },
     act(id){
       if(id!=='sangsad-go')return false
@@ -356,6 +364,6 @@ export function createSangsadDay(g){
       g.living.sheet.close?.();g.alert('Jatiya Sangsad Bhaban pinned on your map')
       return true
     },
-    reset(){if(crowd)crowd.clear();plan='';leaf=0;warned=false;if(seated())rise()}
+    reset(){if(crowd)crowd.clear();plan='';leaf=0;warned=false;late=0;seen=null;if(seated())rise()}
   }
 }

@@ -41,7 +41,7 @@ export function createBijoySarani(g,scene,cam){
   // here, and out of the drivers' view of a board. Whole houses never move for
   // a sign, so the wide circles that houses ask about are not answered.
   const clear=[...masts,...posts,...metroSigns,flood].map(m=>[m.x,m.z,.1]).concat(boxes.map(b=>[b.x,b.z,.9]),
-    boards.flatMap(s=>[0,4,8,12].map(d=>[s.x+sin(s.yaw)*d,s.z+cos(s.yaw)*d,d?.2:1.3])),
+    boards.flatMap(({post:[x,z],yaw})=>[0,4,8,12].map(d=>[x+sin(yaw)*d,z+cos(yaw)*d,d?.2:1.3])),
     [bridge.from+bridge.stair/2,bridge.to-bridge.stair/2].flatMap(x=>[-1,1].flatMap(s=>[1,5,9,13].map(d=>[x,bridge.z+s*d,.6]))),
     order.flatMap(id=>[arms[id].entry[0],arms[id].exit[0]].map(([x,z])=>[x,z,.6])))
   const others=city.reserved
@@ -203,7 +203,7 @@ export function createBijoySarani(g,scene,cam){
 
   // ---- The street ----------------------------------------------------------
   const poles=[...masts,...posts,flood].map(m=>[m.x,m.z,m===flood?.5:.3]).concat(
-    boards.flatMap(s=>[-1.15,1.15].map(o=>[s.x+cos(s.yaw)*o,s.z-sin(s.yaw)*o,.16])),metroSigns.map(s=>[s.x,s.z,.14]))
+    boards.map(({post:[x,z]})=>[x,z,.17]),metroSigns.map(s=>[s.x,s.z,.14]))
   function solid(x,z){
     if(!inArea(x,z,8))return false
     const y=g.pos.y||0

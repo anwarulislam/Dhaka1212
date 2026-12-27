@@ -32,6 +32,9 @@ export const gateU=wallU(gate.v)
 export const gateYaw=west                     // looking out towards the road
 export const southWall=u=>lakeRoad(u)-5.2
 export const northWall=u=>-89+.0896*(u+310)*.62
+// Towards Mirpur Road the wall itself is one straight piece, and does not
+// follow the line of the plot.
+export const northLine=u=>u>-262?northWall(u):-86.6+(northWall(-262)+86.6)*(u-wallU(-86.6))/(-262-wallU(-86.6))
 export const sides=[-303,64]
 // Thirty-six poles on the lawn, one for each day from 1 July to 5 August.
 export const poles=Array.from({length:36},(_,i)=>{const t=i/35;return [-118+t*42,-9+7*Math.sin(t*3.1)-4*t,1.6+3.9*t*t+.5*Math.sin(i*2.4)]})

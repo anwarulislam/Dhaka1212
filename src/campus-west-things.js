@@ -12,6 +12,7 @@ import {boards,charukala,hakim,library,arts} from './campus-west-plan.js'
 import {boardOf,notices} from './campus-west-lines.js'
 import {animalWall,blackboard,bookWall,coverCells,coverSheet,maskCells,maskSheet,noticeCells,noticeSheet,plaqueStone} from './campus-west-paint.js'
 import {dayOf,hours,libraryOpen} from './campus-west-day.js'
+import {makeGrille} from './campus-west-door.js'
 
 // Where no street is drawn, as in a test, everything is made at once.
 const make=(key,job,urgent)=>underway()?ahead(key,job,urgent):complete(job())
@@ -206,6 +207,8 @@ export function createThings(g,scene,{site,lamps}){
       kit.bikes=Array.from({length:room},(_,i)=>({u:from+.4+(to-from-.8)*(i+.12*sin(i*5))/(room-1),v:v+.1*sin(i*3)}))
       kit.bikes.forEach((p,i)=>{m.compose(at.set(p.u,0,p.v),q.setFromEuler(e.set(0,.09*sin(i*7),-.12-.03*sin(i*4))),one);bikes.setMatrixAt(i,m);bikes.setColorAt(i,new T.Color([0x23272b,0x1f4a38,0x7a2027,0x1f3a66,0x2b2b2d,0x3a5a2c,0x6d1f3a][i%7]))})
       bikes.computeBoundingSphere();bikes.count=0;kit.group.add(bikes);kit.parts.bikes=bikes
+      yield
+      kit.door=makeGrille((name,geometry)=>mesh(kit,name,geometry,plainPaint()));kit.group.add(kit.door.rods)
       yield
       const b=new Batch();for(const [s,j,list] of [[-1,0,[.5,-.8,1.9,-2.2]],[1,0,[-.4,1.4,-1.9,2.5]],[-1,1,[0,1.6,-1.7]],[1,1,[.6,-.9,2]],...low()?[]:[[-1,2,[.8,-1]],[1,2,[-.8,1.2]]]])for(const d of list)chair(b,s*(8+j*9.6)+d,library.chairs+.06,0)
       mesh(kit,'chairs',b.geometry(),plainPaint(),{shadow:true})

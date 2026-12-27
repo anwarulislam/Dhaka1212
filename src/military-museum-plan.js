@@ -3,7 +3,7 @@
 // (OpenStreetMap, ODbL) and from the "site map" board at its entrance, heights
 // and materials from photographs. `u` runs along the avenue to the west and
 // `v` towards it, in metres from the middle of the first plan of the plot.
-import {time,dayOf} from './novotheatre-plan.js'
+import {time,dayOf,between,ground as beside,westWall,within} from './novotheatre-plan.js'
 
 const {atan2,cos,hypot,max,min,PI,sin}=Math
 export const lot={x:-1462.5,z:-446.5,yaw:2.9606}
@@ -76,7 +76,14 @@ export const board={u:12.6,v:53.8,yaw:1.3}
 export const drive=[[-77.2,75.2],[-77.4,45.7],[-86,31],[-97.4,19],[-104,4],[-111.6,-15.6],[-116.6,-32.3],[-114.4,-58.4],[-114.4,-67]]
 export const barrier={u:-77.3,v:57.5}
 export const service=[[8.8,43],[-74.8,43.6],[-74.8,48],[8.8,47.8]]
-export const walls=[[[88.6,61],[89.4,30],[90.2,0],[90.2,-66]],[[90.2,-66],[-94.4,-68]],[[-81.2,61.6],[-94.4,61.6]]]
+// Both plain walls end at the wall of the planetarium. The lane leaves behind
+// the house through a gate of sheet steel that is kept shut.
+const next=p=>toLot(...beside.to(...p)),[near,rear]=between.map(l=>l.map(next))
+export const laneGate={u:-114.4,v:rear[0][1],w:5.6}
+export const walls=[[[88.6,61],[89.4,30],[90.2,0],[90.2,-66]],[[90.2,-66],[-94.4,-68],[-94.4,rear[0][1]],[laneGate.u+laneGate.w/2,laneGate.v]],[[laneGate.u-laneGate.w/2,laneGate.v],rear[1]],[[-81.2,61.6],near[1]]]
+// The line round the grounds: walls, the boom on the lane, the gate on the bridge.
+export const fence=[[88.6,60],...walls[0].slice(1),...walls[1].slice(1,3),...westWall.slice(2).reverse().map(next),near[1],[-81.2,61.6],[-81.2,57.5],[-73.8,57.5],[-70.5,60]]
+export const enclosed=(u,v)=>within(fence,u,v)
 // Low walls close the gaps beside the trench and the barrier. Hedges keep
 // visitors out of the yard in the east and from behind the house, and a gate
 // of tubes stands across the service road.

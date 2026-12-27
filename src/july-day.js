@@ -3,7 +3,7 @@
 // there. The hours, the price and the free day are the published ones. Nobody
 // here stands for a real person, and nothing can be won.
 import * as T from 'three'
-import {frame,toWorld,fromWorld,mirpur,wallU,northWall,southWall,lakeRoad,sides,lakeGate,gate,gateU,gateYaw,setback,path,garden,route,
+import {frame,toWorld,fromWorld,mirpur,wallU,northLine,southWall,lakeRoad,sides,lakeGate,gate,gateU,gateYaw,setback,path,garden,route,
   boards,benches,gardenBenches,props,levels,rooms,roomById,roomAt,indoors,porch} from './july-map.js'
 import {booth,leafIds,sites} from './landmark-july.js'
 import {panelById,about,bookLines,lines,places,spoken} from './july-text.js'
@@ -51,7 +51,7 @@ export function reason(s,clock){
 export const G=gateU+setback                         // the line of the gate
 const deep=(v,k=4.6)=>setback*max(0,1-max(0,abs(v-gate.v)-gate.w/2)/k)
 // Inside the walls. The recess in front of the gate still belongs to the street.
-export const grounds=(u,v)=>u<sides[1]&&u>wallU(v)+deep(v)&&v>northWall(u)&&v<southWall(u)
+export const grounds=(u,v)=>u<sides[1]&&u>wallU(v)+deep(v)&&v>northLine(u)&&v<southWall(u)
 const at3=(z,x=0)=>[mirpur(booth.v)+booth.out+1.3+cos(gateYaw)*x+sin(gateYaw)*z,booth.v-sin(gateYaw)*x+cos(gateYaw)*z]
 // Around the ticket counter: the clerk, the player and the first in the queue.
 export const counter={clerk:at3(-.95),player:at3(.95,-.5),guest:at3(.8,.85),yaw:gateYaw}

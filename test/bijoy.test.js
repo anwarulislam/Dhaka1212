@@ -87,7 +87,7 @@ test('drivers keep the lanes that the medians and masts leave them',()=>{
     assert.ok(!plan.island(x,z,1.35),e.id+' at '+x.toFixed(1)+' '+z.toFixed(1))
     for(const m of [...plan.masts,...plan.posts,...plan.boxes,plan.flood])assert.ok(Math.hypot(m.x-x,m.z-z)>2.2,e.id+' passes '+JSON.stringify(m))
   }
-  for(const m of [...plan.posts,...plan.boxes,plan.flood,...boards])assert.ok(!road(m.x,m.z),'on the asphalt: '+JSON.stringify(m))
+  for(const m of [...plan.posts,...plan.boxes,plan.flood,...boards.map(b=>({x:b.post[0],z:b.post[1]}))])assert.ok(!road(m.x,m.z),'on the asphalt: '+JSON.stringify(m))
   assert.ok(plan.masts.every(m=>!road(m.x,m.z)||plan.island(m.x,m.z)))
 })
 
@@ -124,7 +124,7 @@ test('walkers reach every pavement and are off the road before the traffic start
 test('bus passengers wait on the pavement beside the way of the walkers',()=>{
   for(const [x,z] of waitingPlaces){
     assert.ok(!road(x,z)&&road(x,z,2),x+' '+z)
-    for(const m of [...plan.posts,...plan.masts,...boards])assert.ok(Math.hypot(m.x-x,m.z-z)>1,x+' '+z)
+    for(const m of [...plan.posts,...plan.masts,...boards.map(b=>({x:b.post[0],z:b.post[1]}))])assert.ok(Math.hypot(m.x-x,m.z-z)>1,x+' '+z)
     assert.ok(waitingPlaces.every(([u,v])=>u===x&&v===z||Math.hypot(u-x,v-z)>1))
   }
 })

@@ -5,7 +5,7 @@ import {mason} from './sangsad-mason.js'
 import {kerb,path} from './novotheatre-parts.js'
 import {hedgeRow} from './novotheatre-grounds.js'
 import {undergrowth} from './military-museum-plants.js'
-import {land,face,recess,seatWall,plaza,lawn,strip,beds,lake,promenade,ring,ramp,rampAt,around,trench,bridge,drive,service,walls,low,hedges,yardGate,barrier} from './military-museum-plan.js'
+import {land,face,recess,seatWall,plaza,lawn,strip,beds,lake,promenade,ring,ramp,rampAt,around,trench,bridge,drive,service,walls,low,hedges,yardGate,barrier,laneGate} from './military-museum-plan.js'
 
 const {PI,abs,cos,hypot,max,min,round,sin}=Math
 const slab=0x7f7b73,pale=0x96928a,turf=0x576a31,rough=0x4b5a35,brick=0x7b5547,walk=0x8a7d72,concrete=0x807c74,asphalt=0x504e4a,hedge=0x44522f
@@ -83,6 +83,8 @@ export function* ground(fine=true){
       if(fine)for(let k=0;k<=n;k++)m.box(-l/2+l*k/n,0,0,.42,2.34,.42,'plain',0x938e82,{shade:.94+.1*wobble(k,3)})
     })
   }
+  // The gate behind the house: two leaves of sheet steel, a chain between them.
+  m.with(laneGate.u,0,laneGate.v,0,()=>{for(const s of [-1,1]){const w=laneGate.w/2;m.box(s*w/2,.09,0,w-.06,2.05,.05,'metal',0x4b5a55);for(const y of [.09,1.1,2.09])m.box(s*w/2,y,0,w-.06,.06,.1,'metal',0x3c4945);for(const x of [.05,w-.05])m.box(s*x,.09,0,.07,2.06,.1,'metal',0x3c4945)};m.box(0,1.16,0,.2,.05,.14,'metal',0x9aa0a2)})
   for(const [p,q] of low){const l=hypot(q[0]-p[0],q[1]-p[1]);m.box((p[0]+q[0])/2,0,(p[1]+q[1])/2,l,1.05,.24,'plain',pale,{yaw:Math.atan2(-(q[1]-p[1]),q[0]-p[0])})}
   for(const line of hedges)if(fine)hedgeRow(m,line,{w:.9,h:1.15,step:1.6,col:hedge});else{const [p,q]=line,l=hypot(q[0]-p[0],q[1]-p[1]);m.box((p[0]+q[0])/2,0,(p[1]+q[1])/2,l,1.15,.9,'grass',hedge,{yaw:Math.atan2(-(q[1]-p[1]),q[0]-p[0])})}
   {const {u,v,w}=yardGate;for(const y of [.35,.7,1.05])path(m,[[u,y,v-w/2],[u,y,v+w/2]],.03,'metal',0x8f979b,{n:fine?5:3});for(const k of [-1,-.33,.33,1])m.box(u,0,v+k*w/2,.09,1.1,.09,'metal',0x8f979b)}

@@ -7,6 +7,7 @@ import {clamp,touch} from './metro-geometry.js'
 import {metroStations,trackDistance} from './metro-corridor.js'
 import {box,entry,plotLength,square} from './metro-plan.js'
 import {stationRooms} from './transit-platform.js'
+import {besideStairs} from './bijoy-plots.js'
 
 const deck=4.9
 
@@ -169,5 +170,5 @@ export function reserveMetro(city){
   const taken=city.reserved
   city.taken=(x,z,r=0)=>!!taken?.(x,z,r)
   city.reserved=(x,z,r=0)=>city.taken(x,z,r)||metroGround(x,z,r,city)
-  city.setBack=setBack
+  city.setBack=lot=>setBack(lot)??besideStairs(lot)
 }

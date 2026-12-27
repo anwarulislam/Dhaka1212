@@ -21,6 +21,7 @@ export const tells={
   ticket:['হলে ঢুকতে টিকিট লাগবে, ৳'+digits(price)+'।','You need a ticket for the hall, ৳'+price+'.'],
   none:['আজ আর কোনো প্রদর্শনী নেই।','There is no other show today.'],
   poor:['টিকিটের টাকা নেই, লাগবে ৳'+digits(price)+'।','Not enough cash. A ticket is ৳'+price+'.'],
+  last:['টিকিট হয়েছে। আজকের শেষ প্রদর্শনী আপনার জন্য অপেক্ষা করবে। হলের দরজা ভেতরে, ডান দিকে।','Here is your ticket. The last show today will wait for you. The door of the hall is inside, on the right.'],
   bought:['টিকিট হয়েছে। হলের দরজা ভেতরে, ডান দিকে।','Here is your ticket. The door of the hall is inside, on the right.']}
 export const presenter=['উপস্থাপক','Presenter']
 export const hello=guard('novo-hello','আসুন। টিকিট বাইরের কাউন্টারে, হলের দরজাতেও পাবেন।','Come in. Tickets at the counter outside, or at the door of the hall.')

@@ -3,7 +3,7 @@
 // `atGate` are for things that follow the avenue or the turned line of the gate.
 import {mason,straight} from './sangsad-mason.js'
 import {bar,facet,kerb,path,prism} from './novotheatre-parts.js'
-import {plot,pond,beds,lawns,rounds,palms,lectern,pole,gate,gateAt,front,parking,booth,railing,tubes,eastWall,westWall,yardEnds,fromSite,onSite,turn} from './novotheatre-plan.js'
+import {plot,pond,beds,lawns,rounds,palms,lectern,pole,gate,gateAt,front,parking,booth,railing,tubes,eastWall,westWall,yardEnds,carGate,fromSite,onSite,turn} from './novotheatre-plan.js'
 import {basin} from './novotheatre-building.js'
 
 const {PI,abs,cos,floor,hypot,max,min,round,sin}=Math,TAU=PI*2
@@ -139,6 +139,27 @@ export function leaf(w,flip){
   for(const x of [-.4,.4])m.tube(x*w,.0,0,.06,.1,'metal',0x3b3d3e,{n:8})
   return m.geometry()
 }
+// The gate for cars, one low leaf on wheels: a frame with upright tubes, and
+// the rail on which it runs.
+export function carLeaf(){
+  const m=mason(),{w,h}=carGate,n=round(w/.32)
+  for(const y of [.12,h-.08])m.box(0,y,0,w,.08,.07,'metal',0x34403c);m.box(0,.62,0,w,.05,.05,'metal',0x34403c)
+  for(const x of [-w/2+.04,-w/6,w/6,w/2-.04])m.box(x,.12,0,.08,h-.12,.08,'metal',0x34403c)
+  for(let i=1;i<n;i++)bar(m,[-w/2+w*i/n,.2,0],[-w/2+w*i/n,h-.04,0],.014,'metal',0x3f4d48,{n:4})
+  for(const x of [-w/2+.7,0,w/2-.7])m.tube(x,.015,0,.07,.11,'metal',0x2a2d2e,{n:8})
+  // A white band with red bars, so that a driver sees it at night.
+  for(const e of [-1,1])for(let i=0;i<12;i++){const a=-w/2+w*i/12,b=a+w/12,z=e*.045,q=[[a,.78,z],[b,.78,z],[b,.98,z],[a,.98,z]];m.quad(...(e>0?q:[q[1],q[0],q[3],q[2]]),'plain',i%2?0xe8e6df:0xb8322b,{glow:-.2})}
+  return m.geometry()
+}
+export const carHouse=fromSite(carGate.u,carGate.v)
+function carWay(m){
+  const {w}=carGate
+  m.with(carHouse[0],0,carHouse[1],-turn,()=>{
+    m.box(-w/2,.024,0,w*2,.02,.06,'metal',0x6d7375)
+    // Two posts guide the leaf, one catches it.
+    for(const [x,z] of [[-w/2-.12,.12],[-w/2-.12,-.14],[w/2+.1,.12]])m.box(x,0,z,.12,1.75,.1,'metal',0x34403c)
+  })
+}
 function fences(m,fine){
   // Steel tubes between blue grey pillars, east of the name.
   along(m,tubes.map(inHouse),4.1,(l,k,last)=>{
@@ -200,7 +221,7 @@ function flag(m,x,z){
 export function* things(fine=true){
   const m=mason()
   atGate(m,()=>entrance(m));yield
-  fences(m,fine);yield
+  fences(m,fine);carWay(m);yield
   tickets(m)
   if(fine){
     for(const [i,[x,z]] of palms.entries())sago(m,x,z,.42+.2*abs(wobble(i,5)),i)

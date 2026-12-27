@@ -8,6 +8,7 @@
 //   campus-west-day.js     timetable: only the clock goes in
 //   campus-west-people.js  the same people as bodies, moves in -moves.js
 //   campus-west-things.js  papers, bicycles, pots, masks, lamps
+//   campus-west-door.js    the folding grille of the library and its hours
 //   campus-west-paint.js   what is written and painted on them
 //   campus-west-lines.js   what is said, and the words on the boards
 //
@@ -22,6 +23,7 @@ import {boardOf,greet,lessonBoard,notices,oldBooks,plaque,teaTalk} from './campu
 import {bell,lesson,news,places,teaOpen} from './campus-west-day.js'
 import {createPeople} from './campus-west-people.js'
 import {createThings} from './campus-west-things.js'
+import {createDoor} from './campus-west-door.js'
 
 const {PI,abs,cos,hypot,max,min,sin}=Math
 const names={arts:'Kala Bhaban',library:'DU Central Library',charukala:'Charukala',hakim:'Hakim Chattar'}
@@ -58,7 +60,7 @@ export function createCampusWest(g,scene,cam){
   const lamps=createLamps(scene),voice=createLineVoice(g,'audio/campus-west/'),sound=createStreetSound(g,{channels:3})
   // The visitors, voters and readers of the election come first.
   const absent=id=>(g.election?.troupe?.(id)?.people?.size||0)>0||id==='library'&&!!g.election?.library?.lit
-  const people=createPeople(g,scene,cam,{site,voice,away:absent}),things=createThings(g,scene,{site,lamps})
+  const people=createPeople(g,scene,cam,{site,voice,away:absent}),things=createThings(g,scene,{site,lamps}),door=createDoor(g,{site:()=>site('library'),kit:()=>things.kits.get('library')})
   const gaps=Object.fromEntries(places.map(id=>[id,Infinity]))
   let look=0,gap=Infinity,at='arts',here=[0,0],kettle=null,music=null,rung=null,greeted='',turn=0,sat=0,cup=0
 
@@ -78,6 +80,7 @@ export function createCampusWest(g,scene,cam){
     }
     for(const [id,r] of Object.entries(readable))if(r.site===at){const d=hypot(u-r.at[0],v-r.at[1])/r.r;if(d<least&&abs(g.pos.y-(r.site!=='arts'||id==='plaque'?0:artsFloor(...r.at)))<.4){least=d;best={read:id,...r}}}
     if(at==='hakim'&&!g.clock.blackout){const d=hypot(u-tea.at[0],v-tea.at[1])/tea.r;if(d<least&&!cup&&teaOpen(g.clock)&&people.find('tea'))best={tea:true,label:'Lemon tea  ·  ৳'+tea.price}}
+    if(!best&&at==='library'&&door.before([u,v]))best={shut:true,label:'Closed door'}
     return best
   }
   // Paid at once, drunk after a moment.
@@ -129,7 +132,7 @@ export function createCampusWest(g,scene,cam){
     const {clock}=g
     if(cup>0&&(cup-=dt)<=0){cup=0;finish()}
     people.update(dt,clock,gap)
-    things.update(clock,gaps,!!g.election?.library?.lit)
+    things.update(clock,gaps,!!g.election?.library?.lit);door.update(dt,gaps.library)
     if(gap<70){
       hear();voice.update(dt);sound.update(dt)
       if(sat>0&&(sat-=dt)<=0)welcome()
@@ -148,7 +151,7 @@ export function createCampusWest(g,scene,cam){
     interact(){
       if(seated())return rise()
       const o=near();if(!o)return
-      if(o.seat)sit(o);else if(o.tea)drink();else g.living?.sheet?.open?.(page(o.read))
+      if(o.seat)sit(o);else if(o.tea)drink();else if(o.shut)door.why();else g.living?.sheet?.open?.(page(o.read))
     },
     input(code){
       if(!seated()||!['KeyE','KeyY','KeyW','KeyA','KeyS','KeyD','Space'].includes(code))return false
@@ -157,7 +160,8 @@ export function createCampusWest(g,scene,cam){
     blocked(x,z){
       if(gap>25)return false
       if(people.blocked(x,z))return true
-      return (g.pos.y||0)<1.5&&things.solid(at,...site(at).local(x,z))
+      if((g.pos.y||0)>=1.5)return false
+      const [u,v]=site(at).local(x,z);return things.solid(at,u,v)||at==='library'&&door.blocked(u,v)
     },
     get help(){return seated()?'E  Stand up':null},
     rows(){
@@ -171,8 +175,8 @@ export function createCampusWest(g,scene,cam){
       g.living?.sheet?.close?.();g.alert?.(names[place]+' pinned on your map')
       return true
     },
-    reset(){people.release();voice.stop();look=0;gap=Infinity;greeted='';sat=cup=0;if(seated())rise()},
+    reset(){people.release();voice.stop();door.reset();look=0;gap=Infinity;greeted='';sat=cup=0;if(seated())rise()},
     get state(){return {gap,at,here,people:people.crowd?.size??0,active:[...people.active.keys()],kits:[...things.kits.keys()],talk:people.talk?.lines[0]?.id,near:near()?.label}},
-    people,things,voice,sound
+    people,things,door,voice,sound
   }
 }

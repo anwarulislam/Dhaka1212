@@ -11,13 +11,13 @@ import {createVehicle} from './vehicles.js'
 import {escape} from './living-sheet.js'
 import {drawn} from './landmark-bijoy.js'
 import {building,haze} from './novotheatre-building.js'
-import {ground as yard,things,leaf,lampPost,lanterns,water,gateHouse,gateTurn} from './novotheatre-grounds.js'
+import {ground as yard,things,leaf,carLeaf,carHouse,lampPost,lanterns,water,gateHouse,gateTurn} from './novotheatre-grounds.js'
 import {lobbyRoom,table,hallLeaf,glassLeaf} from './novotheatre-rooms.js'
 import {createShow} from './novotheatre-show.js'
 import {createPeople,classAt} from './novotheatre-people.js'
 import {showBoard,charts,plate} from './novotheatre-boards.js'
 import {closed,tells,hello,door as checker,school,family,outside,seller,sold,planet,about,aboutSource,invented,dayLine,showLine} from './novotheatre-lines.js'
-import {plot,axis,house,ground,deck,wing,wingAt,wingYaw,door,hall,hallDoor,board,desk,booth,bay,gate,gateAt,gateFrom,guardAt,inLobby,inHall,inPassage,novoState,novoDay,price,digits,time,planting,lampposts} from './novotheatre-plan.js'
+import {plot,axis,house,ground,deck,wing,wingAt,wingYaw,door,hall,hallDoor,board,desk,booth,bay,gate,gateAt,gateFrom,carGate,fence,within,turn,guardAt,inLobby,inHall,inPassage,novoState,novoDay,reopening,price,digits,time,planting,lampposts} from './novotheatre-plan.js'
 
 const {PI,abs,cos,exp,hypot,max,min,sin,sign}=Math
 export const ticketId='novo-ticket',visitId='novo-visit'
@@ -32,7 +32,7 @@ export function createNovotheatre(g,scene,cam){
   const show=createShow(g,scene,cam),voice=createLineVoice(g,'audio/bijoy/'),lamps=createLamps(scene),people=createPeople(g,scene,cam,{voice,lines:{school,family,seller,outside}})
   const air={owner:g,quiet:1,hush:1,mix(){}}
   let root=null,farBody=null,fine=null,lobby=null,boardArt=null,chartArt=null,grove=null,buses=[],hallDoors=[],glass=[],gates=[]
-  let quality='',made='',slide=0,way=0,swing=0,lit='',from=[1e9,0],state=novoState(g.clock||{ordinal:0,minute:720}),read=0,stamp=[0,0],note=-9,warned=false,late=0,greeted=false,told=false,looked=-1,kind='',found=null,held=null,step=1/60
+  let quality='',made='',slide=0,roll=0,wheels=null,way=0,swing=0,lit='',from=[1e9,0],state=novoState(g.clock||{ordinal:0,minute:720}),read=0,stamp=[0,0],note=-9,warned=false,late=0,greeted=false,told=false,looked=-1,kind='',found=null,held=null,step=1/60,watched=null,final=false
   const at=()=>house.from(g.pos.x,g.pos.z),onPlot=()=>ground.from(g.pos.x,g.pos.z)
   const beyond=()=>{const [u,v]=onPlot();return hypot(max(abs(u)-plot.w/2,0),max(abs(v)-plot.d/2,0))}
   const visits=()=>g.ledger?.living?.visits||{},today=()=>g.clock.ordinal
@@ -40,12 +40,15 @@ export function createNovotheatre(g,scene,cam){
   const mark=id=>{if(g.ledger?.living){g.ledger.living.visits[id]=today();g.saveWallet?.()}}
   const bangla=()=>g.settings.subtitle==='বাংলা',pick=pair=>bangla()?pair[0]:pair[1],other=pair=>bangla()?pair[1]:pair[0]
   const tell=(pair,s=3.6)=>pair&&g.alert(pick(pair),s)
-  // Behind the line of the gate and the fence.
-  const inside=()=>{const [u,v]=onPlot(),[x,z]=gateFrom(u,v);return abs(u)<plot.w/2&&abs(v)<plot.d/2&&z<0&&(u>-66.8||v<46)&&v<64.6}
+  // Behind the walls, the fence and the gates, as they are drawn.
+  const inside=()=>within(fence,...onPlot())
   const indoors=()=>{const p=at();return g.pos.y>2.5&&(inLobby(...p)||inHall(...p)||inPassage(...p))}
   const inTheHall=()=>{const p=at();return g.pos.y>2.5&&(inHall(...p)||inPassage(...p)&&hypot(...p)<hall.r+.5)}
-  // The hall opens while there is still a show to come.
-  const nextShow=()=>state.shows.find(s=>s.at>=g.clock.minute-4),hallOpen=()=>state.open&&!!nextShow()
+  // The hall opens while there is still a show to come. From the window to the
+  // hall one walks for twenty minutes of the game's clock, so the last show
+  // waits, as long as the house is open, for whoever holds a ticket.
+  const last=()=>state.shows.at(-1),waits=()=>state.open&&ticket()&&watched!==today()
+  const nextShow=()=>state.shows.find(s=>s.at>=g.clock.minute-4)||(waits()?last():undefined),hallOpen=()=>state.open&&!!nextShow()
 
   // ----- building -----
   const mesh=(geometry,material=mortar(haze))=>{const m=new T.Mesh(geometry,material);m.receiveShadow=true;return m}
@@ -77,6 +80,7 @@ export function createNovotheatre(g,scene,cam){
     lights.receiveShadow=true;group.add(lights);yield
     const portal=new T.Group();portal.position.set(gateHouse[0],0,gateHouse[1]);portal.rotation.y=gateTurn;group.add(portal)
     gates=[[2.4,-1.85,-2.62,false],[3.7,1.2,3.9,true]].map(([w,x,go,flip])=>{const m=mesh(leaf(w,flip));m.userData={x,go};m.position.set(x,.03,-.34);portal.add(m);return m})
+    wheels=mesh(carLeaf());wheels.rotation.y=-turn;group.add(wheels)
     yield
     // Two sliding halves of glass at the public door.
     const entrance=new T.Group(),[dx,dz]=wingAt(-1,door.t,wing.wall-.13);entrance.position.set(dx,deck,dz);entrance.rotation.y=wingYaw(-1);group.add(entrance)
@@ -85,7 +89,7 @@ export function createNovotheatre(g,scene,cam){
     fine={group,parts,low,wet:null}
     for(const o of water.basins)group.add(mesh(pool(o,.3),ripples()))
     group.add(mesh(pool(water.pond,.27),ripples()))
-    made=low?'low':'full';slide=way=-1;place(group)
+    made=low?'low':'full';slide=roll=way=-1;place(group)
     group.traverse(o=>o.updateMatrixWorld())
   }
   function* buildLobby(){
@@ -105,7 +109,7 @@ export function createNovotheatre(g,scene,cam){
   }
   function strip(group){group.removeFromParent();group.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.isInstancedMesh)o.dispose()}})}
   function dropLobby(){if(!lobby)return;strip(lobby.group);boardArt.dispose();chartArt.map.dispose();lobby.paint.dispose();lobby=boardArt=chartArt=null;hallDoors=[]}
-  function dropNear(){if(!fine)return;strip(fine.group);fine.wet?.dispose();fine=null;gates=[];glass=[];made=''}
+  function dropNear(){if(!fine)return;strip(fine.group);fine.wet?.dispose();fine=null;gates=[];wheels=null;glass=[];made=''}
   function clear(){if(!grove)return;grove.removeFromParent();for(const o of grove.children){o.geometry.dispose();o.dispose()}grove=null}
   function drop(){
     if(!root)return
@@ -128,12 +132,21 @@ export function createNovotheatre(g,scene,cam){
   const bumps=(x,z)=>buses.some(b=>{const dx=x-b.position.x,dz=z-b.position.z,c=cos(b.rotation.y),n=sin(b.rotation.y);return abs(dx*c-dz*n)<1.5&&abs(dx*n+dz*c)<5.55})
 
   // ----- gate and doors -----
+  function leaving(){
+    for(const m of people.cast)if(hypot(m.p.x-carHouse[0],m.p.z-carHouse[1])<5)return true
+    return false
+  }
   function leaves(dt,far){
     const [u,v]=onPlot(),[gx,gz]=gateFrom(u,v),busy=inside()
     // Whoever is still inside gets out, whoever comes late does not get in.
     const open=state.open||busy&&hypot(gx,gz)<7?1:0
     if(slide<0||far>90)slide=open;else if(slide!==open)slide+=sign(open-slide)*min(abs(open-slide),dt*.45)
     for(const m of gates){const {x,go}=m.userData,k=slide*slide*(3-2*slide);if(m.userData.k!==k){m.userData.k=k;m.position.x=x+go*k;m.updateMatrixWorld()}}
+    // The gate for cars runs aside as the other one does, also for a class or a
+    // family that leaves by it.
+    const drive=state.open||busy&&hypot(u-carGate.u,v-carGate.v)<9||leaving()?1:0
+    if(roll<0||far>90)roll=drive;else if(roll!==drive)roll+=sign(drive-roll)*min(abs(drive-roll),dt*.3)
+    if(wheels){const k=roll*roll*(3-2*roll);if(wheels.userData.k!==k){const s=(carGate.w-.2)*k;wheels.userData.k=k;wheels.position.set(carHouse[0]-s*cos(turn),.045,carHouse[1]-s*sin(turn));wheels.updateMatrixWorld()}}
     const [a,c]=at(),[da,dc]=wingAt(-1,door.t,wing.wall),d=hypot(a-da,c-dc),want=g.type==='foot'&&d<3.4&&(state.open||indoors())?1:0
     if(way<0)way=want;else if(way!==want)way+=sign(want-way)*min(abs(want-way),dt*1.9)
     for(const m of glass){const x=m.userData.s*(door.w/4+way*(door.w/2-.08));if(m.position.x!==x){m.position.x=x;m.updateMatrixWorld()}}
@@ -172,7 +185,7 @@ export function createNovotheatre(g,scene,cam){
     if(up)return ''
     if(hypot(u-(booth.u+booth.d/2+.8),v-booth.v)<1.5)return kind='booth'
     const [gx,gz]=gateFrom(u,v)
-    if(!state.open&&gz>0&&abs(gx)<4&&gz<2.2)return kind='gate'
+    if(!state.open&&(gz>0&&abs(gx)<4&&gz<2.2||abs(u-carGate.u)<5.4&&v>carGate.v&&v<carGate.v+2.4))return kind='gate'
     const m=people.get('seller');if(m&&hypot(m.p.x-a,m.p.z-c)<1.9)return kind='balloon'
     return ''
   }
@@ -187,11 +200,12 @@ export function createNovotheatre(g,scene,cam){
   function counter(){
     const have=ticket(),next=nextShow(),why=closed(state,g.clock,novoDay)
     return {kind:'civic',caption:'Novo Theatre',title:'টিকিট',area:pick(dayLine(g.clock,state)),note:pick(hours),back:'Close',
-      rows:[have?{id:'have',label:'আজকের টিকিট আছে',description:'You hold a ticket for today. The hall is inside, through the glass door',tag:'✓',disabled:true}:
-        {id:'buy',label:'আজকের টিকিট',description:next?'Any show today. Next at '+time(next.at)+', '+next.title[1]:why?why[1]:tells.none[1],tag:'৳'+price,disabled:!hallOpen()},
-        ...state.shows.map(s=>({id:'show-'+s.at,label:showLine(s)[0],description:showLine(s)[1],tag:s.at<g.clock.minute-4?'Over':s===next?'Next':'',disabled:true}))],
+      rows:[!hallOpen()?{id:'none',label:state.open?tells.none[0]:why?.[0]||tells.none[0],description:state.open?tells.none[1]+' Tickets again '+reopening(g.clock).en:why?.[1]||tells.none[1],tag:state.open?'':'Closed',disabled:true}:
+        have?{id:'have',label:'আজকের টিকিট আছে',description:'You hold a ticket for today. The hall is inside, through the glass door',tag:'✓',disabled:true}:
+        {id:'buy',label:'আজকের টিকিট',description:'Any show today. Next at '+time(next?.at||0)+', '+next?.title[1],tag:'৳'+price},
+        ...state.shows.map(s=>({id:'show-'+s.at,label:showLine(s)[0],description:showLine(s)[1],tag:s===next?s.at<g.clock.minute-4?'Waits for you':'Next':s.at<g.clock.minute-4?'Over':'',disabled:true}))],
       foot:invented[0]+' · '+invented[1],
-      act(id){if(id==='buy'&&buy()){g.living.sheet.close();tell(tells.bought,4.6)}}}
+      act(id){if(id==='buy'&&buy()){g.living.sheet.close();tell(nextShow()===last()?tells.last:tells.bought,4.6)}}}
   }
   function info(){
     return {kind:'civic',caption:'Novo Theatre',title:'তথ্য',area:pick(['নভোথিয়েটার','Novo Theatre']),note:pick(hours),back:'Close',cash:false,
@@ -243,7 +257,7 @@ export function createNovotheatre(g,scene,cam){
   }
   return {
     show,people,site,
-    get state(){return state},get parts(){return {root,far:farBody,fine,lobby,grove,buses,hallDoors,gates,glass}},get slide(){return slide},get ready(){return !!fine},ticket,out,
+    get state(){return state},get parts(){return {root,far:farBody,fine,lobby,grove,buses,hallDoors,gates,wheels,glass}},get slide(){return slide},get roll(){return roll},get ready(){return !!fine},ticket,out,
     // One voice for both houses, so that nobody talks over anybody.
     say:(line,at)=>voice.say(line,at),
     update(dt){
@@ -256,7 +270,8 @@ export function createNovotheatre(g,scene,cam){
       home()
       if(!farBody){ahead(outer,buildFar,far<140);if(!underway())rush(outer);if(!farBody)return}
       if(quality!==g.settings.quality){quality=g.settings.quality;clear();grove=grow(quality,planting());place(grove);from[0]=1e9;if(fine&&fine.low!==(quality==='Performance'))dropNear();dropLobby();show.drop()}
-      if((read-=dt)<=0||abs(g.clock.minute-stamp[1])>3||stamp[0]!==g.clock.ordinal){read=.3;stamp=[g.clock.ordinal,g.clock.minute];state=novoState(g.clock)}
+      if((read-=dt)<=0||abs(g.clock.minute-stamp[1])>3||stamp[0]!==g.clock.ordinal){read=.3;stamp=[g.clock.ordinal,g.clock.minute];state=novoState(g.clock);if(waits())state.next??=last()}
+      if(final&&show.state==='over')watched=today()
       const p=at(),room=indoors(),theHall=inTheHall()
       if(hypot(p[0]-from[0],p[1]-from[1])>5){from=p;nearest(grove,...p)}
       if(!fine&&far<rim){ahead(close,buildNear,far<30);if(!underway()||room)rush(close)}
@@ -293,13 +308,14 @@ export function createNovotheatre(g,scene,cam){
       if(!k)return null
       if(k==='seat')return ['E',show.label(nextShow())]
       if(k==='planet')return ['E',found.bn+'  ·  '+found.en]
+      if((k==='booth'||k==='hall')&&state.open&&!hallOpen())return ['E','আজ আর প্রদর্শনী নেই  ·  No more shows today']
       return ['E',{booth:'টিকিট  ·  Tickets',hall:'হলের টিকিট  ·  Ticket ৳'+price,desk:'তথ্য  ·  Information',gate:'Closed gate',balloon:'বেলুন  ·  Balloon ৳20'}[k]]
     },
     interact(){
       if(show.seated)return show.rise()
       const k=near()
       if(!k)return
-      if(k==='seat'){const n=nextShow();if(!n)return tell(tells.none);show.sit(n);looked=-1;return}
+      if(k==='seat'){const n=nextShow();if(!n)return tell(tells.none);final=show.sit(n)&&n===last();looked=-1;return}
       if(k==='planet')return tell(planet(found.en,found.r/table.find(p=>p.en==='Earth').r),4)
       if(k==='gate')return tell(closed(state,g.clock,novoDay),4.4)
       if(k==='balloon')return take()
@@ -332,6 +348,12 @@ export function createNovotheatre(g,scene,cam){
         const [,z0]=gateFrom(...onPlot());if(slide>.6||abs(z0+.34)<.42&&abs(gz+.34)>abs(z0+.34))return false
         if(z0>gz)say(closed(state,g.clock,novoDay))
         return true
+      }
+      // The gate for cars stops only whoever wants to come in.
+      const [cu,cv]=ground.from(x,z)
+      if(roll<.6&&abs(cu-carGate.u)<carGate.w/2+.2&&abs(cv-carGate.v)<.42){
+        const v0=onPlot()[1];if(v0<=carGate.v||cv>=v0)return false
+        say(closed(state,g.clock,novoDay));return true
       }
       if(g.pos.y<2.5)return false
       // The glass door, then the door of the hall.
@@ -380,6 +402,6 @@ export function createNovotheatre(g,scene,cam){
       g.waypoint=g.target={...site.road,name:'Novo Theatre',landmark:'novotheatre'};g.pathTime=0
       g.living.sheet.close?.();g.alert('Novo Theatre pinned on your map');return true
     },
-    reset(){if(held){held.node.removeFromParent();held=null}drop();warned=false;late=0;greeted=told=false;note=-9}
+    reset(){if(held){held.node.removeFromParent();held=null}drop();watched=null;final=false;warned=false;late=0;greeted=told=false;note=-9}
   }
 }

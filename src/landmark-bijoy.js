@@ -4,7 +4,7 @@
 // military-museum.js, because they are seen from further off than a site is.
 // Until those two run, a plain massing of boxes stands in for them.
 import {plot,axis,onSite,fromSite,turn,deck,dome,roof,steps,wing,wingAt,wingYaw,columns,body,drum,truss,door,hall,lobby,balcony,desk,rows,projector,seating,
-  pond,beds,rounds,palms,planting,lampposts,lectern,pole,gate,gateAt,gateFrom,guardAt,front,parking,booth,railing,tubes,eastWall,westWall,yardEnds,price} from './novotheatre-plan.js'
+  pond,beds,rounds,palms,planting,lampposts,lectern,pole,gate,gateAt,gateFrom,guardAt,front,parking,booth,railing,tubes,eastWall,westWall,yardEnds,between,price} from './novotheatre-plan.js'
 import {land,lot,spawn as arrive,guardAt as museumGuard} from './military-museum-plan.js'
 import {along,path,museum} from './military-museum-walls.js'
 
@@ -96,6 +96,8 @@ function edges(b){
   path(b,railing,0,1.9,.34);along(b,[-21.6,front-1.2],[parking.u-parking.w/2-.8,front-1.2],0,1.1,.9)
   path(b,tubes,0,2,.3);path(b,eastWall,0,1.9,.3);path(b,westWall,0,2,.3);along(b,eastWall.at(-1),westWall.at(-1),0,2,.3)
   for(const [p,q] of yardEnds)along(b,p,q,0,1.3,1.1)
+  // The last metres of the museum's walls lie on this side of the border.
+  for(const [p,q] of between)along(b,p,q,0,2.2,.3)
   b.with(gate.u,0,gate.v,gate.yaw,b=>{
     const [x0,x1]=gate.name,[y0,y1]=gate.wing
     b.block((x0+x1)/2,0,.5,x1-x0+.3,2.6,1.75);b.block((y0+y1)/2,0,.5,y1-y0+.3,2.6,1.75)

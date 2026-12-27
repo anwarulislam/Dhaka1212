@@ -134,6 +134,19 @@ export const teaTalk={
   sold:[line('tea-sold1','tea','নেন মামা, লেবু চা। গরম, সাবধানে ধরেন।','Here, Mama, lemon tea. It’s hot, hold it carefully.'),line('tea-sold2','tea','আদা দিছি একটু। গলায় আরাম পাইবেন।','I put in a little ginger. Good for the throat.'),line('tea-sold3','tea','গ্লাসটা কিন্তু ফেরত দিয়া যাইয়েন।','Do bring the glass back.')],
   poor:line('tea-poor','tea','আজকে না হয় থাক, কাইলকা দিয়েন।','Never mind today. Pay me tomorrow.')
 }
+// At the shut grille of the library. `days` are the days until it opens, if
+// that can be known.
+const weekdays=[['রবিবার','Sunday'],['সোমবার','Monday'],['মঙ্গলবার','Tuesday'],['বুধবার','Wednesday'],['বৃহস্পতিবার','Thursday'],['শুক্রবার','Friday'],['শনিবার','Saturday']]
+export const shut={
+  closing:['লাইব্রেরি বন্ধ হচ্ছে। এবার বেরিয়ে আসুন।','The library is closing. Please come out now.'],
+  why(clock,days){
+    if(days===0)return ['লাইব্রেরি সকাল ৮টায় খুলবে।','The library opens at 8:00.']
+    const [bn,en]=clock.eid?['ঈদের ছুটিতে লাইব্রেরি বন্ধ।','The library is closed for Eid.']:['লাইব্রেরি এখন বন্ধ।','The library is closed now.']
+    if(!days)return [bn,en]
+    const name=weekdays[(clock.ordinal+days+4)%7],[on,when]=days===1?['কাল','tomorrow']:days===2?['পরশু','the day after tomorrow']:[name[0],'on '+name[1]]
+    return [bn+' খুলবে '+on+' সকাল ৮টায়।',en+' It opens '+when+' at 8:00.']
+  }
+}
 export const allLines=()=>[...allTalks(),...Object.values(greet).flat(),...teaTalk.sold,teaTalk.poor]
 
 // ---- written things --------------------------------------------------------

@@ -30,7 +30,7 @@ export function showBoard(){
         c.textAlign='center';c.font='600 52px '+bangla;c.fillText('আজ বন্ধ',W/2,340);c.font='500 34px '+latin;c.globalAlpha=.8;c.fillText('Closed today',W/2,410);c.globalAlpha=1
       }
       for(const [i,s] of state.shows.entries()){
-        const y=172+i*73,past=clock.minute>s.at+1,next=s===state.next
+        const y=172+i*73,next=s===state.next,past=clock.minute>s.at+1&&!next
         if(next){c.fillStyle='#1d4a86';c.fillRect(20,y-36,W-40,72)}
         c.fillStyle=past?'#7d8da6':'#fff';c.textAlign='left';c.font='700 38px '+bangla;c.fillText(spoken(s.at),40,y-1)
         c.font='600 36px '+bangla;c.fillText(s.title[0],400,y-11);c.font='500 24px '+latin;c.globalAlpha=.78;c.fillText(s.title[1],402,y+21);c.globalAlpha=1

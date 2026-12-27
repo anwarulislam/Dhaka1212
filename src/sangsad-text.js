@@ -27,7 +27,7 @@ export const spoken=Object.fromEntries(cards.map(c=>[c.id,{id:'parliament-'+c.id
 export const lines={
   door:['ভেতরে ঢুকতে সংসদ সচিবালয়ের পাস লাগে','The inside needs a pass from the Parliament Secretariat'],
   gate:['দর্শনার্থী টেবিলে নাম লেখান','Put your name down at the visitors’ table'],
-  shut:['আজ আর দল যাবে না · রবি থেকে বৃহস্পতি, ১০টা–৪টা','No more groups today · Sunday to Thursday, 10:00–16:00'],
-  off:['শুক্র ও শনিবার বন্ধ · রবি থেকে বৃহস্পতি, ১০টা–৪টা','Closed on Friday and Saturday · Sunday to Thursday, 10:00–16:00'],
+  shut:['আজ আর দল যাবে না · রবি থেকে বৃহস্পতি, ১০টা–১২টা','No more groups today · Sunday to Thursday, 10:00–12:00'],
+  off:['শুক্র ও শনিবার বন্ধ · রবি থেকে বৃহস্পতি, ১০টা–১২টা','Closed on Friday and Saturday · Sunday to Thursday, 10:00–12:00'],
   welcome:['পূর্ব গেট খোলা। প্লাজা হয়ে সেতুর মাথা পর্যন্ত যেতে পারেন','The east gate is open. You may walk over the plaza to the end of the bridge'],
   late:['দর্শনের সময় শেষ। পূর্ব গেট দিয়ে বেরিয়ে যান','The visit is over. Please leave by the east gate']}

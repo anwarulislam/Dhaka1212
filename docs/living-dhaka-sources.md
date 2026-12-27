@@ -186,7 +186,7 @@ Photographs on Wikimedia Commons were looked at and never copied into the projec
 
 - Text: The Daily Star 3410571 and 3646871 (begun some forty years ago by the friends Hakim and Nannu Miah; tea, khichuri, soup, shingara, pakora; under large trees beside the library)
 
-**Interpretation:** where groups sit; hours of stalls and lessons; weeks of the exams (20 May to 15 June, 20 November to 15 December); start of the masks on 23 March; shape of the bird and the clay yard; the animals on the wall (a yellow wall with painted animals is documented, the drawings are ours); the inside of the library; book titles, notices and prices; the stone at Bottola with its text. All people and lines are invented. The heights of the buildings are read from photographs, not measured. A street shop of the older game that carried the name of the DUCSU cafeteria stood in front of the gate of Charukala. It moved to Katabon and has an invented name now.
+**Interpretation:** where groups sit; hours of stalls and lessons; weeks of the exams (20 May to 15 June, 20 November to 15 December); start of the masks on 23 March; shape of the bird and the clay yard; the animals on the wall (a yellow wall with painted animals is documented, the drawings are ours); the inside of the library and the folding grille in its entrance; book titles, notices and prices; the stone at Bottola with its text. All people and lines are invented. The heights of the buildings are read from photographs, not measured. A street shop of the older game that carried the name of the DUCSU cafeteria stood in front of the gate of Charukala. It moved to Katabon and has an invented name now.
 
 ## Curzon Hall
 
@@ -500,7 +500,7 @@ How the houses, signs, plants and vehicles of the districts are drawn, with 48 l
 
 **Not reported anywhere, so ours:** the look of the lamps and poles, the countdown, lights for walkers, the length of the phases, and the places of the bus stops.
 
-Also ours: the lettering on the planetarium's name wall, all show times and gate hours, the seating hall and most of the lobby, the presenter's words, the heights of the museum, the order of the tanks on the ring, the ships other than F25, and that the dome can be seen from the lights (photographs of 11 September 2024 show tall trees that close this corner). Star positions and brightness were typed from the usual catalogue values and checked for plausibility, not against a file.
+Also ours: the lettering on the planetarium's name wall, all show times and gate hours, the sliding gate for cars, the gate across the lane behind the museum, the seating hall and most of the lobby, the presenter's words, the heights of the museum, the order of the tanks on the ring, the ships other than F25, and that the dome can be seen from the lights (photographs of 11 September 2024 show tall trees that close this corner). Star positions and brightness were typed from the usual catalogue values and checked for plausibility, not against a file.
 
 ### Parliament precinct (Jatiya Sangsad Bhaban)
 
@@ -512,7 +512,7 @@ Also ours: the lettering on the planetarium's name wall, all show times and gate
 | [BSS: Students fulfill dream with visit to Jatiya Sangsad](https://www.bssnews.net/others/399806) · direct | 25 Jun 2026 | the Visitor Branch of the Parliament Secretariat shows a group of 43 teachers and pupils round: both plazas, Crescent Lake, library, chamber and a sitting | High for the branch and the tour |
 | Photographs on Wikimedia Commons, category "National Parliament Building of Bangladesh" · direct | several years | openings, bands, bridges and trees, read by eye. None is in the project | Medium |
 
-The main building is for authorised people only, so the game lets nobody in. **Ours:** the table of the Visitor Branch, the walk with a group and its hours. The official visiting page could not be opened because of a certificate error.
+The main building is for authorised people only, so the game lets nobody in. **Ours:** the table of the Visitor Branch, the walk with a group and its hours: groups set off from Sunday to Thursday, 10:00–12:00, so that even the last one is back before the grounds close at 17:00. The official visiting page could not be opened because of a certificate error.
 
 ### July Mass Uprising Memorial Museum (former Ganabhaban)
 

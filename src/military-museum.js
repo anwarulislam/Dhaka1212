@@ -20,7 +20,7 @@ import {createWater,plays} from './military-museum-water.js'
 import {siteMap} from './military-museum-map.js'
 import {sizes} from './military-museum-walls.js'
 import {closed,museum as says,museumHours,museumAbout,museumSource,exhibits} from './novotheatre-lines.js'
-import {lot,land,toWorld,toLot,face,front2,recess,entrance,bridge,board,kiosk,guardAt,ring,around,polar,relics,soldiers,mural,jet,lake,promenade,woods,museumDay,museumState,today} from './military-museum-plan.js'
+import {lot,land,toWorld,toLot,face,front2,recess,entrance,bridge,board,kiosk,guardAt,ring,around,polar,relics,soldiers,mural,jet,lake,promenade,woods,enclosed,museumDay,museumState,today} from './military-museum-plan.js'
 
 const {PI,abs,atan2,cos,hypot,max,min,sign,sin}=Math,deg=PI/180
 export const visitId='military-museum'
@@ -41,7 +41,7 @@ export function createMilitaryMuseum(g,scene,cam){
   const tell=(pair,s=3.8)=>pair&&g.alert(pick(pair),s)
   const why=()=>closed(state,g.clock,museumDay)
   // Behind the gate on the bridge.
-  const inside=([u,v]=at())=>abs(u-land.u)<land.w/2&&abs(v-land.v)<land.d/2&&v<bridge.gate-.1&&!(u<-70.8&&v>16)
+  const inside=([u,v]=at())=>enclosed(u,v)
   const under=([u,v]=at())=>{const [r,a]=polar(u,v),q=(a+2*PI)%(2*PI);return g.pos.y<1.6&&r>lake.r&&r<ring.to&&(q>ring.start||q<ring.end+promenade.past-2*PI)&&q<ring.end+promenade.past}
 
   // ----- building -----

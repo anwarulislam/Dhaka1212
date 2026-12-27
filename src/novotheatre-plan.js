@@ -71,6 +71,23 @@ export const railing=[gateAt(8.1),[-22.6,front],[parking.u-parking.w/2-.5,front]
 export const tubes=[gateAt(gate.name[0]-.2),gateAt(gate.fence)]
 export const eastWall=[gateAt(gate.fence),[-68.6,-6],[-68.6,-67.4]]
 export const westWall=[[parking.u+parking.w/2+.5,front],[69.4,front],[58.6,24],[57.4,5],[46.8,-21],[42.4,-38],[43.6,-67.4]]
+// A low gate on wheels closes the way in for cars. It runs to the east between
+// the fence and the hedge behind it.
+export const carGate={u:parking.u,v:front-.42,w:9.3,h:1.5}
+// The line round everything that belongs to the house: the walls, the fence
+// and both gates. Only behind it do the hours count.
+export const fence=[...eastWall,...westWall.slice(1).reverse(),westWall[0],[parking.u+parking.w/2+.5,carGate.v],[parking.u-parking.w/2-.5,carGate.v],railing[2],railing[1],railing[0]]
+export const within=(list,x,y)=>{
+  let inside=false
+  for(let i=0,j=list.length-1;i<list.length;j=i++){
+    const [p,q]=list[i],[r,s]=list[j]
+    if(q>y!==s>y&&x<(r-p)*(y-q)/(s-q)+p)inside=!inside
+  }
+  return inside
+}
+// The strip between this wall and the museum belongs to the museum. Its walls
+// in front and behind reach as far as here, also outside its own rectangle.
+export const between=[[[70.4,56.62],[67.1,56.62]],[[70.4,-67.4],[43.6,-67.4]]]
 export const yardEnds=[[[-68.6,-9.5],onSite(-39.2,-13.5)],[onSite(39.2,-9.6),[46.2,-22.5]]]
 
 export const lampposts=[[-31,26.8],[-22.6,38.4],[22.6,38.6],[33.6,36.4],[-49.6,37.2],[42.4,56.4]]
@@ -104,15 +121,7 @@ export const desk={a:-30.4,c:-6.6,w:3.4}
 export const board={a:-26.4,c:-9.86,w:5,h:2.7}
 export const seating=[[-38.1,5],[-38.1,8.2]]                // benches along the glass
 export const hallDoor=[-hall.wall*cos(hall.door),hall.wall*sin(hall.door)]
-export const inLobby=(a,c)=>{
-  if(hypot(a,c)<hall.wall-.05)return false
-  let inside=false
-  for(let i=0,j=lobby.length-1;i<lobby.length;j=i++){
-    const [p,q]=lobby[i],[r,s]=lobby[j]
-    if(q>c!==s>c&&a<(r-p)*(c-q)/(s-q)+p)inside=!inside
-  }
-  return inside
-}
+export const inLobby=(a,c)=>hypot(a,c)>=hall.wall-.05&&within(lobby,a,c)
 export const inHall=(a,c)=>hypot(a,c)<hall.r
 export const inPassage=(a,c)=>{const r=hypot(a,c),b=atan2(c,-a);return r>=hall.r-.1&&r<=hall.wall+.3&&abs(b-hall.door)*r<hall.doorW/2+.1&&a<0}
 // Rows of seats, all of them facing the avenue in the north. Every row stands
