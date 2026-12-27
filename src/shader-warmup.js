@@ -38,7 +38,33 @@ function standIns(){
 export function createShaderWarmup(renderer,scene,cam,offscreen,first=standIns){
   // Without this extension asking early would only move the wait.
   const parallel=renderer.extensions.has('KHR_parallel_shader_compile')
-  const pass=new T.WebGLRenderTarget(1,1),wanted=[],linking=[],paths=new Set(),shown=new Set()
+  const pass=new T.WebGLRenderTarget(1,1),wanted=[],linking=[],maps=[],paths=new Set(),shown=new Set()
+  const unsent=map=>map.version>0&&map.image&&!map.isRenderTargetTexture&&renderer.properties.get(map).__version!==map.version
+  // 2048 pixels square stop the game for 40 ms on a fast computer. In strips it
+  // is a few ms in each of some frames. True when all of it is there.
+  const strip=256,part=new T.Box2(),at=new T.Vector2()
+  function send(job,all){
+    const {map}=job,image=map.image,most=renderer.capabilities?.maxTextureSize||0
+    // Thrown away in the meantime, or finished in a hurry.
+    if(!image?.width||job.next&&(unsent(map)||job.next>=image.height))return true
+    if(!job.next){
+      if(!unsent(map))return true
+      if(!renderer.copyTextureToTexture||!globalThis.ImageBitmap||!(image instanceof ImageBitmap)||image.height<=strip||Math.max(image.width,image.height)>most){renderer.initTexture(map);return true}
+      // Only the room for it.
+      map.source.dataReady=false;renderer.initTexture(map);map.source.dataReady=true;job.next=0
+      // The renderer must not know this one, or it would copy from the card.
+      job.from=new T.Texture(image)
+    }
+    const start=performance.now(),mips=map.generateMipmaps
+    do{
+      const from=job.next,to=Math.min(image.height,from+strip)
+      map.generateMipmaps=mips&&to===image.height
+      part.min.set(0,from);part.max.set(image.width,to)
+      renderer.copyTextureToTexture(job.from,map,part,at.set(0,from));job.next=to
+    }while(job.next<image.height&&(all||performance.now()-start<1.5))
+    map.generateMipmaps=mips
+    return job.next>=image.height
+  }
   let meshes
   function link(mesh,shadow){
     const {fog}=scene,known=new Set(renderer.info.programs),target=renderer.getRenderTarget()
@@ -56,11 +82,14 @@ export function createShaderWarmup(renderer,scene,cam,offscreen,first=standIns){
   const kind=mesh=>[offscreen(),...[mesh.material].flat().map(m=>m.uuid),!!mesh.isInstancedMesh,!!mesh.instanceColor,!!mesh.isSkinnedMesh,...Object.keys(mesh.geometry.attributes),
     ...Object.keys(mesh.geometry.morphAttributes)].join()
   return {
-    get pending(){return wanted.length+linking.length},
+    get pending(){return maps.length+wanted.length+linking.length},
     // Call after each frame. Rooms have lights of their own, so the traffic
     // waits until the view is of a street.
     frame(street=true){
-      if(!parallel||renderer.getContext().isContextLost())return
+      if(renderer.getContext().isContextLost())return
+      // A big picture takes as long to send as a whole frame. One at a time.
+      if(maps.length){if(send(maps[0]))finish(maps.shift().group);return}
+      if(!parallel)return
       const path=offscreen()
       if(street&&!paths.has(path)){
         paths.add(path)
@@ -81,20 +110,30 @@ export function createShaderWarmup(renderer,scene,cam,offscreen,first=standIns){
       }
       finish(group)
     },
-    // Resolves once a model can be shown without waiting for its shaders, and
-    // in any case after `limit` ms: a slow driver must not hold a place back.
+    // Resolves once a model can be shown without waiting for its shaders and
+    // pictures, and in any case after `limit` ms: a slow driver must not hold a
+    // place back. Pictures that a shader reads by itself are in userData.maps.
     ready(root,limit=700){
-      if(!parallel)return Promise.resolve()
       return new Promise(done=>{
-        const kinds=new Map()
-        root.traverse(mesh=>{if(mesh.isMesh&&!shown.has(kind(mesh)))kinds.set(kind(mesh),mesh)})
+        const kinds=new Map(),pictures=new Set(root.userData?.maps)
+        root.traverse(mesh=>{
+          if(!mesh.isMesh)return
+          if(parallel&&!shown.has(kind(mesh)))kinds.set(kind(mesh),mesh)
+          for(const m of [mesh.material].flat())for(const v of Object.values(m||{}))if(v?.isTexture)pictures.add(v)
+        })
+        const news=[...pictures].filter(unsent)
         // On a second visit everything is there already.
-        if(!kinds.size)return done()
-        const timer=setTimeout(done,limit),group={left:kinds.size,done(){
+        if(!kinds.size&&!news.length)return done()
+        const timer=setTimeout(()=>{
+          // Half a picture must not be seen.
+          for(const job of maps)if(job.group===group&&job.next)send(job,true)
+          done()
+        },limit),group={left:kinds.size+news.length,done(){
           clearTimeout(timer)
           for(const k of kinds.keys())shown.add(k)
           done()
         }}
+        for(const map of news)maps.push({map,group})
         for(const mesh of kinds.values())wanted.push({mesh,group})
       })
     }

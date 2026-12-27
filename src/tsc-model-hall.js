@@ -43,6 +43,7 @@ export function assembleHall(scene,maps,quality){
   const paint=hallPaint({...maps,corner:info.probes,sheet:info.sheet,rich}),{u}=paint
   const root=new T.Group(),anchors={},parts={}
   root.name='TSC auditorium model'
+  root.userData.maps=Object.values(maps)
   const [px,pz]=toPlot(0,0)
   root.position.set(px,0,pz);root.rotation.y=hall.yaw
   scene.traverse(o=>{

@@ -30,6 +30,9 @@ let frame=0,last=-Infinity
 // Menus, galleries and tests draw no street frames, so nothing would ever
 // advance a job there. Callers build at once instead, as before.
 export const underway=()=>performance.now()-last<250
+// The first street frame after the map, a menu or a hiccup says so before
+// anybody asks. Otherwise everything half built would be finished in it.
+export const resume=()=>{last=performance.now()}
 
 // Ask again on every frame that still wants the result. `begin` returns a
 // generator that stores what it made. Urgency is true for somebody waiting,

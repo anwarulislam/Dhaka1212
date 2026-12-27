@@ -412,6 +412,6 @@ export function hallPaint({atlas,day,house,stage,corner,sheet,rich}){
     halo:make(haloVertex,haloFragment,{own:{uHalo:{value:rich?.085:.02}},fog:false,vertexColors:false,...adds}),
     beam:make(beamVertex,beamFragment,{own:{uHaze:haze},fog:false,vertexColors:false,side:T.DoubleSide,...adds}),haze,
     front,name:name.value,
-    dispose(){for(const m of Object.values(this))if(m?.isMaterial)m.dispose();for(const t of [atlas,day,house,stage])t.dispose()}
+    dispose(){for(const m of Object.values(this))if(m?.isMaterial)m.dispose();for(const t of [atlas,day,house,stage]){t?.dispose();t?.image?.close?.()}}
   }
 }

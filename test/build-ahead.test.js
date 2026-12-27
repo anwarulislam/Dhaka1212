@@ -1,7 +1,7 @@
 import test,{beforeEach} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {ahead,complete,linked,rush,underway,waiting,work} from '../src/build-ahead.js'
+import {ahead,complete,linked,resume,rush,underway,waiting,work} from '../src/build-ahead.js'
 import {createWalker} from '../src/streetlife-people.js'
 import {createVehicle,prepareVehicle} from '../src/vehicles.js'
 import {updatePeopleDetail} from '../src/people-detail.js'
@@ -218,4 +218,10 @@ test('a model waits for its shaders without holding up the others',async()=>{
   // Needed at once, or in a menu: no waiting at all.
   ahead('station',build,true);tick();rush('station');assert.equal(log.length,5)
   complete(build());assert.equal(log.length,6)
+})
+
+test('the first frame after the map goes on building in steps instead of finishing everything',()=>{
+  tick();assert.ok(underway());now+=400;assert.ok(!underway(),'the map was open')
+  // The new frame says that it is one before the places are updated.
+  resume();assert.ok(underway())
 })

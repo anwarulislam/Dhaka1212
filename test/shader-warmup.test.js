@@ -89,3 +89,49 @@ test('a failing compile leaves the scene and the target as they were',()=>{
   assert.throws(()=>warm.frame(),/lost/)
   assert.equal(r.scene.fog,fog);assert.equal(r.target,null)
 })
+
+test('pictures go to the graphics card one a frame before the model is shown, and once',async()=>{
+  for(const parallel of [true,false]){
+    const r=rig({parallel}),sent=[],known=new Map()
+    r.renderer.properties={get:m=>known.get(m)||{}};r.renderer.initTexture=m=>{sent.push(m);known.set(m,{__version:m.version})}
+    const picture=()=>{const t=new T.Texture({width:4,height:4});t.needsUpdate=true;return t}
+    const warm=createShaderWarmup(r.renderer,r.scene,null,()=>true,()=>[]),model=new T.Group(),wall=box('a'),empty=new T.Texture()
+    wall.material.map=picture();wall.material.emissiveMap=empty;model.add(wall,wall.clone());model.userData.maps=[picture(),picture()]
+    let shown=false
+    const ready=warm.ready(model,60000).then(()=>{shown=true})
+    for(let i=1;i<=3;i++){assert.equal(shown,false);warm.frame(false);assert.equal(sent.length,i)}
+    for(let i=0;i<3;i++){for(const p of r.info.programs)p.linked=true;warm.frame(false)}
+    await ready;assert.ok(shown);assert.equal(new Set(sent).size,3);assert.ok(!sent.includes(empty))
+    await warm.ready(model,60000);assert.equal(warm.pending,0)
+    // Thrown away and fetched again, it has to be sent again.
+    known.delete(wall.material.map);const again=warm.ready(model,60000);warm.frame(false);await again;assert.equal(sent.length,4)
+  }
+})
+
+test('a large picture goes in strips that cover it once, also when time runs out or it is thrown away',async t=>{
+  globalThis.ImageBitmap=class{constructor(w,h){this.width=w;this.height=h}close(){this.width=this.height=0}}
+  t.after(()=>{delete globalThis.ImageBitmap})
+  const lab=()=>{
+    const r=rig(),known=new Map(),sent=[],whole=[];let now=0
+    t.mock.method(performance,'now',()=>now)
+    Object.assign(r.renderer,{capabilities:{maxTextureSize:4096},properties:{get:m=>known.get(m)||{}},
+      initTexture(m){whole.push([m,m.source.dataReady]);known.set(m,{__version:m.version})},
+      copyTextureToTexture(from,to,box,at){assert.equal(from.image,to.image);assert.ok(!known.has(from),'a source the card knows is not sent');assert.equal(at.y,box.min.y);sent.push([box.min.y,box.max.y,to.generateMipmaps]);now+=1}})
+    const picture=(w,h)=>{const m=new T.Texture(new ImageBitmap(w,h));m.needsUpdate=true;return m},model=new T.Group()
+    return {...r,known,sent,whole,picture,model,warm:createShaderWarmup(r.renderer,r.scene,null,()=>true,()=>[])}
+  }
+  const a=lab(),big=a.picture(2048,1100);a.model.userData.maps=[big,a.picture(200,200)]
+  const ready=a.warm.ready(a.model,60000)
+  a.warm.frame();assert.equal(a.sent.length,2,'two strips fill the time of a frame')
+  for(let i=0;i<3;i++)a.warm.frame();await ready
+  assert.deepEqual(a.sent.map(s=>s.slice(0,2)),[[0,256],[256,512],[512,768],[768,1024],[1024,1100]])
+  assert.deepEqual(a.sent.map(s=>s[2]),[false,false,false,false,true],'one set of small copies, at the end');assert.equal(big.generateMipmaps,true)
+  assert.deepEqual(a.whole.map(w=>w[1]),[false,true]);assert.equal(big.source.dataReady,true)
+  // The limit is over after the first frame: the rest follows at once.
+  const b=lab();b.model.userData.maps=[b.picture(1024,2048)]
+  const late=b.warm.ready(b.model,30);b.warm.frame();await late
+  assert.equal(b.sent.at(-1)[1],2048);const all=b.sent.length;assert.equal(all,8);b.warm.frame();assert.equal(b.sent.length,all);assert.equal(b.warm.pending,0)
+  // Gone again before it was complete.
+  const c=lab(),lost=c.picture(1024,2048);c.model.userData.maps=[lost];const gone=c.warm.ready(c.model,60000)
+  c.warm.frame();c.known.delete(lost);lost.image.close();c.warm.frame();await gone;assert.equal(c.sent.length,2)
+})

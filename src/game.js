@@ -12,7 +12,7 @@ import {motionEffects} from './motion.js'
 import {starts} from './start.js'
 import {createPhoto} from './photo.js'
 import {createFinish} from './finish.js'
-import {work} from './build-ahead.js'
+import {resume,work} from './build-ahead.js'
 import {createShaderWarmup} from './shader-warmup.js'
 import {keepShaders} from './shader-keeper.js'
 import {buildWorld,decalTexture} from './world.js'
@@ -942,6 +942,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     if(g.lane?.panel){g.lane.frame(dt);mixer.update(settings,g,true);render(g);return}
     if(g.shops?.inside)return g.shops.frame(dt)
     if(g.rally?.active)dt=g.rally.scale(dt)
+    resume()
     g.time+=dt
     if(g.onTrain){
       mixer.update(settings,g,true)

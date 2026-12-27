@@ -103,6 +103,7 @@ export function createLandmarks(g,scene){
     const [u,v]=a.local(x,z),level=life.floor(a,u,v,previous)
     if(level!==undefined)return level
     if(previous<.35&&a.gathering?.blocks.height(u,v,0,r)===null)return null
+    a.asked=g.time
     return load(a).blocks.height(u,v,previous,r)
   }
   function clearance(site,x,z,y,r){
@@ -133,7 +134,9 @@ export function createLandmarks(g,scene){
         const level=landmarkLevel(d,quality,old&&!old.distant?'full':'shell')
         if(level==='unload'){old?.dispose();active.delete(a)}
         else if(level==='hidden'){if(old)old.node.visible=false}
-        else queue.push({a,d,distant:level==='shell'})
+        // Whoever lives there still asks for the ground. As a shell it would be
+        // compiled again at once, and again five metres further on.
+        else queue.push({a,d,distant:level==='shell'&&!(old&&!old.distant&&Math.abs(g.time-(a.asked??-9))<2)})
       }
       queue.sort((a,b)=>b.d-a.d)
     }

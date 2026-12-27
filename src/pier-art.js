@@ -109,7 +109,9 @@ export function createPierArt(g,scene){
       const map=new T.Texture(bitmap)
       map.flipY=false;map.colorSpace=T.SRGBColorSpace;map.anisotropy=low()?2:8;map.needsUpdate=true
       b.material=new T.MeshLambertMaterial({map,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4})
-      b.ready=true
+      // Sent to the graphics card in strips before anything is painted with it.
+      const there=()=>{b.ready=books.get(name)===b}
+      g.shadersReady?g.shadersReady({userData:{maps:[map]},traverse(){}}).then(there):there()
     },undefined,()=>{b.failed=true})
     return b
   }

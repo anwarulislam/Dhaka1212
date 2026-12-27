@@ -9,8 +9,11 @@ import decoder from 'three/addons/libs/draco/gltf/draco_decoder.wasm?url'
 import {assetUrl} from './assets.js'
 import {assembleHall} from './tsc-model-hall.js'
 
+// Decoded beside the game. As a plain image it would be unpacked in the frame
+// that first draws the hall, a tenth of a second for all four.
 const picture=async(name,mips)=>{
-  const map=await new T.TextureLoader().loadAsync(assetUrl('dhaka/du/'+name+'.webp'))
+  const bitmap=await new T.ImageBitmapLoader().setOptions({premultiplyAlpha:'none',colorSpaceConversion:'none'}).loadAsync(assetUrl('dhaka/du/'+name+'.webp'))
+  const map=new T.Texture(bitmap);map.needsUpdate=true
   map.flipY=false;map.colorSpace=T.SRGBColorSpace
   map.generateMipmaps=mips;map.minFilter=mips?T.LinearMipmapLinearFilter:T.LinearFilter
   map.anisotropy=mips?8:1
@@ -31,7 +34,7 @@ export async function loadHall(quality){
     ])
     return assembleHall(scene,{atlas,day,house,stage},quality)
   }catch(error){
-    for(const map of maps)map.dispose()
+    for(const map of maps){map.dispose();map.image.close?.()}
     throw error
   }finally{draco.dispose()}
 }
