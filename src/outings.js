@@ -304,6 +304,8 @@ export function createOutings(g,scene,cam,panel){
         const best=g.flashmob.best
         rows.push(option('flashmob','Flashmob at North South University',best?'Your best clip has '+best.toLocaleString('en-US')+' views.':'Watch the linked line and the pass beneath it, then film your own clip.','Watch',blocked()))
       }
+      // The first look at this page fetches what the far districts have to say.
+      if(g.living&&!g.living.complete)g.living.all().then(()=>{if(g.living.complete&&!sheet.hidden&&board===sheet&&page==='near'&&sheet.querySelector('.outing'))render(sheet,done)})
       for(const r of g.living?.rows()||[])rows.push(option(r.id,r.name,r.info,r.tag||'Go',r.off?.()||blocked()))
       const offers=tours.filter(t=>t.start===here()?.id)
       for(const t of offers)rows.push(option('run-'+t.id,t.name,t.info,'+'+money(t.pay),blocked()))

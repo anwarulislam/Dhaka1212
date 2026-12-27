@@ -21,37 +21,56 @@ import {createSheet} from './living-sheet.js'
 import {createLamps} from './living-lamps.js'
 import {createFooting} from './make-room.js'
 import {createCampus} from './campus-ground.js'
-import {createTsc} from './tsc.js'
-import {createMarch} from './march.js'
-import {createElection} from './election.js'
-import {createBijoySarani} from './bijoy-sarani.js'
-import {createNovotheatre} from './novotheatre.js'
-import {createMilitaryMuseum} from './military-museum.js'
-import {createPierArt} from './pier-art.js'
-import {createCampusSouth} from './campus-south.js'
-import {createCampusWest} from './campus-west.js'
-import {createJulyMuseum} from './july-museum.js'
-import {createOldLanes} from './old-lanes.js'
-import {createGulshanBanani} from './gulshan-banani.js'
-import {createUttaraNikunja} from './uttara-nikunja.js'
-import {createArrivals} from './airport-arrivals.js'
-
-const makers={campus:createCampus,tsc:createTsc,march:createMarch,election:createElection,bijoySarani:createBijoySarani,
-  // The museum asks the planetarium for its visitors and its voice.
-  novotheatre:createNovotheatre,militaryMuseum:createMilitaryMuseum,
-  pierArt:createPierArt,campusSouth:createCampusSouth,campusWest:createCampusWest,july:createJulyMuseum,oldLanes:createOldLanes,gulshanBanani:createGulshanBanani,
-  uttaraNikunja:createUttaraNikunja,arrivals:createArrivals}
+// What a part needs is fetched when the player is this close to it, in metres.
+// That is half a minute in a fast car, and a player elsewhere never loads it.
+// The list of activities asks for all parts, since each may have a card there.
+const near=900
+// The campus tells the city from the start which ground it takes, and fetches
+// the ground itself when somebody comes near.
+const always={campus:createCampus}
+const makers={
+  tsc:[()=>import('./tsc.js').then(m=>m.createTsc),[-428,3112]],
+  march:[()=>import('./march.js').then(m=>m.createMarch),[-448,2750]],
+  election:[()=>import('./election.js').then(m=>m.createElection),[-330,3010]],
+  bijoySarani:[()=>import('./bijoy-sarani.js').then(m=>m.createBijoySarani),[-1118,-495]],
+  // The museum shares its visitors and their voices with the planetarium.
+  novotheatre:[()=>import('./novotheatre.js').then(m=>m.createNovotheatre),[-1299,-422]],
+  militaryMuseum:[()=>import('./military-museum.js').then(m=>m.createMilitaryMuseum),[-1299,-422]],
+  pierArt:[()=>import('./pier-art.js').then(m=>m.createPierArt),[-412,3060],[-1316,105],[762,3337],[1941,3557],[-3238,-5384],[-3641,-7367]],
+  campusSouth:[()=>import('./campus-south.js').then(m=>m.createCampusSouth),[-140,3480],[-300,3700]],
+  campusWest:[()=>import('./campus-west.js').then(m=>m.createCampusWest),[-560,2900],[-466,2620]],
+  july:[()=>import('./july-museum.js').then(m=>m.createJulyMuseum),[-2672,-585],[-2185,-262]],
+  oldLanes:[()=>import('./old-lanes.js').then(m=>m.createOldLanes),[890,5400],[-510,4878],[854,5098]],
+  gulshanBanani:[()=>import('./gulshan-banani.js').then(m=>m.createGulshanBanani),[57,-3498],[1132,-3334],[1500,-3000],[1300,-4600]],
+  uttaraNikunja:[()=>import('./uttara-nikunja.js').then(m=>m.createUttaraNikunja),[-160,-11950],[2039,-7394],[1896,-8158]],
+  arrivals:[()=>import('./airport-arrivals.js').then(m=>m.createArrivals),[1251,-9587],[900,-10200]]
+}
 
 export function createLiving(g,scene,cam,panel=()=>{},walkable){
   const parts=[],sheet=createSheet(g,panel),lamps=createLamps(scene),feet=createFooting(g,parts,walkable)
+  const waiting=Object.entries(makers).map(([name,[load,...at]],order)=>({name,load,at,order,asked:null,retry:0}))
   g.living={sheet}
-  for(const [name,make] of Object.entries(makers)){
+  for(const [name,make] of Object.entries(always)){
     const part=make(g,scene,cam)||{}
-    part.name=name;parts.push(part);g[name]=part
+    part.name=name;part.order=-1;parts.push(part);g[name]=part
+  }
+  // A part joins in its fixed place: the first one with an offer gets the key.
+  const fetch=w=>w.asked??=w.load().then(make=>{
+    const part=make(g,scene,cam)||{}
+    part.name=w.name;part.order=w.order;g[w.name]=part
+    parts.push(part);parts.sort((a,b)=>a.order-b.order);waiting.splice(waiting.indexOf(w),1)
+  }).catch(error=>{console.warn('Could not load '+w.name,error);w.asked=null;w.retry=performance.now()+8000})
+  let looked=0
+  function look(){
+    if(!waiting.length||performance.now()<looked)return
+    looked=performance.now()+400
+    for(const w of [...waiting])if(performance.now()>w.retry&&w.at.some(([x,z])=>Math.hypot(g.pos.x-x,g.pos.z-z)<near))fetch(w)
   }
   const find=test=>{for(const p of parts){const v=test(p);if(v)return v}}
   return {
     parts,sheet,
+    get complete(){return !waiting.length},
+    all:()=>Promise.all(waiting.map(fetch)),
     prompt:()=>find(p=>p.prompt?.()),
     interact:()=>parts.find(p=>p.prompt?.())?.interact(),
     input:code=>!!find(p=>p.input?.(code)),
@@ -65,6 +84,7 @@ export function createLiving(g,scene,cam,panel=()=>{},walkable){
       const book=g.ledger?.living
       if(book&&!book.base&&g.clock)book.base=g.clock.ordinal
       if(g.mixer)g.mixer.lightRoom=g.settings.quality==='Performance'
+      look()
       for(const p of parts)p.update?.(dt)
       feet.update(dt,!!find(p=>p.holding))
       lamps.update()

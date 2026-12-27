@@ -195,6 +195,8 @@ export async function bijoy({check,pass,press,open,walkTo,reach,put,at,row,alert
   if(check('In a car',g.type!=='foot',g.type)){
     await run();check('The first time is a warning',g.cash===cash&&alerts.slice(said).some(a=>/camera/i.test(a)),alerts.at(-1))
     await picture('line')
+    // One photograph for one red light: the next one has to be a new red.
+    await pass(150,()=>signal.lights.s!=='red')
     await run();check('The second time costs money once',cash-g.cash===200,'৳'+(cash-g.cash)+' · '+alerts.at(-1))
     g.responding=true;const before=g.cash;await run();g.responding=false
     check('An ambulance call is never fined',g.cash===before)
@@ -636,7 +638,10 @@ export const campus=async({check,pass,put,along,at})=>{
     }
     if(!cost.has(b))return null
     const out=[];for(let k=b;k;k=back.get(k))out.unshift(nodes.get(k).p)
-    return out.filter((_,i)=>i%2===0||i===out.length-1)
+    // The map draws the lane under the front of Kala Bhaban. One walks through
+    // the porch there, four metres further out.
+    const arts=g.landmarks.byId.get('arts'),round=out.map(p=>{const [u,v]=arts.local(...p);if(Math.abs(u)>13||v<2||v>9)return p;const w=arts.world([u,9]);return [w.x,w.z]})
+    return round.filter((_,i)=>i%2===0||i===out.length-1)
   }
   const go=async(name,from,to,far)=>{
     const ps=way(from,to);if(!check(name+': the map knows a way',ps?.length>1,ps?.length+' points'))return
