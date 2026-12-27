@@ -68,7 +68,7 @@ export function createEvents(g,scene,random=Math.random){
     delay=38+random()*42
   }
   function blocked(){
-    return g.shops?.inside||g.delivery||g.heat>0||g.knockedOut||g.takeover?.busy||g.transit?.active
+    return g.shops?.inside||g.delivery||g.heat>0||g.knockedOut||g.takeover?.busy||g.transit?.active||g.living?.calm
   }
   function start(id,manual=true){
     const spec=stories.find(s=>s.id===id)

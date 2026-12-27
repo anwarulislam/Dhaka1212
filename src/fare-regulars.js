@@ -33,7 +33,7 @@ export function createRegulars(g,scene,engine){
   // Never compete with Jui's invitation, a chase, or somebody else's errand.
   const quiet=()=>!live()||!!(g.lane?.opening?.point||g.heat>0||g.delivery||g.knockedOut||g.takeover?.busy||g.shops?.inside||
     g.landmarks?.remote||g.alap?.busy||g.outings?.busy||g.seat||g.friend?.riding||g.pos.y>.55||g.flight?.active||g.traffic?.patrol?.detained||
-    g.photo?.active||g.roofHop?.active||g.onBoat||g.onTrain||engine.job)
+    g.photo?.active||g.roofHop?.active||g.onBoat||g.onTrain||g.living?.calm||engine.job)
   function rig(id,c,key=id){
     let r=rigs.get(key)
     if(r)return r

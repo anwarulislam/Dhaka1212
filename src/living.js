@@ -23,6 +23,8 @@ import {createMarch} from './march.js'
 import {createElection} from './election.js'
 import {createBijoySarani} from './bijoy-sarani.js'
 import {createPierArt} from './pier-art.js'
+import {createCampusSouth} from './campus-south.js'
+import {createCampusWest} from './campus-west.js'
 import {createJulyMuseum} from './july-museum.js'
 import {createOldLanes} from './old-lanes.js'
 import {createGulshanBanani} from './gulshan-banani.js'
@@ -30,7 +32,7 @@ import {createUttaraNikunja} from './uttara-nikunja.js'
 import {createArrivals} from './airport-arrivals.js'
 
 const makers={tsc:createTsc,march:createMarch,election:createElection,bijoySarani:createBijoySarani,
-  pierArt:createPierArt,july:createJulyMuseum,oldLanes:createOldLanes,gulshanBanani:createGulshanBanani,
+  pierArt:createPierArt,campusSouth:createCampusSouth,campusWest:createCampusWest,july:createJulyMuseum,oldLanes:createOldLanes,gulshanBanani:createGulshanBanani,
   uttaraNikunja:createUttaraNikunja,arrivals:createArrivals}
 
 export function createLiving(g,scene,cam,panel=()=>{}){
@@ -62,6 +64,8 @@ export function createLiving(g,scene,cam,panel=()=>{}){
     rows:()=>parts.flatMap(p=>p.rows?.()||[]),
     act:id=>!!find(p=>p.act?.(id)),
     get holding(){return !!find(p=>p.holding)},
+    // A place of remembrance: no fists, no jokes and no offers there.
+    get calm(){return !!find(p=>p.calm)},
     get help(){return find(p=>p.help)}
   }
 }

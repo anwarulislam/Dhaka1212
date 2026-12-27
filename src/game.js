@@ -194,7 +194,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     tilt=clamp(tilt+e.movementY*.004,-.56,1.04);lookTime=1.5
   }
   canvas.onpointerup=e=>{
-    if(!traffic.patrol?.detained&&!g.seat&&!g.transit?.onPlatform&&drag&&dragDistance<8&&e.button===0&&g.type==='foot'&&!g.photo.active&&!g.shops?.inside&&!g.takeover.busy&&!g.flashmob?.live)g.combat.attack()
+    if(!traffic.patrol?.detained&&!g.seat&&!g.transit?.onPlatform&&drag&&dragDistance<8&&e.button===0&&g.type==='foot'&&!g.photo.active&&!g.shops?.inside&&!g.takeover.busy&&!g.flashmob?.live&&!g.living?.calm)g.combat.attack()
     drag=false
   }
   canvas.onlostpointercapture=()=>drag=false
