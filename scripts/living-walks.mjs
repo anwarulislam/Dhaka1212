@@ -704,3 +704,48 @@ export const airport=async({check,pass,press,open,put,at,along,shut,prompt})=>{
   check('Terminal 3 has a rail of its own',/Wait at the rail/.test(prompt()),prompt());press('KeyE');await pass(6);await picture('three');press('KeyS')
   await put(-428,3112,{seconds:4});check('Away from it nobody is kept',!g.arrivals.awake)
 }
+
+// Gulshan and Banani: the gate of the office tower in the morning, rice at
+// noon, the school street, the night market with an order paid once, a rider
+// who cannot find a flat, the terrace of Road 11 and the lake at sunset.
+export const gulshan=async({check,pass,press,open,put,at,row,shut,prompt})=>{
+  const part=g.gulshanBanani,W=(id,u,v)=>{const p=g.landmarks.byId.get(id).world([u,v]);return [p.x,p.z]},yaw=(id,a=0)=>g.landmarks.byId.get(id).yaw+a
+  const stand=async(id,u,v,{a=0,y=0,seconds=2}={})=>{const [x,z]=W(id,u,v);await put(x,z,{y,yaw:yaw(id,a),seconds})}
+  const scene=k=>part.place?.scenes.find(s=>k in s),food=()=>scene('buy')
+  g.settings.weather='Daylight';g.settings.festival='None'
+  // A plain working day: neither Friday nor Saturday.
+  for(let i=0;i<4;i++){at(9.2);if(!g.clock.friday&&new Date(g.clock.ordinal*864e5).getUTCDay()!==6)break}
+  const {kitchens}=await import('/src/gulshan-market.js'),{eleven,lake}=await import('/src/gulshan-plan.js')
+  await stand('gulshan',2,26,{seconds:10});check('People come to work at Gulshan 2',part.place?.size>8,part.place?.id+', '+part.place?.size+' people');await picture('office')
+  at(12.9);await stand('gulshan-school',0,20,{seconds:9});check('Parents and children in the school street',part.place?.size>6,part.place?.id+', '+part.place?.size);await picture('school')
+
+  // The night market
+  g.settings.weather='Dynamic';at(21.5);g.cash=1500
+  const k=kitchens[0];await stand('gulshan',...k.queue[1],{seconds:9})
+  const line=food()?.lines[0];if(!check('The kebab cart is open',!!line&&!g.clock.rain,part.place?.size+' people'))return
+  await stand('gulshan',...k.queue[Math.min(k.queue.length-1,line.list.length)],{seconds:1})
+  check('One may order',/৳|Order|order/.test(prompt()),prompt());press('KeyE');check('The menu opens',!!open());await picture('menu')
+  let cash=g.cash;check('An order goes in',await row('m0'));check('Nothing is paid before it is ready',g.cash===cash)
+  check('Served and paid once',await pass(90,()=>!food().order&&food().plate)&&g.cash<cash,'৳'+(cash-g.cash));cash=g.cash
+  press('KeyE');await pass(2);await picture('eating');check('Eaten in the end',await pass(60,()=>!food().plate));check('and not paid again',g.cash===cash)
+
+  // Road 11
+  at(18.8);await stand('banani-11',4.2,7.6,{seconds:9});check('Road 11 in the evening',part.place?.id==='banani-11'&&part.place.size>10,part.place?.size+' people');await picture('eleven')
+  const lost=()=>scene('riders')?.lost
+  if(check('A rider looks for a flat',await pass(200,()=>lost()?.phase==='look'&&part.place.folk('lost')&&!part.place.folk('lost').path))){
+    const q=part.place.folk('lost');await stand('banani-11',q.x+.7,q.z+.7,{seconds:.6});check('and asks',!!prompt(),prompt());press('KeyE');await pass(1);if(open())await shut()
+    await stand('banani-11',eleven.window.bell[0]+.4,eleven.window.bell[1]+.9,{seconds:.8});check('The bell board can be read',/bell|board/i.test(prompt()),prompt())
+    press('KeyE');await pass(.3);await picture('bells');const id=lost()?.who?.id;check('The right flat is told',!!id&&await row(id),id);if(open())await shut()
+  }
+  const chair=food()?.places.find(p=>p.seat&&p.y>3&&!p.by)
+  if(check('A free chair on the terrace',!!chair)){
+    // Beside it, wherever there is room to stand between chairs and table.
+    const free=[[-.7,-.2],[.7,-.2],[0,-.7],[-.7,.4],[.7,.4]].map(([u,v])=>[chair.at[0]+u,chair.at[1]+v]).find(([u,v])=>g.landmarks.height(...W('banani-11',u,v),chair.y)>3)
+    await stand('banani-11',...free,{y:chair.y,seconds:.6});check('offers itself',/Sit/.test(prompt()),prompt());press('KeyE');await pass(2)
+    check('Seated above the road',!!g.seat&&g.pos.y>3,g.pos.y.toFixed(1)+' m');await picture('terrace');press('KeyE');await pass(.5);check('and up again',!g.seat)
+  }
+
+  // The lake
+  at(17.4);await stand('banani-lake',lake.tea[0],lake.tea[1]-1.8,{seconds:9});check('Walkers at the lake',part.place?.id==='banani-lake'&&part.place.size>5,part.place?.size+' people');await picture('lake')
+  await put(-428,3112,{seconds:4});check('Far away nobody is kept',!part.place)
+}
