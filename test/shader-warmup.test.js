@@ -8,7 +8,7 @@ function rig({parallel=true}={}){
   const scene=new T.Scene(),calls=[],info={programs:[]}
   scene.fog=new T.FogExp2(0x888888,.01)
   let target=null
-  const program=key=>({key,linked:false,uniforms:0,isReady(){return this.linked},getUniforms(){assert.ok(this.linked,'nobody waits for a link');this.uniforms++},getAttributes(){}})
+  const program=key=>({key,linked:false,uniforms:0,isReady(){return this.linked},getUniforms(){this.uniforms++},getAttributes(){this.uniforms++}})
   const renderer={info,extensions:{has:name=>name==='KHR_parallel_shader_compile'&&parallel},
     getContext:()=>({isContextLost:()=>r.lost}),getRenderTarget:()=>target,setRenderTarget:t=>{target=t},
     compile(mesh,cam,world){
@@ -36,7 +36,8 @@ test('variants are linked one per frame after the street appears, each for its o
   for(const p of r.info.programs)p.linked=true
   warm.frame();warm.frame();warm.frame()
   assert.equal(warm.pending,0)
-  assert.deepEqual(r.info.programs.map(p=>p.uniforms),[1,1])
+  // Reading locations early slowed down every later frame in Chrome.
+  assert.deepEqual(r.info.programs.map(p=>p.uniforms),[0,0])
   // Performance draws straight to the canvas: once more for that, not again.
   offscreen=false
   for(let i=0;i<9;i++)warm.frame()

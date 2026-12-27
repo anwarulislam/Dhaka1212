@@ -68,10 +68,10 @@ export function createShaderWarmup(renderer,scene,cam,offscreen,first=standIns){
       }
       const i=linking.findIndex(l=>l.program.isReady())
       if(i>=0){
-        const [{program,group}]=linking.splice(i,1)
-        // Reads the locations and reports link errors, as a first use would.
-        program.getUniforms();program.getAttributes()
-        finish(group)
+        // Leave the program alone until its first draw, which reads the
+        // locations and reports link errors as ever. Reading them here made
+        // each later frame 0.3 ms slower in Chrome, with the same draw calls.
+        finish(linking.splice(i,1)[0].group)
       }
       if(!wanted.length)return
       const {mesh,shadow,group}=wanted.shift()
