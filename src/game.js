@@ -328,6 +328,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     if(!metro||g.knockedOut||g.shops?.inside||g.takeover.busy)return
     if(g.outings?.busy){g.alert('Finish your activity or cancel it in G');return}
     if(g.delivery){g.alert('Finish the delivery or cancel it on your phone');return}
+    if(g.arrivals?.aboard){g.alert('Take your guest home first, or let them out in G');return}
     if(g.heat>0){g.alert('Lose the police to fast travel');return}
     clear();g.takeover.reset();g.combat.reset(g.health);g.bannerTime=0
     const destination=g.landmarks.byId.get(point.landmark)

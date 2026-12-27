@@ -1,6 +1,7 @@
 // Local metres in streets.json's projection. These are playable connections
 // between the mapped public forecourts, not an engineering survey.
 import {Vector3,CatmullRomCurve3} from 'three'
+import {carWay,kerb} from './arrivals-plan.js'
 
 const points=[
   [780,-10250],[723,-10210],[648,-10132],[626,-10048],[615,-10022],[558,-9997],
@@ -42,6 +43,24 @@ export function sample(line,m){
     yaw:a.yaw+t*Math.atan2(Math.sin(angle),Math.cos(angle))}
 }
 export const drives=[stretch(points),stretch(entry),stretch(ground)]
+// ---- The forecourt of Terminals 1 and 2 ----------------------------------
+// One lane, the bays beside it and two slip roads, see arrivals-plan.js. Here
+// a car may drive, but no bus. Whoever is there at the moment is known to the
+// arrivals only: `guard` answers for them while they are awake, in the frame of
+// the terminal.
+const terminal={x:512,z:-9760,c:Math.cos(2.22),s:Math.sin(2.22)}
+export const forecourt={guard:null,from:-104,to:105,near:kerb+.1,far:43.6,half:3.1}
+const slipRoads=[carWay.slice(4,11),carWay.slice(11,19)].flatMap(way=>way.slice(1).map(([x,z],i)=>{const [a,b]=way[i],dx=x-a,dz=z-b;return {a,b,dx,dz,l:dx*dx+dz*dz}}))
+function apron(x,z,prev,r){
+  if(r>1.15||Math.abs(prev)>.43)return false
+  const p=x-terminal.x,q=z-terminal.z,u=p*terminal.c-q*terminal.s,v=p*terminal.s+q*terminal.c,f=forecourt
+  if(v<f.near+r||v>84||Math.abs(u)>150)return false
+  if(!(u>f.from&&u<f.to&&v<f.far-r)&&!slipRoads.some(({a,b,dx,dz,l})=>{
+    const t=Math.max(0,Math.min(1,((u-a)*dx+(v-b)*dz)/l))
+    return (u-a-t*dx)**2+(v-b-t*dz)**2<(f.half-r)**2
+  }))return false
+  return !f.guard||f.guard(u,v)
+}
 export const shuttleAt=Object.fromEntries(Object.entries(shuttlePoints).map(([id,i])=>{
   const [x,z]=points[i],d=p=>(p.x-x)**2+(p.z-z)**2
   return [id,drives[0].reduce((a,b)=>d(a)<d(b)?a:b).at]
@@ -54,10 +73,31 @@ for(const line of drives)for(let i=1;i<line.length;i++){
   for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){
     const id=cell(a.x,j*32+a.z)+k*10000
     if(!cells.has(id))cells.set(id,[])
-    cells.get(id).push({a,b,dx,dz,l})
+    cells.get(id).push({a,b,dx,dz,l,main:line===drives[0]})
   }
 }
+// Where somebody is on the airport road: `d` metres from its middle, positive
+// on the side away from the terminals, and the middle itself with the direction
+// in which it leads to Terminal 3. Null where it is far away or high up.
+export function onRoad(x,z,out={}){
+  const segments=cells.get(cell(x,z))
+  let closest=30*30,best=null,t=0
+  if(segments)for(const q of segments){
+    if(!q.main||q.a.y>.5)continue
+    const k=Math.max(0,Math.min(1,((x-q.a.x)*q.dx+(z-q.a.z)*q.dz)/q.l)),d=(x-q.a.x-k*q.dx)**2+(z-q.a.z-k*q.dz)**2
+    if(d<closest){closest=d;best=q;t=k}
+  }
+  if(!best)return null
+  const {a,dx,dz,l}=best,w=Math.sqrt(l)
+  out.x=a.x+t*dx;out.z=a.z+t*dz;out.dx=dx/w;out.dz=dz/w;out.yaw=Math.atan2(-dx,-dz)
+  out.d=((x-out.x)*dz-(z-out.z)*dx)/w
+  return out
+}
 export function driveway(x,z,prev=0,r=.25,foot=false){
+  const height=paved(x,z,prev,r,foot)
+  return height===undefined&&!foot&&apron(x,z,prev,r)?0:height
+}
+function paved(x,z,prev,r,foot){
   if(z< -10300||z> -9060||x<440||x>1540)return
   let closest=Infinity,height
   // Bridge from the departures walkway to the raised kerb.

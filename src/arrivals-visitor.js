@@ -14,16 +14,19 @@ import {lines} from './arrivals-lines.js'
 import {names} from './arrivals-props.js'
 import {boardRows} from './arrivals-signs.js'
 import {cities,clockTime,digits,firstOut,listed,nextWave,status} from './arrivals-timetable.js'
+import {onRoad} from './gateway-paths.js'
+import {road} from './gateway-traffic.js'
 
 const {abs,floor,hypot,max,min,sin,cos,exp,round,sign}=Math
 const [,teaBn,,teaPrice,teaHeal,teaSprint]=food.find(f=>f[0]==='chai')
 const sipping=13,wide=.9
 // Where a guest wants to go, and what the hotel or the family pays for it.
-const homes=[['uttara','উত্তরা','Uttara',260],['banani','বনানী','Banani',420],['gulshan','গুলশান','Gulshan',450],['sangsad','শেরেবাংলা নগর','Sher-e-Bangla Nagar',480]]
+// The first word is a place of landmarks.js with a street in front of it.
+export const homes=[['uttara-sector','উত্তরা','Uttara',260],['banani','বনানী','Banani',420],['gulshan','গুলশান','Gulshan',450],['sangsad','শেরেবাংলা নগর','Sher-e-Bangla Nagar',480]]
 
 export function createVisitor(w){
   const {g,site,blocks,stages,field,cars,show,sound,say,world,you,options,settle}=w
-  let mode=null,place=null,since=0,push=null,guest=null,card=null,asked=-99,helped=0,poses=null,back=null,last={x:0,z:0}
+  let mode=null,place=null,since=0,push=null,guest=null,card=null,asked=-99,helped=0,poses=null,back=null,last={x:0,z:0},ticket=0
   const canopy=()=>stages[you.x<0?0:1]||stages[0]
   const near=(c,x,z,r)=>hypot(you.x-c.u-x,you.z-z)<r
   const free=()=>you.on&&!g.seat&&!(g.heat>0)&&!g.knockedOut&&you.y<1
@@ -39,16 +42,24 @@ export function createVisitor(w){
     return best
   }
 
+  // Beside the shelter, at the head of the queue for the shuttle. The list of
+  // its stops is there for whoever is on the grounds, which end at the kerb.
+  // Next to it if somebody has left a motorbike there.
+  const stop=c=>{
+    const x=c.u+c.shelter.x,open=([u,v])=>blocks.height(u,v,0,.3)===0&&!field.boxed(u,v,.4)
+    return [[x+3.8,57.9],[x+5.4,57.2],[x-4,57.2],[x+3.8,55.8]].find(open)||[x+3.8,57.9]
+  }
   // ---- Which thing is at hand ----------------------------------------------
   function choice(){
     if(!free())return null
     const s=canopy(),{c}=s
+    if(c.shelter&&you.z>57.5&&you.z<62.4&&abs(you.x-c.u-c.shelter.x-1)<5.4)return {id:'bus',s}
     if(abs(you.x-c.u)>48||you.z<14||you.z>47)return null
-    const o=s.parties.find(o=>o.wants&&o.cart&&hypot(o.cart.x-you.x,o.cart.z-you.z)<2.7)
+    const o=s.parties.find(o=>o.wants&&o.car&&o.cart&&hypot(o.cart.x-you.x,o.cart.z-you.z)<2.7)
     if(o)return {id:'push',o,s}
     if(you.z<27){
       const b=c.boards.findIndex(p=>near(c,p.x,p.z,wide))
-      if(b>=0&&!guest&&mine())return {id:'name',at:c.boards[b],s}
+      if(b>=0&&!guest&&!w.busy&&mine())return {id:'name',at:c.boards[b],s}
       const k=c.squeeze.findIndex(p=>near(c,p.x,p.z+.25,.85))
       if(k>=0)return {id:'rail',at:c.squeeze[k],s}
       if(s.staff.info&&near(c,c.info.x,17.6,1.7))return {id:'info',s}
@@ -66,7 +77,7 @@ export function createVisitor(w){
     const q=choice()
     if(!q)return null
     if(q.id==='push')return ['E','Push the trolley to '+bayName(q.o.car.bay)]
-    return ['E',{rail:'Wait at the rail',name:'Hold up a name board',info:'Ask at the information desk',tea:teaBn+'  ·  ৳'+teaPrice,taxi:'Ask about a taxi'}[q.id]]
+    return ['E',{bus:'Airport shuttle  ·  Railway station & Terminal 3',rail:'Wait at the rail',name:'Hold up a name board',info:'Ask at the information desk',tea:teaBn+'  ·  ৳'+teaPrice,taxi:'Ask about a taxi'}[q.id]]
   }
   function interact(){
     if(mode==='rail')return board()
@@ -76,6 +87,7 @@ export function createVisitor(w){
     const q=choice()
     if(!q)return
     if(q.id==='rail'){mode='rail';place={s:q.s,...q.at};put(q.s.c.u+q.at.x,q.at.z,yawOf(.2-q.at.x,11-q.at.z));since=0;g.alert('Among the families  ·  E  Read the board  ·  Move to step back',4)}
+    else if(q.id==='bus'){if(!site.site.contains(g.pos.x,g.pos.z,0))put(...stop(q.s.c),yawOf(-1,.3));ticket=.15}
     else if(q.id==='info')desk(q.s)
     else if(q.id==='tea')drink(q.s)
     else if(q.id==='taxi'){say(lines.taxi[0],q.s.staff.taxi,{now:true});g.alert('Authorised taxis leave from bays '+q.s.c.bays.filter(b=>b.use==='taxi').map(b=>b.no).join(' and ')+'  ·  The fare is paid at the counter',4.5)}
@@ -123,7 +135,8 @@ export function createVisitor(w){
     const [en,bn]=cities[f.city]
     settle();g.banner?.(bn+' থেকে',f.no+' from '+en+'  ·  '+g.clock.stamp)
   }
-  const pin=(name,p)=>{g.waypoint=g.target={...p,name,activity:true};g.pathTime=0;g.alert(name+' marked')}
+  // These marks go out on arrival like any place on the map, see story.js.
+  const pin=(name,p)=>{g.waypoint=g.target={...p,name};g.pathTime=0;g.alert(name+' marked')}
   function desk(s){
     const {c}=s,at=(x,z)=>{const p=site.world([c.u+x,z]);return {x:p.x,z:p.z}},clerk=s.staff.info
     const taxi=c.bays.filter(b=>b.use==='taxi')
@@ -131,7 +144,7 @@ export function createVisitor(w){
     const rail=g.landmarks.byId.get('airport-rail')?.target,three=g.landmarks.byId.get('terminal-3')?.target
     const answers={
       flights:['ফ্লাইটের খবর','Flights','The board, with every delay',null],
-      bus:['শাটল বাস','Shuttle to the railway station','Free. Over the crossing, at the road',at(c.shelter.x,59.4)],
+      bus:['শাটল বাস','Shuttle to the railway station','Free. Over the crossing, at the road',at(stop(c)[0]-c.u,stop(c)[1])],
       taxi:['ট্যাক্সি','Authorised taxi','Pay at the yellow counter, bays '+taxi.map(b=>b.no).join(' and '),at(c.taxi.x,17.6)],
       train:['ট্রেন','Trains','Airport railway station, commuter trains to Kamalapur',rail],
       cng:['সিএনজি','CNGs','They only drop off here. They wait on the way out, past canopy 2',(p=>({x:p.x,z:p.z}))(site.world([plan.cngs[0].x-1.4,plan.cngs[0].z-1.5]))],
@@ -199,7 +212,7 @@ export function createVisitor(w){
       if(d>.55){p.path=[[px,pz]];p.pace=min(2.5,.7+d*.9);p.face=null}
     })
     if(hypot(x-to.x,z-to.z)<1.35||z>26&&z<32&&abs(x-to.x)<1.7){
-      o.helper=false;o.given=true;cart.party=o;mode=null;helped++
+      o.helper=false;o.given=push.bay;cart.party=o;mode=null;helped++
       // Two steps back, so that somebody else can take the handle.
       back={x:you.x+sin(cart.yaw)*1.05,z:you.z+cos(cart.yaw)*1.05,t:.55}
       say(lines.help.thanks,o.guests[0],{now:true});g.alert('Bay '+push.bay.no+'  ·  They thank you',3.4)
@@ -249,8 +262,68 @@ export function createVisitor(w){
     if(mode==='name')leave()
     g.alert('Walk to your car  ·  '+q.home[2]+'  ·  ৳'+q.home[3],5)
   }
+  // The airport road has two halves, and the guest takes one after the other:
+  // straight over, and only when whoever comes can still stop. While they are
+  // on it that half is held, see `held` and road.guests in gateway-traffic.js.
+  const at={},to={},goal=[0,0],route=[goal],edge=7.7
+  const held={on:false,far:false,pos:{x:0,y:0,z:0},w:7.8,l:1.1,yaw:0}
+  // The cars see it at once, so it moves only to where none of them is. Through
+  // a queue that stands they go between two bumpers: `slip` metres along the
+  // road there is room.
+  let slip=0,slipped=false
+  function clear(far){
+    const k=far?3.9:-3.9,x=at.x+at.dz*k,z=at.z-at.dx*k
+    slip=0
+    let ok=true
+    for(const car of road.cars){
+      if(car.p.back===far)continue
+      // The half is as wide as this, so in a bend its corner is nearer.
+      const s=sin(car.p.yaw),c=cos(car.p.yaw),l=held.l+held.w*abs(sin(car.p.yaw-at.yaw)),front=(car.p.x-x)*s+(car.p.z-z)*c-(car.l+l)/2,v=car.speed
+      if(front<-car.l-l||front>70)continue
+      if(front<.2||v>.35&&front<v*v/11+1)ok=false
+      if(front<.2&&v<.35){const by=.25-front,behind=-(front+car.l+l+.05);slip=(abs(by)<abs(behind)?by:behind)*(-s*at.dx-c*at.dz<0?-1:1)}
+    }
+    return ok
+  }
+  function hold(far){
+    const k=far?3.9:-3.9
+    held.on=true;held.far=far;held.yaw=at.yaw;held.pos.x=at.x+at.dz*k;held.pos.z=at.z-at.dx*k
+  }
+  // From where they are to u,v. Without a road in between that is a straight
+  // line. Returns the next place to walk to.
+  function towards(p,u,v){
+    goal[0]=u;goal[1]=v
+    const a=site.world([p.x,p.z]),b=site.world(goal)
+    if(!onRoad(a.x,a.z,at)){held.on=false;return goal}
+    // The player may be far on the other side already.
+    if(!onRoad(b.x,b.z,to))to.d=(b.x-at.x)*at.dz-(b.z-at.z)*at.dx
+    const {d}=at,off=abs(d)>edge-.35,way=abs(to.d)<.6?0:sign(to.d),same=way===sign(d)
+    let next=0
+    if(off){
+      held.on=false
+      // Along the kerb first, to where the other one stands.
+      const side=sign(d),ahead=(b.x-a.x)*at.dx+(b.z-a.z)*at.dz
+      if(same&&abs(to.d)>edge-.4){slipped=false;return goal}
+      next=side*edge
+      if(abs(ahead)>(slipped?9:1.4)||abs(d)>edge+.5){goal[0]=at.x+at.dz*next+at.dx*ahead;goal[1]=at.z-at.dx*next+at.dz*ahead;return local(goal)}
+      if(clear(side>0)){hold(side>0);w.hold();next=same?to.d:side*.35}else if(slip)slipped=true
+    }else{
+      // On the road. In the middle of it they look once more.
+      const middle=abs(d)<.6,s=middle?way:sign(d)
+      slip=0
+      if(!middle)hold(d>0)
+      else if(way&&!(held.on&&held.far===way>0)){held.on=false;if(clear(way>0)){hold(way>0);w.hold()}}
+      if(held.on)next=way===s?abs(to.d)>edge-.4?s*(edge+.1):to.d:s*.35
+    }
+    const by=held.on?0:slip
+    goal[0]=at.x+at.dz*next+at.dx*by;goal[1]=at.z-at.dx*next+at.dz*by
+    return local(goal)
+  }
+  const local=q=>{const [u,v]=site.local(q[0],q[1]);q[0]=u;q[1]=v;return q}
+  const walk=(p,u,v,speed)=>{towards(p,u,v);p.path=route;p.pace=speed;p.face=null}
   function hosting(dt){
     const q=guest
+    if(!q?.p)held.on=false
     if(!q)return
     if(!q.p){
       if((q.t-=dt)>0)return
@@ -260,30 +333,41 @@ export function createVisitor(w){
     const {p}=q
     if(q.lost){
       // Nobody with a name: the guest finds a taxi.
-      if(!q.off){q.off=true;const {c}=q.s;const list=c.away?c.away(1,0).slice(2):[[c.out*8.6,plan.passage],[c.out*21.3,plan.outward],[c.out*43,plan.outward]],way=list.map(([x,z])=>[c.u+x,z]);go(p,...way.pop(),{speed:1.2,via:way})}
+      if(p.z>58&&!q.off){
+        // From the other side of the road, or from the middle of it: on into
+        // the car park, or back to the canopy.
+        const a=site.world([p.x,p.z]),over=!onRoad(a.x,a.z,at)||at.d>0
+        if(at.d>7||over&&p.z>84){held.on=false;q.off=true;go(p,p.x,118,{speed:1.2})}
+        else walk(p,p.x,over?88:56,1.6)
+        return
+      }
+      if(!q.off){held.on=false;q.off=true;const {c}=q.s;const list=c.away?c.away(1,0).slice(2):[[c.out*8.6,plan.passage],[c.out*21.3,plan.outward],[c.out*43,plan.outward]],way=list.map(([x,z])=>[c.u+x,z]);go(p,...way.pop(),{speed:1.2,via:way})}
       if(there(p)){field.remove(p);guest=null}
       return
     }
     const d=hypot(you.x-p.x,you.z-p.z)
     if(you.on){
-      if(d>1.9){
-        const l=1.45/d;p.path=[[you.x+(p.x-you.x)*l,you.z+(p.z-you.z)*l]];p.pace=min(2.7,.5+d*.62);p.face=null
+      if(d>1.9||held.on){
+        const l=min(1,1.45/d);walk(p,you.x+(p.x-you.x)*l,you.z+(p.z-you.z)*l,held.on?max(1.7,min(2.7,.5+d*.62)):min(2.7,.5+d*.62))
       }
       if(d>60){q.lost=true;g.alert('Your guest has given up')}
       return
     }
     // In the car. The guest gets in as well if it is near.
-    if(d<11&&g.body){
-      const near=d<2.6
-      if(!near){p.path=[[you.x,you.z]];p.pace=2.4;return}
-      p.inside=true;field.remove(p);guest=null
+    if(d<28&&g.body){
+      // At any side of the car, which is longer than it is wide.
+      if(!(d<2.6||field.boxed(p.x,p.z,.5))){walk(p,you.x,you.z,2.4);return}
+      // Nobody gets onto a bicycle with a case, or into a car that drives off.
+      if(abs(g.speed)>1.2||['bike','cycle','rickshaw'].includes(g.type)){p.path=null;return}
+      p.inside=true;field.remove(p);guest=null;held.on=false
       say(lines.guest.thanks,{x:you.x,z:you.z},{now:true});w.drive(q.home)
-    }else if(d>28){q.lost=true;g.alert('Your guest is still at the canopy')}
+    }else if(d>=28){q.lost=true;g.alert('Your guest is still at the canopy')}
   }
 
   // ---- Every frame ---------------------------------------------------------
   const moving={x:0,z:0,v:0}
   function step(dt){
+    if(ticket>0&&(ticket-=dt)<=0)g.openActivities?.('transit')
     const v=dt>0?hypot(you.x-last.x,you.z-last.z)/dt:0
     you.v=min(3,v);last.x=you.x;last.z=you.z;moving.v=you.v
     since+=dt
@@ -325,10 +409,11 @@ export function createVisitor(w){
       }
     }
     if(mode!=='rail'||g.photo?.active||g.settings.camera==='First person')return
-    // Over the shoulder, towards the way out.
-    const q=sign(place.x),far=cam.aspect<1?2.9:2.25,a=site.yaw,s=sin(a),c=cos(a),lx=you.x+q*(.62+.5*sin(swing(g.camYaw-g.yaw))),lz=you.z+far
+    // Over the shoulder, towards the way out: above the heads of the families
+    // who meet right behind the rail, or a stranger's hair fills the picture.
+    const q=sign(place.x),far=cam.aspect<1?2.35:1.7,a=site.yaw,s=sin(a),c=cos(a),lx=you.x+q*(.62+.5*sin(swing(g.camYaw-g.yaw))),lz=you.z+far
     const at=site.world([lx,lz]),to=site.world([place.s.c.u+q*1.1,10.5])
-    cam.position.set(at.x,1.86+.5*max(0,tilt),at.z);cam.lookAt(to.x,1.32-1.6*tilt,to.z);cam.updateMatrixWorld()
+    cam.position.set(at.x,2.3+.4*max(0,tilt),at.z);cam.lookAt(to.x,1.32-1.6*tilt,to.z);cam.updateMatrixWorld()
   }
   return {
     prompt,interact,input,camera,step,board,
@@ -336,6 +421,8 @@ export function createVisitor(w){
     get holding(){return mode==='rail'||mode==='name'||mode==='tea'},
     get help(){return mode==='rail'?'E  The board   ·   Move to step back':mode==='push'?'Push it to bay '+push.bay.no:null},
     get mode(){return mode},get guest(){return guest},get helped(){return helped},
+    // The half of the airport road on which the guest is.
+    get held(){return held.on?held:null},
     // The player's car, if it stands in a bay and the player close to `p`.
     parked(p){
       const c=free()&&!mode&&hypot(you.x-p.x,you.z-p.z)<7&&mine()

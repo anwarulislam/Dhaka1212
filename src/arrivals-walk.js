@@ -5,7 +5,7 @@
 // is still on the way.
 import {createWay,yawOf} from './street-flow.js'
 
-const {abs,atan2,cos,exp,hypot,max,min,sin,sqrt}=Math
+const {abs,atan2,ceil,cos,exp,hypot,max,min,sin,sqrt}=Math
 const clamp=(v,a,b)=>min(b,max(a,v))
 export const swing=v=>atan2(sin(v),cos(v))
 export const reach=.85                                 // from whoever pushes to the middle of the trolley
@@ -58,17 +58,40 @@ function step(p,dt){
 // ---- Everybody together --------------------------------------------------
 // The field knows where everybody is. Groups ask it whether the next few
 // steps are free, and nobody ends up inside anybody else.
-export function createField({solid=()=>false}={}){
-  const folk=[],groups=new Set(),carts=new Set(),discs=[],near=[],spot={}
+export function createField({solid:wall=()=>false}={}){
+  const folk=[],groups=new Set(),carts=new Set(),discs=[],near=[],spot={},none=[]
   const who=[],px=new Float64Array(240),pz=new Float64Array(240)
-  let n=0,ids=0,player=null
+  // Vehicles that are not ours: what the player drives or has left somewhere.
+  let n=0,ids=0,player=null,bodies=none
   const stats={ghosts:0,overlap:0}
-  function disc(x,z,r,vx,vz,party,group,you=false,car=false){
+  function disc(x,z,r,vx,vz,party,group,you=false,car=false,body=null){
     const q=discs[n]||(discs[n]={});n++
-    q.x=x;q.z=z;q.r=r;q.vx=vx;q.vz=vz;q.party=party;q.group=group;q.you=you;q.car=car
+    q.x=x;q.z=z;q.r=r;q.vx=vx;q.vz=vz;q.party=party;q.group=group;q.you=you;q.car=car;q.body=body
   }
-  function gather(dt,you,cars=[]){
-    n=0;player=you
+  // The vehicle in which somebody at x,z would stand, `r` as thick as they are.
+  function boxed(x,z,r=0){
+    for(const b of bodies){
+      const dx=x-b.x,dz=z-b.z
+      if(abs(dx)>8||abs(dz)>8)continue
+      const s=sin(b.yaw),c=cos(b.yaw),ox=abs(dx*c-dz*s)-b.w*.5,oz=abs(dx*s+dz*c)-b.l*.5
+      if(ox<r&&oz<r&&(ox<=0||oz<=0||hypot(ox,oz)<r))return b
+    }
+    return null
+  }
+  // How far is it to the side of the nearest vehicle? Less than nothing inside.
+  function gap(x,z){
+    let least=Infinity
+    for(const b of bodies){
+      const dx=x-b.x,dz=z-b.z
+      if(abs(dx)>8||abs(dz)>8)continue
+      const s=sin(b.yaw),c=cos(b.yaw),ox=abs(dx*c-dz*s)-b.w*.5,oz=abs(dx*s+dz*c)-b.l*.5
+      least=min(least,ox>0&&oz>0?hypot(ox,oz):max(ox,oz))
+    }
+    return least
+  }
+  const solid=(x,z,r)=>wall(x,z,r)||!!boxed(x,z,r)
+  function gather(dt,you,cars=none,boxes=none){
+    n=0;player=you;bodies=boxes
     for(const p of folk){
       if(dt>0){const k=min(1,dt*9);p.vx+=((p.x-p.lx)/dt-p.vx)*k;p.vz+=((p.z-p.lz)/dt-p.vz)*k}
       p.lx=p.x;p.lz=p.z
@@ -80,6 +103,12 @@ export function createField({solid=()=>false}={}){
     }
     if(you)disc(you.x,you.z,.33,0,0,null,null,true)
     for(const c of cars)disc(c.x,c.z,c.r,c.vx,c.vz,null,null,false,true)
+    for(const b of bodies){
+      const s=sin(b.yaw),c=cos(b.yaw),r=b.w*.5+.04,e=max(0,b.l*.5-r),k=max(1,ceil(2*e/r))
+      for(let i=0;i<=k;i++){const a=e*(1-2*i/k);disc(b.x-s*a,b.z-c*a,r,-s*b.v,-c*b.v,null,null,false,true,b)}
+      // Its corners, which the round ones do not reach.
+      for(let i=-1;i<2;i+=2)for(let k=-1;k<2;k+=2){const a=i*(b.w*.5-.1),e=k*(b.l*.5-.1);disc(b.x+c*a+s*e,b.z-s*a+c*e,.14,-s*b.v,-c*b.v,null,null,false,true,b)}
+    }
   }
 
   // A group follows its way. `front` is how far ahead its foremost part is.
@@ -112,7 +141,7 @@ export function createField({solid=()=>false}={}){
     let m=0
     for(let i=0;i<n;i++){
       const q=discs[i]
-      if(abs(q.x-x)<room&&abs(q.z-z)<room&&!(q.party&&q.party===g.party||g.skip>0&&!q.you))near[m++]=q
+      if(abs(q.x-x)<room&&abs(q.z-z)<room&&!(q.party&&q.party===g.party||g.skip>0&&!q.body))near[m++]=q
     }
     for(let d=.06;d<far&&!hit&&m;d+=.36){
       g.point(g.s+g.front+d,g.shift,spot)
@@ -129,19 +158,39 @@ export function createField({solid=()=>false}={}){
     if(!hit||limit>g.want*.55){g.blocked=max(0,g.blocked-dt*2)}
     // Behind those who wait at a road everybody with the same way waits too.
     else if(hit.group?.waits&&hit.group.waits<6&&g.gates.some(q=>q.line&&!q.open&&q.s-g.s-g.front<6))g.waits=hit.group.waits+1
-    else if((g.blocked=hit.group?.waits?min(6,g.blocked+dt):g.blocked+dt)>.45&&!g.aim){
-      // Round it, on whichever side there is more room.
-      const need=g.half+hit.r+.1
-      let best=null
-      for(const to of [g.shift+g.beside-need,g.shift+g.beside+need]){
-        if(abs(to)>g.room||best!=null&&abs(to)>abs(best))continue
+    // Nobody runs round a vehicle that is still moving.
+    else if(hit.body&&abs(hit.body.v)>.3)g.blocked=min(g.blocked,.4)
+    else if((g.blocked=hit.group?.waits?min(6,g.blocked+dt):g.blocked+dt)>.45&&(!g.aim||hit.body&&g.blocked>1.6)){
+      // Round it, on whichever side there is more room. The player is as wide
+      // as two of them, and a vehicle has to be passed from end to end.
+      const need=g.half+.1,{body}=hit,room=body?3.6:hit.you?g.room+.45:g.room
+      let best=null,back=null,lo=g.beside-hit.r,hi=g.beside+hit.r,past=1.7
+      if(body){
+        // Its corners count, which stick out when it stands at an angle.
+        g.point(g.hitAt,g.shift,spot)
+        const s=sin(body.yaw),c=cos(body.yaw)
+        lo=Infinity;hi=past=-Infinity
+        for(let i=-1;i<2;i+=2)for(let k=-1;k<2;k+=2){
+          const a=i*body.w*.5,e=k*body.l*.5,dx=body.x+c*a+s*e-spot.x,dz=body.z-s*a+c*e-spot.z,o=dx*spot.rx+dz*spot.rz
+          lo=min(lo,o);hi=max(hi,o);past=max(past,dx*spot.dx+dz*spot.dz+.9)
+        }
+        g.blocked=.5
+      }
+      for(const to of [g.shift+lo-need,g.shift+hi+need]){
+        if(abs(to)>room)continue
         // All the way from here to a step beyond them: there may be a post at the
         // kerb before one even gets there. A trolley is ahead of whoever pushes it.
         let ok=true
-        for(let s=g.s-(g.pull?reach:0),end=g.hitAt+1.8+(g.cart&&!g.pull?reach:0);s<end&&ok;s+=.4){g.point(s,to,spot);if(solid(spot.x,spot.z,g.half))ok=false}
-        if(ok)best=to
+        for(let s=g.s-(g.pull?reach:0),end=g.hitAt+past+.1+(g.cart&&!g.pull?reach:0);s<end&&ok;s+=.4){g.point(s,to,spot);if(solid(spot.x,spot.z,g.half))ok=false}
+        if(!ok)continue
+        // And the step aside itself: not through a car that stands beside them,
+        // unless there is no other way than a few steps back first.
+        if(body)for(let o=.2,d=to-g.shift;o<abs(d)&&ok;o+=.3)if(meets(g,g.s,g.shift+(d<0?-o:o),.08)>0)ok=false
+        if(!ok){if(back==null||abs(to)<abs(back))back=to}
+        else if(best==null||abs(to)<abs(best))best=to
       }
-      if(best!=null){g.aim=best;g.past=g.hitAt+1.7}
+      best??=back
+      if(best!=null){g.aim=best;g.past=g.hitAt+past}
     }
     if(g.blocked>7){g.skip=2.4;g.blocked=0;stats.ghosts++}
     return limit
@@ -159,8 +208,17 @@ export function createField({solid=()=>false}={}){
     }
     return false
   }
+  // How deep would whoever leads a group stand in a vehicle there, or their
+  // trolley? Nothing or less: there is room.
+  function meets(g,s,shift,more=0){
+    g.point(s,shift,spot)
+    const d=.12+more-gap(spot.x,spot.z)
+    if(!g.cart||g.pull)return d
+    g.point(s+reach,shift,spot)
+    return max(d,.26+more-gap(spot.x,spot.z))
+  }
   function advance(g,dt){
-    const left=g.end-g.s
+    const left=g.end-g.s,was=g.s,aside=g.shift
     let v=g.through?g.want:min(g.want,sqrt(2*.9*max(0,left))+.07)
     g.waits=0
     for(const q of g.gates){
@@ -175,14 +233,31 @@ export function createField({solid=()=>false}={}){
       if(q.line&&d<1.2)g.waits=1
     }
     if(dt>0){
+      // Whoever steps round somebody keeps moving, but not over a closed line.
+      const line=v
       v=min(v,free(g,dt))
-      if(g.aim&&v<.3&&g.hit&&!g.hit.you)v=.3
+      if(g.aim&&v<.3&&g.hit&&!g.hit.you&&!(g.hit.body&&g.hitAt-g.s-g.front<.6))v=min(line,.3)
     }
     g.v+=(v-g.v)*(1-exp(-dt*(v<g.v?9:3)))
     const move=min(max(0,left),g.v*dt)
     g.s+=move;g.skip=max(0,g.skip-move)
     if(g.aim&&g.s>g.past){if(level(g))g.past=g.s+.2;else g.aim=0}
     g.shift+=clamp(g.aim-g.shift,-1,1)*min(1,dt*2.2)*min(1,.35+g.v)
+    // The last word: nobody takes a step into a vehicle, forwards or aside.
+    // Whoever touches one already gets no closer. Where there is no room to step
+    // aside they go back a little first. On top of whom one has been put down,
+    // they walk on and out of it.
+    if(bodies.length){
+      const most=max(0,meets(g,was,aside))+1e-6
+      if(most<.4&&meets(g,g.s,g.shift)>most){
+        if(!g.aim&&meets(g,g.s,aside)<=most)g.shift=aside
+        else{
+          const s=max(0,was-.45*dt);g.v=0;g.s=was
+          if(meets(g,was,g.shift)>most)g.shift=aside
+          if(g.aim&&abs(g.aim-g.shift)>.05&&meets(g,s,g.shift)<=most)g.s=s
+        }
+      }
+    }
     place(g,dt)
     g.arrived=g.end-g.s<.035||g.through&&g.end-g.s<.12
     return g.arrived
@@ -267,11 +342,43 @@ export function createField({solid=()=>false}={}){
         const dx=p.x-player.x,dz=p.z-player.z,d=hypot(dx,dz)
         if(d<.56){const f=min(most,.56-d)/(d||1);shove(p,dx*f,dz*f)}
       }
+      // A step aside for a car that comes close.
+      for(const b of bodies){
+        const dx=p.x-b.x,dz=p.z-b.z
+        if(abs(dx)>8||abs(dz)>8)continue
+        const s=sin(b.yaw),c=cos(b.yaw),right=dx*c-dz*s,back=dx*s+dz*c,ox=b.w*.5+.25-abs(right),oz=b.l*.5+.25-abs(back)
+        if(ox<=0||oz<=0)continue
+        if(ox<oz){const f=min(most,ox)*(right<0?-1:1);shove(p,c*f,-s*f)}
+        else{const f=min(most,oz)*(back<0?-1:1);shove(p,s*f,c*f)}
+      }
     }
   }
   function shove(p,x,z){
     if(!x&&!z)return
-    if(!solid(p.x+x,p.z+z,.2)){p.x+=x;p.z+=z}
+    const X=p.x+x,Z=p.z+z
+    if(!wall(X,Z,.2)&&(!boxed(X,Z,.2)||boxed(p.x,p.z,.2))){p.x=X;p.z=Z}
+  }
+  // Whoever walks on their own goes straight to a place. With a car in between
+  // they go along its side to the corner that is the shorter way.
+  function round(p,x,z,dt){
+    const b=boxed(p.x,p.z,.24)
+    if(!b||!p.path&&x===p.x&&z===p.z||boxed(x,z,.12))return
+    const s=sin(b.yaw),c=cos(b.yaw),W=b.w*.5+.27,L=b.l*.5+.27,goal=p.path?.[0]
+    const lx=(x-b.x)*c-(z-b.z)*s,lz=(x-b.x)*s+(z-b.z)*c,gx=goal?(goal[0]-b.x)*c-(goal[1]-b.z)*s:lx,gz=goal?(goal[0]-b.x)*s+(goal[1]-b.z)*c:lz
+    let least=Infinity,tx=lx,tz=lz
+    for(let i=-1;i<2;i+=2)for(let k=-1;k<2;k+=2){
+      if(!(abs(lx)>W-.14&&lx*i>0||abs(lz)>L-.14&&lz*k>0))continue
+      const far=hypot(i*W-lx,k*L-lz)
+      if(far<.06)continue
+      const way=far+hypot(gx-i*W,gz-k*L)
+      if(way<least){least=way;tx=i*W;tz=k*L}
+    }
+    const dx=tx-lx,dz=tz-lz,d=hypot(dx,dz)
+    p.x=x;p.z=z
+    if(d<.01)return
+    const k=min(d,(p.pace||1)*dt)/d,mx=(dx*c+dz*s)*k,mz=(dz*c-dx*s)*k
+    if(!wall(x+mx,z+mz,.2)){p.x+=mx;p.z+=mz}
+    p.yaw+=swing(yawOf(mx,mz)-p.yaw)*(1-exp(-dt*9))
   }
   return {
     folk,carts,groups,stats,createGroup,
@@ -279,7 +386,13 @@ export function createField({solid=()=>false}={}){
     remove(p){const i=folk.indexOf(p);if(i>=0)folk.splice(i,1);p.gone=true},
     gather,settle,
     // Those who walk on their own. Groups are moved by their scenes.
-    walk(dt){for(const p of folk)if(!p.group&&!p.riding)step(p,dt)},
+    walk(dt){
+      for(const p of folk)if(!p.group&&!p.riding){
+        const {x,z}=p;step(p,dt)
+        if(bodies.length&&!p.inside)round(p,x,z,dt)
+      }
+    },
+    boxed,
     // Is this place free for somebody to appear?
     empty(x,z,r=.9){for(const p of folk)if(!p.inside&&hypot(p.x-x,p.z-z)<r)return false;return !player||hypot(player.x-x,player.z-z)>r+1},
     // Is there anybody in this strip? For cars that want to move.
@@ -295,6 +408,6 @@ export function createField({solid=()=>false}={}){
       }
       return near
     },
-    clear(){folk.length=0;groups.clear();carts.clear();n=0}
+    clear(){folk.length=0;groups.clear();carts.clear();n=0;bodies=none}
   }
 }

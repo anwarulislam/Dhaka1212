@@ -416,17 +416,38 @@ function* leave(o,going=false){
     yield* walkOff(o,g,way,c.away?20:40,c.away?[]:[{s:plan.passes(way,27),ok:stage.mayCross},...stage.gates(way,1)])
     return
   }
-  const {bay}=o.car,way=going?plan.straight(c,o.q,bay,o.lane):plan.toBay(c,[lead.x-c.u,lead.z],bay,o.q)
+  let first=going
+  const waited=yield* toCar(o,g,mates,'pickup',bay=>{const way=first?plan.straight(c,o.q,bay,o.lane):plan.toBay(c,[lead.x-c.u,lead.z],bay,o.q);first=false;return way})
+  if(waited<0)return yield* onFoot(o,lead,g.mates)
+  yield* load(o,lead,mates)
+}
+// To the car, as soon as it stands there. When somebody else has taken the bay
+// their driver calls from another one. Returns how long they have waited, or
+// -1 when they have had enough of it.
+function* toCar(o,g,mates,use,wayTo){
+  const {stage,c,cart}=o,{lead}=g,most=95
   let waited=0
-  const walk=g.take(shift(c,way),{gates:[{s:plan.kerbAt(way),ok:()=>o.car.ready}]})
-  yield dt=>{
-    if(!o.car.ready&&g.v<.08&&(waited+=dt)>3&&!o.idle){o.idle=true;const p=mates.find(p=>!p.child&&!p.riding&&p.gait!=='carry')||lead;if(p!==lead||!cart){p.rest='phone';p.hold=p.hold||'phone'}}
-    if(o.idle&&o.car.ready){o.idle=false;for(const p of mates)if(p.rest==='phone'){p.rest='idle';if(p.hold==='phone')p.hold=null}}
-    return walk(dt)||waited>95
+  while(waited<=most){
+    if(!o.car&&!stage.order(o,use)){waited++;yield 1;continue}
+    const {car}=o,way=wayTo(car.bay)
+    const walk=g.take(shift(c,way),{gates:[{s:plan.kerbAt(way),ok:()=>car.ready}]})
+    yield dt=>{
+      if(!car.ready&&g.v<.08&&(waited+=dt)>3&&!o.idle){o.idle=true;const p=mates.find(p=>!p.child&&!p.riding&&p.gait!=='carry')||lead;if(p!==lead||!cart){p.rest='phone';p.hold=p.hold||'phone'}}
+      if(o.idle&&car.ready){o.idle=false;for(const p of o.all)if(p.rest==='phone'){p.rest='idle';if(p.hold==='phone')p.hold=null}}
+      // At the boot, and the boot is there.
+      return walk(dt)&&car.ready||car.lost||waited>most
+    }
+    if(!car.lost)break
+    g.v=0
   }
   g.stop();o.group=null;o.log.bay=o.time;o.log.waited=waited
-  if(waited>95){stage.unorder(o);yield* walkOff(o,field.createGroup(o,lead,g.mates,{cart}),[[lead.x-c.u,lead.z],[lead.x-c.u+o.q*2,plan.outward],[o.q*60,plan.outward]],24);return}
-  yield* load(o,lead,mates)
+  return waited>most?-1:waited
+}
+// No car after all. They go along the front like everybody without one.
+function* onFoot(o,lead,mates){
+  const {stage,cart}=o,x=lead.x-o.c.u
+  stage.unorder(o)
+  yield* walkOff(o,stage.field.createGroup(o,lead,mates,{cart}),[[x,lead.z],[x+o.q*2,plan.outward],[o.q*60,plan.outward]],24)
 }
 const behind=t=>t.wheels!==undefined||t.load?{x:t.x+Math.sin(t.yaw)*reach,z:t.z+Math.cos(t.yaw)*reach}:{x:t.x,z:t.z}
 
@@ -545,11 +566,10 @@ const lives={
       if(hypot(lead.x-x,lead.z-z)>.3){go(lead,x,z,{speed:1.2,face:o.cart.yaw});yield until(()=>there(lead),8)}
       lead.gait='push'
     }
-    const way=plan[o.given?'fromKerb':'toBay'](c,[lead.x-c.u,lead.z],o.car.bay,o.q),w=field.createGroup(o,lead,g.mates,{cart:o.cart,speed:1.05})
-    o.group=w
-    yield w.take(shift(c,way),{gates:[{s:plan.kerbAt(way),ok:()=>o.car.ready}]})
-    w.stop();o.group=null
-    yield* load(o,lead,o.guests.slice(1))
+    // The player may have brought the trolley to a bay that is no longer theirs.
+    const w=field.createGroup(o,lead,g.mates,{cart:o.cart,speed:1.05}),mates=o.guests.slice(1);o.group=w
+    if((yield* toCar(o,w,mates,'taxi',bay=>plan[o.given===bay?'fromKerb':'toBay'](c,[lead.x-c.u,lead.z],bay,o.q)))<0)return yield* onFoot(o,lead,w.mates)
+    yield* load(o,lead,mates)
   },
   *shuttle(o){
     const {stage,c}=o
