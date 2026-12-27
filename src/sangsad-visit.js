@@ -1,7 +1,7 @@
 // Puts the Parliament in the city. Everything here is built on approach, in
 // small steps, and let go again when the player has left the area.
 import * as T from 'three'
-import {ahead,rush,underway} from './build-ahead.js'
+import {ahead,linked,rush,underway} from './build-ahead.js'
 import {frame,toWorld,fromWorld,lake,yard,rims,inside,edgeDistance} from './sangsad-map.js'
 import {assembly} from './sangsad-building.js'
 import {ground,grove,nearest,fence,pickets,bays,lamps,lampPosts,haze} from './sangsad-grounds.js'
@@ -48,6 +48,7 @@ export function createSangsad(g,scene,cam){
     row.count=0;row.frustumCulled=false;row.receiveShadow=true;made.add(row);flat.push(row)
     made.updateMatrixWorld(true)
     const pool=createLake(lake,building,cam);made.add(pool.water)
+    yield* linked(g.shadersReady,made)
     scene.add(made)
     node=made;water=pool;base=building;rails=row;low=flat;ready=true;seen=-1;last.set(1e9,0,0);day?.attach(made)
   }

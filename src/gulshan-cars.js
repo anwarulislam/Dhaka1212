@@ -10,7 +10,7 @@
 // back. Nothing ever stands still on the street, and a piece of lane that is
 // not renewed is free again after a second and a half.
 import * as T from 'three'
-import {createFleet} from './arrivals-fleet.js'
+import {createFleet,fleetAhead} from './arrivals-fleet.js'
 import {createWay} from './street-flow.js'
 
 const {abs,atan2,cos,exp,hypot,max,min,sin,sqrt}=Math
@@ -23,7 +23,9 @@ export function createCars(w,{room=8}={}){
   const add=c=>{const car={type:'sedan',x:0,z:0,yaw:0,ink:0xd8dad6,boot:0,door:0,brake:false,shown:true,...c};list.push(car);return car}
   function draw(){
     if(!fleet){
-      if(failed||!list.some(c=>c.shown))return
+      // Their shapes are made on the way here. Whoever is quicker sees the cars
+      // a moment later.
+      if(failed||!list.some(c=>c.shown)||!fleetAhead())return
       try{fleet=createFleet(root,{room,shadow:!w.few})}catch(error){failed=true;console.error(error);return}
     }
     fleet.update(list.filter(c=>c.shown),{night:g.clock?.dark||0})
@@ -34,10 +36,10 @@ export function createCars(w,{room=8}={}){
   }
   // Streets that a way touches, found once.
   function streets(way){
-    const {segments}=g.city||{},out=[]
+    const {segments,nearby}=g.city||{},out=[]
     if(!segments)return out
     const marks=[];for(let s=0;s<=way.length;s+=6){const p=way.at(s);marks.push(w.site.world([p.x,p.z]))}
-    for(const s of segments){
+    for(const s of nearby?[...nearby(w.site.x,w.site.z,230)].sort((a,b)=>a.id-b.id):segments){
       if(!s.length||min(s.start.x,s.end.x)>w.site.x+160||max(s.start.x,s.end.x)<w.site.x-160||min(s.start.z,s.end.z)>w.site.z+160||max(s.start.z,s.end.z)<w.site.z-160)continue
       if(marks.some(p=>{const [l,side]=measure(s,p);return l>0&&l<s.length&&abs(side)<s.width/2+.5}))out.push(s)
     }

@@ -16,6 +16,7 @@ import {createVisitor} from './arrivals-visitor.js'
 import {createFarewells} from './arrivals-upstairs.js'
 import {createRank} from './arrivals-rank.js'
 import {ahead,bayZ,canopies,cngs,doors,kerb,slipSign,third} from './arrivals-plan.js'
+import {fleetAhead} from './arrivals-fleet.js'
 import {forecourt} from './gateway-paths.js'
 import {absolute,cities,clockTime,dayOf,nextWave,saidTime} from './arrivals-timetable.js'
 import {mayWalk,onWalk,road,walks} from './gateway-traffic.js'
@@ -360,7 +361,8 @@ export function createArrivals(g,scene,cam){
     if((look-=dt)<=0){
       look=.4;survey()
       if(g.clock){current=options();busyDay=rush()}
-      if(!root&&far<place.wakes)wake()
+      // The cars take the longest, so their shapes are made on the way here.
+      if(!root&&far<place.wakes+160&&fleetAhead()&&far<place.wakes)wake()
       else if(root&&far>place.sleeps)release()
       if(root&&far<100&&!signs&&show.ready)signs=createSigns(root,place.signs())
     }

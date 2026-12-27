@@ -3,15 +3,17 @@
 // puts it to sleep again behind him. See old-lane-life.js.
 import {createStreetSound} from './living-sound.js'
 import {createLineVoice} from './living-voice.js'
-import {createLaneLife,placeIds,planOf} from './old-lane-life.js'
+import {laneSteps,placeIds,planOf} from './old-lane-life.js'
 import {shopsOf} from './old-lane-plan.js'
 import {statusOf} from './old-lane-hours.js'
+import {createWaking} from './wake-steps.js'
 
 const {abs,hypot,max}=Math
 const titles={'tatibazar-lane':'Tatibazar · Side lane',shankhari:'Shankhari Bazar','chawk-lane':'Chawk Bazar · Side lane'}
 
 export function createOldLanes(g,scene,cam){
   let place=null,sound=null,voice=null,look=0,near=null,gap=Infinity
+  const waking=createWaking()
   const heard=new Map()                                  // the first remark of the day, by place
   const sites=()=>placeIds.map(id=>g.landmarks?.byId?.get(id)).filter(Boolean)
   // Metres to the edge of the plot, 0 on it.
@@ -22,10 +24,10 @@ export function createOldLanes(g,scene,cam){
   const few=()=>g.settings?.quality==='Performance',range=()=>few()?62:84
   function wake(site){
     sound??=createStreetSound(g,{channels:4});voice??=createLineVoice(g,'audio/old-lanes/')
-    place=createLaneLife(g,scene,cam,site,{sound,voice,heard})
+    place=waking.start({id:site.id,few:few()},laneSteps(g,scene,cam,site,{sound,voice,heard}))
   }
   function sleep(){
-    place?.dispose();place=null
+    place??=waking.stop();place?.dispose();place=null
     voice?.dispose();sound?.dispose();voice=sound=null
   }
   return {
@@ -38,9 +40,10 @@ export function createOldLanes(g,scene,cam){
           const d=away(s);if(d<gap){gap=d;near=s}
         }
         // Another graphics setting means another number of people.
-        if(place&&(place.few!==few()||near?.id!==place.id&&gap<range()||(near?.id===place.id?gap:Infinity)>range()+22))sleep()
-        if(!place&&near&&gap<range())wake(near)
-      }
+        const here=place||waking.mark
+        if(here&&(here.few!==few()||near?.id!==here.id&&gap<range()||(near?.id===here.id?gap:Infinity)>range()+22))sleep()
+        if(!place&&!waking.mark&&near&&gap<range())wake(near)
+      }else if(waking.mark)place=waking.step()
       if(!place||dt<=0)return
       if(near?.id===place.id)gap=away(near)
       place.update(dt,g.pos.x,g.pos.z,gap)

@@ -1,4 +1,5 @@
-import {compileSite,updateLandmarkLight} from './landmark-kit.js'
+import {ahead,complete,linked,rush,underway} from './build-ahead.js'
+import {siteSteps,updateLandmarkLight} from './landmark-kit.js'
 import {onRail} from './gateway-network.js'
 import {createApproach} from './gateway-approach.js'
 import {banani} from './banani.js'
@@ -83,11 +84,22 @@ export function createLandmarks(g,scene){
   function load(a,distant=false){
     const existing=active.get(a)
     if(existing?.distant===distant)return existing
-    const chunk=compileSite(a,distant?'shell':true)
-    if(!distant)a.prepare?.(chunk,g.shadersReady)
-    existing?.dispose()
-    active.set(a,chunk);scene.add(chunk.node)
+    // Half done already: only the rest is left.
+    if(!rush(keyOf(a,distant)))complete(raise(a,distant))
+    const chunk=active.get(a);chunk.node.visible=true
     return chunk
+  }
+  const keyOf=(a,distant)=>'site '+a.id+(distant?' far':'')
+  // It replaces the other shape of the same site only when it is finished, and
+  // is seen like that one. A new site waits for stream() to show it, as the
+  // player may have gone somewhere else meanwhile.
+  function* raise(a,distant){
+    const chunk=yield* siteSteps(a,distant?'shell':true)
+    if(!distant&&a.prepare){if(a.warm)yield* a.warm();yield;a.prepare(chunk,g.shadersReady)}
+    if(!distant)yield* linked(g.shadersReady,chunk.node)
+    const old=active.get(a)
+    chunk.node.visible=!!old?.node.visible;old?.dispose()
+    active.set(a,chunk);scene.add(chunk.node)
   }
   // undefined means outside all sites. null means a wall or unsafe drop.
   function height(x,z,previous=g.pos.y,r=.24){
@@ -135,16 +147,23 @@ export function createLandmarks(g,scene){
         if(level==='unload'){old?.dispose();active.delete(a)}
         // Out of sight it also lets go of a model that it fetched for a close look.
         else if(level==='hidden'){if(old){old.node.visible=false;old.focus?.(a.local(p.x,p.z),quality)}}
-        // Whoever lives there still asks for the ground. As a shell it would be
-        // compiled again at once, and again five metres further on.
-        else queue.push({a,d,distant:level==='shell'&&!(old&&!old.distant&&Math.abs(g.time-(a.asked??-9))<2)})
+        else queue.push({a,d,distant:level==='shell'})
       }
       queue.sort((a,b)=>b.d-a.d)
     }
     const end=performance.now()+1.45
-    while(queue.length){
-      if(queue.at(-1).d>58&&performance.now()>end)break
-      const {a,d,distant}=queue.pop(),chunk=load(a,distant)
+    for(let i=queue.length,side=0;i--&&side<3;){
+      if(queue[i].d>58&&performance.now()>end)break
+      // Whoever lives there still asks for the ground. As a shell it would be
+      // compiled again at once, and again five metres further on. Looked up only
+      // now, as somebody may have asked since the queue was made.
+      const {a,d,distant}=queue[i],old=active.get(a),used=old&&!old.distant&&Math.abs(g.time-(a.asked??-9))<2
+      const far=distant&&!used
+      // What is not here yet and not close either is built on the side. Until
+      // then the place looks as it did.
+      if(d>58&&old?.distant!==far&&underway()){ahead(keyOf(a,far),()=>raise(a,far),d<150);side++;continue}
+      queue.splice(i,1)
+      const chunk=load(a,far)
       chunk.node.visible=true
       chunk.focus?.(a.local(p.x,p.z),g.settings.quality)
       for(const mesh of chunk.node.children)mesh.castShadow=d<60&&!mesh.userData.board

@@ -10,6 +10,7 @@
 // turned with it, so u, v of the plan are x, z of everything inside.
 import * as T from 'three'
 import {createCrowd} from './street-crowd.js'
+import {complete,underway} from './build-ahead.js'
 import {bodyIn,createWheelRoom} from './make-room.js'
 import {createFlow,createParty,createWay,walkRound} from './street-flow.js'
 import {rng} from './human-geometry.js'
@@ -57,7 +58,9 @@ export function halo(){
   return glow
 }
 
-export function createPlace(g,scene,cam,def,site,{sound,voice,heard=new Map()}={}){
+export const createPlace=(...a)=>complete(placeSteps(...a))
+// The same a part at a time, see wake-steps.js.
+export function* placeSteps(g,scene,cam,def,site,{sound,voice,heard=new Map()}={}){
   const {id}=def,few=g.settings?.quality==='Performance',limit=limitOf(few),dice=rng(floor(g.clock?.ordinal||0)*7+id.length*3),pick=a=>a[floor(dice()*a.length)%a.length]
   const root=new T.Group();root.name='Life · '+id
   const [x0,z0]=(p=>[p.x,p.z])(site.world([0,0]))
@@ -72,6 +75,8 @@ export function createPlace(g,scene,cam,def,site,{sound,voice,heard=new Map()}={
   const kinds=actors.bodies.map(([body,cut=0],i)=>({body,campus:true,cut,...(actors.work.includes(i)||i<2?{}:{only:names.filter(n=>!special.has(n)||common.has(n))})}))
   const holds=holdsFor([...def.holds,'brolly',...(few?[]:['brollyRed']),...(def.warm===false?[]:[...shawls.slice(0,few?2:4),...caps.slice(0,few?1:2)])])
   const crowd=createCrowd(g,root,cam,{name:id,kinds,clips:Object.fromEntries(names.map(n=>[n,clipOf(n)])),holds,room:limit,range:def.range||105,sharp:13})
+  // The first question about the ground puts up the whole site.
+  yield;ground(0,0);yield
 
   const you=g.pos?[...local(g.pos.x,g.pos.z)]:[0,0],ears={x:0,z:0}
   let near=Infinity,today=dayOf(g.clock),state=def.state(g.clock,today),mark=null,fresh=true,woke=false,tick=0,quiet=4,dead=false,time=0
@@ -121,7 +126,7 @@ export function createPlace(g,scene,cam,def,site,{sound,voice,heard=new Map()}={
   }
 
   // ---- the ways
-  const flows=(def.ways||[]).map(({name,at:points,half,closed,open,y:floorY,level,stops=[]},i)=>{
+  const lay=({name,at:points,half,closed,open,y:floorY,level,stops=[]},i)=>{
     const way=createWay(points,half,{closed}),flow=createFlow(way,{stops:stops.map(q=>{const n=way.near(...q.at);return {...q,s:n.s,o:n.o,by:null}}),seed:11+i,polite:true}),n=Math.ceil(way.length)
     let rise=null
     const f={name,way,flow,open,units:[],member:new Map(),rise(s){
@@ -134,7 +139,8 @@ export function createPlace(g,scene,cam,def,site,{sound,voice,heard=new Map()}={
       q.met=m=>{const y=q.y??floorBy(...q.at);m.p.base=y;met?.(m,w)};q.left=m=>{m.p.base=undefined;left?.(m,w)}
     }
     return f
-  })
+  }
+  const flows=[];for(const [i,q] of (def.ways||[]).entries()){flows.push(lay(q,i));yield}
   const flowOf=name=>flows.find(f=>f.name===name)
   const wet=()=>!!g.clock.rain
   function dress(m){
@@ -352,7 +358,7 @@ export function createPlace(g,scene,cam,def,site,{sound,voice,heard=new Map()}={
 
   const w={g,id,def,site,root,crowd,cam,flows,flowOf,few,you,dice,pick,voice,sound,heard,ground,world,local,tell,ring,hum,off,hidden,folk,person,stranger,limit,groups,walk:step,
     get today(){return today},get state(){return state},get near(){return near},get fresh(){return fresh},get time(){return time},get ready(){return crowd.ready}}
-  const scenes=(def.scenes||[]).map(make=>make(w)).filter(Boolean)
+  const scenes=[];for(const make of def.scenes||[]){const s=make(w);if(s)scenes.push(s);yield}
 
   function wakeUp(){
     woke=true;fresh=true;aim();today=dayOf(g.clock);state=def.state(g.clock,today)
@@ -360,17 +366,21 @@ export function createPlace(g,scene,cam,def,site,{sound,voice,heard=new Map()}={
     for(const d of groups){for(const p of d.folk)crowd.remove(p);d.folk.length=0;d.on=false}
     talking.length=0;last=null;current=null
     for(const s of scenes)s.set?.()
-    stage();people();fresh=false;shining()
+    stage();rest=true;if(!underway())settle()
   }
+  // The ways fill in the frame after.
+  let rest=false
+  function settle(){rest=false;fresh=true;people();fresh=false;shining()}
   function update(dt,px,pz,distance){
     const [u,v]=local(px,pz);you[0]=me.x=u;you[1]=me.z=v;me.room=g.type&&g.type!=='foot'?1.1:.62;near=distance;time+=dt
     const jump=jumped(mark,g.clock)
     if(!crowd.ready){
       if(crowd.prepare(distance<18))wakeUp()
     }else if(jump||!woke)wakeUp()                    // the last body is often made between two frames
+    else if(rest)settle()
     mark??=[0,0];mark[0]=g.clock.ordinal;mark[1]=g.clock.minute
     for(const c of calls)c.left-=dt
-    if((tick-=dt)<=0){
+    if((tick-=dt)<=0&&!rest){
       tick=.5;aim();today=dayOf(g.clock);state=def.state(g.clock,today)
       if(crowd.ready){stage();people();notice();moods(.5)}
       for(const {q,spot} of hums)if(spot)spot.on=!!q.when(state,g.clock,today)

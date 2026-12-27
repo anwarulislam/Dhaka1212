@@ -2,7 +2,7 @@
 // only for somebody who is close to the house, everything in small steps.
 // It also keeps the camera inside the room the player is in.
 import * as T from 'three'
-import {ahead,rush,underway} from './build-ahead.js'
+import {ahead,linked,rush,underway} from './build-ahead.js'
 import {frame,fromWorld,rooms,roomById,roomAt,doors,screens,props,ceilings,levels,wells,porch,indoors} from './july-map.js'
 import {shell,interior,plates,leaf} from './july-house.js'
 import {ground,trees,shore,lilies,mound,mounds,lamp,lampPosts,rows,haze} from './july-grounds.js'
@@ -61,7 +61,9 @@ export function createJuly(g,scene,cam){
     const boards=createPanels(g);yield* boards.build()
     made.add(boards.node);made.updateMatrixWorld(true)
     // The house stands upside down in the pond, as it does in the still water.
-    const lake=createLake(shore,parts[1],cam,{color:[.27,.33,.2],height:.24});made.add(lake.water);lake.water.updateMatrixWorld();scene.add(made)
+    const lake=createLake(shore,parts[1],cam,{color:[.27,.33,.2],height:.24});made.add(lake.water);lake.water.updateMatrixWorld()
+    yield* linked(g.shadersReady,made)
+    scene.add(made)
     node=made;pond=lake;[park,house]=parts;leaves=hinged;panels=boards;ready=true;swing=0;last=1;quality='';day?.attach(made)
   }
   function* fill(){

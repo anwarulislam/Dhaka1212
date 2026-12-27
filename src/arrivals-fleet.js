@@ -4,6 +4,7 @@
 // Seven cars cost about as many draw calls as one.
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {ahead,complete,underway} from './build-ahead.js'
 import {createVehicle} from './vehicles.js'
 
 const {PI,min,max}=Math
@@ -131,6 +132,32 @@ function blot(){
   return map
 }
 
+// The shapes are the same wherever such cars stand. They are made once, a part
+// at a time and best before anybody arrives, and kept: some hundred kilobytes.
+let shapes=null
+export function* fleetSteps(){
+  if(shapes)return shapes
+  const bare=g=>{const o=g.clone();for(const k of ['color','uv'])if(o.attributes[k])o.deleteAttribute(k);return o}
+  // The low street car of the traffic, once.
+  const [main,head,stop]=createVehicle('sedan',0xffffff,false).children.filter(o=>o.isMesh);yield
+  const other=createVehicle('sedan',0x282d38,false).children.find(o=>o.isMesh).geometry;yield
+  const whole=main.geometry.clone();whole.setAttribute('painted',painted(main.geometry,other));yield
+  const [body,skinOfLid]=split(whole);yield
+  const s={coat:main.material,sedan:body,lid:mergeGeometries([skinOfLid,lining(skinOfLid)]),'sedan head':bare(head.geometry),'sedan tail':bare(stop.geometry)}
+  yield
+  for(const [name,make] of Object.entries({'sedan inside':tub,'sedan door':sedanDoor,'sedan gap':sedanGap,'taxi sign':taxiSign,micro:van,tailgate,'micro door':vanDoor,'micro gap':vanGap}))s[name]=mergeGeometries(make())
+  yield
+  s['micro head']=bare(mergeGeometries(vanHead()));s['micro tail']=bare(mergeGeometries(vanTail()))
+  s.shade=new T.PlaneGeometry(1.84*1.8,4.6*1.42);s.shade.rotateX(-PI/2)
+  return shapes=s
+}
+// True when a fleet costs next to nothing now, or nobody can wait for it.
+export function fleetAhead(){
+  if(shapes||!underway())return true
+  ahead('arrivals fleet',fleetSteps,true)
+  return false
+}
+
 export function createFleet(parent,{room=7,shadow=false}={}){
   const group=new T.Group(),made=[],own=[],slots={}
   group.name='Arrivals cars';parent.add(group)
@@ -138,29 +165,26 @@ export function createFleet(parent,{room=7,shadow=false}={}){
   const skin=keep(new T.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.12,side:T.DoubleSide}))
   const glow=keep(new T.MeshBasicMaterial({toneMapped:false}))
   const map=keep(blot()),under=keep(new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
-  function slot(name,geometry,material,{tint=true,cast=false,mine=true}={}){
-    const mesh=new T.InstancedMesh(geometry,material,room)
-    if(mine)own.push(geometry)
+  const s=shapes??complete(fleetSteps())
+  function slot(name,material,{tint=true,cast=false}={}){
+    // Thrown away, a shape only leaves the graphics card.
+    const mesh=new T.InstancedMesh(keep(s[name]),material,room)
     mesh.name='Arrivals · '+name;mesh.count=0;mesh.visible=false;mesh.frustumCulled=false
     mesh.castShadow=cast&&shadow;mesh.receiveShadow=cast
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
     if(tint){mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(room*3).fill(1),3);mesh.instanceColor.setUsage(T.DynamicDrawUsage)}
     group.add(mesh);made.push(mesh);slots[name]={mesh,n:0}
   }
-  const bare=g=>{const o=g.clone();for(const k of ['color','uv'])if(o.attributes[k])o.deleteAttribute(k);return o}
-  // The low street car of the traffic, once.
-  const car=createVehicle('sedan',0xffffff,false),[main,head,stop]=car.children.filter(o=>o.isMesh)
-  const whole=main.geometry.clone();whole.setAttribute('painted',painted(main.geometry,createVehicle('sedan',0x282d38,false).children.find(o=>o.isMesh).geometry))
-  const [body,skinOfLid]=split(whole),lid=mergeGeometries([skinOfLid,lining(skinOfLid)]),coat=keep(main.material.clone())
+  const coat=keep(s.coat.clone())
   coat.onBeforeCompile=lacquer;coat.customProgramCacheKey=()=>'arrivals lacquer'
-  slot('sedan',body,coat,{cast:true});slot('lid',lid,coat,{cast:true})
-  slot('sedan inside',mergeGeometries(tub()),skin,{tint:false});slot('sedan door',mergeGeometries(sedanDoor()),skin,{cast:true});slot('sedan gap',mergeGeometries(sedanGap()),skin,{tint:false})
-  slot('sedan head',bare(head.geometry),glow);slot('sedan tail',bare(stop.geometry),glow)
-  slot('taxi sign',mergeGeometries(taxiSign()),keep(new T.MeshBasicMaterial({vertexColors:true})))
-  slot('micro',mergeGeometries(van()),skin,{cast:true});slot('tailgate',mergeGeometries(tailgate()),skin,{cast:true})
-  slot('micro door',mergeGeometries(vanDoor()),skin,{cast:true});slot('micro gap',mergeGeometries(vanGap()),skin,{tint:false})
-  slot('micro head',bare(mergeGeometries(vanHead())),glow);slot('micro tail',bare(mergeGeometries(vanTail())),glow)
-  const below=new T.PlaneGeometry(1.84*1.8,4.6*1.42);below.rotateX(-PI/2);slot('shade',below,under,{tint:false})
+  slot('sedan',coat,{cast:true});slot('lid',coat,{cast:true})
+  slot('sedan inside',skin,{tint:false});slot('sedan door',skin,{cast:true});slot('sedan gap',skin,{tint:false})
+  slot('sedan head',glow);slot('sedan tail',glow)
+  slot('taxi sign',keep(new T.MeshBasicMaterial({vertexColors:true})))
+  slot('micro',skin,{cast:true});slot('tailgate',skin,{cast:true})
+  slot('micro door',skin,{cast:true});slot('micro gap',skin,{tint:false})
+  slot('micro head',glow);slot('micro tail',glow)
+  slot('shade',under,{tint:false})
 
   function put(name,matrix,r,g,b){
     const s=slots[name]

@@ -225,3 +225,13 @@ test('the first frame after the map goes on building in steps instead of finishi
   // The new frame says that it is one before the places are updated.
   resume();assert.ok(underway())
 })
+
+test('a site far off is built on the side, piece by piece, and is the same as one built at once',async()=>{
+  const {siteSteps,compileSite}=await import('../src/landmark-kit.js'),{terminalThree}=await import('../src/airport-three.js')
+  const site={id:'terminal-3',name:'T3',w:380,d:190,x:0,z:0,build:terminalThree},steps=siteSteps(site,'asset');let n=0,s
+  do{s=steps.next();n++}while(!s.done)
+  assert.ok(n>10,n+' steps')
+  const once=compileSite(site,'asset'),a=s.value.node.children,b=once.node.children
+  assert.equal(a.length,b.length);assert.equal(s.value.blocks.elements.length,once.blocks.elements.length)
+  for(const [i,m] of a.entries()){assert.equal(m.count,b[i].count);if(m.isInstancedMesh)assert.deepEqual(m.instanceMatrix.array,b[i].instanceMatrix.array)}
+})

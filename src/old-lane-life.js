@@ -8,6 +8,7 @@
 // All positions are plan positions: the group stands on the plot and is turned
 // with it, so u, v of the plan are x, z of everything inside.
 import * as T from 'three'
+import {complete} from './build-ahead.js'
 import {createCrowd,moves} from './street-crowd.js'
 import {bodyIn,createWheelRoom} from './make-room.js'
 import {createFlow,createWay} from './street-flow.js'
@@ -62,7 +63,9 @@ export function reachable(way,q,free){
   q.home=home;q.from=open(q.s,home)?[1,-1].filter(dir=>open(q.s-dir*stride,0)&&open(q.s-dir*stride,home)):[]
   return q.from.length>0
 }
-export function stopsOf(id,way,few=false,free=()=>true){
+export const stopsOf=(...a)=>complete(stopSteps(...a))
+// One shop after another, because each asks for the ground many times.
+function* stopSteps(id,way,few=false,free=()=>true){
   const plan=planOf(id),list=[],put=(h,x,z,rest)=>{
     const [u,v]=before(h,x,z),q=way.near(u,v)
     if(q.d>=5.1)return
@@ -77,10 +80,12 @@ export function stopsOf(id,way,few=false,free=()=>true){
     // The counters of a workshop are for work, so nobody stops for long.
     if(isWork(h.trade)&&h.trade!=='conch')continue
     for(let i=0;i<n;i++)put(h,n===1?0:(i-.5)*w*.52,.48,{shop:h.id,trade:h.trade,covered:awnings[id].includes(h.id),yaw:h.yaw,rest:i?'talk':'browse',time:[7,19]})
+    yield
   }
   for(const name of awnings[id]){
     const h=plan.houses.find(q=>q.id===name)
     for(const s of few?[0]:[-1,1])put(h,s*h.w*.3,.44,{rain:true,yaw:h.yaw+PI,rest:s>0?'listen':'idle',time:[22,60],odds:.85,shut:true})
+    yield
   }
   return list
 }
@@ -109,7 +114,9 @@ function halo(){
   return glow
 }
 
-export function createLaneLife(g,scene,cam,site,{sound,voice,heard=new Map()}={}){
+export const createLaneLife=(...a)=>complete(laneSteps(...a))
+// The same a part at a time, see wake-steps.js.
+export function* laneSteps(g,scene,cam,site,{sound,voice,heard=new Map()}={}){
   const {id}=site,plan=planOf(id),few=g.settings?.quality==='Performance',dice=rng(floor(g.clock?.ordinal||0)*7+id.length),pick=a=>a[floor(dice()*a.length)%a.length]
   const root=new T.Group();root.name='Life · '+id
   const [x0,z0]=(p=>[p.x,p.z])(site.world([0,0]))
@@ -129,11 +136,14 @@ export function createLaneLife(g,scene,cam,site,{sound,voice,heard=new Map()}={}
     ...(few?[]:['gamcha','jute','bagRed','brollyRed']),...(id==='shankhari'?['thali']:[]),...(id==='tatibazar-lane'?['kettle','glasses','mug','glass']:[])]
   const holds=holdsFor(carried)
   const crowd=createCrowd(g,root,cam,{name:id,kinds,clips,holds,room:few?56:92,dyes:null,range:105,sharp:13})
-  const flows=waysOf(id).map(([way,share],i)=>{
-    const yard=id==='shankhari'&&i===2,flow=createFlow(way,{stops:yard?[]:stopsOf(id,way,few,free),seed:11+i,polite:true}),n=Math.ceil(way.length)
+  // The first question about the ground puts up the whole site.
+  yield;ground(0,0);yield
+  const flows=[]
+  for(const [i,[way,share]] of waysOf(id).entries()){
+    const yard=id==='shankhari'&&i===2,stops=yard?[]:yield* stopSteps(id,way,few,free),flow=createFlow(way,{stops,seed:11+i,polite:true}),n=Math.ceil(way.length)
     const rise=Float32Array.from({length:n+1},(_,k)=>{const p=way.at(k*way.length/n);return ground(p.x,p.z)})
-    return {flow,way,share,yard,rise:s=>{const t=min(n-1e-6,max(0,s/way.length*n)),k=floor(t);return rise[k]+(rise[min(n,k+1)]-rise[k])*(t-k)}}
-  })
+    flows.push({flow,way,share,yard,rise:s=>{const t=min(n-1e-6,max(0,s/way.length*n)),k=floor(t);return rise[k]+(rise[min(n,k+1)]-rise[k])*(t-k)}});yield
+  }
   const local=(x,z)=>site.local(x,z),you=g.pos?[...local(g.pos.x,g.pos.z)]:[0,0],ears={x:0,z:0}
   let near=Infinity,inside=false,today=dayOf(g.clock),mark=null,fresh=true,tick=0,quiet=5,linger=0,lastShop=null,bale=0,pupils=0,woke=false,wasDark=null,wasWet=null,whistle=9,calls=8,sky=0,dead=false
   const said=new Map(),dealt=new Map()
@@ -588,7 +598,8 @@ export function createLaneLife(g,scene,cam,site,{sound,voice,heard=new Map()}={}
   // ---- things of one place only
   const w={g,id,root,site,plan,crowd,flows,flow:flows[0].flow,few,actors,you,ground,free,only,tell,ring,hum,off,hidden,dice,voice,shops,world,local,
     get today(){return today},get near(){return near},get info(){return info}}
-  const scenes=id==='tatibazar-lane'?[createJamScene(w),createTea(w)]:id==='chawk-lane'?[createHaul(w),createGhugni(w)]:[createYard(w)]
+  yield
+  const scenes=[];for(const make of id==='tatibazar-lane'?[createJamScene,createTea]:id==='chawk-lane'?[createHaul,createGhugni]:[createYard]){scenes.push(make(w));yield}
   // Their people begin and stop work while you are there, but not before your eyes.
   const shifts=scenes.flatMap(s=>s.shifts||[])
   function relieve(){

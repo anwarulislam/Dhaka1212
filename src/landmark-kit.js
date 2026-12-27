@@ -3,6 +3,7 @@
 // Keep collision data separate so the same plan can be tested without a GPU.
 import {garden} from './landmark-gardens.js'
 import * as T from 'three'
+import {complete} from './build-ahead.js'
 import {surfaces} from './landmark-surfaces.js'
 export {updateLandmarkLight} from './landmark-surfaces.js'
 import {leafGeometry,leafMaterial} from './landmark-leaves.js'
@@ -46,7 +47,7 @@ function plan(){
   return {height,rect,elements}
 }
 const css=n=>typeof n==='string'?n:'#'+n.toString(16).padStart(6,'0')
-function boards(group,signs){
+function* boards(group,signs){
   if(!signs.length)return
   const columns=4,rows=Math.ceil(signs.length/columns)
   const paper=document.createElement('canvas')
@@ -54,6 +55,7 @@ function boards(group,signs){
   const ctx=paper.getContext('2d'),cw=paper.width/columns,ch=paper.height/rows
   const positions=[],uv=[],indices=[]
   for(const [i,s] of signs.entries()){
+    if(i%12===11)yield
     const col=i%columns,row=Math.floor(i/columns),x=col*cw,y=row*ch
     if(s.bg==='transparent')ctx.clearRect(x,y,cw,ch)
     else{ctx.fillStyle=css(s.bg);ctx.fillRect(x,y,cw,ch+1)}
@@ -74,7 +76,10 @@ function boards(group,signs){
   const m=new T.Mesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide,toneMapped:false,alphaTest:.35}))
   m.userData.board=true;group.add(m)
 }
-export function compileSite(site,draw=true){
+export const compileSite=(site,draw=true)=>complete(siteSteps(site,draw))
+// The same a part at a time, for build-ahead.js. A large site can hand out its
+// drawing in pieces as well: build.parts, see airport-three.js.
+export function* siteSteps(site,draw=true){
   let tx=0,ty=0,tz=0,c=1,s=0,angle=0,motion=''
   const distant=draw==='shell',moving=new Map()
   const blocks=plan(),people=[],batches=new Map(),signs=[],vertices=[],tints=[],rooms=[]
@@ -186,14 +191,17 @@ export function compileSite(site,draw=true){
     },
     person(x,z,yaw=0,y=0){const [a,b,e]=point(x,y,z);people.push({x:a,y:b,z:e,yaw:angle+yaw})}
   }
-  site.build(api,site)
+  if(site.build.parts)for(const part of site.build.parts){part(api,site);yield}
+  else site.build(api,site)
   if(site.id&&!distant)garden(api,site,draw)
   site.layout?.(blocks)
   if(!draw)return {blocks,people,signs}
   finish??=surfaces();flat??=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
   const node=new T.Group()
   node.position.set(site.x,0,site.z);node.rotation.y=site.yaw||0;node.name=site.name
+  let some=0
   for(const [key,list] of batches){
+    if((some+=list.length)>500){some=0;yield}
     const [id,part]=key.split('#')
     const geometry=shape(id,()=>{
       if(id==='box')return new T.BoxGeometry()
@@ -229,13 +237,14 @@ export function compileSite(site,draw=true){
     geometry.setAttribute('roomSize',new T.InstancedBufferAttribute(sizes,4))
     mesh.castShadow=mesh.receiveShadow=true;node.add(mesh)
   }
+  yield
   if(vertices.length){
     const g=new T.BufferGeometry()
     g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setAttribute('color',new T.Float32BufferAttribute(tints,3))
     g.computeVertexNormals()
     const mesh=new T.Mesh(g,flat);mesh.castShadow=mesh.receiveShadow=true;node.add(mesh)
   }
-  if(!distant&&draw!=='asset')boards(node,signs)
+  if(!distant&&draw!=='asset'&&signs.length){yield;yield* boards(node,signs)}
   return {blocks,people,signs,rooms,node,distant,move(id,x,y,z){
     const parts=moving.get(id)
     if(parts)for(const mesh of parts)mesh.position.set(x,y,z)

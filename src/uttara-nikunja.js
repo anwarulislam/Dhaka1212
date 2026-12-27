@@ -7,23 +7,25 @@ import {createStreetSound} from './living-sound.js'
 import {createLineVoice} from './living-voice.js'
 import {bridgeGround} from './uttara-bridge.js'
 import {statusOf} from './uttara-hours.js'
-import {away,createPlace} from './uttara-life.js'
+import {away,placeSteps} from './uttara-life.js'
 import {places,titles} from './uttara-places.js'
+import {createWaking} from './wake-steps.js'
 
 const {abs}=Math,row='uttara-nikunja-'
 const plotsOf=new Set(places.map(p=>p.plot))
 
 export function createUttaraNikunja(g,scene,cam){
   let place=null,sound=null,voice=null,look=0,near=null,gap=Infinity
+  const waking=createWaking()
   const heard=new Map(),site=def=>g.landmarks?.byId?.get(def.plot)          // `heard`: what was said or used up today
   const metres=def=>{const s=site(def);return s?away(def.areas,...s.local(g.pos.x,g.pos.z)):Infinity}
   const few=()=>g.settings?.quality==='Performance',range=()=>few()?52:70
   function wake(def){
     sound??=createStreetSound(g,{channels:4});voice??=createLineVoice(g,'audio/uttara-nikunja/')
-    place=createPlace(g,scene,cam,def,site(def),{sound,voice,heard})
+    place=waking.start({id:def.id,few:few()},placeSteps(g,scene,cam,def,site(def),{sound,voice,heard}))
   }
   function sleep(){
-    place?.dispose();place=null
+    place??=waking.stop();place?.dispose();place=null
     voice?.dispose();sound?.dispose();voice=sound=null
   }
   // The overbridge at Rajlaxmi lies outside the plot of the market. Nothing of
@@ -41,9 +43,10 @@ export function createUttaraNikunja(g,scene,cam){
           const d=metres(def);if(d<gap){gap=d;near=def}
         }
         // Another graphics setting means another number of people.
-        if(place&&(place.few!==few()||near?.id!==place.id&&gap<range()||(near?.id===place.id?gap:Infinity)>range()+22))sleep()
-        if(!place&&near&&gap<range())wake(near)
-      }
+        const here=place||waking.mark
+        if(here&&(here.few!==few()||near?.id!==here.id&&gap<range()||(near?.id===here.id?gap:Infinity)>range()+22))sleep()
+        if(!place&&!waking.mark&&near&&gap<range())wake(near)
+      }else if(waking.mark)place=waking.step()
       if(!place||dt<=0)return
       if(near?.id===place.id)gap=metres(near)
       const awake=place

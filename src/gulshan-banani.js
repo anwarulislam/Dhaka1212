@@ -5,12 +5,14 @@
 // comes near and puts it to sleep behind them. Who is there and when:
 // gulshan-places.js, gulshan-hours.js. How it runs: uttara-life.js. Nothing is
 // saved but the day of the last visit.
+import {fleetAhead} from './arrivals-fleet.js'
 import {unpack} from './gulshan-food.js'
 import {statusOf} from './gulshan-hours.js'
 import {places,titles} from './gulshan-places.js'
 import {createStreetSound} from './living-sound.js'
 import {createLineVoice} from './living-voice.js'
-import {away,createPlace} from './uttara-life.js'
+import {away,placeSteps} from './uttara-life.js'
+import {createWaking} from './wake-steps.js'
 
 const {abs}=Math,row='gulshan-banani-'
 // The resident of the tower stands on the forecourt out of everybody's way.
@@ -18,15 +20,16 @@ const own=new Set(['gulshan-lane',...places.map(p=>p.plot)]);own.delete('gulshan
 
 export function createGulshanBanani(g,scene,cam){
   let place=null,sound=null,voice=null,look=0,near=null,gap=Infinity
+  const waking=createWaking()
   const heard=new Map(),site=def=>g.landmarks?.byId?.get(def.plot)          // `heard`: what was used up today
   const metres=def=>{const s=site(def);return s?away(def.areas,...s.local(g.pos.x,g.pos.z)):Infinity}
   const few=()=>g.settings?.quality==='Performance',range=()=>few()?52:70
   function wake(def){
     sound??=createStreetSound(g,{channels:4});voice??=createLineVoice(g,'audio/gulshan-banani/')
-    place=createPlace(g,scene,cam,def,site(def),{sound,voice,heard})
+    place=waking.start({id:def.id,few:few()},placeSteps(g,scene,cam,def,site(def),{sound,voice,heard}))
   }
   function sleep(){
-    place?.dispose();place=null
+    place??=waking.stop();place?.dispose();place=null
     voice?.dispose();sound?.dispose();voice=sound=null
   }
   return {
@@ -40,10 +43,12 @@ export function createGulshanBanani(g,scene,cam){
           if(!s||abs(g.pos.x-s.x)>230||abs(g.pos.z-s.z)>230)continue
           const d=metres(def);if(d<gap){gap=d;near=def}
         }
+        if(near)fleetAhead()
         // Another graphics setting means another number of people.
-        if(place&&(place.few!==few()||near?.id!==place.id&&gap<range()||(near?.id===place.id?gap:Infinity)>range()+22))sleep()
-        if(!place&&near&&gap<range())wake(near)
-      }
+        const here=place||waking.mark
+        if(here&&(here.few!==few()||near?.id!==here.id&&gap<range()||(near?.id===here.id?gap:Infinity)>range()+22))sleep()
+        if(!place&&!waking.mark&&near&&gap<range())wake(near)
+      }else if(waking.mark)place=waking.step()
       if(!place||dt<=0)return
       if(near?.id===place.id)gap=metres(near)
       const awake=place

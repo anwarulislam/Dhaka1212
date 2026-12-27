@@ -4,10 +4,15 @@
 // two measures per point; the grain comes from one small picture made here,
 // laid on from three sides in metres.
 import * as T from 'three'
+import {complete} from './build-ahead.js'
 import {weather} from './landmark-surfaces.js'
 
 // R fine grit, G mottling, B runs of rain (long in the vertical), A pits
-function makeGrain(){
+// A pattern a step, as the whole takes longer than a frame. The numbers are
+// kept, the picture is not.
+let pattern=null
+export function* grainSteps(){
+  if(pattern)return pattern
   const n=256,bytes=new Uint8Array(n*n*4),sum=new Float32Array(n*n)
   let seed=7731
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -23,11 +28,14 @@ function makeGrain(){
     }
   }
   const write=(channel,gain,shape=v=>v)=>{for(let i=0;i<n*n;i++)bytes[i*4+channel]=Math.max(0,Math.min(255,Math.round(255*shape(.5+gain*sum[i]))));sum.fill(0)}
-  layer(256,256,.5);layer(150,150,.5);layer(74,74,.42);write(0,.95)
-  layer(9,9,.55);layer(21,21,.5);layer(47,47,.36);layer(110,110,.2);write(1,1.05)
-  layer(26,2,.55);layer(71,3,.55);layer(160,5,.35);layer(12,4,.4);write(2,1)
-  layer(96,96,1);layer(190,190,.6);write(3,1,v=>Math.max(0,v-.72)*3.6)
-  const map=new T.DataTexture(bytes,n,n)
+  layer(256,256,.5);layer(150,150,.5);yield;layer(74,74,.42);write(0,.95);yield
+  layer(9,9,.55);layer(21,21,.5);yield;layer(47,47,.36);layer(110,110,.2);write(1,1.05);yield
+  layer(26,2,.55);layer(71,3,.55);yield;layer(160,5,.35);layer(12,4,.4);write(2,1);yield
+  layer(96,96,1);layer(190,190,.6);yield;write(3,1,v=>Math.max(0,v-.72)*3.6)
+  return pattern=bytes
+}
+function makeGrain(){
+  const n=256,map=new T.DataTexture(complete(grainSteps()),n,n)
   map.wrapS=map.wrapT=T.RepeatWrapping;map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter
   map.anisotropy=4;map.generateMipmaps=true;map.needsUpdate=true
   return map

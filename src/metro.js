@@ -256,7 +256,7 @@ export function createMetro(scene,texture){
   // hour, and a new one comes from afar. Only after a jump in time or place do
   // they simply stand where the clock puts them.
   const met=new Map(),mine=[false,false]
-  let turn=0,then=0,wasX=Infinity,wasZ=Infinity
+  let turn=0,then=0,wasX=Infinity,wasZ=Infinity,warm=false
   function traffic(g,x,z,own){
     const now=g.clock.ordinal*1440+g.clock.minute,jump=Math.abs(now-then)>2||(x-wasX)**2+(z-wasZ)**2>80**2
     then=now;wasX=x;wasZ=z;turn++
@@ -301,6 +301,9 @@ export function createMetro(scene,texture){
     lamp.value=g.blackout?.05:.3
     lit.visible=!g.blackout
     for(const m of pools)m.count=0
+    // Their shaders are linked when the line comes into view, not when the
+    // first train does.
+    if(to>from&&!warm){warm=true;g.shadersReady?.({traverse:f=>pools.forEach(f)})}
     if(to>from&&g.clock)traffic(g,x,z,own)
     for(const m of pools){
       m.visible=m.count>0

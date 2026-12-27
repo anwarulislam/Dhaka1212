@@ -143,12 +143,7 @@ export function animateTerminalThree(chunk,x,z,time,g,a,dt){
 }
 
 export function terminalThree(b){
-  b.with(0,.08,arrivals.shift,0,()=>thirdGrounds(b))
-  b.with(0,-1.48,0,0,()=>rooftop(b))
-  canopy(b,12,5,20,18,51,19.52)
-  front(b)
-  walls(b)
-  concourse(b)
-  apron(b)
-  forecourt(b)
+  for(const part of terminalThree.parts)part(b)
 }
+// One after another, each of them in a frame of its own (landmark-kit.js).
+terminalThree.parts=[b=>b.with(0,.08,arrivals.shift,0,()=>thirdGrounds(b)),b=>b.with(0,-1.48,0,0,()=>rooftop(b)),b=>canopy(b,12,5,20,18,51,19.52),front,walls,concourse,apron,forecourt]
