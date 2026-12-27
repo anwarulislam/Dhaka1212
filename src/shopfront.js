@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {tradingHours} from './dhaka-calendar.js'
+import {signStyle,paintShopSign,paintShopBlade} from './shop-sign-art.js'
 import {assetUrl} from './assets.js'
 import {Batch} from './streetlife-geometry.js'
 import {districtStyle} from './district.js'
@@ -77,32 +78,6 @@ function mouldings({kind,district,color},paint,variant){
   return b.geometry()
 }
 
-function emblem(c,kind,x,y){
-  c.save();c.translate(x,y)
-  if(kind==='books'){
-    for(const s of [-1,1]){
-      c.save();c.transform(1,-.2*s,0,1,0,0)
-      c.strokeRect(4*s,-24,32*s,56)
-      for(let i=0;i<3;i++)c.fillRect(10*s,-12+i*11,19*s,3)
-      c.restore()
-    }
-  }else if(kind==='tea'){
-    c.beginPath();c.arc(0,0,29,0,Math.PI);c.fill()
-    c.beginPath();c.arc(29,8,8,0,2*Math.PI);c.stroke()
-    c.fillRect(-32,33,64,4)
-    for(const j of [-13,0,13]){
-      c.beginPath();c.moveTo(j,-6);c.bezierCurveTo(j+14,-16,j-14,-23,j,-34);c.stroke()
-    }
-  }else if(kind==='pharmacy'){
-    c.fillRect(-11,-34,22,68);c.fillRect(-34,-11,68,22)
-  }else{
-    c.rotate(Math.PI/4);c.strokeRect(-23,-23,46,46)
-    if(kind==='hotel')c.strokeRect(-14,-14,28,28)
-    else c.fillRect(-9,-9,18,18)
-  }
-  c.restore()
-}
-
 function poster(group,w,h,x,y,z,angle,paint){
   const source=document.createElement('canvas')
   source.width=angle?384:1024;source.height=Math.round(source.width*h/w)
@@ -147,7 +122,7 @@ export function storefront(scene,shop){
     add(stripe,side*.408,.91,1.179,.811,.022,.01)
     doors.push({leaf,side})
   }
-  let lastHours
+  let lastHours,design
   const status=[]
   const plate=poster(group,.89,.319,1.54,1.86,1.306,0,()=>{})
   function hours(site,clock,shut){
@@ -160,10 +135,7 @@ export function storefront(scene,shop){
     if(lastHours===headline+label+shut)return
     lastHours=headline+label+shut
     for(const {c,map} of status){
-      c.fillStyle=shut?'#622c24':site.color;c.fillRect(0,730,1024,645)
-      c.fillStyle=shut?'#fff0cf':'#102021'
-      c.font='700 302px "Barlow Condensed"'
-      c.fillText(shut?'CLOSED':'OPEN',512,1075,952)
+      paintShopBlade(c,design,shut)
       map.needsUpdate=true
     }
     const {c,map}=plate
@@ -205,28 +177,28 @@ export function storefront(scene,shop){
       group.add(trim)
     }
     const {c,map}=sign,w=map.image.width,h=map.image.height
-    c.fillStyle=paint;c.fillRect(0,0,w,h)
-    c.strokeStyle=site.color;c.lineWidth=4;c.strokeRect(7,7,w-14,h-14)
-    c.textAlign='center';c.fillStyle=site.color
-    if(variant===0)c.strokeRect(15,15,w-30,h-30)
-    for(const x of [69,w-69])emblem(c,site.kind,x,92)
-    c.font='bold 80px "Noto Sans Bengali", sans-serif';c.fillText(site.bn,w/2,99,w-236)
-    c.font='bold 59px "Barlow Condensed"';c.fillStyle='#fff2cf'
-    c.fillText(site.name.toUpperCase(),w/2,162,w-236)
+    const seed=Math.imul(site.district*11+site.kind.length+1,2654435761)>>>0
+    design=signStyle(site.kind,seed)
+    lastHours=null
+    const en=site.name.toUpperCase()
+    const english=style==='gulshan'||(style!=='old'&&['tech','gym','hotel','garage'].includes(site.kind))
+    // Keep the second line above the projecting awning at street level.
+    const awning=['tea','bakery','tailor'].includes(site.kind)
+    c.fillStyle='#'+design.bg;c.fillRect(0,0,w,h)
+    c.save();c.scale(w/320,h/(awning?102:80))
+    paintShopSign(c,{...design,name:english?en:site.bn,caption:english?site.bn:en})
+    c.restore()
     map.needsUpdate=true
   }
-  letter(shop)
   // The counter preview behind the glass has a baked-in sign at (576,230)
   // on a 1152×720 image. Cover just that panel with the same live texture.
   const inner=sign.mesh.clone()
   inner.position.set(0,1.936,1.039);inner.scale.set(1.51,.425,1)
   group.add(inner)
   put(frame,1.96,3.4,1.86,.13,1.43,1.09)
-  for(const i of [-1,1])status.push(poster(group,1,1.34,1.96+.07*i,3.4,1.86,i*Math.PI/2,(c,w,h)=>{
-    c.fillStyle=shop.color;c.fillRect(0,0,w,h)
-    c.fillStyle='#102021';c.textAlign='center'
-    c.font='400 415px Anton';c.fillText(({tea:'CHA',tech:'TECH',garage:'AUTO',pharmacy:'RX',books:'BOOKS',tailor:'STYLE',bakery:'SWEETS',gym:'GYM',hotel:'HOTEL'})[shop.kind],w/2,655,860)
-  }))
+  for(const i of [-1,1])status.push(poster(group,1,1.34,1.96+.07*i,3.4,1.86,i*Math.PI/2,()=>{}))
+  letter(shop)
+  hours(shop,null,false)
   const mat=new T.MeshBasicMaterial({color:shop.color,transparent:true,side:T.DoubleSide,depthWrite:false})
   const ring=new T.Mesh(new T.RingGeometry(.68,.75,42),mat)
   ring.rotation.x=-Math.PI/2;ring.position.set(0,.065,2.1);group.add(ring)

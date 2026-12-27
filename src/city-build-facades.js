@@ -1,5 +1,6 @@
 import {counter} from './street-counter.js'
 import {streetBoard} from './street-signs.js'
+import {posterStrip} from './city-posters.js'
 import {streetHall} from './street-halls.js'
 import {neighborhood,forecourt,forecourtDetail,millBoard,alleyServices,jerseys,shade,inventory} from './city-build-districts.js'
 import {plan} from './city-facade-plan.js'
@@ -81,7 +82,7 @@ function backing(b,a){
     b.quad([x,y,A],[x,y,B],[x,h,B],[x,h,A],wall,side,.98,.67)
     if(seed%4===0&&!a.kind){
       const front=s>0?-1.5:-4.2,back=s>0?-4.2:-1.5
-      if(d>5)b.quad([x+s*.018,.98,front],[x+s*.018,.98,back],[x+s*.018,2.65,back],[x+s*.018,2.65,front],pale,'poster'+seed%2)
+      if(d>5)b.quad([x+s*.018,.98,front],[x+s*.018,.98,back],[x+s*.018,2.65,back],[x+s*.018,2.65,front],pale,posterStrip(seed+s,2.7/1.67))
       continue
     }
     const u=x+s*.024,portion=a.kind?.819:.69

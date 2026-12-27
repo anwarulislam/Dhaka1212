@@ -1,3 +1,5 @@
+import { standardKinds, storySign, paintShopSign } from './shop-sign-art.js'
+import { paintStreetPosters } from './city-posters.js'
 import { paintTrim } from './arch-trim.js'
 import * as THREE from 'three'
 
@@ -484,20 +486,18 @@ export function makeAtlas(rnd, target) {
 
   businesses.forEach(([title,sub,bg,fg],i)=>{
     tile('sign'+i,(i%8)*512,2816+Math.floor(i/8)*128,512,128,(w,h)=>{
-      rect(0,0,w,h,'#'+bg)
-      rect(6,6,w-12,h-12,'#'+fg); rect(8,8,w-16,h-16,'#'+bg)
-      const logo=i%3===1
-      const cx=logo?295:256
-      if(logo) {
-        circ(58,60,38,'#'+fg)
-        circ(58,60,33,'#'+bg)
-        if(i===1||i===31) {
-          rect(35,53,46,14,'#fff'); rect(51,37,14,46,'#fff')
-        } else label(title[0],58,78,48,43,'#'+fg)
+      if(standardKinds[i]){
+        g.save();g.scale(w/320,h/80)
+        paintShopSign(g,storySign(i,title,sub))
+        g.restore()
+      }else{
+        // Preserve the original prayer hall sign.
+        rect(0,0,w,h,'#'+bg)
+        rect(6,6,w-12,h-12,'#'+fg); rect(8,8,w-16,h-16,'#'+bg)
+        label(title,259,74,62,468,'#1a181655')
+        label(title,256,71,62,468,'#'+fg)
+        label(sub,256,106,23,352,'#'+fg,600)
       }
-      label(title,cx+3,74,62,logo?372:468,'#1a181655')
-      label(title,cx,71,62,logo?372:468,'#'+fg)
-      label(sub,cx,106,23,352,'#'+fg,600)
       grad(0,0,w,h,'#ffffe319','#130a0a22')
       for(let x=15;x<w;x+=479) for(let y=14;y<127;y+=97) circ(x,y,3,'#392f2c')
       dirt(w,h,.42)
@@ -680,27 +680,12 @@ export function makeAtlas(rnd, target) {
   })
   for(let n=0;n<2;n++) detail(10+n,'poster'+n,(w,h)=>{
     rect(0,0,w,h,'#8d7d65')
-    const color=n?'#153b43':'#481319'
-    for(let k=0;k<5;k++){
-      g.save()
-      g.translate(k*109-3,2+rnd()*29);g.rotate(rnd()*.12-.06)
-      rect(0,0,109,262,'#d7d5bf')
-      rect(2,3,105,36,color)
-      label(n?'অভিনন্দন':'পরিবর্তন',55,31,28,95,'#e5dcc4')
-      circ(56,89,37,color)
-      circ(56,94,36,'#a79077')
-      rect(41,103,30,49,'#ad977d')
-      circ(55,92,23,color)
-      for(let j=0;j<3;j++) circ(28+26*j,78+j*9,13,color)
-      circ(56,99,21,'#c6b397')
-      rect(37,90,39,7,color); rect(46,109,19,2,color)
-      circ(57,158,38,color); rect(3,153,103,28,color)
-      label(n?'ঢাকা ১২১২':'জনতার জয়',56,173,18,96,'#e6dfd0')
-      for(let j=0;j<9;j++) rect(7,193+6*j,91,3,color)
-      g.restore()
-    }
+    // Underlying paste marks consume the original five pairs of random
+    // coordinates so the following textures keep their seeded variations.
+    for(let k=0;k<5;k++)rect(k*109-3,rnd()*29,109,232+rnd()*40,'#d7d5bf')
     stains(w,h,52); dirt(w,h,1)
   })
+  paintStreetPosters(g,tiles,size)
   detail(12,'arch',(w,h)=>{
     plaster(w,h)
     for(let i=0;i<3;i++){

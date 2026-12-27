@@ -321,9 +321,12 @@ export async function buildWorld(scene,report){
   const street=buildStreetlife(scene)
   await report('Crossing the river',73)
   const river=buildRiver(scene),industry=buildIndustry(scene),lake=buildLake(scene,...maps)
-  return (dt,g)=>{
+  const updateWorld=(dt,g)=>{
     const w=air(dt,g)
     asphalt(g.time,g.settings.weather==='After rain'?.84:w,g.settings.quality,g.settings.ultraPlus,w,g.settings.road)
     for(const update of [city,street,river,industry,lake])update?.(dt,g.time,g.blackout,g.pos,g.eid?2:1,g.night)
   }
+  updateWorld.walkers=street.walkers
+  updateWorld.kerbBlocked=street.kerbBlocked
+  return updateWorld
 }

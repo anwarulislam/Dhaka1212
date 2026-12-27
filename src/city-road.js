@@ -1,4 +1,5 @@
 import {pavingMaterial,roadFittings,utilityMaterial} from './city-road-fittings.js'
+import {footpathWidth,footpathHeight} from './ride-footpaths.js'
 import {renderProfile} from './render-profile.js'
 import {floodLayer} from './monsoon.js'
 import * as T from 'three'
@@ -81,7 +82,7 @@ export function* districtMesh(city,centre,profile=renderProfile({})){
     const style=districtStyle((a.x+b.x)*.5,(a.z+b.z)*.5)
     const n=Math.ceil(l/(depth<90?1.32:4)),step=l/n
     for(const side of [-1,1]){
-      const t=side*w,out=side*(w+2.74)
+      const t=side*w,out=side*(w+footpathWidth)
       let fence=false
       for(let i=0;i<n;i++){
         const s=i*step,e=s+step,d=(s+e)*.5,[x,,z]=pt(d,t,0)
@@ -90,7 +91,7 @@ export function* districtMesh(city,centre,profile=renderProfile({})){
           :style==='gulshan'?((i+edge.id)%2?0x333f43:0xeeeae1)
           :((i+edge.id)%2?0x363e40:0xebbd6c)
         const shade=[0x81776b,0x82796e,0x897e70,0x84796d][(i*3+edge.id)%4]
-        surface(paving,s,e,t,out,.128,style==='gulshan'?(i%2?0xc2c1ba:0xbec0ba):style==='old'?(i%3?0x937461:0xa0846e):style==='mirpur'?0xb29981:shade)
+        surface(paving,s,e,t,out,footpathHeight,style==='gulshan'?(i%2?0xc2c1ba:0xbec0ba):style==='old'?(i%3?0x937461:0xa0846e):style==='mirpur'?0xb29981:shade)
         if(depth<profile.details){
           paving.quad(pt(s,t,-.06),pt(s,t,.14),pt(e,t,.14),pt(e,t,-.06),tint)
           surface(paving,s,e,t,t+side*.18,.14,tint)

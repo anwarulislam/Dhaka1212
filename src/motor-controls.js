@@ -87,7 +87,7 @@ export function motorCamera(car,cam,{active=false,look=0,tilt=0,rear=false,speed
   if(wheelie||state.raised){
     // Rotate around the rear axle rather than sinking the back tyre.
     const a=wheelie*.49
-    car.obj.rotation.x=(motion?.pitch||0)+a
+    car.obj.rotation.x=(motion?.pitch||0)+(motion?.kerbPitch||0)+a
     car.obj.position.set(0,.708*Math.sin(a)+.315*(1-Math.cos(a)),.708*(1-Math.cos(a))-.315*Math.sin(a))
     state.raised=wheelie>0
   }

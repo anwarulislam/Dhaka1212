@@ -8,6 +8,7 @@ function mixer(t){
   const requests=[],started=[],bound=new Set()
   class Media {
     paused=true
+    readyState=4
     preload='auto'
     constructor(url){if(url)this.src=url}
     set src(url){requests.push([url,this.preload]);this.url=url}
@@ -53,7 +54,7 @@ test('only the two menu layers preload, all loops unlock together on the first g
   for(const id of ['rain','engine','rock','folk'])assert.equal(audio.gains[id].gain.value,0)
 })
 
-test('the first radio cue warms during play, stays on time and leaves station switching intact',t=>{
+test('the radio and door still work without loading or playing the jam ad on a free road',t=>{
   const {audio,started}=mixer(t)
   audio.start();audio.reset()
   const g={radio:2,rain:1,type:'bike',time:0}
@@ -66,16 +67,38 @@ test('the first radio cue warms during play, stays on time and leaves station sw
   assert.equal(audio.ad.preload,'none')
   g.radio=3
   audio.update(settings,g,true)
-  assert.equal(audio.ad.preload,'auto')
+  assert.equal(audio.ad.preload,'none')
   assert.equal(audio.gains.folk.gain.value,.58)
   assert.equal(audio.gains.rock.gain.value,0)
   assert.equal(started.length,6)
   g.time=52
   audio.update(settings,g,true)
-  assert.equal(started[6],'/audio/ad.mp3')
-  assert.equal(audio.nextAd,169)
+  g.time=169
   audio.update(settings,g,true)
-  assert.equal(started.length,7)
+  assert.equal(started.length,6)
   audio.effect('door')
-  assert.equal(started[7],'/audio/door.mp3')
+  assert.equal(started[6],'/audio/door.mp3')
+})
+
+test('the radio ducks only during a jam spot and never resumes a partial ad over dialogue',t=>{
+  const {audio,started}=mixer(t)
+  audio.start();audio.reset()
+  const car=z=>({pos:{x:0,y:0,z},l:4,w:2,yaw:0,active:true,rig:{visible:true},speed:.5})
+  const g={time:0,type:'sedan',radio:2,speed:.5,body:car(0),traffic:{drivers:[car(-5),car(-10)]}}
+  audio.update(settings,g,true)
+  assert.equal(audio.ad.preload,'auto')
+  assert.equal(started.length,6)
+  for(let i=1;i<=20;i++){g.time=i/4;audio.update(settings,g,true)}
+  assert.equal(started[6],'/audio/ad.mp3')
+  assert.equal(audio.gains.rock.gain.value,.38*.37)
+  audio.ad.currentTime=1.3
+  audio.say(3)
+  audio.update(settings,g,true)
+  assert.equal(started[7],'/audio/vo/3.mp3')
+  assert.ok(audio.ad.paused)
+  assert.equal(audio.ad.currentTime,0)
+  audio.voice.ended=true;audio.voice.pause()
+  for(let i=21;i<=60;i++){g.time=i/4;audio.update(settings,g,true)}
+  assert.equal(audio.gains.rock.gain.value,.38)
+  assert.equal(started.length,8)
 })

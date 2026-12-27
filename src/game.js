@@ -16,6 +16,7 @@ import {work} from './build-ahead.js'
 import {createShaderWarmup} from './shader-warmup.js'
 import {buildWorld,decalTexture} from './world.js'
 import {drive,suspension} from './handling.js'
+import {rideSurface,storyRideSurface,ridingWidth} from './ride-footpaths.js'
 import {createWalker} from './streetlife.js'
 import {automobile,createTraffic,stats,overlap} from './traffic.js'
 import {pt,dist,delta,lerp,clamp,closest,accessible,blocks,obstructed} from './routes.js'
@@ -80,6 +81,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
   const effects=motionEffects(scene)
   const actors=characters.map((_,i)=>createWalker(i)),friends=metro?[]:characters.map((_,i)=>createWalker(i))
   const wedding=metro?[]:[createWalker(8),createWalker(10)]
+  const storyGuests=[...friends,...wedding]
   if(!metro)wedding[1].add(briefcase())
   for(const a of [...actors,...friends,...wedding]){a.visible=false;scene.add(a)}
   const shade=new T.MeshBasicMaterial({map:decalTexture('#0c0805',.43),transparent:true,opacity:.8,depthWrite:false})
@@ -197,6 +199,10 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
   canvas.oncontextmenu=e=>e.preventDefault()
   const first=()=>settings.camera==='First person'&&!g.takeover.busy&&!g.roofHop?.active&&!g.seat
   const floorAt=(x,z)=>g.transit?.platformHeight??g.landmarks?.height(x,z)??(g.city?.surface(x,z,0)?0:g.city?.surface(x,z,2.44)?.13:null)
+  const storyFloor=p=>{
+    const near=closest(p)
+    return Math.max(Math.abs(near.x-p.x),Math.abs(near.z-p.z))>8?.133:0
+  }
   const mount=c=>{
     g.exiting=false;look=tilt=0;g.camYaw=c.yaw;g.motion=suspension();driven=c;c.obj.visible=true;g.type=c.type;g.body=c;g.speed=0;g.yaw=c.yaw;g.pos.copy(c.pos)
     c.obj.userData.setRider(true);c.obj.userData.setPersona(g.persona,actors[g.persona])
@@ -233,9 +239,11 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     g.exiting=false;look=tilt=0;g.camYaw=g.yaw
     driven.obj.userData.setRider(false)
     driven.obj.userData.releaseOccupant?.()
-    driven.obj.rotation.z=driven.obj.rotation.x=0;driven.obj.userData.animate(0,g.time,false,0,0)
+    driven.obj.rotation.z=0;driven.obj.rotation.x=g.motion.kerbPitch||0
+    driven.obj.userData.animate(0,g.time,false,0,0)
     driven.rig.visible=true;traffic.parked.push(driven)
-    g.pos.set(spot.x,metro?g.city.driveway(spot.x,spot.z,g.pos.y,.26,true)??0:0,spot.z)
+    const floor=metro?g.city.driveway(spot.x,spot.z,g.pos.y,.26,true)??(g.motion.paving?floorAt(spot.x,spot.z):0):storyFloor(spot)
+    g.pos.set(spot.x,floor??0,spot.z)
     if(invitation)g.camYaw=g.yaw=Math.atan2(spot.x-invitation.x,spot.z-invitation.z)
     else{
       if(!quiet)g.alert('On foot  ·  WASD to move  ·  J to punch',2.4)
@@ -541,6 +549,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     const turn=+pressed('KeyA','ArrowLeft')-pressed('KeyD','ArrowRight')
     const boost=pressed('ShiftLeft','ShiftRight'),brake=g.exiting||pressed('Space'),fast=Math.abs(g.speed)
     const prevYaw=g.yaw,x=g.pos.x,z=g.pos.z,body=g.body
+    const rider=driven&&!g.rally?.active&&(body.type==='bike'||body.type==='cycle')
     g.immunity-=dt
     if(g.knockedOut)return
     let heading=g.yaw
@@ -555,6 +564,11 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
       const response=drive(s,body,g.speed,{throttle:s.restart>g.time?0:a-b,turn,boost,brake,rain:g.rain&&!body.tyres,
         courier:g.persona===0,stunt:pressed('KeyX'),urban:metro&&!g.rally?.active},dt)
       g.speed=response.speed*Math.exp(-(g.flood||0)*dt*1.9);g.yaw+=response.yaw
+      if(rider&&s.paving){
+        // Ease into a slower pace among walkers. No extra drag on the road.
+        const pace=body.type==='bike'?5.5:4.5
+        if(g.speed>pace)g.speed=pace+(g.speed-pace)*Math.exp(-dt*13)
+      }
       driven.obj.rotation.z=s.roll
       driven.obj.rotation.x=s.pitch
       driven.obj.userData.animate(g.speed,g.time,response.braking,response.steering,s.compression)
@@ -576,24 +590,26 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     const sin=Math.sin(heading),cos=Math.cos(heading)
     const nextX=x-sin*g.speed*dt,nextZ=z-cos*g.speed*dt
     const radius=driven?Math.max(.3,body.w*.5):.26
-    const roadWidth=(driven?8.07:10.18)-radius
+    const margin=rider?ridingWidth-radius:0
+    let support
     const open=(X,Z)=>{
       if(g.transit?.onPlatform)return g.transit.walkable(X,Z)
       if(driven&&metro){
-        if(g.city.driveway(X,Z,g.pos.y,radius)!==undefined)return true
+        const deck=g.city.driveway(X,Z,g.pos.y,radius)
+        if(deck!==undefined){support={height:deck,pitch:0,deck:true};return true}
         if(g.pos.y>.43)return false
       }
       if(driven&&metro&&(g.city.strikeBlocked||g.city.constructionBlocked)){
-        const a=g.city.surface(X,Z)
+        const a=g.city.surface(X,Z,margin)
         if(a&&a.t>.25&&a.t<.75&&(g.city.strikeBlocked?.(a.edge)||g.city.constructionBlocked?.(a.edge))){
           if(!(g.warningUntil>g.time)){g.alert(g.city.constructionBlocked?.(a.edge)?'Road works · Follow the diversion':'Hartal · Follow the diversion');g.warningUntil=g.time+3}
           g.speed=0;return false
         }
       }
       if(driven&&metro&&g.city.flooded&&body.type!=='bus'&&body.type!=='rickshaw'&&body.type!=='cycle'){
-        const hit=g.city.surface(X,Z,0)
+        const hit=g.city.surface(X,Z,margin)
         if(hit&&hit.t>.3&&hit.t<.7&&g.city.flooded(hit.edge)){
-          const prev=g.city.surface(x,z,0)
+          const prev=g.city.surface(x,z,margin)
           // Allow a vehicle caught by rising water to reverse out either end.
           if(!prev||prev.edge!==hit.edge||Math.abs(hit.t-.5)<Math.abs(prev.t-.5)){
             if(!(g.warningUntil>g.time)){g.alert('Submerged road · Turn around or continue on foot');g.warningUntil=g.time+3}
@@ -602,7 +618,12 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
           }
         }
       }
-      if(driven)return metro?!!g.city.surface(X,Z,.04-radius):accessible(X,Z,roadWidth)&&!obstructed(X,Z,g.closed,radius)
+      if(driven){
+        const ground=metro?rideSurface(g,X,Z,radius):storyRideSurface(g,X,Z,radius,updateWorld,storyGuests)
+        if(!ground)return false
+        support=ground
+        return true
+      }
       if(!walkable(X,Z)||g.takeover.blocked(X,Z))return false
       for(const c of traffic.parked){
         if(Math.abs(c.pos.x-X)+Math.abs(c.pos.z-Z)>c.l+2)continue
@@ -614,14 +635,19 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     else{
       if(open(nextX,z))g.pos.x=nextX
       if(open(g.pos.x,nextZ))g.pos.z=nextZ
-      if(Math.hypot(g.pos.x-x,g.pos.z-z)<fast*dt*.7){crash(fast,false);g.speed*=.25}
+      if(Math.hypot(g.pos.x-x,g.pos.z-z)<fast*dt*.7){
+        // The edge of the paved strip is a travel limit, not a wall.
+        if(!rider||!g.motion.paving||(metro?g.city.surface(nextX,nextZ,ridingWidth-.9):accessible(nextX,nextZ,9.2)))crash(fast,false)
+        if(rider&&g.motion.paving)g.yaw=prevYaw
+        g.speed*=.25
+      }
       if(obstructed(nextX,nextZ,g.closed,radius)&&g.alertTime<0)g.alert('Road closed  ·  Follow the detour')
     }
     const prevY=g.pos.y
     if(driven){
-      if(metro){
-        g.pos.y=g.city.driveway(g.pos.x,g.pos.z,prevY,radius)??0
-        if(g.pos.y>0){
+      if(metro||rider){
+        g.pos.y=support?.height??prevY
+        if(support?.deck&&g.pos.y>0){
           const ahead=g.city.driveway(g.pos.x-1.6*sin,g.pos.z-1.6*cos,g.pos.y,radius)
           if(ahead!==undefined)driven.obj.rotation.x+=Math.atan((ahead-g.pos.y)/1.6)
         }
@@ -635,20 +661,24 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
         if(!c.rig.visible||Math.abs(g.pos.y-c.pos.y)>2.2||!overlap(body,c))continue
         const approaching=(g.pos.x-x)*(c.pos.x-x)+(g.pos.z-z)*(c.pos.z-z)
         if(approaching<0||fast<.35)continue
-        g.pos.set(x,prevY,z);body.pos.copy(g.pos);c.braked=.85
+        g.pos.set(x,prevY,z);body.pos.copy(g.pos);c.braked=.85;support=null
         crash(fast,true)
         g.speed*=-.12;g.yaw=prevYaw;g.immunity=Math.max(.26,g.immunity);break
       }
     }
     if(driven){
+      if(rider){
+        if(support){
+          g.motion.kerbPitch=support.pitch
+          g.motion.paving=!support.deck&&support.height>0
+        }
+        driven.obj.rotation.x+=g.motion.kerbPitch||0
+      }
       driven.yaw=g.yaw;driven.rig.rotation.y=g.yaw
       if(g.exiting&&Math.abs(g.speed)<=1)unmount(true)
     }else if(metro){
       g.pos.y=g.transit?.platformHeight??(g.flight?.walkable(g.pos.x,g.pos.z)?g.flight.ground:undefined)??g.landmarks.height(g.pos.x,g.pos.z)??(g.city.surface(g.pos.x,g.pos.z,0)?0:(g.ferry?.walkable(g.pos.x,g.pos.z)||g.city.surface(g.pos.x,g.pos.z,2.44))?.13:-.02)
-    }else{
-      const near=closest(g.pos)
-      g.pos.y=Math.max(Math.abs(near.x-g.pos.x),Math.abs(near.z-g.pos.z))>8?.133:0
-    }
+    }else g.pos.y=storyFloor(g.pos)
   }
   function people(dt){
     for(let i=0;i<3;i++){
@@ -709,7 +739,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     const yaw=(hood?g.yaw:g.camYaw)+look+invitationPan+(rear?Math.PI:0),dx=Math.sin(yaw),dz=Math.cos(yaw)
     let distance=(length+speed*.7)*zoom
     let height=(slow?2.28:bus?4.45:van?3.95:twoWheels?2.22:2.85)*zoom+.32*speed
-    const p=g.pos
+    const p=g.pos,paving=twoWheels&&g.motion?.paving
     if(hood){
       distance=slow?-.19:-g.body.l*.46;height=slow?1.59:bus?2.74:van?1.85:twoWheels?1.55:1.62
     }else{
@@ -720,7 +750,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     }
     // Keep a light pole out of the middle of the passenger view. Reuse
     // the already-streamed pole centres instead of casting into the city.
-    if(bus&&metro&&!hood&&!cab&&g.city.streetProps){
+    if((bus||paving)&&metro&&!hood&&!cab&&g.city.streetProps){
       if((p.x-probeX)**2+(p.z-probeZ)**2>36){
         busObstacles=[];probeX=p.x;probeZ=p.z
         for(const edge of g.city.nearby(p.x,p.z,28))for(const a of g.city.streetProps(edge)){
@@ -730,15 +760,15 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
       let amount=0
       for(const a of busObstacles){
         const x=a.x-p.x,z=a.z-p.z,n=x*dx+z*dz,k=x*dz-z*dx
-        if(n<3.9||n>distance+1.5||Math.abs(k)>1.85)continue
+        if(n<(bus?3.9:1.65)||n>distance+1.5||Math.abs(k)>1.85)continue
         const move=Math.sign(-k||1)*(1.85-Math.abs(k))*Math.min(1.8,distance/n)
         if(Math.abs(move)>Math.abs(amount))amount=move
       }
-      busOffset=lerp(busOffset,amount,1-Math.exp(-dt*9))
+      busOffset=lerp(busOffset,bus?amount:clamp(amount,-.75,.75),1-Math.exp(-dt*9))
     }else busOffset=0
     const shoulder=slow&&!hood?(g.fighting?.93:.55):busOffset
     if(!hood){height+=tilt*distance*.55;distance*=Math.cos(tilt*.68)}
-    if(slow&&metro&&p.y<.45&&g.city.streetProps&&height>1.76){
+    if((slow||paving)&&metro&&p.y<.45&&g.city.streetProps&&height>1.76){
       // A street cart's canopy is lower than the chase camera. Cache a
       // walking radius of stalls, then ease below their eaves as any part
       // of the shoulder-to-camera segment approaches, even on a look back.

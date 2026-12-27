@@ -1,5 +1,6 @@
 import {soundscape} from "./place-audio.js"
 import {assetUrl} from './assets.js'
+import {jamRadio} from './jam-radio.js'
 
 // new Audio(url) can start fetching before preload is set. Only the
 // theme and city ambience have a non-zero menu gain. The other loops
@@ -17,6 +18,7 @@ export class Mixer {
     this.voice=new Audio()
     this.foley={shop:clip('shop'),door:clip('door')}
     this.ad=clip('ad')
+    this.jam=jamRadio(this.ad)
     for(const id of ['theme','engine','rain','city','rock','folk']){
       const a=this.clips[id]=clip(id,id==='theme'||id==='city'?'auto':'none')
       a.loop=true;a.volume=0;a.preservesPitch=false
@@ -46,7 +48,7 @@ export class Mixer {
   }
   reset(){
     this.voice.pause();this.voice.removeAttribute('src')
-    this.ad.pause();this.ad.currentTime=0;this.nextAd=52
+    this.jam.reset()
   }
   update(opts,game,inGame){
     if(!this.ctx)return
@@ -58,17 +60,11 @@ export class Mixer {
     }
     soundscape(this,game,inGame)
     set(this.bus,opts.mute||document.hidden?0:opts.volume/100)
-    if(!inGame){
-      this.voice.pause();this.ad.pause()
-    }else if(this.voice.src&&this.voice.paused&&!this.voice.ended)this.voice.play().catch(()=>{})
+    if(!inGame)this.voice.pause()
+    else if(this.voice.src&&this.voice.paused&&!this.voice.ended)this.voice.play().catch(()=>{})
     const voice=(!this.voice.paused||this.chatting||this.areaSpeaking)&&opts.voices>0
-    // Warm the radio spot ahead of its first cue without competing with
-    // startup. Keep its schedule on the existing in-game clock.
-    if(inGame&&game.radio&&opts.music>0&&game.time>=this.nextAd-10&&this.ad.preload==='none')this.ad.preload='auto'
-    if(inGame&&game.radio&&!game.shops?.inside&&!voice&&game.time>=this.nextAd&&!game.onTrain&&opts.music>0){
-      this.ad.play().catch(()=>{});this.nextAd=game.time+117
-    }
-    if(voice||game?.shops?.inside||!game?.radio||opts.music===0)this.ad.pause()
+    this.jam.update(game,inGame&&game?.radio&&!game.shops?.inside&&!voice&&opts.music>0&&
+      opts.volume>0&&!opts.mute&&!document.hidden)
     this.ad.volume=opts.music/100
     this.voice.volume=opts.voices/100
     const duck=voice||!this.ad.paused?.37:1

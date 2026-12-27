@@ -86,8 +86,9 @@ export function readCity(data){
     }
     return best
   }
-  function surface(x,z,extra=0){
-    if(closestPier(x,z,1.32+Math.max(0,-extra)))return null
+  // Pavement can widen a rideable strip, never the gap through a metro pier.
+  function surface(x,z,extra=0,clearance=Math.max(0,-extra)){
+    if(closestPier(x,z,1.32+clearance))return null
     let best=null,d=Infinity
     for(const edge of nearby(x,z,15)){
       const p=projection(x,z,edge)

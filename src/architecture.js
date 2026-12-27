@@ -1,3 +1,4 @@
+import { posterStrip } from './city-posters.js'
 import { landmark,customRoof,customFront,farmgateBridge,streetEnds,northBank } from './arch-landmarks.js'
 import { shopBay } from './arch-stores.js'
 import * as THREE from 'three'
@@ -198,7 +199,7 @@ export function buildArchitecture(scene) {
     if(reserved) {
       const u=corner*(w-reserved)*.5
       b.box(u,.03,-.704,reserved,3.99,1.457,0xaaa18e,'concrete')
-      b.panel(u,.66,.037,1.21,1.29,'poster'+(corner<0?0:1))
+      b.panel(u,.66,.037,1.21,1.29,posterStrip(b.x+b.z*7,1.21/1.29))
       b.box(u,.066,.025,reserved,.41,.17,0x605546,'brick')
     }
     w-=reserved
@@ -232,7 +233,7 @@ export function buildArchitecture(scene) {
         b.panel(x,2.73,deep,sw,.15,tex,tint,.83)
         for(const a of [l,r]) b.box(a,2.78,deep/2,.046,.06,deep,steel)
       }
-      if(shuttered&&random()<.68)b.panel(x,.79,.046,wide*.34,.85,'poster'+any(2))
+      if(shuttered&&random()<.68)b.panel(x,.79,.046,wide*.34,.85,posterStrip(place*2+any(2),wide*.34/.85))
       if(j===count-1&&(place%4===0||t===3&&place%2===0)) {
         const px=x+wide*.5-.18,py=3.39+(place%5)*.24
         const sign=t===28?0:t===1?4:t===20?1:t===3?3:t===22?6:(banner*2+(t%2))

@@ -250,6 +250,9 @@ export function createStreetProps(scene,city,graph){
     }
     return out
   }
+  // The active street list changes at 14 m. Keep only the nearby furniture
+  // for two-wheeler clearance, including items from intersecting streets.
+  const kerbProps=city.kerbProps=[]
   function rebuild(pos,edges){
     for(const mesh of all)mesh.count=0
     const choices=[]
@@ -260,6 +263,11 @@ export function createStreetProps(scene,city,graph){
       }
     }
     choices.sort((a,b)=>a.range-b.range)
+    kerbProps.length=0
+    for(const p of choices){
+      if(p.range>22**2)break
+      kerbProps.push(p)
+    }
     canopy.select(choices)
     const plates=[],used=new Set()
     let n=0

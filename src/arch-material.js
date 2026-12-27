@@ -19,7 +19,7 @@ for(let i=0;i<40;i++){
   classes.set('shop'+i,i%5?5:1)
   classes.set('facade'+i,i>=26?3:8)
 }
-export const coating = key=>classes.get(key)??0
+export const coating = key=>classes.get(key)??(key.startsWith('paste')?7:0)
 
 // Seamless fractal noise. Each channel captures a separate scale of flaking
 // concrete, dust and vertical streaking. The same tile serves both districts.

@@ -1,3 +1,4 @@
+import {posterStrip} from './city-posters.js'
 const iron=0x403d3a, timber=0x884d31, stone=0xc9bdab, zinc=0x7d827c
 const silk=[0xcb7547,0x358a88,0xa22a2e,0xe5ad66,0xe7ccb4,0x545273]
 const fruit=[0x798e32,0xbb4925,0xe79a37,0xe6c36a]
@@ -15,7 +16,7 @@ export function shopBay(b,f,x,w,shop,shut,seed,corner) {
   b.panel(x,3.02,.007,w,1.34,'plaster',0x665944,.67)
   if(shut) {
     for(const xx of [l+.14,r-.14])b.box(xx,.16,-.04,.073,2.93,.12,zinc)
-    if(seed%3===0)b.panel(x,.44,-.089,w*.68,1.18,'poster'+seed%2)
+    if(seed%3===0)b.panel(x,.44,-.089,w*.68,1.18,posterStrip(seed,w*.68/1.18))
     return
   }
   // Recessed floor, returns, soffit, kick plate and fluted shutter head.

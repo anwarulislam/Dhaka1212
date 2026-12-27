@@ -1,4 +1,5 @@
 import {streetBoard} from './street-signs.js'
+import {posterStrip} from './city-posters.js'
 // Local X runs along the storefront. Local Z points out to the pavement.
 // This file identifies the parcels of three districts and fits out their
 // ground floors. Storeys above the shops belong to city-facade-forms.js.
@@ -139,7 +140,7 @@ export function alleyServices(f,a){
     if(storeWidth&&Math.abs(x)<storeWidth*.5+.5)return
     // A painted service number or a pasted notice on the jamb.
     f.box(x,.027,.241,.362,1.161,.201,0x857363,'concrete')
-    f.panel(x,.389,.349,.295,.519,'poster'+seed%2,stone)
+    f.panel(x,.389,.349,.295,.519,posterStrip(seed,.295/.519),stone)
   }
   if(seed%3===1){
     // Condensers fixed beneath the first-floor awning, held by

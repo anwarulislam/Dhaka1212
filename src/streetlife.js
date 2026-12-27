@@ -11,7 +11,8 @@ const red=0xc42b1d, yellow=0xf9b935, green=0x007364, cream=0xefe8cd
 const colors=[red,yellow,green,0x2d7399,0xbe4261,0x5c3220,0x974a2f,0xe9d29c]
 const shopName='মামার টং'
 const tau=Math.PI*2
-function atlas(rand) {
+const cricketFlyer=[1580,244,168,216]
+function atlas(rand,campaign=false) {
   const cv=document.createElement('canvas')
   cv.width=cv.height=2048
   const c=cv.getContext('2d')
@@ -37,15 +38,48 @@ function atlas(rand) {
   rect(...lower,'#074f4b')
   line('গরম চা  •  বিস্কুট  •  কফি',512,299,93,'#fff2ab',960)
   line('দুধ চা  ১৫ ৳       লাল চা  ১০ ৳',512,406,59,'#f2ede0')
-  rect(...poster,'#f7eed5');rect(1030,0,300,68,'#17644c')
-  line('শুভেচ্ছা',1180,36,48,'#fff');line('আগামীর ঢাকা',1180,104,42,'#ad2113')
-  c.fillStyle='#684934';c.beginPath();c.ellipse(1180,216,62,80,0,0,tau);c.fill()
-  c.fillStyle='#212219';c.beginPath();c.ellipse(1180,190,67,57,-.3,Math.PI,Math.PI*2);c.fill()
-  c.beginPath();c.ellipse(1180,328,124,48,0,0,tau);c.fill()
-  rect(1151,272,56,52,'#69402a');rect(1125,215,111,4,'#171414')
-  for(let i=0;i<2;i++)rect(1131+i*54,207,44,19,'#171414')
-  rect(1163,253,33,5,'#231d1a');rect(1030,330,300,78,'#c72b26')
-  line('গণসেবা দল',1180,371,43,'#fff8d2')
+  if(campaign){
+    rect(...poster,'#f7eed5');rect(1030,0,300,68,'#17644c')
+    line('শুভেচ্ছা',1180,36,48,'#fff');line('আগামীর ঢাকা',1180,104,42,'#ad2113')
+    c.fillStyle='#684934';c.beginPath();c.ellipse(1180,216,62,80,0,0,tau);c.fill()
+    c.fillStyle='#212219';c.beginPath();c.ellipse(1180,190,67,57,-.3,Math.PI,Math.PI*2);c.fill()
+    c.beginPath();c.ellipse(1180,328,124,48,0,0,tau);c.fill()
+    rect(1151,272,56,52,'#69402a');rect(1125,215,111,4,'#171414')
+    for(let i=0;i<2;i++)rect(1131+i*54,207,44,19,'#171414')
+    rect(1163,253,33,5,'#231d1a');rect(1030,330,300,78,'#c72b26')
+    line('গণসেবা দল',1180,371,43,'#fff8d2')
+  }else{
+    // Two-colour pickup hire handbill and a night-cricket flyer. Use the
+    // portrait cell and the empty patch below the fruit banner.
+    const blue='#21406b',paper='#e2dbc2',ink='#27272a'
+    rect(...poster,paper)
+    line('বাসা বদল',1180,63,65,blue,264)
+    rect(1047,111,266,4,blue)
+    rect(1064,158,135,76,blue);rect(1208,174,49,60,blue)
+    rect(1256,199,34,35,blue);rect(1056,240,240,12,ink)
+    rect(1215,182,33,22,paper)
+    for(let x=1075;x<1195;x+=16)rect(x,169,5,52,'#a7bac1')
+    for(const x of [1101,1250]){
+      c.beginPath();c.arc(x,250,26,0,tau);c.fillStyle=ink;c.fill()
+      c.beginPath();c.arc(x,250,11,0,tau);c.fillStyle=paper;c.fill()
+    }
+    rect(1044,291,272,101,blue)
+    line('PICKUP VAN',1180,338,47,paper,254)
+
+    rect(...cricketFlyer,'#762521')
+    rect(1586,250,156,204,'#f1b649')
+    line('নাইট',1664,286,37,ink,136)
+    // The horizontal scale follows the span. Tall stumps and a raised
+    // bat read clearly even on the narrow handbills in short lanes.
+    for(let x=1622;x<=1658;x+=18)rect(x,323,7,66,ink)
+    rect(1622,317,43,4,'#962c20')
+    c.save();c.translate(1692,356);c.rotate(.36)
+    rect(-4,-53,8,31,ink);rect(-12,-25,24,58,'#762521')
+    rect(-10,-19,20,9,'#f9edd4');c.restore()
+    c.beginPath();c.arc(1718,375,12,0,tau);c.fillStyle='#9f2c19';c.fill()
+    rect(1586,401,156,53,'#762521')
+    line('ক্রিকেট',1664,427,34,'#fff0c4',141)
+  }
   rect(...snack,'#eea20c');rect(1350,13,180,211,'#c5340e')
   line('ঝাল',1440,74,64,'#fff0bd');line('চিপস',1440,163,49,'#ffe080')
   rect(...stop,'#12513f');line('ধীরে চলুন',1770,51,72,'#fff8c1')
@@ -79,13 +113,13 @@ function atlas(rand) {
   return map
 }
 
-function rigPole(b,lights,z,lit,transformer) {
+function rigPole(b,lights,z,lit,transformer,campaign=false) {
   const x=8.55, stone=0x92877a
   b.tube([x,.13,z],[x,9.56,z],.178,stone,8,.101,true)
   b.tube([x,.136,z],[x,.88,z],.21,0x43403b,7,.19)
   for(let j=0;j<3;j++)b.tube([x,.24+j*.22,z],[x,.34+j*.22,z],.216,yellow,7,.205)
-  b.sign(x-.184,1.62,z,.36,.58,poster)
-  b.sign(x-.18,2.16,z,.33,.4,snack)
+  b.sign(x-.184,1.62,z,campaign?.36:.19,campaign?.58:.30,poster)
+  if(campaign)b.sign(x-.18,2.16,z,.33,.4,snack)
   for(const y of [6.48,8.71,9.16]){
     b.box(x,y,z,2.36,.082,.093,iron)
     for(const offset of [-1.03,-.42,.42,1.03]){
@@ -118,7 +152,11 @@ function cable(b,x1,y1,z1,x2,y2,z2,dip,r,steps=8) {
     p=q
   }
 }
-function cables(b,z,end,rand) {
+function cables(b,z,end,rand,campaign=false) {
+  // In Explore the poles and cable spans share an anchor, material and
+  // 72-slot capacity. Move the second pole quad to this batch so only
+  // poles with a span get a newer notice pasted over the handbill.
+  if(!campaign)b.sign(8.55-.194,1.60,z,.35,.42,cricketFlyer)
   for(let j=0;j<10;j++){
     const x=8.55+(j<4?[-1.03,-.42,.42,1.03][j]:rand()*1.7-.85)
     const y=j<4?9.36:j<6?8.91:6.63+rand()*.24
@@ -347,20 +385,23 @@ function onRoute(body,x,z,yaw,dt,time,phase,weight=.57){
 export function buildStreetlife(scene) {
   let seed=221206
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
-  const map=atlas(rand)
+  const map=atlas(rand,true)
   const solid=new T.MeshStandardMaterial({map,vertexColors:true,side:T.DoubleSide,roughness:.86})
   const foliageMaterial=new T.MeshLambertMaterial({map,alphaTest:.41,side:T.DoubleSide,vertexColors:true})
   const shadowMaterial=new T.MeshBasicMaterial({map,depthWrite:false,transparent:true,side:T.DoubleSide})
   const shine=new T.MeshBasicMaterial({map,vertexColors:true,toneMapped:false,side:T.DoubleSide,color:new T.Color(1.4,1.23,1.05)})
   const signalMaterial=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false,color:new T.Color(2.15,1.59,1.8)})
   const lights=new Batch(),emit=Array.from({length:6},()=>new Batch())
-  const chunks=[], walkers=[],bulbs=[],vendors=[]
+  const chunks=[], walkers=[],bulbs=[],vendors=[],kerbs=[],activeWalkers=[]
   // Geometry is divided into short city blocks to cull entire streets.
   for(let axis=0;axis<2;axis++)for(const road of places)for(let j=0;j<4;j++){
     const start=places[j],ox=axis?start:road,oz=axis?road:start
     const b=new Batch(), foliage=new Batch(), ao=new Batch()
     for(const side of [-1,1]){
       const first=!axis&&road===0&&start===0,waterfront=axis&&road===160&&side===1
+      // Match Batch.place, including the mirrored horizontal streets.
+      const block=(x,z,w,d=w)=>kerbs.push(axis?
+        {x:ox+z,z:oz+side*x,w:d,d:w}:{x:ox+side*x,z:oz+z,w,d})
       const isShop=(first&&side===-1)||(!axis&&road===80&&start===-80&&side===1)
       const teaZ=first?16:29
       const segment=(axis?41:0)+j+(road+160)/20
@@ -369,9 +410,10 @@ export function buildStreetlife(scene) {
       for(let i=0;i<3;i++){
         const z=poles[i]
         const lamp=i!==1||side===1
-        rigPole(b,lights,z,lamp,i===1&&side===1&&!waterfront)
+        rigPole(b,lights,z,lamp,i===1&&side===1&&!waterfront,true)
+        block(8.55,z,.216)
         if(lamp)bulbs.push([ox+(axis?z:side*5.19),7.383,oz+(axis?side*5.19:z)])
-        if(i<2||j<3)cables(b,z,poles[i+1]??91.6,rand)
+        if(i<2||j<3)cables(b,z,poles[i+1]??91.6,rand,true)
         contact(ao,8.52,z,.63,.76)
       }
       if(side===1){
@@ -385,17 +427,27 @@ export function buildStreetlife(scene) {
         }
         if(first||rand()<.165)flutter(b,37.2,37.2,rand)
       }
-      if((road%160===0||start===0)&&side===-1)signal(b,emit,9.44,1,axis)
-      if((road%160===0||start===-80)&&side===1&&!(waterfront&&start===-80))signal(b,emit,70.56,-1,axis)
+      if((road%160===0||start===0)&&side===-1){
+        signal(b,emit,9.44,1,axis);block(8.54,9.44,.1)
+      }
+      if((road%160===0||start===-80)&&side===1&&!(waterfront&&start===-80)){
+        signal(b,emit,70.56,-1,axis);block(8.54,70.56,.1)
+      }
       if(isShop){
         teaShop(b,lights,teaZ)
+        block(9.53,teaZ,.37,1.82)
+        block(8.858,teaZ-.69,.154,.947)
         contact(ao,9.555,teaZ,1.69,3.05)
         const shopkeeper=createWalker(first?12:9)
         shopkeeper.position.set(ox+side*10.03,.13,oz+teaZ+.294)
         shopkeeper.rotation.y=side*Math.PI*.5
         scene.add(shopkeeper)
+        activeWalkers.push(shopkeeper)
       }
-      if(!waterfront)streetDebris(b,48+rand()*7,rand)
+      if(!waterfront){
+        const z=48+rand()*7
+        streetDebris(b,z,rand);block(10.45,z,.352,.456)
+      }
       if(first||waterfront||rand()<.72) {
         const curb=side===1?47+rand()*3:23+rand()*3
         // Keep the entrances and upper signs of Kazi Tower and Horizon visible.
@@ -403,15 +455,18 @@ export function buildStreetlife(scene) {
         const cricket=axis&&side===-1&&road===-80&&start===80
         const z=cricket?14.4:landmark?33.18:curb
         tree(b,foliage,rand,z);contact(ao,8.57,z,.87,1.15)
+        block(8.57,z,.22)
       }
       if(waterfront||rand()<.28){
         const z=side===1?19.65:57.55
         tree(b,foliage,rand,z);contact(ao,8.57,z,.87,1.15)
+        block(8.57,z,.22)
       }
       const cartZ=side===1?58.77:43.53
       const hasCart=first||rand()<.31
       if(hasCart) {
         cart(b,cartZ,rand)
+        block(9.98,cartZ,.61,1.12)
         contact(ao,9.94,cartZ,1.56,2.12)
         const seller=createWalker(3+((segment+(side<0?3:0))%11))
         const along=cartZ+1.43
@@ -420,6 +475,7 @@ export function buildStreetlife(scene) {
         seller.userData.walk(.87,.056)
         seller.userData.street=true
         vendors.push({seller,x:seller.position.x,z:seller.position.z,yaw:seller.rotation.y})
+        activeWalkers.push(seller)
         scene.add(seller)
         contact(ao,9.935,along,.61,.5)
       }
@@ -460,6 +516,7 @@ export function buildStreetlife(scene) {
   const teaLight=new T.PointLight(0xffbc65,0,6,1.72)
   scene.add(teaLight)
   const pool=Array.from({length:14},()=>[])
+  const regulars=activeWalkers.length
   function update(dt,time,blackout,playerPosition,crowdMultiplier=1){
     const px=playerPosition.x,pz=playerPosition.z
     for(const {group,center,furniture} of chunks){
@@ -484,6 +541,7 @@ export function buildStreetlife(scene) {
     const d1=(px+9.6)**2+(pz-16)**2,d2=(px-89.6)**2+(pz+51)**2
     teaLight.position.set(d1<d2?-9:89,2.413,d1<d2?16:-51)
     teaLight.intensity=blackout?0:Math.min(d1,d2)>3600?0:17
+    activeWalkers.length=regulars
     for(const w of walkers){
       let gx,gz,yaw,height=.134,weight=.57
       if(w.cross){
@@ -519,10 +577,16 @@ export function buildStreetlife(scene) {
         scene.add(w.body)
       }
       w.body.children[0].castShadow=d2<39**2
+      activeWalkers.push(w.body)
       onRoute(w.body,gx,gz,yaw,dt,time,time*w.speed*4.3+w.phase,weight)
       if(!w.body.userData.engaged)w.body.position.y=height
     }
   }
   update(0,0,false,new T.Vector3(-3,0,59))
+  update.walkers=activeWalkers
+  update.kerbBlocked=(x,z,r)=>{
+    for(const p of kerbs)if(Math.abs(x-p.x)<p.w+r&&Math.abs(z-p.z)<p.d+r)return true
+    return false
+  }
   return update
 }
