@@ -74,7 +74,9 @@ export class Mixer {
     set(this.gains.engine,inGame&&game.type!=='foot'&&game.type!=='rickshaw'&&game.type!=='cycle'&&!game.flight?.active&&!game.onTrain&&!game.transit?.riding?(.72+Math.min(1.4,s*.09))*duck:0)
     const inside=game?.shops?.inside||game?.dining?.seated
     set(this.gains.rain,inGame&&game.rain?(inside?.35:3.8):0)
-    const vol=opts.music/100*duck*(inside?.3:1)
+    // A live show nearby plays its own music and quietens the radio.
+    this.stage?.mix(opts,inGame)
+    const vol=opts.music/100*duck*(inside?.3:1)*(this.stage?.quiet??1)
     set(this.gains.theme,(inGame?(game.radio===1?.23:0):.31)*vol)
     set(this.gains.rock,inGame&&game.radio===2?.38*vol:0)
     set(this.gains.folk,inGame&&game.radio===3?.58*vol:0)

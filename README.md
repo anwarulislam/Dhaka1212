@@ -24,7 +24,7 @@ Six regulars remember your driving, prices and replies. Oishi, the debater at Ne
 
 In **Explore Dhaka**, tap **W** to inch through a queue or hold **Shift + W** to pull away quickly. Press **H** to sound the horn or ring the rickshaw bell. Watch for drivers easing left to let you pass. Try **Settings → Weather → After rain** to see the wheel tracks dry before the roadside puddles. Look for the birds and flowers on the rickshaws and the painted panels on green CNGs. See the [driving guide](docs/dhaka-traffic.md) for all five vehicles.
 
-Open **M → North South University → Fast travel**. Cross the painted courtyard, take the stairs under the skybridge and follow the circular steps into the library. The [campus guide](docs/nsu-campus.md) also covers the garden, theatre and south exit. Across the city, look for new Bengali shop signs and the distinct entrances of [four mosques](docs/dhaka-mosques.md) and [four academies and schools](docs/dhaka-education.md).
+Open **M → North South University → Fast travel**. Cross the painted courtyard, take the stairs under the skybridge and follow the circular steps into the library. The [campus guide](docs/nsu-campus.md) also covers the garden, theatre and south exit. Press **G → Flashmob at North South University** to watch and film the spring show on the court. Across the city, look for new Bengali shop signs and the distinct entrances of [four mosques](docs/dhaka-mosques.md) and [four academies and schools](docs/dhaka-education.md).
 
 ## The Living City · 0.17
 

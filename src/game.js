@@ -97,7 +97,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     const airfield=g.flight?.walkable(x,z)
     if(airfield!==undefined)return airfield
     if(g.cycles?.blocked?.(x,z))return false
-    if(g.lane?.blocked(x,z)||g.moholla?.blocked(x,z)||g.outings?.blocked?.(x,z))return false
+    if(g.flashmob?.blocked(x,z)||g.lane?.blocked(x,z)||g.moholla?.blocked(x,z)||g.outings?.blocked?.(x,z))return false
     const y=g.landmarks.height(x,z)
     if(y!==undefined)return y!==null
     return g.pos.y<.64&&(g.ferry?.walkable(x,z)||!!g.city.surface(x,z,2.44)||cricketGround(x,z)||g.city.footpaths.canStand(x,z))
@@ -111,7 +111,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
       createAlap,createParaEvents,createFriend,createMarketPhysics,
       createBusStands,createMoholla,createPoth,createLane,
       createMeetups,createScanner,createCycles,createFlight,
-      createDining,promptOrder
+      createDining,createFlashmob,promptOrder
     }=systems
     g.shops=createShops(g,scene,actors,renderer,cam)
     g.saveWallet=g.shops.save
@@ -136,6 +136,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     g.cycles=createCycles(g,scene)
     g.flight=createFlight(g,scene,cam)
     g.dining=createDining(g,scene,actors,cam,panel)
+    g.flashmob=createFlashmob(g,scene,cam)
     const system=(name,get)=>({name,prompt:()=>get()?.prompt?.(),interact:()=>get().interact()})
     // Named people come before places. A resident only claims E within a
     // couple of steps, so counters and stops beside them stay reachable.
@@ -143,7 +144,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
       system('lift',()=>g.friend.lift),
       {name:'phone job',prompt:()=>g.alap.busy&&(g.alap.prompt()||['','']),interact:()=>g.alap.interact()},
       {name:'resident',prompt:()=>g.footTalk.arrivals()&&g.footTalk.prompt(),interact(){g.alap.stopChat();g.footTalk.interact()}},
-      ...['lane','flight','dining','cycles','stands','poth','moholla','market','happenings','landmarks','outings','shops'].map(id=>system(id,()=>g[id])),
+      ...['lane','flight','dining','cycles','stands','poth','moholla','market','flashmob','happenings','landmarks','outings','shops'].map(id=>system(id,()=>g[id])),
       {name:'passer-by',prompt:()=>g.footTalk.prompt(),interact(){g.alap.stopChat();g.footTalk.interact()}}
     ])
     g.prompt=()=>{
@@ -192,7 +193,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     tilt=clamp(tilt+e.movementY*.004,-.56,1.04);lookTime=1.5
   }
   canvas.onpointerup=e=>{
-    if(!traffic.patrol?.detained&&!g.seat&&!g.transit?.onPlatform&&drag&&dragDistance<8&&e.button===0&&g.type==='foot'&&!g.photo.active&&!g.shops?.inside&&!g.takeover.busy)g.combat.attack()
+    if(!traffic.patrol?.detained&&!g.seat&&!g.transit?.onPlatform&&drag&&dragDistance<8&&e.button===0&&g.type==='foot'&&!g.photo.active&&!g.shops?.inside&&!g.takeover.busy&&!g.flashmob?.live)g.combat.attack()
     drag=false
   }
   canvas.onlostpointercapture=()=>drag=false
@@ -400,7 +401,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
   g.reset=(story,choice,beforeDraw)=>{
     g.flight?.reset();g.dining?.reset();g.scanner?.dismiss();g.cycles?.reset()
     g.market?.reset();g.lane?.reset();g.meetups?.reset();g.moholla?.reset();g.poth?.reset()
-    g.friend?.close();g.happenings?.reset();g.alap?.reset()
+    g.friend?.close();g.happenings?.reset();g.alap?.reset();g.flashmob?.reset()
     if(driven)motorCamera(driven,cam,{active:false})
     if(g.onBoat)disembark()
     g.fitting?.close();g.bazaar?.leave(true);g.footTalk?.reset();g.peopleVoices?.stop()
@@ -471,6 +472,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
       if(['KeyY','KeyE','KeyW','KeyS','KeyA','KeyD','KeyG','KeyR'].includes(code))g.outings.stand()
       if(code!=='KeyG')return
     }
+    if(g.flashmob?.input(code))return
     if(code==='KeyG'&&g.outings){g.openActivities();return}
     if(g.rally?.input(code))return
     g.keys.add(code)
@@ -988,7 +990,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     g.heist.frame(dt)
     if(g.heist.busy)clear()
     if(g.blackout&&!metro)g.pursuit+=dt*2
-    let remaining=g.alap?.riding||g.takeover.busy||g.seat||g.rally?.holding||traffic.patrol?.detained?0:dt
+    let remaining=g.alap?.riding||g.takeover.busy||g.seat||g.rally?.holding||g.flashmob?.holding||traffic.patrol?.detained?0:dt
     while(remaining>.00001){
       const step=Math.min(remaining,1/60)
       movement(step);remaining-=step
@@ -998,10 +1000,10 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     if(g.arrest>=3&&!traffic.patrol?.capture(g))g.fail('Busted  ·  −৳150')
     if(g.heat&&(!metro||traffic.patrol?.siren)&&Math.floor(g.time*1.6)>Math.floor((g.time-dt)*1.6))mixer.effect('siren')
     g.progress(dt)
-    people(dt);camera(dt);g.rally?.camera(cam);g.takeover.camera(cam)
+    people(dt);camera(dt);g.rally?.camera(cam);g.takeover.camera(cam);g.flashmob?.camera(cam,tilt,actors[g.persona])
     effects(dt,g,driven);updateWorld(dt,g);g.combat.update(dt);g.roofHop?.pose(actors[g.persona]);if(g.seat&&!g.seat.bench&&!g.dining?.seated)g.outings.seated(actors[g.persona]);g.takeover.update(dt)
     g.dining?.update(dt)
-    g.poth?.update(dt);g.lane?.update(dt);g.meetups?.update(dt);g.moholla?.update(dt);g.market?.update(dt);g.friend?.update(dt,cam);g.alap?.streetChat(dt);g.sleeve?.update(dt);g.footTalk?.update(dt);g.shops?.street(dt,driven);hud(dt)
+    g.poth?.update(dt);g.lane?.update(dt);g.meetups?.update(dt);g.moholla?.update(dt);g.flashmob?.update(dt);g.market?.update(dt);g.friend?.update(dt,cam);g.alap?.streetChat(dt);g.sleeve?.update(dt);g.footTalk?.update(dt);g.shops?.street(dt,driven);hud(dt)
     mixer.update(settings,g,true)
     // Give the loader a chance to paint between first-world assembly
     // and the initial shader and texture uploads. Saves reset synchronously.

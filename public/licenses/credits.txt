@@ -13,7 +13,8 @@ under the SIL Open Font License. See the accompanying notices.
 
 The title illustration was generated for this game using OpenAI image
 generation. Original game dialogue, radio, music and ambience use OpenAI
-Sound. Dialogue uses synthetic performances in Bangla.
+Sound. Dialogue uses synthetic performances in Bangla. The flashmob music at
+North South University is original and synthesised by a script in this project.
 
 Custom head and hand geometry uses CC0 MakeHuman HM08 assets.
 See humans/CREDITS.txt for the asset sources and adaptations.

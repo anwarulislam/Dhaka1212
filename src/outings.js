@@ -300,6 +300,10 @@ export function createOutings(g,scene,cam,panel){
       if(here()?.university&&g.type==='foot'&&!state.stamps.includes(here().id))
         rows.push(option('guide','Find campus guide','Follow the marker for a passport stamp.','Route',blocked()))
       if(here()?.remote&&!state.exhibits.includes(here().id))rows.push(option('exhibit','Visit the upper gallery',here().subject+' · Climb the stairs to floor 2.','+৳85'))
+      if(g.flashmob){
+        const best=g.flashmob.best
+        rows.push(option('flashmob','Flashmob at North South University',best?'Your best clip has '+best.toLocaleString('en-US')+' views.':'Watch the linked line and the pass beneath it, then film your own clip.','Watch',blocked()))
+      }
       const offers=tours.filter(t=>t.start===here()?.id)
       for(const t of offers)rows.push(option('run-'+t.id,t.name,t.info,'+'+money(t.pay),blocked()))
       if(here()?.id==='dmc')rows.push(option('treat','Visit reception','Restore health and clear injuries.','৳80',g.health>=100||g.cash<80))
@@ -629,6 +633,15 @@ export function createOutings(g,scene,cam,panel){
     if(id==='talk'){person=nearby();if(person)meet();return}
     if(id==='guide'){close();markGuide(here());return}
     if(id==='snack'){g.cash-=55;g.health=Math.min(100,g.health+25);save();close();g.alert('Chondro Café · ফুচকা · +25 HP');return}
+    if(id==='flashmob'){
+      if(blocked())return
+      close()
+      if(!go('nsu'))return
+      // The plaza is at its best in the afternoon sun.
+      if(g.clock.hour<8||g.clock.hour>=17)g.calendar.skip(g.time,16)
+      g.flashmob.start('menu')
+      return
+    }
     if(id==='trade')return open('business')
     if(id==='rent'){
       if(state.rentDay!==g.clock.ordinal){
