@@ -1,0 +1,1960 @@
+{
+ "about": "The fictional campus election at DUCSU Bhaban and Modhur Canteen. Everybody here is invented. Two or three lines at a time, spoken as in the street or over a small loudspeaker, never as in an advertisement. Made by art/ducsu/lines.mjs from src/election-lines.js.",
+ "sound": "public/audio/election/<id>.mp3",
+ "cast": [
+  {
+   "id": "tithi",
+   "bn": "তিথি হালদার",
+   "en": "Tithi Halder",
+   "gender": "female",
+   "age": 22,
+   "note": "Speaks in numbered lists, Economics, fourth year"
+  },
+  {
+   "id": "wasif",
+   "bn": "ওয়াসিফ তালুকদার",
+   "en": "Wasif Talukder",
+   "gender": "male",
+   "age": 23,
+   "note": "Quiet, and owns up to mistakes, History, master’s"
+  },
+  {
+   "id": "umeching",
+   "bn": "উমেচিং মারমা",
+   "en": "Umeching Marma",
+   "gender": "female",
+   "age": 22,
+   "note": "Few words, exact times, Geography, fourth year"
+  },
+  {
+   "id": "ratul",
+   "bn": "রাতুল দেবনাথ",
+   "en": "Ratul Debnath",
+   "gender": "male",
+   "age": 21,
+   "note": "Explains everything with food, Nutrition science, third year"
+  },
+  {
+   "id": "kashfia",
+   "bn": "কাশফিয়া জামান",
+   "en": "Kashfia Zaman",
+   "gender": "female",
+   "age": 21,
+   "note": "Talks fast and knows every figure, Mathematics, third year"
+  },
+  {
+   "id": "toukir",
+   "bn": "তৌকির আনাম",
+   "en": "Toukir Anam",
+   "gender": "male",
+   "age": 22,
+   "note": "Cheerful and always in a hurry, Law, fourth year"
+  },
+  {
+   "id": "host",
+   "bn": "রুবাইয়া",
+   "en": "Rubaiya",
+   "gender": "female",
+   "age": 24,
+   "note": "moderator of the forum, debate club, dry and quick"
+  },
+  {
+   "id": "officer",
+   "bn": "নির্বাচনী কর্মকর্তা",
+   "en": "Polling officer",
+   "gender": "female",
+   "age": 47,
+   "note": "a teacher on polling duty, exact and kind"
+  },
+  {
+   "id": "chief",
+   "bn": "প্রধান নির্বাচনী কর্মকর্তা",
+   "en": "Chief polling officer",
+   "gender": "male",
+   "age": 58,
+   "note": "reads numbers slowly, tired and fair"
+  },
+  {
+   "id": "clerk",
+   "bn": "সহকারী",
+   "en": "Clerk",
+   "gender": "male",
+   "age": 34,
+   "note": "reads out ballots and stacks bundles"
+  },
+  {
+   "id": "guard",
+   "bn": "কেন্দ্রের কর্মী",
+   "en": "Steward",
+   "gender": "male",
+   "age": 39,
+   "note": "keeps the queue moving"
+  },
+  {
+   "id": "mama",
+   "bn": "হারুন মামা",
+   "en": "Harun mama",
+   "gender": "male",
+   "age": 52,
+   "note": "has carried tea in the canteen for thirty years"
+  },
+  {
+   "id": "keeper",
+   "bn": "সংগ্রহশালার কর্মী",
+   "en": "Keeper",
+   "gender": "male",
+   "age": 56,
+   "note": "looks after the collection room, soft voice"
+  },
+  {
+   "id": "sadia",
+   "bn": "সাদিয়া",
+   "en": "Sadia",
+   "gender": "female",
+   "age": 21,
+   "note": "student, straightforward"
+  },
+  {
+   "id": "polash",
+   "bn": "পলাশ",
+   "en": "Polash",
+   "gender": "male",
+   "age": 22,
+   "note": "student, lives in a hall, sceptical"
+  },
+  {
+   "id": "mouri",
+   "bn": "মৌরি",
+   "en": "Mouri",
+   "gender": "female",
+   "age": 20,
+   "note": "student, gives private lessons in the evening"
+  },
+  {
+   "id": "rafsan",
+   "bn": "রাফসান",
+   "en": "Rafsan",
+   "gender": "male",
+   "age": 20,
+   "note": "student, always hungry"
+  },
+  {
+   "id": "lamia",
+   "bn": "লামিয়া",
+   "en": "Lamia",
+   "gender": "female",
+   "age": 22,
+   "note": "student, counts her money"
+  },
+  {
+   "id": "joyonto",
+   "bn": "জয়ন্ত",
+   "en": "Joyonto",
+   "gender": "male",
+   "age": 21,
+   "note": "student, plays football"
+  },
+  {
+   "id": "nipun",
+   "bn": "নিপুণ",
+   "en": "Nipun",
+   "gender": "male",
+   "age": 23,
+   "note": "student, uses a wheelchair"
+  },
+  {
+   "id": "shanta",
+   "bn": "শান্তা",
+   "en": "Shanta",
+   "gender": "female",
+   "age": 22,
+   "note": "student, drama club"
+  },
+  {
+   "id": "imtiaz",
+   "bn": "ইমতিয়াজ",
+   "en": "Imtiaz",
+   "gender": "male",
+   "age": 24,
+   "note": "student, has seen two elections"
+  },
+  {
+   "id": "tahmid",
+   "bn": "তাহমিদ",
+   "en": "Tahmid",
+   "gender": "male",
+   "age": 19,
+   "note": "first year, shy"
+  },
+  {
+   "id": "ripa",
+   "bn": "রিপা",
+   "en": "Ripa",
+   "gender": "female",
+   "age": 20,
+   "note": "student, late for everything"
+  },
+  {
+   "id": "nodi",
+   "bn": "নদী",
+   "en": "Nodi",
+   "gender": "female",
+   "age": 22,
+   "note": "volunteer at the union office, patient"
+  },
+  {
+   "id": "babul",
+   "bn": "বাবুল ভাই",
+   "en": "Babul bhai",
+   "gender": "male",
+   "age": 45,
+   "note": "runs the print stall, dry"
+  },
+  {
+   "id": "tomal",
+   "bn": "তমাল",
+   "en": "Tomal",
+   "gender": "male",
+   "age": 21,
+   "note": "student, feeds the campus dogs"
+  }
+ ],
+ "lines": [
+  {
+   "id": "f-open1-1",
+   "who": "host",
+   "bn": "শুভ বিকেল। নিয়ম একটাই: প্রশ্ন ছোট, উত্তর আরও ছোট। মাইক সবার জন্য খোলা।",
+   "en": "Good afternoon. There is one rule: short questions, shorter answers. The microphone is open to everybody.",
+   "mood": "bright"
+  },
+  {
+   "id": "f-open2-1",
+   "who": "host",
+   "bn": "ছয়জন প্রার্থী, একটা মাইক। আগে প্রশ্ন, হাততালি পরে। শুরু করি।",
+   "en": "Six candidates and one microphone. Questions first, applause later. Let’s begin.",
+   "mood": "bright"
+  },
+  {
+   "id": "f-open3-1",
+   "who": "host",
+   "bn": "বসার জায়গা না পেলে সিঁড়িতে বসেন, গাছের নিচে দাঁড়ান। প্রশ্ন থাকলে হাত তোলেন।",
+   "en": "If there is no chair left, take the steps or the shade of the tree. If you have a question, raise your hand.",
+   "mood": "warm"
+  },
+  {
+   "id": "q-night-1",
+   "who": "sadia",
+   "bn": "পরীক্ষার আগের রাতেও লাইব্রেরি আটটায় বন্ধ হয়ে যায়। রাত দুইটা পর্যন্ত খোলা রাখবেন কীভাবে?",
+   "en": "Even the night before an exam the library shuts at eight. How will you keep it open until two?",
+   "mood": "asks"
+  },
+  {
+   "id": "q-night-2",
+   "who": "tithi",
+   "bn": "তিনটা জিনিস লাগবে। দুইজন বাড়তি কর্মী, আলাদা গেট, আর রাতের বিদ্যুৎ বিল। হিসাব করে এনেছি।",
+   "en": "It takes three things: two extra staff, a separate gate and the electricity bill. I have done the sums.",
+   "mood": "sure"
+  },
+  {
+   "id": "q-night-3",
+   "who": "wasif",
+   "bn": "হলে থাকলে জানতেন আপু, রাত এগারোটায় হলের গেট বন্ধ হয়। আগে গেট, তারপর লাইব্রেরি।",
+   "en": "If you lived in a hall you’d know the gate shuts at eleven. First the gate, then the library.",
+   "mood": "dry"
+  },
+  {
+   "id": "q-night-4",
+   "who": "tithi",
+   "bn": "ঠিক ধরেছেন। গেটের কথাটা আমার তালিকায় ছিল না। এখন লিখে নিলাম।",
+   "en": "Fair point. The gate was not on my list. It is now.",
+   "mood": "open"
+  },
+  {
+   "id": "q-list-1",
+   "who": "polash",
+   "bn": "ওয়াসিফ ভাই, গত বছরও সিটের তালিকার কথা বলেছিলেন। সেই তালিকা কই?",
+   "en": "Wasif, you promised us a seat list last year too. Where is it?",
+   "mood": "sharp"
+  },
+  {
+   "id": "q-list-2",
+   "who": "wasif",
+   "bn": "পারিনি। সেটা আমার ব্যর্থতা, অন্য কারও না। এবার তারিখ দিচ্ছি: ফল বেরোনোর রাতেই টাঙানো হবে।",
+   "en": "I failed. That was me and nobody else. This time there is a date: it goes up on the night of the result.",
+   "mood": "earnest"
+  },
+  {
+   "id": "q-list-3",
+   "who": "kashfia",
+   "bn": "শুধু টাঙালে হবে না। কার পরে কে সিট পাবে, কেন পাবে, সেটাও লিখতে হবে।",
+   "en": "Pinning it up is not enough. It has to say who gets the next bed, and why.",
+   "mood": "quick"
+  },
+  {
+   "id": "q-bus-1",
+   "who": "mouri",
+   "bn": "আমার টিউশনি শেষ হয় রাত নয়টায়। ততক্ষণে শেষ বাস চলে যায়। একা রিকশায় ফিরতে ভয় লাগে।",
+   "en": "My tutoring ends at nine, and by then the last bus is gone. I am scared to go back alone in a rickshaw.",
+   "mood": "worried"
+  },
+  {
+   "id": "q-bus-2",
+   "who": "umeching",
+   "bn": "টিএসসি থেকে দুইটা বাস, সাড়ে নয়টা আর সাড়ে দশটায়। বাস আছে, চালক আছে। বদলাবে শুধু সময়সূচি।",
+   "en": "Two buses from TSC, half past nine and half past ten. We have the buses and the drivers. Only the timetable has to change.",
+   "mood": "sure"
+  },
+  {
+   "id": "q-bus-3",
+   "who": "toukir",
+   "bn": "পরিবহন অফিস কি এটা লিখে দিয়েছে?",
+   "en": "Has the transport office put that in writing?",
+   "mood": "asks"
+  },
+  {
+   "id": "q-bus-4",
+   "who": "umeching",
+   "bn": "না, শুধু মুখে বলেছে। তাই ভোটের পরদিন সকালে সবার আগে ওদের অফিসে গিয়ে বসব।",
+   "en": "No, only by word of mouth. So the morning after the vote I will be sitting in their office.",
+   "mood": "firm"
+  },
+  {
+   "id": "q-dal-1",
+   "who": "rafsan",
+   "bn": "ডালের বাটিতে ডাল খুঁজতে হয়। দাম কমিয়ে মান বাড়াবেন, এটা কি আসলেই সম্ভব?",
+   "en": "You have to search for lentils in the lentil bowl. Cheaper and better at once, is that really possible?",
+   "mood": "dry"
+  },
+  {
+   "id": "q-dal-2",
+   "who": "ratul",
+   "bn": "ডাল নিয়ে আমি একদম সিরিয়াস। দামের বোর্ড থাকবে, পরিমাণ লেখা থাকবে, সপ্তাহে দুই দিন ডিম।",
+   "en": "I am dead serious about lentils. A price board, the portion written on it, and egg twice a week.",
+   "mood": "warm"
+  },
+  {
+   "id": "q-dal-3",
+   "who": "umeching",
+   "bn": "আপনার চাচাতো ভাই এই ক্যান্টিনে সবজি দেন। সেটা আগে বলা উচিত ছিল।",
+   "en": "Your cousin sells vegetables to this canteen. You should have told us that first.",
+   "mood": "firm"
+  },
+  {
+   "id": "q-dal-4",
+   "who": "ratul",
+   "bn": "দেন, ঠিক কথা। আমি জিতলে দরপত্র সবার সামনে খোলা হবে। ভাইয়েরটাও।",
+   "en": "He does, that’s true. If I win, the tenders are opened in front of everybody. His too.",
+   "mood": "earnest"
+  },
+  {
+   "id": "q-print-1",
+   "who": "lamia",
+   "bn": "এই সেমিস্টারে শুধু প্রিন্ট করাতেই আটশো টাকা গেছে আমার। এটা কি কমানো যায়?",
+   "en": "Printing alone cost me eight hundred taka this semester. Can that come down?",
+   "mood": "worried"
+  },
+  {
+   "id": "q-print-2",
+   "who": "kashfia",
+   "bn": "যায়। পাতায় দুই টাকা, সঙ্গে রসিদ। আজকের তিন টাকার দুইটা কাগজ, একটা লাভ।",
+   "en": "It can. Two taka a page, with a receipt. Of the three we pay today, one is pure profit.",
+   "mood": "quick"
+  },
+  {
+   "id": "q-print-3",
+   "who": "tithi",
+   "bn": "কাগজ, কালি, মেরামত, তিনটা খরচ। বাকি টাকাটা আসবে কোথা থেকে?",
+   "en": "Paper, ink, repairs: three costs. Where does the rest of the money come from?",
+   "mood": "asks"
+  },
+  {
+   "id": "q-print-4",
+   "who": "kashfia",
+   "bn": "সেটা… উন্নয়ন ফি থেকে চাইব। না দিলে ওই ফির হিসাবটা দেখতে চাইব।",
+   "en": "That… we ask for it from the development fee. If they refuse, we ask to see where that fee goes.",
+   "mood": "caught"
+  },
+  {
+   "id": "q-field-1",
+   "who": "joyonto",
+   "bn": "বিকেলে মাঠে গেলে দেখি বাইরের লোক খেলছে। আমরা খেলব কখন?",
+   "en": "Every afternoon there are outsiders on the field. When do we get to play?",
+   "mood": "sharp"
+  },
+  {
+   "id": "q-field-2",
+   "who": "toukir",
+   "bn": "সন্ধ্যায়! বাতি থাকবে, সময় ভাগ করা থাকবে, আর মেয়েদের খেলার আলাদা সময় থাকবে।",
+   "en": "In the evening! There will be lights, fixed time slots, and hours kept for women.",
+   "mood": "bright"
+  },
+  {
+   "id": "q-field-3",
+   "who": "kashfia",
+   "bn": "তৌকির ভাই, সময় ভাগ করার মিটিংটাতেই তো আপনি আসেননি।",
+   "en": "Toukir, you missed the very meeting about those time slots.",
+   "mood": "dry"
+  },
+  {
+   "id": "q-field-4",
+   "who": "toukir",
+   "bn": "প্র্যাকটিস ছিল… আচ্ছা, দোষ মানছি। পরেরটায় থাকব, সময়মতো।",
+   "en": "There was practice… all right, guilty. I will be at the next one, and on time.",
+   "mood": "caught"
+  },
+  {
+   "id": "q-lift-1",
+   "who": "nipun",
+   "bn": "আমি হুইলচেয়ারে চলি। ক্লাস দোতলায়, লিফট নষ্ট তিন মাস ধরে। কে দেখবে এটা?",
+   "en": "I use a wheelchair. My class is upstairs and the lift has been broken for three months. Who will see to it?",
+   "mood": "sharp"
+  },
+  {
+   "id": "q-lift-2",
+   "who": "umeching",
+   "bn": "ক্লাস নিচতলায় আনা যায় কালই। লিফট সারাতে সময় লাগবে। দুইটাই লিখিত চাইব।",
+   "en": "The class can move downstairs tomorrow. The lift will take time. I will ask for both in writing.",
+   "mood": "firm"
+  },
+  {
+   "id": "q-lift-3",
+   "who": "wasif",
+   "bn": "হলেও তাই। নিচতলার চারটা সিট আলাদা থাকবে, তালিকায় সেটা লেখা থাকবে।",
+   "en": "The same in the halls. Four beds on the ground floor stay reserved, and the list will say so.",
+   "mood": "earnest"
+  },
+  {
+   "id": "q-clubs-1",
+   "who": "shanta",
+   "bn": "খেলার ক্লাব টাকা পায়, নাটকের ক্লাব পায় না। এটা কি ঠিক?",
+   "en": "The sports club gets money and the drama club does not. Is that right?",
+   "mood": "sharp"
+  },
+  {
+   "id": "q-clubs-2",
+   "who": "toukir",
+   "bn": "না, ঠিক না। সব ক্লাব একই ফরমে আবেদন করবে, আর সভার দরজা খোলা থাকবে।",
+   "en": "No, it isn’t. Every club applies on the same form, and the door of the meeting stays open.",
+   "mood": "open"
+  },
+  {
+   "id": "q-clubs-3",
+   "who": "ratul",
+   "bn": "সভায় শিঙাড়া থাকলে লোকও আসবে, গ্যারান্টি।",
+   "en": "And if there is shingara at the meeting, people will even come. Guaranteed.",
+   "mood": "warm"
+  },
+  {
+   "id": "q-find-1",
+   "who": "imtiaz",
+   "bn": "ভোটের আগে সবাইকে পাওয়া যায়। জিতে গেলে আপনাদের পাব কোথায়?",
+   "en": "Before a vote you are all easy to find. Once you have won, where do we find you?",
+   "mood": "dry"
+  },
+  {
+   "id": "q-find-2",
+   "who": "tithi",
+   "bn": "ডাকসু অফিসে, রবি থেকে বৃহস্পতি, তিনটা থেকে পাঁচটা। সময়টা দরজায় লেখা থাকবে।",
+   "en": "In the DUCSU office, Sunday to Thursday, three to five. The hours will be on the door.",
+   "mood": "sure"
+  },
+  {
+   "id": "q-find-3",
+   "who": "wasif",
+   "bn": "আমি হলের ক্যান্টিনেই থাকি। প্লেট হাতে একটা ডাক দিলেই হবে।",
+   "en": "I am always in the hall canteen. Pick up a plate and give me a shout.",
+   "mood": "warm"
+  },
+  {
+   "id": "q-room-1",
+   "who": "tahmid",
+   "bn": "আমি প্রথম বর্ষের। এক রুমে একুশ জন থাকি। কবে একটা খাট পাব, কেউ বলতে পারেন?",
+   "en": "I am in first year. Twenty-one of us share a room. Can anybody tell me when I will get a bed?",
+   "mood": "shy"
+  },
+  {
+   "id": "q-room-2",
+   "who": "wasif",
+   "bn": "তারিখ নিয়ে মিথ্যা বলব না। তবে তালিকায় আপনার নম্বর কত, সেটা প্রথম রাতেই জানবেন।",
+   "en": "I won’t lie to you about a date. But on the first night you will know your number on the list.",
+   "mood": "earnest"
+  },
+  {
+   "id": "q-room-3",
+   "who": "umeching",
+   "bn": "একুশ জনের রুম মানে একুশ জনেরই ঘুম নষ্ট। খাট কোনো দয়া না, এটা প্রাপ্য।",
+   "en": "Twenty-one in a room means nobody sleeps. A bed is not a favour. It is owed to you.",
+   "mood": "firm"
+  },
+  {
+   "id": "q-form-1",
+   "who": "ripa",
+   "bn": "ফরম পূরণের শেষ দিনে সার্ভার বন্ধ, তারপর আমাকেই জরিমানা। দোষটা কার?",
+   "en": "On the last day for the exam form the server went down, and then I was fined. Whose fault was that?",
+   "mood": "sharp"
+  },
+  {
+   "id": "q-form-2",
+   "who": "kashfia",
+   "bn": "সার্ভার বন্ধ তো জরিমানাও বন্ধ। এক লাইনের নিয়ম, আজই লেখা যায়।",
+   "en": "No server, no fine. It’s a rule of one line. We could write it today.",
+   "mood": "quick"
+  },
+  {
+   "id": "q-form-3",
+   "who": "tithi",
+   "bn": "আর দ্বিতীয়ত, শেষ তারিখ যেন কখনো ছুটির দিনে না পড়ে।",
+   "en": "And secondly, the last day must never fall on a holiday.",
+   "mood": "sure"
+  },
+  {
+   "id": "q-dogs-1",
+   "who": "tomal",
+   "bn": "ক্যাম্পাসের কুকুরগুলোর কথা কেউ বলে না। ওরা খাবে কী?",
+   "en": "Nobody ever mentions the campus dogs. What are they supposed to eat?",
+   "mood": "asks"
+  },
+  {
+   "id": "q-dogs-2",
+   "who": "ratul",
+   "bn": "প্লেটের হাড় আলাদা বালতিতে যাবে। ওদের ভোট থাকলে আমি এমনিতেই জিততাম।",
+   "en": "The bones go into a separate bucket. If they had a vote I would have won already.",
+   "mood": "warm"
+  },
+  {
+   "id": "q-dogs-3",
+   "who": "toukir",
+   "bn": "টিকা দেওয়ার দিন আমাকে ডাকবেন। দৌড়াতে পারি, ধরতেও পারি।",
+   "en": "Call me on vaccination day. I can run, and I can catch.",
+   "mood": "bright"
+  },
+  {
+   "id": "q-lamps-1",
+   "who": "shanta",
+   "bn": "লাইব্রেরি থেকে হলে ফেরার রাস্তায় তিনটা বাতি নষ্ট। মাসের পর মাস অন্ধকার।",
+   "en": "Three lamps are out on the path from the library to the halls. It has been dark for months.",
+   "mood": "worried"
+  },
+  {
+   "id": "q-lamps-2",
+   "who": "umeching",
+   "bn": "বাতির নম্বর লিখে এনেছি: চার, নয় আর বারো। কাল বিদ্যুৎ শাখায় জমা দেব, জিতি বা না জিতি।",
+   "en": "I have written down the numbers: four, nine and twelve. They go to the electrical section tomorrow, whether I win or not.",
+   "mood": "firm"
+  },
+  {
+   "id": "q-lamps-3",
+   "who": "tithi",
+   "bn": "রাতের লাইব্রেরি চাইলে রাস্তায় আলোও চাই। এটা আমার তালিকার চার নম্বর।",
+   "en": "If we want a night library we need light on the path. That is number four on my list.",
+   "mood": "sure"
+  },
+  {
+   "id": "q-paper-1",
+   "who": "polash",
+   "bn": "আপনাদের লিফলেটে রাস্তা ভরে গেছে। এগুলো পরিষ্কার করবে কে?",
+   "en": "The paths are covered with your leaflets. Who is going to clean that up?",
+   "mood": "dry"
+  },
+  {
+   "id": "q-paper-2",
+   "who": "ratul",
+   "bn": "ভোটের পরদিন সকালে আমি ঝাড়ু নিয়ে নামব। বিশ্বাস না হলে ছবি তুলে রাখবেন।",
+   "en": "The morning after the vote I will be out with a broom. If you don’t believe me, bring a camera.",
+   "mood": "warm"
+  },
+  {
+   "id": "q-paper-3",
+   "who": "kashfia",
+   "bn": "আমি কম ছাপিয়েছি। আধা পাতায়, দুই পিঠে।",
+   "en": "I printed fewer. Half a page, both sides.",
+   "mood": "quick"
+  },
+  {
+   "id": "q-lose-1",
+   "who": "sadia",
+   "bn": "একটা সোজা প্রশ্ন। হেরে গেলে কী করবেন?",
+   "en": "A simple question. What will you do if you lose?",
+   "mood": "asks"
+  },
+  {
+   "id": "q-lose-2",
+   "who": "toukir",
+   "bn": "প্র্যাকটিসে যাব। না, সত্যি বলছি: যে জিতবে, মাঠের কাগজপত্র তাকে গুছিয়ে দেব।",
+   "en": "Go to practice. No, honestly: whoever wins, I will get the papers for the field ready for them.",
+   "mood": "bright"
+  },
+  {
+   "id": "q-lose-3",
+   "who": "umeching",
+   "bn": "একই কাজ করব। বাসের দাবিটা আমার চেয়ে বড়।",
+   "en": "The same work. The buses matter more than I do.",
+   "mood": "firm"
+  },
+  {
+   "id": "q-lose-4",
+   "who": "kashfia",
+   "bn": "যে জিতবে তার কাছে হিসাব চাইব। প্রতি মাসে।",
+   "en": "I will ask the winner for the accounts. Every month.",
+   "mood": "dry"
+  },
+  {
+   "id": "q-class-1",
+   "who": "imtiaz",
+   "bn": "ক্লাস হয় না, অথচ উপস্থিতির নম্বর কাটা যায়। এটা নিয়ে কথা বলার সাহস আছে কারও?",
+   "en": "Classes don’t take place, and we still lose marks for attendance. Does anybody dare to speak about that?",
+   "mood": "sharp"
+  },
+  {
+   "id": "q-class-2",
+   "who": "kashfia",
+   "bn": "আছে। রুটিনের পাশে লেখা থাকবে ক্লাস হয়েছে কি না। কারও বদনাম না, শুধু তারিখ।",
+   "en": "I do. Next to the timetable we write whether the class was held. No insults, only dates.",
+   "mood": "quick"
+  },
+  {
+   "id": "q-class-3",
+   "who": "wasif",
+   "bn": "আর যে স্যাররা রাত জেগে খাতা দেখেন, তাঁদের কথাও লেখা থাকবে।",
+   "en": "And we also write about the teachers who sit up at night marking our papers.",
+   "mood": "warm"
+  },
+  {
+   "id": "q-complain-1",
+   "who": "tahmid",
+   "bn": "হলে কারও বিরুদ্ধে অভিযোগ করলে নামটা জানাজানি হয়ে যায়। তাই কেউ কিছু বলে না।",
+   "en": "If you complain about somebody in the hall, your name gets around. So nobody says anything.",
+   "mood": "shy"
+  },
+  {
+   "id": "q-complain-2",
+   "who": "wasif",
+   "bn": "নাম ছাড়া অভিযোগের বাক্স থাকবে, চাবি থাকবে হাউস টিউটরের কাছে। আমিও একদিন চুপ করে ছিলাম।",
+   "en": "There will be a box for complaints without names, and the house tutor keeps the key. I kept quiet once too.",
+   "mood": "earnest"
+  },
+  {
+   "id": "q-complain-3",
+   "who": "umeching",
+   "bn": "আর জবাব আসবে নোটিশ বোর্ডে, সাত দিনের মধ্যে।",
+   "en": "And the answer goes on the notice board within seven days.",
+   "mood": "firm"
+  },
+  {
+   "id": "q-toilet-1",
+   "who": "lamia",
+   "bn": "পুরো ভবনে মেয়েদের টয়লেট একটা, তিনতলায়, তাও তালা মারা। এটা কারও চোখে পড়ে না?",
+   "en": "There is one women’s toilet in the whole building, on the third floor, and it is locked. Has nobody noticed?",
+   "mood": "sharp"
+  },
+  {
+   "id": "q-toilet-2",
+   "who": "kashfia",
+   "bn": "চাবি নিয়ে লুকোচুরি বন্ধ হবে। প্রতি তলায় একটা, সাবান আর পানিসহ।",
+   "en": "No more hide and seek with the key. One on every floor, with soap and water.",
+   "mood": "quick"
+  },
+  {
+   "id": "q-toilet-3",
+   "who": "tithi",
+   "bn": "হিসাব করেছি। চারটা দরজা আর দুইটা পাইপের কাজ। এটা কোনো মহাপ্রকল্প না।",
+   "en": "I have worked it out. Four doors and two pipes. It is hardly a grand project.",
+   "mood": "sure"
+  },
+  {
+   "id": "f-link-1",
+   "who": "host",
+   "bn": "ধন্যবাদ। পেছনের সারি থেকে একজন বলেন।",
+   "en": "Thank you. Somebody from the back row, please.",
+   "mood": "quick"
+  },
+  {
+   "id": "f-link-2",
+   "who": "host",
+   "bn": "এবার অন্য পাশ থেকে একটা প্রশ্ন নিই।",
+   "en": "Let’s take one from the other side.",
+   "mood": "quick"
+  },
+  {
+   "id": "f-link-3",
+   "who": "host",
+   "bn": "মাইকটা একটু মুখের কাছে ধরেন, হ্যাঁ, এবার বলেন।",
+   "en": "Hold the microphone a little closer. Yes, go on.",
+   "mood": "warm"
+  },
+  {
+   "id": "f-link-4",
+   "who": "host",
+   "bn": "আচ্ছা, পরের প্রশ্ন। যিনি অনেকক্ষণ হাত তুলে আছেন।",
+   "en": "All right, next. You there, your hand has been up for a while.",
+   "mood": "quick"
+  },
+  {
+   "id": "f-link-5",
+   "who": "host",
+   "bn": "থামেন, থামেন, একজন একজন করে। প্রশ্ন আসুক।",
+   "en": "Hold on, one at a time. Let’s hear a question.",
+   "mood": "dry"
+  },
+  {
+   "id": "f-link-6",
+   "who": "host",
+   "bn": "সময় কমে আসছে। সংক্ষেপে বলেন, প্লিজ।",
+   "en": "We are running short of time. Briefly, please.",
+   "mood": "quick"
+  },
+  {
+   "id": "f-link-7",
+   "who": "host",
+   "bn": "এই উত্তরটা আমি লিখে রাখলাম। পরের জন।",
+   "en": "I have written that answer down. Next.",
+   "mood": "dry"
+  },
+  {
+   "id": "f-link-8",
+   "who": "host",
+   "bn": "হাততালি পরে। আপনার প্রশ্নটা বলেন।",
+   "en": "Applause later. Your question, please.",
+   "mood": "dry"
+  },
+  {
+   "id": "f-close1-1",
+   "who": "host",
+   "bn": "আজ এখানেই শেষ। কাল সকাল নয়টা থেকে বিকেল চারটা ভোট। কাকে দেবেন, সেটা নিজের কাছে রাখবেন।",
+   "en": "That’s all for today. You can vote tomorrow from nine to four. Whom you choose stays with you.",
+   "mood": "warm"
+  },
+  {
+   "id": "f-close2-1",
+   "who": "host",
+   "bn": "ধন্যবাদ সবাইকে। চেয়ারগুলো একটু গুছিয়ে দিয়ে যাবেন। কাল ভোটে দেখা হবে।",
+   "en": "Thank you, everybody. Please stack your chair before you go. See you at the vote tomorrow.",
+   "mood": "warm"
+  },
+  {
+   "id": "t-tithi1-1",
+   "who": "tithi",
+   "bn": "একটু বিরক্ত করি? তিনটা কথা, চা শেষ হওয়ার আগেই।",
+   "en": "May I bother you? Three points, before your tea is finished.",
+   "mood": "bright"
+  },
+  {
+   "id": "t-tithi1-2",
+   "who": "rafsan",
+   "bn": "আপু, দুইটা বলেন। চা ঠান্ডা হয়ে যাচ্ছে।",
+   "en": "Make it two. My tea is getting cold.",
+   "mood": "dry"
+  },
+  {
+   "id": "t-tithi1-3",
+   "who": "tithi",
+   "bn": "আচ্ছা, দুইটা। রাত দুইটা পর্যন্ত লাইব্রেরি, আর সবার জন্য বসার জায়গা।",
+   "en": "Two, then. The library open until two, and a chair for everybody.",
+   "mood": "warm"
+  },
+  {
+   "id": "t-tithi2-1",
+   "who": "shanta",
+   "bn": "হলে কোনো দিন থেকেছেন আপনি?",
+   "en": "Have you ever lived in a hall?",
+   "mood": "sharp"
+  },
+  {
+   "id": "t-tithi2-2",
+   "who": "tithi",
+   "bn": "না, বাসা থেকে আসি। তাই আজ রাতে আপনাদের হলে যাব, দেখে আসব।",
+   "en": "No, I come from home. So tonight I am going to your hall to see for myself.",
+   "mood": "open"
+  },
+  {
+   "id": "t-tithi2-3",
+   "who": "shanta",
+   "bn": "আসেন। তবে খেয়ে আসবেন।",
+   "en": "Do come. But eat first.",
+   "mood": "dry"
+  },
+  {
+   "id": "t-wasif1-1",
+   "who": "wasif",
+   "bn": "আমি ওয়াসিফ। গত বছর একটা কথা দিয়ে রাখতে পারিনি, সেটা দিয়েই শুরু করি।",
+   "en": "I’m Wasif. Last year I made a promise and did not keep it. Let me begin with that.",
+   "mood": "earnest"
+  },
+  {
+   "id": "t-wasif1-2",
+   "who": "polash",
+   "bn": "তাহলে এবার বিশ্বাস করব কেন?",
+   "en": "Then why should we believe you now?",
+   "mood": "sharp"
+  },
+  {
+   "id": "t-wasif1-3",
+   "who": "wasif",
+   "bn": "করবেন না। ফলের রাতে দেয়ালে তালিকা না দেখলে আমাকে ডেকে জিজ্ঞেস করবেন।",
+   "en": "Don’t. If there is no list on the wall on the night of the result, call me and ask.",
+   "mood": "earnest"
+  },
+  {
+   "id": "t-wasif2-1",
+   "who": "tahmid",
+   "bn": "ভাই, তালিকায় প্রথম বর্ষের নাম থাকবে তো?",
+   "en": "Will first-year students be on the list too?",
+   "mood": "shy"
+  },
+  {
+   "id": "t-wasif2-2",
+   "who": "wasif",
+   "bn": "প্রথম পাতায়। দূরের জেলা থেকে যারা এসেছে, তারা সবার আগে।",
+   "en": "On the first page. Those who came from far away come before anybody else.",
+   "mood": "warm"
+  },
+  {
+   "id": "t-wasif2-3",
+   "who": "tahmid",
+   "bn": "আমার বাড়ি পঞ্চগড়।",
+   "en": "I’m from Panchagarh.",
+   "mood": "shy"
+  },
+  {
+   "id": "t-umeching1-1",
+   "who": "umeching",
+   "bn": "সময়সূচিটা দেখেন। সাড়ে নয়টা, সাড়ে দশটা। থামবে চার জায়গায়।",
+   "en": "Have a look at the timetable. Half past nine, half past ten. Four stops.",
+   "mood": "sure"
+  },
+  {
+   "id": "t-umeching1-2",
+   "who": "mouri",
+   "bn": "মিরপুরের বাসও থাকবে?",
+   "en": "Will there be one for Mirpur?",
+   "mood": "asks"
+  },
+  {
+   "id": "t-umeching1-3",
+   "who": "umeching",
+   "bn": "প্রথমে মিরপুর আর উত্তরা। বাকিটা গুনে দেখে।",
+   "en": "Mirpur and Uttara first. The others once we have counted how many need them.",
+   "mood": "firm"
+  },
+  {
+   "id": "t-umeching2-1",
+   "who": "imtiaz",
+   "bn": "পরিবহন অফিস তো কাউকে পাত্তা দেয় না।",
+   "en": "The transport office never listens to anybody.",
+   "mood": "dry"
+  },
+  {
+   "id": "t-umeching2-2",
+   "who": "umeching",
+   "bn": "একজনকে দেয় না। দুই হাজার স্বাক্ষর নিয়ে গেলে দেবে। আপনারটা দেবেন?",
+   "en": "Not to one person. To two thousand signatures it will. May I have yours?",
+   "mood": "firm"
+  },
+  {
+   "id": "t-umeching2-3",
+   "who": "imtiaz",
+   "bn": "কলমটা দেন।",
+   "en": "Give me the pen.",
+   "mood": "warm"
+  },
+  {
+   "id": "t-ratul1-1",
+   "who": "ratul",
+   "bn": "খেতে খেতে শোনেন, উঠতে হবে না। এই ডালটা কেমন?",
+   "en": "Keep eating, no need to get up. How is that dal?",
+   "mood": "warm"
+  },
+  {
+   "id": "t-ratul1-2",
+   "who": "rafsan",
+   "bn": "ডাল? কোন ডাল?",
+   "en": "Dal? What dal?",
+   "mood": "dry"
+  },
+  {
+   "id": "t-ratul1-3",
+   "who": "ratul",
+   "bn": "ঠিক এই কথাটাই বলতে এসেছি।",
+   "en": "That is exactly what I came to talk about.",
+   "mood": "warm"
+  },
+  {
+   "id": "t-ratul2-1",
+   "who": "lamia",
+   "bn": "আপনার ভাই নাকি এখানে সবজি দেন?",
+   "en": "I hear your cousin sells vegetables here?",
+   "mood": "sharp"
+  },
+  {
+   "id": "t-ratul2-2",
+   "who": "ratul",
+   "bn": "দেন। তাই দামের বোর্ডটা আমি চাই সবচেয়ে বড় অক্ষরে।",
+   "en": "He does. That is why I want the price board in the biggest letters you can find.",
+   "mood": "earnest"
+  },
+  {
+   "id": "t-ratul2-3",
+   "who": "mama",
+   "bn": "অক্ষর বড় হলে আমার জন্যও ভালো, চশমা লাগে না।",
+   "en": "Big letters suit me too. I won’t need my glasses.",
+   "mood": "warm"
+  },
+  {
+   "id": "t-kashfia1-1",
+   "who": "kashfia",
+   "bn": "এক পাতা তিন টাকা, মাসে দেড়শো পাতা, বছরে পাঁচ হাজার চারশো। কেউ হিসাব করেছেন কোনো দিন?",
+   "en": "Three taka a page, a hundred and fifty pages a month, five thousand four hundred a year. Has anybody ever added that up?",
+   "mood": "quick"
+  },
+  {
+   "id": "t-kashfia1-2",
+   "who": "joyonto",
+   "bn": "আপা, আমি শুধু পাস করতে চাই।",
+   "en": "I just want to pass my exams.",
+   "mood": "dry"
+  },
+  {
+   "id": "t-kashfia1-3",
+   "who": "kashfia",
+   "bn": "পাস করতেও প্রিন্ট লাগে।",
+   "en": "You need printouts for that as well.",
+   "mood": "quick"
+  },
+  {
+   "id": "t-kashfia2-1",
+   "who": "sadia",
+   "bn": "সব ঠিক আছে, কিন্তু টাকাটা দেবে কে?",
+   "en": "All very well, but who is going to pay?",
+   "mood": "asks"
+  },
+  {
+   "id": "t-kashfia2-2",
+   "who": "kashfia",
+   "bn": "ভালো প্রশ্ন। উত্তরটা অর্ধেক তৈরি, বাকি অর্ধেক কাল বিকেলে।",
+   "en": "Good question. I have half of an answer. You get the other half this afternoon.",
+   "mood": "caught"
+  },
+  {
+   "id": "t-kashfia2-3",
+   "who": "sadia",
+   "bn": "অর্ধেক উত্তরে অর্ধেক ভোট!",
+   "en": "Half an answer gets half a vote!",
+   "mood": "warm"
+  },
+  {
+   "id": "t-toukir1-1",
+   "who": "toukir",
+   "bn": "দুই মিনিট বসি? আবার প্র্যাকটিসে যেতে হবে।",
+   "en": "Can I sit for two minutes? Then I’m off to practice again.",
+   "mood": "bright"
+  },
+  {
+   "id": "t-toukir1-2",
+   "who": "shanta",
+   "bn": "কালকের মিটিংয়েও এই কথা বলেছিলেন।",
+   "en": "You said that at yesterday’s meeting too.",
+   "mood": "dry"
+  },
+  {
+   "id": "t-toukir1-3",
+   "who": "toukir",
+   "bn": "ঠিক। আচ্ছা, আজ পাঁচ মিনিট বসলাম। ফোনও বন্ধ।",
+   "en": "True. All right, five minutes today. And my phone is off.",
+   "mood": "caught"
+  },
+  {
+   "id": "t-toukir2-1",
+   "who": "mouri",
+   "bn": "মেয়েদের জন্য আলাদা সময়টা কি কাগজে লেখা আছে?",
+   "en": "Are the hours for women written down anywhere?",
+   "mood": "asks"
+  },
+  {
+   "id": "t-toukir2-2",
+   "who": "toukir",
+   "bn": "আছে। রবি, মঙ্গল, বৃহস্পতি, সাতটা থেকে আটটা। কোচও মেয়ে।",
+   "en": "They are. Sunday, Tuesday, Thursday, seven to eight. The coach is a woman as well.",
+   "mood": "sure"
+  },
+  {
+   "id": "t-toukir2-3",
+   "who": "mouri",
+   "bn": "তাহলে র‍্যাকেটটা বের করি।",
+   "en": "Then I will dig out my racket.",
+   "mood": "warm"
+  },
+  {
+   "id": "l-tithi",
+   "who": "tithi",
+   "bn": "লাইব্রেরি রাত দুইটা পর্যন্ত। তিনটা কারণ লেখা আছে, একটু পড়বেন।",
+   "en": "The library until two. There are three reasons on it, do read them.",
+   "mood": "bright"
+  },
+  {
+   "id": "l-wasif",
+   "who": "wasif",
+   "bn": "সিটের তালিকা সবার সামনে। গত বছরের ভুলটাও লেখা আছে এতে।",
+   "en": "The seat list in the open. It mentions last year’s mistake as well.",
+   "mood": "earnest"
+  },
+  {
+   "id": "l-umeching",
+   "who": "umeching",
+   "bn": "রাতের বাসের সময়সূচি। পেছনে স্বাক্ষরের জায়গা আছে।",
+   "en": "The timetable for the late buses. There is space for a signature on the back.",
+   "mood": "sure"
+  },
+  {
+   "id": "l-ratul",
+   "who": "ratul",
+   "bn": "ভালো ডাল, লেখা দাম। কাগজটা ফেলবেন না, পেছনে রান্নার রেসিপি।",
+   "en": "Better dal, prices in writing. Don’t throw it away, there’s a recipe on the back.",
+   "mood": "warm"
+  },
+  {
+   "id": "l-kashfia",
+   "who": "kashfia",
+   "bn": "প্রিন্ট দুই টাকা, রসিদসহ। হিসাবটা নিজে মিলিয়ে দেখেন।",
+   "en": "Two taka a page, with a receipt. Check the sums yourself.",
+   "mood": "quick"
+  },
+  {
+   "id": "l-toukir",
+   "who": "toukir",
+   "bn": "সন্ধ্যায় বাতি, সবার জন্য খেলা। আজ বিকেলে নেট টাঙাব, আসেন।",
+   "en": "Lights in the evening, games for all. We put the net up this afternoon, come along.",
+   "mood": "bright"
+  },
+  {
+   "id": "n-officer-1",
+   "who": "officer",
+   "bn": "ফরম, ছবি, হলের পরিচয়পত্র। সব ঠিক আছে। এখানে সই করেন।",
+   "en": "Form, photograph, hall card. All in order. Sign here.",
+   "mood": "calm"
+  },
+  {
+   "id": "n-officer-2",
+   "who": "officer",
+   "bn": "নামের বানানটা একবার দেখে নেন। ব্যালটে এভাবেই ছাপা হবে।",
+   "en": "Check the spelling of your name. This is how it goes on the ballot.",
+   "mood": "calm"
+  },
+  {
+   "id": "n-officer-3",
+   "who": "officer",
+   "bn": "প্রস্তাবক আর সমর্থকের সইও লাগবে। ধন্যবাদ, হয়ে গেছে।",
+   "en": "I need your proposer and your seconder as well. Thank you, that’s done.",
+   "mood": "calm"
+  },
+  {
+   "id": "n-tithi",
+   "who": "tithi",
+   "bn": "সব কাগজ তিন কপি করে এনেছি।",
+   "en": "I brought three copies of everything.",
+   "mood": "sure"
+  },
+  {
+   "id": "n-wasif",
+   "who": "wasif",
+   "bn": "গত বছর এই ফরমেই ভুল করেছিলাম। এবার দুবার পড়েছি।",
+   "en": "I made a mistake on this form last year. This time I read it twice.",
+   "mood": "warm"
+  },
+  {
+   "id": "n-umeching",
+   "who": "umeching",
+   "bn": "“উমেচিং”, চ-এ হ্রস্ব ই-কার। হ্যাঁ, ঠিক আছে।",
+   "en": "“Umeching”, with a short i. Yes, that’s right.",
+   "mood": "sure"
+  },
+  {
+   "id": "n-ratul",
+   "who": "ratul",
+   "bn": "কলমে ডালের দাগ লেগে গেছে, সমস্যা হবে?",
+   "en": "There is a dal stain on it. Is that a problem?",
+   "mood": "caught"
+  },
+  {
+   "id": "n-kashfia",
+   "who": "kashfia",
+   "bn": "জমা ফির রসিদটা দেবেন, প্লিজ।",
+   "en": "I’d like a receipt for the fee, please.",
+   "mood": "quick"
+  },
+  {
+   "id": "n-toukir",
+   "who": "toukir",
+   "bn": "দেরি হয়নি তো? সোজা মাঠ থেকে আসছি।",
+   "en": "I’m not late, am I? I came straight from the field.",
+   "mood": "bright"
+  },
+  {
+   "id": "n-desk1-1",
+   "who": "ripa",
+   "bn": "ব্যালট পেপারে প্রার্থীর ছবি থাকবে না?",
+   "en": "Won’t there be photographs on the ballot?",
+   "mood": "asks"
+  },
+  {
+   "id": "n-desk1-2",
+   "who": "officer",
+   "bn": "না। নম্বর আর নাম। ঘরের ভেতরে গোল দাগ ভরাট করবেন।",
+   "en": "No. A number and a name. You fill in the circle.",
+   "mood": "calm"
+  },
+  {
+   "id": "n-desk2-1",
+   "who": "tomal",
+   "bn": "আমার হল দূরে। এখানে ভোট দেওয়া যাবে?",
+   "en": "My hall is far away. Can I vote here?",
+   "mood": "asks"
+  },
+  {
+   "id": "n-desk2-2",
+   "who": "officer",
+   "bn": "চার জায়গার যেকোনোটায়। তবে একবারই, আঙুলে কালি পড়বে।",
+   "en": "At any of the four places. But only once. Your finger gets the ink.",
+   "mood": "calm"
+  },
+  {
+   "id": "p-hello-1",
+   "who": "officer",
+   "bn": "ভোট দিতে এসেছেন, না দেখতে? দুইটাই ঠিক আছে।",
+   "en": "Have you come to vote or to watch? Both are fine.",
+   "mood": "warm"
+  },
+  {
+   "id": "p-refuse-1",
+   "who": "officer",
+   "bn": "ঠিক আছে। ভেতরে দাঁড়িয়ে দেখতে পারেন, শুধু বুথের দিকে যাবেন না।",
+   "en": "That’s fine. You may stand inside and watch, only keep away from the booths.",
+   "mood": "warm"
+  },
+  {
+   "id": "p-paper-1",
+   "who": "officer",
+   "bn": "এই আপনার ব্যালট। বুথে একা যাবেন, ভাঁজ করে বাক্সে ফেলবেন।",
+   "en": "Here is your ballot. Go into the booth alone, fold it, and put it in the box.",
+   "mood": "calm"
+  },
+  {
+   "id": "p-done-1",
+   "who": "officer",
+   "bn": "আঙুলটা দেন। কালি শুকাতে এক মিনিট লাগে। ধন্যবাদ।",
+   "en": "Your finger, please. The ink dries in a minute. Thank you.",
+   "mood": "warm"
+  },
+  {
+   "id": "p-again-1",
+   "who": "officer",
+   "bn": "আপনার আঙুলে কালি আছে। একজন, একবার।",
+   "en": "There is ink on your finger. One person, one vote.",
+   "mood": "warm"
+  },
+  {
+   "id": "p-shut-1",
+   "who": "officer",
+   "bn": "চারটা বাজে। বাক্স সিল করা হলো। সময় লিখে রাখেন।",
+   "en": "It is four o’clock. The box is sealed. Write down the time.",
+   "mood": "calm"
+  },
+  {
+   "id": "p-steward-1",
+   "who": "guard",
+   "bn": "লাইনটা একটু দেয়াল ঘেঁষে দাঁড়ান। পরিচয়পত্র হাতে রাখেন।",
+   "en": "Please keep the line close to the wall, and have your card ready.",
+   "mood": "calm"
+  },
+  {
+   "id": "p-steward-2",
+   "who": "guard",
+   "bn": "তাড়াহুড়া নাই, চারটা পর্যন্ত সময় আছে।",
+   "en": "No need to rush. We are open until four.",
+   "mood": "warm"
+  },
+  {
+   "id": "p-queue1-1",
+   "who": "ripa",
+   "bn": "কাকে দেবে, ঠিক করেছ?",
+   "en": "Have you decided whom to vote for?",
+   "mood": "asks"
+  },
+  {
+   "id": "p-queue1-2",
+   "who": "joyonto",
+   "bn": "করেছি। কিন্তু বলব না, এটাই তো নিয়ম।",
+   "en": "I have. But I won’t tell you. That’s the whole idea.",
+   "mood": "dry"
+  },
+  {
+   "id": "p-queue2-1",
+   "who": "mouri",
+   "bn": "কলম আনিনি, ভেতরে পাব?",
+   "en": "I forgot my pen. Will there be one inside?",
+   "mood": "worried"
+  },
+  {
+   "id": "p-queue2-2",
+   "who": "sadia",
+   "bn": "সুতা দিয়ে বাঁধা কলম আছে। চুরি যাওয়ার ভয়ে।",
+   "en": "There’s one on a string. So that nobody walks off with it.",
+   "mood": "dry"
+  },
+  {
+   "id": "p-queue3-1",
+   "who": "tahmid",
+   "bn": "জীবনের প্রথম ভোট। হাত কাঁপছে।",
+   "en": "My first vote ever. My hand is shaking.",
+   "mood": "shy"
+  },
+  {
+   "id": "p-queue3-2",
+   "who": "imtiaz",
+   "bn": "আমারও কেঁপেছিল। ভালো লক্ষণ।",
+   "en": "So did mine. That is a good sign.",
+   "mood": "warm"
+  },
+  {
+   "id": "p-queue4-1",
+   "who": "rafsan",
+   "bn": "যে লম্বা লাইন, এতক্ষণে একটা শিঙাড়া খাওয়া হয়ে যেত।",
+   "en": "A queue this long, I could have eaten a shingara by now.",
+   "mood": "dry"
+  },
+  {
+   "id": "p-queue4-2",
+   "who": "lamia",
+   "bn": "খেয়ে এসো, জায়গা রাখছি।",
+   "en": "Go and eat. I’ll keep your place.",
+   "mood": "warm"
+  },
+  {
+   "id": "c-open-1",
+   "who": "chief",
+   "bn": "সিলটা সবাই দেখে নেন। অক্ষত আছে। এবার বাক্স খুলছি।",
+   "en": "Everybody, please look at the seal. It is unbroken. I am opening the box now.",
+   "mood": "calm"
+  },
+  {
+   "id": "c-read-1",
+   "who": "clerk",
+   "bn": "এই বান্ডিলে একশো। আবার গুনছি… একশো। ঠিক আছে।",
+   "en": "A hundred in this bundle. Counting again… a hundred. Correct.",
+   "mood": "calm"
+  },
+  {
+   "id": "c-read-2",
+   "who": "clerk",
+   "bn": "দুই নম্বর, এক দাগ। পাঁচ নম্বর, এক দাগ।",
+   "en": "Number two, one stroke. Number five, one stroke.",
+   "mood": "calm"
+  },
+  {
+   "id": "c-read-3",
+   "who": "clerk",
+   "bn": "এই পাতায় দুইটা গোল ভরাট। বাতিল। সবাই দেখলেন তো?",
+   "en": "Two circles filled in on this one. Spoilt. Has everybody seen it?",
+   "mood": "calm"
+  },
+  {
+   "id": "c-read-4",
+   "who": "clerk",
+   "bn": "এক কেন্দ্র শেষ। পরের বাক্সটা আনেন।",
+   "en": "One polling place done. Bring the next box.",
+   "mood": "calm"
+  },
+  {
+   "id": "c-watch1-1",
+   "who": "polash",
+   "bn": "এত কাছাকাছি! নখ আর থাকল না।",
+   "en": "It’s so close! I have no fingernails left.",
+   "mood": "worried"
+  },
+  {
+   "id": "c-watch1-2",
+   "who": "shanta",
+   "bn": "আরও দুইটা বাক্স বাকি। চা খাও।",
+   "en": "There are two boxes to go. Have some tea.",
+   "mood": "dry"
+  },
+  {
+   "id": "c-watch2-1",
+   "who": "joyonto",
+   "bn": "এক দাগে একশো ভোট, না?",
+   "en": "One stroke is a hundred votes, right?",
+   "mood": "asks"
+  },
+  {
+   "id": "c-watch2-2",
+   "who": "ripa",
+   "bn": "হ্যাঁ। পাঁচটায় এক আঁটি। ওই যে, আরেকটা হলো।",
+   "en": "Yes. Five make a bundle. Look, there goes another.",
+   "mood": "bright"
+  },
+  {
+   "id": "r-intro-1",
+   "who": "chief",
+   "bn": "সবাই একটু শান্ত হন। চার কেন্দ্রের গণনা শেষ। ফল পড়ছি।",
+   "en": "Quiet, please, everybody. All four places have been counted. I am reading the result.",
+   "mood": "calm"
+  },
+  {
+   "id": "r-tie-1",
+   "who": "chief",
+   "bn": "দুইজনের ভোট একেবারে সমান। দুবার গোনা হয়েছে। নিয়ম মেনে সবার সামনে লটারি হলো।",
+   "en": "Two candidates have exactly the same number. We counted twice. As the rules say, lots were drawn in front of everybody.",
+   "mood": "calm"
+  },
+  {
+   "id": "r-tithi",
+   "who": "chief",
+   "bn": "নির্বাচিত হয়েছেন এক নম্বর, তিথি হালদার।",
+   "en": "Elected: number one, Tithi Halder.",
+   "mood": "calm"
+  },
+  {
+   "id": "r-wasif",
+   "who": "chief",
+   "bn": "নির্বাচিত হয়েছেন দুই নম্বর, ওয়াসিফ তালুকদার।",
+   "en": "Elected: number two, Wasif Talukder.",
+   "mood": "calm"
+  },
+  {
+   "id": "r-umeching",
+   "who": "chief",
+   "bn": "নির্বাচিত হয়েছেন তিন নম্বর, উমেচিং মারমা।",
+   "en": "Elected: number three, Umeching Marma.",
+   "mood": "calm"
+  },
+  {
+   "id": "r-ratul",
+   "who": "chief",
+   "bn": "নির্বাচিত হয়েছেন চার নম্বর, রাতুল দেবনাথ।",
+   "en": "Elected: number four, Ratul Debnath.",
+   "mood": "calm"
+  },
+  {
+   "id": "r-kashfia",
+   "who": "chief",
+   "bn": "নির্বাচিত হয়েছেন পাঁচ নম্বর, কাশফিয়া জামান।",
+   "en": "Elected: number five, Kashfia Zaman.",
+   "mood": "calm"
+  },
+  {
+   "id": "r-toukir",
+   "who": "chief",
+   "bn": "নির্বাচিত হয়েছেন ছয় নম্বর, তৌকির আনাম।",
+   "en": "Elected: number six, Toukir Anam.",
+   "mood": "calm"
+  },
+  {
+   "id": "w-tithi-1",
+   "who": "tithi",
+   "bn": "ধন্যবাদ। প্রথমত, যাঁরা আমাকে ভোট দেননি, তাঁদেরও। দ্বিতীয়ত, লাইব্রেরি আজ রাত দুইটা পর্যন্ত।",
+   "en": "Thank you. First, that goes for those who did not vote for me too. Second, the library is open until two tonight.",
+   "mood": "bright"
+  },
+  {
+   "id": "w-tithi-2",
+   "who": "tithi",
+   "bn": "তৃতীয়টা কাল বলব। আজ একটু ঘুমাতে চাই।",
+   "en": "The third point comes tomorrow. Tonight I would like some sleep.",
+   "mood": "warm"
+  },
+  {
+   "id": "w-wasif-1",
+   "who": "wasif",
+   "bn": "বেশি কথা বলব না। তালিকাটা এইমাত্র অফিসের দেয়ালে টাঙিয়ে এসেছি। যান, দেখে নেন।",
+   "en": "I won’t say much. I have just pinned the list to the office wall. Go and look.",
+   "mood": "earnest"
+  },
+  {
+   "id": "w-wasif-2",
+   "who": "wasif",
+   "bn": "এক বছর দেরি হলো। সেটার জন্য দুঃখিত।",
+   "en": "It is a year late. I am sorry for that.",
+   "mood": "earnest"
+  },
+  {
+   "id": "w-umeching-1",
+   "who": "umeching",
+   "bn": "ধন্যবাদ। প্রথম বাস আজ রাত সাড়ে নয়টায়, টিএসসি থেকে। কাগজটা এখন লিখিত।",
+   "en": "Thank you. The first bus leaves TSC at half past nine tonight. It is in writing now.",
+   "mood": "firm"
+  },
+  {
+   "id": "w-umeching-2",
+   "who": "umeching",
+   "bn": "খালি যেন না যায়, সেটা আপনাদের দায়িত্ব।",
+   "en": "Seeing that it doesn’t leave empty is up to you.",
+   "mood": "warm"
+  },
+  {
+   "id": "w-ratul-1",
+   "who": "ratul",
+   "bn": "কাল দুপুরে মধুতে আসেন। ডালে ডাল থাকবে, কথা দিলাম।",
+   "en": "Come to Modhur tomorrow at noon. There will be lentils in the lentils, I promise.",
+   "mood": "warm"
+  },
+  {
+   "id": "w-ratul-2",
+   "who": "ratul",
+   "bn": "আর দরপত্র খোলা হবে সবার সামনে। ভাইয়ার মন খারাপ হলে হোক।",
+   "en": "And the tenders get opened in public. If my cousin sulks, he sulks.",
+   "mood": "earnest"
+  },
+  {
+   "id": "w-kashfia-1",
+   "who": "kashfia",
+   "bn": "ছয় হাজার নয়, একটা ভোট দিয়েই হিসাব শুরু হয়। আজ থেকে প্রিন্ট দুই টাকা।",
+   "en": "Every sum begins with a single vote. From today a page costs two taka to print.",
+   "mood": "quick"
+  },
+  {
+   "id": "w-kashfia-2",
+   "who": "kashfia",
+   "bn": "টাকা কোথা থেকে আসছে, সেটা সোমবার দেয়ালে টাঙাব। এবার পুরো উত্তর।",
+   "en": "Where the money comes from goes up on the wall on Monday. The whole answer this time.",
+   "mood": "open"
+  },
+  {
+   "id": "w-toukir-1",
+   "who": "toukir",
+   "bn": "ধন্যবাদ! বাতি জ্বলবে, নেট টাঙানো আছে। কে খেলবেন?",
+   "en": "Thank you! The lights are coming on and the net is up. Who is playing?",
+   "mood": "bright"
+  },
+  {
+   "id": "w-toukir-2",
+   "who": "toukir",
+   "bn": "আর হ্যাঁ, কাল সকালের মিটিংয়ে আমি সবার আগে থাকব।",
+   "en": "And yes, tomorrow morning I will be the first one at the meeting.",
+   "mood": "caught"
+  },
+  {
+   "id": "r-loser-1",
+   "who": "polash",
+   "bn": "আমি অন্যজনকে দিয়েছিলাম। তবু হাততালি দিলাম।",
+   "en": "I voted for somebody else. I still clapped.",
+   "mood": "warm"
+  },
+  {
+   "id": "r-loser-2",
+   "who": "lamia",
+   "bn": "কথাগুলো লিখে রেখেছি। এক মাস পরে মিলিয়ে দেখব।",
+   "en": "I wrote it all down. In a month I will check.",
+   "mood": "dry"
+  },
+  {
+   "id": "a-library-1",
+   "who": "sadia",
+   "bn": "কাল রাত দেড়টা পর্যন্ত পড়েছি। চারপাশে চল্লিশ জন!",
+   "en": "I read until half past one last night. There were forty of us!",
+   "mood": "bright"
+  },
+  {
+   "id": "a-library-2",
+   "who": "joyonto",
+   "bn": "রাতে চায়ের দোকানটাও খোলা থাকলে পুরোটা হতো।",
+   "en": "Now if the tea stall stayed open too, it would be perfect.",
+   "mood": "warm"
+  },
+  {
+   "id": "a-seats-1",
+   "who": "tahmid",
+   "bn": "তালিকায় আমার নম্বর একশো বারো। অন্তত জানি এখন।",
+   "en": "I am number one hundred and twelve on the list. At least I know now.",
+   "mood": "warm"
+  },
+  {
+   "id": "a-seats-2",
+   "who": "polash",
+   "bn": "কেউ টপকালে সবাই দেখবে। এটাই আসল লাভ।",
+   "en": "If anybody jumps the queue, everybody sees it. That’s the real gain.",
+   "mood": "sure"
+  },
+  {
+   "id": "a-buses-1",
+   "who": "mouri",
+   "bn": "কাল রাতের বাসে ছাব্বিশ জন ছিলাম। আম্মু শুনে খুশি।",
+   "en": "There were twenty-six of us on last night’s bus. My mother is relieved.",
+   "mood": "warm"
+  },
+  {
+   "id": "a-buses-2",
+   "who": "imtiaz",
+   "bn": "সাড়ে দশটারটা দশ মিনিট দেরি করেছে। লিখে রেখেছি।",
+   "en": "The half past ten was ten minutes late. I made a note.",
+   "mood": "dry"
+  },
+  {
+   "id": "a-canteen-1",
+   "who": "rafsan",
+   "bn": "বোর্ডে লেখা দাম, প্লেটে লেখা ডাল। চোখে পানি চলে আসছে।",
+   "en": "Prices on the board and lentils on the plate. I could cry.",
+   "mood": "warm"
+  },
+  {
+   "id": "a-canteen-2",
+   "who": "lamia",
+   "bn": "ডিমটা কি সত্যিই সপ্তাহে দুই দিন? গুনছি কিন্তু।",
+   "en": "Is it really egg twice a week? I am counting, mind you.",
+   "mood": "dry"
+  },
+  {
+   "id": "a-printing-1",
+   "who": "lamia",
+   "bn": "দুইশো পাতা, চারশো টাকা, রসিদ হাতে। এই প্রথম।",
+   "en": "Two hundred pages, four hundred taka, and a receipt. A first.",
+   "mood": "bright"
+  },
+  {
+   "id": "a-printing-2",
+   "who": "imtiaz",
+   "bn": "কালি যেন হালকা না হয়ে যায়, সেটা দেখো।",
+   "en": "Just see that they don’t thin the ink.",
+   "mood": "dry"
+  },
+  {
+   "id": "a-sports-1",
+   "who": "mouri",
+   "bn": "সন্ধ্যায় বাতি জ্বললে জায়গাটা অন্য রকম লাগে। আমিও খেলেছি।",
+   "en": "The place feels different with the lights on. I played as well.",
+   "mood": "bright"
+  },
+  {
+   "id": "a-sports-2",
+   "who": "tomal",
+   "bn": "সাড়ে নয়টায় বাতি নেভাতে হবে, পাশে লোকে পড়ে।",
+   "en": "The lights must go off at half past nine. People are studying next door.",
+   "mood": "calm"
+  },
+  {
+   "id": "o-tithi-1",
+   "who": "tithi",
+   "bn": "লাইব্রেরিতে গিয়েছিলেন? দুইটা জিনিস বাকি: আরও চেয়ার, আর একটা কেটলি।",
+   "en": "Have you been to the library? Two things are still missing: more chairs, and a kettle.",
+   "mood": "bright"
+  },
+  {
+   "id": "o-wasif-1",
+   "who": "wasif",
+   "bn": "তালিকাটা দেয়ালে আছে। ভুল পেলে পাশে পেনসিলে লিখে দেবেন, কাটবেন না।",
+   "en": "The list is on the wall. If you find a mistake, write it beside it in pencil. Don’t cross anything out.",
+   "mood": "earnest"
+  },
+  {
+   "id": "o-umeching-1",
+   "who": "umeching",
+   "bn": "কাল বাস দশ মিনিট দেরি করেছে। চালকের সঙ্গে কথা হয়েছে, আজ ঠিক সময়ে ছাড়বে।",
+   "en": "Yesterday’s bus was ten minutes late. I spoke to the driver. Tonight it leaves on time.",
+   "mood": "firm"
+  },
+  {
+   "id": "o-ratul-1",
+   "who": "ratul",
+   "bn": "ডাল খেয়েছেন? সত্যি করে বলেন, লবণ কি একটু বেশি?",
+   "en": "Have you tried the dal? Be honest, is it a little salty?",
+   "mood": "warm"
+  },
+  {
+   "id": "o-kashfia-1",
+   "who": "kashfia",
+   "bn": "এই নেন হিসাব। কাগজ, কালি, মেরামত। যেটা মিলছে না, সেটায় লাল দাগ।",
+   "en": "Here are the accounts. Paper, ink, repairs. Whatever doesn’t add up is marked in red.",
+   "mood": "quick"
+  },
+  {
+   "id": "o-toukir-1",
+   "who": "toukir",
+   "bn": "আজ মিটিংয়ে সবার আগে ছিলাম! দশ মিনিট একা বসে থেকেছি।",
+   "en": "I was the first one at the meeting today! I sat there alone for ten minutes.",
+   "mood": "bright"
+  },
+  {
+   "id": "d-desk-1",
+   "who": "nodi",
+   "bn": "হলের সিট, বৃত্তি, না পরিচয়পত্র? বলেন, কোন ফরম লাগবে।",
+   "en": "A bed in a hall, a stipend or an identity card? Tell me which form you need.",
+   "mood": "warm"
+  },
+  {
+   "id": "d-desk-2",
+   "who": "nodi",
+   "bn": "ফরমটা নিয়ে যান, নীল কালিতে লিখবেন। ভুল হলে আবার আসবেন, সমস্যা নাই।",
+   "en": "Take the form and write in blue ink. If something goes wrong, just come back.",
+   "mood": "warm"
+  },
+  {
+   "id": "s-sweep-1",
+   "who": "ratul",
+   "bn": "বলেছিলাম না, ঝাড়ু নিয়ে নামব? ছবি তুলে রাখেন।",
+   "en": "I said I would be out with a broom, didn’t I? Go on, take a picture.",
+   "mood": "warm"
+  },
+  {
+   "id": "b-dear-1",
+   "who": "babul",
+   "bn": "পাতা তিন টাকা। আমার দোষ না, কাগজের দাম দেখেন।",
+   "en": "Three taka a page. Don’t blame me, look at the price of paper.",
+   "mood": "dry"
+  },
+  {
+   "id": "b-cheap-1",
+   "who": "babul",
+   "bn": "এখন থেকে দুই টাকা, রসিদসহ। লাইন ধরেন, লাইন ধরেন।",
+   "en": "Two taka from now on, with a receipt. Form a line, please.",
+   "mood": "warm"
+  },
+  {
+   "id": "b-done-1",
+   "who": "babul",
+   "bn": "নেন, গরম গরম। কালি শুকাইতে এক মিনিট।",
+   "en": "There you go, hot off the press. Give the ink a minute.",
+   "mood": "warm"
+  },
+  {
+   "id": "v-bus-1",
+   "who": "ripa",
+   "bn": "সাড়ে দশটার বাস তো?",
+   "en": "This is the half past ten, isn’t it?",
+   "mood": "asks"
+  },
+  {
+   "id": "v-bus-2",
+   "who": "joyonto",
+   "bn": "না, এটা সাড়ে নয়টার। তুই জীবনে প্রথমবার আগে এসেছিস।",
+   "en": "No, the half past nine. For the first time in your life you’re early.",
+   "mood": "dry"
+  },
+  {
+   "id": "v-last-1",
+   "who": "polash",
+   "bn": "এর পরে আর বাস আছে?",
+   "en": "Is there another one after this?",
+   "mood": "asks"
+  },
+  {
+   "id": "v-last-2",
+   "who": "shanta",
+   "bn": "নাই, এটাই শেষ। ওঠো, জায়গা রাখছি।",
+   "en": "No, this is the last. Get on, I’ll keep you a seat.",
+   "mood": "warm"
+  },
+  {
+   "id": "g-court-1",
+   "who": "mouri",
+   "bn": "একুশ–উনিশ! আর এক পয়েন্ট বলেছিলে!",
+   "en": "Twenty-one nineteen! And you said one more point!",
+   "mood": "bright"
+  },
+  {
+   "id": "g-court-2",
+   "who": "toukir",
+   "bn": "বাতাস ছিল। আচ্ছা, আরেকটা খেলা।",
+   "en": "There was a wind. All right, another game.",
+   "mood": "caught"
+  },
+  {
+   "id": "y-read-1",
+   "who": "tahmid",
+   "bn": "আস্তে। ওই টেবিলে একজন ঘুমাচ্ছে।",
+   "en": "Quietly. There’s somebody asleep at that table.",
+   "mood": "shy"
+  },
+  {
+   "id": "y-read-2",
+   "who": "sadia",
+   "bn": "ঘুমাক। দেড়টায় ডেকে দেব, কাল ওর পরীক্ষা।",
+   "en": "Let him sleep. I’ll wake him at half past one, he has an exam tomorrow.",
+   "mood": "warm"
+  },
+  {
+   "id": "m-exam-1",
+   "who": "ripa",
+   "bn": "কাল মিডটার্ম, আর আমি এখনো স্লাইড খুলিনি।",
+   "en": "The midterm is tomorrow and I haven’t opened the slides.",
+   "mood": "worried"
+  },
+  {
+   "id": "m-exam-2",
+   "who": "joyonto",
+   "bn": "খোলা না থাকলে বন্ধ করার কষ্ট নাই।",
+   "en": "If they’re not open, you needn’t bother closing them.",
+   "mood": "dry"
+  },
+  {
+   "id": "m-exam-3",
+   "who": "ripa",
+   "bn": "তোর এই যুক্তিতে গতবার বাইশ পেয়েছি।",
+   "en": "That logic got me twenty-two last time.",
+   "mood": "dry"
+  },
+  {
+   "id": "m-exam-4",
+   "who": "joyonto",
+   "bn": "একশোতে? উন্নতি করেছিস।",
+   "en": "Out of a hundred? You’re improving.",
+   "mood": "warm"
+  },
+  {
+   "id": "m-shingara-1",
+   "who": "rafsan",
+   "bn": "মধুর শিঙাড়া ছোট হয়ে গেছে, খেয়াল করেছিস?",
+   "en": "The shingara here have got smaller. Have you noticed?",
+   "mood": "dry"
+  },
+  {
+   "id": "m-shingara-2",
+   "who": "lamia",
+   "bn": "না, তোর মুখ বড় হয়েছে।",
+   "en": "No, your mouth has got bigger.",
+   "mood": "dry"
+  },
+  {
+   "id": "m-shingara-3",
+   "who": "mama",
+   "bn": "মাপ আগের মতোই আছে মামা, ছাঁচ দেখাই?",
+   "en": "Same size as ever. Shall I show you the mould?",
+   "mood": "warm"
+  },
+  {
+   "id": "m-shingara-4",
+   "who": "rafsan",
+   "bn": "থাক মামা, আরও দুইটা দেন।",
+   "en": "Never mind. Bring me two more.",
+   "mood": "warm"
+  },
+  {
+   "id": "m-home-1",
+   "who": "tahmid",
+   "bn": "বাড়ি যাওয়ার টিকিট পাচ্ছি না।",
+   "en": "I can’t get a ticket home.",
+   "mood": "worried"
+  },
+  {
+   "id": "m-home-2",
+   "who": "shanta",
+   "bn": "কমলাপুর গিয়েছিলি?",
+   "en": "Did you go to Kamalapur?",
+   "mood": "asks"
+  },
+  {
+   "id": "m-home-3",
+   "who": "tahmid",
+   "bn": "ভোর পাঁচটায়। লাইনে আমার সামনে তিনশো লোক।",
+   "en": "At five in the morning. There were three hundred people ahead of me.",
+   "mood": "dry"
+  },
+  {
+   "id": "m-home-4",
+   "who": "shanta",
+   "bn": "আমার মামা বাসে আছেন, দাঁড়া, ফোন দিই।",
+   "en": "My uncle works on the buses. Wait, I’ll call him.",
+   "mood": "warm"
+  },
+  {
+   "id": "m-song-1",
+   "who": "tomal",
+   "bn": "কাল রাতে একটা গান লিখেছি।",
+   "en": "I wrote a song last night.",
+   "mood": "shy"
+  },
+  {
+   "id": "m-song-2",
+   "who": "mouri",
+   "bn": "শোনা!",
+   "en": "Let’s hear it!",
+   "mood": "bright"
+  },
+  {
+   "id": "m-song-3",
+   "who": "tomal",
+   "bn": "প্রথম লাইনটাই শুধু হয়েছে। বাকিটা ঘুমিয়ে গেছে।",
+   "en": "Only the first line is done. The rest fell asleep.",
+   "mood": "dry"
+  },
+  {
+   "id": "m-song-4",
+   "who": "mouri",
+   "bn": "এক লাইনের গানও গান। টেবিলে তাল দিচ্ছি।",
+   "en": "One line is still a song. I’ll keep time on the table.",
+   "mood": "warm"
+  },
+  {
+   "id": "m-job-1",
+   "who": "imtiaz",
+   "bn": "মাস্টার্স শেষ হলে সবাই জিজ্ঞেস করে, এখন কী করছ?",
+   "en": "Once you finish your master’s everybody asks: so what are you doing now?",
+   "mood": "dry"
+  },
+  {
+   "id": "m-job-2",
+   "who": "sadia",
+   "bn": "তুমি কী বলো?",
+   "en": "And what do you say?",
+   "mood": "asks"
+  },
+  {
+   "id": "m-job-3",
+   "who": "imtiaz",
+   "bn": "বলি, চা খাচ্ছি। মিথ্যা তো না।",
+   "en": "I say I’m having tea. It’s not a lie.",
+   "mood": "dry"
+  },
+  {
+   "id": "m-job-4",
+   "who": "sadia",
+   "bn": "সেটা সিভিতেও লিখে দাও। অভিজ্ঞতা সাত বছর।",
+   "en": "Put it on your CV. Seven years of experience.",
+   "mood": "warm"
+  },
+  {
+   "id": "m-rain-1",
+   "who": "mouri",
+   "bn": "বৃষ্টি নামলে নীলক্ষেতের মোড়ে হাঁটুপানি।",
+   "en": "When it rains the Nilkhet crossing is knee deep.",
+   "mood": "calm"
+  },
+  {
+   "id": "m-rain-2",
+   "who": "polash",
+   "bn": "জুতা হাতে নিয়ে পার হবি, আমরা সবাই তাই করি।",
+   "en": "Carry your shoes across. We all do.",
+   "mood": "warm"
+  },
+  {
+   "id": "m-rain-3",
+   "who": "mouri",
+   "bn": "কাল একজন নতুন জুতা পরে লাফ দিয়েছিল।",
+   "en": "Yesterday somebody jumped it in brand-new shoes.",
+   "mood": "dry"
+  },
+  {
+   "id": "m-rain-4",
+   "who": "polash",
+   "bn": "ওটা আমি ছিলাম।",
+   "en": "That was me.",
+   "mood": "caught"
+  },
+  {
+   "id": "m-play-1",
+   "who": "shanta",
+   "bn": "শুক্রবার আমাদের নাটক। আসবি তো?",
+   "en": "Our play is on Friday. You’re coming, right?",
+   "mood": "bright"
+  },
+  {
+   "id": "m-play-2",
+   "who": "ripa",
+   "bn": "তোর চরিত্রটা কী?",
+   "en": "What’s your part?",
+   "mood": "asks"
+  },
+  {
+   "id": "m-play-3",
+   "who": "shanta",
+   "bn": "গাছ। কিন্তু খুব গুরুত্বপূর্ণ গাছ।",
+   "en": "A tree. But a very important tree.",
+   "mood": "dry"
+  },
+  {
+   "id": "m-play-4",
+   "who": "ripa",
+   "bn": "তাহলে সামনের সারিতে বসব, ছায়া পাব।",
+   "en": "Then I’ll sit in the front row, for the shade.",
+   "mood": "warm"
+  },
+  {
+   "id": "m-book-1",
+   "who": "sadia",
+   "bn": "বইটা ফেরত দিবি কবে?",
+   "en": "When do I get my book back?",
+   "mood": "sharp"
+  },
+  {
+   "id": "m-book-2",
+   "who": "tomal",
+   "bn": "আর বিশ পাতা বাকি।",
+   "en": "Twenty pages to go.",
+   "mood": "calm"
+  },
+  {
+   "id": "m-book-3",
+   "who": "sadia",
+   "bn": "গত মাসেও বিশ পাতা বাকি ছিল।",
+   "en": "It was twenty pages last month as well.",
+   "mood": "dry"
+  },
+  {
+   "id": "m-book-4",
+   "who": "tomal",
+   "bn": "ভালো বই ধীরে পড়তে হয়।",
+   "en": "A good book has to be read slowly.",
+   "mood": "warm"
+  },
+  {
+   "id": "h-order-1",
+   "who": "mama",
+   "bn": "বসেন মামা। গরম শিঙাড়া এইমাত্র নামল।",
+   "en": "Have a seat. The shingara just came out of the oil.",
+   "mood": "warm"
+  },
+  {
+   "id": "h-order-2",
+   "who": "mama",
+   "bn": "কী দেব? চা, শিঙাড়া, না দুইটাই?",
+   "en": "What will it be? Tea, shingara, or both?",
+   "mood": "warm"
+  },
+  {
+   "id": "h-serve-1",
+   "who": "mama",
+   "bn": "নেন। চায়ে চিনি কম দিছি, লাগলে বলেন।",
+   "en": "Here you are. I went easy on the sugar, tell me if you want more.",
+   "mood": "warm"
+  },
+  {
+   "id": "h-serve-2",
+   "who": "mama",
+   "bn": "সাবধানে ধরেন, গ্লাস গরম।",
+   "en": "Careful, the glass is hot.",
+   "mood": "warm"
+  },
+  {
+   "id": "h-poor-1",
+   "who": "mama",
+   "bn": "আজ থাক, কাল দিয়েন। ছাত্র মানুষ, সমস্যা নাই।",
+   "en": "Leave it for today and pay me tomorrow. You’re a student, never mind.",
+   "mood": "warm"
+  },
+  {
+   "id": "h-fast-1",
+   "who": "mama",
+   "bn": "এখন রোজা, মামা। ইফতারের পর আসেন, সব পাবেন।",
+   "en": "It’s Ramadan. Come after iftar and you can have everything.",
+   "mood": "warm"
+  },
+  {
+   "id": "h-closed-1",
+   "who": "mama",
+   "bn": "আজকের মতো চুলা বন্ধ। সকাল সাতটায় খুলব।",
+   "en": "The stove is off for today. We open at seven in the morning.",
+   "mood": "calm"
+  },
+  {
+   "id": "k-keeper-1",
+   "who": "keeper",
+   "bn": "আস্তে আস্তে দেখেন, তাড়া নাই। প্রতিটা লেখার নিচে সূত্র দেওয়া আছে।",
+   "en": "Take your time. The source is printed under every text.",
+   "mood": "calm"
+  },
+  {
+   "id": "k-keeper-2",
+   "who": "keeper",
+   "bn": "ওই আমগাছের টুকরাটা বায়ান্ন সালের। হাত দেবেন না, শুধু দেখেন।",
+   "en": "That piece of the mango tree is from 1952. Please don’t touch, only look.",
+   "mood": "calm"
+  }
+ ]
+}

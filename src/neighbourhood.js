@@ -2,7 +2,7 @@
 // A counter can be approached from the street or pinned in the city guide.
 export const places=[
   ['press','charukala',[0,-23,0],'চারুকলা','Block printing','Walk to the print workshop at the back of the gallery.'],
-  ['modhu','modhu',[0,-5,0],'মধুর ক্যান্টিন','Modhur Canteen','Find the counter behind the tables.'],
+  ['modhu','modhu',[0,-5,.44],'মধুর ক্যান্টিন','Modhur Canteen','Find the counter behind the tables.'],
   ['hakim','hakim',[0,-6,0],'হাকিম চত্বর','Outdoor adda','Across the courtyard by the tea stalls.'],
   ['bench','tsc',[-8,-19.1,0],'চায়ের আড্ডা','Sit for tea','A seat facing the lawn. Listen for a neighbourhood tip.'],
   ['canteen','tsc',[-13.5,-61,0],'টিএসসি ক্যাফেটেরিয়া','TSC cafeteria','Follow the covered walk to the back of the student centre.'],

@@ -32,6 +32,11 @@ export function cityGuide(g,cam,sites,{open,close,show,option,save,go,blocked,no
     if(spot.site==='nilkhet')g.playLine('iqbal',0)
     open('counter')
   }
+  // A promise from the student election can come true at Modhur's counter.
+  function quote(id,key){
+    const q=offer(g.clock,get().stock,id,key)
+    return id==='modhu'&&key==='lunch'&&g.election?.effect?.id==='canteen'?{...q,cost:Math.min(30,q.cost),min:Math.min(30,q.min)}:q
+  }
   function aliases(){
     const list=styles[+(g.persona===1)]
     return list[(get().hair[g.persona]+1)%3]
@@ -109,7 +114,7 @@ export function cityGuide(g,cam,sites,{open,close,show,option,save,go,blocked,no
         const menu=[...stalls[id]]
         if(g.clock.boishakh&&['modhu','hakim','canteen'].includes(id))menu.push('sweets')
         for(const key of menu){
-          const {left,cost}=offer(g.clock,s.stock,id,key),[label,name]=goods[key]
+          const {left,cost}=quote(id,key),[label,name]=goods[key]
           add('ask-'+key,name+' · '+label,benefit(key)+' · '+left+' left',left?short(cost):'Sold out',!left||capacity(s.bag)>=8)
         }
         add('inventory','Shoulder bag',capacity(s.bag)+' / 8 · Use purchases or visit home to store them.')
@@ -143,8 +148,8 @@ export function cityGuide(g,cam,sites,{open,close,show,option,save,go,blocked,no
     }else if(id==='inventory'||id==='album')open(id)
     else if(id==='shops')open('places')
     else if(action==='ask'){
-      const quote=offer(g.clock,s.stock,spot.id,key)
-      deal={key,...quote,ask:quote.cost};open('bargain')
+      const now=quote(spot.id,key)
+      deal={key,...now,ask:now.cost};open('bargain')
     }else if(action==='bid'&&deal&&!deal.final){
       const amount=Math.floor(deal.cost*Number(key)/100)
       const min=deal.min-(g.perks.includes('guide')?5:0)-Math.min(8,s.friends[spot.site+'/host']||0)

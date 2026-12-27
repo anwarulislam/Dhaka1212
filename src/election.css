@@ -1,0 +1,75 @@
+/* Boards, leaflets, the ballot and the print stall at DUCSU and Madhur.
+   Everything can be read at arm's length and pressed with a thumb. */
+#panel:has(.campus){background:linear-gradient(#0c1412f2,#0c1412fa)}
+/* The street stands still behind a sheet, so a half-spoken line waits too. */
+body:has(#panel:not([hidden]) .campus) .voice-cue{display:none}
+.sheet.campus{width:min(95vw,54rem);--sea:#e8b84a}
+.campus h2{font-size:clamp(1.7rem,4.4vw,2.8rem);line-height:1.18}
+.campus .out-head{flex-wrap:wrap}
+.campus .out-list button strong{font-weight:700;line-height:1.3}
+.campus .out-list button[aria-pressed=true]{border-color:var(--sea)}
+.campus-read{margin:0 0 1.1em}
+.campus-read p{font-size:clamp(1.1rem,2vw,1.28rem);line-height:1.68;color:#f4eee0;margin:.2em 0 .55em;max-width:38em}
+.campus-read p.second{font-size:clamp(.96rem,1.6vw,1.05rem);line-height:1.55;color:#bdc5bd}
+.campus-read.small p{font-size:1.06rem;line-height:1.6;margin-bottom:.35em}
+.campus-read.small p.second{font-size:.95rem;margin-bottom:.6em}
+.campus-read cite{display:block;font-style:normal;font-size:.86rem;line-height:1.5;color:#97a59c;border-left:2px solid #e8b84a66;padding-left:.8em;margin-top:.9em}
+.campus-read blockquote{margin:0 0 .9em;padding:.1em 0 .1em .9em;border-left:3px solid var(--sea)}
+.campus-read dl{margin:.6em 0 0}
+.campus-read dt{font:600 .84rem 'DM Sans Variable','Noto Sans Bengali',sans-serif;color:var(--sea);margin-top:.75em}
+.campus-read dd{margin:.12em 0 0;color:#dfe4da;font-size:1rem;line-height:1.55}
+/* Paper from the stall or from a hand. */
+.campus-read.printed{background:#f3eedd;color:#26302c;border-radius:.2em;padding:1em 1.2em;box-shadow:0 .5em 1.6em #0007}
+.campus-read.printed ol,.campus-read.printed ul{margin:0;padding-left:1.7em}
+.campus-read.printed ol{list-style-type:bengali}
+.campus-read.printed ul{border-top:1px solid #26302c33;margin-top:.7em;padding-top:.7em}
+.campus-read.printed li{margin:.35em 0;line-height:1.55}
+.campus-read.printed li::marker{font-weight:700;color:#8c2f1c}
+.campus-read.printed p{color:#1f2925;font-size:1.06rem;line-height:1.55;margin:0;max-width:none}
+.campus-read.printed p.second{color:#5a655e;font-size:.93rem}
+.campus-read.printed small{display:block;color:#8c2f1c;font:500 .86rem/1.5 'DM Sans Variable','Noto Sans Bengali Variable','Noto Sans Bengali',sans-serif;letter-spacing:0;text-transform:none}
+.campus-print{display:grid;grid-template-columns:minmax(9rem,15.5rem) 1fr;gap:1.4em;align-items:start;margin-bottom:1em}
+.campus-print>img{width:100%;height:auto;display:block;border-radius:.15em;box-shadow:0 .6em 1.7em #0009;transform:rotate(-1.1deg)}
+.campus-sheet{display:block;width:100%;height:auto;border-radius:.2em;margin-bottom:.9em}
+.out-list.faces{grid-template-columns:repeat(3,1fr);margin-bottom:.4em}
+.out-list.faces button{grid-template-columns:4.1em 1fr;grid-template-rows:auto auto 1fr;column-gap:.8em}
+.out-list.faces img{grid-row:1/3;width:4.1em;height:4.1em;border-radius:.3em}
+.out-list.faces em{align-self:start;color:#cfd8d0;font-weight:500}
+.out-list.faces span{margin-top:.25em}
+.campus-bars{list-style:none;margin:0 0 1em;padding:0;display:grid;gap:.5em}
+.campus-bars li{display:grid;grid-template-columns:2.7em minmax(7.5em,11em) 1fr 6.4em;column-gap:.85em;align-items:center}
+.campus-bars img{grid-row:1/3;width:2.7em;height:2.7em;border-radius:.25em}
+.campus-bars b{color:#fff6e4;line-height:1.25}
+.campus-bars span{grid-column:2;color:#a9b6ad;font-size:.85em}
+.campus-bars i{grid-column:3;grid-row:1/3;display:block;width:100%;justify-self:stretch;height:1.15em;border-radius:.12em;background:linear-gradient(90deg,var(--hue) calc(var(--share)*100%),#ffffff14 0)}
+.campus-bars em{grid-column:4;grid-row:1/3;font:700 1.12em var(--head),'Noto Sans Bengali';color:#fff6e4;text-align:right}
+.campus-bars small{display:block;font-size:.76em;font-weight:500;color:#a9b6ad}
+.campus-bars li:first-child b,.campus-bars li:first-child em{color:var(--sea)}
+/* One sheet, six numbers, six circles. */
+.sheet.ballot{width:min(94vw,33rem)}
+.ballot .out-list{grid-template-columns:1fr}
+.out-list.paper{background:#f5f1e2;padding:.5em;border-radius:.2em;gap:0;margin-bottom:.9em;box-shadow:0 .6em 1.8em #0008}
+.out-list.paper button{grid-template-columns:2em 1fr 2.3em;grid-template-rows:auto auto;column-gap:.6em;row-gap:0;background:none;border:0;border-bottom:1px solid #2b34302e;border-radius:0;padding:.62em .55em;min-height:3.5em;align-items:center}
+.out-list.paper button:last-child{border-bottom:0}
+.out-list.paper button:hover,.out-list.paper button:focus-visible{background:#e9e1c6}
+.out-list.paper b{grid-row:1/3;font-size:1.35em;color:#26302c}
+.out-list.paper button strong{color:#1f2925;font:700 1.16em 'Noto Sans Bengali Variable','Noto Sans Bengali','DM Sans Variable',sans-serif}
+.out-list.paper button span{grid-column:2;color:#5f6a63;font-size:.86em}
+.out-list.paper i{grid-column:3;grid-row:1/3;width:1.75em;height:1.75em;border:2px solid #26302c;border-radius:50%;justify-self:end}
+.out-list.paper [aria-pressed=true] i{background:radial-gradient(circle at 46% 48%,#1c2430 58%,#1c243000 64%)}
+@media (max-width:760px){
+  .out-list.faces{grid-template-columns:1fr 1fr}
+  .campus-bars li{grid-template-columns:2.4em 1fr 5.6em}
+  .campus-bars i{grid-column:2/4;grid-row:3;height:.55em;margin-top:.3em}
+  .campus-bars em{grid-column:3}
+  .campus-bars img{width:2.4em;height:2.4em}
+}
+@media (max-width:560px){
+  .out-list.faces{grid-template-columns:1fr}
+  .campus-print{grid-template-columns:1fr;gap:1em}
+  .campus-print>img{width:min(58vw,13rem);margin:0 auto}
+}
+@media (max-height:520px){
+  .out-list.paper button{padding:.32em .55em;min-height:2.75em}
+  .campus h2{font-size:1.6rem}
+}

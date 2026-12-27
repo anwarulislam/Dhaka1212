@@ -1,12 +1,14 @@
 // The university's public life between Shahbag and Nilkhet. The three
 // separate plots share the campus scale, but each has its own street exit.
 // Original student art, displays and food stalls for the fictional city.
+import {madhur} from './madhur-hall.js'
+import {place as canteen} from './madhur-plan.js'
 const pi=Math.PI,sides=[-1,1],milk=0xf4ebd5,clay=0xaa533a,red=0x983721,wood=0x794b33,
   amber=0xf0ad31,green=0x145e4e,iron=0x384449,slate=0x294b52,ink=0x201e21,
   stone=0xc7b7a2,grass=0x718949,orange=0xd66d32,blue=0x286779
 export const publicSites=[
   {id:'charukala',name:'DU Charukala',bn:'চারুকলা অনুষদ',x:-522,z:2700,w:94,d:92,yaw:pi/2,spawn:[0,44],meet:[2.7,41],build:charukala},
-  {id:'modhu',name:'Modhur Canteen',bn:'মধুর ক্যান্টিন',x:-652,z:2813,w:42,d:32,yaw:0,spawn:[0,14],meet:[-2.6,12],build:modhu},
+  {id:'modhu',name:'Modhur Canteen',bn:'মধুর ক্যান্টিন',...canteen,build:modhu},
   {id:'hakim',name:'Hakim Chattar',bn:'হাকিম চত্বর',x:-506,z:3000,w:48,d:38,yaw:0,spawn:[0,17],meet:[2.4,15],build:hakim}
 ]
 
@@ -246,71 +248,8 @@ function tea(b,x,z){
     b.person(-.56,-1.28,.19)
   })
 }
-function modhu(b){
-  b.room(0,0,-3.55,29,4.67,17,4,.83)
-  b.box(0,-.064,0,41.89,.083,31.93,0x908270,'stone')
-  path(b,0,10,5,11)
-  b.box(0,.039,-3.47,29.84,.039,17.23,0xb99a7c,'tile')
-  b.solid(0,0,-11.99,29.78,4.55,.25,clay,'brick')
-  for(const s of sides){
-    b.solid(s*14.76,0,-3.47,.26,4.55,17.24,clay,'brick')
-    b.solid(s*8.54,0,4.98,12.41,1.19,.31,red,'brick')
-    b.box(s*8.54,1.17,4.98,12.62,.116,.53,milk)
-    b.box(s*8.54,3.4,4.98,12.61,1.16,.34,clay,'brick')
-    for(let i=0;i<4;i++){
-      const x=s*(2.54+i*3.99)
-      b.solid(x,0,5,.45,4.45,.57,clay,'brick')
-      for(const y of [.33,1.27,3.2,4.25])b.box(x,y,5,.52,.137,.69,stone)
-      if(i<3)for(let j=0;j<8;j++)b.cyl(x+s*(.53+.43*j),1.22,5,.026,2.23,iron,.026,8,'metal')
-      b.box(x,.79,-11.74,2.52,2.71,.19,slate,'glass')
-      for(let j=-1;j<=1;j++)b.box(x+j*.65,.79,-11.6,.059,2.71,.11,wood,'wood')
-      b.box(x,2.59,-11.56,2.64,.081,.11,wood,'wood')
-      b.box(x,3.51,-11.55,3,.14,.62,milk)
-      b.beam(x,4.33,-12.74,x,6.86,-3.46,.12,wood)
-      b.beam(x,4.33,5.82,x,6.86,-3.46,.12,wood)
-      b.beam(x,4.33,5.82,x,4.33,-12.74,.11,wood)
-    }
-    // Ridge and deep overhang, corrugated iron panels on visible timber trusses.
-    const edge=-3.46+s*9.58
-    quad(b,[-15.84,4.24,edge],[15.84,4.24,edge],[15.84,6.93,-3.46],[-15.84,6.93,-3.46],0x6a7476)
-    for(let i=-25;i<=25;i++)b.beam(i*.612,4.24,edge,i*.612,6.93,-3.46,.041,0x838982)
-    b.tri([s*14.76,4.43,-11.98],[s*14.76,4.43,5.04],[s*14.76,6.86,-3.46],clay)
-    b.box(0,4.07,edge,31.77,.28,.17,red)
-    for(let i=0;i<3;i++)for(let j=0;j<3;j++){
-      const x=s*(4.13+i*4.14),z=2.13-j*4.34
-      b.solid(x,.762,z,2.82,.108,1.23,wood,'wood')
-      for(const d of sides){
-        b.solid(x,.436,z+d*1.01,2.73,.106,.39,0x634335,'wood')
-        b.box(x+d*1.05,0,z,.123,.778,1.12,wood,'wood')
-        for(const v of sides)b.box(x+d*1.05,0,z+v*1.01,.129,.449,.31,wood,'wood')
-        cup(b,x+d*.83,.871,z+.264*d,i+j)
-      }
-      b.box(x-.16,.871,z,.603,.056,.46,milk,'plain',i*.63)
-      for(let k=0;k<4;k++)b.box(x-.21,.93,z-.159+k*.072,.368,.003,.028,iron)
-      b.box(x,4.19,z,2.05,.092,.18,0xfbe9b6,'light')
-    }
-    for(let j=1;j<3;j++){
-      const x=s*(2.72+j*4.31)
-      b.box(x,3.47,5.19,2.31,.81,.09,milk)
-      b.sign(x,3.5,5.27,2.2,.71,['সাংস্কৃতিক সন্ধ্যা','কবিতা পাঠ','বইমেলা'][j],j%2?slate:milk,j%2?milk:red)
-    }
-    b.tree(s*15.8,10.97,12.26)
-    b.tree(s*18.76,-1.18,9.55)
-    bench(b,s*7.69,8.85)
-    b.person(s*6.07,9.65,.52*s)
-    b.person(s*10.76,-4.42,2.74*s)
-  }
-  b.box(0,3.03,5.67,6.78,.99,.21,0x7c332c)
-  b.sign(0,3.1,5.81,6.63,.87,'মধুর ক্যান্টিন',0x7c332c,milk)
-  b.sign(0,2.62,5.81,5.36,.49,'ঢাকা বিশ্ববিদ্যালয়',milk,red)
-  tea(b,0,-6.98)
-  b.sign(0,.39,-6.38,3.8,.49,'চা  •  সিঙ্গারা  •  মিষ্টি',green,milk)
-  b.box(0,2.14,-11.31,6.22,1.22,.21,wood,'wood')
-  b.sign(0,2.22,-11.18,6.02,1.04,'মধুর ক্যান্টিন  •  ঢাকা বিশ্ববিদ্যালয়',milk,red)
-  b.person(1.63,-4.11,2.93)
-  b.person(-5.95,-1.61,.1)
-  b.person(8.69,4.09,2.29)
-}
+// The hall at its mapped place, see madhur-plan.js and madhur-hall.js.
+function modhu(b){madhur(b)}
 function hakim(b){
   b.box(0,-.064,0,47.83,.086,37.94,grass,'grass')
   path(b,0,3,4.23,31.48)
