@@ -667,7 +667,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     else walkDistance+=Math.hypot(g.pos.x-x,g.pos.z-z)
     body.yaw=g.yaw
     if(driven&&g.immunity<=0){
-      for(const c of [...traffic.parked,...traffic.lake,...traffic.drivers,...(metro?traffic.cops:[])]){
+      for(const c of [...traffic.parked,...traffic.lake,...traffic.drivers,...(metro?traffic.cops:[]),...traffic.guests||[]]){
         if(!c.rig.visible||Math.abs(g.pos.y-c.pos.y)>2.2||!overlap(body,c))continue
         const approaching=(g.pos.x-x)*(c.pos.x-x)+(g.pos.z-z)*(c.pos.z-z)
         if(approaching<0||fast<.35)continue

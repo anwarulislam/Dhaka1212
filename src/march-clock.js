@@ -49,7 +49,7 @@ export const cycleDay=(ordinal,living)=>(((ordinal-(living?.base||0))%cycle)+cyc
 export function calledOff(clock){
   if(clock.boishakh)return 'boishakh'
   if(clock.eid||clock.adha)return 'eid'
-  if(clock.hartal||hartalOn(clock.ordinal,clock))return 'hartal'
+  if(clock.hartal||!clock.fixed&&hartalOn(clock.ordinal,clock))return 'hartal'
   if(fairOpens(clock.ordinal))return 'fair'
   return null
 }
@@ -90,11 +90,11 @@ export function nextMarch(clock,living,horizon=60){
   for(let k=0;k<=horizon;k++){
     const ordinal=clock.ordinal+k
     if(!days.includes(cycleDay(ordinal,living)))continue
-    const day=k?{...schedule(ordinal*86400000),ordinal}:clock
+    const f=clock.fixed,day=k?{...schedule(ordinal*86400000),ordinal,...f&&{fixed:f,ramadan:f==='Ramadan',eid:f==='Eid',adha:f==='Eid-ul-Adha',boishakh:f==='Boishakh',hartal:f==='Hartal'}}:clock
     const why=calledOff(day)||(living?.march?.off?.day===ordinal?'stopped':null)
     if(why){skipped.push({ordinal,why});continue}
     const start=opens(day)
-    if(!k&&clock.minute>=start+length)continue
+    if(!k&&clock.minute>=start+times.ends/2)continue
     return {ordinal,in:k,start,sets:start+times.sets/2,end:start+length,label:day.label,skipped}
   }
   return {ordinal:null,skipped}

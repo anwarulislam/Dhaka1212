@@ -62,16 +62,95 @@ export function nextBus(minute){
 // How many are waiting: they gather for three quarters of an hour.
 export const gathered=(t,most)=>t>=-4?0:t>-22?Math.ceil(most*(-4-t)/18):t<-96?0:Math.ceil(most*min(1,(t+96)/50))
 
+// The path as far as the pole and some way on, in steps of a bus wheel.
+const strip=[]
+for(let l=0;l<=halt+16;l+=1.5)strip.push(pointAt(l,[]))
+
 export function createLateBus(g,scene,site){
   let bus=null,streets=null,claimed=false,shown=false
-  const s={},a=[0,0],b=[0,0]
+  // Seconds behind the timetable: somebody stood in the way. `off` is the
+  // departure that did not take place because a car stands at the pole.
+  let own=null,last=null,off=null,horn=-9,due=false
+  const s={},a=[0,0],b=[0,0],body={rig:null,pos:null,yaw:0,w:2.5,l:11,speed:0,type:'bus'}
+  // The cars the player may have left there. All other traffic knows the bus.
+  function* standing(){
+    if(g.type!=='foot'&&g.body?.pos)yield g.body
+    for(const c of g.traffic?.parked||[])if(c.rig?.visible!==false)yield c
+  }
+  const onPath=c=>strip.some(q=>{
+    const p=site.world(q),dx=p.x-c.pos.x,dz=p.z-c.pos.z,k=cos(c.yaw),n=sin(c.yaw)
+    return Math.abs(dx*k-dz*n)<c.w*.5+1.35&&Math.abs(dx*n+dz*k)<c.l*.5+1.35
+  })
+  // Is somebody within reach of the bumper? The driver looks along the way the
+  // bus will take, and further when it goes fast.
+  function inWay(l,speed){
+    const reach=6.4+max(1.6,min(9,speed*speed/5))
+    for(let k=5.6;k<=reach;k+=1.1){
+      const p=site.world(pointAt(l+k,b))
+      if(g.type==='foot'&&Math.abs(g.pos.y)<1&&hypot(p.x-g.pos.x,p.z-g.pos.z)<1.75)return true
+      for(const c of standing()){
+        const dx=p.x-c.pos.x,dz=p.z-c.pos.z
+        if(Math.abs(dx)+Math.abs(dz)>9)continue
+        const m=cos(c.yaw),n=sin(c.yaw)
+        if(Math.abs(dx*m-dz*n)<c.w*.5+1.35&&Math.abs(dx*n+dz*m)<c.l*.5+.4)return true
+      }
+    }
+    return false
+  }
+  // Play seconds of the bus itself. It keeps to the timetable, waits for
+  // whoever is in front of it, and then runs late to the end of its way.
+  function timeOf(t,dt){
+    // A jump of the clock starts afresh. That the timetable goes on to the next
+    // departure is none: a late bus finishes its way first.
+    const goesOn=last>gone-1&&(t==null||t<comes)
+    if(!goesOn&&(t==null||last===null||Math.abs(t-last)>dt*1.5+3))own=null
+    if(!goesOn||own===null)last=t
+    if(own===null){
+      if(t==null||!busAt(t,s).shown){if(t==null||t<comes-1)off=null;return null}
+      if(off!==null)return null
+      const car=[...standing()].find(onPath)
+      if(car&&t<shuts){
+        off=t
+        if(hypot(car.pos.x-g.pos.x,car.pos.z-g.pos.z)<90)g.alert?.('A car stands at the stop of the night bus  ·  It drove on without stopping',5)
+        return null
+      }
+      own=t
+    }
+    else if(busAt(own,s).speed>.05||own>-.4&&own<.4){
+      if(inWay(s.at,s.speed)){
+        if(g.time-horn>7){horn=g.time;g.alert?.('The bus waits for you  ·  Step aside',2.4)}
+        return own
+      }
+      own+=dt
+    }
+    else own+=dt
+    if(own<comes||own>=gone){own=null;off=t;return null}
+    return own
+  }
+  function guest(on){
+    const list=g.traffic&&(g.traffic.guests??=[]),i=list?list.indexOf(body):-1
+    if(on&&list&&i<0)list.push(body)
+    else if(!on&&i>=0)list.splice(i,1)
+  }
   const road=()=>g.city?.reservations
   function reserve(){
     if(claimed||!road()?.source)return
     claimed=true
     streets=edges.map(id=>g.city.segments.find(e=>e.id===id)).filter(Boolean)
+    // Where nobody parks from an hour before: [street, from, to, side].
+    const kerbs=[]
+    for(const e of streets){
+      let f=Infinity,q=-Infinity,side=0
+      for(let l=halt-30;l<halt+10;l+=2){
+        const p=site.world(pointAt(l,b)),u=p.x-e.start.x,v=p.z-e.start.z,k=(u*e.dx+v*e.dz)/e.length,w=(u*e.dz-v*e.dx)/e.length
+        if(k<0||k>e.length||Math.abs(w)>e.width*.5)continue
+        f=min(f,k);q=max(q,k);side=w
+      }
+      if(q>f)kerbs.push([e,f-3,q+3,side])
+    }
     // Drivers go round the bus while it stands and while it moves.
     road().source('late-bus',()=>{
+      if(due)for(const [e,f,q,side] of kerbs)road().claim('late-bus',e,side-1.8,side+1.8,f,q,0,'kerb')
       if(!shown||!bus)return
       const {x,z}=bus.position
       for(const e of streets){
@@ -85,13 +164,16 @@ export function createLateBus(g,scene,site){
   function release(){
     if(claimed){road()?.source('late-bus',null);claimed=false}
     if(bus){bus.removeFromParent();bus=null}
-    shown=false
+    guest(false);shown=due=false;own=last=off=null
   }
   return {
     // `t` as in nextBus, or null when there is no bus tonight.
-    update(t){
+    update(t,dt=0){
+      due=t!=null&&t>-120
+      if(due)reserve()
+      t=timeOf(t,dt)
       const on=t!=null&&busAt(t,s).shown
-      if(!on){if(shown){shown=false;bus.visible=false}return}
+      if(!on){if(shown){shown=false;bus.visible=false;guest(false)}return}
       if(!bus){
         if(!prepareVehicle('bus',false))return
         bus=createVehicle('bus',0x9c2b24,true);bus.name='Late campus bus'
@@ -99,10 +181,11 @@ export function createLateBus(g,scene,site){
         bus.userData.setBusService?.({id:'campus',name:'Night Bus',bn:'রাতের বাস',from:'TSC',fromBn:'টিএসসি',to:'Mirpur 10',toBn:calls[3],via:'Nilkhet · Asad Gate · Shyamoli',viaBn:calls.slice(0,3).join(' · '),paint:0x9c2b24})
         scene.add(bus)
       }
-      reserve();shown=bus.visible=true
+      shown=bus.visible=true
       pointAt(s.at,a);pointAt(s.at+.6,b)
       const p=site.world(a),q=site.world(b)
       bus.position.set(p.x,.034,p.z);bus.rotation.y=atan2(p.x-q.x,p.z-q.z)
+      body.rig=bus;body.pos=bus.position;body.yaw=bus.rotation.y;body.speed=s.speed;guest(true)
       bus.userData.setBusDoors?.(s.open);bus.userData.animate?.(s.speed,g.time,t<=0,0,0)
     },
     // Nobody walks through eleven metres of steel.
@@ -111,6 +194,7 @@ export function createLateBus(g,scene,site){
       const dx=x-bus.position.x,dz=z-bus.position.z,c=cos(bus.rotation.y),n=sin(bus.rotation.y)
       return Math.abs(dx*c-dz*n)<1.5&&Math.abs(dx*n+dz*c)<5.55
     },
-    get shown(){return shown},get state(){return s},get body(){return bus},release
+    // Play seconds round its departure, as the people at the pole see it.
+    get time(){return own},get shown(){return shown},get state(){return s},get body(){return bus},release
   }
 }

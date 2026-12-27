@@ -43,10 +43,12 @@ export function rest(ordinal,festival='Calendar'){
 
 // The two days of cycle n, counted from the first day of the campus cycle.
 const plans=new Map()
+let held=null
+export const hold=h=>{held=h||null}
 export function planOf(n,base,festival='Calendar'){
-  const key=n+'/'+base+'/'+festival
+  const own=held?.n===n&&festival==='Calendar'?held.start:null,key=n+'/'+base+'/'+festival+'/'+own
   if(!plans.has(key)){
-    const from=base+n*length,start=starts.find(k=>!rest(from+k,festival)&&!rest(from+k+1,festival))
+    const from=base+n*length,start=own??starts.find(k=>!rest(from+k,festival)&&!rest(from+k+1,festival))
     if(plans.size>200)plans.clear()
     plans.set(key,{n,from,start:start??null,why:rest(from+starts[0],festival)||rest(from+starts[0]+1,festival),
       first:start==null?null:from+start,vote:start==null?null:from+start+1})

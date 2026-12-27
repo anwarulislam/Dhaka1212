@@ -207,7 +207,7 @@ export function createTroupe(g,site,root){
     if(talk||p.speaking>.03)u.talk?.(talk*(.35+.3*sin(time*17)*sin(time*7.3)),time)
   }
   function update(dt,time,voice){
-    if((build-=dt)<=0&&waiting.length){build=.09;const [w,at]=waiting.shift();if(!people.has(w.id))enter(w,at)}
+    if((build-=dt)<=0&&waiting.length){build=.09;const [w,at]=waiting.shift();if(!people.has(w.id)){enter(w,at);if(people.get(w.id)?.path)build=.6}}
     const line=voice?.speaking
     for(const p of people.values()){
       const talk=line&&line.by===p.name&&line.site===id?1:0

@@ -543,7 +543,7 @@ test('the news of a result is saved and told once',()=>{
   v.until(plan.vote,1100).stand('ducsu',18.4,12).pass(1)
   const first=v.g.ledger.living.enacted
   assert.equal(first.id,v.e.effect.id);assert.deepEqual(v.g.posts,[],'nothing old is news')
-  v.until(plan.vote,1201).pass(2);assert.equal(v.g.posts.length,1);assert.match(v.g.posts[0],/fictional/);assert.deepEqual(v.g.ledger.living.enacted,{id:resultOf(0).proposal,day:plan.vote})
+  v.until(plan.vote,1201).pass(2);assert.equal(v.g.posts.length,1);assert.match(v.g.posts[0],/fictional/);assert.deepEqual(v.g.ledger.living.enacted,{id:resultOf(0).proposal,day:plan.vote,n:0})
   v.pass(3);assert.equal(v.g.posts.length,1)
   const again=visitor({living:v.g.ledger.living});again.until(plan.vote,1230).stand('ducsu',18.4,12).pass(1);assert.deepEqual(again.g.posts,[])
   // The journal row says what this is.

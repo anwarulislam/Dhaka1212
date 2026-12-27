@@ -36,7 +36,7 @@ export function createMarch(g,scene,cam){
   road.show=dt=>{if(road.near&&g.clock)show.plan();figures.update(dt);show.update(dt)}
   const book=()=>g.ledger?.living?.march
   const going=()=>state.phase==='walking'||state.phase==='address'||state.phase==='gathering'&&state.t>stepsOut
-  const able=()=>road.near&&g.type==='foot'&&!g.seat&&!g.knockedOut&&!g.takeover?.busy&&!g.shops?.inside
+  const able=()=>road.near&&g.type==='foot'&&!g.seat&&!g.knockedOut&&!g.traffic?.patrol?.detained&&!g.takeover?.busy&&!g.shops?.inside
   const left=()=>round(max(0,stops.end-state.distance)/10)*10
 
   // ---- Walking along -----------------------------------------------------
@@ -78,7 +78,7 @@ export function createMarch(g,scene,cam){
     if(state.t>times.ends+guest.delay+.8||state.phase==='dispersing'||state.phase==='none'){part(state.stopped<Infinity?()=>'The march has broken up':arrived);return}
     const p=g.pos,x0=p.x,z0=p.z,to=visitor.position,d=hypot(to.x-p.x,to.z-p.z)
     // Moved by something else, such as fast travel.
-    if(d>60){part();return}
+    if(d>60||mate.x!==undefined&&hypot(p.x-mate.x,p.z-mate.z)>3){part();return}
     if(d<.3)road.settled=true
     let yaw=visitor.yaw
     if(road.settled){
@@ -98,7 +98,7 @@ export function createMarch(g,scene,cam){
     }
     const moved=hypot(p.x-x0,p.z-z0),v=dt>0?moved/dt:0
     p.y+=(road.ground(p.x,p.z)-p.y)*(1-exp(-dt*12))
-    mate.moved+=moved
+    mate.moved+=moved;mate.x=p.x;mate.z=p.z
     if(road.settled)mate.walked+=moved
     g.yaw+=turn(g.yaw,yaw)*(1-exp(-dt*7))
     // Whoever joins was looking at the people. The picture comes round once to
@@ -134,7 +134,7 @@ export function createMarch(g,scene,cam){
     const most=gap<=.12?0:sqrt(2*5.5*(gap-.12))
     if(abs(g.speed)<=most)return
     g.speed=way*most
-    if(g.time-warned>25&&gap<9){warned=g.time;g.alert?.('A student march  ·  Pass slowly on the right')}
+    if(g.time-warned>25&&gap<9&&!g.alap?.riding){warned=g.time;g.alert?.('A student march  ·  Pass slowly on the right')}
   }
 
   // ---- Going there -------------------------------------------------------
@@ -186,7 +186,7 @@ export function createMarch(g,scene,cam){
     prompt(){
       if(mate)return ['E','Leave the march']
       if(able()&&show.giver())return ['E','Take a handbill']
-      if(close<4.4&&going()&&state.t<times.ends-12&&able())return ['E','Walk along  ·  মিছিলের সঙ্গে হাঁটুন']
+      if(close<4.4&&going()&&state.t<times.ends-12&&able()&&!g.heat)return ['E','Walk along  ·  মিছিলের সঙ্গে হাঁটুন']
     },
     interact(){
       if(mate)part(m=>m>20?'You walked '+m+' m with the march':'You step aside')

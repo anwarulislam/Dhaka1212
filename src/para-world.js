@@ -1,6 +1,8 @@
 import {demandAt} from './line-demand.js'
 import {scheduler} from './para-scheduler.js'
 import {laneOffset} from './transit-traffic.js'
+import {carriageways} from './dhaka-junctions.js'
+import {passing} from './dhaka-traffic.js'
 import {createWalker} from './streetlife.js'
 import {seatedFare} from './vehicles.js'
 import {releaseSeat} from './ride-pose.js'
@@ -106,7 +108,7 @@ export function createPara(g,scene){
       g.body.obj.userData.setBusService?.(route.board)
       g.body.obj.userData.setBusDoors?.(true);g.playLine?.('conductor',0)
     }
-    ride={...route,points,car:g.body,index:1,speed:bus?11:fares[type][2],wait:0,depart:g.time+(bus?2:0)}
+    ride={...route,points,car:g.body,index:1,shift:0,speed:bus?11:fares[type][2],wait:0,depart:g.time+(bus?2:0)}
     const start=points[0]
     g.pos.set(start.x,0,start.z);g.body.pos.copy(g.pos)
     g.camYaw=g.yaw=g.body.yaw=g.body.rig.rotation.y=yawTo(start,points[1])
@@ -114,6 +116,27 @@ export function createPara(g,scene){
     remember(g.ledger.log,'−৳'+n+' · '+type+' to '+route.name)
     flag(route.points.at(-1),route.name)
     g.clearKeys();g.saveWallet()
+  }
+  // Part of the street may belong to people who walk there for a while, see
+  // road-reservations.js. The driver goes round them on the free side under
+  // the same rules as all other traffic, and no faster. How far to the left of
+  // the usual line, and how fast, or nothing if the way is free or too narrow.
+  let oneWay
+  const around={shift:0,limit:0,gap:0}
+  function aside(car,dx,dz){
+    const road=g.city.reservations
+    if(road?.size)for(const k of [0,7,14,22,30]){
+      const e=road.near(g.pos.x+dx*k,g.pos.z+dz*k,3.5)
+      if(!e)continue
+      const {edge}=e,half=car.w*.5,base=laneOffset(car,edge),{lo,hi}=road.room(edge,edge.dx*dx+edge.dz*dz>0?1:-1)
+      // Clear of the people, and of a bus that waits behind them in its lane.
+      const line=Math.min(base,hi-half-.8,.6-half)
+      // The strip beside the median is left to the metro piers.
+      if(!(oneWay??=carriageways(g.city))(edge)||line<Math.max(lo+half,half+3.4-edge.width*.5))return null
+      around.shift=line-base;around.gap=k-car.l*.5;around.limit=Math.sqrt(passing**2+2.4*Math.max(0,k-6))
+      return around
+    }
+    return null
   }
   function cruise(dt){
     const a=ride,car=a.car
@@ -139,12 +162,27 @@ export function createPara(g,scene){
       if(along<=0||along>19||Math.abs(cross)>car.w*.5+.43)continue
       targetSpeed=Math.min(targetSpeed,Math.max(0,(along-car.l*.5-1.6)*1.48))
     }
+    const pass=a.board?null:aside(car,dx,dz),want=pass?pass.shift:0
+    if(pass){
+      targetSpeed=Math.min(targetSpeed,pass.limit)
+      // Roll while pulling out: nothing moves sideways on the spot.
+      if(Math.abs(want-a.shift)>.1&&pass.gap>1)targetSpeed=Math.max(targetSpeed,1.3)
+    }
+    a.shift+=Math.max(-1,Math.min(1,(want-a.shift)/(dt||1)/1.15))*1.15*dt*Math.min(1,g.speed/1.2)
+    if(!want&&Math.abs(a.shift)<.03)a.shift=0
     a.wait=targetSpeed<.4?a.wait+dt:0
     if(a.wait>5)targetSpeed=1
     g.speed+=(targetSpeed-g.speed)*(1-Math.exp(-dt*3))
     let step=dt*g.speed
     while(ride){
-      const p=a.points[a.index],n=distance(p,g.pos)
+      let p=a.points[a.index]
+      if(a.shift){
+        // A few metres ahead on a line beside the usual one.
+        const from=a.points[a.index-1],l=distance(from,p)||1,u=(p.x-from.x)/l,v=(p.z-from.z)/l
+        const s=Math.min(l,Math.max(0,(g.pos.x-from.x)*u+(g.pos.z-from.z)*v)+7)
+        p={x:from.x+u*s+v*a.shift,z:from.z+v*s-u*a.shift,short:s<l}
+      }
+      const n=distance(p,g.pos)
       if(n>.001){
         const angle=yawTo(g.pos,p)-g.yaw
         g.yaw+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-dt*9))
@@ -153,7 +191,7 @@ export function createPara(g,scene){
         car.pos.copy(g.pos);car.rig.rotation.y=car.yaw=g.yaw
         car.obj.userData.animate(g.speed,g.time,false,0,0)
       }
-      if(step<n)break
+      if(step<n||p.short)break
       step-=n
       if(++a.index===a.points.length){stopRide();g.banner('পৌঁছে গেছি',a.name,3);break}
       if(p.bay){

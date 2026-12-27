@@ -62,7 +62,7 @@ export function makeCalendar(epoch=Date.now()){
     const bookFair=festival==='Book Fair'||festival==='Calendar'&&forecast.bookFair
     const hartal=festival==='Hartal'||festival==='Calendar'&&!eid&&!ramadan&&!boishakh&&roll(ord,8335)<.08&&hour>=8&&hour<15
     const victory=festival==='Cricket'||festival==='Calendar'&&roll(ord,497)<.135&&hour>=18&&hour<22
-    return {ordinal:ord,boishakh,adha,bookFair,hartal,victory,minute,hour,rain,night:dark>.5,dark,clear:dusk,blackout,eid:eid||adha,ramadan,wet,roadFilm,friday:forecast.friday,
+    return {ordinal:ord,fixed:festival==='Calendar'?null:festival,boishakh,adha,bookFair,hartal,victory,minute,hour,rain,night:dark>.5,dark,clear:dusk,blackout,eid:eid||adha,ramadan,wet,roadFilm,friday:forecast.friday,
       stamp,season:forecast.season,label:forecast.label,sunset:forecast.sunset,festival:boishakh?'Boishakh':adha?'Eid-ul-Adha':eid?'Eid':ramadan?'Ramadan':hartal?'Hartal':victory?'Cricket':bookFair?'Book Fair':''}
   }
   // Resume at the saved time of day. The date only moves when the save falls

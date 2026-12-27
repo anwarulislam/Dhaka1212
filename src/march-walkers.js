@@ -58,6 +58,7 @@ export function createWalkers(route){
   // go together: the way of the one who is beside it first, or the shorter way
   // when it stops right in front of their feet. `now` is where p really is.
   function leftOf(p,u,now,t){
+    if(t.hi>reach.hi-.1)return false
     if(u>t.u0-.15)return now>(t.lo+t.hi)*.5
     const mate=p.i<2?list[1-p.i]:null
     if(mate?.line){

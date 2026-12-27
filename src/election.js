@@ -21,7 +21,7 @@ import {createTable} from './madhur-table.js'
 import {createLineVoice} from './living-voice.js'
 import {createPlayer} from './programme-player.js'
 import {createStreetSound} from './living-sound.js'
-import {choiceIn,effectAt,eventOn,resultOf,stateAt,tallyAt,times,upcoming} from './election-cycle.js'
+import {hold,choiceIn,effectAt,eventOn,resultOf,stateAt,tallyAt,times,upcoming} from './election-cycle.js'
 import {canteenOpen,live,playing,roster,zoneAt} from './election-roster.js'
 import {ceremonyOf,forget,forumOf,moodAt,visitAt} from './election-forum.js'
 import {atBooth,atBox,atDesk,frames,polls,standing,waiting} from './election-places.js'
@@ -67,14 +67,16 @@ export function createElection(g,scene,cam){
   // The promise that is at work today. It changes only with the result, so
   // it is worked out when the day, the hour of the result or a ballot changes.
   function effectNow(){
-    const {ordinal,minute}=g.clock,votes=book()?.votes,k=ordinal+(minute>=times.result?'b/':'a/')+base()+'/'+festival()+'/'+Object.keys(votes||{}).length
+    hold(book()?.held);const {ordinal,minute}=g.clock,votes=book()?.votes,k=ordinal+(minute>=times.result?'b/':'a/')+base()+'/'+festival()+'/'+Object.keys(votes||{}).length
     if(memo.key!==k){
-      const e=effectAt(g.clock,base(),votes,festival()),r=resultOf(e.n,choiceIn(votes,e.n))
+      const old=book()?.enacted;let e=effectAt(g.clock,base(),votes,festival())
+      if(old?.n!=null&&old.day<=ordinal&&e.since<=old.day)e={id:old.id,since:old.day,n:old.n}
+      const r=resultOf(e.n,choiceIn(votes,e.n))
       memo={key:k,effect:{id:e.id,since:e.since},last:{...r,day:e.since}}
       const b=book()
       if(b&&(b.enacted?.id!==e.id||b.enacted?.day!==e.since)){
         const fresh=b.enacted&&ordinal===e.since
-        b.enacted={id:e.id,day:e.since};save()
+        b.enacted={id:e.id,day:e.since,n:e.n};save()
         if(fresh)g.post?.('Campus (a fictional election) • '+r.winner.en+' is elected. '+proposals[e.id].see[1]+'.')
       }
     }
@@ -84,6 +86,7 @@ export function createElection(g,scene,cam){
   function read(){
     const {clock}=g,{effect,last}=effectNow(),few=g.settings.quality==='Performance'
     stateAt(clock,base(),festival(),s)
+    if(s.k>=0&&book()&&book().held?.n!==s.n){book().held={n:s.n,start:s.plan.start};save()}
     s.clock=clock;s.minute=clock.minute;s.few=few;s.dark=clock.dark;s.time=g.time
     s.effect=effect.id;s.effectOf=last.n;s.last=last;s.winner=last.winner;s.since=clock.ordinal-effect.since
     s.choice=choiceIn(book()?.votes,s.n)
@@ -203,7 +206,7 @@ export function createElection(g,scene,cam){
     put('library','readers',readers,night&&!clock.blackout?(m<120?1-.7*ramp(m,30,118):ramp(m,1070,1140))*(few?14:42):0,{posture:'reads',ways:()=>[[1.2,16],[.6,6.8],[0,2.6]]})
     put('library','steps',outside,night?few?2:6:0)
     const next=s.effect==='buses'?nextBus(m):null
-    put('tsc','bus',crowds.bus,next?gathered(next.t,few?5:13):0,{posture:'waits',ways:()=>[[-2,31.4],[-11.4,31.2]],out:()=>[door],level:pavementAt})
+    put('tsc','bus',crowds.bus,next||bus?.time!=null?gathered(bus?.time??next.t,few?5:13):0,{posture:'waits',ways:()=>[[-2,31.4],[-11.4,31.2]],out:()=>[door],level:pavementAt})
     // The queues walk by themselves.
     for(const [id,a] of awake){
       const p=polls[id],open=phase==='poll'&&!!p
@@ -419,6 +422,7 @@ export function createElection(g,scene,cam){
       if(awake.size)refresh(jump)
     }
     // Nobody near: what was put up is taken down with the last place.
+    if(!awake.size&&ballot.giveBack())g.alert('You left your paper at the desk  ·  You can come back for it',3.4)
     if(!awake.size){if(props.made.size)props.update(dt,g.time,site,states,true);return}
     s.clock=clock;s.minute=clock.minute;s.time=g.time;s.t=(clock.minute-s.from)*2
     if(seat&&(!seated()||g.heat>0||g.knockedOut||s.k!==0||s.minute>1064))rise()
@@ -440,7 +444,7 @@ export function createElection(g,scene,cam){
     }
     rally(dt)
     crowd?.update(dt,g.time)
-    if(bus&&near.tsc!==undefined&&(s.effect==='buses'||bus.shown))bus.update(s.effect==='buses'?nextBus(s.minute)?.t:null)
+    if(bus&&near.tsc!==undefined&&(s.effect==='buses'||bus.shown))bus.update(s.effect==='buses'?nextBus(s.minute)?.t:null,dt)
     table.update(dt,s.effect)
     speech.update(dt,s,near)
     stage.level=near.ducsu!==undefined&&(s.phase==='forum'||s.phase==='result')?.01:0;player.place(stage)
@@ -458,7 +462,7 @@ export function createElection(g,scene,cam){
     }
     if(ballot.paper){
       const {place}=ballot.paper,q=sites[place],p=polls[place],w=q.world([p.desk.u,p.desk.v])
-      if(s.phase!=='poll'||hypot(w.x-g.pos.x,w.z-g.pos.z)>leash){ballot.giveBack();g.alert(s.phase==='poll'?'You left your paper at the desk  ·  You can come back for it':'The boxes are sealed  ·  Your paper stays blank',3.4)}
+      if(s.phase!=='poll'||ballot.paper.n!==s.n||hypot(w.x-g.pos.x,w.z-g.pos.z)>leash){ballot.giveBack();g.alert(s.phase==='poll'?'You left your paper at the desk  ·  You can come back for it':'The boxes are sealed  ·  Your paper stays blank',3.4)}
     }
     react()
   }

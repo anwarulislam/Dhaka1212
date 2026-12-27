@@ -44,7 +44,7 @@ export const depth={front:1.95,back:max(...slots.map(s=>s.lag)),walking:max(...s
 // in small circles between the gate and the kerb. [u, side, people]
 // The way from the gate, u 7 to 8.5, stays open, and so do the mouths of the
 // two streets on either side.
-const circles=[[14.3,11.5,4],[12.3,8.7,5],[8.3,8.8,5],[11.2,12.6,4],[4.8,8.9,4],[4.2,12.3,5],[1.8,10.2,4],[.9,14.2,5]]
+const circles=[[14.3,11.5,4],[12.3,8.7,5],[8.3,8.8,5],[12.5,12.9,4],[4.8,8.9,4],[4.2,12.3,5],[1.8,10.2,4],[.9,14.2,5]]
 // Whoever leaves a circle first stands on the side of the road, and the two
 // marshals stand where they get out before all others.
 const meet=(()=>{
@@ -63,7 +63,7 @@ const meet=(()=>{
 })()
 // Whom to expect from where: [u, side] of the first step, out of sight of the
 // gate. Under the TSC arcade, and up the pavement of the avenue from the south.
-const doors=[[[8.4,47],[7.7,21]],[[9.4,48],[8.3,21]],[[-17.6,47],[-1.2,18.8]],[[7.6,48.5],[7.2,21]]]
+const doors=[[[8.4,47],[7.7,21]],[[9.4,48],[8.3,21]],[[-17.6,47],[3.2,20.5]],[[7.6,48.5],[7.2,21]]]
 const stroll=1.34
 // The marshals go out first and hold up the cars. Then come the banner and row
 // after row. Nobody is late when the front sets off.
@@ -78,12 +78,12 @@ export const squeezed=(side,k)=>k>0?side+(inner-side)*drawn*k:side
 // Afterwards people leave by the pavement: the front to the metro stairs, the
 // middle on the path to the museum, the last ones back the way they came. Each
 // way is a list of [u, side].
-const walkout=[7.7,8.75]
+const walkout=[8.15,8.95]
 function wayHome(i,u,side,ended){
   const row=slots[i].row,kerb=walkout[i%2]+(seed(i,21)-.5)*.3
   const points=[[u,side],[u+(seed(i,23)-.5)*2.4,kerb]]
-  if(ended&&row<2)points.push([636,kerb+.6],[641,9.8])
-  else if(ended&&row<6)points.push([590+(seed(i,24)-.5)*1.6,kerb+.2],[590+(seed(i,24)-.5)*1.6,58])
+  if(ended&&row<2)points.push([634,kerb+.6],[635,50])
+  else if(ended&&row<6)points.push([629+(seed(i,24)-.5)*1.6,kerb+.2],[629+(seed(i,24)-.5)*1.6,52])
   // Near either end of the way there is only one way along the pavement.
   else points.push([u+(ended||u>560?-1:u<75||row<3?1:-1)*74,kerb])
   return points
@@ -176,7 +176,7 @@ export function createCrowd(route){
   }
   const paths=slots.map((s,i)=>{
     const spot=meet[i],[from,by]=doors[(i*7+3)%doors.length]
-    const way=line([[from[0]+(seed(i,11)-.5)*1.6,from[1]+(seed(i,12)-.5)*1.4],[by[0]+(seed(i,13)-.5)*1.8,by[1]+(seed(i,14)-.5)*.8],[spot.u,spot.side]])
+    const way=line([[from[0]+(seed(i,11)-.5)*1.6,from[1]+(seed(i,12)-.5)*1.4],[by[0]+(seed(i,13)-.5)*1.8,by[1]+(seed(i,14)-.5)*.8],...(spot.u>9.5?[[12.2,16.6]]:[]),[spot.u,spot.side]])
     const c=on(spot.cu,spot.cs),e=way.p.at(-1)
     // A third are there at three. The last ones turn up half a minute later.
     const there=i%3===0||s.role==='marshal'?-6-9*seed(i,15):2+20*seed(i,15)

@@ -51,6 +51,8 @@ export function lawnPlan(clock,quality){
   const seated=wet?{}:afternoon?(few?{elm:3}:{elm:5,guitar:4,readers:m<1110?5:0}):morning?(few?{elm:2}:{elm:3,readers:5}):{}
   // In Ramadan the grass fills up for iftar and empties before.
   if(clock.ramadan&&!wet&&m>=1000&&m<1130)Object.assign(seated,few?{elm:3}:{elm:5,guitar:4})
+  // The stalls of the fair stand where these two circles sit.
+  if(clock.bookFair||clock.boishakh){delete seated.elm;delete seated.guitar}
   return {seated,groups:few?2:5,most:few?9:30,handbills:m>=600&&m<1230&&!clock.eid,strollers:m<360||m>=1350?0:few?1:2}
 }
 

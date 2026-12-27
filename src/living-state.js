@@ -18,7 +18,8 @@ export function readLiving(raw){
   if(id(raw.talk?.id))state.talk={id:raw.talk.id,at:int(raw.talk.at,7200),day:int(raw.talk.day),minute:int(raw.talk.minute,1439),mode:int(raw.talk.mode,7)}
   for(const [k,v] of pairs(raw.heard,60))state.heard[k]=int(v)
   for(const [k,v] of pairs(raw.votes,24))if(id(v))state.votes[k]=v
-  if(id(raw.enacted?.id))state.enacted={id:raw.enacted.id,day:int(raw.enacted.day)}
+  if(id(raw.enacted?.id))state.enacted={id:raw.enacted.id,day:int(raw.enacted.day),...Number.isSafeInteger(raw.enacted.n)&&{n:raw.enacted.n}}
+  if(Number.isSafeInteger(raw.held?.n)&&[2,3,6].includes(raw.held.start))state.held={n:raw.held.n,start:raw.held.start}
   for(const [k,v] of pairs(raw.visits,120))state.visits[k]=int(v)
   return state
 }
