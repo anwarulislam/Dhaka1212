@@ -89,7 +89,7 @@ The game's own shows are invented. They only borrow the evening hours.
 | [Daily Asian Age: a brief history of the Raju memorial](https://dailyasianage.com/news/68462/a-brief-history-of-raju-memorial-sculpture) · extract | 17 Jun 2017 | the same dates | Medium |
 | hellonarsingdi.com · extract | 2026 | a repair or redesign is planned | Low |
 
-**Not found:** height, size of the figures. The sculpture in the game is an estimate from photographs. Artist's rights remain with the sculptor and his heirs: the game shows a simplified figure group, no copy.
+**Not found:** height, size of the figures. The sculpture in the game is an estimate from photographs, see "The three sculptures as built". Artist's rights remain with the sculptor and his heirs: the game shows a simplified figure group, no copy.
 
 ## Metro pier 541 and its images
 
@@ -292,6 +292,73 @@ The game's own shows are invented. They only borrow the evening hours.
 - **Greek memorial, place**: drawn 5.5 m south-west of the mapped point, because the entrance of the metro station stands there in the game.
 - **Swadhinata Sangram**: the game shows the central shaft and empty pedestals, no busts. Samakal (article 374698) and Bangla Tribune (969163), both September 2026, extracts only, confirm that it was still not repaired.
 
+## The three sculptures as built
+
+Raju, Aparajeyo Bangla and the birds of Doyel Chattar are our own simplified models (`art/sculptures/`, `src/campus-sculptures*.js`), fitted by eye and by camera to openly licensed photographs. No photograph, scan or downloaded model is part of them, and the rights in the works stay with the sculptors.
+
+### Anti-Terrorism Raju Memorial Sculpture, TSC (সন্ত্রাস বিরোধী রাজু স্মারক ভাস্কর্য)
+- Sculptor Shyamal Chowdhury (শ্যামল চৌধুরী) with Gopal Pal (গোপাল পাল). Begun late 1995, unveiled
+  17 September 1997. In memory of Moin Hossain Raju, killed 13 March 1992. Eight people, arms linked in a ring.
+- Material: concrete / cement (UNB). **No height found in any text.**
+- Texts: Prothom Alo 13 Mar 2025 (Asif Haoladar) https://www.prothomalo.com/bangladesh/apssgfbm9v ·
+  The Asian Age 17 Jun 2017 (Shumona Sharmin Sharna) https://dailyasianage.com/news/68462/a-brief-history-of-raju-memorial-sculpture ·
+  UNB 3 Dec 2020 https://unb.com.bd/category/Lifestyle/top-sculptures-in-dhaka-city/61457 ("concrete", Shaymol Chowdhury and Gopal Paul, 1997) ·
+  Wikipedia en/bn · bdnews24 (Kanzul Karam Kaushik) 14 Dec 2024 https://bangla.bdnews24.com/campus/b119726bd8ec
+  (moss, the white has gone dark, tiles fallen from the back of the base, slogans sprayed there; it names another sculptor,
+  Shamim Sikder, against every other source: not followed) · bdnews24 15 Dec 2026 https://bdnews24.com/bangladesh/jqo5r8cpsq
+  (a university committee wants to repair it first; no date).
+
+### Aparajeyo Bangla, before Kala Bhaban (অপরাজেয় বাংলা)
+- Sculptor Syed Abdullah Khalid (সৈয়দ আব্দুল্লাহ খালিদ), 1973 to 1979, unveiled 16 December 1979. Reinforced concrete.
+  Base by the architect Rabiul Hussain. Name by the journalist Saleh Chowdhury.
+- Size: figures 12 ft on a base of 6 ft, 18 ft (5.5 m) in all (bn.wikipedia citing Janakantha 19 Dec 2010 and Ittefaq 7 Jun 2017; UNB 3 Dec 2020: 18 ft).
+- Three figures. Texts contradict each other on left and right; photographs settle it, seen from the front:
+  **left** a woman in a saree with a first-aid box on a strap, **middle** a village youth with a rifle slung behind his right shoulder,
+  cartridge belt, a grenade in the left hand, **right** a student in turned-up trousers with a .303 rifle in both hands.
+- Condition: bdnews24 14 Dec 2024: moss, fine lines hard to see, slogans at the base; university: "not much damaged".
+
+### Doyel Chattar (দোয়েল চত্বর)
+- Two oriental magpie-robins. Azizul Jalil Pasha (আজিজুল জলিল পাশা) is named by Wikipedia (en, bn) only. Year, material, height: **not found**.
+- The Daily Star 7 May 2016 https://www.thedailystar.net/node/1220323 : repaired, sponsor Uttara Bank, fountain and steel fence added.
+- Looks like painted ferro-cement or terrazzo-like cement (rough grain visible in close photographs): interpretation.
+
+### Photographs looked at
+
+In the browser on Wikimedia Commons, 27 December 2026. Never saved into the project; small copies for the measuring lay outside it and are gone. Licence in brackets, for whoever wants to show one later.
+
+**Raju** · Nurunnaby Chowdhury (Hasive): "Anti Terrorism Raju Memorial Sculpture (1).jpg" 16 Feb 2018, and "Aparajeyo Bangla statue,
+University of Dhaka, Bangladesh (2).jpg" 26 Sep 2018, which is misnamed and shows Raju (CC BY-SA 4.0) · Biswarup Ganguly, 31 May 2015:
+"Anti Terrorism Raju Memorial Sculpture - 1997 CE - by Shaymal Chowdhury … 1944.JPG", 1945, 1948, 1949, 1951, 1953 (CC BY 3.0) ·
+Limon Shekh06: "সন্ত্রাস বিরোধী রাজু স্মারক ভাস্কর্য (দক্ষিণ).jpg" 27 Aug 2018 (CC BY-SA 4.0) · Arnob.asks: "রাজু ভাষ্কর্যের আড়াল থেকে.jpg"
+31 Oct 2022, taken at 23.732632, 90.395672 (CC BY-SA 4.0) · Ronju65: "রাজু ভাস্কর্য ২০১০.jpg" 16 Dec 2010 (CC BY 4.0) · MD SAIFUL AMIN:
+"রাজু স্মারক 02, 10, 14, 15, 29.jpg" 2015 to 2018, no. 10 taken at 23.731961, 90.395886 (CC BY-SA 4.0), others of the series only as
+thumbnails · Ashfaq Mahmud: "Raju memorial sculpture, DU - Ashfaq.JPG" 23 Oct 2008 (CC BY 3.0) · CAPTAIN RAJU: "Anti Terrorism Raju
+Memorial Sculpture in 2022.02.jpg" 9 Sep 2022 (CC BY-SA 4.0).
+
+**Aparajeyo Bangla** · Nurunnaby Chowdhury (Hasive): "Aparajeyo Bangla statue, University of Dhaka (3).jpg" 16 Feb 2018 (front), "(6).jpg"
+(author and date taken over from the series, not checked), "… 2018 (10).jpg" 26 Sep 2018 (CC BY-SA 4.0) · Arnob.asks: "বিদ্রোহী বাঙালি.jpg"
+31 Oct 2022 (CC BY-SA 4.0) · Sasanzidsadik03: "Oporajeyo Bangla Side View.jpg" 30 Sep 2018 (CC BY-SA 4.0) · Biswarup Ganguly, 31 May 2015:
+"Aparajeyo Bangla - 1979 CE … 2370.JPG" (back), 2365, 2366 (CC BY 3.0) · Mashkawat.ahsan: "AparajeyoBangla, DU.jpg" 6 Sep 2018, people for
+scale (CC BY-SA 4.0) · MD SAIFUL AMIN: "Aparajeyo Bangla (1).jpg" 9 Aug 2015 (CC BY-SA 4.0) · Ranadipam Basu: "Aparajeyo Bangla statue.jpg"
+18 Dec 2008, front right (CC BY-SA 3.0) · Nahid.rajbd: "Aparajeyo Bangla Sculpture in Dhaka 04.jpg" 26 Sep 2018 (CC BY-SA 4.0).
+
+**Doyel Chattar** · Wasiul Bahar: "Doel chatttar 2.jpg" 18 Feb 2023, "Doel chattar in 21 february,2023 2.jpg" 20 Feb 2023 (CC BY-SA 4.0) ·
+Tamzidul Islam: "Dhaka University Doel Chottor.jpg" 29 Apr 2018 (CC BY-SA 4.0) · Mamun2a (assumed): "Doel Chattar.JPG" 15 Feb 2006 (CC BY 2.5) ·
+Pritam Saha: "Doyel Chattar (In DU Area).JPG" 15 Dec 2009 (CC BY-SA 4.0) · Ronju65: "দোয়েল ২০১১.jpg" 25 Nov 2011 (CC BY 4.0) ·
+"Dhaka - Doyel Chottor 03661.JPG" (CC BY 2.5, author and date not given by the interface) · CAPTAIN RAJU: "Doel Square in 2022.01.jpg" to
+".04.jpg" 9 Sep 2022 (CC BY-SA 4.0) · Ranadipam Basu: "Doyel Chattar.jpg" 20 Dec 2008 (CC BY-SA 3.0) · A.M.R.: "Doyel Chatwar 1.A.M.R.jpg",
+"2.A.M.R.jpg" 7 Aug 2006 (CC BY 2.5) · "Doel Chattar5.jpg" (20 Jun 2016 written on the picture, metadata not fetched).
+
+### What is interpretation
+
+Faces, hair and every fold; ages; the exact bend of fingers; the depth of moss and dirt; the whole of the core and the bed of plaster; the wording on
+the plaques; plumage details of the birds; height of Raju; both directions named above. The people are types: no face was matched to anybody, and the
+real inscriptions, which name officials, are not repeated.
+The base of Aparajeyo Bangla: the game's regular octagon was kept (collision and steps are the same as before), the photographs show four long
+sides with cut corners and a loose slab on top. The ribs are from the photographs. The two plaques on it are ours: none is visible in the
+photographs of its front, they are there to name the work and its sculptor.
+The size of the Doyel birds is scaled from the game's own slab, about ±15 %. The figures of Raju are 3.05 m high, estimated from people in a photograph of 2010.
+
 ## Fuller Road, Nilkhet and other parts of the campus
 
 | Source | Published | What it says | Confidence |
@@ -417,11 +484,38 @@ Open to visitors since **6 August 2026**. The calendar of the game starts in Apr
 
 ### Gulshan
 
-*Empty.*
+Read on 27 December 2026 for facts only. No text, photograph or logo was taken over.
+
+| What | Source |
+|---|---|
+| Night food at Gulshan 2: kebab, rolls, fuchka, then small burgers, fries, sushi, pizza, chips chaat, kulfi, cold drinks; stalls out of car boots with LED and fairy lights; families, couples, late workers; cars and motorbikes squeeze through | Daily Star, 11 Sep 2025, https://www.thedailystar.net/life-living/food-recipes/news/gulshan-2s-midnight-street-food-scene-feels-bangkok-3983536 |
+| Same lane: "the small road between a burger shop and a supershop" near the roundabout; fuchka, chotpoti, haleem, nihari, khichuri, kebab with tea in clay cups, luchi; from after sunset to about 4:00 | Daily Star Bangla, 31 Oct 2024, https://bangla.thedailystar.net/life-living/food-recipe/news-626341 |
+| A kebab cart near the circle: 18:00 to 4:00, chicken reshmi, tandoori, beef boti on charcoal, luchi, two chutneys, about Tk 140 to 250 | Dhaka Tribune, 23 Feb 2024, https://www.dhakatribune.com/business/340125/raater-kebab-this-food-cart-has-the-best-kebabs |
+| One nightlife guide says stalls must close about 2:00 (single source) | search summary only, jarniascyril.com |
+| About 200 shops on roads and footpaths of Gulshan 2 were cleared by DNCC, tea and food stalls among them | BSS (page dated April 2025), search summary only |
+| School trips are about 17 to 18 % of daily trips; jams in the morning and around midday | TBS, 4 Nov 2023, node/732662 |
+| Pavement drives and hawker cards of DNCC, 5 to 6 feet to stay free | Dhaka Tribune, 11 May 2026, 409867 |
+| Ramadan 2026: public offices 9:00 to 15:30; jams before iftar in Banani | Dhaka Tribune, 22 Feb 2026, 403923 (search summary) |
+
+**From these articles:** the lane beside the circle fills with food after dark, the kinds of food, stalls out of car boots, bulbs, charcoal kebab with luchi, tea in clay cups.
+
+**Interpretation:** all names of shops, houses, the school and the people. The school, its hours and its street, the rice house and its queue, prices (near the reported range), the exact place of each stall: they stand a little further into the lane than described, so that the junction stays free. Closing time 1:30 is a decision of the game between 2:00 (one guide) and 4:00 (two articles).
 
 ### Banani
 
-*Empty.*
+Read on 27 December 2026 for facts only.
+
+| What | Source |
+|---|---|
+| Road 11: meant for houses, 1.3 km to the lake, the bridge of 2008 brought through traffic, within ten years a commercial street: eateries, pharmacies, clothes shops, offices above | Daily Star Shout, 2 Jun 2021, https://www.thedailystar.net/shout/news/we-grew-so-did-banani-road-11-2103833 |
+| Gulshan-Banani traffic rules (trial): no right or U turns at Kakoli | Dhaka Tribune, 2 Apr 2025, 377793 |
+| Lake walkway: blocked by parked cars and rickshaws, makeshift shops, signs of the Banani Society against hanging out, guards send people away | TBS, 20 Apr 2024, https://www.tbsnews.net/node/832256 |
+| Riders: wait at restaurants because food is not ready, wait at gates, vague addresses, blamed for both; many are students | Financial Express, 28 Oct 2026, https://thefinancialexpress.com.bd/lifestyle/managing-life-around-a-delivery-notification |
+| Riders in rain, about Tk 700 to 800 for ten hours | TBS, 29 Sep 2023, node/709034 |
+
+**From these articles:** what Road 11 has turned into, what riders say about waiting and vague addresses, the lake walkway and its guards.
+
+**Interpretation:** the parking, bell board, terrace, cafe, outside stair and takeaway window on Road 11, everybody's names and words, and the quiet quarter of an hour at sunset by the lake.
 
 ### Uttara
 

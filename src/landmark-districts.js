@@ -3,6 +3,7 @@
 import {nilkhet,newmarket,kawran,farmgate,gulshan} from './other-street.js'
 import {lalbagh,ahsan} from './other-heritage.js'
 import {sadar,mirpur} from './other-river-park.js'
+import {gate} from './gulshan-gate.js'
 
 export const sites=[
   {id:'nilkhet',name:'Nilkhet Book Market',bn:'নীলক্ষেত বই মার্কেট',
@@ -29,6 +30,7 @@ export const sites=[
 // Keep the restaurant service counter, stair and lounge exactly on plan.
 function embassyQuarter(b){
   gulshan(b)
+  gate(b)
   const satin=0xb69052,bronze=0x705338,graphite=0x27383c,light=0xffce83
   const cream=0xf5e4bd
   for(const s of [-1,1]){
