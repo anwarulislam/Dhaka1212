@@ -9,7 +9,7 @@ import {createAudience,createPerson,fillSeats,floorSeat,hashOf,lookOf,spotOf,tur
 import {caption,captionBusy,createLineVoice,nameOf} from './living-voice.js'
 import {boardPage,createBoards,kindOf,listing} from './tsc-board.js'
 import {createAdda} from './tsc-adda.js'
-import {footing,open,roomView,seatNear,seatedView,soundAt,speakerView,within,zoneOf} from './tsc-house.js'
+import {footing,open,roomView,seatNear,seatedView,soundAt,speakerView,underVault,within,zoneOf} from './tsc-house.js'
 import {hall,boards,seatById,seating,stage,toHall,toPlot} from './du-plan.js'
 
 const {min,hypot}=Math
@@ -199,7 +199,7 @@ export function createTsc(g,scene){
     const p=world(0,hall.inner-.75)
     if(g.type!=='foot'||g.heat>0||g.outings?.busy)return g.alert('Finish what you are doing first')
     stand();g.living.sheet.close()
-    g.pos.set(p.x,hall.rake.high,p.z);g.yaw=g.camYaw=turn;g.speed=0;g.clearKeys?.()
+    g.pos.set(p.x,0,p.z);g.yaw=g.camYaw=turn;g.speed=0;g.clearKeys?.()
   }
   function wait(minute){
     const now=g.clock.minute,to=minute-(boardNear()?.hall?4:16)
@@ -255,11 +255,17 @@ export function createTsc(g,scene){
     if(s)sit(s)
   }
 
-  // Runs after the ordinary camera, only for a visitor in a seat.
+  // Runs after the ordinary camera. It keeps that one inside the building and
+  // takes over for a visitor in a seat.
   function camera(camera,tilt=0,actor){
     cam=camera
     adda.camera?.(camera,tilt,actor)
-    if(!seated()||g.photo?.active)return
+    if(g.photo?.active)return
+    if(!seated()){
+      if(!inside())return
+      camera.position.copy(root.localToWorld(underVault(root.worldToLocal(v.copy(camera.position)))))
+      return camera.updateMatrixWorld()
+    }
     const portrait=camera.aspect<1,s=seat.hall
     camera.getWorldDirection(w)
     const look=swing(Math.atan2(-w.x,-w.z)-turn)

@@ -2,11 +2,11 @@
 // drawing in du-plan.js stands where it belongs, so this is the collision
 // plan, the hall from a distance, and what you see until the finished
 // interior has streamed in. The vault and both gables stay for good.
-import {hall,seating,rowZ,hallFloor,vault,stage,soundDesk,fans} from './du-plan.js'
+import {hall,seating,rowZ,vault,stage,soundDesk,fans} from './du-plan.js'
 
 const pi=Math.PI,sides=[-1,1]
 const cream=0xdad7c8,ivory=0xffedcf,brick=0x964e37,lining=0x8e8d83,steel=0x535351,glass=0x293738,
-  plaster=0xd9cfb8,panel=0x7a4c31,board=0x6b4630,cloth=0x6e2430,screed=0x8d8378,dark=0x2b2a29
+  plaster=0xd9cfb8,panel=0x7a4c31,board=0x6b4630,cloth=0x6e2430,screed=0x8a5a3a,dark=0x2b2a29,seat=0x4a2b20
 
 function quad(b,a,c,d,e,col){b.tri(a,c,d,col);b.tri(a,d,e,col)}
 // The wall between openings, as [centre, width] pieces across the hall.
@@ -24,27 +24,31 @@ const proscenium=[...wingDoors,{x:0,w:hall.stage.opening*2}]
 
 // Everything a visitor can bump into or stand on. No drawing here.
 function solids(b){
-  const {wall,gable,inner,rake,stage:s,steps,wings,doors,rise}=hall
-  for(const k of sides)b.block(k*(wall+.6),0,0,1.2,rise,2*gable)
+  const {wall,clear,radius,length,gable,inner,stage:s,wings,doors,rise}=hall
+  // The vault comes down beside the walls. Nobody walks where a head would
+  // go through it, inside or at its open ends.
+  const foot=(from,long)=>{for(const k of sides)b.block(k*(from+radius)/2,0,0,radius-from,rise,long)}
+  foot(clear,2*gable);foot(10.6,length)
   for(const [x,w] of pieces(doors.street))b.block(x,0,gable,w,rise,.3)
   b.block(0,0,-gable,2*wall,rise,.3)
   b.block(0,0,(s.back-gable)/2,2*wall,rise,gable+s.back)
-  // Foyer, then up five steps to the walkway behind the last row.
   for(const [x,w] of pieces(doors.inner))b.block(x,0,inner,w,rise,.24)
-  for(const d of doors.inner)b.ramp(d.x,0,inner+.12+steps.run/2,d.w,steps.rise,steps.run)
-  b.floor(0,rake.high,(rake.to+inner+.13)/2,2*wall,inner+.13-rake.to)
-  b.ramp(0,0,(rake.from+rake.to)/2,2*wall,rake.high,rake.to-rake.from,pi)
   // The stage runs behind the front wall into both wings.
   const deep=s.front-s.back,mid=(s.front+s.back)/2
   b.block(0,0,mid,2*wall,s.height-.05,deep)
   b.floor(0,s.height,mid,2*wall,deep)
   for(const [x,w] of pieces(proscenium))b.block(x,0,s.front-.15,w,rise,.3)
-  for(const k of sides)b.ramp(k*wings.x,0,s.front+wings.run/2,wings.w,s.height,wings.run)
+  // Solid below the treads, or somebody could step inside from the side.
+  for(const k of sides){
+    b.ramp(k*wings.x,0,s.front+wings.run/2,wings.w,s.height,wings.run)
+    b.block(k*wings.x,0,s.front+wings.run/4,wings.w,s.height/2,wings.run/2)
+  }
   const [back,front]=seating.block,side=seating.side*seating.gap
   for(let row=0;row<seating.rows;row++)for(const k of sides)
-    b.block(k*(seating.aisle+side/2),hallFloor(rowZ(row)),rowZ(row)+(back+front)/2,side,seating.back,front-back)
-  b.block(soundDesk.x,rake.high,soundDesk.z,soundDesk.w,.8,soundDesk.d)
+    b.block(k*(seating.aisle+side/2),0,rowZ(row)+(back+front)/2,side,seating.back,front-back)
+  b.block(soundDesk.x,0,soundDesk.z,soundDesk.w,.8,soundDesk.d)
   b.block(stage.lectern.x,s.height,stage.lectern.z,.72,1.16,.52)
+  b.block(0,s.height,stage.backdrop.z,stage.backdrop.w,4.6,.1)
   for(const d of stage.desks)b.block(d.x,s.height,d.z,2.3,.78,.74,d.yaw)
 }
 
@@ -89,21 +93,17 @@ function outside(b){
 }
 
 function inside(b){
-  const {wall,gable,inner,foyer,rake,stage:s,steps,wings,doors}=hall
+  const {wall,gable,inner,foyer,stage:s,wings,doors}=hall
   const wide=2*wall,long=gable-inner,deep=s.front-s.back
   // Floors
   b.box(0,-.02,inner+long/2,wide,.06,long,0xb9a88d,'tile')
-  b.box(0,rake.high-.1,(rake.to+inner)/2,wide,.1,inner-rake.to,screed,'stone')
-  const treads=16,run=(rake.to-rake.from)/treads
-  for(let i=0;i<treads;i++)b.box(0,-.06,rake.from+(i+.5)*run,wide,hallFloor(rake.from+(i+.5)*run)+.06,run+.01,screed,'stone')
-  b.box(0,-.02,(s.front+rake.from)/2,wide,.05,rake.from-s.front,screed,'stone')
-  // Foyer
-  b.box(0,foyer,inner+long/2,wide,.16,long,0xe5dcc8)
-  for(const [x,w] of pieces(doors.inner))b.box(x,0,inner,w,foyer,.24,plaster)
-  for(const d of doors.inner){
-    b.box(d.x,rake.high+doors.innerHeight,inner,d.w,foyer-rake.high-doors.innerHeight,.24,plaster)
-    for(let i=0;i<5;i++)b.box(d.x,0,inner+.12+steps.run*(4.5-i)/5,d.w,steps.rise*(i+1)/5,steps.run/5+.005,0xa79881,'stone')
-  }
+  b.box(0,-.02,(s.front+inner)/2,wide,.055,inner-s.front,screed,'stone')
+  // Foyer. Ceiling and wall end where the vault comes down, or they would
+  // show on the outside of the roof.
+  b.box(0,foyer,inner+long/2,18.86,.16,long,0xe5dcc8)
+  for(const [x,w] of pieces(doors.inner,9.4))b.box(x,0,inner,w,foyer,.24,plaster)
+  for(const k of sides)for(let i=0;i<4;i++)b.box(k*(9.52+i*.24),0,inner,.24,vault(9.52+i*.24)+.12,.24,plaster)
+  for(const d of doors.inner)b.box(d.x,doors.innerHeight,inner,d.w,foyer-doors.innerHeight,.24,plaster)
   for(const x of [-7,0,7])b.box(x,foyer-.08,inner+long/2,1.2,.07,.2,0xffecc4,'light')
   // Above the foyer the wall carries on to the vault, with two projection ports.
   for(let i=-9;i<=9;i++){
@@ -124,13 +124,13 @@ function inside(b){
     b.box(x,0,s.front-.15,w,Math.max(2.2,top),.3,plaster)
   }
   for(let i=-11;i<=11;i++){
-    const x=i*.6,low=Math.abs(x)<s.opening?s.head:s.height+2.1,top=vault(Math.abs(x)+.3)
-    if(top>low&&(Math.abs(x)<s.opening))b.box(x,low,s.front-.15,.6,top-low,.3,plaster)
+    const x=i*.6,low=s.head,top=vault(Math.abs(x)+.3)
+    if(top>low&&Math.abs(x)<s.opening)b.box(x,low,s.front-.15,.6,top-low,.3,plaster)
   }
-  for(const d of wingDoors)b.box(d.x,s.height+2.1,s.front-.15,d.w,Math.max(.1,vault(Math.abs(d.x)+d.w/2)-s.height-2.1),.3,plaster)
+  for(const d of wingDoors)b.box(d.x,s.height+2.6,s.front-.15,d.w,Math.max(.1,vault(Math.abs(d.x)+d.w/2)-s.height-2.6),.3,plaster)
   b.box(0,s.head-.55,s.front-.42,s.opening*2,.7,.08,cloth)
   for(const k of sides)for(let i=0;i<4;i++)b.box(k*(s.opening-.25-i*.3),s.height,s.front-.45-(i%2)*.09,.32,s.head-s.height,.07,cloth)
-  b.box(0,s.height,s.back,wide,vault(9.4)-s.height+2,.2,0x5d5148)
+  gableFill(b,s.back+.1,[],0,0x5d5148,s.height)
   const p=stage.backdrop
   b.box(0,p.y,p.z,p.w,p.h,.06,0x1d3d4b)
   for(const k of sides){
@@ -142,14 +142,14 @@ function inside(b){
   b.box(l.x,s.height,l.z,.66,1.12,.44,board,'wood')
   b.box(l.x,s.height+1.1,l.z,.76,.05,.54,0x9b6b43,'wood')
   for(const d of stage.desks)b.box(d.x,s.height,d.z,2.2,.74,.66,0x7f5a3e,'wood',d.yaw)
-  b.box(soundDesk.x,rake.high,soundDesk.z,soundDesk.w,.76,soundDesk.d,0x59483a,'wood')
-  b.box(soundDesk.x,rake.high+.76,soundDesk.z,1.1,.09,.5,dark,'metal')
+  b.box(soundDesk.x,0,soundDesk.z,soundDesk.w,.76,soundDesk.d,0x59483a,'wood')
+  b.box(soundDesk.x,.76,soundDesk.z,1.1,.09,.5,dark,'metal')
   const side=seating.side*seating.gap
   for(let row=0;row<seating.rows;row++)for(const k of sides){
-    const x=k*(seating.aisle+side/2),z=rowZ(row),y=hallFloor(z)
-    b.box(x,y+seating.height-.09,z,side-.06,.09,.42,0x8a2f33)
-    b.box(x,y+.42,z+.23,side-.06,.5,.07,0x8a2f33)
-    for(let i=0;i<=seating.side;i+=3)b.box(k*(seating.aisle+i*seating.gap),y,z+.05,.05,.62,.4,dark,'metal')
+    const x=k*(seating.aisle+side/2),z=rowZ(row)
+    b.box(x,seating.height-.09,z,side-.06,.09,.42,seat)
+    b.box(x,.42,z+.23,side-.06,.5,.07,seat)
+    for(let i=0;i<=seating.side;i+=3)b.box(k*(seating.aisle+i*seating.gap),0,z+.05,.05,.62,.4,dark,'metal')
   }
   for(const f of fans){
     b.cyl(f.x,f.y,f.z,.02,vault(f.x)-f.y,steel,.02,6,'metal')

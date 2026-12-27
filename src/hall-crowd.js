@@ -6,7 +6,7 @@ import * as T from 'three'
 import {createDancer,releaseDancer} from './flashmob-dancer.js'
 import {bakeBody,dyes,fanMaterial} from './flashmob-crowd.js'
 import {createPose,listeners,listensOnStage,mixPose,sit,speaks,stand} from './hall-poses.js'
-import {hall,hallFloor,rowZ,seatById,seating,seats,stage} from './du-plan.js'
+import {hall,rowZ,seatById,seating,seats,stage} from './du-plan.js'
 
 const {sin,cos,min,hypot,floor}=Math
 const noise=n=>{const x=sin(n*127.1+311.7)*43758.5453;return x-floor(x)}
@@ -181,7 +181,7 @@ export function spotOf(name,n=0){
 const swing=v=>Math.atan2(sin(v),cos(v))
 // Height underfoot in the hall frame.
 const treads=(x,z)=>z<hall.stage.front+.02?hall.stage.height:z<hall.stage.front+hall.wings.run&&Math.abs(x)>7.9
-  ?hall.stage.height*(1-(z-hall.stage.front)/hall.wings.run):z>hall.gable?0:hallFloor(z)
+  ?hall.stage.height*(1-(z-hall.stage.front)/hall.wings.run):0
 // One person with a body of their own. They walk along a list of points and
 // then do what their place asks of them. `ground` is the floor of their frame.
 export function createPerson(parent,id,look,ground=treads){
@@ -244,8 +244,8 @@ export function createPerson(parent,id,look,ground=treads){
 // Ways in and out for people with a body of their own.
 export const wing=side=>[[side*9.3,-12.6],[side*7.2,-12.4]]
 export function wayOut(seat){
-  const [x,z]=seat.aisle,middle=Math.abs(x)<1,door=middle?0:Math.sign(x)*8.9,street=middle?(seat.n%2?-1:1)*.7:Math.sign(x)*6.79
-  return [[seat.x,z],[x,z],[middle?x:door,hall.rake.to+.8],[door,hall.inner-.3],[door,hall.inner+hall.steps.run+.3],
+  const [x,z]=seat.aisle,middle=Math.abs(x)<1,door=middle?0:Math.sign(x)*hall.doors.inner[2].x,street=middle?(seat.n%2?-1:1)*.7:Math.sign(x)*6.79
+  return [[seat.x,z],[x,z],[middle?x:door,rowZ(seating.rows-1)+1.3],[door,hall.inner-.3],[door,hall.inner+.6],
     [street,hall.gable-.9],[street,hall.gable+1.9],[18,hall.gable+2.3],[64,hall.at[0]]]
 }
 export const wayIn=seat=>[...wayOut(seat)].reverse().slice(1)

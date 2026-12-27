@@ -2,7 +2,7 @@
 // into the same colour and triangle buffers as the rest of the building.
 const layouts={
   curzon:{beds:[[13,12,17.8,1.2,.5],[13,34,17.8,1.2,.5]],lawns:[[13,23,18,17],[10,41,13,9]],garlands:[7.3,29,12.8]},
-  tsc:{lawns:[[13,-32,9,14],[10,24,4,9]],garlands:[12,27,11]},
+  tsc:{lawns:[[13,-32,9,14,-1],[10,24,4,9]],garlands:[12,27,11]},  // the hall stands on the other side
   lalbagh:{beds:[[12,42,2.1,29,.065],[11,20,1.9,10,.05]],lawns:[[19,61,13,11],[33,32,37,6]]},
   charukala:{lawns:[[25,25,14,16]]}
 }
@@ -45,7 +45,8 @@ export function garden(b,site,draw){
         }
       }
     }
-    for(const [a,c,w,d] of plan.lawns||[]){
+    for(const [a,c,w,d,only] of plan.lawns||[]){
+      if(only&&only!==s)continue
       for(let i=0;i<500;i++){
         const x=s*a+w*(random()-.5),z=c+d*(random()-.5)
         tuft(x,z,-.009,.045+.097*random(),4,.097)

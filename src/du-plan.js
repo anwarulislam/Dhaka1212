@@ -6,35 +6,30 @@
 // the north, Raju at v 64. The hall turns a quarter: x across the seats, z
 // from the stage (negative) to the lawn doors (positive).
 //
-// The outline comes from the mapped footprint. Rows, stage, foyer, doors and
-// heights are our interpretation. No measured plan of the hall was found.
+// Documented: a parabolic concrete vault of 170 by 85 feet, a level floor, 800
+// loose seats, a large stage with dressing rooms (A. Z. Morshed, The Daily
+// Star, 6 Aug 2018 and 26 Oct 2020). Ours is shorter, 40 m of the mapped 51.6,
+// with fewer seats. Rows, foyer, doors and heights are our interpretation. No
+// measured plan of the hall was found.
 const sides=[-1,1]
 
 export const hall={
   at:[22.7,-33.5],yaw:-Math.PI/2,
   radius:11.55,rise:11.08,length:40,        // parabolic vault, unchanged
-  wall:10.35,                               // panelled side walls inside it
+  wall:10.35,clear:9.95,                    // side walls, and where heads still fit
   gable:18.72,                              // glazed front and brick back
   inner:13.2,foyer:3.7,                     // wall and ceiling of the foyer
-  rake:{high:.9,from:-6.9,to:9.1},          // sloping floor under the seats
   stage:{front:-9.6,back:-17.2,half:7.6,height:1,opening:6.6,head:6},
   canopy:{from:18.32,to:22.78,half:17.85,height:3.38,posts:[2,6,10,14],line:22.12},
   // Clear openings. A leaf is half the opening and swings into the foyer.
   doors:{
     street:[{x:0,w:3.6},{x:-6.79,w:1.75},{x:6.79,w:1.75}],
-    inner:[{x:0,w:1.9},{x:-8.9,w:1.8},{x:8.9,w:1.8}],
-    height:2.5,innerHeight:2.05
+    inner:[{x:0,w:3},{x:-8.4,w:1.8},{x:8.4,w:1.8}],
+    height:2.5,innerHeight:2.6              // higher than the camera, so it sees the stage
   },
-  steps:{run:1.5,rise:.9},                  // foyer up to the back row
   wings:{x:8.55,w:1.3,run:1.7}              // side steps up to the stage
 }
 
-// Height of the walking surface inside the hall, stage excluded.
-export function hallFloor(z){
-  const {high,from,to}=hall.rake
-  if(z>hall.inner)return Math.max(0,high*(1-(z-hall.inner)/hall.steps.run))
-  return high*Math.min(1,Math.max(0,(z-from)/(to-from)))
-}
 // Clear height under the vault at a distance from the middle.
 export const vault=x=>hall.rise*(1-(x/hall.radius)**2)
 export const toPlot=(x,z)=>[hall.at[0]-z,hall.at[1]+x]
@@ -52,7 +47,7 @@ for(let row=0;row<seating.rows;row++)for(let n=1;n<=seating.side*2;n++){
   const x=(left?-1:1)*(seating.aisle+(i+.5)*seating.gap),z=rowZ(row)
   // Leave by the nearer aisle, keeping to the gap in front of the row.
   const inner=i<seating.side/2
-  seats.push({id:`r${row+1}-${n}`,row,n,x,z,y:hallFloor(z),label:`${rowNames[row]} ${n}`,
+  seats.push({id:`r${row+1}-${n}`,row,n,x,z,y:0,label:`${rowNames[row]} ${n}`,
     aisle:[(left?-1:1)*(inner?.3:8.62),z-.44]})
 }
 export const seatById=new Map(seats.map(s=>[s.id,s]))
@@ -118,5 +113,5 @@ export function inStall(plan,u,v,room=0){
 
 // Clearance a visitor keeps when the camera and other people are around.
 export const walker=.24
-export const lanes={middle:2*seating.aisle,side:hall.wall-seating.aisle-seating.side*seating.gap,
-  row:seating.pitch-(seating.block[1]-seating.block[0]),front:hall.rake.from-.14-hall.stage.front}
+export const lanes={middle:2*seating.aisle,side:hall.clear-seating.aisle-seating.side*seating.gap,
+  row:seating.pitch-(seating.block[1]-seating.block[0]),front:seating.first-.5-hall.stage.front}

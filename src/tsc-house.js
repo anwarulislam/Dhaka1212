@@ -1,7 +1,7 @@
 // What it is like to be in the TSC hall: where a visitor stands, what they
 // hear from there, where they can sit and what the camera may see. No scene
 // objects here, so all of it can be tested. Hall frame, see du-plan.js.
-import {hall,hallFloor,horn,seats,seatById,seating,speakers,toHall,toPlot} from './du-plan.js'
+import {hall,horn,seats,seatById,seating,speakers,toHall,toPlot,vault} from './du-plan.js'
 
 const {abs,min,max,hypot,sin,cos}=Math
 const sat=v=>min(1,max(0,v)),smooth=(a,b,x)=>{const t=sat((x-a)/(b-a));return t*t*(3-2*t)}
@@ -57,18 +57,21 @@ export function soundAt(zone,x,z,yaw,out={}){
 }
 
 // The free seat a visitor would drop into: in reach, nearest, and rather the
-// one they are facing. `free(id)` knows who sits where.
+// one they are facing. `free(id)` knows who sits where. From an aisle the
+// first free seat of the row will do, without squeezing in by hand.
 export const reach=1.32
 export function seatNear(x,z,yaw,free,limit=reach){
   if(abs(x)>hall.wall||z<hall.stage.front||z>hall.inner)return null
   let best=null,score=limit
+  const across=abs(x)<seating.aisle||abs(x)>seating.aisle+seating.side*seating.gap?.32:1
   const row=Math.round((z-seating.first)/seating.pitch)
   for(let r=max(0,row-1);r<=min(seating.rows-1,row+1);r++)for(let n=1;n<=seating.side*2;n++){
-    const s=seats[r*seating.side*2+n-1],dx=s.x-x,dz=s.z-.3-z,d=hypot(dx,dz)
+    const s=seats[r*seating.side*2+n-1],dx=(s.x-x)*across,dz=s.z-.3-z,d=hypot(dx,dz)
     // Not over the back of a row: you sit down from the gap in front of it.
     if(d>=limit||dz<-.62||!free(s.id))continue
     const facing=d<.3?1:(-dx*sin(yaw)-dz*cos(yaw))/d
-    if(d-.22*facing<score){score=d-.22*facing;best=s}
+    const rank=d-(across<1?.6:.22)*facing
+    if(rank<score){score=rank;best=s}
   }
   return best
 }
@@ -83,6 +86,14 @@ export function open(x,z){
   if(abs(z-inner)<.42)return doors.inner.some(d=>abs(x-d.x)<d.w/2-.18)
   if(z<stage.front+.3&&z>stage.front-.62)return a<stage.opening-.25||abs(a-hall.wings.x)<hall.wings.w/2-.15
   return true
+}
+
+// The camera follows a visitor 2.3 m above the floor. Along the side walls the
+// vault is lower than that, so keep it under the lining. `p` is changed.
+export function underVault(p){
+  const side=min(9.9,hall.wall-.2)
+  p.x=max(-side,min(side,p.x));p.y=min(p.y,vault(p.x)-.2)
+  return p
 }
 
 // Eye and aim of the seated views, in the hall frame. `turn` is where the
@@ -112,4 +123,4 @@ export function roomView(time,portrait,out){
   out.fov=portrait?74:58
   return out
 }
-export {hallFloor,seatById,speakers}
+export {seatById,speakers}

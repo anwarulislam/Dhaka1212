@@ -8,10 +8,10 @@ import {makeCalendar} from '../src/dhaka-calendar.js'
 import {readLiving,shiftLiving} from '../src/living-state.js'
 import {clipAt,createProgrammeClock,dayPlan,isAct,lineAt,modeOf,nightFrom,pace,publicHours} from '../src/programme-clock.js'
 import {correction,createPlayer} from '../src/programme-player.js'
-import {footing,open,roomView,seatNear,seatedView,soundAt,speakerView,within,zoneOf} from '../src/tsc-house.js'
+import {footing,open,roomView,seatNear,seatedView,soundAt,speakerView,underVault,within,zoneOf} from '../src/tsc-house.js'
 import {fillSeats,spotOf,turnout,wayIn,wayOut} from '../src/hall-crowd.js'
 import {crowdOutside,hours} from '../src/tsc-adda.js'
-import {cart,forecourt,gate,hall,seatById,seating,seats,stage,toPlot,tong} from '../src/du-plan.js'
+import {cart,forecourt,gate,hall,seatById,seating,seats,stage,toPlot,tong,vault} from '../src/du-plan.js'
 
 const site=sitesFor(readCity(JSON.parse(readFileSync('public/dhaka/streets.json')))).find(s=>s.id==='tsc')
 const {blocks}=compileSite(site,false)
@@ -117,6 +117,10 @@ test('a visitor drops into the free seat they walk up to',()=>{
   assert.ok(other&&other.id!==s.id&&Math.abs(other.n-s.n)<=2)
   assert.equal(seatNear(x,z,0,()=>false),null)
   assert.equal(seatNear(0,hall.stage.back+1,0,()=>true),null,'no seats on the stage')
+  // From the middle aisle the row they look into, past the people in it.
+  const taken=new Set(['r7-13','r7-14','r7-15']),row=seatById.get('r7-13')
+  assert.equal(seatNear(0,row.z-.3,-Math.PI/2,id=>!taken.has(id)).id,'r7-16')
+  assert.ok(seatNear(0,row.z-.3,Math.PI/2,()=>true).n<=12)
   for(const q of seats){
     const [a,b]=footing(q),[u,v]=toPlot(a,b)
     assert.notEqual(blocks.height(u,v,q.y),null,'stuck after '+q.label)
@@ -132,6 +136,14 @@ test('the seated camera stays inside the hall from every seat',()=>{
     assert.ok(open(...(({eye})=>[eye[0],eye[2]])(speakerView(spotOf(place),3,portrait,{}))),place)
   for(let t=0;t<160;t+=7){const {eye}=roomView(t,false,{});assert.ok(open(eye[0],eye[2]))}
   assert.equal(open(hall.wall+.2,0),false);assert.equal(open(5,hall.inner),false);assert.equal(open(hall.doors.inner[0].x,hall.inner),true)
+})
+
+test('the camera behind a visitor on foot stays under the vault',()=>{
+  for(let x=-14;x<=14;x+=.5)for(const y of [1,2.3,6,12]){
+    const p=underVault({x,y,z:0})
+    assert.ok(Math.abs(p.x)<hall.wall&&p.y<vault(p.x)-.15,`${x},${y}`)
+    if(Math.abs(x)<8&&y===2.3)assert.deepEqual([p.x,p.y],[x,y])
+  }
 })
 
 test('the audience has a seat each and a clear way in and out',()=>{
