@@ -299,6 +299,40 @@ export const march=[async({check,pass,press,open,walkTo,at,shut,alerts,prompt})=
   check('The card names the next day',/Next:/.test(next?.info||''),next?.info.slice(0,90))
 }]
 
+// From a train to a bus: a line picked on the platform, out by its exit, along
+// the pavement to the pole, a seat, and out again at a stop.
+export async function change({check,pass,press,open,walkTo,put,at,row,shut,prompt,alerts}){
+  const {metroStations}=await import('/src/metro-corridor.js'),{stationRooms,sideOf}=await import('/src/transit-platform.js'),{wayIn}=await import('/src/metro-plan.js')
+  const T=g.transit,station=metroStations.find(s=>s.id==='karwan-bazar'),{plan}=stationRooms(station),phone=id=>{const b=document.querySelector('.alap [data-id="'+id+'"]');if(!b||b.disabled)return false;b.click();return true}
+  at(15);g.cash=1000
+  const from=metroStations.find(s=>s.id==='farmgate');await put(from.x+14,from.z,{y:.13,seconds:8})
+  g.openActivities('transit');await row('metro-platform');await pass(2);g.openActivities('transit');await row('rail-karwan-bazar')
+  check('One stop by train to Karwan Bazar',await pass(200,()=>{if(/Board/.test(prompt()))press('KeyE');return T.visit?.station.id==='karwan-bazar'&&!T.riding}),(T.visit?.station.id||'street')+' '+prompt())
+  g.openActivities('transit')
+  const first=open()?.querySelector('[data-out]')?.dataset.out
+  check('The first thing on the sheet is how to go on',/^change-/.test(first||''),first)
+  await picture('sheet');await row('change-0');if(open())await shut()
+  const to=T.visit?.change
+  check('A bus with its exit and its way',!!to&&alerts.some(a=>/Exit|পথ/.test(a)),to&&to.run.board.name+' to '+to.run.board.to+' · '+Math.round(to.metres)+' m')
+  const zone=T.visit.zone,back=wayIn(plan,to.gate,T.visit.side).reverse()
+  let out=true;for(const p of [...back,to.gate.at(-.3,-2.1)])if(!await walkTo(p.x,p.z,{near:.3,limit:16})){out=false;break}
+  check('Down from the '+zone+' and out by that exit',out&&!T.active&&g.pos.y<.3,(T.visit?.zone||'street')+' '+g.pos.y.toFixed(2)+' m')
+  check('The stop is pinned on the map',Math.hypot(g.waypoint?.x-to.pole.x,g.waypoint?.z-to.pole.z)<.1,g.waypoint?.name)
+  // Along the way the game itself draws on the ground.
+  g.pathTime=0;await pass(1.5)
+  const way=[...g.path||g.route||[]].slice(1),t0=g.time
+  for(const p of way){if(Math.hypot(p.x-to.pole.x,p.z-to.pole.z)<3)break;await walkTo(p.x,p.z,{near:2.4,limit:60})}
+  check('To the pole on foot',await walkTo(to.pole.x+Math.sin(to.pole.yaw)*1.2,to.pole.z+Math.cos(to.pole.yaw)*1.2,{near:2.2,limit:120}),(g.time-t0).toFixed(0)+' s, '+Math.round(to.metres)+' m')
+  await pass(1);check('The pin has done its work',!g.waypoint?.change)
+  check('The stop offers a bus',/Board a bus/.test(prompt()),prompt());await picture('stop')
+  press('KeyE');await pass(.2)
+  const i=to.pole.calls.findIndex(c=>c.run===to.run);check('The phone lists the line',phone('board:'+i),document.querySelector('.alap')?.textContent.slice(0,120))
+  const seat=[...document.querySelectorAll('.alap [data-id^="passenger:"]')].find(b=>!b.disabled)?.dataset.id;await picture('phone')
+  const cash=g.cash;check('A ticket for one stop',!!seat&&phone(seat)&&g.cash<cash,'৳'+(cash-g.cash))
+  await pass(6);check('On the bus',g.type==='bus'&&!!g.alap.objective,(g.alap.objective||[]).join(' · '));await picture('bus')
+  press('KeyE');await pass(1);check('E gets off',!/Passenger/.test((g.alap.objective||[]).join()))
+}
+
 // MRT Line 6: up from the pavement at the university, a gate that stays shut
 // without a ticket, a ticket, the platform, a train to Shahbag, out on the far
 // side of the avenue, then the lift, the other platform and a long ride that is
