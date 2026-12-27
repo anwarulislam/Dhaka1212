@@ -215,7 +215,7 @@ export function banner(ctx,W,H,ground,ink,lines,edge){
 export function howTo(ctx,W,H,bn,en){
   ctx.fillStyle='#fbf7ea';ctx.fillRect(0,0,W,H);ctx.fillStyle='#1f6b45';ctx.fillRect(0,0,W,H*.2)
   write(ctx,bn,W/2,H*.105,W*.92,H*.062,{weight:800,color:'#fff',align:'center'});write(ctx,en,W/2,H*.168,W*.9,H*.036,{color:'#d8eadf',align:'center'})
-  const steps=[['১','নাম মিলিয়ে ব্যালট নিন','Take a paper'],['২','পর্দার আড়ালে একটি ঘরে টিক দিন','Mark one box, alone'],['৩','ভাঁজ করে বাক্সে ফেলুন','Fold it, drop it in'],['৪','আঙুলে কালি, তারপর বাইরে','Ink, then out']]
+  const steps=[['১','নাম মিলিয়ে ব্যালট নিন','Take a paper'],['২','পর্দার আড়ালে একটি গোল ভরাট করুন','Fill in one circle, alone'],['৩','ভাঁজ করে বাক্সে ফেলুন','Fold it, drop it in'],['৪','আঙুলে কালি, তারপর বাইরে','Ink, then out']]
   steps.forEach(([n,b,e],i)=>{
     const y=H*(.27+i*.175)
     ctx.fillStyle='#b3302a';ctx.beginPath();ctx.arc(W*.12,y+H*.035,H*.045,0,7);ctx.fill();write(ctx,n,W*.12,y+H*.055,60,H*.058,{weight:800,color:'#fff',align:'center'})

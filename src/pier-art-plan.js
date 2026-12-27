@@ -111,12 +111,12 @@ export function artOf(p){
 const s={
   bss:'BSS, 29 December 2024',ds:'The Daily Star, 29 and 30 December 2024',dt:'Dhaka Tribune, 29 and 30 December 2024',bd:'bdnews24.com, 30 December 2024',
   dr:'Desh Rupantor, 27 January 2025',feature:'bdnews24.com, 20 July 2025',unb:'UNB, 4 August 2025',itt:'Ittefaq, 12 July 2025',aug:'bdnews24.com, 1 August 2025',
-  remake:'Dhaka Tribune and Bangla Tribune, 9 October 2026'
+  remake:'Dhaka Tribune and Bangla Tribune, 9 October 2026',opened:'Bangla Tribune, 11 October 2026',dw:'Ittefaq from Deutsche Welle, 12 July 2025'
 }
 // Each: title, English title, facts [when, Bangla, English], what is ours, sources.
 export const pages={
   hate:{title:'ঘৃণাস্তম্ভ',en:'Pillar 541, behind the Raju memorial',facts:[
-    ['জুলাই–আগস্ট ২০২৪','এই পিলারে তখনকার প্রধানমন্ত্রী শেখ হাসিনার ছবি আঁকা ছিল। ৫ আগস্টের পরে মানুষ তাতে লাল রং আর ময়লা ছোড়ে, জুতার মালা ঝোলায়।','The pillar carried a painted image of Sheikh Hasina, prime minister at the time. After 5 August people threw red paint and rubbish at it and hung a garland of shoes. Reports differ on who had painted it.'],
+    ['জুলাই–আগস্ট ২০২৪','এই পিলারে তখনকার প্রধানমন্ত্রী শেখ হাসিনার ছবি আঁকা ছিল। ৫ আগস্টের পরে মানুষ তাতে লাল রং আর ময়লা ছোড়ে, জুতার মালা ঝোলায়। কে এঁকেছিল, তা নিয়ে খবরে মিল নেই।','The pillar carried a painted image of Sheikh Hasina, prime minister at the time. After 5 August people threw red paint and rubbish at it and hung a garland of shoes. Reports differ on who had painted it.'],
     ['সেপ্টেম্বর ২০২৪','একদল শিক্ষার্থী এটি সংরক্ষণের ফলক লাগান।','A group of students put up a plaque to preserve it.'],
     ['২৯ ডিসেম্বর ২০২৪','শেষ রাতে ক্রেন এনে ছবির একটা অংশ রং করে ঢেকে দেওয়া হয়। সেদিনই বিশ্ববিদ্যালয় দুঃখ প্রকাশ করে এবং জানায়, পিলারটি ‘ঘৃণাস্তম্ভ’ হিসেবে স্বীকৃতি পাবে।','Before dawn, workers with a crane painted over part of the image. The same day the university apologised and said the pillar would be recognised as a “pillar of hatred”.'],
     ['৩০ ডিসেম্বর ২০২৪','শিক্ষার্থীরা রাতেই আবার আঁকেন। দুপুরে সেখানে জুতা ছোড়া হয়।','Students drew it again overnight. At midday people threw shoes at it.']],
@@ -129,17 +129,19 @@ export const pages={
     ['জানুয়ারি ২০২৫','‘এক দফা’ লেখা এই পিলারে তখন একটি দলের পোস্টার সাঁটা। শাহবাগ থেকে টিএসসি পর্যন্ত জুলাইয়ের অনেক গ্রাফিতি পোস্টারে ঢাকা পড়েছিল। সকালে তোলা হলে পরদিন আবার লাগত।','The words “one demand” from July 2024 were found under a party’s poster. Posters covered many of July’s paintings between Shahbag and TSC. Taken down in the morning, they were back the next day.']],
     ours:['ছবি আর পোস্টার আমাদের আঁকা।','Picture and posters are drawn for the game.'],from:[s.dr]},
   terror:{title:'সন্ত্রাস',en:'Pillar 464, Karwan Bazar',facts:[
-    ['২০২৫','সিটি করপোরেশনের আঁকা সারিতে এখানে ব্লগার হত্যাকাণ্ডের ছবি ছিল। কেউ তার ওপর লিখে দেয়। পরে পিলারটি সাদা করা হয়, আর দুই পাশে লেখা হয় ‘সন্ত্রাস’।','The city’s row of paintings had one here about the murdered bloggers. Somebody wrote over it. The pillar was whitened, and later the word “terror” stood on both sides.']],
-    ours:['হাতের লেখা আমাদের।','The lettering is ours.'],from:[s.feature]},
+    ['জুলাই ২০২৫','সিটি করপোরেশনের আঁকা সারিতে এখানে ‘ব্লগার হত্যাকাণ্ড’ নামে একটি ছবি ছিল। অজানা কেউ সেটি মুছে সেখানে লিখে দেয়, নাস্তিকদের ঠাঁই নেই।','The city’s row of paintings had one here called “Blogger Killings”. Unknown people wiped it out and wrote in its place that there was no room for atheists.'],
+    ['২০ জুলাই ২০২৫','জায়গাটা তখন সাদা আর খালি, পিলারের দুই পাশে ‘সন্ত্রাস’ নামের ছবি। আগের এক খবরে আছে, সেখানে নতুন ছবি আঁকা হয়েছিল।','By then the spot was white and empty, and pictures called “Terrorism” were on both sides of the pillar. An earlier report says a new picture had been painted there.']],
+    ours:['‘সন্ত্রাস’ ছবিটা দেখতে কেমন, খবরে নেই। তাই এখানে শুধু নামটা লেখা, হাতের লেখা আমাদের।','No report describes the picture “Terrorism”, so only its title is written here, in our lettering.'],from:[s.feature,s.dw]},
   subodh:{title:'সুবোধ',en:'Beside Shewrapara station',facts:[
     ['আগস্ট ২০২৪','‘সুবোধ তুই আর পালাস না, থেকে যা আজীবন।’ বছরখানেক পরে লেখাটা ফিকে, পাশে পোস্টার।','“Subodh, stop running away, stay for good.” A year later the words had faded, with a poster beside them.']],
     ours:['সুবোধের পরিচিত ছবিগুলো অন্য শিল্পীর। এখানে শুধু লেখাটা আছে, পিলারটি আমাদের আন্দাজে বাছা।','The well-known pictures of Subodh are by another artist and are not shown. Which pillar it was is our guess.'],from:[s.feature]},
   row:{title:'দেয়ালের ভাষা',en:'Painted pillars from Farmgate to Karwan Bazar',facts:[
     ['জুলাই–আগস্ট ২০২৫','উত্তর সিটি করপোরেশনের আয়োজনে ঢাকা ও জগন্নাথ বিশ্ববিদ্যালয়ের চারুকলার শিক্ষার্থীরা তুলি দিয়ে পিলারগুলো আঁকেন। বছর ধরে ধরে ২০০৯ থেকে ২০২৪।','For the north city corporation, fine arts students of Dhaka University and Jagannath University painted these pillars by hand, year by year from 2009 to 2024.'],
-    ['আগস্ট ২০২৬','করপোরেশন জানায়, এক বছরে অনেক রং ফিকে হয়ে গেছে।','The corporation said that many colours had faded within the year.']],
-    ours:['বিষয়গুলো খবর থেকে, আঁকাগুলো আমাদের। কোনো মানুষের মুখ আঁকা হয়নি।','The subjects come from the reports, the pictures are ours. No real person is shown.'],from:[s.itt,s.unb,s.aug]},
+    ['১ আগস্ট ২০২৫','আগারগাঁও মেট্রো স্টেশনের নিচে ছবিগুলোর উদ্বোধন হয়।','The pictures were opened under Agargaon metro station.']],
+    ours:['বিষয়গুলো খবর থেকে, আঁকাগুলো আমাদের। রং ফিকে দেখানোটাও আমাদের অনুমান। কোনো মানুষের মুখ আঁকা হয়নি।','The subjects come from the reports, the pictures are ours. That they look faded is our guess. No real person is shown.'],from:[s.itt,s.unb,s.aug]},
   remake:{title:'লেটস রিমেক জুলাই গ্রাফিতি',en:'Mirpur paints again',facts:[
-    ['অক্টোবর ২০২৬','৯ অক্টোবর মিরপুরের পিলারে নতুন করে আঁকা শুরু হয়। রং আর তুলি দেয় সিটি করপোরেশন, আঁকেন এলাকার মানুষ। তার আগে পোস্টার সরাতে ৭২ ঘণ্টা সময় দেওয়া হয়।','On 9 October painting began again on the pillars of Mirpur. The city corporation gives paint and brushes, and residents paint. Posters had to come down within 72 hours before that.']],
-    ours:['কে কী আঁকলেন, খবরে নেই। এই ছবিগুলো আমাদের।','The reports do not say who painted what. These pictures are ours.'],from:[s.remake]}
+    ['৯ অক্টোবর ২০২৬','মিরপুর-১০ গোলচত্বরের ২৪৮ নম্বর পিলারে নতুন করে আঁকা শুরু হয়। রং আর তুলি দেয় সিটি করপোরেশন, আঁকেন এলাকার মানুষ। তার আগে পোস্টার সরাতে ৭২ ঘণ্টা সময় দেওয়া হয়।','Painting began again, on pillar 248 at the Mirpur 10 roundabout. The city corporation gives paint and brushes, and residents paint. Before that, posters had to come down within 72 hours.'],
+    ['১১ অক্টোবর ২০২৬','করপোরেশন জানায়, জুলাইয়ের শহীদদের সঙ্গে জিয়াউর রহমান, খালেদা জিয়া ও অন্য নেতাদের ছবিও থাকবে।','The corporation said that Ziaur Rahman, Khaleda Zia and other leaders would be shown along with the martyrs of July.']],
+    ours:['কোন পিলারে কোন ছবি, খবরে নেই। এই ছবিগুলো আমাদের, কোনো নেতার ছবি আমরা আঁকিনি।','The reports do not say which picture is on which pillar. These pictures are ours, and we show no politician.'],from:[s.remake,s.opened]}
 }
 export const readable=Object.entries(spots).filter(([id])=>pages[id]).map(([id,number])=>({id,number,pier:piers[number-piers[0].number]}))

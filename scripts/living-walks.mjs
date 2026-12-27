@@ -125,7 +125,9 @@ const again=async({check,pass,press,along,put,at,alerts,prompt})=>{
   const plan=await import('/src/du-plan.js'),{toPlot,hall}=plan,[id,t,ordinal,minute]=JSON.parse(sessionStorage.getItem('tsc'))
   const site=g.landmarks.byId.get('tsc'),W=([u,v])=>{const p=site.world([u,v]);return [p.x,p.z]},H=(x,z)=>W(toPlot(x,z))
   await pass(.5)
-  check('The clock goes on where the game was closed',g.clock.ordinal===ordinal&&g.clock.minute-minute<4&&g.clock.minute>=minute-.1,g.clock.stamp)
+  // The page needs a while to load, and the clock runs from the first picture.
+  // The saved time is a whole minute, so it may begin a little earlier.
+  check('The clock goes on where the game was closed',g.clock.ordinal===ordinal&&g.clock.minute-minute<12&&g.clock.minute>=minute-1,g.clock.stamp)
   await put(...H(0,11),{yaw:site.yaw+hall.yaw,seconds:8})
   const now=g.tsc.now
   check('The same talk, further on',now?.slot?.item.id===id&&Math.abs(now.t-t-(g.clock.minute-minute)*2)<1,now?.slot?.item.en+' '+t.toFixed(0)+' s → '+now?.t.toFixed(0)+' s')

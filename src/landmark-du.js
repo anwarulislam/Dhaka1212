@@ -155,7 +155,7 @@ function tsc(b){
 // retain the same clearances as the walkable collision plan.
 function studentArcade(b,span){
   const cool=0x226e80,hot=0xb84027,deep=0x193f45,gold=0xf2ae42
-  const scripts=['আবৃত্তি  •  আজ সন্ধ্যা ৬টা','ছবি উৎসব','বিতর্ক  /  নবীনবরণ','পাঠচক্র','নাট্য উৎসব','রক্তদান কর্মসূচি']
+  const scripts=['আবৃত্তির আসর','ছবি উৎসব','বিতর্ক  /  নবীনবরণ','পাঠচক্র','নাট্য উৎসব','রক্তদান কর্মসূচি']
   // Alpona petals and an original sunrise-and-river composition. Use
   // flat triangles for the coloured inlays rather than extra materials.
   function river(s,x,z){

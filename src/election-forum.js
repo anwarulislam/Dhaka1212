@@ -89,7 +89,7 @@ export const moodAt=(list,t,out={})=>{
 // about. Each visit has a guest at table A or B who answers back.
 export const company={a:['rafsan','shanta','polash','tahmid'],b:['mouri','imtiaz','lamia','sadia']}
 export const slot=30                                      // game minutes for one visit
-const visitList=[['tithi',0,'a'],['umeching',0,'b'],['wasif',0,'a'],['kashfia',1,'b'],['ratul',0,'a'],['toukir',1,'b'],
+const visitList=[['tithi',0,'a'],['umeching',0,'b'],['wasif',0,'a'],['kashfia',0,'b'],['ratul',0,'a'],['toukir',1,'b'],
   ['tithi',1,'a'],['umeching',1,'b'],['wasif',1,'a'],['ratul',1,'b'],['toukir',0,'a'],['kashfia',1,'b']]
 // The visit under way, or null outside campaign hours. t is in play seconds.
 export function visitAt(n,minute){

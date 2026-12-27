@@ -155,6 +155,14 @@ export const events=[
   {id:'count',k:1,at:times.count,site:'ducsu',bn:'সবার সামনে গণনা',en:'The public count',info:['ডাকসু হলরুমে, বাইরে পর্দায়','In the DUCSU hall, on a screen outside']},
   {id:'result',k:1,at:times.result,site:'ducsu',bn:'ফল ঘোষণা',en:'The result',info:['ডাকসু ভবনের সিঁড়ি থেকে','Read out from the steps of DUCSU']}
 ]
+// In Ramadan the canteen is shut in the daytime. The candidates stand in front
+// of DUCSU with their leaflets then, and that is where the board sends people.
+const outside={site:'ducsu',info:['ডাকসু ভবনের সামনে লিফলেট','Leaflets in front of DUCSU']}
+export const fasting=(ordinal,festival='Calendar')=>festival==='Ramadan'||festival==='Calendar'&&!!schedule(ordinal*86400000).ramadan
+export const eventOn=(id,ordinal,festival='Calendar')=>{
+  const e=events.find(e=>e.id===id)
+  return e&&e.site==='modhu'&&fasting(ordinal,festival)?{...e,...outside}:e
+}
 export function upcoming(clock,base,festival='Calendar',count=6){
   const list=[]
   for(let n=cycleOf(clock.ordinal,base),i=0;i<14&&list.length<count;i++,n++){
@@ -162,7 +170,7 @@ export function upcoming(clock,base,festival='Calendar',count=6){
     if(plan.first==null)continue
     for(const e of events){
       const ordinal=plan.first+e.k
-      if(ordinal>clock.ordinal||ordinal===clock.ordinal&&e.at>clock.minute)list.push({...e,n,ordinal})
+      if(ordinal>clock.ordinal||ordinal===clock.ordinal&&e.at>clock.minute)list.push({...eventOn(e.id,ordinal,festival),n,ordinal})
       if(list.length>=count)break
     }
   }

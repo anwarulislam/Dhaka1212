@@ -21,7 +21,7 @@ import {createTable} from './madhur-table.js'
 import {createLineVoice} from './living-voice.js'
 import {createPlayer} from './programme-player.js'
 import {createStreetSound} from './living-sound.js'
-import {choiceIn,effectAt,events,resultOf,stateAt,tallyAt,times,upcoming} from './election-cycle.js'
+import {choiceIn,effectAt,eventOn,resultOf,stateAt,tallyAt,times,upcoming} from './election-cycle.js'
 import {canteenOpen,live,playing,roster,zoneAt} from './election-roster.js'
 import {ceremonyOf,forget,forumOf,moodAt,visitAt} from './election-forum.js'
 import {atBooth,atBox,atDesk,frames,polls,standing,waiting} from './election-places.js'
@@ -520,7 +520,7 @@ export function createElection(g,scene,cam){
     },
     act(id){
       if(id!=='election')return false
-      const now=events.find(e=>e.id===s.phase),[next]=desk.upcoming(),e=now||next,q=sites[e?.site||'ducsu']
+      const now=eventOn(s.phase,g.clock.ordinal,festival()),[next]=desk.upcoming(),e=now||next,q=sites[e?.site||'ducsu']
       pin(q.id,q.name);g.living.sheet.close?.();g.alert(q.name+' pinned on your map')
       return true
     },

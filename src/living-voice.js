@@ -90,7 +90,8 @@ export function createLineVoice(g,folder){
         line=null;at=null;caption('','','','line')
         return
       }
-      if(near>.1&&!captionBusy())caption(nameOf(g,line),line.bn,line.en,'line')
+      // The older strip stands at the same place: while it is used, ours goes.
+      if(near>.1){if(captionBusy())caption('','','','line');else caption(nameOf(g,line),line.bn,line.en,'line')}
     },
     stop(){waiting=[];if(line)caption('','','','line');line=at=null},
     get speaking(){return line},get busy(){return !!line||waiting.length>0},

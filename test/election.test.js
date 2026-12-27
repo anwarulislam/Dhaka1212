@@ -9,12 +9,12 @@ import {floorAt,heightAt,onFoot,sites,solidsOf,stopOf,visitor} from './election-
 import {makeCalendar} from '../src/dhaka-calendar.js'
 import {readLiving,shiftLiving} from '../src/living-state.js'
 import {cast,candidates,panels,proposals} from '../src/election-cast.js'
-import {ballotKey,choiceIn,effectAt,events,length,marches,planOf,places,rest,resultOf,starts,stateAt,tallyAt,times,upcoming} from '../src/election-cycle.js'
-import {everyLine,questions,recorded,timeOf} from '../src/election-lines.js'
-import {ceremonyOf,forget,forumOf,itemAt,nominationAt,visitAt} from '../src/election-forum.js'
+import {ballotKey,choiceIn,effectAt,eventOn,events,fasting,length,marches,planOf,places,rest,resultOf,starts,stateAt,tallyAt,times,upcoming} from '../src/election-cycle.js'
+import {everyLine,questions,recorded,tables,timeOf} from '../src/election-lines.js'
+import {ceremonyOf,company,forget,forumOf,itemAt,nominationAt,visitAt} from '../src/election-forum.js'
 import {createBallot} from '../src/election-vote.js'
 import {atBooth,atBox,atDesk,frames,givers,pollList,polls,standing,waiting} from '../src/election-places.js'
-import {roster} from '../src/election-roster.js'
+import {live,roster} from '../src/election-roster.js'
 import {nets,treads,wayTo} from '../src/election-ways.js'
 import {departures,gathered,nextBus} from '../src/election-bus.js'
 import {offers} from '../src/madhur-table.js'
@@ -256,6 +256,38 @@ test('candidates hand in forms one after another and visit the tables',()=>{
     assert.equal(forms.size,6);assert.ok(visits.size>=5)
   }
   assert.equal(visitAt(0,times.forum+5),null)
+})
+
+test('every scene at the tables is heard, and by people who sit there',()=>{
+  const heard=new Set()
+  for(let n=0;n<48;n++){
+    const day=new Map()
+    for(let m=660;m<1140;m+=5){
+      const v=visitAt(n,m);if(!v)continue
+      heard.add(v.scene.id);day.set(v.scene.id,(day.get(v.scene.id)||new Set()).add(v.i))
+      for(const l of v.scene.lines)assert.ok(l.who===v.who||l.who==='mama'||company[v.table].includes(l.who),l.who+' speaks at table '+v.table+' in '+v.scene.id)
+    }
+    for(const [id,visits] of day)assert.equal(visits.size,1,id+' twice on one day')
+  }
+  assert.deepEqual(Object.values(tables).flat().map(s=>s.id).filter(id=>!heard.has(id)),[])
+})
+
+test('in Ramadan nobody campaigns in a shut canteen or speaks of food in the queue',()=>{
+  const v=visitor({festival:'Ramadan'}),{first}=v.plan,t=live.a,heard=(minute,site,[a,b],seconds)=>{
+    const lines=new Set()
+    v.until(minute<540?first+1:first+(site==='arts'?1:0),minute);v.stand(site,a,b)
+    for(let i=0;i<seconds*4;i++){v.pass(.25,.05);if(v.e.voice.speaking)lines.add(v.e.voice.speaking)}
+    return [...lines]
+  }
+  assert.equal(v.g.clock.ramadan,true)
+  assert.deepEqual(heard(702,'modhu',[t.u+1.6,t.v],30).map(l=>l.id),[],'voices from empty tables')
+  assert.ok(heard(1095,'modhu',[t.u+1.6,t.v],50).length>0,'after iftar they come')
+  const spot=polls.arts.queue[2],queue=heard(660,'arts',[spot[0]+1.2,spot[1]],120)
+  assert.ok(queue.length>1);assert.ok(!queue.some(l=>/শিঙাড়া|খেয়ে/.test(l.bn)),queue.map(l=>l.bn).join(' | '))
+  // The board sends people where somebody stands.
+  assert.equal(eventOn('campaign',first,'Ramadan').site,'ducsu');assert.equal(eventOn('campaign',first,'None').site,'modhu')
+  assert.equal(upcoming({ordinal:first,minute:600},v.g.ledger.living.base,'Ramadan',1)[0].site,'ducsu')
+  assert.ok(events.every(e=>e.id!=='campaign'||e.site==='modhu'));assert.equal(fasting(first,'None'),false)
 })
 
 test('what comes next is always in the future and never decides anything',()=>{

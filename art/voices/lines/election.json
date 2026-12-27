@@ -908,7 +908,7 @@
   },
   {
    "id": "t-kashfia1-2",
-   "who": "joyonto",
+   "who": "imtiaz",
    "bn": "আপা, আমি শুধু পাস করতে চাই।",
    "en": "I just want to pass my exams.",
    "mood": "dry"
@@ -930,8 +930,8 @@
   {
    "id": "t-kashfia2-2",
    "who": "kashfia",
-   "bn": "ভালো প্রশ্ন। উত্তরটা অর্ধেক তৈরি, বাকি অর্ধেক কাল বিকেলে।",
-   "en": "Good question. I have half of an answer. You get the other half this afternoon.",
+   "bn": "ভালো প্রশ্ন। উত্তরটা অর্ধেক তৈরি, বাকি অর্ধেক কাল ভোটের আগেই পাবেন।",
+   "en": "Good question. I have half of an answer. You get the other half before you vote tomorrow.",
    "mood": "caught"
   },
   {
@@ -1070,7 +1070,7 @@
   {
    "id": "n-ratul",
    "who": "ratul",
-   "bn": "কলমে ডালের দাগ লেগে গেছে, সমস্যা হবে?",
+   "bn": "ফরমে ডালের দাগ লেগে গেছে, সমস্যা হবে?",
    "en": "There is a dal stain on it. Is that a problem?",
    "mood": "caught"
   },
@@ -1259,8 +1259,8 @@
   {
    "id": "c-read-4",
    "who": "clerk",
-   "bn": "এক কেন্দ্র শেষ। পরের বাক্সটা আনেন।",
-   "en": "One polling place done. Bring the next box.",
+   "bn": "এই বান্ডিলটা শেষ। পরেরটা দেন।",
+   "en": "That bundle is done. Pass me the next one.",
    "mood": "calm"
   },
   {
@@ -1273,8 +1273,8 @@
   {
    "id": "c-watch1-2",
    "who": "shanta",
-   "bn": "আরও দুইটা বাক্স বাকি। চা খাও।",
-   "en": "There are two boxes to go. Have some tea.",
+   "bn": "গোনা এখনো শেষ হয়নি। একটু বসো।",
+   "en": "They aren’t done counting. Sit down for a bit.",
    "mood": "dry"
   },
   {
@@ -1490,7 +1490,7 @@
   {
    "id": "a-canteen-1",
    "who": "rafsan",
-   "bn": "বোর্ডে লেখা দাম, প্লেটে লেখা ডাল। চোখে পানি চলে আসছে।",
+   "bn": "বোর্ডে দাম, প্লেটে ডাল। চোখে পানি চলে আসছে।",
    "en": "Prices on the board and lentils on the plate. I could cry.",
    "mood": "warm"
   },

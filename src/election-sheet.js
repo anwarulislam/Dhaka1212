@@ -75,8 +75,8 @@ export function createPages(g,desk){
   }
   // Offered once, and an answer either way.
   const offer=place=>({title:'ভোটকেন্দ্র',caption:'Polling place',kind:'campus',cash:false,area:placeNames[place].join('  ·  '),note:fictional,
-    extra:read(pair(['এই গল্পে আপনি চাইলে বিশ্ববিদ্যালয়ের একজন সান্ধ্য শিক্ষার্থী হতে পারেন, ভোটার তালিকায় নামসহ। নির্বাচনের মতো এটাও বানানো।',
-      'In this story you can be an evening student of the university, with your name on the voters’ list. Like the election itself, that is made up.'])),
+    extra:read(pair(['এই গল্পে আপনি চাইলে বিশ্ববিদ্যালয়ের একজন নিয়মিত শিক্ষার্থী হতে পারেন, ভোটার তালিকায় নামসহ। নির্বাচনের মতো এটাও বানানো।',
+      'In this story you can be a regular student of the university, with your name on the voters’ list. Like the election itself, that is made up.'])),
     rows:[{id:'yes',label:'হ্যাঁ, তালিকায় আমার নাম আছে',tag:'Vote',description:'You get one ballot. Nobody sees what you mark, and nobody will ask.'},
       {id:'no',label:'না, আমি দেখতে এসেছি',tag:'Watch',description:'The queue, the count and the result are open to everybody.'}],
     foot:'Asked only once',back:'Think about it',

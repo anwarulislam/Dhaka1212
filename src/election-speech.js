@@ -4,7 +4,7 @@
 // everything, so nobody talks over anybody, see living-voice.js.
 import {count,court,lateBus,leaflets,poll,questions,readers,spoken,timeOf} from './election-lines.js'
 import {ceremonyOf,forumOf,itemAt,nominationAt,pause,talksFor,visitAt} from './election-forum.js'
-import {live,playing} from './election-roster.js'
+import {canteenOpen,live,playing} from './election-roster.js'
 import {polls} from './election-places.js'
 import {stage} from './ducsu-plan.js'
 import {departures} from './election-bus.js'
@@ -40,7 +40,8 @@ export function scripted(s,near){
   }
   if(near.modhu!==undefined){
     const v=visitAt(n,m)
-    if(s.k===0&&v)return {site:'modhu',item:itemAt(laid('v'+n+'/'+v.i,()=>lay(v.scene.lines,3.5)),v.t),reach:14,within:13,at:[live[v.table].u,live[v.table].v]}
+    // In Ramadan the canteen is shut until iftar, and nobody sits there.
+    if(s.k===0&&v&&canteenOpen(clock))return {site:'modhu',item:itemAt(laid('v'+n+'/'+v.i,()=>lay(v.scene.lines,3.5)),v.t),reach:14,within:13,at:[live[v.table].u,live[v.table].v]}
   }
   return null
 }
@@ -79,7 +80,9 @@ export function createSpeech(g,{voice,site,where,queue,crowd,present}){
       const p=polls[id],spot=p.queue[2],q=queue(id)
       if(away(id,spot)>11)continue
       if(turn%3===0)return begin([poll.steward[turn%poll.steward.length]],id,[p.steward.u,p.steward.v])
-      const wish=poll.queue[(turn+s.n)%poll.queue.length],pair=q?.pair(wish)
+      // Nobody who fasts talks about a shingara.
+      const wishes=s.clock.ramadan&&s.clock.minute<s.clock.sunset?poll.queue.filter(w=>w.id!=='p-queue4'):poll.queue
+      const wish=wishes[(turn+s.n)%wishes.length],pair=q?.pair(wish)
       if(!pair){turn++;continue}
       return begin(wish.lines,id,spot,{bodies:Object.fromEntries(Object.entries(pair).map(([k,o])=>[k,o.b]))})
     }
