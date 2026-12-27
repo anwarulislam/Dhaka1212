@@ -3,8 +3,7 @@
 const layouts={
   curzon:{beds:[[13,12,17.8,1.2,.5],[13,34,17.8,1.2,.5],[35,10.5,21,.7,.04]],lawns:[[13,23,18,17],[10,41,13,9]],garlands:[7.3,29,12.8]},
   tsc:{lawns:[[13,-32,9,14,-1],[10,24,4,9]],garlands:[12,27,11]},  // the hall stands on the other side
-  lalbagh:{beds:[[12,42,2.1,29,.065],[11,20,1.9,10,.05]],lawns:[[19,61,13,11],[33,32,37,6]]},
-  charukala:{lawns:[[25,25,14,16]]}
+  lalbagh:{beds:[[12,42,2.1,29,.065],[11,20,1.9,10,.05]],lawns:[[19,61,13,11],[33,32,37,6]]}
 }
 export function garden(b,site,draw){
   const plan=layouts[site.id]

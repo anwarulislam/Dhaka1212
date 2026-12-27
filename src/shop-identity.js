@@ -6,6 +6,7 @@ import local from './shop-identity-data.json' with {type:'json'}
 const fiction={
   tea:['Haji Tea House','হাজী চা ঘর'],
   'tea-5':['Indira Cha Ghar','ইন্দিরা চা ঘর'],
+  'tea-6':['Katabon Cha Ghar','কাঁটাবন চা ঘর'],
   'tea-8':['Badda Tong','বাড্ডা টং'],
   'tea-14':['Kellar Cha','কেল্লার চা'],
   'tea-17':['Biroti Cabin','বিরতি কেবিন'],

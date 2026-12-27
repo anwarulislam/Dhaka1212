@@ -41,7 +41,7 @@ test('mapped source points stay within a kilometre of their playable shop doors'
     assert.ok(Math.hypot(x-site.door.x,z-site.door.z)<1000,id)
     mapped++
   }
-  assert.ok(mapped>=108)
+  assert.ok(mapped>=107)  // the DUCSU cafeteria is in the DUCSU building now, not a shop in the street
 })
 
 test('same-trade moves repaint both signs outside and match the interior',()=>{

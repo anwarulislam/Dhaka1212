@@ -807,6 +807,31 @@ export const south=async({check,pass,press,put,at,along,prompt})=>{
   await put(-428,3112,{seconds:5});check('Far away nobody is kept',!S().people,''+S().people)
 }
 
+// The western campus: a class at Kala Bhaban, the banyan, old books and tea at
+// Hakim Chattar, the line before the library opens, the clay yard of Charukala.
+export const west=async({check,pass,press,put,at,along,prompt})=>{
+  const {seats,readable,tea}=await import('/src/campus-west.js'),part=g.campusWest,S=()=>part.state,site=id=>g.landmarks.byId.get(id)
+  const stand=(id,p,o={})=>{const w=site(id).world(p);return put(w.x,w.z,{y:o.y||0,yaw:site(id).yaw+(o.yaw||0),seconds:o.seconds??1.2})}
+  const working=hour=>{for(let i=0;i<5;i++){at(hour);if(!g.clock.friday&&new Date(g.clock.ordinal*864e5).getUTCDay()!==6)break}}
+  g.settings.weather='Daylight';g.settings.festival='None';g.cash=500;working(11)
+  await stand('arts',[0,40],{seconds:14});check('Kala Bhaban is awake',S().people>3,S().people+' people: '+S().active.join(' '));await picture('arts')
+  for(const [id,s] of Object.entries(seats)){
+    await stand(s.site,s.step,{y:s.y,seconds:3});if(!check('A place: '+id,!!prompt()&&!/Read|Tea|Look/.test(prompt()),prompt()))continue
+    press('KeyE');await pass(4);check('Seated',!!g.seat);const talk=await pass(12,()=>!!document.querySelector('.living-cue')?.textContent);await picture('seat-'+id);check('Somebody speaks',!!document.querySelector('.living-cue')?.textContent,document.querySelector('.living-cue')?.textContent?.slice(0,60))
+    press('KeyW');await pass(.6);check('Up with a step',!g.seat)
+  }
+  let read=0;for(const [id,r] of Object.entries(readable)){await stand(r.site,r.at,{y:['plaque','library','books'].includes(id)?0:.6});if(prompt()){press('KeyE');await pass(.4);const page=document.querySelector('.sheet.living');if(page?.offsetParent&&page.innerText.length>60)read++;page?.querySelector('[data-shut]')?.click();await pass(.4)}else console.log('no prompt at',id)}
+  check('Boards, stones and old books can be read',read===Object.keys(readable).length,read+' of '+Object.keys(readable).length)
+  // In by the steps of the wing, along the corridor and through the class door.
+  working(11.2);await stand('arts',[20.36,1.5],{seconds:4});const inside=[[20.36,-4.7],[14,-4.7],[14,-7.1],[15.3,-7.2],[15.3,-10.7],[22.7,-10.7],[22.64,-9]].map(p=>{const w=site('arts').world(p);return [w.x,w.z]})
+  const lost=await along(inside,{near:.45,limit:60});check('On foot from the lawn to the last desk',!lost&&/class/i.test(prompt()),(lost?'stuck '+JSON.stringify(lost):'')+' '+prompt()+' '+g.pos.y.toFixed(2)+' m');await picture('class')
+  working(17);await stand('hakim',tea.at,{seconds:6});let cash=g.cash;check('Tea at Hakim Chattar',/tea/i.test(prompt()),prompt());press('KeyE');await pass(1);press('KeyE');await pass(7);check('paid once',cash-g.cash===tea.price,'৳'+(cash-g.cash));await picture('hakim')
+  working(7.5);await stand('library',[0,32],{seconds:14});check('A line before the library opens',S().active.some(k=>/line|library/.test(k)),S().active.join(' '));await picture('library')
+  working(15);await stand('charukala',[0,34],{seconds:12});check('Charukala is awake',S().people>2,S().people+' people');await picture('charukala')
+  working(23.7);await stand('arts',[0,40],{seconds:6});check('At night only the guard',S().people<=2,S().people+' people')
+  await put(-1718,-712,{seconds:4});check('Far away nobody is kept',!S().people&&!S().kits.length,S().people+' '+S().kits.length)
+}
+
 // Old Dhaka: through two lanes among rickshaws, porters and a handcart, tea on
 // the bench, the yard behind Shankhari Bazar, and the hours of the shutters.
 export const lanes=async({check,pass,press,put,at,prompt,wait})=>{

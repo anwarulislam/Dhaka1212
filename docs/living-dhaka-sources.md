@@ -157,6 +157,36 @@ The game's own shows are invented. They only borrow the evening hours.
 | OpenStreetMap | 2026 | both footprints; Charukala has its curved west wing | High |
 | [The Daily Star on the building project](https://www.thedailystar.net/campus/news/du-set-major-overhaul-tk-2840cr-project-3949221) · direct | 27 Jul 2025, Mahathir Mohammed | the north-west part of the library is to be replaced | High for the plan. No report that it has gone |
 
+### The western campus as built
+
+Photographs on Wikimedia Commons were looked at and never copied into the project. Texts marked as search extracts could not be opened themselves.
+
+**Kala Bhaban**
+
+- Arts Building (1)(2)(3).jpg, Nurunnaby Chowdhury (Hasive), 16 Feb 2018, CC BY-SA 4.0
+- Arts Faculty Building, Dacca University, 1970, The National Archives UK (CO 1069-418-25), no known restrictions
+- Arts Faculty DU. -Ashfaq.JPG, 2 Feb 2008, and First flag lift place, 10 Feb 2008, Ashfaq Mahmud, CC BY-SA 3.0
+- Faculty of Arts Gate.jpg, Faculty of ARTS,DU.jpg, Wasiul Bahar, 12 Nov 2022, CC BY-SA 4.0
+- Text: flag first raised on 2 March 1971 at a rally of students at Bottola, on the roof of the porch (dhakatribune.com/bangladesh/305917 and 239900, thedailystar.net 2053285, 1542295, 54388, liberationwarmuseumbd.org/on-this-day/1971-03-02, tbsnews.net/node/209791; search extracts). Banyan torn out by the Pakistani army after 25 March 1971, new one planted by Senator Edward Kennedy on 14 February 1972 (The Daily Star, Dhaka Tribune 278725, UNB, bangladeshpost 98075; search extracts of an earlier search, a second search did not bring the tree part up again).
+
+**Central Library**
+
+- DU Library.jpg, Wiki Ruhan, 18 Mar 2018, CC BY-SA 4.0; Central Library, University of Dhaka.jpg, Md. Fazla Rabbe Sarder, 6 Aug 2020, CC BY-SA 4.0
+- DU Library Gate Area ... 1939 and Library Entrance ... 2408, Biswarup Ganguly, 31 May 2015, CC BY 3.0
+- Text: The Daily Star 12 May 2016 (line from about 7, bags keep a place, doors at 8, 1,100 seats), bangla.thedailystar news-583361 (people from 5)
+
+**Charukala**
+
+- Faculty of Fine Art, Dhaka University.jpg, Salim Khandoker, 13 Sep 2020, CC BY-SA 4.0; Entrance ... 2231, Veranda ... 2239, Student(s) Practicing Drawing, Biswarup Ganguly, 31 May 2015, CC BY 3.0; Art Institute Dhaka.JPG, Rossi101, 2003, CC BY-SA 3.0; Faculty of Fine Arts, University of Dhaka.jpg (from the air), Fxxabir, 25 Dec 2018, CC BY-SA 4.0; Dhaka University Charukala 1-7 and Dhaka Charukala 04-08, Shariful iea, 20 Dec 2016, CC BY-SA 4.0; Institute of Fine Art 1 .A.M.R.jpg, A.M.R., 16 Aug 2006, CC BY 2.5
+- PreparationsForPohelaBoishakh1417.jpg, Mithila Guha, 11 Apr 2010, CC BY-SA 2.0; preparations of 2026, Sakib Howlader, 12 Apr 2026, CC BY-SA 4.0
+- Text: built 1953 to 1956, first building of Muzharul Islam (Wikipedia, without a reference there)
+
+**Hakim Chattar**
+
+- Text: The Daily Star 3410571 and 3646871 (begun some forty years ago by the friends Hakim and Nannu Miah; tea, khichuri, soup, shingara, pakora; under large trees beside the library)
+
+**Interpretation:** where groups sit; hours of stalls and lessons; weeks of the exams (20 May to 15 June, 20 November to 15 December); start of the masks on 23 March; shape of the bird and the clay yard; the animals on the wall (a yellow wall with painted animals is documented, the drawings are ours); the inside of the library; book titles, notices and prices; the stone at Bottola with its text. All people and lines are invented. The heights of the buildings are read from photographs, not measured. A street shop of the older game that carried the name of the DUCSU cafeteria stood in front of the gate of Charukala. It moved to Katabon and has an invented name now.
+
 ## Curzon Hall
 
 | Source | Published | What it says | Confidence |
