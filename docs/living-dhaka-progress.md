@@ -8,15 +8,15 @@ Working log for the full A–E programme in [dhaka-neighbourhood-plan.md](dhaka-
 
 ## Status
 
-| Phase | State on 27 December 2026, 22:35 | Local commits |
+| Phase | State on 28 December 2026, 00:10 | Local commits |
 | --- | --- | --- |
-| A · Drawing, overlays, inventory, baseline | Baseline, sources, overlay compiler and hall drawing done. The sheet of TSC and the metro line is drawn from the same numbers as the game (`scripts/draw-du-sheet.mjs`). Campus overlay, ground and inventory with a worker, last checks | `d8f4529`, `0ee8111` |
-| B · TSC auditorium, programme, stall | Working: calendar, seats, audience, board, microphone, fuchka queue, tea circle, saved cursor, lawn, usher. Wired but not committed: the welcome of the day, talk in the queue and at the stalls, clapping that ends with its moment, chairs and a tapped microphone. They wait for the recordings. Blender hall and recordings with two workers | `60e35d6`, `0c9b057`, `7533ad5`, `e8b1e3d` |
+| A · Drawing, overlays, inventory, baseline | Done. Baseline, sources, overlay compiler, one dimensioned sheet of TSC and the metro line (`scripts/draw-du-sheet.mjs`), campus overlay with ground, lanes, walls and 475 buildings, inventory in `docs/du-campus-inventory.md`, Suhrawardy Udyan beside it | `d8f4529`, `0ee8111`, `21c4a24` |
+| B · TSC auditorium, programme, stall | Working: calendar, seats, audience, board, microphone, fuchka queue, tea circle, saved cursor, lawn, usher, eight programmes. The finished hall model from Blender stands with its new light. The voices worker is speaking its last lines, then model, wiring and sound are committed together | `60e35d6`, `0c9b057`, `7533ad5`, `e8b1e3d`, `bd806c7`, `ba5a1d2`, `f276354` |
 | C1 · Basic march with moving lane reservations | Done: 36 people, traffic waits, yields and recovers | `0ee8111`, `e54746f` |
-| C2 · Campus clusters, DUCSU, election, full march | March with banner, call and answer, demand and handbills done, recorded voices missing. DUCSU Bhaban, Modhur Canteen and the election done. Sculptures of Raju, Aparajeyo Bangla and Doyel with a worker. Curzon Hall, Shaheed Minar, Doyel Chattar, Kala Bhaban, Library, Charukala and Hakim Chattar wait for a free place, their code is split by area | `e54746f`, `54df658`, `3b1e4c1` |
-| D1 · 16 metro stations, Bijoy Sarani, pier art | Done, with changes between metro and buses at every station (13 have a bus within 450 m, Uttara Center, Uttara South and Dhaka University name their closest stop). Planetarium and Military Museum beside the crossing with a worker | `0ee8111`, `a20c65c`, `175a43d`, `4285d4b` |
-| D2 · Parliament precinct, July museum | Built, last checks with the worker. No fighting and no street offers there | `e566108` |
-| E · Old Dhaka, Gulshan, Banani, Uttara, Nikunja, airport | Houses, kerbs, street furniture and sound per district done. old-lanes, arrivals and uttara-nikunja running, gulshan-banani waits for a free place | `87b89af` |
+| C2 · Campus clusters, DUCSU, election, full march | March, DUCSU Bhaban, Modhur Canteen and election done. Campus ground, lanes and students done. Raju, Aparajeyo Bangla and the birds of Doyel Chattar stand in the working files. Curzon Hall, Doyel Chattar and Shaheed Minar with a worker. Kala Bhaban, Library, Charukala and Hakim Chattar follow | `b2c371a`, `e54746f`, `54df658`, `3b1e4c1`, `21c4a24` |
+| D1 · 16 metro stations, Bijoy Sarani, pier art | Done, with changes between metro and buses at every station. All nine findings of the independent reader corrected. Planetarium and Military Museum beside the crossing with a worker | `0ee8111`, `a20c65c`, `175a43d`, `4285d4b`, `cf4c96a` |
+| D2 · Parliament precinct, July museum | Done | `e566108`, `fd3ca29` |
+| E · Old Dhaka, Gulshan, Banani, Uttara, Nikunja, airport | Houses, kerbs, street furniture and sound per district, Uttara, Nikunja 1 and 2 and the airport arrivals done. Old Dhaka lanes and Gulshan with Banani still with their workers | `87b89af`, `02fa422`, `4d1301d`, `6f840ef` |
 
 ### Who owns what while the workers run
 
@@ -24,26 +24,21 @@ One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, lan
 
 | Worker | Files |
 | --- | --- |
-| metro, roads, kits, election | Finished, their files belong to the integration owner now |
-| campus | `docs/du-campus-inventory.md`, `docs/living-dhaka-sources.md`, `compile-campus.mjs`, `campus-geometry.mjs`, `campus-inventory.mjs`, `campus-*.js` (not `campus-south*.js`, `campus-west*.js`, `campus-sculptures.js`), `landmark-campus.js` |
+| metro, roads, kits, election, hall-art, uttara-nikunja, campus, civic, arrivals, sculptures | Finished, their files belong to the integration owner now |
 | voices | `tsc-programmes.js`, `tsc-lines.js`, `public/audio/tsc`, `public/audio/march`, `art/voices`, `scripts/voices` |
-| civic | `landmark-sangsad.js`, `landmark-july.js`, `sangsad-*.js`, `july-*.js` |
-| hall-art | `art/du`, `public/dhaka/du/hall*`, `tsc-model.js` |
 | old-lanes | `old-lane*.js`, `landmark-old-lanes.js`, `shankhari*.js`, `chawk-*.js`, `old-dhaka*.js` |
-| arrivals | `airport-*.js`, `arrivals-*.js`, `landmark-arrivals.js`, `gateway-traffic.js` |
-| uttara-nikunja | `uttara*.js`, `nikunja-*.js`, `landmark-north.js`, `place-search.js`, `navigation-search-names.js` |
 | gulshan-banani | `gulshan*.js`, `banani*.js`, `landmark-lakeside.js` |
-| sculptures | `art/sculptures`, `public/dhaka/du/{raju,aparajeyo,doyel}*.glb`, `campus-sculptures.js` |
 | bijoy-landmarks | `landmark-bijoy.js`, `novotheatre*.js`, `military-museum*.js`, `art/bijoy-landmarks` |
 | campus-south | `landmark-du-south.js`, `campus-south*.js`, `art/campus-south` |
 | campus-west | `landmark-du-west.js`, `charukala` and `hakim` in `landmark-du-public.js`, `campus-west*.js`, `art/campus-west` |
 
 ### Next actions
 
-1. As each worker ends: read its result and notes, take its wishes for shared files, run the tests, look at the pictures, commit by milestone. Order: campus ground, Parliament and museum, voices together with the TSC wiring, hall model, then district by district.
-2. Search names for DUCSU and Modhur Canteen, sources of metro, pier art, Bijoy Sarani, Parliament, museum, DUCSU and the districts into `docs/living-dhaka-sources.md`.
-3. Recorded lines for election, march and districts once the voice worker is done.
-4. First independent review: the reader for truth and Bangla is done, 14 findings, 12 fixed and tested (`0b8095c` and the uncommitted stall files), two sentences wait for the voices worker (list in `tmp/living-dhaka/todo.md`). The readers for metro, march and election, auditorium and running cost are still at work. Then fixes, a second review of the districts, final walkthroughs (`scripts/living-walk.mjs`), before and after pictures, speed on High and Performance, ten minutes on the phone.
+1. As each worker ends: read its result and notes, take its wishes for shared files, run the tests, look at the pictures, commit by milestone. Next: voices together with the TSC wiring, the hall model and the sculptures, then Old Dhaka, Gulshan and Banani, the two buildings at Bijoy Sarani, Curzon and Minar, Kala Bhaban and Charukala.
+2. Sections Old Dhaka, Gulshan and Banani of `docs/living-dhaka-sources.md`.
+3. Recorded lines for election, march, museum and districts once the voice worker is done.
+4. First independent review: truth and Bangla (14 findings), march and election (14), metro (9) and running cost (7) are done and fixed. The reader of the auditorium is still at work. Then a second review of the districts, final walkthroughs (`scripts/living-walk.mjs`), before and after pictures, speed comparisons, a production build and the report.
+5. Code at the start grew from 3.7 to 4.4 MB (gzip), because the hub imports every part at once. Each part is to be fetched when the player comes within 900 m. Draft ready, goes in when the district workers have finished.
 
 ## Where things are
 
@@ -62,6 +57,10 @@ One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, lan
 | `npm test` with the hub and the hall blockout | 834 of 834 pass |
 | Clean copy of `60e35d6`, `0c9b057`, `7533ad5`, `e8b1e3d` | 847, 849, 867 and 872 tests, all pass |
 | Clean copy of `87b89af` (kits), `0ee8111` (metro, crossing), `54df658` (march, pier art, election) | 889, 967 and 1,095 tests, all pass |
+| Clean copy of `21c4a24` (campus) and `1d66ed6` (Parliament, museum, airport) | 1,169 and 1,229 tests, all pass |
+| Walks `campus` and `airport` in the browser, High | 12 of 12 and 18 of 18: 990 m of mapped lanes, hall court, pond, park, and rail, board, tea, name board, drive, Terminal 3 |
+| Walks `tsc` and `parliament` again, `election` on the phone-sized screen | All pass |
+| Findings of the running cost, repeated with the reader's own scripts | Dearest frame at the election 40 to 53 ms before, 16 to 19 ms now. Shader programs linked in one frame at most 2, on High and Performance. No road mirror indoors. Start menu 103 to 25 kB (gzip). A caption is gone 0.4 s after the living parts stop |
 | 240 ordered metro journeys | All pass in `test/metro-journeys.test.js`, both directions, fares Tk 20 to 100 |
 | Room between traffic and metro columns, Mirpur to Motijheel | Smallest 1.68 m from the middle of a lane (column 540) |
 | Walk at Bijoy Sarani in the browser, High | 18 of 18 checks |
@@ -73,6 +72,11 @@ One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, lan
 | Walk of the auditorium after that | The rule for the clock is corrected in the script, second run due |
 | Walk `museum` in the browser, High | 21 of 21: ticket, gate, garden, both floors, panel, bench, visitors' book, closing time |
 | Walk `parliament` in the browser, High | 13 of 14, the last one looked at the wrong card in the script. Second run due |
+| Walks on a phone-sized touch screen (390 × 844, Performance) | `tsc`, `march`, `metro`, `museum`, `parliament` pass. Prompts covered captions, corrected in `180652f`. `election` had two checks that the script itself had spoilt, passes on High after the correction |
+| Walk `uttara` in the browser, High | 13 of 13: over the highway and back, rickshaw to Uttara North with and without the fare, feeding the fish, tea, carrom |
+| The 14 findings on march and election | Each one reproduced in a test that fails without its correction (`test/march-corners.test.js`, `test/election-corners.test.js`), `b2c371a` |
+| Clean copy of `02fa422` | 14 test files did not load: seven shared pieces of the running workers were not in the commit. Added in `4d1301d`, whose clean copy passes |
+| Production build of the working files, 23:00 | Succeeds, 97 MB with all sounds and models |
 | Walks on Performance | `bijoy`, `march` and `metro` pass, `election` had one check that is only right on High, corrected |
 | Three rides over the whole metro line, shader programs linked | 39 before `e12ea48`, 16 after it |
 | Twelve visits to TSC, audio elements that stay behind | 26 before `ba5a1d2`, none after it |
