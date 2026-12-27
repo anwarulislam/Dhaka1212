@@ -385,7 +385,7 @@ const election1=async({check,pass,press,open,walkTo,reach,put,row,shut,alerts,pr
   const day=E.phaseOf().plan
   check('This cycle has an election',day.first>g.clock.ordinal,'day '+(day.first-g.ledger.living.base)+' and '+(day.vote-g.ledger.living.base))
   when(day.first,700);await put(...W([18.4,16]),{seconds:16})
-  check('Two hand out leaflets in front of DUCSU',E.state.phase==='campaign'&&E.troupe('ducsu')?.people.size===2,E.state.phase+', '+E.troupe('ducsu')?.people.size+' people')
+  check('Leaflets are handed out in front of DUCSU',E.state.phase==='campaign'&&E.troupe('ducsu')?.people.size===(g.settings.quality==='Performance'?1:2),E.state.phase+', '+E.troupe('ducsu')?.people.size+' people')
   await picture('campaign')
 
   // The board inside, up the steps
@@ -464,3 +464,82 @@ const election2=async({check,pass,press,open,walkTo,reach,put,row,shut,prompt})=
 }
 export const election=[election1,election2]
 
+// ----- The July museum in the former Ganabhaban -----
+export const museum=async({check,pass,press,open,walkTo,along,reach,put,at,row,shut,alerts,prompt})=>{
+  const m=await import('/src/july-map.js'),d=await import('/src/july-day.js')
+  const H=(u,v)=>{const p=m.toWorld(u,v);return [p.x,p.z]},here=()=>m.fromWorld(g.pos.x,g.pos.z),day=()=>g.july.museum.day
+  const cue=()=>document.querySelector('.living-cue:not([hidden])')?.textContent||''
+  g.settings.weather='Dynamic'
+  let days=0;do{at(12);days++}while(!d.museumState(g.clock).open&&days<9)
+  if(!check('A day on which it is open',d.museumState(g.clock).open,g.clock.label))return
+  await put(...H(-318.5,-55),{yaw:m.frame.yaw-Math.PI/2,seconds:14})
+  await picture('gate')
+  // The gate asks for a ticket.
+  await walkTo(...H(-316.6,-60),{near:.6});await walkTo(...H(-306,-60),{limit:5})
+  check('Without a ticket nobody gets in',here()[0]<m.gateU+2.6&&alerts.some(a=>/ticket|টিকিট/i.test(a)),alerts.at(-1))
+  const cash=g.cash
+  if(check('The ticket window',await reach(H(...d.counter.player),/Tickets/),prompt())){
+    press('KeyE');check('Its page',!!open(),open()?.textContent.slice(0,70));await picture('ticket')
+    check('One ticket',await row('buy')&&g.cash===cash-d.price,'৳'+cash+' → ৳'+g.cash);await shut()
+  }
+  check('Through the gate and along the red path',!await along([H(-316.6,-59.6),...m.path.map(p=>H(...p))],{near:1.6,limit:70}),here().map(n=>n.toFixed(1)).join(', '))
+  await picture('house');check('Nothing loud in here',g.living.calm===true)
+  await pass(8);check('Into the hall',!await along([H(-5,-26),H(-5,-19.5),H(-5,-13)],{near:.8,limit:20})&&g.pos.y>.2,g.pos.y.toFixed(2)+' m')
+  await pass(4);check('The guide says where one is',!!cue(),cue().slice(0,80))
+  const about=m.boards.find(b=>b.id==='about')
+  if(check('A panel to read',await reach(H(...about.read),/Read/),prompt())){
+    g.yaw=g.camYaw=m.frame.yaw+about.yaw;press('KeyE')
+    const text=open()?.textContent||'';check('with a date and a source',/20\d\d/.test(text)&&/[\u0980-\u09ff]/.test(text),text.slice(0,90));await picture('panel');await shut()
+  }
+  // The brass line in the floor leads round, up the stairs and back.
+  const line=m.route[0].line
+  const lost=await along(line.map(p=>H(...p)),{near:1.1,limit:30})
+  check('Round the ground floor along the brass line',!lost,lost?'stopped at '+here().map(n=>n.toFixed(1)).join(', '):line.length+' points')
+  await picture('ground-floor')
+  const stairs=[[-9.8,10.6],[-12.6,10.4],[-12.6,8.8],[-12.6,3.9],[-12.6,-1.4],[-14.2,-2.45],[-17,-.6]]
+  await put(...H(-9.4,8),{y:.3,yaw:m.frame.yaw,seconds:2})
+  check('Up the stairs in the court',!await along(stairs.map(p=>H(...p)),{near:.7,limit:12}),g.pos.y.toFixed(2)+' m')
+  await put(...H(m.route[1].line[0][0],m.route[1].line[0][1]),{y:m.levels[1],yaw:m.frame.yaw,seconds:4})
+  const up=await along(m.route[1].line.map(p=>H(...p)),{near:1.1,limit:30})
+  check('Round the upper floor',!up&&g.pos.y>4,up?'stopped at '+here().map(n=>n.toFixed(1)).join(', '):g.pos.y.toFixed(2)+' m');await picture('upper-floor')
+  await put(...H(-8.2,18.4),{y:.3,yaw:m.frame.yaw-Math.PI/2,seconds:3})
+  const seat=d.seats.find(s=>s.f===0&&!s.out)
+  if(seat){
+    await put(...H(...seat.behind),{y:m.levels[0],yaw:m.frame.yaw+seat.yaw,seconds:2})
+    const offer=prompt();press('KeyE');check('A bench',!!g.seat,offer);await pass(1);press('KeyE');check('and up again',!g.seat)
+  }
+  await put(...H(m.props.book.u-.9,m.props.book.v),{y:.3,yaw:m.frame.yaw-Math.PI/2,seconds:2})
+  if(check('The visitors’ book',/Visitors/.test(prompt()),prompt())){
+    press('KeyE');check('A line in it',await row('line-2'),open()?.textContent.slice(0,60));await shut()
+  }
+  // Closing time. Everybody is sent home, the player too.
+  at(17.6);await pass(4);check('A word before closing',alerts.some(a=>/clos|বন্ধ/i.test(a)),alerts.at(-1))
+  at(18.05);check('Shown out in the end',await pass(110,()=>here()[0]<m.gateU+3),here().map(n=>n.toFixed(1)).join(', ')+' · '+alerts.at(-1))
+  await picture('closed');check('and not into a wall',await (async()=>{const [x,z]=[g.pos.x,g.pos.z];await walkTo(x+3,z+3,{limit:3});await walkTo(x-3,z-3,{limit:3});return Math.hypot(g.pos.x-x,g.pos.z-z)>1})())
+}
+
+// ----- The Parliament and its lawn -----
+export const parliament=async({check,pass,press,open,walkTo,along,reach,put,at,row,shut,alerts,prompt})=>{
+  const s=await import('/src/sangsad-map.js'),F=(u,v)=>{const p=s.toWorld(u,v);return [p.x,p.z]},here=()=>s.fromWorld(g.pos.x,g.pos.z),yaw=s.frame.yaw
+  const day=()=>g.july.sangsad.day
+  g.settings.weather='Dynamic'
+  let days=0;do{at(11);days++}while((((g.clock.ordinal+4)%7)>4||g.clock.eid||g.clock.hartal)&&days<9)
+  await put(...F(93.4,413),{yaw,seconds:14});await picture('avenue')
+  check('People on the avenue',day().people>2,day().people+' people · '+g.clock.label)
+  await walkTo(...F(106,412),{near:.8});await walkTo(...F(106,392),{limit:5})
+  check('The gate is shut without a group',here()[1]>s.front(106)-1.4,alerts.at(-1))
+  if(!check('The visitors’ desk',await reach(F(93.4,409.8),/Visitors/),prompt()))return
+  press('KeyE');await picture('desk')
+  const {cards}=await import('/src/sangsad-text.js'),visit=cards.find(c=>/permission/.test(c.text[1]))
+  const text=await row(visit?.id)&&open()?.textContent||'';check('A card says who may go in',/permission/.test(text)&&/অনুমতি/.test(text),text.slice(0,90));await row('back')
+  check('Join the next group',await row('join'));await shut()
+  check('The gate opens',!await along([F(104,411),F(106,408.6)],{near:.8})&&await pass(20,()=>day().open>.9),day().open.toFixed(2))
+  check('Over the lawn and up to the plaza',!await along([F(106,396),F(104,300),F(40,236),F(22,168),F(2,128)],{near:1.2,limit:120,run:true})&&g.pos.y>6,g.pos.y.toFixed(2)+' m');await picture('plaza')
+  check('No blows here',g.living.calm===true)
+  await walkTo(...F(0,93.5),{near:.8,limit:40})
+  if(check('At the doors',/Doors/.test(prompt()),prompt())){press('KeyE');await pass(.5);check('which stay shut, with a reason',alerts.length>0,alerts.at(-1))}
+  check('Back to the avenue',!await along([F(2,128),F(22,168),F(40,236),F(104,300),F(106,396),F(106,411)],{near:1.2,limit:120,run:true}),here().map(n=>n.toFixed(1)).join(', '))
+  at(17.5);await put(...F(-20,404.7),{yaw,seconds:16})
+  const cash=g.cash,offer=prompt();press('KeyE');check('Peanuts on the pavement',/৳/.test(offer)&&g.cash<cash,offer);await picture('evening')
+  await put(...F(-6,405.3),{yaw,seconds:2});const rest=prompt();press('KeyE');check('A bench with a view',!!g.seat,rest);await pass(1.5);await picture('bench');press('KeyE');check('and up again',!g.seat)
+}

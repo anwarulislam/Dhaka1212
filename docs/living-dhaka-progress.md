@@ -8,7 +8,7 @@ Working log for the full A–E programme in [dhaka-neighbourhood-plan.md](dhaka-
 
 ## Status
 
-| Phase | State on 27 December 2026, 21:40 | Local commits |
+| Phase | State on 27 December 2026, 22:10 | Local commits |
 | --- | --- | --- |
 | A · Drawing, overlays, inventory, baseline | Baseline, sources, overlay compiler and hall drawing done. The sheet of TSC and the metro line is drawn from the same numbers as the game (`scripts/draw-du-sheet.mjs`). Campus overlay, ground and inventory with a worker, last checks | `d8f4529`, `0ee8111` |
 | B · TSC auditorium, programme, stall | Working: calendar, seats, audience, board, microphone, fuchka queue, tea circle, saved cursor, lawn, usher. Wired but not committed: the welcome of the day, talk in the queue and at the stalls, clapping that ends with its moment, chairs and a tapped microphone. They wait for the recordings. Blender hall and recordings with two workers | `60e35d6`, `0c9b057`, `7533ad5`, `e8b1e3d` |
@@ -43,7 +43,7 @@ One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, lan
 1. As each worker ends: read its result and notes, take its wishes for shared files, run the tests, look at the pictures, commit by milestone. Order: campus ground, Parliament and museum, voices together with the TSC wiring, hall model, then district by district.
 2. Search names for DUCSU and Modhur Canteen, sources of metro, pier art, Bijoy Sarani, Parliament, museum, DUCSU and the districts into `docs/living-dhaka-sources.md`.
 3. Recorded lines for election, march and districts once the voice worker is done.
-4. First independent review is running since 21:26: five readers for metro, march and election, auditorium, truth and Bangla, running cost. They change nothing. Then fixes, a second review of the districts, final walkthroughs (`scripts/living-walk.mjs`), before and after pictures, speed on High and Performance, ten minutes on the phone, production build.
+4. First independent review: the reader for truth and Bangla is done, 14 findings, 12 fixed and tested (`0b8095c` and the uncommitted stall files), two sentences wait for the voices worker (list in `tmp/living-dhaka/todo.md`). The readers for metro, march and election, auditorium and running cost are still at work. Then fixes, a second review of the districts, final walkthroughs (`scripts/living-walk.mjs`), before and after pictures, speed on High and Performance, ten minutes on the phone.
 
 ## Where things are
 
@@ -65,6 +65,11 @@ One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, lan
 | 240 ordered metro journeys | All pass in `test/metro-journeys.test.js`, both directions, fares Tk 20 to 100 |
 | Room between traffic and metro columns, Mirpur to Motijheel | Smallest 1.68 m from the middle of a lane (column 540) |
 | Walk at Bijoy Sarani in the browser, High | 18 of 18 checks |
+| Walk of the march, the metro and the election in the browser, High | 26, 21 and 27 checks, all pass |
+| Walk of the auditorium in the browser, High, three parts with a reload | 47 of 48, the last one was a tolerance in the script: the game saves whole minutes, so the clock may begin up to a minute earlier. The walk found a board that offered no way in during a changeover, fixed |
+| Clean copy of `85dd7de` (metro and bus transfers, names test) | 1,106 tests, all pass |
+| Three full days in the auditorium replayed by a script | No two people on one chair in 48 programmes, before the fix there were several |
+| Texts checked against their sources by an independent reader | 2,362 different Bangla words read, no spelling mistake. Dates of four pier pages and three history panels corrected |
 | Nine older campus sites after the split of their file | Every drawing call and collision block the same as before |
 | Hall reviewed by an independent reader (geometry, routes, sight lines, collisions) | Side doors, ways under the vault and the floor corrected in `0c9b057`. Left for the art pass: stage height 1.0 instead of 1.2 m, sign partly behind canopy posts, front gable details |
 | Forty people in the shared crowd | About 0.02 ms a frame for the crowd and 0.02 ms for walking in a 2.6 m lane, worst overlap 0.14 m |
