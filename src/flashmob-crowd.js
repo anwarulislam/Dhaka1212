@@ -6,6 +6,7 @@ import * as T from 'three'
 import {createWalker} from './streetlife-people.js'
 import {rigPose} from './flashmob-dancer.js'
 import {audience,createPose} from './flashmob-moves.js'
+import {complete} from './build-ahead.js'
 
 const looks=[[4,'claps'],[10,'claps'],[8,'cheers'],[3,'cheers'],[7,'films'],[11,'sits'],[6,'sits'],[11,'claps']]
 export const variants=looks.length
@@ -13,7 +14,8 @@ export const dyes=[0xf0b429,0xd63a4a,0x1f8f88,0xe8792f,0xf4e3b0,0xb63a78,0x3f7fa
 
 // Merge vertices that share a small cell and a material. Both poses use the
 // cells of the first, so the arms can still move between them.
-export function thin(source,cell=.055){
+export const thin=(source,cell)=>complete(thinning(source,cell))
+function* thinning(source,cell=.055){
   const {a,b,color,tint,index}=source,map=new Map(),ids=new Uint32Array(a.length/3)
   const sum=[]
   for(let i=0;i<ids.length;i++){
@@ -26,12 +28,15 @@ export function thin(source,cell=.055){
     for(let k=0;k<3;k++){s[k]+=a[i*3+k];s[3+k]+=b[i*3+k];s[6+k]+=color[i*3+k]}
     s[9]+=tint[i];s[10]++
     ids[i]=id
+    if(i%9000===8999)yield
   }
+  yield
   const faces=[]
   for(let i=0;i<index.length;i+=3){
     const p=ids[index[i]],q=ids[index[i+1]],r=ids[index[i+2]]
     if(p!==q&&q!==r&&p!==r)faces.push(p,q,r)
   }
+  yield
   const n=sum.length,position=new Float32Array(n*3),lifted=new Float32Array(n*3),rgb=new Float32Array(n*3),dyed=new Float32Array(n)
   for(const [i,s] of sum.entries()){
     for(let k=0;k<3;k++){
@@ -44,7 +49,7 @@ export function thin(source,cell=.055){
   geo.setAttribute('lifted',new T.BufferAttribute(lifted,3))
   geo.setAttribute('color',new T.BufferAttribute(rgb,3))
   geo.setAttribute('dyed',new T.BufferAttribute(dyed,1))
-  geo.setIndex(faces)
+  geo.setIndex(faces);yield
   geo.computeVertexNormals()
   return geo
 }
@@ -53,8 +58,10 @@ export function bakeFan(k){
   return bakeBody(body,(p,open)=>audience[kind](p,open))
 }
 // Two poses of one student as a single thinned body. `pose(p,open)` fills the
-// resting pose first and the lively one second.
-export function bakeBody(body,shape,cell){
+// resting pose first and the lively one second. The steps can be spread over
+// several frames.
+export const bakeBody=(...a)=>complete(bakeSteps(...a))
+export function* bakeSteps(body,shape,cell){
   const actor=createWalker(body,{campus:true}),mesh=actor.children[0],geo=mesh.geometry
   const pose=rigPose(actor),p=createPose(),v=new T.Vector3()
   const {position,color,surface,skinIndex}=geo.attributes,n=position.count
@@ -70,7 +77,10 @@ export function bakeBody(body,shape,cell){
     }
     return out
   }
-  const a=at(false),b=at(true),tint=new Float32Array(n),part=new Uint8Array(n),fine=new Uint8Array(n),rgb=new Float32Array(n*3)
+  yield
+  const a=at(false);yield
+  const b=at(true);yield
+  const tint=new Float32Array(n),part=new Uint8Array(n),fine=new Uint8Array(n),rgb=new Float32Array(n*3)
   for(let i=0;i<n;i++){
     const s=surface.getX(i),joint=skinIndex.getX(i)
     tint[i]=s>=32?1:0
@@ -78,7 +88,8 @@ export function bakeBody(body,shape,cell){
     fine[i]=joint===2||joint>=12&&joint!==13?1:0
     rgb[i*3]=color.getX(i);rgb[i*3+1]=color.getY(i);rgb[i*3+2]=color.getZ(i)
   }
-  const result=thin({a,b,color:rgb,tint,part,fine,index:geo.index.array},cell)
+  yield
+  const result=yield* thinning({a,b,color:rgb,tint,part,fine,index:geo.index.array},cell)
   actor.userData.disposeDye?.()
   mesh.skeleton.dispose()
   return result

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createStreetSound,hear,render,soundKinds} from '../src/living-sound.js'
+import {work} from '../src/build-ahead.js'
 
 const loops=['hammer','anvil','spoon','kettle','frying','saw','machine','sewing','trolley','cart','generator','fountain']
 test('every sound is audible, clean and closes without a click',()=>{
@@ -49,4 +50,15 @@ test('a bell rings once, mute and a closed menu silence the street',()=>{
   run(g,s);assert.equal(live(),3)
   s.dispose();assert.equal(live(),0);assert.equal(g.mixer.shows.size,0)
   assert.throws(()=>createStreetSound(world()).place({kind:'trumpet'}))
+})
+test('while the street is drawn a tape is made a little per frame, and an early bell rings a moment later',()=>{
+  work()                                                 // the street is being drawn
+  const g=world(),s=createStreetSound(g),guitar=s.place({kind:'guitar',x:1,z:0})
+  let frames=0,rang=0
+  const frame=()=>{for(const show of g.mixer.shows)show.mix(opts,true);s.update(1/60);work(.2,.4);g.mixer.ctx.currentTime+=1/60;frames++}
+  frame();assert.equal(guitar.line,null,'made in one go')
+  s.ring('bell',0,1);assert.equal(g.mixer.ctx.started.filter(q=>!q.loop).length,0)
+  while(frames<900&&!(guitar.line&&g.mixer.ctx.started.some(q=>!q.loop))){frame();rang=frames}
+  assert.ok(guitar.line&&rang>4&&rang<900,'after '+rang+' frames')
+  s.dispose()
 })

@@ -10,24 +10,24 @@
 //   sound.ring('bell',x,z,{reach:18,level:.7,pitch:1.05})     once
 //   sound.update(dt)   sound.dispose()
 import {rng} from './human-geometry.js'
+import {ahead,complete,underway} from './build-ahead.js'
 
 const {PI,abs,cos,exp,hypot,max,min,sin,floor}=Math,TAU=PI*2
 
-// Sound as numbers. `add(at,seconds,fn)` mixes a voice into the tape and
-// wraps round its end, so a loop has no seam.
+// Sound as numbers. `add(at,seconds,fn)` puts a voice on the list. They are
+// mixed a slice at a time, because a tape takes longer to compute than a
+// frame may last. What runs over the end goes on at the start, so a loop has
+// no seam.
 function tape(rate,seconds,seed){
-  const n=floor(rate*seconds),out=new Float32Array(n),dice=rng(seed)
-  const add=(at,length,fn)=>{
-    const from=floor(at*rate),count=floor(length*rate)
-    for(let i=0;i<count;i++)out[(from+i)%n]+=fn(i/rate)
-  }
+  const n=floor(rate*seconds),out=new Float32Array(n),dice=rng(seed),voices=[]
+  const add=(at,length,fn)=>{voices.push([floor(at*rate),floor(length*rate),fn])}
   // Noise through one resonance, as a function of time that must run forward.
   // Two steps per sample keep the filter calm at the top of its range.
   const hiss=(hz,q=1)=>{
     const w=2*sin(PI*min(.16,hz/rate/2));let low=0,band=0
     return ()=>{const x=dice()*2-1;for(let i=0;i<2;i++){band+=w*(x-low-band/q);low+=w*band}return band}
   }
-  return {out,add,hiss,dice,seconds}
+  return {out,add,hiss,dice,seconds,voices}
 }
 const struck=(partials,decay)=>t=>{
   let v=0
@@ -136,9 +136,16 @@ const kinds={
   beep:r=>{const s=tape(r,.22,38);s.add(0,.2,t=>.32*sin(TAU*1980*t)*min(1,t*220)*min(1,(.2-t)*90));return s}
 }
 export const soundKinds=Object.keys(kinds)
+const slice=2400                                        // samples between two pauses
 // A finished tape. A hum that never stops is kept below a few loud taps.
-export function render(kind,rate=22050){
-  const {out}=kinds[kind](rate)
+export const render=(kind,rate)=>complete(rendering(kind,rate))
+export function* rendering(kind,rate=22050){
+  const {out,voices}=kinds[kind](rate),n=out.length
+  yield
+  for(const [from,count,fn] of voices)for(let i=0;i<count;){
+    for(const to=min(count,i+slice);i<to;i++)out[(from+i)%n]+=fn(i/rate)
+    yield
+  }
   let top=0,mean=0,power=0
   for(const v of out)mean+=v
   mean/=out.length
@@ -159,17 +166,19 @@ export function hear(g,at,out=[0,0]){
 const tapes=new WeakMap()                                // one set per context
 export function createStreetSound(g,{channels=4}={}){
   const {mixer}=g,spots=[],lines=[],few=g.settings?.quality==='Performance',room=few?min(3,channels):channels,ears=[0,0]
-  let since=0,open=false,rendered=0
+  let since=0,open=false
   const ctx=()=>mixer?.ctx
-  function buffer(kind){
+  function buffer(kind,urgent=false){
     const c=ctx();let bank=tapes.get(c)
     if(!bank)tapes.set(c,bank={})
     if(bank[kind])return bank[kind]
-    if(rendered>0)return null                            // one new tape per look round
-    rendered++
-    const data=render(kind),b=c.createBuffer(1,data.length,22050)
-    b.copyToChannel(data,0)
-    return bank[kind]=b
+    const job=function*(){
+      const data=yield* rendering(kind),b=c.createBuffer(1,data.length,22050)
+      b.copyToChannel(data,0)
+      return bank[kind]=b
+    }
+    if(!underway())return complete(job())
+    ahead('sound/'+kind,job,urgent);return null
   }
   function line(){
     const c=ctx(),tone=c.createBiquadFilter(),pan=c.createStereoPanner(),gain=c.createGain()
@@ -217,11 +226,12 @@ export function createStreetSound(g,{channels=4}={}){
   // Ten times a second the nearest sounding things get the channels.
   function update(dt){
     if((since-=dt)>0||!ctx())return
-    since=.1;rendered=0
+    since=.1
     const now=ctx().currentTime
     for(const l of lines)if(l.once&&now>l.until){l.source=null;l.spot=null;l.once=false}
     if(!open){for(const l of lines)if(l.spot&&!l.once)stop(l);return}
     while(lines.length<room)lines.push(line())
+    for(let i=late.length;i--;){const q=late[i];if((q.left-=.1)<0||ring(q.kind,q.x,q.z,q.how,true))late.splice(i,1)}
     const near=spots.filter(s=>s.on).map(s=>[hear(g,s,ears)[0]*(s.line?1.25:1),s]).filter(q=>q[0]>.012).sort((a,b)=>b[0]-a[0])
     const free=room-lines.filter(l=>l.once).length,want=new Set(near.slice(0,free).map(q=>q[1]))
     for(const l of lines)if(l.spot&&!l.once&&!want.has(l.spot))stop(l)
@@ -237,16 +247,19 @@ export function createStreetSound(g,{channels=4}={}){
     spots.push(s)
     return s
   }
-  // Rings once. The quietest channel makes room for it.
-  function ring(kind,x,z,{reach=14,level=1,pitch=1,y}={}){
+  // Rings once. The quietest channel makes room for it. The first time its
+  // tape may still be in the making, then it rings a moment later.
+  const late=[]
+  function ring(kind,x,z,how={},again=false){
+    const {reach=14,level=1,pitch=1,y}=how
     if(!kinds[kind])throw Error('No sound '+kind)
     if(!open||!lines.length)return false
     const s={x,z,y,reach,level},v=hear(g,s,ears)[0]
     if(v<.02)return false
+    if(!buffer(kind,true)){if(!again&&late.length<6)late.push({kind,x,z,how,left:.7});return false}
     const l=lines.find(q=>!q.spot)||lines.filter(q=>!q.once).sort((a,b)=>hear(g,a.spot)[0]-hear(g,b.spot)[0])[0]
     if(!l)return false
     if(l.spot)stop(l)
-    rendered=0
     if(!start(l,kind,false,pitch))return false
     l.spot=s;l.once=true
     return true
