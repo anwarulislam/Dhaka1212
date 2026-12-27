@@ -12,6 +12,7 @@ import {createCricket} from './cricket.js'
 import {createMetro} from './metro.js'
 import {districtStyle,zoneAt} from './district.js'
 import {kerbs} from './district-kerbs.js'
+import {groundMaterial,setSkylight} from './campus-surface.js'
 
 const tau=Math.PI*2
 const mesh=(scene,mat)=>{
@@ -146,11 +147,16 @@ export function* districtMesh(city,centre,profile=renderProfile({})){
   return {geo,sidewalk,markings,railing:rail.geometry(),fittings:fittings.geometry()}
 }
 function terrain(scene,city,maps){
-  const field=mesh(scene,new T.MeshLambertMaterial({color:0x80705a,map:maps[0]}))
+  // Bare earth wherever no street, house or lawn covers it. The asphalt grain
+  // is dark, so the colour has to be brighter than it looks.
+  const field=mesh(scene,new T.MeshLambertMaterial({color:new T.Color(0x80705a).multiplyScalar(3.6),map:maps[0]}))
   field.geometry=new T.PlaneGeometry(1000,1000).rotateX(-Math.PI/2)
   field.position.y=-.085
   const water=mesh(scene,new T.MeshStandardMaterial({color:0x315755,metalness:.34,roughness:.186,normalMap:maps[1],normalScale:new T.Vector2(.77,.39),side:T.DoubleSide}))
-  const greens=mesh(scene,new T.MeshLambertMaterial({color:0x678945,side:T.DoubleSide,map:maps[0]}))
+  // The parks share the lawn of the campus. Drawn last, because its pattern
+  // costs more than the houses and trees that hide most of it.
+  const greens=mesh(scene,groundMaterial())
+  greens.renderOrder=1
   const tick={value:0}
   water.material.onBeforeCompile=shader=>{
     shader.uniforms.clock=tick
@@ -161,23 +167,25 @@ function terrain(scene,city,maps){
     `)
   }
   const rebuild=(list,height)=>{
-    const geo=new T.BufferGeometry(),verts=[],indices=[],uv=[]
+    const geo=new T.BufferGeometry(),verts=[],indices=[],uv=[],spot=[]
     for(const ps of list){
       const base=verts.length/3,shape=[]
       for(let i=0;i<ps.length-2;i+=2){
         const x=ps[i],z=ps[i+1]
-        verts.push(x,height,z);uv.push(x/342,z/342)
+        verts.push(x,height,z);uv.push(x/342,z/342);spot.push(1,9)
         shape.push(new T.Vector2(x,z))
       }
       for(const [i,j,k] of T.ShapeUtils.triangulateShape(shape,[]))indices.push(i+base,k+base,j+base)
     }
     geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+    geo.setAttribute('spot',new T.Float32BufferAttribute(spot,2));geo.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(verts.length).fill(1),3))
     geo.setIndex(indices);geo.computeVertexNormals()
     return geo
   }
   return (pos,time,rebuildNow,flying=false,dark=0)=>{
     field.visible=!flying
     tick.value=time
+    setSkylight(scene.environmentIntensity??.78)
     // The sky in the water goes dark with the street.
     water.material.envMapIntensity=1-.7*dark
     if(rebuildNow){

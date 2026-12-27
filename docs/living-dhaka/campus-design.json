@@ -1,0 +1,109 @@
+{
+"about":"What the open map does not show: boundary walls, gates, trees, lamps, chosen beds and passages. Our reading of photographs, mapped gates and compound edges, not a survey. Read by scripts/compile-campus.mjs. Game metres, x east, z south.",
+"open":[
+{"name":"Mall","why":"Open lawns between the Vice-Chancellor's house and the registrar, seen from the road without a wall","ring":[[-934,2696],[-831,2696],[-831,2990],[-930,2996]]},
+{"name":"Arts forecourt","why":"Belongs to the Arts Building site","ring":[[-828.4,2900],[-652,2900],[-652,2990],[-828.4,2990]]},
+{"name":"Hakim Chattar and the library corner","why":"Open lawn with trees in photographs","ring":[[-560,2976],[-462,2976],[-462,3036],[-560,3010]]},
+{"name":"Verge opposite Jagannath Hall","why":"A strip of university land seven metres wide along Shahid Minar Road, open to the pavement. The wall of the Atomic Energy Centre stands behind it","ring":[[-472,3203],[-452.5,3203],[-451.5,3353],[-464,3353]]},
+{"name":"Dhaka Gate","why":"The western part of the gate stands in a paved forecourt that is open to the pavement, photographs of 2024","ring":[[-29,3500],[-14.4,3516.5],[-24.8,3525.8],[-39.5,3509.4]]},
+{"name":"Approach of the Shaheed Minar","why":"The mapped hospital ground begins 12 to 40 m behind the pavement here. The corner before it and the triangle between the plaza and the bend of the road belong to the approach of the monument and are left open","ring":[[-383.4,3579.6],[-383.4,3549.8],[-348,3517],[-280,3596],[-271,3600],[-240,3643],[-246.6,3650.6],[-257.6,3644.8],[-282.8,3634.4],[-295.8,3622.8],[-303,3628.6],[-303,3579.6]]}
+],
+"styles":{"arts":"fence","gurdwara":"white","charukala":"brick","business":"fence","social":"fence","mujib":"wall","zia":"wall","ekattor":"wall","jasim":"wall","surja":"wall","hartog":"fence","mohsin":"wall","rahman":"brick","ruqayyah":"wall","shams":"brick","jagannath":"wall","sm":"wall","haque":"wall","shahid":"fence","fazlul":"fence","south":"wall","sufia":"white","curzon":"fence","annexe":"fence","medical":"white","sports":"fence","registrar":"fence","ier":"fence","lab":"wall","mosque":"fence","vc":"wall","udayan":"wall","british":"wall","welfare":"wall","nilschool":"wall","tsc":"fence","beside":"wall"},
+"land":[
+{"ring":[[-359.5,3173.5],[-333,3169],[-322.5,3172.5],[-322.6,3193],[-331,3195.5],[-358.5,3196.5]],"why":"The Centre for Advanced Research in Arts and Social Sciences stands outside of these areas on the map, beside the Teacher-Student Centre, and is added with the ground around it"}
+],
+"beside":[
+{"ring":[[-360,3168],[-326,3162.6],[-284,3210],[-146,3363.8],[-146,3374],[-200,3418],[-440,3418],[-440,3410],[-463,3362],[-466,3271],[-475,3214],[-478,3200],[-440,3196]],"why":"The block of the Atomic Energy Centre and the Bangla Academy lies between the Teacher-Student Centre, the avenue to Doyel Chattar, the science annexe and Shahid Minar Road"},
+{"ring":[[-462,3594],[-440,3590],[-412,3578],[-403,3568],[-348,3517],[-280,3596],[-240,3640],[-214,3672],[-88,3816],[-38,3870],[24,3934],[30,3984],[28,4005],[-98,3991],[-458,3934],[-464,3892],[-464,3660]],"why":"The compounds of the Medical College Hospital and the nursing college surround the Central Shaheed Minar, between Shahid Minar Road, the science annexe, the playground and Zahir Raihan Road"},
+{"name":"Suhrawardy Udyan","ring":[[-95,3397],[-146,3345],[-320,3139],[-416,3030],[-402,3025],[-409,3007],[-425,3010],[-427,3006],[-438,2923],[-443,2855],[-441,2719],[-387,2719],[-14,2654],[69,2805],[90,2984],[91,3034],[115,3210],[122,3294],[95,3346],[81,3371],[83,3386],[34,3395],[27,3381],[-52,3394],[-77,3416]],"why":"The public park lies along the whole east side of the avenue between Shahbag and the Teacher-Student Centre, and the campus looks into it. Lawns, water, paths and buildings as mapped, single trees are our reading"}
+],
+"wide":{"ekattor-gate":5.6},
+"lines":[
+{"style":"fence","ps":[[-936.5,2707],[-937.5,2935]],"why":"Four mapped gates between the registrar, the education institute and the Mall lie on this line"},
+{"style":"fence","ps":[[-829.2,2792],[-829.2,2958]],"why":"Mapped gates at -829,2824 and -829,2907"},
+{"style":"wall","ps":[[-248.3,3649.9],[-257.1,3646.2],[-282.2,3635.8],[-295.4,3624.4],[-301.8,3630],[-301.8,3660.8],[-384.2,3660.8],[-384.2,3563.4]],"why":"The mapped edge of the hospital ground. It crosses the plot of the older Shaheed Minar site, so from there the wall follows the plot, which is our reading"}
+],
+"detours":["modhu","ducsu","library"],
+"nudges":[
+{"box":[-656,3300,-612,3530],"by":[2.2,0],"fade":12,"why":"The mapped hall road touches the wings of both old houses of Jagannath Hall, so it runs a little further east"},
+{"box":[-656,3298,-612,3558],"by":[1.5,0],"fade":10,"why":"The same road, eased back between the southern house and the row beside it"},
+{"box":[-893,3479,-858,3490],"by":[0,4.6],"fade":3,"why":"The path along the south front of Salimullah Hall is mapped through a corner of the house"}
+],
+"joins":[
+{"b":"sm","why":"A covered walk with open sides divides the two courts, as in the aerial photograph of 2019"}
+],
+"closed":["sm"],
+"gates":[
+{"at":[-574.7,3032.4],"w":5.2,"style":"ruqayyah","label":"রোকেয়া হল","en":"Ruqayyah Hall, main gate"},
+{"at":[-527.6,3245.6],"w":4.6,"style":"ochre","label":"শামসুন নাহার হল","en":"Shamsunnahar Hall gate"},
+{"at":[-641.9,3294.8],"w":6,"style":"portal","label":"জগন্নাথ হল\nঢাকা বিশ্ববিদ্যালয়","en":"Jagannath Hall, north gate"},
+{"at":[-632.7,3558.8],"w":5,"style":"gable","label":"জগন্নাথ হল","sub":"স্থাপিত-১৯২১","en":"Jagannath Hall, south gate"},
+{"at":[-618.8,2977.8],"w":4.4,"style":"blue","label":"আধুনিক ভাষা ইনস্টিটিউট","en":"Institute of Modern Languages gate"},
+{"at":[-648.4,2977.2],"w":4.4,"style":"chhatri","label":"গুরুদুয়ারা নানকশাহী","en":"Gurdwara Nanak Shahi gate"},
+{"at":[-469.2,2779.9],"w":5,"style":"tomb","label":"জাতীয় কবি কাজী নজরুল ইসলাম সমাধিসৌধ","sub":"শহীদ বুদ্ধিজীবী সমাধিসৌধ · শিল্পাচার্য সমাধিসৌধ","en":"Gate of the poet’s tomb","clear":[[-469.3,2774.3,2.95]]},
+{"at":[-946.3,3567.2],"w":4.8,"style":"mughal","label":"সলিমুল্লাহ মুসলিম হল","sub":"ঢাকা বিশ্ববিদ্যালয়","en":"Salimullah Muslim Hall gate"},
+{"at":[-1043.3,3022.5],"w":4.6,"style":"white","label":"ঢাকা বিশ্ববিদ্যালয় ক্লাব","en":"Teachers’ club gate"},
+{"at":[-1060.3,2993.1],"w":6.8,"style":"basunia","label":"হাজী মুহম্মদ মুহসীন হল","sub":"নবাব নওয়াব আলী চৌধুরী সিনেট ভবন","en":"Basunia Toron, way to Mohsin Hall and the Senate"},
+{"at":[-100.3,3583.4],"w":7.4,"style":"funnel","en":"Gate to Mokarram Bhaban and the science library"}
+],
+"passages":[
+{"b":"fbs-court","ps":[[-755.6,2771],[-742.5,2771]],"w":3,"why":"The court is mapped, its entrance is not"},
+{"b":"sm","ps":[[-946.4,3487.4],[-946.4,3456]],"w":3.4,"why":"The gate road ends at the middle of the south wing, photographs show the arched way in there"},
+{"b":"sm","ps":[[-959.2,3458],[-933.4,3458]],"w":3,"why":"From the hall of the south wing into both courts, our reading"},
+{"b":"tomb-gate","ps":[[-471.9,2777.7],[-478.5,2777.7]],"w":12,"why":"Open middle of the portico, photographs of 2017 to 2024"}
+],
+"ghats":[
+{"at":[-640.2,3424],"w":8,"red":true,"why":"Red brick steps on the east bank, photograph"},
+{"at":[-691.6,3432],"w":6,"why":"Steps from the temple to the water, photograph"},
+{"at":[220.8,3802],"w":9,"why":"Stepped ghat of the pond between Shahidullah and Fazlul Huq halls, photograph, place estimated"},
+{"at":[301.7,3800],"w":9,"why":"The ghat across from it, place estimated"}
+],
+"paths":[
+{"ps":[[-633.4,3424],[-640.4,3424]],"w":5},
+{"ps":[[-347.6,3529.5],[-343,3578.8]],"w":9,"why":"Walk from the bend of the road to the plaza of the Shaheed Minar, our reading. One photograph shows bare earth before the plaza"},
+{"ps":[[-704.7,3432],[-691.4,3432]],"w":3.2},
+{"ps":[[214.8,3802],[221,3802]],"w":6},
+{"ps":[[305.2,3800],[301.4,3800]],"w":6},
+{"ps":[[-957.4,3458],[-966.4,3458]],"w":2},
+{"ps":[[-935.2,3458],[-927.4,3458]],"w":2}
+],
+"fields":[
+{"k":"yard","why":"Paving round Swoparjito Swadhinata","ring":[[-499.5,3074.6],[-479.4,3074.6],[-484,3088],[-492,3088]]},
+{"k":"lawn","why":"Grass on the island north of the sculpture","ring":[[-512.5,3053],[-486.5,3057.6],[-483.5,3073],[-499,3073]]},
+{"k":"yard","why":"Paved walks of the tomb garden, seen between the lawns in photographs","ring":[[-479.4,2757.4],[-479.4,2795],[-521.6,2795],[-521.6,2757.4]]},
+{"k":"yard","why":"Paving between the gate and the portico of the tomb","ring":[[-469,2771],[-469,2784.4],[-472.4,2784.4],[-472.4,2771]]}
+],
+"patches":[
+{"why":"Tip of the Raju island, where three carriageways part and the slabs of the pavement end","ring":[[-491.2,3096.5],[-489.7,3095.1],[-487.8,3094.3],[-485.6,3095.4],[-485.3,3096],[-488,3102.8]]},
+{"why":"Corner of the medical college between two pavements","ring":[[-286.9,3606.2],[-284.7,3605.1],[-283.8,3605.1],[-281.5,3608.6],[-283.6,3610.8],[-285.4,3609]]},
+{"why":"Corner of Salimullah Hall road","ring":[[-847.7,3536.7],[-847,3535.8],[-845.3,3535.8],[-845.7,3538.8]]},
+{"why":"Corner of a hall road","ring":[[-779.7,3466.9],[-778.4,3465.8],[-777.6,3467],[-778.4,3467.9]]},
+{"why":"Corner of a hall road","ring":[[-453.7,3416.3],[-452,3416.6],[-451.6,3417.1],[-452.6,3418.7]]}
+],
+"rows":[
+{"ps":[[-498,2762],[-481.6,2762.4]],"every":3.2,"kind":6,"why":"Double rows of areca palms in the photographs of the tomb garden"},
+{"ps":[[-498,2770.4],[-481.4,2771]],"every":3.2,"kind":6},
+{"ps":[[-498.4,2779],[-481.6,2779.4]],"every":3.2,"kind":6},
+{"ps":[[-498.8,2789.6],[-482,2790]],"every":3.2,"kind":6},
+{"ps":[[238.6,3729.4],[282.6,3729.8]],"every":5.6,"kind":3,"why":"Row of royal palms between the Department of Zoology and the pond, photograph of January 2015"},
+{"ps":[[121.4,3698.2],[121.5,3719.4]],"every":5.2,"kind":3,"why":"Coconut palms on the lawn before the Department of Geology, photograph of November 2020"}
+],
+"trees":[
+[-642.4,3503.6,3],[-642.4,3515.2,3],[-655.4,3352.3,3],[-655.4,3360.7,3]
+],
+"clear":[
+{"name":"Tomb garden, planted by hand","ring":[[-469,2755],[-469,2796],[-521,2796],[-521,2755]]},
+{"name":"Island of Swoparjito Swadhinata","ring":[[-504,3066],[-474,3066],[-486,3096],[-492,3096]]},
+{"name":"View from the road to the Shaheed Minar","ring":[[-359,3579],[-359,3538],[-348.6,3528],[-327,3553],[-327,3579]]},
+{"name":"Forecourt of Dhaka Gate","ring":[[-29,3500],[-14.4,3516.5],[-34,3536],[-49,3520]]}
+],
+"reviewed":[
+"sm","rahman","mohsin","padma","jamuna","ekattor-gate","ekattor-west","ekattor-south","ekattor-north","ruq-march","shahid","fazlul",
+"jh-e","jh-jyotirmoy","jh-deb","jh-santosh","jh-west","jh-mandir","jh-shiva","jh-stand",
+"registrar","senate","iba","fbs","lecture","iml","iswr","lab-south","medical","gurdwara-hall","gurdwara-shrine","tsc-base","carass",
+"mosque","minaret-south","minaret-north","tomb-gate",
+"mokarram","cars","cse","isrt","iit","motahar","science-library","eee","zoology","geology","energy","infs","musa",
+"basunia","toron","sangram","smriti","swoparjito","greek","dhaka-gate",
+"buddha","vivekananda","jh-memorial","jh-october","jh-pavilion","ekattor-garden"
+]
+}

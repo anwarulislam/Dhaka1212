@@ -20,6 +20,7 @@
 import {createSheet} from './living-sheet.js'
 import {createLamps} from './living-lamps.js'
 import {createFooting} from './make-room.js'
+import {createCampus} from './campus-ground.js'
 import {createTsc} from './tsc.js'
 import {createMarch} from './march.js'
 import {createElection} from './election.js'
@@ -33,7 +34,7 @@ import {createGulshanBanani} from './gulshan-banani.js'
 import {createUttaraNikunja} from './uttara-nikunja.js'
 import {createArrivals} from './airport-arrivals.js'
 
-const makers={tsc:createTsc,march:createMarch,election:createElection,bijoySarani:createBijoySarani,
+const makers={campus:createCampus,tsc:createTsc,march:createMarch,election:createElection,bijoySarani:createBijoySarani,
   pierArt:createPierArt,campusSouth:createCampusSouth,campusWest:createCampusWest,july:createJulyMuseum,oldLanes:createOldLanes,gulshanBanani:createGulshanBanani,
   uttaraNikunja:createUttaraNikunja,arrivals:createArrivals}
 
