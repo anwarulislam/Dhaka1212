@@ -176,7 +176,7 @@ export function createBijoyPeople(g,parent,cam,signal){
   }
   function height(x,z){return g.city.surface(x,z,0)?0:g.living?.ground?.(x,z)??.13}
   return {
-    seen,walkers,crowd,
+    seen,walkers,crowd,low,
     update(dt){
       crowd.prepare(!started)
       if(crowd.ready){
@@ -200,7 +200,10 @@ export function createBijoyPeople(g,parent,cam,signal){
       police.stand(podium.x,podium.h,podium.z,yawOf(-dir[0],-dir[1])+(open?.35:-.2),show?open&&busy:null,g.time,dt,busy?7:3)
     },
     clear(){walkers.clear();seen.length=0;guests.length=0;crowd.clear();started=false;last=-1;if(police)police.body.visible=false},
-    dispose(){this.clear();crowd.dispose();if(police)police.body.removeFromParent();police=null},
+    dispose(){this.clear();crowd.dispose();if(police){
+      police.body.removeFromParent()
+      police.body.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();else if(o.isMesh)o.geometry.dispose()})
+    }police=null},
     get officer(){return police}
   }
 }

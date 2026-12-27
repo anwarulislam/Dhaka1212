@@ -55,7 +55,7 @@ export function createElection(g,scene,cam){
   const player=createPlayer(g.mixer,{folder:'audio/tsc/',where(out){out.clip=out.next=null;out.frozen=!awake.size}})
   const sounds=createStreetSound(g,{channels:3}),library=sites.library&&createLibrary(g,scene,sites.library,props.lamps),bus=sites.tsc&&createLateBus(g,scene,sites.tsc)
   const s={clock:null,choice:null,plan:null,last:null},states={},heard={what:'',level:0},open=[],stage={level:0}
-  let crowd=null,noises=null,look=0,minutes=0,spot=null,spots=0,here=[0,0],taken=new Set(),mood='',seat=null,hits=null,slip=null
+  let crowd=null,detail='',noises=null,look=0,minutes=0,spot=null,spots=0,here=[0,0],taken=new Set(),mood='',seat=null,hits=null,slip=null
   let memo={key:'',effect:null,last:null}
 
   const base=()=>book()?.base||g.clock?.ordinal||0,festival=()=>g.settings.festival||'Calendar'
@@ -123,7 +123,7 @@ export function createElection(g,scene,cam){
     awake.set(id,{id,root,troupe:id==='tsc'?null:createTroupe(g,q,root),queue:null,fresh:true,visitor:{held:false,mine:-1,wet:false}})
     open.push(awake.get(id))
     if(eye&&awake.get(id).troupe)awake.get(id).troupe.camera=eye
-    crowd??=createCrowd(g,scene,eye)
+    if(!crowd){crowd=createCrowd(g,scene,eye);detail=g.settings.quality}
   }
   function sleep(id){
     const a=awake.get(id)
@@ -418,6 +418,8 @@ export function createElection(g,scene,cam){
     if((look-=dt)<=0||jump&&awake.size){
       look=.24;read()
       if(jump&&awake.size){speech.reset();clearSlip()}
+      // Another quality in the settings: everybody leaves and others come.
+      if(crowd&&detail!==g.settings.quality){for(const id of [...awake.keys()])sleep(id);crowd.dispose();crowd=null}
       scan()
       if(awake.size)refresh(jump)
     }
@@ -428,7 +430,7 @@ export function createElection(g,scene,cam){
     if(seat&&(!seated()||g.heat>0||g.knockedOut||s.k!==0||s.minute>1064))rise()
     if(crowd&&!crowd.ready){crowd.prepare(min(...Object.values(near))<46);if(crowd.ready)gather(true)}
     // The tables, the stage and the paper on the walls.
-    props.update(dt,g.time,site,states,jump||fresh>0)
+    props.update(dt,g.time,site,states,jump)
     fresh--
     for(let i=0;i<open.length;i++){
       const a=open[i]

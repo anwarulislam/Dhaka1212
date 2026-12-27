@@ -1,12 +1,13 @@
 import * as T from 'three'
 import { Batch } from './streetlife-geometry.js'
 import {skinMap} from './human-skin.js'
+import {rng} from './rng.js'
 
 export const PI=Math.PI,TAU=2*PI, sin=Math.sin,cos=Math.cos
 export const mix=(a,b,t)=>a+(b-a)*t
 export const sat=x=>Math.min(1,Math.max(0,x))
 export const smooth=(a,b,x)=>{const t=sat((x-a)/(b-a));return t*t*(3-2*t)}
-export const rng=seed=>()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+export {rng}
 export const shade=(c,q,r=q,g=q)=>[
   ((c>>>16)&255)*q,((c>>>8)&255)*r,(c&255)*g
 ]

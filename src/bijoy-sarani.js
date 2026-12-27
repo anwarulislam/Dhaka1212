@@ -3,7 +3,7 @@
 // the rush hours somebody in the police box works the buttons, as reported
 // since August 2025, and the player may do that for a while.
 import * as T from 'three'
-import {ahead} from './build-ahead.js'
+import {ahead,linked} from './build-ahead.js'
 import {arms,boxes,centre,flood,inArea,kerb,masts,onMedian,order,podium,posts} from './bijoy-plan.js'
 import {createSignal,hold,stopLines} from './bijoy-signal.js'
 import {bridge,bridgeHeight,bridgeSolid,buildStreet,lamps,boards,metroSigns,plants} from './bijoy-street.js'
@@ -120,7 +120,7 @@ export function createBijoySarani(g,scene,cam){
     f.addColorStop(0,'#ffffffb0');f.addColorStop(.25,'#ffffff4a');f.addColorStop(1,'#ffffff00');x.fillStyle=f;x.fillRect(0,0,64,64)
     return new T.CanvasTexture(c)
   }
-  function light(){
+  function light(group){
     bulbs=new T.InstancedMesh(round,new T.MeshBasicMaterial({toneMapped:false}),lamps.length);bulbs.name='Lamps'
     glow=new T.InstancedMesh(new T.PlaneGeometry(1.5,1.5),new T.MeshBasicMaterial({map:halo(),transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}),lamps.length);glow.name='Lamp glow'
     const m=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),one=new T.Vector3(1,1,1),p=new T.Vector3()
@@ -152,9 +152,11 @@ export function createBijoySarani(g,scene,cam){
   function* build(){
     const made=yield* buildStreet(materials)
     if(group)return
-    group=made;light();yield
-    for(const m of group.children)if(m.isMesh&&!m.isInstancedMesh){m.matrixAutoUpdate=false;m.updateMatrix()}
-    scene.add(group);colour()
+    light(made);yield
+    for(const m of made.children)if(m.isMesh&&!m.isInstancedMesh){m.matrixAutoUpdate=false;m.updateMatrix()}
+    yield* linked(g.shadersReady,made)
+    if(group)return
+    group=made;scene.add(group);colour()
     trees=createTrees(group,plants.flatMap(([x,z,k,s])=>[Math.round(x*10),Math.round(z*10),k,Math.round(s*100)]))
   }
   function drop(){
@@ -254,6 +256,8 @@ export function createBijoySarani(g,scene,cam){
       if(shown!==signal.version||signal.mode==='night'&&on!==blink||floor(g.time/3)!==floor((g.time-dt)/3)){shown=signal.version;blink=on;colour()}
       trees?.update(g.pos.x,g.pos.z,g.settings.quality)
       if(near<(low?115:175)){
+        // Another quality in the settings: other people, at once.
+        if(people&&people.low!==low){people.dispose();people=null}
         people??=createBijoyPeople(g,scene,cam,signal)
         people.update(dt)
         if(city.reservations)city.reservations.people=people.seen

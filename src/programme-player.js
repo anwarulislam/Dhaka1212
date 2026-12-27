@@ -19,12 +19,13 @@ export function correction(drift){
 }
 
 // Sound of a hard, high room, made here from decaying noise.
-function room(ctx,seconds=1.25){
+function* room(ctx,seconds=1.25){
   const n=Math.floor(ctx.sampleRate*seconds),buffer=ctx.createBuffer(2,n,ctx.sampleRate)
   for(let c=0;c<2;c++){
     const data=buffer.getChannelData(c)
     let low=0,seed=c?7919:104729
     for(let i=0;i<n;i++){
+      if(i%6000===5999)yield
       seed=seed*16807%2147483647
       const t=i/n,white=seed/1073741823.5-1
       low+=(white-low)*(.55-.4*t)
@@ -38,7 +39,7 @@ export function createPlayer(mixer,{folder='audio/tsc/',where}){
   // `where(out)` fills {clip,offset,left,next,frozen} for this moment.
   const spot={clip:null,offset:0,left:0,next:null,frozen:true},failed=new Map(),loops=new Map()
   let decks=null,active=0,graph=null,level=0,quiet=1,hush=1,started=0
-  let analyser,window,pcm
+  let analyser,window,pcm,echo=null
   const meter=expressionMeter()
   const mix={left:0,right:0,panL:0,panR:0,horn:0,hornPan:0,room:0,tone:18000,hand:false}
 
@@ -66,7 +67,9 @@ export function createPlayer(mixer,{folder='audio/tsc/',where}){
       // Two short echoes stand in for the room on Performance.
       for(const [time,v] of [[.047,.5],[.093,.32]]){const d=ctx.createDelay(.2);d.delayTime.value=time;tone.connect(d).connect(gain(wet,v))}
     }else{
-      const verb=ctx.createConvolver();verb.buffer=room(ctx)
+      const verb=ctx.createConvolver(),drawn=room(ctx)
+      // The echo is worked out over the next frames. Until then the hall is dry.
+      echo=()=>{const {done,value}=drawn.next();if(done){verb.buffer=value;echo=null}}
       tone.connect(verb).connect(wet)
     }
     decks=[0,1].map(()=>{
@@ -109,6 +112,7 @@ export function createPlayer(mixer,{folder='audio/tsc/',where}){
     get quiet(){return quiet},
     get hush(){return hush},
     mix(opts,enabled){
+      echo?.()
       const near=level>.0015
       if(near&&!graph)build()
       if(!graph)return

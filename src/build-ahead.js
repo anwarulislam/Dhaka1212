@@ -4,8 +4,25 @@
 // already does. Results land in the caches the builders always had.
 export function complete(job){
   let step
-  do step=job.next();while(!step.done)
+  const before=hurry
+  hurry=true
+  try{do step=job.next();while(!step.done)}finally{hurry=before}
   return step.value
+}
+let hurry=false
+// Yield this to pass the frame on to the other builders and be asked again in
+// the next one.
+export const later='later'
+// The first frame that draws a new kind of material stops for its shader. Have
+// all of a finished model linked before it is put into the scene:
+//   yield* linked(g.shadersReady,group)
+// Whoever cannot wait gets the model at once, as before.
+export function* linked(ready,...models){
+  if(!ready||hurry||!underway())return
+  const start=performance.now()
+  let done=false
+  Promise.all(models.map(m=>ready(m))).finally(()=>done=true)
+  while(!done&&!hurry&&performance.now()-start<900)yield later
 }
 
 const jobs=new Map()
@@ -42,14 +59,18 @@ export function work(calm=2,pressed=4.5){
   for(const [key,job] of jobs)if(frame-job.asked>90)jobs.delete(key)
   while(jobs.size){
     let next,name
-    for(const [key,job] of jobs)if(!next||job.urgent>next.urgent||+job.urgent===+next.urgent&&job.since<next.since){next=job;name=key}
+    for(const [key,job] of jobs)if(job.rests!==frame&&(!next||job.urgent>next.urgent||+job.urgent===+next.urgent&&job.since<next.since)){next=job;name=key}
+    if(!next)return
     // A failed builder leaves the queue, and its error is reported as usual.
-    let done=true,rest
+    let done=true,rest,wait
     try{
       next.steps??=next.begin()
       const step=next.steps.next()
       done=step.done;rest=!done&&step.value===true
+      wait=!done&&step.value===later
+      if(wait)next.rests=frame
     }finally{if(done)jobs.delete(name)}
+    if(wait)continue
     if(rest||performance.now()-start>=(next.urgent>0?pressed:calm))return
   }
 }

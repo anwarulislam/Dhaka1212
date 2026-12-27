@@ -1,7 +1,7 @@
 import test,{beforeEach} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {ahead,complete,rush,underway,waiting,work} from '../src/build-ahead.js'
+import {ahead,complete,linked,rush,underway,waiting,work} from '../src/build-ahead.js'
 import {createWalker} from '../src/streetlife-people.js'
 import {createVehicle,prepareVehicle} from '../src/vehicles.js'
 import {updatePeopleDetail} from '../src/people-detail.js'
@@ -203,4 +203,19 @@ test('kerbside vehicles wait behind everybody who is on the way, and bring their
     assert.equal(driver.children[0].geometry,geometry)
   }
   assert.equal(waiting(),0)
+})
+
+test('a model waits for its shaders without holding up the others',async()=>{
+  const log=[],model={},asked=[]
+  let link
+  const ready=m=>{asked.push(m);return new Promise(done=>link=done)}
+  const build=function*(){yield* linked(ready,model);log.push('shown')},other=function*(){for(let i=0;i<3;i++){log.push(i);yield}}
+  tick();ahead('station',build,true);ahead('other',other)
+  for(let i=0;i<4;i++)tick()
+  assert.deepEqual(log,[0,1,2]);assert.deepEqual(asked,[model]);assert.equal(waiting(),1)
+  link();await new Promise(setImmediate)
+  tick();assert.deepEqual(log,[0,1,2,'shown']);assert.equal(waiting(),0)
+  // Needed at once, or in a menu: no waiting at all.
+  ahead('station',build,true);tick();rush('station');assert.equal(log.length,5)
+  complete(build());assert.equal(log.length,6)
 })

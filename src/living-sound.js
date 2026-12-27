@@ -9,7 +9,7 @@
 //   kettle.on=false;kettle.x=…;kettle.end()
 //   sound.ring('bell',x,z,{reach:18,level:.7,pitch:1.05})     once
 //   sound.update(dt)   sound.dispose()
-import {rng} from './human-geometry.js'
+import {rng} from './rng.js'
 import {ahead,complete,underway} from './build-ahead.js'
 
 const {PI,abs,cos,exp,hypot,max,min,sin,floor}=Math,TAU=PI*2

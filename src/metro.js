@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {Batch} from './streetlife-geometry.js'
-import {ahead} from './build-ahead.js'
+import {ahead,linked} from './build-ahead.js'
 import {alongTrack,metroStations,piers,rise,trackLength} from './metro-corridor.js'
 import {box as shell,gateLine,pitch,platformOver} from './metro-plan.js'
 import {car,column,cut,deck,doorways,frame,island,lamps,mast,nose,shed,tracks,wires} from './metro-models.js'
@@ -177,7 +177,7 @@ export function createMetro(scene,texture){
     }
     return group
   }
-  function* raise(h,quality,city){
+  function* raise(h,quality,city,ready){
     const s=h.station,lite=quality==='Performance',free=city?squares(city,s):[]
     yield
     const kit=yield* stationShell(h.plan,s.level,lite,free)
@@ -191,12 +191,14 @@ export function createMetro(scene,texture){
     const group=yield* groupOf(kit,h.sheet,solid,true)
     group.position.set(s.x,0,s.z);group.rotation.y=h.plan.hub.yaw;group.name='metro-station'
     h.leaves=gates();group.add(h.leaves);moveLeaves(h,1,0);moveLeaves(h,-1,0)
+    yield* linked(ready,group)
     h.group=group;scene.add(group)
     h.release=grounds?.register(solids(s,free),[])
   }
-  function* furnish(h,quality){
+  function* furnish(h,quality,ready){
     const {group,sheet}=h,kit=yield* stationHall(h.plan,h.station.level,quality==='Performance')
     const hall=yield* groupOf(kit,sheet,indoors,false)
+    yield* linked(ready,hall)
     // Somebody may travel on while the hall is being built, and the station
     // around it is gone by the time it is ready.
     if(!group||h.group!==group){strip(hall);return}
@@ -283,10 +285,10 @@ export function createMetro(scene,texture){
     for(const h of halts){
       const d2=(h.x-x)**2+(h.z-z)**2
       if(d2>560**2){if(h.group)leave(h);continue}
-      if(!h.group){if(d2<430**2)ahead('metro-station-'+h.station.id,()=>raise(h,quality,g.city),visit?.station.id===h.station.id||d2<150**2)}
+      if(!h.group){if(d2<430**2)ahead('metro-station-'+h.station.id,()=>raise(h,quality,g.city,g.shadersReady),visit?.station.id===h.station.id||d2<150**2)}
       else{
         const here=visit?.station.id===h.station.id
-        if(!h.hall&&(here||d2<75**2&&!g.transit?.riding))ahead('metro-hall-'+h.station.id,()=>furnish(h,quality),here)
+        if(!h.hall&&(here||d2<75**2&&!g.transit?.riding))ahead('metro-hall-'+h.station.id,()=>furnish(h,quality,g.shadersReady),here)
         else if(h.hall&&!here&&d2>140**2)empty(h)
         const side=own?.station?.id===h.station.id?own.side:0
         if(side&&h.open!==own.open){h.open=own.open;moveLeaves(h,side,own.open);h.moved=side}

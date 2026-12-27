@@ -235,6 +235,6 @@ export function cityRoads(scene,city,[sky,...maps]){
     land(centre,g.time,refresh,!!g.flight?.active,g.clock?.dark);metro(dt,g);cricket(dt,g)
     waterOnRoad(g)
     access.visible=g.settings.quality!=='Performance'
-    asphalt(g.time,Math.max(rain,g.clock.roadFilm),g.settings.quality,g.settings.ultraPlus,rain,g.settings.road,g.pos.y)
+    asphalt(g.time,Math.max(rain,g.clock.roadFilm),g.settings.quality,g.settings.ultraPlus,rain,g.room?'Off':g.settings.road,g.pos.y)
   }
 }

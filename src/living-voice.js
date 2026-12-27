@@ -29,6 +29,11 @@ export function caption(name,bn,en,by=''){
   strip.innerHTML='<b></b>'+captionLine(bn,en)
   strip.firstChild.textContent=name
 }
+// Talks, photographs and rides stop the frames in which somebody would take
+// their words down again. The mixer runs on, so it does that instead.
+function fade(){
+  if(strip&&!strip.hidden&&performance.now()-strip.at>400){strip.hidden=true;strip.key=''}
+}
 export const nameOf=(g,p)=>g.settings?.subtitle==='বাংলা'?p.who:p.name||p.who
 // An older system may be showing somebody's words at the same spot.
 export const captionBusy=()=>typeof document!=='undefined'&&!!document.querySelector('.voice-cue:not(.living-cue):not([hidden])')
@@ -55,6 +60,7 @@ export function createLineVoice(g,folder){
   const show={
     quiet:1,hush:1,
     mix(opts,enabled){
+      fade()
       if(!graph)return
       const v=line&&sound&&enabled&&!opts.mute&&!document.hidden?level()*opts.voices/100:0
       graph.gain.gain.setTargetAtTime(v,graph.ctx.currentTime,.06)

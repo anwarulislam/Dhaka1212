@@ -3,7 +3,7 @@
 // wanted comes from election-roster.js, how they get there from
 // election-ways.js.
 import * as T from 'three'
-import {createPerson,hashOf} from './hall-crowd.js'
+import {bodyReady,createPerson,hashOf} from './hall-crowd.js'
 import {P,createPose,mixPose,sit,speaks,stand} from './hall-poses.js'
 import {nets,treads,wayTo} from './election-ways.js'
 import {Batch} from './streetlife-geometry.js'
@@ -207,7 +207,8 @@ export function createTroupe(g,site,root){
     if(talk||p.speaking>.03)u.talk?.(talk*(.35+.3*sin(time*17)*sin(time*7.3)),time)
   }
   function update(dt,time,voice){
-    if((build-=dt)<=0&&waiting.length){build=.09;const [w,at]=waiting.shift();if(!people.has(w.id)){enter(w,at);if(people.get(w.id)?.path)build=.6}}
+    // The body of the next one is made in the frames before they arrive.
+    if((build-=dt)<=0&&waiting.length&&(people.has(waiting[0][0].id)||bodyReady(waiting[0][0].look))){build=.09;const [w,at]=waiting.shift();if(!people.has(w.id)){enter(w,at);if(people.get(w.id)?.path)build=.6}}
     const line=voice?.speaking
     for(const p of people.values()){
       const talk=line&&line.by===p.name&&line.site===id?1:0

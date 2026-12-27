@@ -6,7 +6,7 @@
 //
 // The birds, frogs and dogs are drawn after common descriptions of their
 // calls, not after recordings. All levels are a matter of taste, not measured.
-import {rng} from './human-geometry.js'
+import {rng} from './rng.js'
 import {render as spot} from './living-sound.js'
 
 const {PI,abs,cos,exp,floor,max,min,sin,sqrt}=Math,TAU=PI*2

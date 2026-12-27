@@ -23,3 +23,15 @@ test('an answer to the visitor takes the place of an overheard line',()=>{
   other.hidden=true;run(.1);assert.equal(mine.hidden,false)
   run(20);assert.equal(mine.hidden,true);assert.equal(voice.busy,false)
 })
+
+test('words do not stay on screen while a talk or a ride stops the street',async()=>{
+  const shows=new Set(),g={pos:{x:0,z:0},settings:{subtitle:'Both'},camYaw:0,mixer:{shows}},voice=createLineVoice(g,'x/')
+  voice.say({...line,id:'m-book-4',bn:'আরেকটা কথা।'},{x:1,z:1,reach:15});voice.update(.05);voice.update(.05)
+  const strip=nodes[0];assert.equal(strip.hidden,false)
+  // Only the mixer runs on. A moment later the strip is empty.
+  const mix=()=>{for(const s of shows)s.mix({voices:100},true)}
+  mix();assert.equal(strip.hidden,false)
+  await new Promise(r=>setTimeout(r,430))
+  mix();assert.equal(strip.hidden,true)
+  voice.update(.05);assert.equal(strip.hidden,false,'and comes back with the street')
+})
