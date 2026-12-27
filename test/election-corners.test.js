@@ -7,6 +7,7 @@ import {newLedger} from '../src/para-life.js'
 import {resumeStories} from '../src/story-clock.js'
 import {makeCalendar} from '../src/dhaka-calendar.js'
 import {lawnPlan} from '../src/tsc-lawn.js'
+import {bothSides,posters} from '../src/election-props.js'
 
 // What an independent review found in the election: saves that are opened much
 // later, a festival set by hand, a paper that travels, people in one door.
@@ -81,5 +82,17 @@ test('no circle sits on the grass where the fair has its stalls',()=>{
   for(const quality of ['High','Performance']){
     assert.ok(lawnPlan(noon,quality).seated.elm)
     for(const fair of ['bookFair','boishakh']){const {seated}=lawnPlan({...noon,[fair]:true},quality);assert.ok(!seated.elm&&!seated.guitar)}
+  }
+})
+
+test('a poster on a string can be read from both sides and swings as one sheet',()=>{
+  for(const yaw of [0,.7,-2.4]){
+    const g=posters(bothSides({u:3,y:2.6,v:-4,yaw,w:.36,h:.51,c:2,sway:.8,tilt:.02,off:.003}),null).geometry,{position:p,normal:n,sway:s}=g.attributes
+    assert.equal(p.count,8)
+    // The two faces look away from each other and stand a few millimetres apart.
+    assert.ok(n.getX(0)*n.getX(4)+n.getZ(0)*n.getZ(4)<-.999)
+    const across=(p.getX(0)-p.getX(5))*n.getX(0)+(p.getZ(0)-p.getZ(5))*n.getZ(0);assert.ok(across>.004&&across<.008,across+' m')
+    // The wind moves along the normal, so both have to go the same way.
+    for(const [a,b] of [[0,4],[2,6]])assert.ok(Math.abs(n.getX(a)*s.getX(a)-n.getX(b)*s.getX(b))<1e-6&&Math.abs(n.getZ(a)*s.getX(a)-n.getZ(b)*s.getX(b))<1e-6)
   }
 })

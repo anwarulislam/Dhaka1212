@@ -106,7 +106,7 @@ export function pollingPlace(k,id){
   }
 }
 
-const posters=(list,sheet)=>{
+export const posters=(list,sheet)=>{
   // Every poster is one cell of the same printed sheet. `hang` lets it move.
   const pos=[],uv=[],sway=[],index=[]
   for(const q of list){
@@ -266,6 +266,7 @@ export const sets={
   }}
 }
 // Bamboo frames with six names on them and strings from tree to tree.
+export const bothSides=p=>[p,{...p,yaw:p.yaw+PI,sway:-p.sway,tilt:-p.tilt}]
 function paperwork(k,site,s){
   const {b}=k,list=[]
   let c=site==='ducsu'?0:3
@@ -280,7 +281,12 @@ function paperwork(k,site,s){
     const at=t=>[l.a[0]+(l.b[0]-l.a[0])*t,l.a[1]+(l.b[1]-l.a[1])*t-4*sag*t*(1-t),l.a[2]+(l.b[2]-l.a[2])*t]
     for(let i=0;i<14;i++)b.tube(at(i/14),at((i+1)/14),.006,rope,4)
     if(l.pole>0){pole(b,l.b[0],0,l.b[1]+.1,l.b[2],.04);k.solid(l.b[0],l.b[2],.14,.14,0)}
-    for(let i=0;i<n;i++){const [u,y,v]=at((i+.6)/(n+.2));list.push({u,y:y-.01,v,yaw,w:.36,h:.51,c:c++%6,sway:.5+.5*noise(i),tilt:.05*(noise(i+c)-.5)})}
+    // Folded over the string, so one reads them from both sides. The other half
+    // looks the other way and moves with the first.
+    for(let i=0;i<n;i++){
+      const [u,y,v]=at((i+.6)/(n+.2)),p={u,y:y-.01,v,yaw,w:.36,h:.51,c:c++%6,sway:.5+.5*noise(i),tilt:.05*(noise(i+c)-.5),off:.003}
+      list.push(...bothSides(p))
+    }
   }
   k.paper(posters(list,k.sheet()))
 }

@@ -8,7 +8,7 @@ import {compileSite} from '../src/landmark-kit.js'
 import {createAdda} from '../src/tsc-adda.js'
 import {circles,ends,lawnPlan,main,stand,table} from '../src/tsc-lawn.js'
 import {createProgrammeClock} from '../src/programme-clock.js'
-import {hall,toHall} from '../src/du-plan.js'
+import {boards,hall,toHall} from '../src/du-plan.js'
 
 const paint=new Proxy({},{get:(o,k)=>k==='measureText'?()=>({width:50}):o[k]??(()=>paint),set:(o,k,v)=>{o[k]=v;return true}})
 test.before(()=>{globalThis.document={createElement:()=>({getContext:()=>paint}),querySelector:()=>null}})
@@ -81,4 +81,12 @@ test('nobody appears or leaves where the camera looks',()=>{
   for(const m of [...lawn.flow.list])known.set(m.p,1)
   run(90,()=>{for(const {p} of lawn.flow.list)known.set(p,1)})
   assert.ok(known.size>4)
+})
+
+test('the waiting rickshaws leave the programme board in view from the road',()=>{
+  const b=boards.find(b=>b.id==='gate')
+  for(const u of [-2,0,2,4,6])for(const v of [50,46,42])for(let i=0;i<=10;i++)for(let t=0;t<=1;t+=.01){
+    const x=u+(b.u+(i/10-.5)*b.w-u)*t,z=v+(b.v-v)*t
+    for(const s of stand){const c=Math.cos(s.yaw),n=Math.sin(s.yaw);assert.ok(Math.abs((x-s.u)*c-(z-s.v)*n)>.6||Math.abs((x-s.u)*n+(z-s.v)*c)>1.2,`from ${u} ${v}`)}
+  }
 })

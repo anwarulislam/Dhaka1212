@@ -10,7 +10,7 @@ import {readLiving,shiftLiving} from '../src/living-state.js'
 import {clipAt,createProgrammeClock,dayPlan,doorstep,isAct,lineAt,modeOf,nightFrom,pace,publicHours} from '../src/programme-clock.js'
 import {correction,createPlayer} from '../src/programme-player.js'
 import {footing,open,roomView,seatNear,seatedView,soundAt,speakerView,underVault,within,zoneOf} from '../src/tsc-house.js'
-import {createPerson,fillSeats,lookOf,spotOf,turnout,wayIn,wayOut} from '../src/hall-crowd.js'
+import {createPerson,fillSeats,lookOf,onChair,spotOf,turnout,wayIn,wayOut} from '../src/hall-crowd.js'
 import {crowdOutside,hours} from '../src/tsc-adda.js'
 import {cart,forecourt,gate,hall,seatById,seating,seats,stage,toPlot,tong,vault} from '../src/du-plan.js'
 
@@ -264,4 +264,12 @@ test('drift is corrected gently unless it is a jump',()=>{
   assert.deepEqual(correction(0),{seek:false,rate:1})
   assert.ok(correction(.2).rate>1&&correction(-.2).rate<1&&!correction(.2).seek)
   assert.equal(correction(3).seek,true);assert.equal(correction(-3).seek,true)
+})
+test('no scarf hangs through the back of a chair',()=>{
+  const at=(...p)=>new T.BufferAttribute(new Float32Array(p.flat()),3),rows=[[0,.55,.29],[0,.8,.4],[0,1.2,.3],[0,.6,-.2],[0,.3,.35]]
+  const g=new T.BufferGeometry();g.setAttribute('position',at(...rows));g.setAttribute('lifted',at(...rows));onChair(g)
+  // The slats of the model lie at 0.206 m half a metre up and at 0.274 m at 0.8.
+  for(const name of ['position','lifted']){
+    const p=g.attributes[name];assert.ok(p.getZ(0)<=.2&&p.getZ(1)<=.26);assert.ok(Math.abs(p.getZ(2)-.3)<1e-6&&Math.abs(p.getZ(3)+.2)<1e-6&&Math.abs(p.getZ(4)-.35)<1e-6)
+  }
 })

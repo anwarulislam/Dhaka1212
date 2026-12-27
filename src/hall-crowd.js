@@ -37,6 +37,16 @@ export function fillSeats(count,seed){
   return ranked.slice(0,count).map(([s])=>s)
 }
 
+// A scarf that hangs down the back of a standing person ends behind the chair
+// of a sitting one. Nothing goes further back than the slats, in either pose.
+export function onChair(geo){
+  for(const name of ['position','lifted']){
+    const p=geo.attributes[name];if(!p)continue
+    for(let i=0;i<p.count;i++){const y=p.getY(i),back=.18+(y-.5)*.24;if(y>.44&&y<.92&&p.getZ(i)>back)p.setZ(i,back)}
+    p.needsUpdate=true
+  }
+  return geo
+}
 export function createAudience(parent,quality){
   const few=quality==='Performance',kinds=few?bodies.slice(0,5):bodies
   // Everybody in the rows is coarse. Whoever sits next to the camera changes
@@ -55,7 +65,7 @@ export function createAudience(parent,quality){
     making??=bakeSteps(body,(p,open)=>listeners[kind](p,open),cell)
     const step=underway()?making.next():{done:true,value:complete(making)}
     if(!step.done)return true
-    const geo=step.value;making=null
+    const geo=onChair(step.value);making=null
     const raise=new T.InstancedBufferAttribute(new Float32Array(room),1),cloth=new T.InstancedBufferAttribute(new Float32Array(room*3),3)
     raise.setUsage(T.DynamicDrawUsage)
     geo.setAttribute('raise',raise);geo.setAttribute('cloth',cloth)

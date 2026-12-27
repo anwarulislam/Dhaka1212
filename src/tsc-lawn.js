@@ -42,7 +42,8 @@ const sides=[-1,1],roof={
 }
 export const table={u:-4.15,v:27.2,w:.56,l:1.3,student:[-4.78,27.2]}
 export const chalk={u:.7,v:22.6,w:3.6,h:2.7}
-export const stand=[{u:4.85,v:40.3,yaw:PI-.05},{u:4.95,v:37.5,yaw:PI+.04}]
+// West of the gate: on the other side they hid the programme board from the road.
+export const stand=[{u:-3.6,v:40.5,yaw:PI-.05},{u:-5.3,v:40.2,yaw:PI+.04}]
 
 // How many are out. The afternoon is for adda, the morning for reading.
 export function lawnPlan(clock,quality){

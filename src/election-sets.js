@@ -42,11 +42,12 @@ function sheetMaterial(low){
   sheet=new T.MeshStandardMaterial({map,roughness:.9,side:T.DoubleSide,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.1})
   sheet.onBeforeCompile=shader=>{
     shader.uniforms.wind=wind
-    shader.vertexShader='attribute float sway;uniform float wind;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    shader.vertexShader='attribute float sway;varying float vSway;uniform float wind;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       float gust=sin(wind*1.7+position.x*1.3+position.z*.9)+.5*sin(wind*3.9+position.x*2.7);
-      transformed.xz+=normal.xz*gust*sway*.055;transformed.y+=abs(gust)*sway*.008;`)
-    // From behind it is a sheet of plain paper.
-    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n  if(!gl_FrontFacing)diffuseColor.rgb=vec3(.74,.7,.58);')
+      transformed.xz+=normal.xz*gust*sway*.055;transformed.y+=abs(gust*sway)*.008;vSway=sway;`)
+    // From behind it is a sheet of plain paper. On a string the other half hangs
+    // there, a few millimetres away.
+    shader.fragmentShader='varying float vSway;\n'+shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n  if(!gl_FrontFacing&&abs(vSway)>.002)discard;\n  if(!gl_FrontFacing)diffuseColor.rgb=vec3(.74,.7,.58);')
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n  if(!gl_FrontFacing)totalEmissiveRadiance=vec3(.06);')
   }
   sheet.customProgramCacheKey=()=>'election-sheet'
