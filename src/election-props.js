@@ -290,7 +290,7 @@ function rubbish(k,site,n){
   k.show(0)
 }
 // Lamps on bamboo with a shaft of light. The picture is lit from the lamps
-// themselves, see election-lamps.js. They hang as high as the street lamps:
+// themselves, see living-lamps.js. They hang as high as the street lamps:
 // lower down they would bleach everybody underneath.
 function lights(k,list,[tu,tv],y0,h){
   const {b}=k,lamp=new Builder(),cone=[],fade=[],spots=[],around=[]

@@ -18,6 +18,7 @@
 //   reset()             a new game or a loaded one
 // `g.living.sheet` opens a board, a menu or a panel, see living-sheet.js.
 import {createSheet} from './living-sheet.js'
+import {createLamps} from './living-lamps.js'
 import {createTsc} from './tsc.js'
 import {createMarch} from './march.js'
 import {createElection} from './election.js'
@@ -36,7 +37,7 @@ const makers={tsc:createTsc,march:createMarch,election:createElection,bijoySaran
   uttaraNikunja:createUttaraNikunja,arrivals:createArrivals}
 
 export function createLiving(g,scene,cam,panel=()=>{}){
-  const parts=[],sheet=createSheet(g,panel)
+  const parts=[],sheet=createSheet(g,panel),lamps=createLamps(scene)
   g.living={sheet}
   for(const [name,make] of Object.entries(makers)){
     const part=make(g,scene,cam)||{}
@@ -59,6 +60,7 @@ export function createLiving(g,scene,cam,panel=()=>{}){
       if(book&&!book.base&&g.clock)book.base=g.clock.ordinal
       if(g.mixer)g.mixer.lightRoom=g.settings.quality==='Performance'
       for(const p of parts)p.update?.(dt)
+      lamps.update()
     },
     reset(){for(const p of parts)p.reset?.()},
     rows:()=>parts.flatMap(p=>p.rows?.()||[]),

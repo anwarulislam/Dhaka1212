@@ -5,6 +5,7 @@ import * as T from 'three'
 import {Batch} from './streetlife-geometry.js'
 import {cart,tong} from './du-plan.js'
 import {bangla} from './programme-clock.js'
+import {createLamps} from './living-lamps.js'
 
 const {sin,cos,PI,sqrt}=Math,sides=[-1,1]
 const seed=i=>{const n=sin(i*127.1+11.7)*43758.5453;return n-Math.floor(n)}
@@ -206,8 +207,14 @@ export function createStalls(scene,site,price){
   tin.position.set(.05,2.3,tong.w/2+.6);tin.rotation.x=.1;shop.add(tin)
   const bulbs=[[food,.06,2.02,-.18],[shop,-.2,2.12,.1]].map(([node,x,y,z])=>{
     const m=mesh(b=>{b.oval(0,0,0,.045,.06,.045,0xffffff,10);b.tube([0,.05,0],[0,.13,0],.018,0xffffff,8)},glow)
-    m.position.set(x,y,z);node.add(m);return m
+    m.position.set(x,y,z);m.visible=false;node.add(m);return m
   })
+  // Their light on the food and the faces, see living-lamps.js.
+  const lamps=createLamps(scene),shine=[[food,.06,1.98,-.18],[shop,-.2,2.08,.1]].map(([node,x,y,z])=>{
+    const c=Math.cos(node.rotation.y),s=Math.sin(node.rotation.y)
+    return [node.position.x+x*c+z*s,y,node.position.z-x*s+z*c,.4]
+  })
+  let lit=false
   const stools=new T.InstancedMesh((()=>{const b=new Batch();stool(b);const g=b.geometry();made.push(g);return g})(),solid,cart.stools.length+tong.stools.length)
   const ob=new T.Object3D(),tint=new T.Color()
   for(const [i,[u,v]] of [...cart.stools,...tong.stools].entries()){
@@ -219,9 +226,13 @@ export function createStalls(scene,site,price){
   scene.add(root)
   return {root,food,shop,
     ground(y){root.position.y=y},
-    light(on){for(const m of bulbs)m.visible=on},
+    light(on){
+      if(on===lit)return
+      lit=on;for(const m of bulbs)m.visible=on
+      lamps.set('stalls',on?shine:null)
+    },
     dispose(){
-      root.removeFromParent()
+      root.removeFromParent();lamps.dispose()
       for(const m of [paint,tin]){m.material.map.dispose();m.material.dispose();m.geometry.dispose()}
       for(const v of [...made,solid,glass,glow,shade])v.dispose();stools.dispose()
     }}

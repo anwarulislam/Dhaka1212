@@ -31,7 +31,8 @@ export function lampSlots(){
   const pos=new T.Vector3(),distance=new Float32Array(4)
   function update(source,cam,power){
     if(!source?.visible||power<.002)return 0
-    const geometry=source.geometry,points=geometry.attributes.position
+    // A bulb may be weaker than a street lamp, see living-lamps.js.
+    const geometry=source.geometry,points=geometry.attributes.position,share=geometry.attributes.strength
     const count=Math.min(geometry.drawRange.count,points.count)
     source.updateWorldMatrix(true,false)
     let n=0
@@ -47,7 +48,7 @@ export function lampSlots(){
         j--
       }
       distance[j]=d
-      lights[j].set(pos.x,pos.y,pos.z,power*(1-T.MathUtils.smoothstep(d,12*12,26*26)))
+      lights[j].set(pos.x,pos.y,pos.z,(share?share.getX(i):1)*power*(1-T.MathUtils.smoothstep(d,12*12,26*26)))
       n=Math.min(4,n+1)
     }
     return n

@@ -5,7 +5,7 @@ import * as T from 'three'
 import {Batch} from './streetlife-geometry.js'
 import {hang,paper} from './ducsu-art.js'
 import {posterSheet} from './election-art.js'
-import {createLamps} from './election-lamps.js'
+import {createLamps} from './living-lamps.js'
 
 const {sin,cos,PI,abs,min}=Math
 // Boxes and tubes that can be turned as a group.
