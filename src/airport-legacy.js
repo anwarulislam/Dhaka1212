@@ -400,7 +400,7 @@ function flightDisplay(b,x,y,z){
   b.with(x,y,z,0,()=>{
     const flights=x<0?leaving.slice(0,4):leaving.slice(4)
     b.box(0,0,0,7.39,3.08,.209,slate,'metal')
-    b.sign(0,2.36,.111,7.21,.61,'প্রস্থান   /   DEPARTURES',teal,white)
+    b.sign(0,2.36,.111,7.21,.61,'বহির্গমন   /   DEPARTURES',teal,white)
     for(const [i,f] of flights.entries()){
       const ty=1.804-i*.549
       const bg=i%2?navy:0x233846

@@ -281,7 +281,7 @@ export function createThings(g,scene,{site,lamps}){
         }
         if(id==='library'){
           // Most come by bicycle in the morning and leave before it is dark.
-          const n=kit.bikes.length,part=clock.eid||day.holiday?0:libraryOpen(clock,day)?.45+.55*max(0,1-abs(m-720)/300):m>hours.line[0]&&m<480||m>=1200&&m<1320?.4:day.exams&&(m>=1320||m<60)?.5:.12
+          const n=kit.bikes.length,part=clock.eid||day.holiday?0:libraryOpen(clock,day)?.45+.55*max(0,1-abs(m-720)/300):m>hours.line[0]&&m<480||m>=1320&&m<1380?.4:day.exams&&(m>=1320||m<60)?.5:.12
           kit.parts.bikes.count=min(n,Math.round(n*part*(day.friday?.55:1)))
           show(kit,'chairs',!late);show(kit,'bags',!day.holiday&&!clock.eid&&!clock.rain&&m>=330&&m<hours.line[0])
         }

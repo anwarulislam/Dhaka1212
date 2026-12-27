@@ -146,7 +146,7 @@ const names=[['রবিবার','Sunday'],['সোমবার','Monday'],['�
 export const dayName=ordinal=>names[dayOf(ordinal)]
 export const digits=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d])
 export const time=m=>floor(m/60)+':'+String(floor(m%60)).padStart(2,'0')
-const part=h=>h<4?'রাত':h<6?'ভোর':h<11?'সকাল':h<15?'দুপুর':h<18?'বিকেল':h<20?'সন্ধ্যা':'রাত'
+const part=h=>h<4?'রাত':h<6?'ভোর':h<12?'সকাল':h<15?'দুপুর':h<18?'বিকেল':h<20?'সন্ধ্যা':'রাত'
 // 885 is দুপুর ২টা ৪৫ on a board, and দুপুর ২টা ৪৫ মিনিটে in a sentence.
 export function spoken(m,sentence=false){
   const h=floor(m/60),q=floor(m%60)

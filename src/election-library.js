@@ -8,7 +8,7 @@ import {paper} from './ducsu-art.js'
 const {sin,floor,PI}=Math,sides=[-1,1]
 const noise=n=>{const x=sin(n*127.1+311.7)*43758.5453;return x-floor(x)}
 export const shuts=120                                    // two at night, in minutes
-// Before that the library shuts at eight, as Sadia says in the open forum.
+// Before that the library shuts at ten, as Sadia says in the open forum.
 export const late=clock=>clock.minute>=1080||clock.minute<shuts
 
 const tables=[]

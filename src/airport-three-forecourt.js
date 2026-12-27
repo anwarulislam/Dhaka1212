@@ -163,7 +163,7 @@ function trolley(b,x,z){
 // then keep their own width.
 const rows=[[2.14,.56,2.45,yellow,ink,['টার্মিনাল ৩ আংশিক চালু\nTerminal 3 is open in part']],
   [1.66,.4,1.56,navy,white,['১৬ ডিসেম্বর ২০২৬ থেকে\nSince 16 December 2026','দিনে দুটি আগমন\nTwo arrivals a day','দিনে দুটি বহির্গমন\nTwo departures a day']],
-  [1.1,.48,1.95,white,navy,['অন্য সব ফ্লাইট\nAll other flights','টার্মিনাল ১ ও ২\nTerminals 1 and 2']]]
+  [1.1,.4,1.56,white,navy,['অন্য সব ফ্লাইট\nAll other flights','টার্মিনাল ১ ও ২\nTerminals 1 and 2','কক্সবাজার: এই খেলায়\nCox’s Bazar: this game only']]]
 function notice(b,x){
   b.with(x,0,38.24,0,()=>{
     b.box(0,1.02,0,5,1.78,.09,ink,'metal')

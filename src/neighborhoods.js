@@ -130,7 +130,7 @@ export function createNeighborhoodLife(g,byId){
       a.id==='airport'&&up&&near(Math.sign(x)*54,1,4)
     if(a.id==='terminal-3'){
       if(!up&&(near(-7,28.5,4)||near(0,89,5)))return transport('Airport shuttle  ·  বাস ও রেল')
-      if(!up&&near(-21,0,4))return {label:'Check baggage belt',run:()=>g.alert('Belt 03  ·  Cox’s Bazar  ·  Bags arriving')}
+      if(!up&&near(-21,0,4))return {label:'Check baggage belt',run:()=>g.alert('Belt 03  ·  Bangkok and Singapore  ·  Evening flights')}
       if(up&&near(0,-31.4,4))return {label:'Watch the apron  ·  Photo mode',run:()=>g.photo.start()}
     }
     if(a.id==='airport'&&!up&&(near(0,49,5)||near(Math.sign(x)*54,49,5)||near(Math.sign(x)*54,19,4)))

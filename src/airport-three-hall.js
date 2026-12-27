@@ -224,7 +224,8 @@ function kiosk(b,x,y,z){
 function flights(b,x,y,z){
   b.solid(x,y,z,7.923,3.983,.42,ink,'plain')
   panel(b,x,y+3.087,z+.23,7.797,.744,'বহির্গমন   /   Departures',ink,amber)
-  const lines=['12    কক্সবাজার  ·  Cox’s Bazar     03','34    সিলেট  ·  Sylhet                   04','48    চট্টগ্রাম  ·  Chattogram      05','57    কুয়ালালামপুর  ·  Kuala Lumpur    06']
+  // The two that leave from here, as the papers gave them in December 2026.
+  const lines=['19:15    কুয়ালালামপুর  ·  Kuala Lumpur','21:15    আবুধাবি  ·  Abu Dhabi']
   for(const [i,t] of lines.entries())panel(b,x,y+2.441-i*.619,z+.23,7.77,.519,t,i%2?navy:0x1b4d7b,i===0?amber:ivory)
 }
 function foliage(b,x,y,z,k){

@@ -10,7 +10,7 @@ const talk=(id,list)=>({id,lines:group(id,list)})
 // The forum. One question, two or three answers, nobody wins outright.
 export const questions=[
   talk('q-night',[
-    ['sadia','পরীক্ষার আগের রাতেও লাইব্রেরি আটটায় বন্ধ হয়ে যায়। রাত দুইটা পর্যন্ত খোলা রাখবেন কীভাবে?','Even the night before an exam the library shuts at eight. How will you keep it open until two?','asks'],
+    ['sadia','পরীক্ষার আগের রাতেও লাইব্রেরি দশটায় বন্ধ হয়ে যায়। রাত দুইটা পর্যন্ত খোলা রাখবেন কীভাবে?','Even the night before an exam the library shuts at ten. How will you keep it open until two?','asks'],
     ['tithi','তিনটা জিনিস লাগবে। দুইজন বাড়তি কর্মী, আলাদা গেট, আর রাতের বিদ্যুৎ বিল। হিসাব করে এনেছি।','It takes three things: two extra staff, a separate gate and the electricity bill. I have done the sums.','sure'],
     ['wasif','হলে থাকলে জানতেন আপু, রাত এগারোটায় হলের গেট বন্ধ হয়। আগে গেট, তারপর লাইব্রেরি।','If you lived in a hall you’d know the gate shuts at eleven. First the gate, then the library.','dry'],
     ['tithi','ঠিক ধরেছেন। গেটের কথাটা আমার তালিকায় ছিল না। এখন লিখে নিলাম।','Fair point. The gate was not on my list. It is now.','open']]),

@@ -24,7 +24,7 @@ export function dayOf(clock){
     exams:!holiday&&(at>=520&&at<=615||at>=1120&&at<=1215),
     masks:until>=1&&until<=22?.15+.85*(22-until)/21:until===0||clock.boishakh?1:0,feast:until===0||!!clock.boishakh,ordinal:clock.ordinal}
 }
-export const hours={library:[480,1200],line:[405,535],counter:[450,1320],books:[600,1230],carrom:[900,1290],print:[600,1020],clay:[660,1050],guard:[1350,330],sweep:[330,450]}
+export const hours={library:[480,1320],line:[405,535],counter:[450,1320],books:[600,1230],carrom:[900,1290],print:[600,1020],clay:[660,1050],guard:[1350,330],sweep:[330,450]}
 // During Ramadan nobody sells or eats before the evening.
 export const teaOpen=(clock,day=dayOf(clock))=>!clock.eid&&within(clock.minute,clock.ramadan?[(clock.sunset||1080)-75,1380]:[day.friday?540:hours.counter[0],hours.counter[1]])
 export const fasting=clock=>!!clock.ramadan&&clock.minute>270&&clock.minute<(clock.sunset||1080)

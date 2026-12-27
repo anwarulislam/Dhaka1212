@@ -75,7 +75,7 @@ function entrance(b){
   b.box(0,3.36,front+.02,.42,.42,.06,0x2b3c4a);b.box(0,3.43,front+.055,.26,.27,.03,0xd9c48a)
   b.box(0,2.93,mid,1.7,.05,.16,0xfff0cf,'light')
   b.sign(0,4.07,plan.canopy+.03,8.2,.62,'ঢাকা বিশ্ববিদ্যালয় গ্রন্থাগার',0x2a2a28,0xe6e4da)
-  b.sign(-(gap+wide/2),2.1,front+.03,.92,.3,'সকাল ৮টা – রাত ৮টা',0xf1ead8,0x7a2f1a)
+  b.sign(-(gap+wide/2),2.1,front+.03,.92,.3,'সকাল ৮টা – রাত ১০টা',0xf1ead8,0x7a2f1a)
   b.sign(gap+wide/2,2.1,front+.03,.92,.3,'ব্যাগ রেখে ঢুকুন',0xf1ead8,0x7a2f1a)
   // Two shallow treads of tiles before the door.
   b.box(0,.012,front+.72,gap*2+1.6,.045,1.44,0xb9b4a6,'tile');b.box(0,.02,front+.3,gap*2+.9,.06,.6,0xc9c4b5,'tile')
