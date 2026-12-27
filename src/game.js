@@ -14,6 +14,7 @@ import {createPhoto} from './photo.js'
 import {createFinish} from './finish.js'
 import {work} from './build-ahead.js'
 import {createShaderWarmup} from './shader-warmup.js'
+import {keepShaders} from './shader-keeper.js'
 import {buildWorld,decalTexture} from './world.js'
 import {drive,suspension} from './handling.js'
 import {rideSurface,storyRideSurface,ridingWidth} from './ride-footpaths.js'
@@ -40,11 +41,11 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
   const draw=createFinish(renderer,scene,cam)
   // Detail for people and vehicles coming closer is made in what is left of
   // a frame, after its picture has been sent to the GPU.
-  const shaders=createShaderWarmup(renderer,scene,cam,()=>settings.quality!=='Performance')
+  const shaders=createShaderWarmup(renderer,scene,cam,()=>settings.quality!=='Performance'),keep=keepShaders(renderer)
   const render=(g,focus)=>{
     draw(g,focus)
     if(!g.photo?.active)work()
-    if(metro)shaders.frame(!g.room)
+    if(metro){shaders.frame(!g.room);keep()}
   }
   const canvas=renderer.domElement
   document.getElementById('game').appendChild(canvas)
