@@ -617,6 +617,9 @@ function kiteWorkshop(b){
 const lightGold=0xffcf72
 function chawk(b){
   b.box(0,-.07,0,46.9,.15,81.8,0x807164,'stone')
+  // Bare ground lay between the plot and the pavement of Haji Ballu Road. The
+  // paving ends under the pavement and changes no height.
+  for(const [v,d,w] of [[-30.5,21,5.15],[-9.5,21,4.45],[12,22,3.55]])b.box(23.45+w/2,-.07,v,w,.08,d,0x766a5d,'stone')
   marketLane(b)
   masjid(b)
   for(let i=0;i<6;i++)merchantHouse(b,-18.75+7.5*i,-32.8,0,i,3+i%4)

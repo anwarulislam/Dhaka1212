@@ -16,7 +16,7 @@ const {PI,max,min,round,floor,sin}=Math
 const iron=0x2d3433,hole=0x1a2121,cream=0xeadcc0,stone=0x9b907f,wood=0x67432b,tin=0x8b8c82,lead=0x5f5d54
 const sides=[-1,1]
 export const first=3.3,storey=3.05
-export const heightOf=h=>first+(h.floors-1)*storey
+const heightOf=h=>first+(h.floors-1)*storey
 // `n` things with equal room around each, or n+1 posts from end to end.
 const spread=(n,w,fn)=>{for(let i=0;i<n;i++)fn(((i+.5)/n-.5)*w,i)}
 const posts=(n,w,fn)=>{for(let i=0;i<=n;i++)fn((i/n-.5)*w,i)}

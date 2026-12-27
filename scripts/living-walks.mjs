@@ -806,3 +806,46 @@ export const south=async({check,pass,press,put,at,along,prompt})=>{
   check('A place on the kerb',/Sit/.test(prompt()),prompt());press('KeyE');await pass(2);check('Seated',!!g.seat);await picture('kerb');press('KeyW');await pass(.5);check('Up with a step',!g.seat)
   await put(-428,3112,{seconds:5});check('Far away nobody is kept',!S().people,''+S().people)
 }
+
+// Old Dhaka: through two lanes among rickshaws, porters and a handcart, tea on
+// the bench, the yard behind Shankhari Bazar, and the hours of the shutters.
+export const lanes=async({check,pass,press,put,at,prompt,wait})=>{
+  const {bars}=await import('/src/old-lane-ride.js'),old=g.oldLanes
+  const go=async(id,local,a=0,seconds=1)=>{const s=g.landmarks.byId.get(id),p=s.world(local);await put(p.x,p.z,{yaw:s.yaw+a,seconds:0});await pass(60,()=>old.place?.id===id&&old.place.ready);await pass(seconds)}
+  // Somebody who looks where they go: the shortest open way past walls and
+  // wheels, looked up twice a second.
+  async function through(id,goal,limit=90){
+    const s=g.landmarks.byId.get(id),S=.15,W=Math.floor(s.w/S),H=Math.floor(s.d/S),free=new Uint8Array(W*H)
+    const mid=k=>[(k%W+.5)*S-s.w/2,(Math.floor(k/W)+.5)*S-s.d/2],cell=(u,v)=>Math.min(H-1,Math.max(0,Math.floor((v+s.d/2)/S)))*W+Math.min(W-1,Math.max(0,Math.floor((u+s.w/2)/S)))
+    for(let k=0;k<W*H;k++){const p=s.world(mid(k)),h=g.landmarks.height(p.x,p.z,.1,.29);free[k]=h===undefined||h!==null&&h<.5?1:0}
+    const wheels=()=>old.place?.scenes.flatMap(q=>q.jam?.cars||(q.body?[q.body]:[]))||[]
+    const plan=(u,v)=>{
+      const cars=wheels(),dist=new Int32Array(W*H).fill(-1),line=[cell(...goal)];dist[line[0]]=0
+      for(let h=0;h<line.length;h++){const k=line[h];for(const q of [k-1,k+1,k-W,k+W])if(q>=0&&q<W*H&&free[q]&&dist[q]<0){const [a,b]=mid(q);if(cars.some(c=>bars(c,a,b,u,v)))continue;dist[q]=dist[k]+1;line.push(q)}}
+      let k=cell(u,v),best=1e9;if(dist[k]<0)for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const q=cell(u,v)+i+j*W;if(dist[q]>=0&&Math.hypot(i,j)<best){best=Math.hypot(i,j);k=q}}
+      if(dist[k]<0)return null
+      for(let n=0;n<4&&dist[k]>0;n++)k=[k+1,k-1,k+W,k-W].reduce((a,q)=>dist[q]>=0&&dist[q]<dist[a]?q:a,k)
+      return mid(k)
+    }
+    let t=0,aim=null,held=0,most=0;g.input('KeyW',true)
+    for(let i=0;t<limit;t+=1/30,i++){
+      const [u,v]=s.local(g.pos.x,g.pos.z);if(Math.hypot(goal[0]-u,goal[1]-v)<.9)break
+      if(i%8===0){aim=plan(u,v);await wait(1)}
+      const x=g.pos.x,z=g.pos.z;if(aim){const p=s.world(aim);g.input('KeyW',true);g.camYaw=g.yaw=Math.atan2(g.pos.x-p.x,g.pos.z-p.z)}else g.input('KeyW',false)
+      step(1/30);if(Math.hypot(g.pos.x-x,g.pos.z-z)<.004)most=Math.max(most,++held/30);else held=0
+    }
+    g.input('KeyW',false);step(1/30);return {ok:t<limit,text:t.toFixed(0)+' s, longest halt '+most.toFixed(1)+' s, '+old.place?.size+' people'}
+  }
+  g.settings.weather='Daylight';g.settings.festival='None';g.cash=500
+  const working=hour=>{for(let i=0;i<4;i++){at(hour);if(!g.clock.friday)break}};working(12.2)
+  for(const [id,a,b] of [['tatibazar-lane',[4.7,24.6],[-.1,-24.4]],['chawk-lane',[7.7,-24.6],[.4,24.8]],['shankhari',[-4.5,10.9],[9.25,10.9]]]){
+    await go(id,a,0,8);await picture(id);const there=await through(id,b);check('Through '+id,there.ok,there.text);const back=await through(id,a);check('and back',back.ok,back.text)
+  }
+  await go('shankhari',[-3.2,-3.1],0,3);check('The yard behind the houses',old.place.size>0&&g.pos.y<.5);await picture('yard')
+  await go('tatibazar-lane',[-2.4,-4.3],Math.PI/2);let cash=g.cash
+  if(check('Tea at the bench',/tea/i.test(prompt()),prompt())){press('KeyE');await pass(12);check('Seated, paid once',!!g.seat&&cash-g.cash===20,'৳'+(cash-g.cash));await picture('tea');press('KeyW');await pass(.5);check('Up again',!g.seat)}
+  working(16);await go('chawk-lane',[-8.55,-24.9],Math.PI,2);cash=g.cash;check('Ghugni from the cart',/Ghugni/.test(prompt()),prompt());press('KeyE');await pass(1);check('paid once',cash-g.cash===30,'৳'+(cash-g.cash))
+  const openings=[];working(7.5);for(const hour of [7.5,12.5,20,23.5]){if(hour>8)at(hour);await go('tatibazar-lane',[3.15,18],0,3);openings.push([hour,old.place.walkers,old.place.shops.filter(s=>s.k>.5).length])}
+  check('People and shutters follow the clock',openings[1][1]>openings[0][1]&&openings[1][1]>openings[3][1]*2&&openings[1][2]>openings[3][2],openings.map(([h,n,s])=>h+' h: '+n+' walking, '+s+' open').join(' · '));await picture('late')
+  await put(-428,3112,{seconds:4});check('Far away nobody is kept',!old.place)
+}

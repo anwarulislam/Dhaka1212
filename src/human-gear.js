@@ -154,6 +154,8 @@ export function streetwear(b,look,at){
     const buttonUp=[3,5,9,13].includes(id)
     if(buttonUp&&look.detail)dressShirt(b,look,at)
     else if(buttonUp){
+      // Collar and pocket take the dye of the shirt, as they do up close.
+      b.dye=look.campus?2:0
       for(const s of [-1,1]){
         b.grid(4,3,(u,v)=>{
           const x=s*mix(.04+.073*u,.018+.094*u,v)
@@ -163,6 +165,7 @@ export function streetwear(b,look,at){
         const pocket=(u,v)=>at(s*(.325+u*.526),1.222+.071*v,.009)
         if(s>0&&id!==5)b.grid(3,2,(u,v)=>b.point(...pocket(u,v),shade(shirt,.72+.214*v)))
       }
+      b.dye=false
       for(let i=0;i<5;i++)b.oval(...at(0,1.076+i*.057,.013),.0049,.005,.0034,0xf3e4d4,5)
     }else{
       if(look.wear){

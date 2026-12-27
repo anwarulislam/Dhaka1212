@@ -10,6 +10,7 @@
 import * as T from 'three'
 import {P,grass,sit,stand} from './hall-poses.js'
 import {gear} from './human-campus.js'
+import {soundKinds} from './living-sound.js'
 import {moves} from './street-crowd.js'
 import {Batch} from './streetlife-geometry.js'
 
@@ -27,6 +28,10 @@ export function touch(p,at,x,y,z){
 // Beats of the tapes in seconds, copied from living-sound.js. The test keeps
 // both in step.
 export const beats={hammer:[4.3,[0,.31,.62,.94,1.6,1.9,2.21,2.86,3.15,3.47]],anvil:[5.2,[0,.55,1.1,1.66,3.05,3.6]],saw:[4,[0,.54,1.04,1.58,2.08],.42]}
+// Shell is rubbed on a wet stone in the rhythm of the saw, and sounds like it as
+// long as living-sound.js has no tape of its own for that.
+beats.rub=beats.saw
+const rub=soundKinds.includes('rub')?'rub':'saw'
 // 0 at rest above the work, 1 when the hammer meets it.
 function blow(tape,t){
   const [round,list]=beats[tape];let v=0
@@ -93,7 +98,7 @@ export const clips={
     floorwork(p,k,-.26);p[P.chest]-=.05*v
     touch(p,P.handL,-.07,.37,-.46);touch(p,P.handR,.11,.415,-.2-.18*v);p[P.curl]=.85
   }},
-  file:{...taps('saw',1.3),pose(p,k){
+  file:{...taps(rub,1.3),pose(p,k){
     const v=stroke(k*beats.saw[0])
     floorwork(p,k,-.2);p[P.head+1]=.1
     touch(p,P.handL,-.08,.52,-.36);touch(p,P.handR,.17-.02*v,.57-.03*v,-.2-.1*v);p[P.curl]=.8
@@ -115,6 +120,8 @@ export const clips={
     stand(p);p[P.chest]=.05+.05*cos(a*2);p[P.head]=.3;put(p,P.footL,-.13,.084,-.12,.1,0);put(p,P.footR,.13,.084,.14,-.2,0)
     touch(p,P.handL,-.035,1.1+.62*l,-.3);touch(p,P.handR,.035,1.1+.62*r,-.3);p[P.curl]=.95
   }},
+  // Both arms out in front, at the sides of a box that goes on or off the cart.
+  lift:{seconds:2.4,frames:14,arms(hand){hand(-1,[-.23,1.1,-.43],.25);hand(1,[.23,1.1,-.43],.25)}},
   // Leans into the shafts, one hand at each.
   pull:{gait:.86,frames:24,arms(hand){hand(-1,[-.3,.98,-.1],.95);hand(1,[.3,.98,-.1],.95)}},
   thali:{gait:.95,frames:24,arms(hand){hand(-1,[-.13,1.13,-.3],.15);hand(1,[.13,1.13,-.3],.15)}},
@@ -259,13 +266,22 @@ export function wheelShape(){
     b.tube([-.06,0,0],[.06,0,0],.06,iron,8,.06,true)
   }).geometry
 }
+// The middle of each box on the cart, in the order in which they are loaded:
+// eight cartons and three bales on top.
+export const boxes=Array.from({length:11},(_,i)=>i<8?[(i%2-.5)*.5,.92,-.8+floor(i/2)*.53]:[0,1.33,-.62+(i-8)*.6])
 export function cartLoad(){
   return own('cartload','',b=>{
-    for(let i=0;i<4;i++)for(let k=0;k<2;k++)carton(b,(k-.5)*.5,.92,-.8+i*.53,.47,.44,.5,(i+k)%2?card:0xb58a55,(i*2+k)%3?0xe0cfa2:0xc8452f)
-    for(let i=0;i<3;i++)b.box(0,1.33,-.62+i*.6,.92,.36,.54,[jute,0xc9b889,0xa58a5c][i])
+    for(let i=0;i<8;i++)carton(b,...boxes[i],.47,.44,.5,(floor(i/2)+i)%2?card:0xb58a55,i%3?0xe0cfa2:0xc8452f)
+    for(let i=0;i<3;i++)b.box(...boxes[8+i],.92,.36,.54,[jute,0xc9b889,0xa58a5c][i])
     for(let i=0;i<3;i++)for(const s of [-1,1])b.box(s*.24,1.33,-.62+i*.6,.022,.366,.547,0x6d5430)
     for(const z of [-.5,.42])b.tube([-.52,.72,z],[-.5,1.54,z],.01,0xe9dcc3,4),b.tube([.52,.72,z],[.5,1.54,z],.01,0xe9dcc3,4),b.tube([-.5,1.54,z],[.5,1.54,z],.01,0xe9dcc3,4)
   }).geometry
+}
+// The same shape once more, to draw only the one that is in somebody's hands.
+let single
+export function cartPiece(){
+  if(!single){const {attributes,index}=cartLoad();single=new T.BufferGeometry();for(const [k,a] of Object.entries(attributes))single.setAttribute(k,a);single.setIndex(index)}
+  return single
 }
 // One bale in its sling, as it hangs on the rope. The hook is at y 0.
 export function slingShape(){

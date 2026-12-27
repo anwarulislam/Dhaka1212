@@ -113,6 +113,11 @@ const aliases={
   'kamalapur-rail':['Kamlapur Station','Kamalapur Station'],
   'airport-rail':['Airport Station','Biman Bandar Station'],
   ducsu:['ডাকসু','ডাকসু ভবন','Central Students’ Union'],modhu:['মধুর ক্যান্টিন','মধু','Madhur Canteen'],
+  // Old Dhaka is written in more than one way too.
+  shankhari:['শাঁখারি বাজার','শাখারি বাজার','Shakhari Bazar','Shankhari Bazaar'],
+  tatibazar:['তাঁতিবাজার','তাতিবাজার','Tantibazar'],
+  'tatibazar-lane':['তাঁতিবাজার • পাশের গলি','Tantibazar side lane'],
+  chawk:['Chowk Bazar'],
   // Uttara and Nikunja, in the spellings people really type.
   'uttara-park':['Uttara Sector 7','Sector 7','Sector 7 Park','উত্তরা সেক্টর ৭','সেক্টর ৭','সেক্টর ৭ পার্ক','উত্তরা ৭ নম্বর সেক্টর'],
   'uttara-sector':['Sector 7','সেক্টর ৭','Uttara 7'],

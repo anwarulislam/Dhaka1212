@@ -520,7 +520,57 @@ Open to visitors since **6 August 2026**. The calendar of the game starts in Apr
 
 ### Old Dhaka
 
-*Empty.*
+Read on 27 December 2026 for facts only.
+
+**Shankhari Bazar**
+
+- TBS, Julfekar Dehan, 2025-09-19, https://www.tbsnews.net/features/sankha-and-shankharibazar-where-history-clinks-wrist-1240251: shells from Sri Lanka; cut, polished, etched;
+  work from dawn to dusk; the old two-man hand saw is silent now; workshops cramped, homes above, shops below, plots 10 to 12 ft; barely room for two rickshaws; Tk 300 to 5,000;
+  Bishwakarma Puja closes the workshops for days; brass, bell-metal, instruments and puja goods are sold too.
+- Prothom Alo, 2025-09-23, https://www.prothomalo.com/lifestyle/shopping/jp2nkywmop: the market wakes about 10:30, is in full swing at 11:00 and stays open until midnight or 1:00 before Durga Puja.
+- Banglapedia, Conch Crafts, https://en.banglapedia.org/index.php/Conch_Crafts: saws (often electric now), hammers, drills, files, the buli chisel; slice, smooth, fill, engrave.
+- Daily Star 2014-05-16, https://www.thedailystar.net/the-art-of-the-shakhari-24385 ; 2022-10-03, https://www.thedailystar.net/news/bangladesh/news/where-tradition-meets-craftsmanship-3134536
+- Bangla Tribune 2025-09-19, https://www.banglatribune.com/business/news/915830/ ; Desh Rupantor 2026-10-02, https://www.deshrupantor.com/724411/
+- Kites: Prothom Alo 2024-01-13, https://www.prothomalo.com/bangladesh/capital/wzotxb2r7l (about 120 kite shops before Shakrain on 14 January).
+- Saraswati Puja: Prothom Alo 2026-01-22, https://www.prothomalo.com/bangladesh/zjoj69skkm
+- Houses: Wikipedia "Shankhari Bazaar" (weakly sourced, says so itself); thesis of M. B. Mou, Miami University 2020, https://sc.lib.miamioh.edu/items/8044dbf6-37ff-4377-95ea-2d0f3e098c67/full
+
+**Tatibazar**
+
+- Daily Star Bangla 2026-04-15, https://bangla.thedailystar.net/life-living/fashion-beauty/news-3916521: four stages: melting, design, dies, finishing; workshops tucked into narrow lanes.
+- TBS 2026-04-14, https://www.tbsnews.net/node/1411111: tongs, pliers, chisels, hammers, anvils, brass bowls, scales.
+
+**Chawk**
+
+- Daily Star 2017-05-04, https://www.thedailystar.net/node/1400773: toys, perfume, cosmetics, sports goods; labourers with loads on the head, rickshaws stuck.
+- Prothom Alo 2025-08-29, https://www.prothomalo.com/bangladesh/capital/z7oaib5yj5: more than 5,000 shops for ornaments and fancy goods, glass bangles by the dozen.
+
+**Closed days**
+
+- Dhaka Times 2026-01-23, https://www.dhakatimes24.com/2026/01/23/400470: Friday: Shankhari Bazar, Tatibazar, Chawkbazar. (One other list puts Chawkbazar on Saturday.)
+
+**Festivals**
+
+- Durga Puja 2026: Mahalaya 10 Oct, Shashthi 16 Oct, Dashami 21 Oct (BSS 2026-10-09, https://www.bssnews.net/news/432969); 2027: Dashami 9 Oct (provisional). Saraswati: 2026-01-23, 2027-02-11, 2028-01-31 (drikpanchang.com, officeholidays.com).
+- Dhaka Tribune 2026-10-11, https://www.dhakatribune.com/bangladesh/421869/old-dhaka-markets-bustle-with-shoppers-ahead-of
+
+**Loads and prices**
+
+- bikroy.com, job adverts for warehouse hands in Chawkbazar (read 2026-12-27): sacks of 50 to 60 kg, by van, trolley or on the head.
+  Two of them: https://bikroy.com/chaukbazar/manual-labour-jobs/mudi-mslaar-dokaane-lebaar-helpaar-laagbe-mnEKQKuC6UQNK7GdsKWk2Bj7.html , https://bikroy.com/chaukbazar/manual-labour-jobs/lebaar-helpaar-laagbe-2YMx4CTBRUQjXV6hJh58qybK.html
+- A Daily Star piece about the tukri baskets of Karwan Bazar was read too (its address was not kept): an analogy for how a porter carries, not a fact about Chawk.
+- Also read: https://www.risingbd.com/feature/news/675048 , https://online91.thedailystar.net/life-living/fashion-beauty/news/why-tantibazar-silver-still-drives-old-dhakas-jewellery-trade-4144146
+- Prices heard in the lines: shakha Tk 300 to 5,000, glass bangles Tk 20 to 40 a dozen, kites Tk 5 to 50, naatai Tk 150 to 800 (from the articles above).
+- Friday closing of Chawkbazar: Dhaka Times 2026-01-23 and a list on risingbd 2026-12-11 agree; one list of Bangla Tribune says Saturday. Built as Friday.
+
+All sources are web pages read for facts. No sentence, photograph, plan or map tile was taken over, and nothing was downloaded.
+
+**Not sourced, so interpretation:**
+
+- the opening hours of Tatibazar and Chawk, that both keep open on Fridays before Eid, and the staggering of the shutters;
+- tea in Ramadan only after sunset, the night watchman, ghugni at ৳30 from 15:00 to 20:30;
+- what the workshops sound like, who sits where, every name on a board (all invented);
+- the pinch at Chawk (built 1.9 m, measured 2.4 to 2.6 m), the corridor, courtyard, shrine and back passage of Shankhari Bazar, the setting back of house c8, the wall lamps, all fronts.
 
 ### Gulshan
 

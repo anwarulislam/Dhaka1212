@@ -74,6 +74,12 @@ const kinds={
     for(let i=0;i<5;i++)s.add(i*.52+(i%2?.02:0),.42,t=>(i%2?.3:.5)*(a()+.7*b())*sin(PI*min(1,t/.42))**1.4)
     return s
   },
+  // A ring of shell rubbed on a wet stone, in the rhythm of the hand saw.
+  rub(r){
+    const s=tape(r,4,24),a=s.hiss(4200,1.1),b=s.hiss(620,2.2)
+    for(let i=0;i<5;i++)s.add(i*.52+(i%2?.02:0),.42,t=>(i%2?.36:.5)*(.55*a()*(.55+.45*sin(TAU*71*t))+.8*b())*sin(PI*min(1,t/.42))**1.2)
+    return s
+  },
   // A lathe or a small press behind an open shutter.
   machine(r){
     const s=tape(r,2,17),h=s.hiss(1750,1.4)
@@ -210,7 +216,7 @@ export function createStreetSound(g,{channels=4}={}){
   }
   let volume=0
   const show={
-    quiet:1,hush:1,
+    owner:g,quiet:1,hush:1,
     mix(opts,enabled){
       open=!!ctx()&&enabled&&!opts.mute&&!(typeof document!=='undefined'&&document.hidden)
       volume=open?.62*(opts.voices??95)/100*(mixer.areaSpeaking?.5:1):0
