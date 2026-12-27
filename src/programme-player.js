@@ -151,16 +151,18 @@ export function createPlayer(mixer,{folder='audio/tsc/',where}){
   }
   mixer?.shows?.add(show)
 
-  // Applause, a murmur, chairs. Each is one small file and one voice.
+  // Applause, a murmur, chairs. Each is one small file and one voice. The
+  // player stays for the next visit and only the file is let go, because a
+  // new one for every visit would stay connected for good.
   function effect(id,{loop=false,gain=1}={}){
     let entry=loops.get(id)
     if(!entry&&graph){
       const media=new Audio()
-      media.preload='auto';media.loop=loop;media.src=assetUrl(folder+id+'.mp3')
+      media.preload='auto';media.loop=loop
       const node=graph.ctx.createGain(),side=graph.ctx.createStereoPanner(),tone=graph.ctx.createBiquadFilter()
       node.gain.value=0;tone.type='lowpass';tone.frequency.value=16000
       graph.ctx.createMediaElementSource(media).connect(tone).connect(side).connect(node).connect(mixer.bus)
-      entry={media,node,side,tone,level:0,pan:0,hz:16000,loop,playing:loop,
+      entry={media,node,side,tone,level:0,pan:0,hz:16000,loop,playing:loop,file:false,
         mix(opts,on){
           const v=on&&!opts.mute&&!document.hidden?entry.level*opts.voices/100:0
           set(node.gain,v,.12);set(side.pan,entry.pan);set(tone.frequency,entry.hz)
@@ -170,7 +172,9 @@ export function createPlayer(mixer,{folder='audio/tsc/',where}){
       media.addEventListener('ended',()=>{entry.playing=false})
       loops.set(id,entry)
     }
-    if(entry)entry.level=gain
+    if(!entry)return
+    if(!entry.file){entry.file=true;entry.playing=loop;entry.media.src=assetUrl(folder+id+'.mp3')}
+    entry.level=gain
     return entry
   }
   return {
@@ -196,7 +200,7 @@ export function createPlayer(mixer,{folder='audio/tsc/',where}){
     get clip(){return decks?.[active].clip||null},
     get time(){return decks?.[active].media.currentTime??null},
     // The city must not stay hushed when the listener is suddenly elsewhere.
-    release(){level=0;quiet=hush=1;unload();for(const e of loops.values()){e.media.pause();e.media.removeAttribute('src')}loops.clear()},
+    release(){level=0;quiet=hush=1;unload();for(const e of loops.values()){e.media.pause();e.level=0;e.file=e.playing=false;e.media.removeAttribute('src')}},
     dispose(){this.release();mixer?.shows?.delete(show)}
   }
 }
