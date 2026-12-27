@@ -126,6 +126,12 @@ test('art that lands on the street replaces a body in slices and frees the old o
 
 test('builds that take turns in any order, with others made in between, stay exact',async t=>{
   canvas(t)
+  // The two module instances have separate mesh caches but share the queue.
+  // A slow host can trip underway()'s idle cutoff between ticks and leave
+  // the first cache's jobs for the reference build. Use simulated frame time.
+  let now=0
+  t.mock.method(performance,'now',()=>now)
+  const frame=()=>{now+=1000/60;tick()}
   const fresh=await Promise.all(['vehicles','streetlife-people'].map(f=>import('../src/'+f+'.js?turns')))
   const plain=await Promise.all(['vehicles','streetlife-people'].map(f=>import('../src/'+f+'.js?plain')))
   const types=['cng','bus','bike','sedan','police','rickshaw','ambulance'],ids=[3,5,7,9,12]
@@ -133,16 +139,17 @@ test('builds that take turns in any order, with others made in between, stay exa
   const pick=n=>(seed=Math.imul(seed,1664525)+1013904223>>>0)%n
   const walkers=ids.map(id=>fresh[1].createWalker(id))
   let asks=[...types.map(type=>[type,urgent=>fresh[0].prepareVehicle(type,urgent)]),...walkers.map((w,i)=>['person '+ids[i],urgent=>w.userData.prepare(urgent)])]
-  tick()
+  frame()
   for(let frames=0;asks.length;frames++){
     assert.ok(frames<4000)
     const turn=pick(asks.length)
     asks=asks.filter(([,ask],i)=>!ask(i===turn))
-    tick()
+    frame()
     // Somebody else is needed at once, right in the middle of it all.
     if(frames===40)fresh[0].createVehicle('sedan',0x2a597d,true)
     if(frames===90)walkers[2].userData.detail(true)
   }
+  assert.equal(waiting(),0,'all the interleaved builders finished before the reference build')
   const shape=v=>{const list=[];v.traverse(o=>{if(o.isMesh)list.push(...arrays(o.geometry))});return list}
   for(const type of types)assert.deepEqual(shape(fresh[0].createVehicle(type,0x2a597d,true)),shape(plain[0].createVehicle(type,0x2a597d,true)),type)
   for(const [i,id] of ids.entries()){
