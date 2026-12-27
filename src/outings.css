@@ -44,6 +44,9 @@ body:has(.living-cue:not([hidden])) #hud #prompt{bottom:31%}
 body:has(#panel:not([hidden]) .conversation) .voice-cue{left:3vw;transform:none;width:43vw;bottom:6%}
 @media(max-width:750px) and (orientation:portrait){
   .voice-cue{width:90vw;max-width:90vw;bottom:32%;font-size:14px}
+  /* The words take the whole width here, so the hint moves beside the radar. */
+  body:has(.living-cue:not([hidden])) #hud #prompt{bottom:23%;left:62%;max-width:70vw}
+  body:has(.living-cue:not([hidden])) #hud #mountButton{display:none}
   .sheet.conversation{width:100%;max-height:58dvh;overflow:auto;touch-action:pan-y}
   body:has(#panel:not([hidden]) .conversation) .voice-cue{bottom:63dvh;width:92vw}
 }
@@ -59,7 +62,7 @@ body:has(#panel:not([hidden]) .conversation) #hud{visibility:hidden}
 .prints:not(:empty){margin-bottom:1em}
 .prints.evidence{max-width:min(100%,22em);margin-inline:auto}
 .prints.evidence img{max-height:38dvh;object-fit:contain}
-body:has(#panel:not([hidden]) .prints.evidence) .voice-cue,#photo:not([hidden])~.counter-slip{display:none}
+body:has(#panel:not([hidden]) .living) .living-cue,body:has(#panel:not([hidden]) .prints.evidence) .voice-cue,#photo:not([hidden])~.counter-slip{display:none}
 #photo:not([hidden])~.voice-cue{left:2vw;top:3dvh;bottom:auto;transform:none;font-size:clamp(13px,1.16vw,18px)}
 @media(max-width:760px){
   #photo:not([hidden]){font-size:13px;gap:.6em;flex-wrap:wrap;justify-content:center}

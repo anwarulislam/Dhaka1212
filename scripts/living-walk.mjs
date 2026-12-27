@@ -3,6 +3,7 @@
 // lights, prompts, saving. Every walk is a list of named checks. A walk in
 // several parts starts the game again before each part, with its saves kept.
 // node scripts/living-walk.mjs [walk,walk] [address] [quality] [picture folder]
+// PHONE=390x844 does it on a touch screen of that size, with everything visible.
 import {mkdirSync} from 'node:fs'
 import {launch,open} from './city-facade-page.mjs'
 import * as walks from './living-walks.mjs'
@@ -11,6 +12,7 @@ const [names='',address='http://127.0.0.1:5520/',quality='High',folder='']=proce
 const list=names&&names!=='all'?names.split(','):Object.keys(walks)
 for(const n of list)if(!walks[n])throw Error('No walk called '+n+'. There are: '+Object.keys(walks).join(', '))
 if(folder)mkdirSync(folder,{recursive:true})
+const [width,height]=(process.env.PHONE||'1280x720').split('x').map(Number),phone=!!process.env.PHONE
 
 // What every walk can use inside the page.
 const tools=()=>{
@@ -71,7 +73,7 @@ const tools=()=>{
 const browser=await launch();let failed=0
 try{
   for(const name of list){
-    const began=Date.now(),{page,errors,start}=await open(browser,{address,quality,width:1280,height:720}),shots=[]
+    const began=Date.now(),{page,errors,start}=await open(browser,{address,quality,width,height,phone}),shots=[]
     await page.exposeFunction('picture',async label=>{
       if(!folder)return
       // A page needs a moment to fade in.
@@ -81,6 +83,7 @@ try{
     let problem='',results=[]
     for(const [i,part] of [walks[name]].flat().entries()){
       if(i)await start()
+      if(phone)await page.addStyleTag({content:'#hud,#utilities{visibility:visible!important}'})
       await page.evaluate(tools)
       try{results.push(...await page.evaluate('('+part+')(walkTools).then(()=>walkTools.results)'))}
       catch(error){problem=error.message.split('\n').slice(0,3).join(' ');results.push(...await page.evaluate(()=>walkTools.results).catch(()=>[]));break}

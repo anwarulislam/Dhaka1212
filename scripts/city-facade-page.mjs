@@ -11,8 +11,9 @@ export const launch=()=>chromium.launch({channel:'chrome',headless:true,args:['-
 
 // With baseline set, the page receives the four facade modules as they were
 // before this work, which gives matched comparisons on one server.
-export async function open(browser,{quality='High',width=1600,height=900,baseline=false,hooks=true,weather='Daylight',address=url}={}){
-  const context=await browser.newContext({viewport:{width,height}}),page=await context.newPage(),errors=[]
+export async function open(browser,{quality='High',width=1600,height=900,baseline=false,hooks=true,weather='Daylight',address=url,phone=false}={}){
+  // A phone has a touch screen and no mouse, so it gets the touch layout.
+  const context=await browser.newContext({viewport:{width,height},...phone&&{isMobile:true,hasTouch:true,deviceScaleFactor:2}}),page=await context.newPage(),errors=[]
   page.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)})
   page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.log(m.text().slice(0,400))}})
   await page.addInitScript(([quality,weather])=>{

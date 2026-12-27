@@ -95,7 +95,7 @@ export function createHud(g,scene,camera,panel){
       $('mountButton').dataset.action=mountText
       $('mountButton').innerHTML='<kbd>F</kbd>'+mountText
     }
-    if(foot&&g.city&&(g.dining?.prompt()||g.cycles?.prompt()||g.flight?.prompt()||g.living?.calm&&!g.takeover.target()))$('mountButton').hidden=true
+    if(foot&&g.city&&(g.dining?.prompt()||g.cycles?.prompt()||g.flight?.prompt()||(g.living?.calm||g.room)&&!g.takeover.target()))$('mountButton').hidden=true
     if(g.onTrain){directions(null);markerUpdate();trainHUD();return}
     miniTime-=dt
     if(navigation){
