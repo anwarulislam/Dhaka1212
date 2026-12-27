@@ -1,12 +1,12 @@
 // Ride, walk and travel for a long time and watch what stays behind.
-// node scripts/perf-soak.mjs <url> [minutes] [name]
-// Every cycle plays six routes, then changes the character, restarts the
+// node scripts/perf-soak.mjs <url> [minutes] [name] [route,route]
+// Every cycle plays the routes, six unless others are named, then changes the character, restarts the
 // session and steps through the quality presets. Memory is read at the same
 // point of each cycle, after a forced garbage collection.
 import {mkdir,writeFile} from 'node:fs/promises'
 import {launch,page,record,spread} from './perf-kit.mjs'
 
-const [address,minutes='10',name='soak']=process.argv.slice(2)
+const [address,minutes='10',name='soak',routes='ride,shahbag,rickshaw,nsu,car,jumps']=process.argv.slice(2)
 const browser=await launch(),out=[],began=Date.now()
 let requests=0
 try{
@@ -29,8 +29,8 @@ try{
       g.settings.quality=quality
       g.reset(false,{persona,type:['bike','sedan','rickshaw'][persona],walk:false})
     },[quality,cycle%3])
-    for(const route of ['ride','shahbag','rickshaw','nsu','car','jumps']){
-      const run=await record(p,route,{frames:route==='jumps'?840:720,settle:30})
+    for(const route of routes.split(',')){
+      const run=await record(p,route,{frames:{jumps:840,tour:1200}[route]||720,settle:30})
       if(run.lost)throw Error('Graphics context lost')
       gaps.push(...run.rows.map(r=>r.gap).filter(Number.isFinite));work.push(...run.rows.map(r=>r.cpu))
     }

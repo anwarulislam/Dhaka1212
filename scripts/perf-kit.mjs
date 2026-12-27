@@ -88,6 +88,22 @@ function kit(){
       // A motorbike down the avenue from Charukala, past TSC to Doyel.
       campus:{frames:1200,setup(){world({hour:16});place(6,'bike');g.pos.set(-449,0,2720);g.body.pos.copy(g.pos);g.yaw=g.camYaw=g.body.yaw=Math.PI
         trail([-449,2800],[-449.5,2860],[-449.5,2897],[-439,2995],[-436,3026],[-427,3041],[-385.5,3089],[-337.5,3141],[-317.5,3162],[-263,3221],[-190,3300])},step(){follow(17)}},
+      // On the pavement beside the student march, under the metro, from Raju to
+      // Charukala. A build without a march walks the same way alone.
+      march:{frames:1200,setup(){
+        world({hour:16.13});g.clock=g.calendar.update(g,0)
+        if(g.march)g.ledger.living.base=g.clock.ordinal-1
+        g.toFoot();g.pos.set(-463.6,.13,2957);g.speed=0;g.camYaw=g.yaw=.05
+        trail([-464.6,2942.1],[-466.3,2912.1],[-467.5,2882.1],[-468.3,2851.9],[-468.1,2821.9],[-467.9,2791.9])
+      },step(i){stroll()}},
+      // In a seat of the TSC auditorium with a programme on. New builds only.
+      hall:{frames:900,async setup(){
+        const {seatById}=await import('/src/du-plan.js')
+        world({hour:17});g.clock=g.calendar.update(g,0);g.toFoot();g.tsc.sit(seatById.get('r7-10'))
+      },step(i){if(i%300===299)key('KeyC',true)}},
+      // Through the crowd of Tatibazar in the late morning.
+      oldtown:{frames:900,setup(){world({hour:11});g.toFoot();place(0);plan();route=route.slice(0,40)},
+        step(i){hold('ArrowLeft',i%300>120&&i%300<150);hold('ArrowRight',i%300>150&&i%300<180);hold('KeyW',true)}},
       // Under the viaduct on Begum Rokeya Sharani.
       mirpur:{frames:900,setup(){world({hour:9});place(10,'bike');plan()},step(){follow()}},
       // The bus stop beside NSU on a wet night.
@@ -101,6 +117,14 @@ function kit(){
           if(i%120)return
           const p=g.city.spawn([13,2,10,6,14,8,0][i/120])
           if(!g.fastTravel({x:p.x,z:p.z,yaw:p.yaw,name:p.name}))throw Error('Cannot travel')
+        }},
+      // The same through the places of Living Dhaka and back to the first two:
+      // TSC, Shahbag, Parliament, Tatibazar, Banani 11, Uttara, Nikunja, airport.
+      tour:{frames:1200,setup(){world({weather:'Dynamic',hour:16});g.toFoot();place(6)},
+        step(i){
+          if(i%120)return
+          const [x,z]=[[-440,3066],[-409,2286],[-1659,141],[854,5098],[57,-3498],[-619,-11938],[1747,-6779],[1251,-9587],[-440,3066],[-409,2286]][i/120]
+          if(!g.fastTravel({x,z,yaw:0,name:'Tour'}))throw Error('Cannot travel')
         }}
     }
   }
@@ -177,7 +201,7 @@ export function record(p,route,{frames,settle=90,gpu=true,freeze=false}={}){
     const deal=perf.deal=k=>{seed=Math.imul(k+1000,2654435761)>>>0}
     Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
     perf.free();deal(-200)
-    r.setup();perf.calm()
+    await r.setup();perf.calm()
     const frame=g.frame
     // Streets and buildings load against the clock. Pictures use one that
     // moves a sixtieth per frame and a quarter millisecond per look, so a busy
@@ -187,9 +211,9 @@ export function record(p,route,{frames,settle=90,gpu=true,freeze=false}={}){
       // The page has played in real time since it opened. Start over, and let
       // the streets and models around the start arrive before time moves.
       g.frame=()=>{}
-      g.reset(false,{persona:0,type:'bike',walk:false});r.setup();perf.calm()
+      g.reset(false,{persona:0,type:'bike',walk:false});await r.setup();perf.calm()
       for(let k=0;k<150;k++){await new Promise(requestAnimationFrame);perf.tick();deal(-900+k);frame(0)}
-      perf.calendar=null;deal(-200);r.setup();perf.calm()
+      perf.calendar=null;deal(-200);await r.setup();perf.calm()
     }
     info.autoReset=false
     let last=null,i=-(route==='start'?0:settle),known=new Set(info.programs.map(p=>p.cacheKey))
