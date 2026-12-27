@@ -8,15 +8,15 @@ Working log for the full A–E programme in [dhaka-neighbourhood-plan.md](dhaka-
 
 ## Status
 
-| Phase | State on 28 December 2026, 00:10 | Local commits |
+| Phase | State on 28 December 2026, 01:50 | Local commits |
 | --- | --- | --- |
 | A · Drawing, overlays, inventory, baseline | Done. Baseline, sources, overlay compiler, one dimensioned sheet of TSC and the metro line (`scripts/draw-du-sheet.mjs`), campus overlay with ground, lanes, walls and 475 buildings, inventory in `docs/du-campus-inventory.md`, Suhrawardy Udyan beside it | `d8f4529`, `0ee8111`, `21c4a24` |
 | B · TSC auditorium, programme, stall | Working: calendar, seats, audience, board, microphone, fuchka queue, tea circle, saved cursor, lawn, usher, eight programmes. The finished hall model from Blender stands with its new light. The voices worker is speaking its last lines, then model, wiring and sound are committed together | `60e35d6`, `0c9b057`, `7533ad5`, `e8b1e3d`, `bd806c7`, `ba5a1d2`, `f276354` |
 | C1 · Basic march with moving lane reservations | Done: 36 people, traffic waits, yields and recovers | `0ee8111`, `e54746f` |
-| C2 · Campus clusters, DUCSU, election, full march | March, DUCSU Bhaban, Modhur Canteen and election done. Campus ground, lanes and students done. Raju, Aparajeyo Bangla and the birds of Doyel Chattar stand in the working files. Curzon Hall, Doyel Chattar and Shaheed Minar with a worker. Kala Bhaban, Library, Charukala and Hakim Chattar follow | `b2c371a`, `e54746f`, `54df658`, `3b1e4c1`, `21c4a24` |
-| D1 · 16 metro stations, Bijoy Sarani, pier art | Done, with changes between metro and buses at every station. All nine findings of the independent reader corrected. Planetarium and Military Museum beside the crossing with a worker | `0ee8111`, `a20c65c`, `175a43d`, `4285d4b`, `cf4c96a` |
+| C2 · Campus clusters, DUCSU, election, full march | March, DUCSU Bhaban, Modhur Canteen and election done. Campus ground, lanes and students done. Raju, Aparajeyo Bangla and the birds of Doyel Chattar are modelled. Curzon Hall, Doyel Chattar and Shaheed Minar live by the hour. Kala Bhaban, Library, Charukala and Hakim Chattar are with the last worker | `b2c371a`, `e54746f`, `54df658`, `3b1e4c1`, `21c4a24`, `1fd9b86` |
+| D1 · 16 metro stations, Bijoy Sarani, pier art | Done, with changes between metro and buses at every station. All nine findings of the independent reader corrected. Planetarium with a real evening sky and Military Museum beside the crossing | `0ee8111`, `a20c65c`, `175a43d`, `4285d4b`, `cf4c96a`, `04214e3` |
 | D2 · Parliament precinct, July museum | Done | `e566108`, `fd3ca29` |
-| E · Old Dhaka, Gulshan, Banani, Uttara, Nikunja, airport | Houses, kerbs, street furniture and sound per district, Uttara, Nikunja 1 and 2 and the airport arrivals done. Old Dhaka lanes and Gulshan with Banani still with their workers | `87b89af`, `02fa422`, `4d1301d`, `6f840ef` |
+| E · Old Dhaka, Gulshan, Banani, Uttara, Nikunja, airport | Houses, kerbs, street furniture and sound per district, Uttara, Nikunja 1 and 2, airport arrivals, Gulshan with Banani, and the lanes of Tatibazar, Chawk and Shankhari Bazar done | `87b89af`, `02fa422`, `4d1301d`, `6f840ef`, `b6326fc`, `5b83b52` |
 
 ### Who owns what while the workers run
 
@@ -24,21 +24,17 @@ One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, lan
 
 | Worker | Files |
 | --- | --- |
-| metro, roads, kits, election, hall-art, uttara-nikunja, campus, civic, arrivals, sculptures | Finished, their files belong to the integration owner now |
+| metro, roads, kits, election, hall-art, uttara-nikunja, campus, civic, arrivals, sculptures, gulshan-banani, bijoy-landmarks, campus-south, old-lanes | Finished, their files belong to the integration owner now |
 | voices | `tsc-programmes.js`, `tsc-lines.js`, `public/audio/tsc`, `public/audio/march`, `art/voices`, `scripts/voices` |
-| old-lanes | `old-lane*.js`, `landmark-old-lanes.js`, `shankhari*.js`, `chawk-*.js`, `old-dhaka*.js` |
-| gulshan-banani | `gulshan*.js`, `banani*.js`, `landmark-lakeside.js` |
-| bijoy-landmarks | `landmark-bijoy.js`, `novotheatre*.js`, `military-museum*.js`, `art/bijoy-landmarks` |
-| campus-south | `landmark-du-south.js`, `campus-south*.js`, `art/campus-south` |
 | campus-west | `landmark-du-west.js`, `charukala` and `hakim` in `landmark-du-public.js`, `campus-west*.js`, `art/campus-west` |
 
 ### Next actions
 
-1. As each worker ends: read its result and notes, take its wishes for shared files, run the tests, look at the pictures, commit by milestone. Next: voices together with the TSC wiring, the hall model and the sculptures, then Old Dhaka, Gulshan and Banani, the two buildings at Bijoy Sarani, Curzon and Minar, Kala Bhaban and Charukala.
-2. Sections Old Dhaka, Gulshan and Banani of `docs/living-dhaka-sources.md`.
-3. Recorded lines for election, march, museum and districts once the voice worker is done.
-4. First independent review: truth and Bangla (14 findings), march and election (14), metro (9) and running cost (7) are done and fixed. The reader of the auditorium is still at work. Then a second review of the districts, final walkthroughs (`scripts/living-walk.mjs`), before and after pictures, speed comparisons, a production build and the report.
-5. Code at the start grew from 3.7 to 4.4 MB (gzip), because the hub imports every part at once. Each part is to be fetched when the player comes within 900 m. Draft ready, goes in when the district workers have finished.
+1. Voices and campus-west are the last two workers. When the voices end: two sentences of the truth review, build, then one commit with the TSC wiring, the hall model and the fixes of the hall review. When campus-west ends: tests, pictures, commit.
+2. Loading on approach (within 900 m) is tried out in a private copy: code at the start 2.20 instead of 3.07 MB gzip (2.00 in the starting commit), the walk `approach` passes. It goes in when campus-west has finished.
+3. Second independent review: old lanes and districts, airport, truth and Bangla, running cost now; campus, Parliament and museums, and the look of everything after campus-west.
+4. Recorded lines for the election are being spoken by the voices worker, others as time allows.
+5. Final walkthroughs (`scripts/living-walk.mjs all`), before and after pictures, speed comparisons, ten minutes on the phone, a production build and the report.
 
 ## Where things are
 
@@ -59,6 +55,9 @@ One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, lan
 | Clean copy of `87b89af` (kits), `0ee8111` (metro, crossing), `54df658` (march, pier art, election) | 889, 967 and 1,095 tests, all pass |
 | Clean copy of `21c4a24` (campus) and `1d66ed6` (Parliament, museum, airport) | 1,169 and 1,229 tests, all pass |
 | Walks `campus` and `airport` in the browser, High | 12 of 12 and 18 of 18: 990 m of mapped lanes, hall court, pond, park, and rail, board, tea, name board, drive, Terminal 3 |
+| Clean copy of `b6326fc` (Gulshan, Banani), `1fd9b86` (southern campus, sculptures), `5b83b52` (Old Dhaka) | 1,249, 1,292 and 1,342 tests, all pass. `04214e3` had one planetarium visit that depended on the speed of the computer, steady since `906f52a` |
+| Walks `gulshan`, `stars`, `south` and `lanes` in the browser, High | 21, 18, 15 and 14 checks, all pass: night market paid once, a whole star show, ramp and tanks, steps of the Shaheed Minar, three lanes there and back among 55 to 72 people. In one lane two rickshaws held the way for 22 s |
+| Findings of the hall reviewer (13) | All corrected in the working files, repeated with the reader's own scripts and in the browser |
 | Walks `tsc` and `parliament` again, `election` on the phone-sized screen | All pass |
 | Findings of the running cost, repeated with the reader's own scripts | Dearest frame at the election 40 to 53 ms before, 16 to 19 ms now. Shader programs linked in one frame at most 2, on High and Performance. No road mirror indoors. Start menu 103 to 25 kB (gzip). A caption is gone 0.4 s after the living parts stop |
 | 240 ordered metro journeys | All pass in `test/metro-journeys.test.js`, both directions, fares Tk 20 to 100 |

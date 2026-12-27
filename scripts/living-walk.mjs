@@ -85,6 +85,8 @@ try{
       if(i)await start()
       if(phone)await page.addStyleTag({content:'#hud,#utilities{visibility:visible!important}'})
       await page.evaluate(tools)
+      // Parts come on approach. Only the walk about that waits for them itself.
+      if(name!=='approach')await page.evaluate(()=>g.living.all?.().then(()=>1))
       try{results.push(...await page.evaluate('('+part+')(walkTools).then(()=>walkTools.results)'))}
       catch(error){problem=error.message.split('\n').slice(0,3).join(' ');results.push(...await page.evaluate(()=>walkTools.results).catch(()=>[]));break}
     }

@@ -24,6 +24,8 @@ try{
     const before=errors.length
     const at=await page.evaluate(async s=>{
       const wait=ms=>new Promise(r=>setTimeout(r,ms))
+      // Districts come on approach, a picture wants them all.
+      await g.living?.all?.()
       g.settings.weather=s.weather||'Dynamic';g.settings.festival=s.festival||'None'
       if(s.hour!=null)g.calendar.skip(g.time,s.hour)
       g.viewCamera=null

@@ -849,3 +849,20 @@ export const lanes=async({check,pass,press,put,at,prompt,wait})=>{
   check('People and shutters follow the clock',openings[1][1]>openings[0][1]&&openings[1][1]>openings[3][1]*2&&openings[1][2]>openings[3][2],openings.map(([h,n,s])=>h+' h: '+n+' walking, '+s+' open').join(' · '));await picture('late')
   await put(-428,3112,{seconds:4});check('Far away nobody is kept',!old.place)
 }
+
+// A cold start: nothing of the districts is there before the player comes
+// near, everything is within a few seconds, and it works at once.
+export const approach=async({check,put,pass,open,wait,shut})=>{
+  const hub=g.living,has=()=>hub.parts.map(p=>p.name)
+  await wait(1500);step(1/60);check('At the start only what is near',has().length<8,has().join(' '))
+  const stops={tsc:[-428,3112],bijoySarani:[-1118,-520],novotheatre:[-1290,-350],july:[-2672,-520],oldLanes:[880,5290],gulshanBanani:[1100,-3330],uttaraNikunja:[2030,-7380],arrivals:[1180,-9560]}
+  for(const [name,[x,z]] of Object.entries(stops)){
+    const before=has().includes(name),began=performance.now();await put(x,z,{seconds:0})
+    let there=false;while(performance.now()-began<9000&&!(there=has().includes(name))){step(1/60);await wait(15)}
+    check(name+' arrives',there,before?'was there already':((performance.now()-began)/1000).toFixed(1)+' s')
+  }
+  check('The order of the parts is kept',hub.parts.every((p,i,a)=>!i||p.order>a[i-1].order),has().join(' '))
+  // The page with the activities fetches the rest and shows their cards.
+  g.openActivities('near');await wait(2500);check('The activity page asks for all',hub.complete,has().length+' parts');check('and lists them',hub.rows().every(r=>document.querySelector('[data-out="'+r.id+'"]')||!r.id),hub.rows().map(r=>r.id).join(' '))
+  await picture('page')
+}
