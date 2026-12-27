@@ -52,7 +52,8 @@ export function createBijoySarani(g,scene,cam){
   function count(){
     for(const id of order)queue[id]=0
     let call=null
-    for(const c of g.traffic?.drivers||[]){
+    // An ambulance that an event sent is not one of the drivers.
+    for(const c of [...g.traffic?.drivers||[],...g.traffic?.lake||[]]){
       if(!c.active){before.delete(c);continue}
       const line=lines.get(c.segment?.edge),left=line&&c.segment.a===line.from?line.at-c.station:-1
       if(left>0){

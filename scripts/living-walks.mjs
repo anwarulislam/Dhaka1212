@@ -920,3 +920,65 @@ export const approach=async({check,put,pass,open,wait,shut})=>{
   g.openActivities('near');await wait(2500);check('The activity page asks for all',hub.complete,has().length+' parts');check('and lists them',hub.rows().every(r=>document.querySelector('[data-out="'+r.id+'"]')||!r.id),hub.rows().map(r=>r.id).join(' '))
   await picture('page')
 }
+
+// Rare moments: an ambulance and a power cut at the Bijoy Sarani crossing, and
+// the menu opened in the middle of a talk at TSC.
+export const special=async({check,pass,press,open,put,at,wait,walkTo,prompt})=>{
+  const plan=await import('/src/bijoy-plan.js'),{arms,boxes,order}=plan,{signal,lines}={signal:g.bijoySarani.signal,lines:g.city.signal.lines}
+  const box=boxes.find(b=>b.id==='control');at(11);g.settings.weather='Dynamic'
+  await put(box.x+Math.sin(box.yaw)*3.4,box.z+Math.cos(box.yaw)*3.4,{y:.13,seconds:16})
+  // Behind somebody who waits at a red light, as in a real queue.
+  let sent=null,arm=null,at0=0
+  const send=()=>{
+    for(const c of g.traffic.drivers){
+      const line=c.active&&lines.get(c.segment?.edge)
+      if(!line||c.segment.a!==line.from||signal.lights[line.arm]!=='red'||signal.until(line.arm)<26||line.at-c.station>40)continue
+      const from=line.at-c.station+46
+      if(line.at-from<4)continue
+      const v=g.traffic.summon('ambulance',g,c.segment,line.at-from,{fresh:true})
+      if(v){v.siren=true;v.wide=true;arm=line.arm;at0=g.time;return v}
+    }
+  }
+  await pass(400,()=>!!(sent=send()))
+  if(check('An ambulance joins a queue at red',!!sent,arm)){
+    const due=signal.until(arm),left=()=>{const line=lines.get(sent.segment?.edge);return line&&sent.segment.a===line.from?line.at-sent.station:-1}
+    const green=await pass(40,()=>signal.lights[arm]==='green')
+    check('Its side gets green early',green&&g.time-at0<due,(g.time-at0).toFixed(1)+' s instead of '+due.toFixed(1))
+    check('and nobody else has it',order.every(id=>id===arm||signal.lights[id]==='red'));await picture('ambulance')
+    check('It comes through',await pass(40,()=>!sent.active||left()<0),(g.time-at0).toFixed(1)+' s after it came');sent.siren=false
+    const others=order.filter(id=>id!==arm),seen=new Set();await pass(120,()=>{for(const id of others)if(signal.lights[id]==='green')seen.add(id);return seen.size===others.length})
+    check('Afterwards every other side has its turn',seen.size===others.length,[...seen].join())
+  }
+  // Load shedding. The calendar has one on some evenings.
+  let found=false
+  for(let day=0;day<30&&!found;day++)for(let h=19.5;h<23&&!found;h+=.25){at(h);found=!!g.clock.blackout}
+  if(check('An evening with a power cut',found,g.clock.stamp)){
+    await pass(3);check('The lights are dead',signal.mode==='dark',signal.mode)
+    const turns=new Set(),cars=g.traffic.drivers.filter(c=>c.active).length;let clash=0
+    await pass(20,()=>{const open=order.filter(id=>signal.lights[id]==='green');open.forEach(id=>turns.add(id));if(open.length>1)clash++;return false})
+    check('An officer keeps the turns',turns.size>0&&!clash&&cars>4,[...turns].join()+', '+cars+' vehicles');await picture('dark')
+    check('Power is back',await pass(60,()=>!g.clock.blackout)&&(await pass(3),signal.mode!=='dark'),signal.mode+' '+g.clock.stamp)
+  }
+  g.settings.weather='Daylight'
+
+  // The menu in the middle of a talk
+  const du=await import('/src/du-plan.js'),{hall,toPlot,rowZ}=du,{isAct}=await import('/src/programme-clock.js'),site=g.landmarks.byId.get('tsc')
+  const W=([u,v])=>{const p=site.world([u,v]);return [p.x,p.z]},H=(x,z)=>W(toPlot(x,z))
+  at(17);await put(...H(0,11),{yaw:site.yaw+hall.yaw,seconds:10})
+  const talk=g.tsc.now.plan.find(p=>isAct(p.item)&&p.start>g.clock.minute);at((talk.start+4)/60);await pass(6)
+  let seat='';for(let r=12;r>2&&!seat;r--){await walkTo(...H(0,rowZ(r)-.44),{near:.3,limit:12});for(const side of [1,-1]){g.yaw=g.camYaw=site.yaw+hall.yaw+side*Math.PI/2;step(1/60);if(/Sit down/.test(prompt())){seat=prompt();break}}}
+  press('KeyE');check('In a seat during a talk',!!g.tsc.seat&&g.tsc.now.slot?.item.id===talk.item.id,talk.item.en)
+  await pass(3);const t=g.tsc.now.t
+  window.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape',bubbles:true}));await wait(400)
+  const shown=!!open();check('Escape opens the menu over it',shown);await wait(2500)
+  check('The talk waits for us',Math.abs(g.tsc.now.t-t)<.6,t.toFixed(1)+' s → '+g.tsc.now.t.toFixed(1)+' s')
+  open()?.querySelector('[data-id="play"],[data-id="resume"],.primary,button')?.click();await wait(400)
+  check('Back in the same seat',!open()&&!!g.tsc.seat);await pass(3)
+  check('and it goes on from there',g.tsc.now.t-t>2&&g.tsc.now.t-t<5,g.tsc.now.t.toFixed(1)+' s')
+  // The phone (Alap) from the seat
+  press('KeyP');await pass(1);await wait(300);await picture('phone')
+  check('The phone does not throw anybody out',!!g.tsc.seat||!!g.alap?.active||!!open(),(g.alap?.active?'phone open ':'')+(open()?'page open':''))
+  if(open())open().querySelector('[data-shut],.close,button')?.click();g.alap?.close?.();await wait(300);await pass(2)
+  check('Afterwards all is as before',!open()&&(g.tsc.seat?!!g.seat:!g.seat),g.tsc.seat?'still seated':'standing')
+}
+
