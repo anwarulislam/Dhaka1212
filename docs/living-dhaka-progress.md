@@ -8,7 +8,7 @@ Working log for the full A–E programme in [dhaka-neighbourhood-plan.md](dhaka-
 
 ## Status
 
-| Phase | State on 27 December 2026, 22:10 | Local commits |
+| Phase | State on 27 December 2026, 22:35 | Local commits |
 | --- | --- | --- |
 | A · Drawing, overlays, inventory, baseline | Baseline, sources, overlay compiler and hall drawing done. The sheet of TSC and the metro line is drawn from the same numbers as the game (`scripts/draw-du-sheet.mjs`). Campus overlay, ground and inventory with a worker, last checks | `d8f4529`, `0ee8111` |
 | B · TSC auditorium, programme, stall | Working: calendar, seats, audience, board, microphone, fuchka queue, tea circle, saved cursor, lawn, usher. Wired but not committed: the welcome of the day, talk in the queue and at the stalls, clapping that ends with its moment, chairs and a tapped microphone. They wait for the recordings. Blender hall and recordings with two workers | `60e35d6`, `0c9b057`, `7533ad5`, `e8b1e3d` |
@@ -70,6 +70,16 @@ One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, lan
 | Clean copy of `85dd7de` (metro and bus transfers, names test) | 1,106 tests, all pass |
 | Three full days in the auditorium replayed by a script | No two people on one chair in 48 programmes, before the fix there were several |
 | Texts checked against their sources by an independent reader | 2,362 different Bangla words read, no spelling mistake. Dates of four pier pages and three history panels corrected |
+| Walk of the auditorium after that | The rule for the clock is corrected in the script, second run due |
+| Walk `museum` in the browser, High | 21 of 21: ticket, gate, garden, both floors, panel, bench, visitors' book, closing time |
+| Walk `parliament` in the browser, High | 13 of 14, the last one looked at the wrong card in the script. Second run due |
+| Walks on Performance | `bijoy`, `march` and `metro` pass, `election` had one check that is only right on High, corrected |
+| Three rides over the whole metro line, shader programs linked | 39 before `e12ea48`, 16 after it |
+| Twelve visits to TSC, audio elements that stay behind | 26 before `ba5a1d2`, none after it |
+| Somebody settles where the player stands (microphone, queue, grass, stools, inner door) | Locked the player in for up to three minutes. Since `bd806c7` every way out is free and the player steps aside |
+| Dearest frame while the TSC block is built during the walk in | 180 to 370 ms in a cold bench before, about 16 ms after it was cut into steps (`f276354` and the uncommitted TSC files). Measured while the machine was busy |
+| Leaving the hall in one jump (fast travel, hospital, new game) | The city stayed at 14 % of its volume for good, corrected in `bd806c7` |
+| 700 random deeds of a visitor at TSC on High and on Performance | No error. A caption could stand still while somebody whispered out of earshot, corrected |
 | Nine older campus sites after the split of their file | Every drawing call and collision block the same as before |
 | Hall reviewed by an independent reader (geometry, routes, sight lines, collisions) | Side doors, ways under the vault and the floor corrected in `0c9b057`. Left for the art pass: stage height 1.0 instead of 1.2 m, sign partly behind canopy posts, front gable details |
 | Forty people in the shared crowd | About 0.02 ms a frame for the crowd and 0.02 ms for walking in a 2.6 m lane, worst overlap 0.14 m |
