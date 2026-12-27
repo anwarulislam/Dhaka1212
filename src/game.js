@@ -295,6 +295,7 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     g.pos.set(a.x,0,a.z)
     const tangent=Math.atan2(a.edge.start.x-a.edge.end.x,a.edge.start.z-a.edge.end.z)
     g.yaw=Math.cos(g.yaw-tangent)>=0?tangent:tangent+Math.PI
+    if(metro){const {x,z}=g.city.standing(a,g.yaw,driven?Math.max(.3,g.body.w*.5):.26);g.pos.set(x,0,z)}
     g.motion=suspension()
     if(!metro&&a.z< -235&&Math.cos(g.yaw)>.9)g.yaw=Math.PI
     if(!metro&&a.z>335&&Math.cos(g.yaw)<-.9)g.yaw=0
@@ -734,7 +735,8 @@ export async function createGame({settings,report,mixer,panel,metro=false,firstP
     const van=g.type==='ambulance'
     const twoWheels=g.type==='bike'||g.type==='cycle'
     const length=slow?3.68:bus?10.5:van?7.6:twoWheels?4.57:6.2
-    const zoom=wide?1.41:1
+    // The ceiling of a ticket hall is too low for the wide view.
+    const zoom=wide&&!g.transit?.onPlatform?1.41:1
     const speed=Math.abs(g.speed)/34
     lookTime-=dt
     if(!drag&&!fp&&lookTime<=0){look*=Math.exp(-dt*5);tilt*=Math.exp(-dt*4)}

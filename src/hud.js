@@ -66,7 +66,7 @@ export function createHud(g,scene,camera,panel){
     const flying=g.flight?.active,flight=g.flight?.state
     if($('business'))$('business').hidden=!g.city||!!flying
     $('instruments').hidden=!flight
-    const mode=flying?'flight':g.dining?.seated?'table':g.type==='cycle'?'cycle':g.city&&g.type!=='foot'&&!g.onBoat&&!g.onTrain?(g.type==='rickshaw'?'rickshaw':'drive'):'street'
+    const mode=flying?'flight':g.dining?.seated?'table':g.transit?.riding?'rail':g.type==='cycle'?'cycle':g.city&&g.type!=='foot'&&!g.onBoat&&!g.onTrain?(g.type==='rickshaw'?'rickshaw':'drive'):'street'
     if($('touch').dataset.mode!==mode)touchControls(mode)
     if(flight){
       // g.yaw is positive towards -X. Pilots measure clockwise from north.
@@ -194,7 +194,7 @@ export function createHud(g,scene,camera,panel){
       html('hints','<kbd>'+key+'</kbd> '+travel+' <kbd>M</kbd> '+(bn?'মানচিত্র':'Map'))
       return
     }
-    html('hints',flying?g.flight.help:g.flashmob?.help?g.flashmob.help:g.living?.help?g.living.help:g.type==='cycle'?'<kbd>W</kbd> Pedal <kbd>Shift</kbd> Sprint <kbd>Space</kbd> Stop <kbd>H</kbd> Bell <kbd>F</kbd> Dismount <kbd>M</kbd> Map':g.dining?.seated?(prompt?.[1]==='Finish meal'?'<kbd>E</kbd> Finish meal':'<kbd>E</kbd> Table menu <kbd>Y</kbd> Stand up'):g.friend?.riding?'<kbd>C</kbd> View <kbd>E</kbd> Get off':g.ferry?.swimming?'<kbd>WASD</kbd> Swim <kbd>Space</kbd> Dive <kbd>Shift</kbd> Crawl <kbd>E</kbd> Dock':g.ferry?.cruise?'<kbd>C</kbd> Deck view <kbd>W S</kbd> Walk <kbd>A D</kbd> Turn <kbd>E</kbd> Arrive':g.transit?.onPlatform?'<kbd>W A S D</kbd> Walk <kbd>E</kbd> Board <kbd>G</kbd> Direction <kbd>R</kbd> Street':g.landmarks?.remote?'<kbd>G</kbd> Campus passport <kbd>R</kbd> Return to Dhaka':g.seat?'<kbd>E</kbd> Stand up':g.onFerry?'<kbd>W A S D</kbd> Pilot <kbd>Shift</kbd> Boost <kbd>C</kbd> View <kbd>E</kbd> Dock':g.transit?.connection?.via?.length?'<kbd>C</kbd> View <kbd>Q</kbd> Exit at next stop <kbd>E</kbd> Arrive':g.transit?.riding?'<kbd>C</kbd> View <kbd>E</kbd> Arrive':g.onBoat?'<kbd>W A S D</kbd> Pilot <kbd>Shift</kbd> Boost <kbd>Space</kbd> Brake <kbd>R</kbd> Leave':actions+(g.city?' <kbd>G</kbd> Activities <kbd>P</kbd> Alap':'')+' <kbd>1 2 3</kbd> Switch <kbd>M</kbd> Map <kbd>Esc</kbd> Pause')
+    html('hints',flying?g.flight.help:g.flashmob?.help?g.flashmob.help:g.living?.help?g.living.help:g.type==='cycle'?'<kbd>W</kbd> Pedal <kbd>Shift</kbd> Sprint <kbd>Space</kbd> Stop <kbd>H</kbd> Bell <kbd>F</kbd> Dismount <kbd>M</kbd> Map':g.dining?.seated?(prompt?.[1]==='Finish meal'?'<kbd>E</kbd> Finish meal':'<kbd>E</kbd> Table menu <kbd>Y</kbd> Stand up'):g.friend?.riding?'<kbd>C</kbd> View <kbd>E</kbd> Get off':g.ferry?.swimming?'<kbd>WASD</kbd> Swim <kbd>Space</kbd> Dive <kbd>Shift</kbd> Crawl <kbd>E</kbd> Dock':g.ferry?.cruise?'<kbd>C</kbd> Deck view <kbd>W S</kbd> Walk <kbd>A D</kbd> Turn <kbd>E</kbd> Arrive':g.transit?.onPlatform?'<kbd>W A S D</kbd> Walk <kbd>E</kbd> Board <kbd>G</kbd> Direction <kbd>R</kbd> Street':g.landmarks?.remote?'<kbd>G</kbd> Campus passport <kbd>R</kbd> Return to Dhaka':g.seat?'<kbd>E</kbd> Stand up':g.onFerry?'<kbd>W A S D</kbd> Pilot <kbd>Shift</kbd> Boost <kbd>C</kbd> View <kbd>E</kbd> Dock':g.transit?.calling?'<kbd>C</kbd> View <kbd>E</kbd> Step off':g.transit?.connection?.via?.length?'<kbd>C</kbd> View <kbd>Q</kbd> Exit at next stop <kbd>E</kbd> Arrive':g.transit?.riding?'<kbd>C</kbd> View <kbd>E</kbd> Arrive':g.onBoat?'<kbd>W A S D</kbd> Pilot <kbd>Shift</kbd> Boost <kbd>Space</kbd> Brake <kbd>R</kbd> Leave':actions+(g.city?' <kbd>G</kbd> Activities <kbd>P</kbd> Alap':'')+' <kbd>1 2 3</kbd> Switch <kbd>M</kbd> Map <kbd>Esc</kbd> Pause')
   }
   g.bindHud=()=>{
     miniTime=0
@@ -229,9 +229,11 @@ export function createHud(g,scene,camera,panel){
       flight:{Pause:'Ⅱ',KeyC:'Cam',ShiftLeft:'Up',Space:'Down',KeyX:'Land',KeyE:'Exit',KeyR:'Reset'},
       cycle:{Pause:'Ⅱ',Map:'Map',KeyC:'Cam',ShiftLeft:'Fast',Space:'Stop',KeyH:'Bell',KeyE:'E',KeyF:'Off',Change:'1–3'},
       table:{Pause:'Ⅱ',KeyE:'E',KeyY:'Stand'},
+      // In a train nobody steers. Q gets off at the next stop.
+      rail:{Pause:'Ⅱ',KeyC:'Cam',KeyQ:'Next stop',KeyE:'E'},
       street:{Pause:'Ⅱ',Map:'Map',...(g.outings?{Phone:'Alap',KeyC:'Cam',KeyG:'Jobs'}:{}),KeyF:'F',KeyE:'E',KeyJ:'Hit',KeyK:'Block',Change:'1–3',KeyR:'R',Space:'⏏'}
     }
-    const controlGroups=mode==='table'?[{},actions.table,{}]:[{KeyA:'◀',KeyD:'▶'},actions[mode],{KeyS:'▼',KeyW:'▲'}]
+    const controlGroups=mode==='table'||mode==='rail'?[{},actions[mode],{}]:[{KeyA:'◀',KeyD:'▶'},actions[mode],{KeyS:'▼',KeyW:'▲'}]
     $('touch').innerHTML=controlGroups.map(group=>'<div>'+Object.entries(group).map(([key,label])=>'<button data-code="'+key+'">'+label+'</button>').join('')+'</div>').join('')
     for(const el of $('touch').querySelectorAll('button')){
       const k=el.dataset.code

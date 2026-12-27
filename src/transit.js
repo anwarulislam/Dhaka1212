@@ -293,6 +293,6 @@ export function createTransit(g,scene,cam){
     get onPlatform(){return !!rail.visit},get visit(){return rail.visit},get ticket(){return rail.ticket},
     // Whoever travels with stops on the way: the shuttle, the local train, the metro.
     get connection(){return link.current||rail.trip},get service(){return link.current?link.label:job?.regular?regulars.service(job):null},
-    get active(){return !!(rail.active||job&&job.state!=='talk'||express.active||link.current)},get riding(){return rail.riding||express.active||!!link.current},get express(){return express.active},
+    get active(){return !!(rail.active||job&&job.state!=='talk'||express.active||link.current)},get calling(){return rail.calling},get riding(){return rail.riding||express.active||!!link.current},get express(){return express.active},
     get objective(){return objective()},get train(){return rail.train}}
 }

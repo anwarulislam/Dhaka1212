@@ -78,7 +78,7 @@ export function createBijoySarani(g,scene,cam){
   }
 
   // A camera looks at every stop line. The first time is a warning.
-  const last={n:null,e:null,s:null,w:null}
+  const last={n:null,e:null,s:null,w:null},charged={}
   function watch(){
     hint=null
     if(!riding()||signal.mode==='night'){for(const id of order)last[id]=null;return}
@@ -86,9 +86,13 @@ export function createBijoySarani(g,scene,cam){
       const d=gapTo(id),was=last[id];last[id]=d
       if(d===null)continue
       const red=signal.lights[id]==='red'
+      if(!red)charged[id]=false
       if(red&&d>1&&d<46)hint=signal.mode==='dark'?'The officer holds your side  ·  Wait at the line':'Red light  ·  Stop at the line'
       if(!red||was===null||was<=0||d>0||was-d>3||abs(g.speed)<2.2)continue
       if(g.responding||g.heat||g.outings?.busy||g.heist?.busy||g.delivery||g.takeover?.busy||signal.mode==='dark')continue
+      // One photograph for one red light, also after rolling back.
+      if(charged[id])continue
+      charged[id]=true
       const day=g.clock.ordinal
       if(book.warned!==day){
         book.warned=day

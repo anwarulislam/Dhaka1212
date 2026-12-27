@@ -197,7 +197,7 @@ select{padding:.4em 1em;background:#0e2327;border:1px solid #fff4;border-radius:
 @media(max-height:400px){#instruments{font-size:.7em;bottom:36%}}
 
 @media(pointer:coarse){
-  #touch[data-mode="table"] div:nth-child(2) button{border-radius:1.1em;width:auto;min-width:4.2em;padding:0 1.2em;font-size:1.14em}
+  #touch:is([data-mode="table"],[data-mode="rail"]) div:nth-child(2) button{border-radius:1.1em;width:auto;min-width:4.2em;padding:0 1.2em;font-size:1.14em}
   #touch[data-mode="flight"] div:nth-child(2) button{min-width:4em;border-radius:1.1em}
   #instruments{bottom:calc(18% + 5.6rem)}
 }

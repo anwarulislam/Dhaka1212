@@ -88,6 +88,17 @@ export function readCity(data){
     }
     return best
   }
+  // The middle of a street may be taken by a pier of the metro. Whoever is put
+  // down there gets the lane beside it, on the side that has room.
+  function standing(a,yaw,r){
+    if(surface(a.x,a.z,-r))return a
+    const lane=a.edge.width*.258
+    for(const side of [1,-1]){
+      const x=a.x-side*lane*Math.cos(yaw),z=a.z+side*lane*Math.sin(yaw)
+      if(surface(x,z,-r))return {...a,x,z}
+    }
+    return a
+  }
   // Pavement can widen a rideable strip, never the gap through a metro pier.
   function surface(x,z,extra=0,clearance=Math.max(0,-extra)){
     if(closestPier(x,z,1.32+clearance)||island(x,z,clearance))return null
@@ -143,7 +154,7 @@ export function readCity(data){
   // the time, and always empty again soon after they are gone.
   const reservations=createReservations()
   // Some crossings bring their own paint, see bijoy-street.js.
-  const city={ownPaint:inArea,data,nodes,segments,nearby,nearest,waterAt,parkAt,district,surface,spawn,reservations,
+  const city={ownPaint:inArea,data,nodes,segments,nearby,nearest,waterAt,parkAt,district,surface,standing,spawn,reservations,
     isWater:(x,z)=>inside(waterAt(x,z),x,z),isPark:(x,z)=>inside(parkAt(x,z),x,z)}
   // Fixed routes and existing two-argument callers retain their old path.
   let player

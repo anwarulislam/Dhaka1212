@@ -129,7 +129,7 @@ export function createRail(g,scene,cam,{free=()=>true}={}){
   function settleIn(yaw){
     g.clearKeys();g.speed=0;g.exiting=false;g.immunity=1.75
     if(yaw!=null)g.yaw=g.camYaw=yaw
-    g.waypoint=g.target=null;g.pathTime=0
+    g.pathTime=0
   }
   function place(spot,yaw){
     visit.enter(spot)
@@ -150,8 +150,8 @@ export function createRail(g,scene,cam,{free=()=>true}={}){
       return
     }
     open(station);visit.gate=gate
+    // The mark of a job or on the map stays until a train is taken.
     visit.enter({x:g.pos.x,z:g.pos.z,y:g.pos.y})
-    g.waypoint=g.target=null
   }
   function toStreet(station,gate,inward=false){
     const change=visit?.change
@@ -222,10 +222,11 @@ export function createRail(g,scene,cam,{free=()=>true}={}){
     return ahead
   }
   // Bring the end of a long ride closer: the train is already braking into it.
+  // Asking again never takes it back.
   function finish(){
-    if(ride.arriving)return
-    ride.from=stations[ride.to.index-ride.sign];ride.next=ride.to
-    ride.t=Math.max(0,journey(ride.from.at,ride.to.at,0).duration-skipTo)
+    const from=stations[ride.to.index-ride.sign],t=Math.max(0,journey(from.at,ride.to.at,0).duration-skipTo)
+    if(ride.arriving||ride.next===ride.to&&ride.t>=t)return
+    ride.from=from;ride.next=ride.to;ride.t=t
     ride.exterior=false;ride.told=false
   }
   function next(){
@@ -418,7 +419,7 @@ export function createRail(g,scene,cam,{free=()=>true}={}){
     if(visit){visit.ticket=null;visit=null}
   }
   function objective(){
-    if(ride)return 'MRT 6 · '+ride.from.name+' → '+ride.to.name+'  ·  C view  ·  E arrive'
+    if(ride)return 'MRT 6 · '+ride.from.name+' → '+ride.to.name+'  ·  C view  ·  E '+(calls()?'step off':'arrive')
     if(!visit)return ''
     const {station,zone,ticket,service:s}=visit,mine=ticket&&!ticket.used
     const exits=visit.plan.gates.length>1?'Exits on both sides':'Exit'
@@ -473,7 +474,7 @@ export function createRail(g,scene,cam,{free=()=>true}={}){
     view(){if(ride)ride.exterior=!ride.exterior},next:hopOff,
     walkable:(x,z)=>!!visit&&visit.walkable(x,z),
     get floor(){return visit?visit.height(g.pos.x,g.pos.z):undefined},
-    get visit(){return visit},get riding(){return !!ride},get active(){return !!(ride||visit)},
+    get visit(){return visit},get riding(){return !!ride},get calling(){return !!ride&&calls()},get active(){return !!(ride||visit)},
     get ticket(){return visit?.ticket||ride?.ticket||null},
     get trip(){return ride?trip():null},
     get train(){return ride||visit?.service||null},

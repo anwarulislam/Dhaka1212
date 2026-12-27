@@ -122,8 +122,11 @@ export function loadWallet(raw,start=1250){
   }catch{}
   return state
 }
-export function saveWallet({cash,contacts,rep,perks,drops,outfits,visited,ledger,supply}){
-  return JSON.stringify({cash,contacts,rep,perks,drops,outfits,visited,ledger,supply})
+// A metro ticket that nobody has used yet is still money: it is given back at
+// the gate, and after a break in the main menu as well.
+export function saveWallet({cash,contacts,rep,perks,drops,outfits,visited,ledger,supply,transit}){
+  const ticket=transit?.ticket
+  return JSON.stringify({cash:cash+(ticket&&!ticket.used?ticket.fare:0),contacts,rep,perks,drops,outfits,visited,ledger,supply})
 }
 export function unavailable(g,kind,id,ride){
   if(g.perks.includes(id))return kind==='tech'?'Installed':'Owned'

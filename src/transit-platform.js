@@ -110,6 +110,8 @@ export function visitStation(station,street=()=>false){
   v.follow=(pos,dt)=>{
     v.passed=0
     if(find(pos.x,pos.z,v.y)){v.y=at.y;note(at.area)}
+    // Along the pavement in front of the building nothing holds anybody back.
+    else if(v.zone==='pad'&&street(pos.x,pos.z)&&v.gate.local(pos.x,pos.z)[1]<0){v.outside=true;return v}
     else{
       const back=settle(areas,pos.x,pos.z,v.y,barred)
       if(back&&Math.hypot(back.x-pos.x,back.z-pos.z)<.45){pos.x=back.x;pos.z=back.z;v.y=back.y;note(back.area)}
