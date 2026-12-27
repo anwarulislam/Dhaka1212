@@ -283,7 +283,7 @@ export function createOutings(g,scene,cam,panel){
       if(!ferry.active)rows.push(...transit.options())
       if(!transit.active)rows.push(...ferry.options())
       caption='Rail  /  Airport  /  Streets'
-      note='C changes your view. E finishes the ride. Set a pin in M for a feeder bus.'
+      note='C changes your view. E finishes the ride. Every station lists the buses you can change to.'
     }else if(page==='street'){
       caption='Local calls';note='Meet a neighbour at the amber marker.'
       for(const s of events.options())rows.push(option('event-'+s.id,s.label,s.description,'+'+money(s.reward),blocked()))

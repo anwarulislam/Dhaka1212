@@ -7,6 +7,7 @@ import {journey,stationsFor,ticketFare} from './transit-routes.js'
 import {boardingCar,doorAt,facing,platformTrain,sideOf,spots,visitStation} from './transit-platform.js'
 import {trainCamera,waitingService} from './transit-art.js'
 import {nextTrain,running,stamp} from './metro-timetable.js'
+import {createTransfers} from './metro-transfers.js'
 
 const card=(id,label,description,tag)=>({id,label,description,...(tag&&{tag})})
 const pay=n=>'৳'+n
@@ -17,7 +18,7 @@ const plural=n=>n+(n===1?' stop':' stops')
 const leaving=-2,calling=-5.2,arriving=-1.6,skipTo=2.4
 
 export function createRail(g,scene,cam,{free=()=>true}={}){
-  const stations=stationsFor(g.city),camera=trainCamera(scene,cam)
+  const stations=stationsFor(g.city),camera=trainCamera(scene,cam),changes=createTransfers(g,stations)
   const L=(bn,en)=>g.settings?.subtitle==='বাংলা'?bn:en
   const clock=()=>g.clock||{minute:720,ordinal:4}
   let visit=null,ride=null,shown=null,closest=null,asked={x:Infinity,z:0},caption,said=null,until=0,refused=0
@@ -153,9 +154,11 @@ export function createRail(g,scene,cam,{free=()=>true}={}){
     g.waypoint=g.target=null
   }
   function toStreet(station,gate,inward=false){
+    const change=visit?.change
     if(visit){refund();shown?.(null);visit=null;quiet(true)}
     g.toFoot();settleIn(inward?facing(gate.door,gate.at(0,1)):gate.yaw)
     g.pos.set(gate.door.x,.13,gate.door.z)
+    if(change)changes.pin(change)
   }
   function toPlatform(station,sign,{car=boardingCar,arrived=false,ticket=null,phase,after}={}){
     if(!stations[station.index+sign]&&!arrived)sign=-sign
@@ -318,7 +321,7 @@ export function createRail(g,scene,cam,{free=()=>true}={}){
       ...ride.next.id===ride.to.id||ride.arriving?[]:[card('rail-next','Get off at '+ride.next.name,ride.next.bn+'  ·  Your ticket ends there.')],
       card('rail-arrive','Finish ride','Step off at '+ride.to.name+'.')
     ]
-    if(!visit)return desk()?tickets(desk().station):null
+    if(!visit)return desk()?[...tickets(desk().station),...changes.cards(desk().station)]:null
     const {station,zone}=visit,rows=[],up=zone==='platform'||zone==='stairs'
     if(up){
       const sign=signHere(),end=endOf(sign)
@@ -328,6 +331,9 @@ export function createRail(g,scene,cam,{free=()=>true}={}){
       }
       if(onward(station,-sign))rows.push(card('platform-change','Switch platform','Take the lift for trains toward '+endOf(-sign).name+'.'))
     }else rows.push(...tickets(station))
+    // Whoever has arrived wants to know how to go on, before any new ticket.
+    const on=[...changes.cards(station),card('change-ride','Rickshaw, CNG or bike','Hail one at the foot of the stairs and choose where to go.')]
+    if(visit.ticket?.used)rows.unshift(...on);else rows.push(...on)
     rows.push(card('platform-exit','Back to the street','Leave '+station.name+' station.'))
     return rows
   }
@@ -350,6 +356,12 @@ export function createRail(g,scene,cam,{free=()=>true}={}){
     if(visit){
       const {station}=visit
       if(id==='platform-exit')cancel()
+      else if(id==='change-ride'){cancel();g.stands?.hail()}
+      else if(id.startsWith('change-')){
+        // On to a bus: the exit first, and the way to the stop once outside.
+        const to=changes.pick(station,id)
+        if(to){visit.change=to;g.alert(changes.hint(to),4)}
+      }
       else if(id==='platform-change'){
         const {ticket}=visit,sign=-signHere()
         if(onward(station,sign)){shown?.(null);toPlatform(station,sign,{ticket})}
@@ -383,6 +395,11 @@ export function createRail(g,scene,cam,{free=()=>true}={}){
       g.alert(station.name+'  ·  E for a ticket')
       return true
     }
+    if(id.startsWith('change-')){
+      const to=desk()&&changes.pick(desk().station,id)
+      if(to){changes.pin(to);g.alert(changes.hint(to),4)}
+      return true
+    }
     if(id.startsWith('rail-')&&stationId(id)){board(stations.find(s=>s.id===stationId(id)));return true}
     return false
   }
@@ -394,7 +411,7 @@ export function createRail(g,scene,cam,{free=()=>true}={}){
       if(back){g.cash+=back.fare;g.saveWallet();g.alert(L('টিকিট ফেরত','Ticket returned')+'  ·  +'+pay(back.fare))}
       return
     }
-    if(visit)toStreet(visit.station,visit.zone==='platform'||visit.zone==='stairs'?gateBy(visit.side):visit.gate)
+    if(visit)toStreet(visit.station,visit.change?.gate||(visit.zone==='platform'||visit.zone==='stairs'?gateBy(visit.side):visit.gate))
   }
   function reset(){
     camera(null);ride=null;quiet(true);shown?.(null)
@@ -405,6 +422,7 @@ export function createRail(g,scene,cam,{free=()=>true}={}){
     if(!visit)return ''
     const {station,zone,ticket,service:s}=visit,mine=ticket&&!ticket.used
     const exits=visit.plan.gates.length>1?'Exits on both sides':'Exit'
+    if(visit.change&&(!mine||zone==='hall free'))return changes.hint(visit.change)+'  ·  R for street'
     if(ticket?.used)return zone==='platform'||zone==='stairs'?'Stairs or lift to the ticket hall  ·  R for street':zone==='hall paid'?'Return the ticket at the gate  ·  '+exits:exits+'  ·  R for street'
     if(zone==='platform'||zone==='stairs'){
       const sign=signHere(),end=endOf(sign)
@@ -427,7 +445,12 @@ export function createRail(g,scene,cam,{free=()=>true}={}){
     if(ride)railUpdate(dt)
     else if(visit){
       visit.follow(g.pos,dt)
-      if(visit.outside){refund();shown?.(null);visit=null;return}
+      if(visit.outside){
+        const {change}=visit
+        refund();shown?.(null);visit=null
+        if(change)changes.pin(change)
+        return
+      }
       const {station,ticket}=visit,up=visit.zone==='platform'||visit.zone==='stairs'&&visit.y>visit.plan.floor+2
       if(visit.passed>0&&ticket&&!ticket.used)g.alert(L('প্ল্যাটফর্ম ','Platform ')+(signTo(station,ticket.to)>0?L('১','1'):L('২','2'))+'  ·  '+L(ticket.to.bn,ticket.to.name))
       if(visit.passed<0&&ticket){if(ticket.used)visit.ticket=null;else refund()}
@@ -444,9 +467,9 @@ export function createRail(g,scene,cam,{free=()=>true}={}){
       }
       shown??=waitingService(scene)
       shown(visit.service?visit:null,visit.service&&endOf(visit.service.sign),g.time)
-    }else if(dt>0)stepIn()
+    }else if(dt>0){changes.update();stepIn()}
   }
-  return {options,invitations,select,prompt,interact,update,cancel,reset,near,
+  return {options,changes,invitations,select,prompt,interact,update,cancel,reset,near,
     view(){if(ride)ride.exterior=!ride.exterior},next:hopOff,
     walkable:(x,z)=>!!visit&&visit.walkable(x,z),
     get floor(){return visit?visit.height(g.pos.x,g.pos.z):undefined},

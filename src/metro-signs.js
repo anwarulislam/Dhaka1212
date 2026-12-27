@@ -11,7 +11,7 @@ export const tile={
   tower:[0,966,300,820],fares:[300,966,640,820],
   tickets:[940,966,560,130],lift:[1500,966,548,130],exitA:[940,1096,560,170],exitB:[1500,1096,548,170],
   machine:[940,1266,300,420],info:[1240,1266,420,420],mind:[1660,1266,388,420],
-  way:[940,1686,1108,100],hours:[0,1786,2048,120],plain:[0,1920,64,64],line6:[80,1906,700,142]
+  way:[940,1686,1108,100],hours:[0,1786,2048,120],plain:[0,1920,64,64],line6:[80,1906,700,142],change:[780,1906,1268,142]
 }
 const bn='"Noto Sans Bengali",sans-serif',en='"Barlow Condensed","DM Sans Variable",sans-serif'
 const green='#0d5d46',deep='#083c30',cream='#f6f3e4',gold='#f0b83c',ink='#14262a',white='#fbfbf5'
@@ -34,7 +34,8 @@ function arrow(c,x,y,s,turn,color){
   c.restore()
 }
 // A generator, because Bangla in several sizes takes a few milliseconds.
-export function* paintSigns(station,sides,scale=.75){
+// `change` are the two lines about buses, see metro-transfers.js.
+export function* paintSigns(station,sides,scale=.75,change=null){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=2048*scale
   const c=canvas.getContext('2d')
@@ -155,6 +156,10 @@ export function* paintSigns(station,sides,scale=.75){
   {
     const [x,y,w,h]=box('line6',white)
     text('মেট্রোরেল',x+26,y+h/2+4,70,green);text('MRT Line 6',x+w-20,y+h/2+4,72,ink,en,'right',700)
+  }
+  {
+    const [x,y,w,h]=box('change','#27506b')
+    if(change){text(change[0],x+28,y+48,54,white,bn,'left',800,w-56);text(change[1],x+28,y+106,46,'#ffe7ac',en,'left',700,w-56)}
   }
   return canvas
 }

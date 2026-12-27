@@ -289,7 +289,7 @@ export function createTransit(g,scene,cam){
     path:()=>job?.run&&job.stops[job.index]===g.waypoint?linePath(job.run,g.pos,g.waypoint):null,
     walkable:rail.walkable,
     // The floor under the player's feet, which rises on the stairs.
-    get platformHeight(){return rail.floor},
+    changes:rail.changes,get platformHeight(){return rail.floor},
     get onPlatform(){return !!rail.visit},get visit(){return rail.visit},get ticket(){return rail.ticket},
     // Whoever travels with stops on the way: the shuttle, the local train, the metro.
     get connection(){return link.current||rail.trip},get service(){return link.current?link.label:job?.regular?regulars.service(job):null},

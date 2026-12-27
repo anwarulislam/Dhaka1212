@@ -372,6 +372,8 @@ export function* stationHall(plan,level,lite=false){
   for(const s of [-1,1])board(b,s*2.3,F+2.42,line+.12,4,0,s*sgn>0?'south':'north')
   // Whoever leaves looks the other way: the side with positive p is on the left.
   for(const s of [-1,1])if(gates.some(g=>g.side===s))board(b,s*1.6,F+2.44,line-.12,2.7,Math.PI,s>0?'exitA':'exitB')
+  // Further on, for whoever leaves: the buses at every exit.
+  board(b,0,F+2.5,[3.4,5.2,7].map(d=>line+d).find(z=>columns.every(c=>Math.abs(c.w-z)>1.7))??line+3.4,5.6,Math.PI,'change')
   yield
   // Machines along the free side, and a counter.
   for(const s of [-1,1])for(let i=0;i<2;i++){

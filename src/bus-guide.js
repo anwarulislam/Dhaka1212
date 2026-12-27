@@ -1,12 +1,16 @@
 import {schedule} from './line-demand.js'
+import {about,exits} from './metro-transfers.js'
 // Kept in the phone so both driving and riding use the same service data.
 export function busGuide(g,api,{row,sub,note}){
   let run,from,pole,open=false
   const net=()=>g.city.busNetwork
   const km=d=>d>1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m'
+  // The metro station somebody can change to at this stop.
+  const rail=()=>pole&&g.transit?.changes?.rail(pole)
+  const change=t=>t?row('rail','মেট্রোরেল · Metro Rail','Change at '+t.station.name+' · Exit '+exits[t.letter][0]+', '+about(t.metres)+' m','↗'):''
   function render(){
     if(!run&&pole)return sub('বাস স্টপ · '+pole.stop.name)+note('Select the bus going your way.')+
-      pole.calls.map(({run,stop},i)=>row('board:'+i,run.board.bn+' · '+run.board.name,schedule(g,run.board,stop)+stop.name+' → '+run.board.to,'Board')).join('')+
+      pole.calls.map(({run,stop},i)=>row('board:'+i,run.board.bn+' · '+run.board.name,schedule(g,run.board,stop)+stop.name+' → '+run.board.to,'Board')).join('')+change(rail())+
       row('buses','City directory','See all directions and stops')
     if(!run)return sub('বাস রুট · City bus services')+note('Pick a direction and starting stop. Game times are simulated. Ride now or drive four stops.')+
       net().runs.filter(r=>r.board.direction===1).map(({board:b,stops})=>
@@ -31,6 +35,7 @@ export function busGuide(g,api,{row,sub,note}){
     if(key==='line'){run=net().find(id);return}
     if(key==='flip'){run=net().find(run.board.variant,-run.board.direction);from=null;return}
     if(key==='from'){from=run.stops[Number(id)];return}
+    if(key==='rail'){const t=rail();return t&&go({...t.gate.at(-.3,-1.5),name:t.station.name+' metro'})}
     if(key==='pinbay')return go({...from.kerb,name:run.board.name+' · '+from.name})
     const message=key==='drivebus'?g.transit.startBus(run,from):api.hire(net().passenger(run,from,run.stops[Number(id)]),'bus')
     if(!message)close()

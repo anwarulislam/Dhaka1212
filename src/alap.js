@@ -456,6 +456,6 @@ export function createAlap(g,scene){
     if(!sheet)return
     g.saveWallet();draw(!route)
   }
-  Object.assign(api,{render,back,dismiss,nameOf:known,openLane(what){page='lane';detail=what||'';draw()},atStop(p){page='ride';buses.atStop(p);draw()}})
+  Object.assign(api,{render,back,dismiss,nameOf:known,openLane(what){page='lane';detail=what||'';draw()},atStop(p){page='ride';buses.atStop(p);draw()},rides(){page='ride';detail='';route=null;buses.reset();draw()}})
   return api
 }

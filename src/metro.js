@@ -8,6 +8,7 @@ import {stationHall,stationShell} from './metro-station-art.js'
 import {island as kerbAround,solids,squares} from './metro-ground.js'
 import {stationRooms} from './transit-platform.js'
 import {paintSigns} from './metro-signs.js'
+import {boardLines,connections} from './metro-transfers.js'
 import {trains} from './metro-timetable.js'
 
 // How far anything of the railway is drawn. The haze leaves nothing beyond.
@@ -181,7 +182,8 @@ export function createMetro(scene,texture){
     yield
     const kit=yield* stationShell(h.plan,s.level,lite,free)
     const e=h.plan.hub.c,f=-h.plan.hub.s,compass=k=>{const x=e*k,z=f*k;return Math.abs(x)>Math.abs(z)?(x>0?1:3):z>0?2:0}
-    const canvas=yield* paintSigns(s,[compass(1),compass(-1)],lite?.5:quality==='High'?.75:1)
+    const canvas=yield* paintSigns(s,[compass(1),compass(-1)],lite?.5:quality==='High'?.75:1,
+      boardLines(connections(city?.busNetwork,{id:s.id,gates:h.plan.gates})))
     const map=new T.CanvasTexture(canvas)
     map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
     h.sheet=new T.MeshBasicMaterial({map,toneMapped:false})

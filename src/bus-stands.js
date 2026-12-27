@@ -86,5 +86,7 @@ export function createBusStands(g,scene,open){
     const p=nearby()
     if(p){open('phone');g.alap.atStop(p)}
   }
-  return {update,prompt,interact}
+  // The page of the phone that calls a rickshaw, a CNG or a bike to the kerb.
+  function hail(){open('phone');g.alap.rides?.()}
+  return {update,prompt,interact,hail}
 }
