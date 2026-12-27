@@ -1,6 +1,8 @@
 // Kala Bhaban with Aparajeyo Bangla, and the Central Library. Local metres,
 // fronts face +Z, see landmark-du.js.
-import {path,lawn,bench,crowd,flag,lattice,statue,stone,ivory,charcoal,bronze,steel,glass} from './landmark-du-kit.js'
+import {path,lawn,bench,crowd,flag,lattice,stone,ivory,charcoal,bronze,steel,glass} from './landmark-du-kit.js'
+import {drawSculpture} from './campus-sculptures.js'
+import {drawFoot} from './campus-sculptures-plinth.js'
 const pi=Math.PI, sides=[-1,1]
 
 export function arts(b){
@@ -56,10 +58,9 @@ export function arts(b){
   b.with(0,0,31,0,()=>{
     b.cyl(0,0,0,6.5,.28,0xb8bbb4,6.5,28,'stone')
     b.cyl(0,.28,0,5.39,.28,0xb8bbb4,5.39,28,'stone')
-    b.cyl(0,.56,0,3.78,1.27,0x817764,3.16,8,'stone')
+    drawFoot(b,'aparajeyo')
     b.block(0,0,0,9,2.4,9)
-    for(let i=-1;i<=1;i++)b.with(i*1.44,1.83,-Math.abs(i)*.41,.19*i,()=>statue(b,i===0?2.26:2.01,i+1))
-    b.sign(0,.65,3.52,2.58,.78,'অপরাজেয় বাংলা',0x313333,stone)
+    if(b.distant)drawSculpture(b,'aparajeyo',{y:1.83})
   })
   crowd(b,[[2.5,16,.9],[3.3,16.78,-2.29],[-7,39,2],[-5.96,38.7,-1.2],[9.6,23,.12],[8.6,24,.78],[-.6,0,1.64],[-17,6,2.53],[-17.5,6.9,-.75],[-28,20,1]])
 }

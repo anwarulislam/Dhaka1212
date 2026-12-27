@@ -16,6 +16,20 @@ generation. Original game dialogue, radio, music and ambience use OpenAI
 Sound. Dialogue uses synthetic performances in Bangla. The flashmob music at
 North South University is original and synthesised by a script in this project.
 
+The pictures on the metro piers, the banners and handbills are original vector
+drawings lettered in Noto Sans Bengali, DM Sans and Anton. The drawing on pier
+541 is our own reading of news reports of December 2024. No photograph and no
+existing artwork was copied.
+
+The Anti-Terrorism Raju Memorial Sculpture (Shyamal Chowdhury with Gopal Pal,
+1997), Aparajeyo Bangla (Syed Abdullah Khalid, 1979) and the two magpie-robins
+of Doyel Chattar (Azizul Jalil Pasha) appear as simplified models made for this
+game. They are not exact, and the rights in the works stay with their sculptors.
+সন্ত্রাসবিরোধী রাজু স্মারক ভাস্কর্য (১৯৯৭), ভাস্কর শ্যামল চৌধুরী, সহযোগী গোপাল পাল।
+অপরাজেয় বাংলা (১৯৭৯), ভাস্কর সৈয়দ আব্দুল্লাহ খালিদ। দোয়েল চত্বরের দুই দোয়েল,
+ভাস্কর আজিজুল জলিল পাশা। গেমে তিনটিই সরল করে বানানো, হুবহু নয়। মূল কাজের
+স্বত্ব ভাস্করদের।
+
 Custom head and hand geometry uses CC0 MakeHuman HM08 assets.
 See humans/CREDITS.txt for the asset sources and adaptations.
 

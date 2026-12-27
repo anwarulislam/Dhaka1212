@@ -164,6 +164,12 @@ The game's own shows are invented. They only borrow the evening hours.
 | [Banglapedia: Curzon Hall](https://en.banglapedia.org/index.php/Curzon_Hall) · direct | — | foundation 1904; two storeys of red brick; projecting north front; horseshoe and cusped arches; chhatris | High |
 | OpenStreetMap | 2026 | footprint 94 × 48 m, front to the north | High. Levels are mapped as 3 |
 
+### The garden as built
+
+Photographs on Wikimedia Commons were looked at and never copied into the project. Texts marked as search extracts could not be opened themselves.
+
+- Curzon Hall Panorama.jpg, Mostakdu, 16 Aug 2015 (CC BY-SA 4.0); Curzon Hall DU (2026).jpg, S.M.M.Musabbir Uddin, 30 Apr 2026 (CC BY-SA 4.0); Curzon Hall 2025.jpg, Alhim Hossain, 28 Apr 2025 (CC BY 4.0); Curzon Hall Dhaka 05.jpg, Soheli Akter, 29 Sep 2018 (CC BY-SA 4.0); Curzon Hall, University of Dhaka 2023 *.jpg, 2018 (5)/(12).jpg: open lawn with groups who sit on it, two tall palms wrapped in creepers beside the tower, round clipped bushes, low red and yellow beds, a bougainvillea, notice boards beside the door.
+
 ## Doyel Chattar
 
 | Source | Published | What it says | Confidence |
@@ -172,6 +178,17 @@ The game's own shows are invented. They only borrow the evening hours.
 | [Wikipedia: Doel Square](https://en.wikipedia.org/wiki/Doel_Square) · extract | — | a pair of magpie-robins on a pedestal, by Azizul Jalil Pasha; Uttara Bank paid for a repair | Medium |
 
 **Not found:** year, height.
+
+### The roundabout and the stalls as built
+
+Photographs on Wikimedia Commons were looked at and never copied into the project. Texts marked as search extracts could not be opened themselves.
+
+- Doyel Chattar (In DU Area).JPG, Pritam Saha, 15 Dec 2009 (CC BY-SA 4.0); Doel Square in 2022.01/03/05/06.jpg, CAPTAIN RAJU, 9 Sep 2022 (CC BY-SA 4.0); Doel chatttar 2/3.jpg, Wasiul Bahar, 18 Feb 2023 (CC BY-SA 4.0); Doel Chattar, Dhaka 2.jpg, Wasiul Bahar, 16 Dec 2022 (CC BY-SA 4.0); Doel chattar in 21 february,2023 2.jpg, Wasiul Bahar, 20 Feb 2023 (CC BY-SA 4.0); Doel Roundabout - Dhaka 2015-05-31 1968.JPG, Biswarup Ganguly, 31 May 2015 (CC BY 3.0): round basin with painted village scenes between two yellow lines, white coping, blue inside, white dish on two pillars with small spotlights, jets that rise from the rim of the dish, garden with fan palms, crotons and red lilies, brick kerb with a fence of steel tubes.
+- The real garden is closed. Ours has an open gate in the south, because quests and tours start there.
+- bdnews24 0efbb04cb4f2 (7 Sep 2024) and 40fca5a01e10 (12 Apr 2025), The Independent 12 Apr 2018, Desh Rupantor 704636, hello.bdnews24 1dx043c4jn, Ittefaq 616224 (11 Oct 2022: "footpaths from Doyel Chattar to High Court Mor", clay, crafts, and the largest display of seedlings and flowering plants), Handicrafts.JPG on Commons (stacks of cane baskets, hanging nets, framed pictures, blue plastic sheets, red clay pitchers).
+- Side: the pavement in front of the Bangladesh Shishu Academy, north of the road, opposite Curzon Hall.
+- **Interpretation:** order and number of our stalls, the wall and gate of the academy, opening hours, prices inside the printed ranges, the vendors.
+- Lamps in the evening: Dhaka University lighting store.jpg and Lighting store.jpg, MD Selim Hassan, 28 Apr 2018, about 19:00 (CC BY-SA 4.0).
 
 ## Central Shaheed Minar
 
@@ -186,6 +203,20 @@ The game's own shows are invented. They only borrow the evening hours.
 **Not yet right in the game:** the plaza of the older site is pale beige without the bands.
 
 **Surroundings in the game.** The campus ground continues round the older site: an open forecourt of earth and grass between the plaza and the bend of the road, with a brick walk and trees, a wall along the other three sides, the hospital and the nursing college as plain blocks without names. The wall follows the mapped edge of the hospital and, where that edge crosses the plot of the older site, the plot. Nothing is mapped in the forecourt, so the walk and the look and height of the wall are **invented**.
+
+### The ground as built
+
+Photographs on Wikimedia Commons were looked at and never copied into the project. Texts marked as search extracts could not be opened themselves.
+
+- DJI 0448-1.jpg, Azim Khan Ronnie, 4 Apr 2020 (CC BY-SA 4.0): the whole ground from the air. Red forecourt that narrows towards the monument, two flights of steps, white lines like rays, faded white painted rings on the floors, red disc up, yellow lines at the entrance, black board at the left of the entrance, big trees on both sides.
+- Central Shaheed Minar … 2015-05-31 2572, 2574, 2576, 2580, 2586.JPG, Biswarup Ganguly (CC BY 3.0): front, steps, plinth with pale kerb and polished red floor, every frame on a foot of its own, thin bars; no disc. 2572 is the board of the High Court order of 25 Aug 2010 (writ 1079/2010).
+- Bangladesh National Shaheed Minar (Dhaka) in 2022.01/03.jpg, CAPTAIN RAJU, 9 Sep 2022 (CC BY-SA 4.0); Shaheed Minar daylight.jpg and Shaheed minar floor art.jpg, Iamawesomedog, 6 Sep 2017 (CC BY-SA 4.0); Shaheed Minar, November 2018.jpg, Tanvir Anjum Adib (CC BY-SA 4.0); শহীদ মিনার ঢাকা বিশ্ববিদ্যালয়.jpg, Farhan Mahin, 24 Sep 2022 (CC BY-SA 4.0): people sit on the kerb of the plinth; no disc in any of them.
+- কেন্দ্রীয় শহীদ মিনারের পশ্চাৎ দৃশ্য.jpg, রামিশা তাবাস্সুম, 30 Nov 2020 (CC BY-SA 4.0): from behind, the empty steel ring with spokes that carries the disc.
+- With red disc: Shaheed Minar GMT.jpg, Gmtanim, 20 Feb 2011 (CC BY-SA 3.0, also the big painted ring in colour, flood lights); Shaheed Minar in 21 February 2013.JPG; Premises of shahid minar, dhaka in 21 february,2023.jpg, Wasiul Bahar (CC BY-SA 4.0); DJI 0448-1 (April 2020); কেন্দ্রীয় শহীদ মিনার, শাহবাগ, ঢাকা.jpg, Abudarda6361, 18 Oct 2022 (CC BY-SA 4.0, disc stands low on the floor).
+- Shaheed Minar on 21st February.jpg (CC BY-SA 3.0, no date): steps covered with marigolds, flower patterns on the terrace, letter boards "অমর ২১শে".
+- জাতীয় শহীদ মিনার প্রাঙ্গনে পরিচ্ছন্ন করতেছে.jpg, Md Joni Hossain, 6 Aug 2024 (CC BY-SA 4.0): two young women sweep the terrace with long brooms.
+- Text: barefoot queues, flowers over the whole front, midnight start, BNCC and Scouts keep order on 21 Feb 2026 (Dhaka Tribune 403851 and 403807, Prothom Alo English q4wwxndm4s, search extracts). No shoes on the main altar (court order 2010; risingbd 319261, kalbela 67637, search extracts, both pages refused to open). Alpana by students of Fine Arts in the days before 21 February (padmatribune 2026/02, gramerkagoj 303411, newsbangla24 268037, jugantor 776316, search extracts).
+- **Interpretation:** exact place of steps, bands and walls; when the disc hangs (we: February to April and December; the ring is always there); the colours of our alpana; what anybody says.
 
 ## Dhaka Gate, also called Mir Jumla's Gate
 

@@ -22,11 +22,11 @@ Other [neighbourhood schools and mosques](street-names.md) have local signs and 
 | Map destination | What to look for | Public reference |
 | --- | --- | --- |
 | Curzon Hall | Follow the palm-lined lawn to the steps, red-brick arcade and central tower. | [Northern façade](https://commons.wikimedia.org/wiki/File:Curzon_Hall_-_Northern_Facade_-_University_of_Dhaka_-_Dhaka_2015-05-31_1992.JPG) |
-| TSC | Walk under the butterfly canopy into the court. Take the stairs to the gallery or look for the cafeteria. | [Teacher-Student Center](https://commons.wikimedia.org/wiki/File:Teacher-Student_Center,_Dhaka_University_%282008%29.jpg) |
-| DU Arts Faculty | Look for Aparajeyo Bangla in front of the long teaching block. | [Arts Building](https://commons.wikimedia.org/wiki/File:Arts_Building,_DU.JPG) |
+| TSC | Walk under the butterfly canopy into the court. Take the stairs to the gallery or look for the cafeteria. In the roundabout stands the Anti-Terrorism Raju Memorial Sculpture by Shyamal Chowdhury with Gopal Pal (1997). | [Teacher-Student Center](https://commons.wikimedia.org/wiki/File:Teacher-Student_Center,_Dhaka_University_%282008%29.jpg) |
+| DU Arts Faculty | Look for Aparajeyo Bangla by Syed Abdullah Khalid (1979) in front of the long teaching block. | [Arts Building](https://commons.wikimedia.org/wiki/File:Arts_Building,_DU.JPG) |
 | DU Central Library | Step inside the reading room and walk between the bookshelves. | [Library entrance](https://commons.wikimedia.org/wiki/File:DU_Central_Library.jpg) |
-| Doyel Chattar | Find the two magpie-robins at the traffic island. | [Doel Square](https://commons.wikimedia.org/wiki/File:Doel_Square_in_2022.05.jpg) |
-| Central Shaheed Minar | Climb the stepped platform for a close view of the white pillars and red disc. | [Memorial photograph](https://commons.wikimedia.org/wiki/File:Central_Shahid_Minar_Dhaka.jpg) |
+| Doyel Chattar | Find the two magpie-robins, credited to Azizul Jalil Pasha, at the traffic island. Plants, clay, cane and toys are sold on the pavement opposite Curzon Hall. The order and hours of the stalls are ours. | [Doel Square](https://commons.wikimedia.org/wiki/File:Doel_Square_in_2022.05.jpg) |
+| Central Shaheed Minar | Climb the stepped platform for a close view of the white pillars and red disc. The painted floor is fresh for 21 February and fades by April. | [Memorial photograph](https://commons.wikimedia.org/wiki/File:Central_Shahid_Minar_Dhaka.jpg) |
 | DU Charukala | Visit the Zainul Gallery and try block printing. | [Architectural study, p. 48](https://air.iuav.it/retrieve/de164c2a-f5fe-60ee-e053-3a05fe0a7787/PhD%20Thesis%20final_Nurur%20Rahman%20Khan.pdf#page=48) |
 | Modhur Canteen | Meet students and shop at the food counter. | [Canteen photograph](https://commons.wikimedia.org/wiki/File%3AMadhur_Canteen%2C_DU.jpg) |
 | Hakim Chattar | Walk the stall-lined paths between classes. | [Public map](https://mapcarta.com/W295393211) |

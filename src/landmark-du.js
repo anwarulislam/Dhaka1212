@@ -2,20 +2,25 @@
 // face +Z. Dimensions follow the generalised OSM footprints in the city data.
 // Arcade bays, court interiors, garden paths and carvings are hand-modelled.
 import {publicSites} from './landmark-du-public.js'
-import {curzon,doyel,minar} from './landmark-du-south.js'
+import {curzon,doyel,minar,perch} from './landmark-du-south.js'
 import {arts,library} from './landmark-du-west.js'
 import {cafeteria} from './landmark-rooms.js'
 import {auditorium} from './tsc-hall.js'
+import {drawSculpture,placeSculpture} from './campus-sculptures.js'
+import {drawFoot} from './campus-sculptures-plinth.js'
 import {cornerEdge,forecourt,tip} from './du-plan.js'
-import {quad,path,lawn,bench,crowd,lattice,statue,clay,stone,ivory,charcoal,bronze,steel,glass,paving} from './landmark-du-kit.js'
+import {quad,path,lawn,bench,crowd,lattice,clay,stone,ivory,charcoal,bronze,steel,glass,paving} from './landmark-du-kit.js'
 const pi=Math.PI, sides=[-1,1]
+// Where the sculptures stand: middle of the plinth's top. Raju looks at the
+// road from Shahbag, away from the metro (read off photographs of 2022).
+const raju={u:2,v:64,y:1.86,yaw:.925},bangla={v:31,y:1.83}
 
 export const sites=[
   {id:'curzon',name:'Curzon Hall',bn:'কার্জন হল',x:194,z:3610,yaw:pi,w:108,d:96,spawn:[0,42],meet:[2.6,39],build:curzon},
-  {id:'tsc',name:'TSC',bn:'ছাত্র-শিক্ষক কেন্দ্র',x:-428,z:3112,yaw:pi+.155,w:96,d:144,spawn:[0,34],meet:[2.5,31],build:tsc},
-  {id:'arts',name:'DU Arts Faculty',bn:'কলা ভবন',x:-736,z:2903,yaw:0,w:162,d:140,spawn:[-4,57],meet:[-6.5,54],build:arts},
+  {id:'tsc',name:'TSC',bn:'ছাত্র-শিক্ষক কেন্দ্র',x:-428,z:3112,yaw:pi+.155,w:96,d:144,spawn:[0,34],meet:[2.5,31],build:tsc,prepare:(chunk,ready)=>placeSculpture(chunk,'raju',{...raju,ready})},
+  {id:'arts',name:'DU Arts Faculty',bn:'কলা ভবন',x:-736,z:2903,yaw:0,w:162,d:140,spawn:[-4,57],meet:[-6.5,54],build:arts,prepare:(chunk,ready)=>placeSculpture(chunk,'aparajeyo',{...bangla,ready})},
   {id:'library',name:'DU Central Library',bn:'ঢাকা বিশ্ববিদ্যালয় গ্রন্থাগার',x:-533,z:2915,yaw:-pi/2,w:88,d:76,spawn:[0,34],meet:[2.5,31],build:library},
-  {id:'doyel',name:'Doyel Chattar',bn:'দোয়েল চত্বর',x:30,z:3562,yaw:0,w:30,d:32,spawn:[0,12.6],meet:[2.4,10.9],build:doyel},
+  {id:'doyel',name:'Doyel Chattar',bn:'দোয়েল চত্বর',x:30,z:3562,yaw:0,w:30,d:32,spawn:[0,12.6],meet:[2.4,10.9],build:doyel,prepare:(chunk,ready)=>placeSculpture(chunk,'doyel',{...perch,ready})},
   {id:'minar',name:'Central Shaheed Minar',bn:'কেন্দ্রীয় শহীদ মিনার',x:-343,z:3619,yaw:pi,w:81,d:82,spawn:[0,22],meet:[3.1,18.5],build:minar},
   ...publicSites
 ]
@@ -55,15 +60,11 @@ function tsc(b){
   path(b,0,-53,77,4)
   path(b,-3,-30,4,44)
   // Raised Raju memorial in the roundabout to the north.
+  if(b.distant)drawSculpture(b,'raju',raju)
   b.with(2,0,64,pi,()=>{
     b.cyl(0,0,0,5.6,.2,0x6d7941,5.6,25,'grass')
-    b.cyl(0,.2,0,2.75,1.48,0x756658,2.25,16,'stone')
-    b.cyl(0,1.68,0,2.26,.18,0xb4997d,2.16,16,'stone')
+    b.with(0,0,0,raju.yaw-pi,()=>drawFoot(b,'raju'))
     b.block(0,0,0,4.6,2.7,4.6)
-    for(let i=0;i<9;i++){
-      const t=i*2*pi/9
-      b.with(1.44*Math.sin(t),1.86,1.44*Math.cos(t),t,()=>statue(b,1.46,i,true))
-    }
   })
   const w=69,span=w/14,slab=0xd2d0bf
   for(const s of sides){

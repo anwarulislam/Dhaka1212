@@ -59,7 +59,10 @@ export const goods={
   roses:['গোলাপ','Red roses',60,0,0],
   marigolds:['গাঁদা','Marigold bouquet',30,0,0],
   jasmine:['বেলি','Jasmine bouquet',45,0,0],
-  bouquet:['ফুলের তোড়া','Mixed bouquet',45,0,0]
+  bouquet:['ফুলের তোড়া','Mixed bouquet',45,0,0],
+ // From the stalls opposite Curzon Hall. New goods go last: a price depends on the place in this list.
+ claytoy:['মাটির খেলনা','Clay toy',120,0,0],
+ moneyplant:['মানিপ্ল্যান্ট','Money plant',60,0,0]
 }
 export const stalls={modhu:['tea','lunch','fuchka'],hakim:['tea','chotpoti','sherbet'],food:['jilapi','haleem','kebab','sherbet','dates','feast'],canteen:['tea','chotpoti','fuchka','lunch'],
   spices:['masala','sherbet','feast'],bindery:['memoir','design'],fabric:['indigo','red','teal'],pharmacy:['bandage','aid','salt'],dining:['biryani','borhani','kebab']}
@@ -68,7 +71,7 @@ export const books={
   kitebook:'Everyone on our roof claimed the red kite. Only my little brother knew the truth. He had written his name inside the tail, where the wind would read it.',
   busbook:'The last bus stopped outside the bakery. Nobody got on. The conductor held out a paper bag, and a boy on the pavement smiled. His father had remembered the bread.'
 }
-export const bouquets=['roses','marigolds','jasmine','bouquet']
+export const bouquets=['roses','marigolds','jasmine','bouquet','claytoy','moneyplant']
 export function benefit(key){
   if(books[key])return 'Read an excerpt or swap at a bookshop'
   if(bouquets.includes(key))return 'Gift to a friend at a campus or landmark'

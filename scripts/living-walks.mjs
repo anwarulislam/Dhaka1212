@@ -784,3 +784,25 @@ export const stars=async({check,pass,press,open,along,put,at,shut,prompt})=>{
   at(18.4);await put(...L(25,41),{seconds:4});check('Led to the gate at closing time',await pass(90,()=>!near(L(25,41))),g.pos.toArray().map(Math.round).join())
   await put(-428,3112,{seconds:4});check('Far away nobody is kept',!g.novotheatre.people?.size,''+(g.novotheatre.people?.size||0))
 }
+
+// The southern campus: Curzon Hall at the bell, the stalls and the fountain of
+// Doyel Chattar, the steps of the Shaheed Minar, and the quiet of 21 February.
+export const south=async({check,pass,press,put,at,along,prompt})=>{
+  const {stall,spot}=await import('/src/campus-south-plan.js'),part=g.campusSouth,S=()=>part.state
+  const yard=(id,seconds)=>{const t=g.landmarks.byId.get(id).target;return put(t.x,t.z,{yaw:t.yaw||0,seconds})}
+  g.settings.weather='Daylight';g.settings.festival='None';g.cash=500
+  for(let i=0;i<4;i++){at(9.8);if(!g.clock.friday&&new Date(g.clock.ordinal*864e5).getUTCDay()!==6)break}
+  await yard('curzon',14);check('Curzon Hall is awake',S().people>2,S().people+' people');await picture('curzon')
+  at(16.8);await put(92,3546,{seconds:12});check('Somebody minds the stalls',S().people>2,S().people+' people');await picture('stalls')
+  for(const [id,a,o] of [['clay',-.6,1.5],['plants',3.6,1.5]]){
+    const [x,z]=spot(stall(id),a,o);await put(x,z,{seconds:1.2});const cash=g.cash;check('For sale: '+id,/Buy/.test(prompt()),prompt())
+    press('KeyE');await pass(.8);check('paid',cash>g.cash,'৳'+(cash-g.cash));const now=g.cash;press('KeyE');await pass(.8);check('and only once',g.cash===now)
+  }
+  at(18.2);await yard('doyel',9);check('The fountain plays',!!S().fountain);await picture('doyel')
+  at(17);await yard('minar',14);check('People at the Shaheed Minar',S().people>2,S().people+' people')
+  const M=g.landmarks.byId.get('minar'),W=(u,v)=>{const p=M.world([u,v]);return [p.x,p.z]};await picture('minar')
+  const lost=await along([W(-10.3,14),W(-10.3,4),W(-10.3,-6),W(-10.3,-13.4)],{near:.5,limit:40})
+  check('Up the steps on foot',!lost&&g.pos.y>1.4,g.pos.y.toFixed(2)+' m up')
+  check('A place on the kerb',/Sit/.test(prompt()),prompt());press('KeyE');await pass(2);check('Seated',!!g.seat);await picture('kerb');press('KeyW');await pass(.5);check('Up with a step',!g.seat)
+  await put(-428,3112,{seconds:5});check('Far away nobody is kept',!S().people,''+S().people)
+}

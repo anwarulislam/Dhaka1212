@@ -1,0 +1,41 @@
+DHAKA 1212 · Auditorium of the Teacher-Student Centre (TSC), University of Dhaka
+
+hall.glb, hall-1024.webp, hall-2048.webp and the light-*.webp files are
+original work made for this game. Shapes, paint and light are produced by the
+scripts in art/du with Blender and a browser. No photograph, scan or model of
+anybody else is part of them.
+
+What the hall is based on
+The dimensions are those of the game (src/du-plan.js). The parabolic concrete
+vault, the level floor with loose seating, the front with its louvred crown,
+six round vents and two perforated brick panels, the slatted wooden chairs,
+the square terracotta tiles, the dark side walls with wide wood-framed
+windows, the pale wall with battens and the red carpet follow published
+descriptions and dated photographs, which were only looked at:
+- Adnan Zillur Morshed, The Daily Star, on the TSC by Doxiadis Associates
+- Aga Khan Documentation Center / MIT Dome, photographs of 1987
+- Notices of the University of Dhaka from 2026 and a report of 2015 in
+  The Daily Star on a theatre festival in the hall
+
+What is invented
+The ribs and marks on the inside of the vault, all stains and repairs, the
+foyer, the wings and the things in them, the wall above the stage, every
+poster, notice, sign and programme title, and the emblem on the lectern,
+which is not the emblem of the university. People and events are fictional.
+
+Lettering
+Signs and posters were set in Noto Sans Bengali and DM Sans, both under the
+SIL Open Font License 1.1 (see public/licenses). The files hold drawn
+letters, not the fonts.
+
+Three public sculptures on the campus
+raju.glb, aparajeyo.glb and doyel.glb are simplified models made for this game
+with the scripts in art/sculptures. No scan, no downloaded model and no
+photograph is part of them; dated, openly licensed photographs were only
+looked at. They do not claim to be exact, and the people are types, not
+portraits. The rights in the works stay with their sculptors:
+Anti-Terrorism Raju Memorial Sculpture (1997) by Shyamal Chowdhury with Gopal
+Pal; Aparajeyo Bangla (1973 to 1979, unveiled 16 December 1979) by Syed
+Abdullah Khalid; the two magpie-robins of Doyel Chattar by Azizul Jalil Pasha
+(named by one source only). The plaques on the bases carry our own words, not
+the real inscriptions.

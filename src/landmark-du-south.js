@@ -1,8 +1,13 @@
 // Curzon Hall, the Central Shaheed Minar and Doyel Chattar. Local metres, fronts
 // face +Z, see landmark-du.js.
 import {lectureHall} from './landmark-rooms.js'
-import {quad,path,lawn,bench,crowd,flag,brick,terracotta,clay,stone,ivory,charcoal,bronze,glass,shade} from './landmark-du-kit.js'
+import {quad,path,lawn,bench,flag,brick,terracotta,clay,stone,ivory,bronze,glass,shade} from './landmark-du-kit.js'
+import {drawSculpture} from './campus-sculptures.js'
+import {benches,doyel as robin,minar as court} from './campus-south-plan.js'
 const pi=Math.PI, sides=[-1,1]
+// Where the two birds of Doyel Chattar stand on their dish. landmark-du.js
+// hangs the finished model at the same place.
+export const perch={y:robin.dish.y+robin.dish.h,yaw:pi/2}
 
 // Short stepped galleries flanking pointed openings. Each span has an
 // actual recess with an inner return, so the shadows move across the arch.
@@ -130,7 +135,36 @@ export function curzon(b){
   }
   curzonTower(b)
   flag(b,3.6,13.2,6.65)
-  crowd(b,[[-1.6,18,1.24],[-.64,18.45,-1.82],[7,7,-1.9],[-18,6,.5],[-17.33,6.92,-2.6],[32,-13.5,-2.3],[31,-13,.6],[0,-3,1,.51]])
+  curzonGarden(b)
+}
+
+// The garden as photographs of 2018 to 2026 show it: an open lawn behind a low
+// fence of split bamboo, clipped round bushes, creepers up the two tall palms,
+// boards with notices beside the door. The students in it come from
+// campus-south.js. Where each bush stands is our choice.
+function curzonGarden(b){
+  for(const [u,v] of benches)bench(b,u,v,pi)
+  if(b.distant)return
+  for(const s of sides){
+    const bush=(x,z,w,h,col,yaw=x)=>b.foliage(s*x,h*.52,z,w,h,w,col,yaw)
+    for(const [x,z,w,h,col] of [[25.6,11.4,1.5,1.35,0x5c7a34],[31.4,11.8,1.9,1.6,0xb3a23c],[37.5,11.3,1.4,1.2,0x4f7030],[43.6,11.9,1.8,1.5,0x6f8a38],[26.8,31.5,2,1.7,0xb3a23c],[33.5,30.2,1.5,1.3,0x55752f],[40.5,31.8,1.9,1.6,0x6f8a38],[4.9,10.9,.9,.8,0xb79b2c]])bush(x,z,w,h,col)
+    // Creepers hold on to the trunks beside the tower: thick at the foot, then
+    // one side and the other, with bark in between.
+    for(let i=0;i<13;i++){const a=i*2.1+s,w=i<3?.72:.4+.22*Math.sin(i*5.3)**2;b.foliage(s*9+.2*Math.sin(a),.35+i*.47,5+.2*Math.cos(a),w,.62+.3*Math.sin(i*3.1)**2,w,i%3?0x4a6b2b:0x64853a,a)}
+    // Bougainvillea over the corner of the wing, a frangipani beside it.
+    for(const [x,y,z,w,col] of [[48.4,1.2,-12.8,2.3,0x54702f],[48.9,2.2,-13.2,2,0xc23d7c],[47.6,2.7,-12.6,1.6,0xd24f8b],[49.2,3.2,-12.4,1.4,0xb83270]])b.foliage(s*x,y,z,w,w*.8,w,col,x+y)
+    // Split bamboo: posts, two rails. The path between the lawns stays open.
+    for(let x=3.6;x<48;x+=2.22){
+      b.box(s*x,0,9.75,.06,.62,.06,0xc9a75c,'wood')
+      if(x<46)for(const y of [.26,.52])b.box(s*(x+1.11),y,9.75,2.24,.04,.03,0xd8bb74,'wood')
+    }
+    b.with(s*6.5,0,5.05,-s*.16,()=>{
+      for(const x of [-.95,.95])b.box(x,0,0,.07,2.1,.07,0x7c8583,'metal')
+      b.solid(0,.75,0,1.96,1.2,.06,0x2b4a63,'plain');b.box(0,1.95,0,2.1,.07,.16,0x7c8583,'metal')
+      for(let i=0;i<9;i++)b.box((i%5-2)*.36+.02*(i%3),i<5?1.4:.86,.04,.29,.41-.05*(i%3),.012,[0xf6f1e4,0xe8eef2,0xf3e3a8,0xffffff][i%4],'plain')
+    })
+    b.sign(s*30,5.1,-14.72,4.2,.62,s<0?'বিজ্ঞান অনুষদ':'Faculty of Science',0x1f3f78,0xf3f0e4)
+  }
 }
 
 function sideWall(b,w,n){
@@ -227,100 +261,195 @@ function curzonTower(b){
   for(const x of [-1.38,0,1.38])turret(b,x,17.98,3.53,.57)
 }
 
+// The monument of 1963, rebuilt after 1971: five frames of white marble on a
+// low plinth, the tall one in the middle bent towards the visitor. Red brick
+// floors, white lines that run out from it like rays, two flights of steps.
+// The red cloth of the disc and the painted floor come and go with the year,
+// see campus-south.js. Only the steel ring that carries it is always there.
 export function minar(b){
-  const marble=0xfff8ed,wire=0x4c4240
-  b.box(0,-.13,0,80,.151,81,0xb79a81,'tile')
-  b.stairs(0,.02,-3.95,54,1.69,7.9,0xb46846)
-  b.box(0,0,-21.95,54,1.71,28.1,0xaa5136,'brick')
-  b.floor(0,1.71,-21.95,54,28.1)
+  const marble=0xf7f1ee,shadow=0xe4dcda,wire=0x3a3335,red=0x7f4a42,step=0x642c27,pale=0xcfc5b0,earth=0x94805c
+  const {half,flights,terrace,top,plinth,frames,disc,focus,rays,wall,front}=court
+  b.box(0,-.13,0,80,.12,81,earth,'grass')
+  // Forecourt, terrace, upper floor. Each lies on the foot of the next.
+  b.box(0,-.1,(front+2)/2,71,.12,front-2,red,'brick')
+  b.box(0,-.1,37.3,30,.11,7.2,0x87564b,'brick')
+  b.box(0,0,-3.2,half*2,terrace,8.4,red,'brick')
+  b.floor(0,terrace,-3.35,half*2,7.9)
+  b.box(0,0,-22.7,half*2,top,26.6,0x7a433b,'brick')
+  b.floor(0,top,-22.7,half*2,26.6)
+  let base=0
+  for(const [foot,rise,run,n] of flights){
+    b.ramp(0,base,foot-run/2,half*2,rise,run)
+    for(let i=0;i<n;i++){
+      const y=base+(i+1)*rise/n,v=foot-(i+.5)*run/n
+      b.box(0,y-.17,v,half*2,.17,run/n+.02,step,'brick')
+      if(b.distant)continue
+      for(const a of rays)b.box(Math.tan(a)*(v-focus),y-.168,v+.006,1.15,.176,run/n+.03,pale,'stone')
+    }
+    base+=rise
+  }
+  if(!b.distant){
+    // The rays on the floors, from the kerb of the plinth to the street.
+    const ray=(a,y,from,to,w)=>{const l=(from-to)/Math.cos(a),v=(from+to)/2;b.box(Math.tan(a)*(v-focus),y-.05,v,w,.06,l,pale,'stone',a)}
+    for(const a of rays){
+      ray(a,.02,Math.abs(a)>.8?21:front-.4,2.5,.62)
+      ray(a,terrace,.45,-7.15,.62)
+      // The outermost start at the short sides of the plinth.
+      ray(a,top,-9.55,Math.max(-14.7+(Math.abs(a)>.7?-9:0),focus+(plinth.half+.1)/Math.tan(Math.abs(a))*(Math.abs(a)>.7?1:0)),.62)
+    }
+    // Lines where the queue forms, as the aerial picture shows them.
+    for(const s of sides)b.box(s*9,-.02,37.2,.16,.035,6.6,0xdba83a,'plain')
+    b.box(0,-.02,34.6,18,.035,.16,0xdba83a,'plain')
+  }
+  // Marble walls beside the steps. People lean on them and sit there.
+  const [au,av]=wall.from,[cu,cv]=wall.to,long=Math.hypot(cu-au,cv-av),yaw=Math.atan2(cu-au,cv-av)
   for(const s of sides){
-    for(let i=0;i<9;i++)b.tree(s*(29+i%3*4),-32+i*8.5,11+(i*7%5))
-    b.tree(s*11,-38,15)
-    b.tree(s*21,-37,15)
+    b.solid(s*(half+.22),0,-22.8,.44,top+.62,26.8,pale,'stone')
+    b.solid(s*(half+.22),0,-3.4,.44,terrace+.62,12,pale,'stone')
+    b.box(s*(half+.22),top+.6,-22.8,.56,.07,26.9,marble,'plain')
+    b.with(s*(au+cu)/2,0,(av+cv)/2,s*yaw,()=>{
+      b.solid(0,-.05,0,.42,.75,long,pale,'stone')
+      b.box(0,.7,0,.54,.07,long+.1,marble,'plain')
+      b.box(s*4.4,-.1,0,8.4,.15,long+1.4,earth,'grass')
+    })
+    b.box(s*34.4,-.1,-2.6,9,.146,12.6,earth,'grass')
+    b.solid(s*22.6,-.1,front+.1,14.5,.42,.34,step,'brick')
+    for(const [x,z,h] of [[31.5,-34,14],[36.5,-26,15],[31.7,-17,13],[37,-8,14],[35.8,4.5,12],[38.4,17,13],[22,37.8,11]])b.tree(s*x+(s>0?.9:0),z,h+(s>0?1.2:0))
   }
-  // The white frames spring from a brick podium. Only the central three
-  // supports lean over the plaza, with the disc standing behind the grille.
-  b.with(0,1.71,-22,0,()=>{
-    for(let i=0;i<64;i++){
-      const pt=t=>[5.1*Math.cos(t),6.66+5.1*Math.sin(t),-1.43]
-      b.tri([0,6.66,-1.43],pt(i*pi/32),pt((i+1)*pi/32),0xc32c35)
-    }
-    for(const x of [-3.22,0,3.22]){
-      b.box(x,0,0,.69,9,.78,marble)
-      for(const s of sides){
-        const dx=x+s*.345
-        quad(b,[dx,9,-.39],[dx,9,.39],[dx,13,2.77],[dx,13,1.98],marble)
-        const z=s*.39
-        quad(b,[x-.345,9,z],[x+.345,9,z],[x+.345,13,z+2.37],[x-.345,13,z+2.37],marble)
-      }
-    }
-    b.box(0,12.81,2.39,7.14,.4,.82,marble)
-    for(let i=-10;i<=10;i++){
-      const x=i*.29
-      b.cyl(x,0,0,.04,9,wire,.04,6,'metal')
-      b.beam(x,9,0,x,13,2.35,.04,wire)
-    }
-    b.block(0,0,-.5,7.16,13,2.2)
-    for(const s of sides)for(let i=0;i<2;i++){
-      const h=i?6.31:8.6
-      b.with(s*(6.53+i*3.42),0,1+i*1.27,-s*.29,()=>{
-        b.block(0,0,0,1.99,h,.61)
-        for(const j of sides)b.box(j*.79,0,0,.49,h,.63,marble)
-        b.box(0,h-.32,0,1.65,.33,.63,marble)
-        for(let k=-2;k<=2;k++)b.cyl(k*.21,0,0,.029,h-.15,wire,.029,5)
-      })
-    }
-    for(let i=0;i<8;i++){
-      const x=(i-3.5)*2.23,z=4+Math.abs(i-3.5)*.68
-      b.cyl(x,.019,z,.82,.09,0x38492b,.82,16,'grass')
-      for(let j=0;j<16;j++)b.ball(x+.66*Math.cos(j*pi/8),.088,z+.66*Math.sin(j*pi/8),.16,.125,.13,[0xed7721,0xb72b37,0xf2c74e,0xffecd7][(j+i)%4])
-    }
+  b.solid(0,0,-36.2,half*2+.9,top+.9,.4,pale,'stone')
+  for(const [x,h] of [[-20,14],[-11.5,16],[-3,17],[6,18],[14.5,16],[22.5,15]])b.tree(x,-38.7,h)
+  // Plinth: a kerb of grey marble round a polished red floor.
+  const depth=plinth.from-plinth.to,middle=(plinth.from+plinth.to)/2
+  b.box(0,top-.02,middle,plinth.half*2,plinth.y-top,depth,0xc9c0b2,'stone')
+  b.box(0,plinth.y-.06,middle,plinth.half*2-1,.065,depth-1,0x963a34,'plain')
+  b.floor(0,plinth.y,middle,plinth.half*2,depth)
+  b.with(0,plinth.y,frames.v,0,()=>monument(b,{marble,shadow,wire,...frames,disc}))
+  if(b.distant)return
+  // Flood lights that face the altar, the board with the rule of the place, the flagpole.
+  for(const s of sides)b.with(s*court.masts.u,0,court.masts.v,s*court.masts.turn,()=>{
+    b.cyl(0,0,0,.13,11.5,0x8d9391,.08,8,'metal');b.block(0,0,0,.4,3,.4)
+    for(let i=-1;i<=1;i++)for(const y of [10.9,11.5])b.box(i*.62,y,-.16,.5,.4,.22,0x33383a,'metal')
+    b.box(0,10.85,0,1.9,.07,.1,0x8d9391,'metal')
   })
-  // Alpana in the forecourt. Radial hand-painted petals.
-  for(let ring=0;ring<3;ring++)for(let i=0;i<32;i++){
-    const t=i*pi/16+ring*.11,r=2.25+ring*1.42
-    const p=(a,d)=>[Math.cos(a)*d,.031,9+Math.sin(a)*d]
-    quad(b,p(t,r-.56),p(t+.055,r),p(t,r+.56),p(t-.055,r),[0xf3d199,0x964433,0xf5e6ce][ring])
-  }
-  crowd(b,[[4,7,pi],[-7,6,2.7],[8,13,-2.88],[-4,15,2.77],[2,-14,pi,1.71],[-.46,-13,pi,1.71]])
+  b.with(-25.6,0,36.8,.32,()=>{
+    for(const s of sides)b.cyl(s*1.24,0,0,.06,3.5,0x8d9391,.06,8,'metal')
+    b.solid(0,1.05,0,2.44,2.3,.07,0x23282b,'plain')
+    b.sign(0,2.74,.045,2.3,.36,'কেন্দ্রীয় শহীদ মিনার',0x23282b,0xf4efe2)
+    b.sign(0,2.34,.045,2.3,.24,'Central Shaheed Minar',0x23282b,0xcfcabd)
+    b.sign(0,1.86,.045,2.3,.27,'মূল বেদিতে জুতা পায়ে ওঠা নিষেধ',0x23282b,0xf4efe2)
+    b.sign(0,1.5,.045,2.3,.23,'Please take off your shoes at the altar',0x23282b,0xcfcabd)
+  })
 }
 
-// Two black and white magpie robins at the island in front of Curzon Hall.
-export function doyel(b){
-  b.cyl(0,-.04,0,13,.16,0x617b37,13,42,'grass')
-  b.cyl(0,.1,0,6.87,.65,0x428ba1,6.87,40,'tile')
-  b.cyl(0,.75,0,6.93,.12,stone,6.93,40)
-  b.cyl(0,.87,0,6.5,.03,0x5c9390,6.5,40,'glass')
-  b.cyl(0,2.3,0,3.67,.66,0xe2ddc7,3.1,31,'stone')
-  b.block(0,0,0,11,4,11)
-  for(let i=0;i<24;i++){
-    const a=pi*i/12
-    b.with(6.91*Math.sin(a),.11,6.91*Math.cos(a),a,()=>{
-      b.box(0,.47,0,1.81,.11,.06,0xebc244)
-      b.ball(0,.08,.04,.4,.155,.06,0x9dcc95)
-      b.tri([-.34,.205,.06],[-.57,.39,.06],[-.58,.07,.06],ivory)
-      b.ball(.19,.213,.09,.041,.04,.04,charcoal)
+// Local to the middle of the plinth. Every upright stands on a foot of its
+// own. The bars are thin steel, with a wire across that keeps them apart.
+function monument(b,{marble,shadow,wire,bend,high,lean,disc}){
+  const w=.72,d=.8
+  for(const x of [-3.2,0,3.2]){
+    b.box(x,.3,0,w,bend-.3,d,marble,'plain')
+    const f=-d/2,g=d/2,a=x-w/2,c=x+w/2
+    quad(b,[a,bend,g],[c,bend,g],[c,high,g+lean],[a,high,g+lean],marble)
+    quad(b,[a,bend,f],[a,high,f+lean],[c,high,f+lean],[c,bend,f],shadow)
+    quad(b,[a,bend,f],[a,bend,g],[a,high,g+lean],[a,high,f+lean],shadow)
+    quad(b,[c,bend,f],[c,high,f+lean],[c,high,g+lean],[c,bend,g],marble)
+  }
+  b.box(0,high-.52,lean-.02,7.12,.54,d+.04,marble,'plain')
+  b.box(0,0,0,7.5,.32,1.24,marble,'plain')
+  b.block(0,0,0,7.5,high,1.3)
+  if(!b.distant){
+    for(const s of sides)for(let i=1;i<9;i++){
+      const x=s*(.36+i*.276)
+      b.box(x,.3,0,.034,bend-.3,.034,wire,'metal')
+      b.beam(x,bend,0,x,high-.3,lean*(1-.3/(high-bend)),.018,wire)
+    }
+    for(const y of [3.2,6.3,bend])b.box(0,y,0,6.4,.03,.03,wire,'metal')
+    // The ring behind it, with spokes like a wheel, seen in pictures from
+    // the hospital side.
+    const at=(i,r=disc.r)=>[r*Math.cos(i*pi/10),disc.y+r*Math.sin(i*pi/10),disc.v]
+    for(let i=0;i<20;i++)b.beam(...at(i),...at(i+1),.034,wire)
+    for(let i=0;i<5;i++)b.beam(...at(i*2),...at(i*2+10),.018,wire)
+    for(const s of sides)b.beam(s*2.4,0,disc.v,s*2.4,disc.y+4.2,disc.v,.05,0x8d9391)
+  }
+  for(const s of sides)for(let i=0;i<2;i++){
+    const h=i?7:9.2
+    b.with(s*(6.45+i*3.45),0,.75+i*1.35,-s*(.22+i*.1),()=>{
+      b.block(0,0,0,2.1,h,.95)
+      b.box(0,0,0,2.16,.3,1,marble,'plain')
+      for(const j of sides)b.box(j*.74,.3,0,.5,h-.3,.66,marble,'plain')
+      b.box(0,h-.46,0,1.98,.48,.67,marble,'plain')
+      if(!b.distant){
+        for(let k=-2;k<=2;k++)b.box(k*.17,.3,0,.028,h-.7,.028,wire,'metal')
+        b.box(0,h*.62,0,1,.024,.024,wire,'metal')
+      }
     })
   }
-  for(const s of sides)b.with(s*1.45,0,0,s<0?0:pi,()=>{
-    const black=0x222b2c
-    b.cyl(0,.88,0,.43,1.42,0x518481)
-    b.ball(0,2.82,0,1.09,.82,.61,ivory)
-    b.ball(0,3.6,0,1.12,.54,.61,black)
-    b.beam(.34,4,0,.84,4.86,0,.54,black)
-    b.ball(.84,4.79,0,.49,.49,.53,black)
-    b.beam(1.16,5.36,0,1.7,5.98,0,.07,black)
-    for(const k of sides)b.ball(.87,5.35,.517*k,.071,.068,.046,ivory)
-    for(const k of sides){
-      const p=(t,v)=>[-.13-t*(2.67+k*1.47)-v*.88*Math.sin(t*pi),3.84+t*3.66-v*.68*Math.sin(t*pi),k*(.43+t*1.49)]
-      for(let i=0;i<18;i++){
-        const a=i/18,c=(i+1)/18
-        quad(b,p(a,-1),p(c,-1),p(c,1),p(a,1),black)
-        if(i>5&&i<17){
-          const q=(t,v)=>{const pt=p(t,v);pt[2]+=k*.02;return pt}
-          quad(b,q(a,-.05),q(c,-.05),q(c,.32),q(a,.32),stone)
-        }
-      }
+}
+
+// Two black and white magpie robins (Azizul Jalil Pasha) on a white dish over
+// a round basin, as photographs of 2016 to 2023 show it: a wall with painted
+// village scenes, two pillars in the water, spotlights under the birds,
+// a garden and a brick kerb with a fence of steel tubes. The real garden is
+// closed. Ours has an open gate in the south. Painting, water and jets are in
+// campus-south-doyel.js.
+export function doyel(b){
+  const {basin,rim,water,dish,fence,lamps}=robin
+  b.cyl(0,-.05,0,15.4,.135,0x6d8342,15.4,48,'grass')
+  b.cyl(0,.05,0,basin,rim-.2,0x5a9db5,basin,40,'plain')
+  b.cyl(0,.05,0,basin+.06,.1,0xd9a63a,basin+.06,40,'plain')
+  b.cyl(0,water-.03,0,basin-.42,.03,0x3f8f9c,basin-.42,40,'glass')
+  // The coping is a ring, so the water lies below it.
+  const turns=b.distant?16:40,q=(r,y,i)=>[r*Math.sin(i*2*pi/turns),y,r*Math.cos(i*2*pi/turns)]
+  for(let i=0;i<turns;i++){
+    b.with(0,0,0,(i+.5)*2*pi/turns,()=>b.box(0,rim-.17,basin-.15,2*(basin+.12)*Math.tan(pi/turns)+.01,.17,.54,0xe9e4d6,'plain'))
+    if(!b.distant)quad(b,q(basin-.42,water-.2,i),q(basin-.42,rim,i),q(basin-.42,rim,i+1),q(basin-.42,water-.2,i+1),0x74b9cb)
+  }
+  for(let k=0;k<4;k++)b.with(0,0,0,k*pi/4,()=>b.block(0,0,0,basin*2+.1,2.6,basin*.83))
+  for(const s of sides)b.cyl(0,water-.2,s*1.9,.42,dish.y-water+.24,0x4f8f8c,.42,14,'plain')
+  b.cyl(0,dish.y-.14,0,dish.r-.5,.16,0xd6d0c2,dish.r-.06,40,'plain')
+  b.cyl(0,dish.y,0,dish.r,dish.h,0xf0ece1,dish.r-.12,40,'plain')
+  if(b.distant){drawSculpture(b,'doyel',perch);return}
+  for(let i=0;i<lamps;i++){
+    const a=i*2*pi/lamps
+    b.with(Math.sin(a)*(dish.r-.03),dish.y+.12,Math.cos(a)*(dish.r-.03),a,()=>b.box(0,0,0,.2,.2,.07,0x20262a,'metal'))
+  }
+  // Brick kerb and tubes, in straight pieces of a polygon.
+  const n=36,r=fence.r,piece=2*r*Math.tan(pi/n)
+  for(let i=0;i<n;i++){
+    const a=(i+.5)*2*pi/n
+    if(Math.abs(r*Math.sin(a))<fence.gate&&Math.cos(a)>0)continue
+    b.with(r*Math.sin(a),0,r*Math.cos(a),a,()=>{
+      b.solid(0,0,0,piece+.03,.42,.26,0xb9684a,'brick')
+      b.box(0,.42,0,piece+.05,.05,.34,0xc98a68,'stone')
+      for(const y of [.62,.94,1.2])b.box(0,y,0,piece+.02,.045,.045,0xa9aeae,'metal')
+      b.box(-piece/2,.42,0,.06,.86,.06,0xa9aeae,'metal')
+      b.box(0,.62,0,.035,.6,.035,0xa9aeae,'metal')
+      b.block(0,0,0,piece,1.2,.3)
+    })
+  }
+  b.box(0,-.04,10.2,3.5,.16,5.8,0xb07a5c,'brick')
+  // Fan palms, crotons, a lily in red leaves and small trees in the grass.
+  for(const [a,d,h] of [[2.2,10.3,1.1],[2.5,9.7,.6],[-2.35,10.4,.9],[-1.05,10.6,1],[1.1,10.5,.8],[1.32,10,.45]])fanPalm(b,Math.sin(a)*d,Math.cos(a)*d,h)
+  for(const [a,d,w] of [[.62,9.5,1],[-.6,9.7,.85],[1.62,9.6,.8],[-1.62,9.6,.95],[3.1,9.6,.9],[.95,11.4,.7],[-2.9,11.2,.8],[-1.95,11.3,.7]]){
+    const x=Math.sin(a)*d,z=Math.cos(a)*d
+    b.foliage(x,w*.5,z,w*.72,w*.68,w*.72,a*7%2>1?0xb79b2c:0x7f8f2f,a);b.foliage(x+.2*w,w*.85,z-.12*w,w*.46,w*.5,w*.46,0xd0a637,a+2)
+  }
+  for(const [a,d] of [[.4,11.2],[-.42,11.1],[2.85,9.1]])for(let i=0;i<9;i++){
+    const t=i*.7,x=Math.sin(a)*d,z=Math.cos(a)*d,l=.5+.12*(i%3)
+    b.tri([x-.05*Math.cos(t),.1,z+.05*Math.sin(t)],[x+.05*Math.cos(t),.1,z-.05*Math.sin(t)],[x+l*Math.sin(t),.34+.1*(i%2),z+l*Math.cos(t)],i%2?0x8c2f35:0xb04244)
+  }
+}
+
+function fanPalm(b,x,z,h){
+  b.cyl(x,0,z,.17,h,0x6f5b41,.13,7,'wood')
+  for(let j=0;j<11;j++){
+    const a=j*2.4+x,up=.1+1.1*((j*7)%11)/11,l=1.35,c=Math.cos(up),e=[x+Math.sin(a)*l*c,h+l*Math.sin(up),z+Math.cos(a)*l*c]
+    b.tri([x-.02,h,z],[x+.02,h,z],e,0x6b7d3a)
+    // A half circle of stiff blades that droop at the tips.
+    for(let i=-3;i<=3;i++){
+      const t=i*.34,r=1.35-.03*i*i,sx=Math.cos(a),sz=-Math.sin(a)
+      const tip=[e[0]+Math.sin(a)*Math.cos(t)*r*c+sx*Math.sin(t)*r,e[1]+Math.cos(t)*r*Math.sin(up)-.24,e[2]+Math.cos(a)*Math.cos(t)*r*c+sz*Math.sin(t)*r]
+      const m=[(e[0]+tip[0])/2,(e[1]+tip[1])/2+.12,(e[2]+tip[2])/2]
+      b.tri(e,[m[0]+sx*.13,m[1],m[2]+sz*.13],tip,i%2?0x4f7a34:0x5f8a3c);b.tri(e,tip,[m[0]-sx*.13,m[1],m[2]-sz*.13],i%2?0x47702f:0x568135)
     }
-  })
+  }
 }

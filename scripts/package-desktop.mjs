@@ -18,6 +18,7 @@ const {name, version} = JSON.parse(await readFile('package.json'))
 const {version: electronVersion} = JSON.parse(await readFile('node_modules/electron/package.json'))
 const files = ['index.html', 'art/dhaka.png', 'dhaka/streets.json', 'dhaka/buildings.bin',
   'dhaka/context.json', 'dhaka/NOTICE.txt', 'dhaka/nsu/campus.glb', 'dhaka/nsu/campus-sky.bin',
+  'dhaka/du/hall.glb', 'dhaka/du/raju.glb', 'dhaka/du/aparajeyo.glb', 'dhaka/du/doyel.glb', 'dhaka/du/hall-2048.webp', 'dhaka/du/NOTICE.txt',
   'dhaka/nsu/NOTICE.txt', 'dhaka/nsu/Apache-2.0.txt', 'licenses/credits.txt', 'texture/sky.hdr', 'audio/theme.mp3', ...portraitFiles]
 
 // Stage only the game runtime and compiled offline data. The project root
