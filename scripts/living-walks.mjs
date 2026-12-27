@@ -479,7 +479,7 @@ const election2=async({check,pass,press,open,walkTo,reach,put,row,shut,prompt})=
   // A cycle in which the canteen promise has won
   let m=0;while(resultOf(m).proposal!=='canteen'&&m<60)m++
   const base=g.clock.ordinal-m*8-7;let o=g.clock.ordinal
-  g.ledger.living.votes={};g.ledger.living.base=base
+  g.ledger.living.votes={};g.ledger.living.base=base;delete g.ledger.living.enacted;delete g.ledger.living.held
   when(o+1,770);const plan=planOf(E.phaseOf().n,g.ledger.living.base)
   check('The canteen promise is at work',E.effect.id==='canteen',E.effect.id+', cycle '+E.effect.n+' of '+plan.n)
   await put(...at('modhu',[0,13]),{seconds:14});g.cash=200
@@ -576,4 +576,38 @@ export const parliament=async({check,pass,press,open,walkTo,along,reach,put,at,r
   at(17.5);await put(...F(-20,404.7),{yaw,seconds:16})
   const cash=g.cash,offer=prompt();press('KeyE');check('Peanuts on the pavement',/৳/.test(offer)&&g.cash<cash,offer);await picture('evening')
   await put(...F(-6,405.3),{yaw,seconds:2});const rest=prompt();press('KeyE');check('A bench with a view',!!g.seat,rest);await pass(1.5);await picture('bench');press('KeyE');check('and up again',!g.seat)
+}
+
+// Uttara and Nikunja: over the highway and back at Rajlaxmi, a rickshaw to the
+// metro, the fish of Nikunja 1, tea and a game of carrom in Nikunja 2.
+export const uttara=async({check,pass,press,walkTo,put,at,prompt})=>{
+  const site=id=>g.landmarks.byId.get(id),W=(id,uv)=>{const p=site(id).world(uv);return [p.x,p.z]}
+  // An ordinary Monday in winter. On Wednesday the market is shut.
+  g.settings.weather='Dynamic';g.settings.festival='None'
+  for(let i=0;i<400;i++){at(23);at(1);if(g.clock.season==='Winter'&&(g.clock.ordinal+4)%7===1)break}
+  const goes=async(id,list)=>{for(const uv of list)if(!await walkTo(...W(id,uv),{near:.4,limit:45}))return uv;return null}
+  at(12);await put(...W('rajlaxmi',[12.6,16.9]),{seconds:14});await picture('rajlaxmi')
+  let miss=await goes('rajlaxmi',[[15.8,16.9],[26.9,16.9],[27.5,30]])
+  check('Up the stairs of the bridge',!miss&&g.pos.y>5,g.pos.y.toFixed(2)+' m, '+(miss||''));await picture('bridge')
+  miss=await goes('rajlaxmi',[[27.5,74.9],[28.9,75.95],[41,76]]);check('Across the highway and down in Sector 4',!miss&&g.pos.y<.5,g.pos.y.toFixed(2)+' m, '+(miss||''))
+  at(18.4);await put(...W('rajlaxmi',[25.1,4.2]),{seconds:10});g.cash=30;await picture('evening')
+  if(check('A rickshaw to the metro',await pass(25,()=>/Rickshaw/.test(prompt())),prompt())){
+    press('KeyE');await pass(2);check('Not without the fare',!g.seat&&g.cash===30)
+    g.cash=500;await pass(12,()=>/Rickshaw/.test(prompt()));press('KeyE');await pass(1);check('In the seat',!!g.seat);await picture('rickshaw')
+    await pass(25,()=>!g.seat&&!g.living.holding)
+    check('Paid once, and beside the station',g.cash===420&&/Uttara North/.test(prompt()),'৳'+g.cash+' · '+prompt());await picture('station')
+  }
+  at(16.6);await put(...W('nikunja-1',[5.4,-3.2]),{y:.34,seconds:12});await picture('lake')
+  let fed=0;for(let i=0;i<5;i++){if(await pass(6,()=>/feed|fish/i.test(prompt()))){press('KeyE');fed++}await pass(1)}
+  check('Three handfuls for the fish',fed===3,fed+' handfuls')
+  at(20.2);await put(...W('nikunja-2',[-8.5,8.6]),{seconds:12});g.cash=500;g.health=60
+  if(check('Tea at the corner',await pass(10,()=>/tea|চা/i.test(prompt())),prompt())){
+    press('KeyE');await pass(16);check('Sitting with a cup',!!g.seat&&g.cash<500,'৳'+(500-g.cash));await picture('tea');press('KeyE');await pass(.6);check('and up again',!g.seat)
+  }
+  await put(...W('nikunja-2',[-6,4.35]),{seconds:4})
+  if(check('A place at the board',await pass(10,()=>/carrom/i.test(prompt())),prompt())){
+    press('KeyE');await pass(1);check('In the game',g.living.holding);await picture('carrom')
+    for(let i=0;i<3;i++){await pass(1.1+.2*i);press('KeyE');await pass(7)}
+    await pass(3);check('Three shots, then free again',!g.living.holding&&!g.seat)
+  }
 }
