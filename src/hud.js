@@ -5,6 +5,7 @@ import {bindDirections} from './navigation-sign.js'
 import './navigation-hud.css'
 import {cityMap,cityMini} from './city-map.js'
 import {digits,banglaDistance} from './first-invitation.js'
+import {areaName} from './nikunja-names.js'
 import {characters,track} from './story.js'
 import {drawMap,drawMini} from './map.js'
 import {route,dist,district,clamp,routeMetres,distanceLabel} from './routes.js'
@@ -107,7 +108,7 @@ export function createHud(g,scene,camera,panel){
     }
     markerUpdate()
     if(miniTime<=0){(g.city?cityMini:drawMini)($('mini'),g);miniTime=.095}
-    html('district',g.landmarks?.current?.name||(g.onBoat?'Buriganga':g.city?g.city.district(g.pos):district(g.pos)))
+    html('district',g.landmarks?.current?.name||(g.onBoat?'Buriganga':g.city?areaName(g.pos.x,g.pos.z)||g.city.district(g.pos):district(g.pos)))
     const speed=Math.abs(g.speed)*3.6
     if(!flying)html('speed',g.type==='foot'?'<span>On foot</span>':'<strong>'+Math.round(speed).toString().padStart(2,'0')+'</strong><div><b style="width:'+Math.min(100,speed/1.17)+'%"></b></div>'+(g.onBoat||flying||g.type==='cycle'||g.type==='rickshaw'?'':(g.motion.gear||'R')+' &nbsp; / &nbsp; ')+g.type+' &nbsp; <span>KM/H</span>')
     if(flying)html('speed','<strong>'+Math.round(speed)+'</strong><span>KM/H · '+g.type+'</span>')
@@ -119,7 +120,7 @@ export function createHud(g,scene,camera,panel){
     let objective=g.onBoat?'Delivery gate '+g.boatState.index+' of '+g.boatState.count+'  ·  R to return':g.heist?.active?g.heist.task:b?b.task:g.race?'Checkpoint '+g.race+' of '+(track.length-1):g.waypoint?'Follow the amber route.':'Find a heist, speedboat run or night race on the map.'
     if(g.city){
       const street=g.city.nearest(g.pos.x,g.pos.z).edge
-      title=g.delivery?.name||g.waypoint?.name||(g.waypoint?g.city.district(g.waypoint):street.name||g.city.district(g.pos))
+      title=g.delivery?.name||g.waypoint?.name||(g.waypoint?areaName(g.waypoint.x,g.waypoint.z)||g.city.district(g.waypoint):street.name||areaName(g.pos.x,g.pos.z)||g.city.district(g.pos))
       objective=g.waypoint?'Follow the amber route  ·  '+g.cityLength:(foot?'WASD to walk  ·  Shift to sprint':'M for shops and fast travel')
       if(g.waypoint&&!g.delivery&&(g.nav?.next||g.nav?.blocked)){
         const mode=foot?(bn?'হেঁটে':'On foot'):(bn?'পথ':'Route')

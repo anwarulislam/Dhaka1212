@@ -1,4 +1,5 @@
 import {ink,green,red,white,brass,cream,tile,glass,steel,wood,lamp,brick,sides,paving,cafeTable,shop,portal,bench,cab,officeDesk} from './neighborhood-kit.js'
+import {familyStreet} from './uttara-houses.js'
 
 export function lake(b,a){
   paving(b,a)
@@ -142,10 +143,12 @@ function tower(b,width,levels,col,residential){
   if(residential)for(const s of sides)b.cyl(s*5,base+levels*3.15,-6,1.7,2,ink)
 }
 export function quarter(b,a){
-  const mess=a.id==='bashundhara-ra',bank=a.id==='motijheel-bank',flat=a.id==='uttara-sector'
-  const wall=bank?0x789497:mess?0xc8906c:flat?0xdbd0b4:0x92abb2
+  // Sector 7 has houses of its own; the other three stay as they are.
+  if(a.id==='uttara-sector')return familyStreet(b,a)
+  const mess=a.id==='bashundhara-ra',bank=a.id==='motijheel-bank'
+  const wall=bank?0x789497:mess?0xc8906c:0x92abb2
   paving(b,a)
-  tower(b,31,bank?18:mess?5:flat?7:12,wall,mess||flat)
+  tower(b,31,bank?18:mess?5:12,wall,mess)
   b.room(0,0,-5,30,4.41,17.8,4,.75)
   b.solid(0,0,-14,31,4.49,.32,wall)
   b.box(0,-.016,-5,31,.041,18,cream,'tile')
@@ -159,13 +162,12 @@ export function quarter(b,a){
     b.person(7*s,6,s)
     b.person(3.9*s,bank?-.56:-1.66,-s)
     if(bank)for(let j=0;j<3;j++)officeDesk(b,s*(4.4+3.72*j),-7)
-    if(flat||mess){
+    if(mess){
       b.solid(s*7.15,0,-9,.19,3.85,9,wall)
       b.box(10.43*s,.19,-10,2.72,.39,3.74,wood,'wood')
       b.solid(10.43*s,.57,-10,2.65,.28,3.68,s>0?0x578874:0x86a8ad)
       b.box(10.43*s,.86,-11.3,1.83,.21,.56,white)
-      if(mess)officeDesk(b,5*s,-11)
-      else b.solid(5*s,0,-11,2.34,2.72,1,wood,'wood')
+      officeDesk(b,5*s,-11)
       b.box(11*s,.27,0,2.84,.62,1.08,0xa56144,'plain')
       b.box(11*s,.66,-.54,2.84,.58,.19,0x8b452a)
     }else if(!bank){
@@ -175,14 +177,14 @@ export function quarter(b,a){
   }
   b.box(0,3.57,4.66,11.4,.96,1.2,ink)
   b.sign(0,3.7,5.29,11,.74,a.bn,ink,cream)
-  b.sign(0,2.22,-13.77,7.52,.97,bank?'ব্যাংকিং হল':flat?'SECTOR  07  /  ROAD  27':mess?'স্টুডেন্ট মেস  •  ৪র্থ এভিনিউ':'GULSHAN  01',ink,white)
+  b.sign(0,2.22,-13.77,7.52,.97,bank?'ব্যাংকিং হল':mess?'স্টুডেন্ট মেস  •  ৪র্থ এভিনিউ':'GULSHAN  01',ink,white)
   if(bank){
     b.solid(0,0,-2,9.3,1.03,.81,wood,'wood')
     b.person(0,-3.32,Math.PI)
     b.box(0,1.04,-2,9.44,.12,.93,cream,'tile')
     b.sign(0,.23,-1.57,3.2,.57,'INFORMATION',green,white)
   }else cafeTable(b,2,-5)
-  if(mess||!bank&&!flat){
+  if(!bank){
     for(const s of sides)b.solid(s*4.66,0,12,.47,4.43,.42,steel)
     b.box(0,4.4,12,10.08,1.26,.59,ink)
     b.sign(0,4.55,12.32,9.8,.97,mess?'বসুন্ধরা  •  আবাসিক এলাকা':'GULSHAN  1  /  VISITORS',ink,brass)
@@ -192,7 +194,7 @@ export function quarter(b,a){
   }
   if(mess)studentMess(b)
   if(a.id==='gulshan1')glassCafe(b)
-  if(!mess&&!flat)cab(b,-10.6,11,.5,0x17242b)
+  if(!mess)cab(b,-10.6,11,.5,0x17242b)
 }
 
 export function footbridge(b,a){

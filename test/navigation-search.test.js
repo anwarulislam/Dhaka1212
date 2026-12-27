@@ -71,3 +71,19 @@ test('exact names then aliases outrank prefixes, with duplicate names sorted fro
   assert.deepEqual(find('???',start),[])
   assert.deepEqual(find('ZZZ-404',start),[])
 })
+
+test('Nikunja by either spelling, Sector 7 and Rajlaxmi are found, not Kuril or Khilkhet',()=>{
+  // Without a number both halves come first, in either order.
+  for(const query of ['Nikunja','Nikunjo','নিকুঞ্জ','nikunja '])
+    assert.deepEqual(search(query,start).slice(0,2).map(r=>r.id).sort(),['visit-nikunja-1','visit-nikunja-2'],query)
+  for(const [id,queries] of Object.entries({
+    'visit-nikunja-1':['Nikunja 1','Nikunjo-1','নিকুঞ্জ ১','নিকুঞ্জ-১'],'visit-nikunja-2':['Nikunja 2','Nikunjo 2','নিকুঞ্জ ২','নিকুঞ্জ-২'],
+    'visit-uttara-sector':['Uttara Sector 7','উত্তরা সেক্টর ৭'],'visit-azampur':['Azampur','আজমপুর'],
+    'visit-rajlaxmi':['Rajlaxmi','Rajlakshmi','Raj Lakshmi','রাজলক্ষ্মী','রাজলক্ষী','Rajlaxmi Overbridge']
+  }))for(const query of queries){
+    const [hit]=search(query,start);assert.equal(hit.id,id,query);assert.doesNotMatch(hit.district,/Kuril|Khilkhet/,query)
+  }
+  for(const id of ['nikunja-1','nikunja-2'])assert.equal(destinations.get('visit-'+id).district,'Nikunja')
+  // The districts themselves are still there.
+  for(const name of ['Kuril','Khilkhet','Uttara'])assert.equal(search(name,start)[0].name,name)
+})

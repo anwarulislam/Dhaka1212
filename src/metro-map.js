@@ -3,14 +3,11 @@
 import {corridor,metroStations} from './metro-corridor.js'
 import {box} from './metro-plan.js'
 import {stationRooms} from './transit-platform.js'
-import {searchKinds} from './navigation-search-names.js'
 
 const INK='#06181c',LINE='#35c48c',PALE='#eafff4',TEXT='#b6f5d9'
 const font=size=>'700 '+size+'px "Barlow Condensed","Noto Sans Bengali",sans-serif'
 export const metroGlyph='M-7 -10H7Q9 -10 9 -7V5H-9V-7Q-9 -10 -7 -10ZM-9 -2H9M-4 6L-7 11M4 6L7 11'
 export const metroColor='#62dba9'
-// The search box names a kind of place next to each result.
-searchKinds.metro??=['Metro station','মেট্রো স্টেশন','MRT Line 6','MRT 6','মেট্রোরেল']
 
 let line
 const track=()=>{

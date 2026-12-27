@@ -4,6 +4,7 @@ import {concourses,facilityIcons} from './gateway-map.js'
 import {shuttles,stopTarget} from './gateway-network.js'
 import {drives} from './gateway-paths.js'
 import {places} from './city.js'
+import {areaLabels} from './nikunja-names.js'
 import {clamp,dist} from './routes.js'
 import {symbol} from './map.js'
 import * as footprints from './city-build-footprints.js'
@@ -316,6 +317,11 @@ function drawNames(c,city,project,scale,x,z,w,h,g,pins,district,street,size,take
     const aside=c.measureText(text).width/2+30*size
     for(const [a,b] of [[0,-24*size],[0,34*size],[aside,-8*size],[-aside,-8*size],[aside*1.5,-30*size],[-aside*1.5,-30*size]])
       if(label(text,u+a,v+b,tall,place.name===now?GOLD:major?OFFWHITE:'#c8d6cd'))break
+  }
+  // The two halves of Nikunja, by the name their people use.
+  if(scale>.093)for(const [x,z,name] of areaLabels){
+    const [u,v]=project({x,z})
+    label(district(name).toUpperCase(),u,v,25*size,'#c8d6cd')
   }
   if(scale>.16)for(const [x,z,name] of city.data.labels){
     if(places.some(a=>a.name===name))continue

@@ -175,9 +175,11 @@ function terrain(scene,city,maps){
     geo.setIndex(indices);geo.computeVertexNormals()
     return geo
   }
-  return (pos,time,rebuildNow,flying=false)=>{
+  return (pos,time,rebuildNow,flying=false,dark=0)=>{
     field.visible=!flying
     tick.value=time
+    // The sky in the water goes dark with the street.
+    water.material.envMapIntensity=1-.7*dark
     if(rebuildNow){
       field.position.set(pos.x,-.085,pos.z)
       set(water,rebuild(city.waterAt(pos.x,pos.z,415),-.029))
@@ -222,7 +224,7 @@ export function cityRoads(scene,city,[sky,...maps]){
         }
       }while(jumped||performance.now()<deadline)
     }
-    land(centre,g.time,refresh,!!g.flight?.active);metro(dt,g);cricket(dt,g)
+    land(centre,g.time,refresh,!!g.flight?.active,g.clock?.dark);metro(dt,g);cricket(dt,g)
     waterOnRoad(g)
     access.visible=g.settings.quality!=='Performance'
     asphalt(g.time,Math.max(rain,g.clock.roadFilm),g.settings.quality,g.settings.ultraPlus,rain,g.settings.road,g.pos.y)

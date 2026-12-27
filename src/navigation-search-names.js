@@ -15,7 +15,7 @@ const roads=[
   ['Kazi Nazrul Islam Avenue','কাজী নজরুল ইসলাম অ্যাভিনিউ','Kazi Nazrul Islam Ave'],
   ['Sayed Nazrul Islam Sharani','সৈয়দ নজরুল ইসলাম সরণি'],
   ['Sabrina Sobhan 4th Avenue Road','সাবরিনা সোবহান ৪র্থ অ্যাভিনিউ রোড'],
-  ['Dhaka-Mymensingh Highway','ঢাকা–ময়মনসিংহ মহাসড়ক','Dhaka Mymensigh Highway','Dhaka-Mymensigh Highway'],
+  ['Dhaka-Mymensingh Highway','ঢাকা–ময়মনসিংহ মহাসড়ক','Dhaka Mymensigh Highway','Dhaka-Mymensigh Highway','Dhaka - Mymensigh Highway'],
   ['Syed Mahbub Morshed Avenue','সৈয়দ মাহবুব মোর্শেদ অ্যাভিনিউ'],
   ['Titas Road','তিতাস রোড'],
   ['Pragati Sarani','প্রগতি সরণি','Progoti Sarani','প্রগতি সরণী'],
@@ -52,7 +52,11 @@ const roads=[
   ['Kamalapur Road','কমলাপুর রোড','Kamalapur Rd','Kamlapur Road'],
   ['KawranBazar Road','কারওয়ান বাজার রোড','Karwan Bazar Road','Kawran Bazar Road'],
   ['Polashi Road','পলাশী রোড','Palashi Road'],
-  ['Shahbag Road','শাহবাগ রোড','Shahbagh Road']
+  ['Shahbag Road','শাহবাগ রোড','Shahbagh Road'],
+  ['Lake Drive Road','লেক ড্রাইভ রোড'],
+  ['Front Road','ফ্রন্ট রোড'],
+  ['Ishakha Avenue','ঈশা খাঁ অ্যাভিনিউ','Isha Khan Avenue'],
+  ['Kobi Faruk Sharani','কবি ফারুক সরণি','Kabi Faruk Sarani']
 ]
 const lookup=new Map()
 for(const row of roads)for(const label of row)lookup.set(label.toLowerCase().normalize(),row)
@@ -82,7 +86,9 @@ const districts={
   Khilgaon:['খিলগাঁও'],Kuril:['কুড়িল'],Kamalapur:['কমলাপুর','Kamlapur'],
   Azimpur:['আজিমপুর'],Cantonment:['ক্যান্টনমেন্ট','সেনানিবাস'],
   Keraniganj:['কেরানীগঞ্জ','কেরানিগঞ্জ'],Jatrabari:['যাত্রাবাড়ী','যাত্রাবাড়ি'],
-  Pallabi:['পল্লবী'],Khilkhet:['খিলক্ষেত']
+  Pallabi:['পল্লবী'],Khilkhet:['খিলক্ষেত'],
+  // Two areas inside the districts, see nikunja-names.js.
+  Nikunja:['নিকুঞ্জ','Nikunjo'],'Nikunja 1':['নিকুঞ্জ ১','Nikunjo 1'],'Nikunja 2':['নিকুঞ্জ ২','Nikunjo 2']
 }
 export const districtAliases=name=>districts[name]||[]
 export const districtName=(name,bn)=>bn&&districtAliases(name)[0]||name
@@ -94,7 +100,8 @@ export const searchKinds={
   dining:['Restaurant','রেস্তোরাঁ','খাবার','রেস্টুরেন্ট','Cafe'],
   landmark:['Landmark','দর্শনীয় স্থান'],cycle:['Bicycle hire','সাইকেল ভাড়া'],
   flight:['Flying club','ফ্লাইং ক্লাব'],airport:['Airport','বিমানবন্দর'],
-  rail:['Railway station','রেলওয়ে স্টেশন','Train station','রেলস্টেশন']
+  rail:['Railway station','রেলওয়ে স্টেশন','Train station','রেলস্টেশন'],
+  metro:['Metro station','মেট্রো স্টেশন','MRT Line 6','MRT 6','মেট্রোরেল']
 }
 const aliases={
   nsu:['নর্থ সাউথ ইউনিভার্সিটি','এনএসইউ','North South','North South University Bashundhara'],
@@ -103,7 +110,15 @@ const aliases={
   jamuna:['JFP'],mirpur:['Mirpur Stadium'],minar:['Shaheed Minar','Shahid Minar'],
   'baitul-mukarram':['Baitul Mukarram Masjid','Baitul Mokarram'],
   'kamalapur-rail':['Kamlapur Station','Kamalapur Station'],
-  'airport-rail':['Airport Station','Biman Bandar Station']
+  'airport-rail':['Airport Station','Biman Bandar Station'],
+  ducsu:['ডাকসু','ডাকসু ভবন','Central Students’ Union'],modhu:['মধুর ক্যান্টিন','মধু','Madhur Canteen'],
+  // Uttara and Nikunja, in the spellings people really type.
+  'uttara-park':['Uttara Sector 7','Sector 7','Sector 7 Park','উত্তরা সেক্টর ৭','সেক্টর ৭','সেক্টর ৭ পার্ক','উত্তরা ৭ নম্বর সেক্টর'],
+  'uttara-sector':['Sector 7','সেক্টর ৭','Uttara 7'],
+  rajlaxmi:['Rajlaxmi','Rajlakshmi','Raj Lakshmi','Rajlokkhi','Rajluxmi','Rajlaxmi Market','রাজলক্ষ্মী','রাজলক্ষী','রাজলক্ষ্মি','রাজলক্ষ্মী মার্কেট','Rajlaxmi Overbridge','রাজলক্ষ্মী ওভারব্রিজ'],
+  azampur:['Azampur','আজমপুর','Azampur Bazar','আজমপুর বাজার','BDR Market','বিডিআর মার্কেট'],
+  'nikunja-1':['Nikunja','Nikunjo','নিকুঞ্জ','Nikunja 1','Nikunjo 1','নিকুঞ্জ ১','Nikunja Lake','নিকুঞ্জ লেক'],
+  'nikunja-2':['Nikunja','Nikunjo','নিকুঞ্জ','Nikunja 2','Nikunjo 2','নিকুঞ্জ ২']
 }
 const shopKinds={
   tea:['চা','Cha','Tea stall'],tech:['মোবাইল','Electronics'],garage:['গ্যারেজ'],

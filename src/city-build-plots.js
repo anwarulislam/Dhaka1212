@@ -101,6 +101,30 @@ function kerbBefore(a,{edge:e,side}){
   return stands(e,row).map(([t,r])=>[(at-t)*side,r]).filter(([x,r])=>Math.abs(x)<a.w/2+r)
 }
 
+// The strip between the two carriageways of a big street is no building
+// ground. True for the side of this street that faces its twin close by.
+// The map writes the same highway with and without spaces.
+const twins=new WeakMap(),plain=name=>(name||'').replace(/[^\p{L}\p{N}]/gu,'')
+function facesTwin(city,e,fx,fz,side){
+  let found=twins.get(e)
+  if(!found){
+    twins.set(e,found={})
+    const x=(e.start.x+e.end.x)/2,z=(e.start.z+e.end.z)/2,ax=e.end.x-e.start.x,az=e.end.z-e.start.z
+    const name=plain(e.name)
+    for(const o of city.nearby(x,z,e.width+26)){
+      if(o===e||plain(o.name)!==name||o.length<12||o.width<9)continue
+      const bx=o.end.x-o.start.x,bz=o.end.z-o.start.z
+      if(Math.abs(ax*bx+az*bz)<.97*Math.hypot(ax,az)*Math.hypot(bx,bz))continue
+      const along=((x-o.start.x)*bx+(z-o.start.z)*bz)/(bx*bx+bz*bz)
+      if(along<-.1||along>1.1)continue
+      const u=o.start.x+bx*along-x,v=o.start.z+bz*along-z,away=Math.hypot(u,v),strip=away-(e.width+o.width)/2
+      // Which side it lies on, for the lots that look away from the median.
+      if(strip>.5&&strip<16)found[u*fx*side+v*fz*side<0?1:-1]=true
+    }
+  }
+  return found[side]
+}
+
 export function frontages(city,ix,iz) {
   const cx=(ix+.5)*CELL,cz=(iz+.5)*CELL
   const nearby=Array.from(city.nearby(cx,cz,CELL*.71+95))
@@ -113,6 +137,7 @@ export function frontages(city,ix,iz) {
     const arterial=e.width>=11
     for(const side of [-1,1]){
       const fx=tz*side,fz=-tx*side
+      if(arterial&&e.name&&facesTwin(city,e,fx,fz,side))continue
       const jitter=random(hash(e.start.x+fx,e.start.z+fz))
       const n=Math.max(1,Math.round(length/(arterial?13+jitter()*8:8.8+jitter()*5)))
       const span=length/n

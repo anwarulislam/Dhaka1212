@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import {districtStyle} from '../src/district.js'
 import {design,shell,trim} from '../src/city-build-facades.js'
 import {CityBlock} from '../src/city-build-textures.js'
+import {CELL,frontages} from '../src/city-build-plots.js'
+import {readCity} from '../src/city.js'
+import {readFileSync} from 'node:fs'
 
 const examples=[
   ['old',848,5260,'castIron'],
@@ -39,3 +42,12 @@ for(const [district,x,z,texture] of examples){
     assert.ok([...textures].some(key=>key.startsWith(texture)))
   })
 }
+
+test('no house stands on the strip between two carriageways of one highway',()=>{
+  const city=readCity(JSON.parse(readFileSync(new URL('../public/dhaka/streets.json',import.meta.url),'utf8')))
+  // In front of Rajlaxmi in Uttara the two sides lie thirteen metres apart.
+  const lots=[]
+  for(let i=-1;i<=1;i++)for(let j=-3;j<=3;j++)lots.push(...frontages(city,i,Math.floor(-11600/CELL)+j))
+  const middle=lots.filter(l=>{const z=l.z-l.fz*l.d/2,x=l.x-l.fx*l.d/2,k=(z+11488)/-216;return k>0&&k<1&&Math.abs(x-(2+14*k-3))<6})
+  assert.ok(lots.length>120,'houses stand along it');assert.deepEqual(middle.map(l=>[l.x|0,l.z|0]),[])
+})

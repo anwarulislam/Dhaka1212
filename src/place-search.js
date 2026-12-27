@@ -1,5 +1,6 @@
 import {places,projection} from './city.js'
 import {districtAliases,searchKinds,shopAliases,siteAliases,streetAliases,streetNames} from './navigation-search-names.js'
+import {areaName} from './nikunja-names.js'
 
 // Keep destination IDs and the exact original stop (including airport spots,
 // shop doors and campus gates) shared by search, pins and the dropdown.
@@ -12,7 +13,7 @@ export function mapDestinations(city,shops,landmarks,extras=new Map()){
     const [bn,...aliases]=districtAliases(p.name)
     add(String(p.id),'district',city.spawn(p.id),p.name,bn,aliases,p.name)
   }
-  for(const s of shops)add(s.id,'shop',s.stop,s.name,s.bn,shopAliases(s),places[s.district].name)
+  for(const s of shops)add(s.id,'shop',s.stop,s.name,s.bn,shopAliases(s),areaName(s.stop.x,s.stop.z)||places[s.district].name)
   for(const s of landmarks){
     const kind=s.civic||(s.dining?'dining':s.university?'university':s.id.endsWith('-rail')?'rail':s.gateway?'airport':'landmark')
     const bn=kind==='rail'&&s.bn&&!s.bn.includes('স্টেশন')?s.bn+' রেলওয়ে স্টেশন':s.bn
@@ -52,7 +53,7 @@ function roadIndex(city){
   const roads=new Map()
   for(const edge of city.segments){
     if(!edge.name||!edge.length)continue
-    const district=city.district({x:edge.start.x+edge.dx*.5,z:edge.start.z+edge.dz*.5})
+    const x=edge.start.x+edge.dx*.5,z=edge.start.z+edge.dz*.5,district=areaName(x,z)||city.district({x,z})
     const {bn,en}=streetNames(edge.name)
     const key=(en||edge.name)+'|'+district
     if(!roads.has(key)){
