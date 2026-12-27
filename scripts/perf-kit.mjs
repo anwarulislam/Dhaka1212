@@ -74,6 +74,8 @@ function kit(){
       // The bus stop beside NSU on a wet night.
       nsu:{frames:720,setup(){world({night:true,rain:true});g.toFoot();at('nsu')},
         step(i){hold('KeyW',i%240<150);hold('ArrowLeft',i%240>150&&i%240<200);hold('ArrowRight',i%480>440)}},
+      // The first arrival at NSU, whose campus model brings shaders of its own.
+      arrive:{frames:480,setup(){world({night:true,rain:true});g.toFoot();place(0)},step(i){if(i===60)at('nsu')}},
       // Six hops across the city, two seconds at each.
       jumps:{frames:840,setup(){world();g.toFoot();place(0)},
         step(i){
