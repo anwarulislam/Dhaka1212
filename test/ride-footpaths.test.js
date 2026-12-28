@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import {readFileSync} from 'node:fs'
+import {carriageways} from '../src/dhaka-junctions.js'
 import {readCity} from '../src/city.js'
 import {pedestrianSpace} from '../src/pedestrian-space.js'
 import {supports} from '../src/metro-corridor.js'
-import {rideSurface,storyRideSurface,footpathHeight,ridingWidth} from '../src/ride-footpaths.js'
+import {median,rideSurface,storyRideSurface,footpathHeight,ridingWidth} from '../src/ride-footpaths.js'
 import {blocks,accessible} from '../src/routes.js'
 
 function street(type='bike',x=0,z=0){
@@ -181,5 +183,17 @@ test('Story paving cannot bypass closures, furniture, walkers or mission charact
     assert.equal(at(9,23.95),undefined)
     assert.equal(at(9,24.05).height,.13)
     group.pop()
+  }
+})
+
+test('a single street that is one-way on the map can be left over both kerbs',()=>{
+  const city=readCity(JSON.parse(readFileSync('public/dhaka/streets.json')))
+  city.footpaths=pedestrianSpace(city);city.kerbProps=[]
+  // The western piece of this road stands alone, the eastern one runs beside another.
+  const edge=city.nearby(-1505,119,20).find(e=>e.name==='Khamar Bari Road'),dx=edge.dx/edge.length,dz=edge.dz/edge.length,u=edge.width/2+1.2
+  assert.notEqual(carriageways(city)(edge),0)
+  for(const side of [-1,1])for(const t of [.1,.3,.5,.7,.9]){
+    const x=edge.start.x+edge.dx*t,z=edge.start.z+edge.dz*t
+    assert.equal(median(city,{edge,x,z,t},x+dz*u*side,z-dx*u*side),false,'side '+side)
   }
 })

@@ -1,4 +1,4 @@
-import {carriageways} from './dhaka-junctions.js'
+import {inferred} from './dhaka-junctions.js'
 import {accessible,closest,obstructed} from './routes.js'
 
 // Free-roam kerbs use the same dimensions as the streamed paving mesh.
@@ -29,7 +29,9 @@ function approaching(people,x,z,r,prev){
 export function median(city,hit,x,z){
   const {edge}=hit,dx=edge.dx/edge.length,dz=edge.dz/edge.length
   const side=(x-hit.x)*dz-(z-hit.z)*dx
-  if(!directions.has(city))directions.set(city,carriageways(city))
+  // Only a second carriageway makes a middle. A street that is one-way on the
+  // map alone has ordinary pavements on both sides.
+  if(!directions.has(city))directions.set(city,inferred(city))
   const dir=directions.get(city)(edge)
   if(dir)return side*dir<0
   // The traffic graph requires matching street names. Also guard narrow
