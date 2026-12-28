@@ -87,7 +87,7 @@ export function createGroups(w,{points,on,half=1.5,size=3,speed=1.12,count,look,
       for(const u of [...units])if(u.over)drop(u)
       if(!shared)flow.update(dt,w.you)
       for(const u of units){
-        u.party.update(dt,w.g.seat?null:w.you);for(const p of u.list)y(p,dt)
+        u.party.update(dt,w.g.seat?null:w.you,flow.parked);for(const p of u.list)y(p,dt)
       }
     },
     folk(role){if(role!=='group')for(const u of units)for(const p of u.list)if(p.role===role)return p;return null},

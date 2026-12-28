@@ -397,7 +397,7 @@ export function* placeSteps(g,scene,cam,def,site,{sound,voice,heard=new Map()}={
         f.flow.update(dt,you)
         for(const unit of f.units){
           const [a]=unit.list
-          if(unit.party){unit.party.update(dt,g.seat?null:you);for(const q of unit.party.list){q.m.s=q.s;q.m.o=q.o;q.m.dir=a.dir;q.m.v=a.v;q.m.wait=a.wait}}
+          if(unit.party){unit.party.update(dt,g.seat?null:you,f.flow.parked);for(const q of unit.party.list){q.m.s=q.s;q.m.o=q.o;q.m.dir=a.dir;q.m.v=a.v;q.m.wait=a.wait}}
           for(const m of unit.list)m.p.y+=((m.p.base??f.rise(m.s))-m.p.y)*min(1,dt*10)
         }
       }

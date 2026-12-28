@@ -96,7 +96,7 @@ export function createSchool(w){
       lead.goes=q.kid.goes=q.m;if(q.p)q.party=createParty(way,q.m,[{p:q.kid,ahead:-.12,right:q.dir>0?.55:-.55}])
       return
     }
-    q.party?.update(dt,g.seat?null:w.you)
+    q.party?.update(dt,g.seat?null:w.you,flow.parked)
     y(lead,dt);if(lead!==q.kid)y(q.kid,dt)
     if(q.over||q.time>14&&w.hidden(lead.x,lead.z)){flow.remove(q.m);for(const p of [q.p,q.kid])if(p)crowd.remove(p);pairs.splice(pairs.indexOf(q),1)}
   }

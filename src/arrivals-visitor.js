@@ -174,6 +174,7 @@ export function createVisitor(w){
   function finish(){
     if(mode!=='tea')return
     leave()
+    if(g.knockedOut)return
     g.health=min(100,(g.health??100)+teaHeal);g.energyUntil=max(g.energyUntil||0,g.time+teaSprint)
     if(g.ledger?.living)g.ledger.living.treats=(g.ledger.living.treats||0)+1
     g.saveWallet?.();g.alert('+'+teaHeal+' health  ·  Sprint '+teaSprint+' s')

@@ -436,3 +436,20 @@ test('the women at the vegetable van go through the gate and not through the wal
   w.run(400,()=>{for(const p of w.people)if(['help','help2'].includes(p.role)&&p.path?.length){went.add(p.role);const q=w.place.site.world([p.x,p.z]);if(height(q.x,q.z,(p.y||0)+.05,.06)===null)inside++}},{still:false})
   assert.equal(went.size,2,'they never came');assert.ok(inside<3,inside+' frames in the wall')
 })
+test('people walk round a bike that was left in a lane, and the lane does not stop',()=>{
+  for(const [plot,most] of [['shankhari',.5],['tatibazar-lane',.5],['nikunja-2',3],['nikunja-1',3],['gulshan-lane',.5]]){
+    const [free,left]=[false,true].map(bike=>{
+      const w=world(plot).run(6),{flow}=w.place.flows.filter(f=>!f.yard).sort((a,b)=>b.flow.list.length-a.flow.list.length)[0],{way}=flow,mid=way.at(way.length/2,0,{}),q=w.place.site.world([mid.x,mid.z])
+      if(bike)w.g.traffic.parked=[{pos:new T.Vector3(q.x,0,q.z),yaw:w.place.site.yaw+mid.yaw,w:.8,l:2.1}]
+      const side=new Map();let over=0,passed=0
+      w.run(150,()=>{for(const m of flow.list)if(m.role){
+        const dx=m.p.x-mid.x,dz=m.p.z-mid.z,s=sin(mid.yaw),c=cos(mid.yaw),along=-dx*s-dz*c,now=along>1.4?1:along<-1.4?-1:0
+        if(abs(dx*c-dz*s)<.3&&abs(along)<1)over+=.05
+        if(now&&side.get(m)===-now)passed++;if(now)side.set(m,now)
+      }})
+      return {passed,over}
+    })
+    assert.ok(left.over<=most,plot+': '+left.over.toFixed(1)+' s of somebody inside the bike, '+free.over.toFixed(1)+' without it')
+    assert.ok(left.passed>=free.passed*.5,plot+': '+left.passed+' got past, '+free.passed+' without it')
+  }
+})

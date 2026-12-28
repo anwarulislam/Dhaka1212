@@ -68,9 +68,9 @@ export const sector={
   street:[[-52,51.1],[26,51.15],[70,51.05]],half:.85,
   guard:home(...houses.chair),driver:home(...houses.driver),
   // Where the vegetable van stops and for how many seconds. At the houses two
-  // women come down straight through the gate and wait beside it.
+  // women come down straight through the gate, round the driver, and wait beside it.
   van:{line:[[-46,50.35],[-4,50.35],[8,50.35],...[-12,-7,-3.4,4.6,8.4,13.6,20].map(u=>home(u,19.05))],
-    stops:[{at:home(8.2,19.05),door:[home(.7,12.5),home(1.1,17.6),home(1.1,18.35)],wait:[home(6.6,18.15),home(7.9,18.2)],time:48},{at:[9.5,50.35],time:24}]}
+    stops:[{at:home(8.2,19.05),door:[home(.7,12.5),home(1.1,17.6),home(1.1,18.85),home(4.1,18.85)],wait:[home(6.6,18.15),home(7.9,18.2)],time:48},{at:[9.5,50.35],time:24}]}
 }
 
 // ---- Rajlaxmi ----------------------------------------------------------------

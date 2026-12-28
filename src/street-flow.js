@@ -299,14 +299,15 @@ export function createFlow(way,{stops=[],seed=7,look=3,polite=false}={}){
 // anything else that stands there. Tell the function now and then where they
 // are: `look([{x,z,yaw,w,l}])`, in metres of the way, the width first.
 export function createParked(flow,more){
-  const held=[],at={}
+  const held=flow.parked=[],at={}
   return cars=>{
     let n=0
     for(const {x,z,yaw,w,l} of cars){
       const q=flow.way.near(x,z),a=yaw-flow.way.at(q.s,0,at).yaw,c=abs(cos(a)),s=abs(sin(a)),wide=(w*c+l*s)/2,long=(w*s+l*c)/2
       if(q.d>flow.way.half(q.s)+wide)continue
+      // Elbows go over the handlebars and past a mirror, or a narrow lane is shut.
       const m=held[n]??=flow.add({x,z,yaw},{solid:true,parked:true,wait:Infinity,...more});n++
-      m.s=q.s;m.o=q.o;m.wide=wide;m.long=long;m.p.x=x;m.p.z=z
+      m.s=q.s;m.o=q.o;m.wide=max(.2,wide-.12);m.long=long;m.p.x=x;m.p.z=z
     }
     while(held.length>n)flow.remove(held.pop())
   }
@@ -383,7 +384,8 @@ export function walkRound(p,dt,speed,you,open=()=>true){
 // way they fall in behind each other, everybody where the first one went, and
 // close up again afterwards. Nobody of them ever walks into the player.
 //   const party=createParty(way,m,[{p,right:.6,ahead:-.1}])
-//   party.update(dt,you)        after the flow, `you` [x,z] of the player
+//   party.update(dt,you,cars)   after the flow, `you` [x,z] of the player and
+//                               `cars` what is parked on it (flow.parked)
 export function createParty(way,m,mates,{gap=.78,slim=.27}={}){
   const n=40,grid=.12,trail=new Float32Array(n),broad=m.wide,at={},list=mates.map((q,i)=>{const w=way.near(q.p.x,q.p.z);return {...q,i,s:w.s,o:w.o}})
   let file=0,gone=0,marks=0,dir=m.dir,last=m.s
@@ -397,13 +399,14 @@ export function createParty(way,m,mates,{gap=.78,slim=.27}={}){
   return {list,get file(){return file},
     // They stand here now, wherever they came from.
     lay(){for(const q of list){q.s=m.s+(q.ahead||0)*m.dir;q.o=m.o+q.right*m.dir;const w=way.at(q.s,q.o,at);q.p.x=w.x;q.p.z=w.z;q.p.yaw=m.p.yaw}},
-    update(dt,you=null){
+    update(dt,you=null,cars=null){
       if(dt<=0)return
       if(m.dir!==dir){dir=m.dir;gone=marks=0}
       gone+=min(1,abs(apart(m.s-last)));last=m.s
       while(marks*grid<=gone)trail[marks++%n]=m.o
       const w=you&&way.near(you[0],you[1]),tail=gap*list.length,ds=w?apart(w.s-m.s)*dir:Infinity
-      const tight=!!w&&w.d<way.half(w.s)+1.4&&ds<3.6&&ds>-tail-.9&&abs(w.o-m.o)<broad+1.3
+      let tight=!!w&&w.d<way.half(w.s)+1.4&&ds<3.6&&ds>-tail-.9&&abs(w.o-m.o)<broad+1.3
+      if(cars)for(const q of cars){const d=apart(q.s-m.s)*dir;if(d<3.8+q.long&&d>-tail-q.long-.3&&abs(q.o-m.o)<broad+q.wide+1.2)tight=true}
       file=clamp(file+(tight?1.6:-.8)*dt,0,1);m.wide=broad+(slim-broad)*min(1,broad>slim?file:0)
       for(const q of list){
         const back=gap*(q.i+1),room=max(.05,way.half(m.s)-.2),e=file*file*(3-2*file)
