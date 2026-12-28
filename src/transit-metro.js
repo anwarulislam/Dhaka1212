@@ -99,7 +99,9 @@ export function createRail(g,scene,cam,{free=()=>true}={}){
   function buy(from,to){
     const fare=ticketFare(from,to),back=visit?.ticket&&!visit.ticket.used?visit.ticket.fare:0
     if(g.cash+back<fare){g.alert('Single ticket costs '+pay(fare));return null}
-    g.cash+=back-fare;g.saveWallet()
+    // The wallet includes the value of an unused ticket. Save only after
+    // installing the new ticket or marking it used on the train.
+    g.cash+=back-fare
     return {from,to,fare,used:false}
   }
   function refund(){
@@ -191,6 +193,7 @@ export function createRail(g,scene,cam,{free=()=>true}={}){
     g.clearKeys();g.waypoint=g.target=null;g.pathTime=0
     ride={origin:from,to,sign,from,next:stations[from.index+sign],at:from.at,t:leaving,walk,car,ticket,
       speed:0,open:1,exterior:false,arriving:false,station:from,side:sideOf(from,sign)}
+    g.saveWallet()
     g.alert((waited||'Ticket  ·  ')+pay(ticket.fare)+'  ·  '+from.name+' → '+to.name,waited?4:2.7)
   }
   function alight(at,viaGate=false){
@@ -378,6 +381,7 @@ export function createRail(g,scene,cam,{free=()=>true}={}){
           const ticket=buy(station,to)
           if(ticket){
             visit.ticket=ticket
+            g.saveWallet()
             g.alert('Ticket  ·  '+pay(ticket.fare)+'  ·  Platform '+(signTo(station,to)>0?1:2)+' to '+to.name,3.2)
           }
         }

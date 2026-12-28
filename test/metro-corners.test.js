@@ -71,6 +71,28 @@ test('an unused ticket is still money after a break in the main menu',async t=>{
   ticket.used=true;assert.equal(purse(),1000-ticket.fare,'a ticket that has been through the gate is spent')
 })
 
+test('the autosave sees the current ticket when buying, exchanging and boarding',async t=>{
+  paper(t)
+  const g=await passenger(city,{cash:1000}),{transit}=g
+  let saved
+  g.saveWallet=()=>{saved=loadWallet(saveWallet(g)).cash}
+  stand(g,'uttara-north');transit.select('metro-platform')
+  transit.select('rail-motijheel')
+  assert.equal(saved,1000,'a new unused ticket is refundable')
+  const original=transit.ticket.fare
+  transit.select('rail-mirpur-11')
+  assert.notEqual(transit.ticket.fare,original)
+  assert.equal(saved,1000,'the previous ticket is no longer refundable')
+  const {plan,side}=transit.visit,door=plan.hub.world(side*5.6,side*(-.5*18.74+1.947))
+  g.pos.set(door.x,plan.platform,door.z)
+  assert.ok(g.pass(80,.25,()=>/^Board/.test(transit.prompt()?.[1]))<80)
+  transit.interact()
+  assert.ok(transit.riding)
+  assert.equal(saved,1000-transit.ticket.fare,'boarding spends the fare exactly once')
+  transit.cancel()
+  assert.equal(saved,1000,'cancelling before departure restores the fare')
+})
+
 test('whoever has touched an entrance walks on along the pavement',async t=>{
   paper(t)
   const g=await passenger(city),street=(x,z)=>!!city.surface(x,z,2.44);let tried=0

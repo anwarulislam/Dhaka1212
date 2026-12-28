@@ -15,6 +15,7 @@ import {createFooting} from '../src/make-room.js'
 import {lanes} from '../src/old-lane-plan.js'
 import {createOldLanes} from '../src/old-lanes.js'
 import {pack,unpack} from '../src/iftar-bag.js'
+import {readLiving} from '../src/living-state.js'
 import {pedestrianSpace} from '../src/pedestrian-space.js'
 import {rideSurface} from '../src/ride-footpaths.js'
 import {createUttaraNikunja} from '../src/uttara-nikunja.js'
@@ -139,13 +140,20 @@ test('the shop with the step in Shankhari Bazar lets go of whoever is in it',()=
 for(const [plot,re] of [['gulshan-lane',/haleem/],['banani-11',/at the caf/]])test('what is packed for iftar is eaten at iftar, once: '+plot,()=>{
   const buy=()=>{
     const w=world(plot,null,{minute:1000,ramadan:true}).run(10);assert.ok(w.find(re),'nobody sells there');w.press();const row=w.g.page.rows[0];w.g.page.act(row.id)
+    w.g.saveWallet=()=>{w.saved=JSON.stringify({cash:w.g.cash,living:w.g.ledger.living})}
     w.run(150,()=>w.g.cash===900);assert.ok(w.g.cash<900,'nothing was sold');return w
   }
   // Waited for sunset beside the stall.
   let w=buy();const cash=w.g.cash,here=w.at();assert.equal(w.g.health,20);assert.match(w.part.help||'',/packed for iftar/)
+  // Closing the game as soon as the price is deducted keeps the meal.
+  const saved=JSON.parse(w.saved),back={time:0,health:20,clock:{...w.g.clock},ledger:{living:readLiving(saved.living)}}
+  assert.equal(saved.cash,cash);assert.equal(unpack(back),false)
+  back.clock.minute=1040;assert.ok(unpack(back),'a meal paid for at the stall survives a reload');assert.equal(unpack(back),false)
   w.press();w.run(20);assert.equal(w.g.health,20,'eaten before sunset');w.part.input('KeyE');w.go(here)
   w.clock({minute:1034.5}).run(3,null,{still:false});w.go(here).run(.1);assert.ok(w.part.prompt(),'nothing to do with the food in the hand')
   w.press();w.run(30,null,{still:false});const {health}=w.g;assert.ok(health>20,'it was never eaten')
+  assert.equal(health,back.health,'one meal, whether eaten here or after a reload')
+  back.ledger.living=readLiving(JSON.parse(w.saved).living);assert.equal(unpack(back),false,'no second helping from a save')
   w.part.input('KeyE');w.run(60,null,{still:false});assert.equal(w.g.health,health,'eaten twice');assert.equal(w.g.cash,cash)
   w.clock({minute:1125,dark:1}).run(12);assert.ok(w.find(re),'no second order possible')
   // Walked off with it: still nothing before sunset, and then once.

@@ -45,3 +45,49 @@ test('a site that is finished after the player has gone stays out of sight',()=>
   w.frame();g.pos.x+=6000
   for(let i=0;i<120;i++){w.frame();assert.ok(!w.nodes(a.name).some(n=>n.visible),'frame '+i)}
 })
+
+test('a pending shell cannot replace the full campus when the visitor jumps closer',()=>{
+  const {g,nodes}=world(),a=g.landmarks.campuses.find(s=>s.remote)
+  g.landmarks.visit(a)
+  g.pos.x=a.x+a.radius+200;g.pos.z=a.z
+  resume();g.landmarks.stream(g.pos);work(0,0)
+  assert.ok(waiting())
+  Object.assign(g.pos,a.entry);g.landmarks.stream(g.pos)
+  const [full]=nodes(a.name)
+  assert.ok(full?.visible)
+  work(1000,1000)
+  assert.equal(nodes(a.name)[0]?.uuid,full.uuid)
+  assert.equal(nodes(a.name).length,1)
+})
+
+test('leaving while shaders link releases the prepared campus without adding it',async()=>{
+  const {g,nodes}=world(),a=g.landmarks.campuses.find(s=>s.remote)
+  g.landmarks.visit(a)
+  let finish,disposed=0
+  g.shadersReady=node=>{
+    node.children[0].geometry.addEventListener('dispose',()=>disposed++)
+    return new Promise(done=>finish=done)
+  }
+  g.pos.x=a.x+a.radius+70;g.pos.z=a.z
+  resume();g.landmarks.stream(g.pos);work(1000,1000)
+  assert.ok(finish)
+  g.pos.x+=900;g.landmarks.stream(g.pos)
+  finish();await new Promise(setImmediate);work(1000,1000)
+  assert.equal(nodes(a.name).length,0)
+  assert.equal(disposed,1)
+})
+
+test('campus walls still cast shadows after leaving and returning to the same square',async t=>{
+  const {createCampus}=await import('../src/campus-ground.js')
+  // One stretch of wall, outside the student routes.
+  const data={fields:[],ways:[],kerbs:[],walls:[['brick',[7200,30000,7260,30000]]],mouths:[],lamps:[],points:[],ponds:[],buildings:[],trees:[]}
+  t.mock.method(globalThis,'fetch',async()=>({ok:true,json:async()=>data}))
+  const scene=new Scene(),g={city:{footpaths:{register:()=>()=>{}}},landmarks:{},pos:{x:722,z:3000},settings:{quality:'High'}}
+  const campus=createCampus(g,scene)
+  const step=()=>{campus.update(.25);for(let i=0;i<40&&waiting();i++)work(1000,1000)}
+  const wall=()=>scene.getObjectByName('Campus 5,23')?.children.find(m=>m.userData.level==='shell')
+  step();await new Promise(setImmediate)
+  step();step();assert.ok(wall()?.castShadow)
+  g.pos.x+=2000;step();assert.ok(!wall())
+  g.pos.x-=2000;step();step();assert.ok(wall()?.castShadow)
+})

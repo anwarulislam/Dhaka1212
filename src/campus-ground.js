@@ -257,7 +257,7 @@ export function createCampus(g,scene,cam){
     const signs=yield* paintSigns(pen.signs)
     if(signs){node.add(signs);c.signs=signs}
     if(pen.blocks.length)c.release=city.footpaths.register([],pen.blocks.map(r=>r.map(([x,y])=>({x,y}))))
-    c.node=node;made++;scene.add(node)
+    c.node=node;c.cast=undefined;made++;scene.add(node)
   }
   function* fine(c){
     const pen=createPen('fine'),sphere=new T.Sphere(new T.Vector3(c.x+cell/2,6,c.z+cell/2),cell*.71+26),node=new T.Group()

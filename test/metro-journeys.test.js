@@ -260,3 +260,22 @@ test('nobody loses a job or money by brushing past an entrance',async t=>{
   assert.equal(g.walk([q.at(-.3,1.6)]),true);assert.equal(transit.visit.zone,'street hall')
   assert.equal(g.walk([q.at(-.3,-2)]),true);assert.ok(!transit.active);assert.equal(g.cash,1000)
 })
+
+test('walking through a station entrance cannot take over an active phone route or outing',async t=>{
+  paper(t)
+  for(const which of ['alap','outings']){
+    const g=await passenger(city),{transit}=g
+    const q=before(g,byId('farmgate'))
+    const route=g.waypoint=g.target={name:'Current assignment'}
+    g[which]={busy:true}
+    assert.notEqual(g.walk([q.at(-.3,1.6)]),true,which)
+    assert.ok(!transit.active)
+    assert.equal(g.waypoint,route)
+    before(g,byId('farmgate'))
+    transit.select('metro-platform')
+    assert.ok(!transit.active)
+    g[which].busy=false
+    assert.equal(g.walk([q.at(-.3,1.6)]),true)
+    assert.equal(transit.visit.zone,'street hall')
+  }
+})

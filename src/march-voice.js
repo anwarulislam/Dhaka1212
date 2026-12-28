@@ -16,7 +16,7 @@ export const loudness=(d,far)=>max(0,1-d/far)**2.3
 export function createMarchVoice(g){
   const {mixer}=g,places={call:{x:0,z:0},answer:{x:0,z:0}}
   const word={i:0,t:0,now:null,since:0,next:null},failed=new Set()
-  let graph=null,decks=null,near=0,inside=false,shown=false,frozen=false
+  let graph=null,decks=null,near=0,inside=false,shown=false,frozen=false,stamp=0
   function deck(ctx,out,horn){
     const media=new Audio();media.preload='auto';media.preservesPitch=true
     const air=ctx.createBiquadFilter(),pan=ctx.createStereoPanner(),gain=ctx.createGain()
@@ -59,16 +59,22 @@ export function createMarchVoice(g){
     get quiet(){return 1-.55*near},get hush(){return 1-.3*near},
     mix(opts,enabled){
       if(!near){if(graph)drop();return}
+      // A conversation can keep the mixer running while the march clock stops.
+      // Hold the decks without seeking or loading new clips until it resumes.
+      if(!enabled||frozen||opts.mute||!opts.voices||!opts.volume||document.hidden||performance.now()-stamp>240){
+        if(decks)for(const d of Object.values(decks))if(!d.media.paused)d.media.pause()
+        return
+      }
       build()
       if(!graph)return
-      const on=enabled&&!frozen&&!opts.mute&&!document.hidden,{now,next}=word
+      const {now,next}=word
       for(const kind of ['call','answer']){
         const d=decks[kind],mine=deckOf(now)===kind?now:null
-        put(d,places[kind],reach[kind],kind==='call'?1.15:1.3,opts,on&&!!mine)
+        put(d,places[kind],reach[kind],kind==='call'?1.15:1.3,opts,!!mine)
         if(mine)load(d,mine.line.id)
         else if(next&&deckOf(next)===kind&&next.at-word.t<=cue)load(d,next.line.id)
         const {media}=d
-        if(!on||!mine||d.clip!==mine.line.id){if(!media.paused)media.pause();continue}
+        if(!mine||d.clip!==mine.line.id){if(!media.paused)media.pause();continue}
         if(media.readyState>0){
           const {seek,rate}=correction(word.since-media.currentTime),speech=now.kind==='speech'
           if(seek&&!media.seeking&&word.since<(media.duration||Infinity)-.05)media.currentTime=word.since
@@ -77,12 +83,12 @@ export function createMarchVoice(g){
         if(media.paused&&!media.ended)media.play().catch(()=>{})
       }
       // Clapping after the speech, the murmur of people in between.
-      const d=decks.murmur,clap=now?.kind==='clap'
-      load(d,clap?'applause-small':'murmur','audio/tsc/')
+      const d=decks.murmur,clap=now?.kind==='clap',id=clap?'applause-small':'murmur'
+      if(failed.has(id)){if(!d.media.paused)d.media.pause();return}
+      load(d,id,'audio/tsc/')
       d.media.loop=!clap
-      put(d,places.answer,clap?120:reach.murmur,clap?1:now?.2:.5,opts,on)
-      if(on&&!failed.has(d.clip)){if(d.media.paused&&!(clap&&d.media.ended))d.media.play().catch(()=>{})}
-      else if(!d.media.paused)d.media.pause()
+      put(d,places.answer,clap?120:reach.murmur,clap?1:now?.2:.5,opts,true)
+      if(d.media.paused&&!(clap&&d.media.ended))d.media.play().catch(()=>{})
     }
   }
   mixer?.shows?.add(show)
@@ -103,7 +109,7 @@ export function createMarchVoice(g){
     word,places,
     // `next` is what wordAt() found, `level` how near the march is (0 to 1).
     update(next,level,{indoors=false,still=false}={}){
-      Object.assign(word,next);near=level;inside=indoors;frozen=still
+      Object.assign(word,next);near=level;inside=indoors;frozen=still;stamp=performance.now()
       subtitle()
     },
     get speaking(){return word.now},

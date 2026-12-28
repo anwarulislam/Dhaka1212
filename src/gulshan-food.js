@@ -120,17 +120,19 @@ export function createFood(w,{id,stalls,spots,routes,want,cast,name}){
     const {item}=order,{s}=l
     if(w.off(...s.counter)>5.5){if(order.time<34)return false;shut(s.short+' gave your order to somebody else  ·  Nothing paid');return true}
     if(g.cash<item.price){w.tell(s.lines.poor[0],s.vendor,13,{now:true});shut('Not enough cash  ·  '+taka(item.price));return true}
-    g.cash-=item.price;g.saveWallet?.();plate={item,s,t:0,eating:false,packed:takes(l)>=1};shut()
+    g.cash-=item.price;plate={item,s,t:0,eating:false,packed:takes(l)>=1};shut()
+    if(plate.packed)plate.bag=pack(g,item,{inHand:true})
+    else g.saveWallet?.()
     w.tell(s.lines.serve[0],s.vendor,13,{now:true});w.ring('clink',s.vendor,{reach:9,level:.35,y:1});g.alert?.('−'+taka(item.price)+'  ·  '+item.name+(plate.packed?'  ·  Packed for iftar':''),3);return true
   }
   function finish(text=''){
-    const {item}=plate;plate=null;g.eatAt=null;treat(g,{price:0,heal:item.heal,sprint:item.sprint});g.eatAt=null
+    const {item}=plate;plate.bag?.eat();plate=null;g.eatAt=null;treat(g,{price:0,heal:item.heal,sprint:item.sprint});g.eatAt=null
     g.alert?.(text+'+'+item.heal+' health  ·  Sprint '+item.sprint+' s',3)
   }
   // Gone with it: eaten on the way, or kept in the bag until sunset.
   function carry(){
     if(!plate.packed)return finish('You finish it on the way  ·  ')
-    pack(g,plate.item);plate=null;g.alert?.('Your iftar stays in the bag until sunset',3)
+    plate.bag.carry();plate=null;g.alert?.('Your iftar stays in the bag until sunset',3)
   }
   const seated=()=>seatedAt(g,id)
   const stool=()=>{let best=null,d=1.35;for(const q of places)if(q.seat&&!q.by&&!q.npc&&(!q.free||q.free(w))){const e=w.off(...q.at);if(e<d&&abs((q.y??0)-(g.pos.y||0))<.8){d=e;best=q}}return best}

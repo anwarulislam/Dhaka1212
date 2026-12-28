@@ -25,7 +25,8 @@ export function createTransit(g,scene,cam){
   const queue=riders(scene)
   let job,seq=0
   // The metro has its own module. It may only claim somebody with free hands.
-  const rail=createRail(g,scene,cam,{free:()=>!job&&canWork(g)&&!g.seat&&!link.current&&!express.active&&!g.landmarks?.remote})
+  const occupied=()=>g.outings?.busy||g.alap?.busy
+  const rail=createRail(g,scene,cam,{free:()=>!job&&canWork(g)&&!occupied()&&!g.seat&&!link.current&&!express.active&&!g.landmarks?.remote})
   // Regulars bring a passenger, a price and a destination. The vehicle, the
   // boarding, the comfort meter and the money are the same as for anyone.
   const regulars=g.regulars=createRegulars(g,scene,{
@@ -139,7 +140,7 @@ export function createTransit(g,scene,cam){
     if(link.current)return
     if(express.active){if(id==='rail-arrive')express.arrive();return}
     if(rail.active){rail.select(id);return}
-    if(!canWork(g)||(!job&&g.outings?.busy)){g.alert('Finish your current job or lose the police first.');return}
+    if(!canWork(g)||(!job&&occupied())){g.alert('Finish your current job or lose the police first.');return}
     if(job){if(id==='driver-current')marker();else negotiate(id);return}
     if(id.startsWith('fly-'))return g.flight.visit(id.slice(4))
     if(id==='cycle-dock'){

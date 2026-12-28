@@ -81,7 +81,11 @@ export function createLandmarks(g,scene){
   function find(x,z){
     if(remote)return remote.contains(x,z)?remote:undefined
     return around(x,z)?.find(a=>a.contains(x,z,.2))||around(x,z)?.find(a=>a.path(x,z))}
+  // A jump or a request for the ground can supersede an unfinished build.
+  // Only the detail level still wanted may replace the visible site.
+  const wanted=new Map()
   function load(a,distant=false){
+    wanted.set(a,distant)
     const existing=active.get(a)
     if(existing?.distant===distant)return existing
     // Half done already: only the rest is left.
@@ -94,9 +98,12 @@ export function createLandmarks(g,scene){
   // is seen like that one. A new site waits for stream() to show it, as the
   // player may have gone somewhere else meanwhile.
   function* raise(a,distant){
+    if(wanted.get(a)!==distant)return
     const chunk=yield* siteSteps(a,distant?'shell':true)
+    if(wanted.get(a)!==distant)return chunk.dispose()
     if(!distant&&a.prepare){if(a.warm)yield* a.warm();yield;a.prepare(chunk,g.shadersReady)}
     if(!distant)yield* linked(g.shadersReady,chunk.node)
+    if(wanted.get(a)!==distant)return chunk.dispose()
     const old=active.get(a)
     chunk.node.visible=!!old?.node.visible;old?.dispose()
     active.set(a,chunk);scene.add(chunk.node)
@@ -133,7 +140,7 @@ export function createLandmarks(g,scene){
     const delta=Math.hypot(p.x-lastX,p.z-lastZ)
     if(!(delta<5)||quality!==g.settings.quality){
       lastX=p.x;lastZ=p.z;quality=g.settings.quality
-      queue=[]
+      queue=[];wanted.clear()
       // Regional visits occupy one dedicated slot. Avoid iterating the whole
       // national directory or allocating a mesh for an unselected destination.
       const nearby=new Set(active.keys())
@@ -161,7 +168,10 @@ export function createLandmarks(g,scene){
       const far=distant&&!used
       // What is not here yet and not close either is built on the side. Until
       // then the place looks as it did.
-      if(d>58&&old?.distant!==far&&underway()){ahead(keyOf(a,far),()=>raise(a,far),d<150);side++;continue}
+      if(d>58&&old?.distant!==far&&underway()){
+        wanted.set(a,far)
+        ahead(keyOf(a,far),()=>raise(a,far),d<150);side++;continue
+      }
       queue.splice(i,1)
       const chunk=load(a,far)
       chunk.node.visible=true
