@@ -306,7 +306,7 @@ export function createFlashmob(g,scene,cam){
     // Give each body its own frame, so nobody notices them being made.
     if((wait-=dt)<=0&&!cut&&dt>0){wait=.09;build()}
     const slot=slotAt(g.clock)
-    if(state==='idle'&&!cut&&slot&&seen!==g.clock.ordinal+':'+slot&&d>27&&fans.ready){dress();state='waiting'}
+    if(state==='idle'&&!cut&&slot&&seen!==g.clock.ordinal+':'+slot&&d>27&&fans?.ready){dress();state='waiting'}
     if(state==='waiting'){
       if(!slot)state='after',since=20
       else if(d<13.5&&g.type==='foot'&&!g.heat&&!g.outings?.busy)begin()

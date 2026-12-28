@@ -237,3 +237,12 @@ test('a scheduled show waits for the player and is cleared away behind them',()=
   g.flashmob.reset()
   assert.equal(scene.getObjectByName('NSU flashmob'),undefined)
 })
+
+test('coming back to the campus while a show is due finds an audience that is still being made',()=>{
+  const {g,stand,run}=game()
+  g.clock.hour=16;g.clock.minute=50
+  stand(0,60);run(.03);stand(0,400);run(.03)
+  stand(0,60);run(1/60,1/60)
+  assert.equal(g.flashmob.state,'idle')
+  run(6);assert.equal(g.flashmob.state,'waiting')
+})
