@@ -6,6 +6,7 @@
 // on and that bags keep a place in it was in The Daily Star of 12 May 2016.
 // The weeks of the exams, the hours of the stalls and of the classes are our
 // reading of ordinary days. Sources: tmp/living-dhaka/notes/campus-west.md
+import {examWeeks,publicHoliday} from './dhaka-calendar.js'
 import {round} from './campus-south-walks.js'
 import {pick} from './campus-south-day.js'
 import {arts,artsFloor,charukala,charukalaFloor,drawing,hakim,library,onRing,ringOf} from './campus-west-plan.js'
@@ -17,11 +18,11 @@ const DAY=86400000,within=(m,[a,b])=>a<b?m>=a&&m<b:m>=a||m<b
 
 export function dayOf(clock){
   const d=new Date(clock.ordinal*DAY),m=d.getUTCMonth()+1,n=d.getUTCDate(),w=d.getUTCDay(),at=m*100+n
-  const holiday=at===221||at===326||at===414||at===1216||!!clock.eid||!!clock.boishakh
+  const holiday=!!clock.eid||publicHoliday(clock)
   // The first of Boishakh is 14 April. Masks and birds begin three weeks before.
   const until=Math.round((Date.UTC(d.getUTCFullYear(),3,14)-clock.ordinal*DAY)/DAY)
   return {month:m,date:n,at,friday:w===5,holiday,classes:!holiday&&w!==5&&w!==6,
-    exams:!holiday&&(at>=520&&at<=615||at>=1120&&at<=1215),
+    exams:!holiday&&examWeeks(clock.ordinal),
     masks:until>=1&&until<=22?.15+.85*(22-until)/21:until===0||clock.boishakh?1:0,feast:until===0||!!clock.boishakh,ordinal:clock.ordinal}
 }
 export const hours={library:[480,1320],line:[405,535],counter:[450,1320],books:[600,1230],carrom:[900,1290],print:[600,1020],clay:[660,1050],guard:[1350,330],sweep:[330,450]}

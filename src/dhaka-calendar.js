@@ -1,5 +1,11 @@
 // Approximate rain-day frequency for gameplay based on Dhaka climate normals
 // https://worldweather.wmo.int/en/city.html?cityId=1163 . One game day = 48 min.
+// Days on which offices, schools and the university stay shut besides Eid:
+// 21 February, 26 March, the first of Boishakh and 16 December.
+export const monthDay=ordinal=>{const d=new Date((ordinal||0)*864e5);return (d.getUTCMonth()+1)*100+d.getUTCDate()}
+export const publicHoliday=clock=>!!clock.boishakh||[221,326,414,1216].includes(monthDay(clock.ordinal))
+// The weeks in which the university of the game sits its examinations. Ours.
+export const examWeeks=ordinal=>{const at=monthDay(ordinal);return at>=520&&at<=615||at>=1120&&at<=1215}
 export const weatherOptions=['Dynamic','Sunset','Monsoon','Night','Daylight','After rain']
 const wetDays=[1,3,4,8,15,18,21,20,16,8,1,1]
 const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']

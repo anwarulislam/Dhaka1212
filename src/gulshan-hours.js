@@ -15,7 +15,7 @@ const {floor,max,round}=Math
 export {dayOf}
 // Minutes that go on after midnight, for an evening that ends at three.
 const late=(m,turn=600)=>m<turn?m+1440:m
-const working=(clock,today)=>today.friday||today.eid?0:today.saturday?.3:today.hartal?.4:1
+const working=(clock,today)=>today.friday||today.eid||today.holiday?0:today.saturday?.3:today.hartal?.4:1
 
 // ---- Gulshan 2 ---------------------------------------------------------------
 export const officeHours={arrive:[510,600],leave:[1050,1140],rice:[735,930],food:[1200,1530]}

@@ -101,6 +101,11 @@ test('it takes place on two days of eight and gives way to what else fills the s
   const fair=Date.UTC(2027,1,1)/86400000
   assert.equal(calledOff({ordinal:fair}),'fair')
   assert.equal(calledOff({ordinal:fair+1}),null)
+  // No march on a national day, and only the first of two while exams are on.
+  for(const [m,d] of [[1,21],[2,26],[11,16]])assert.equal(calledOff({ordinal:Date.UTC(2027,m,d)/86400000,ramadan:true},1),'holiday')
+  const exams=Date.UTC(2027,5,1)/86400000
+  assert.deepEqual(days.map(d=>calledOff({ordinal:exams},d)),[null,'exams'])
+  assert.equal(calledOff({ordinal:Date.UTC(2027,5,16)/86400000},days[1]),null)
   assert.equal(marchOn(day(1000),undefined).phase,marchOn(day(1000),{}).phase,'a save without campus life')
 })
 

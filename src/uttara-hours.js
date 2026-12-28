@@ -10,6 +10,7 @@
 // an afternoon; Nikunja 1 lets no hawker in; Uttara walks at six and at dusk.
 // Made up: that the free half of Thursday is the morning, that pavement
 // hawkers stay on Wednesdays, the laughter club, and every other hour here.
+import {publicHoliday} from './dhaka-calendar.js'
 const {floor,max,min,round}=Math
 
 export const within=(m,a,b)=>a<=b?m>=a&&m<b:m>=a||m<b
@@ -31,7 +32,7 @@ export function dayOf(clock){
   return {
     weekday:w,wednesday:w===3,thursday:w===4,friday,saturday:w===6,
     eid:!!(clock.eid||clock.adha),ramadan:!!clock.ramadan,hartal:!!clock.hartal,
-    school:!friday&&w!==6&&!clock.eid&&!clock.adha&&!clock.hartal,
+    holiday:publicHoliday(clock),school:!friday&&w!==6&&!publicHoliday(clock)&&!clock.eid&&!clock.adha&&!clock.hartal,
     winter,season,sunset,sunrise:1440-sunset,
     // Shawls and woollen caps: December and January, mornings and evenings.
     cold:winter&&(m<615||m>1080)||late&&(m<500||m>1260),

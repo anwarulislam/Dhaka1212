@@ -8,15 +8,15 @@ Working log for the full A–E programme in [dhaka-neighbourhood-plan.md](dhaka-
 
 ## Status
 
-| Phase | State on 28 December 2026, 02:35 | Local commits |
+| Phase | State on 28 December 2026, 04:50 | Local commits |
 | --- | --- | --- |
 | A · Drawing, overlays, inventory, baseline | Done. Baseline, sources, overlay compiler, one dimensioned sheet of TSC and the metro line (`scripts/draw-du-sheet.mjs`), campus overlay with ground, lanes, walls and 475 buildings, inventory in `docs/du-campus-inventory.md`, Suhrawardy Udyan beside it | `d8f4529`, `0ee8111`, `21c4a24` |
-| B · TSC auditorium, programme, stall | Working: calendar, seats, audience, board, microphone, fuchka queue, tea circle, saved cursor, lawn, usher, eight programmes. The finished hall model from Blender stands with its new light. The voices worker is speaking its last lines, then model, wiring and sound are committed together | `60e35d6`, `0c9b057`, `7533ad5`, `e8b1e3d`, `bd806c7`, `ba5a1d2`, `f276354` |
+| B · TSC auditorium, programme, stall | Done: hall model from Blender, calendar, seats, audience, board, microphone, eight programmes, all 754 lines spoken (placeholder voices), saved cursor, fuchka queue, tea circle, lawn, usher | `60e35d6`, `0c9b057`, `7533ad5`, `e8b1e3d`, `bd806c7`, `ba5a1d2`, `f276354`, `e1dcaed` |
 | C1 · Basic march with moving lane reservations | Done: 36 people, traffic waits, yields and recovers | `0ee8111`, `e54746f` |
 | C2 · Campus clusters, DUCSU, election, full march | March, DUCSU Bhaban, Modhur Canteen and election done. Campus ground, lanes and students done. Raju, Aparajeyo Bangla and the birds of Doyel Chattar are modelled. Curzon Hall, Doyel Chattar and Shaheed Minar live by the hour. Kala Bhaban, Library, Charukala and Hakim Chattar live by the hour, with lessons, books and tea | `b2c371a`, `e54746f`, `54df658`, `3b1e4c1`, `9086cd7`, `21c4a24`, `1fd9b86` |
 | D1 · 16 metro stations, Bijoy Sarani, pier art | Done, with changes between metro and buses at every station. All nine findings of the independent reader corrected. Planetarium with a real evening sky and Military Museum beside the crossing | `0ee8111`, `a20c65c`, `175a43d`, `4285d4b`, `cf4c96a`, `04214e3` |
 | D2 · Parliament precinct, July museum | Done | `e566108`, `fd3ca29` |
-| E · Old Dhaka, Gulshan, Banani, Uttara, Nikunja, airport | Houses, kerbs, street furniture and sound per district, Uttara, Nikunja 1 and 2, airport arrivals, Gulshan with Banani, and the lanes of Tatibazar, Chawk and Shankhari Bazar done | `87b89af`, `02fa422`, `4d1301d`, `6f840ef`, `b6326fc`, `5b83b52` |
+| E · Old Dhaka, Gulshan, Banani, Uttara, Nikunja, airport | Houses, kerbs, street furniture and sound per district, Uttara, Nikunja 1 and 2, airport arrivals, Gulshan with Banani, and the lanes of Tatibazar, Chawk and Shankhari Bazar done. House backs, avenue medians and park trees added after the second review. Spoken lines for these places are being made | `87b89af`, `02fa422`, `4d1301d`, `6f840ef`, `b6326fc`, `5b83b52`, `832257a`, `0c05602`, `f5050f7`, `47b4387` |
 
 ### Who owns what while the workers run
 
@@ -25,16 +25,14 @@ One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, lan
 | Worker | Files |
 | --- | --- |
 | metro, roads, kits, election, hall-art, uttara-nikunja, campus, campus-west, civic, arrivals, sculptures, gulshan-banani, bijoy-landmarks, campus-south, old-lanes | Finished, their files belong to the integration owner now |
-| voices | `tsc-programmes.js`, `tsc-lines.js`, `public/audio/tsc`, `public/audio/march`, `public/audio/election`, `art/voices`, `scripts/voices` |
-| airport corrections | `airport-arrivals.js`, `arrivals-*.js`, `gateway-paths.js` and their tests |
-| district corrections | `gulshan*.js`, `banani*.js`, `uttara*.js`, `nikunja*.js`, `old-lane*.js`, `street-crowd.js`, `street-flow.js`, `make-room.js`, `ride-footpaths.js` and their tests |
+| voices | `public/audio/{arrivals,campus-west,campus-south,gulshan-banani,uttara-nikunja,old-lanes,bijoy,civic}`, `art/voices`, `scripts/voices`, `living-voice.js`, `test/line-voices.test.js`, `docs/living-dhaka/voices.md` |
+| airport, district, civic and fabric corrections | Finished, committed, owner is the integration owner again |
 
 ### Next actions
 
-1. Second independent review. Airport (11 findings) and districts (11) are with the two correcting workers, facts and Bangla (6) are corrected in `5d4fb17` except two signs that go with the districts and the usher that goes with the auditorium. Running cost is being read. Then: civic places, and the look of everything after the final pictures.
-2. When the voices end: two sentences of the truth review and one of the library hours spoken again, build, then one commit with the TSC wiring, the hall model and the corrections of the hall review.
-3. Recorded lines exist for auditorium, march and election. The districts, the airport, the museum and the rest of the campus have captions only.
-4. Final walkthroughs (`scripts/living-walk.mjs all`), the pictures after, speed comparisons on High and Performance, a soak run, ten minutes on the phone, a production build and the report.
+1. The voices worker finishes the 800 lines of districts, airport, campus and civic places (old lanes and Uttara/Nikunja done at 04:30). Then: tests, one commit, `dispose()` of `src/living-voice.js` disconnects its graph and removes `src` (Safari).
+2. Speed: starting commit against the current state on High and Performance, soak run, ten minutes on the phone when nobody uses it.
+3. The 57 pictures after once more, all walks once more, production build, report.
 
 ## Where things are
 
@@ -48,6 +46,14 @@ One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, lan
 
 | Check | Result |
 | --- | --- |
+| Clean copy of `47b4387` | 1,500 tests, all pass |
+| Shaders used for the first time without preparation, dearest frame (`ee041c8`) | Crowd, shutters, car glass, rickshaw and listeners took 20 to 43 ms each, all are linked in the background now. The dearest frame that links anything is 24 ms, in the first five frames of the game |
+| Second independent review, six readers (airport, districts, facts and Bangla, look, civic places, running cost) | All findings corrected: `5d4fb17`, `64fc9c3`, `46c2f52`, `ffcbd47`, `53e5e9e`, `832257a`, `0c05602`, `f5050f7`, `47b4387` |
+| Dearest frame on the first approach, Node bench on High, before and after `47b4387` | Gulshan lane 85 to 20 ms, Banani 11 73 to 19, Tatibazar 42 to 23, Chawk 47 to 20, Terminal 3 73 to 36 (starting build 63), Rajlaxmi 38 to 22, TSC 49 to 30 (starting build 39), Kala Bhaban 43 to 18 (starting build 67) |
+| First frame after fast travel in the browser, High | 37 to 168 ms, once per game, mostly shaders. Starting build 25 to 157 ms. What is further than 58 m is complete 40 to 60 frames later |
+| Walks `gulshan`, `lanes`, `uttara`, `airport` on a phone-sized touch screen, Performance | 21, 14, 13 and 18 checks, all pass. The 22 s halt in Tatibazar is the scene itself: two rickshaws argue until one rolls back |
+| Walk `special`: ambulance and power cut at Bijoy Sarani, menu and phone while seated in the hall | All good |
+| `scripts/living-phone.mjs` tried on Chrome on the Mac, 4 minutes | No page errors, p95 16.8 ms, worst 450 ms on arrival |
 | Clean copy of `5d4fb17` and `e1dcaed` (auditorium with hall model, eight programmes, voices of hall, march and election) | 1,366 and 1,415 tests, all pass |
 | Fourteen older browser checks on `e1dcaed` | Pass: NSU tour, driving, route guidance, first invitation, three shops, five phone games, Lane 12, airport with train and flyover, repair service, river trip, fare walk (second run, in the first the script's own driving cost money). `takeover`, `branches` and the bazaar part of `explore` stop at the same step in the starting build: the scripts are older than the game |
 | 57 pairs of pictures from fixed cameras, start and now | Taken on High in `tmp/living-dhaka/pairs/`, with day, night and rain at TSC |
@@ -126,7 +132,25 @@ Main-thread work per frame in ms, headless Chrome on an M1 Pro Mac, 1280 × 720,
 | campus | Performance | 3.1 | 4.2 | 5.8 | 170 | 0.71 M |
 | shahbag | Performance | 3.2 | 4.1 | 4.6 | 184 | 0.84 M |
 
-The hall with 13 separate full bodies at the stalls measured 1.7 ms more p95 than the start on the `tsc` route, over the limit of 1 ms. That is why the stalls moved to the shared crowd. The new measurement waits until the machine is quiet.
+### Speed now against the starting commit
+
+`6fb9423` against `ee041c8`, 28 December 2026, 05:57 to 06:32, three interleaved rounds per route, machine otherwise idle. Main-thread work per frame in ms, median of the rounds, start → now. Series in `tmp/performance/runs/final2-high-High.json` and `final2-perf-Performance.json`. `ride`, `shahbag`, `mirpur` and `oldtown` on High were measured with `47b4387`.
+
+| Route | High p50 | High p95 | High p99 | Performance p50 | Performance p95 | Performance p99 |
+| --- | --- | --- | --- | --- | --- | --- |
+| ride | +0.1 | +0.2 | +0.7 | +0.2 | +0.2 | +0.3 |
+| shahbag | +0.5 | +0.3 | +0.9 | −0.3 | −0.6 | −0.8 |
+| mirpur | 0 | −0.3 | −1.6 | −0.1 | −0.5 | −0.8 |
+| oldtown | +0.1 | −0.6 | 0 | +0.3 | +0.4 | +0.4 |
+| start (first 12 s, the lane at Tatibazar is built) | 4.9 → 5.3 | 9.2 → 11.0 | 12.7 → 15.7 | 3.4 → 3.4 | 5.7 → 7.7 | 8.0 → 12.4 |
+| tsc | 3.9 → 5.4 | 5.7 → 8.3 | 7.2 → 11.0 | 3.2 → 3.6 | 5.1 → 5.9 | 6.4 → 8.2 |
+| campus | 4.5 → 5.3 | 6.6 → 7.7 | 7.9 → 10.3 | 3.0 → 3.4 | 4.4 → 4.7 | 5.8 → 7.8 |
+| march | 4.0 → 5.1 | 6.1 → 7.6 | 7.3 → 9.3 | 3.3 → 3.2 | 4.7 → 5.2 | 5.8 → 6.9 |
+| tour (ten jumps by fast travel) | 3.7 → 4.5 | 7.3 → 10.3 | 16.4 → 20.7 | 3.0 → 3.5 | 5.8 → 8.1 | 12.2 → 18.7 |
+
+- The gate of at most 1 ms added p95 on unchanged routes is met on both settings. The rebuilt places cost more on High: `tsc` +2.6 ms, `start` +1.7 ms, `march` +1.5 ms, `campus` +1.1 ms, because they draw more (TSC 218 → 404 calls, 0.92 → 1.87 M triangles).
+- No repeatable gap over 50 ms on any route that rides or walks. On `start`, one of three rounds on Performance had a single one of 118 ms. The pause at a jump by fast travel is 0 to 30 ms longer than before (longest 104 → 123 ms on High), one more of ten jumps is over 50 ms.
+- Memory after a full collection at the end of the campus route: 200 → 259 MB. Larger differences in the runs are garbage that was not collected yet.
 
 ## Decisions
 

@@ -23,7 +23,7 @@ import {stampOf} from './programme-clock.js'
 const {min,max,abs,hypot,sin,cos,atan2,exp,round,sqrt}=Math
 const turn=(a,b)=>{const d=b-a;return atan2(sin(d),cos(d))}
 const why={hartal:'No march today, there is a hartal',boishakh:'No march on Pohela Boishakh',eid:'No march at Eid',
-  fair:'No march today, the book fair opens',stopped:'The march ended early today'}
+  holiday:'No march on a national day',fair:'No march today, the book fair opens',exams:'No march today, there are examinations',stopped:'The march ended early today'}
 const steps=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space']
 
 export function createMarch(g,scene,cam){
@@ -155,6 +155,8 @@ export function createMarch(g,scene,cam){
   }
   function travel(){
     const start=state.start??opens(g.clock)
+    // Whoever has company or a route to finish is told so before the clock moves.
+    if(g.arrivals?.aboard||g.friend?.riding||g.alap?.busy){g.fastTravel({x:g.pos.x,z:g.pos.z,yaw:g.yaw});return true}
     // Earlier in the day: the clock moves to three, when they begin to gather.
     if(g.clock.minute<start-3){g.calendar.skip(g.time,(start+1)/60);g.clock=g.calendar.update(g,0)}
     marchOn(g.clock,g.ledger?.living,state)
@@ -223,7 +225,7 @@ export function createMarch(g,scene,cam){
       const now=marchOn(g.clock,g.ledger?.living,{}),name='Student march  ·  ছাত্রদের মিছিল'
       const about=d=>'“'+d.bn+'”  ·  '+d.en+'. '
       if(now.today&&now.phase!=='none'&&now.phase!=='dispersing')return [{id:'march',name,tag:'On now',
-        info:about(show.about)+(now.phase==='gathering'?'They gather at the TSC gate and set off at '+stampOf(now.start+times.sets/2)+'. Watch, or walk along.':
+        info:'Fictional. '+about(show.about)+(now.phase==='gathering'?'They gather at the TSC gate and set off at '+stampOf(now.start+times.sets/2)+'. Watch, or walk along.':
           round(now.left/10)*10+' m to go to Shahbag. Watch from the pavement, or walk along.')}]
       const next=nextMarch(g.clock,g.ledger?.living)
       if(next.ordinal===null)return []

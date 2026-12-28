@@ -91,3 +91,12 @@ test('people at the stalls talk to each other and to the player, each at the rig
   g.pos.set(tong.stools[5][0],0,tong.stools[5][1]);g.clock.minute=1391;run(1)
   assert.equal(count(mama.close),1);assert.equal(count(teaMan.close),1)
 })
+
+test('a glass of tea that was paid for helps once, however long somebody stays',()=>{
+  for(const [seconds,how] of [[1,'KeyE'],[12,'KeyW'],[50,'KeyE'],[12,'gone']]){
+    const {g,adda,run,alerts}=world();const [u,v]=tong.stools[5];g.pos.set(u,0,v);run(8)
+    assert.match(adda.prompt()[1],/^Sit down for tea/);adda.interact();assert.equal(g.cash,880)
+    run(seconds);if(how==='gone')g.seat=null;else adda.input(how);run(40)
+    assert.equal(g.health,75,seconds+' s, '+how);assert.equal(g.ledger.living.treats,1);assert.equal(g.cash,880);assert.ok(alerts.some(a=>/health/.test(a)))
+  }
+})

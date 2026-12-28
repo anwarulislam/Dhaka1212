@@ -2,7 +2,7 @@
 // the game clock and the first day of the campus cycle, so skipping time,
 // sleeping, loading or arriving late always finds it in the right place.
 // The march and its three stops are fiction, not a record of a real one.
-import {schedule} from './dhaka-calendar.js'
+import {examWeeks,publicHoliday,schedule} from './dhaka-calendar.js'
 
 // One second of play is half a minute of the game day. `t` below counts play
 // seconds from the hour at which people start to gather.
@@ -45,12 +45,15 @@ export const hartalOn=(ordinal,day)=>!day.eid&&!day.ramadan&&!day.boishakh&&roll
 const fairOpens=ordinal=>{const d=new Date(ordinal*86400000);return d.getUTCMonth()===1&&d.getUTCDate()===1}
 
 export const cycleDay=(ordinal,living)=>(((ordinal-(living?.base||0))%cycle)+cycle)%cycle
-// Why there is no march on a day that would have one, or nothing.
-export function calledOff(clock){
+// Why there is no march on a day that would have one, or nothing. In the weeks
+// of the examinations only the first of the two takes place.
+export function calledOff(clock,day){
   if(clock.boishakh)return 'boishakh'
   if(clock.eid||clock.adha)return 'eid'
   if(clock.hartal||!clock.fixed&&hartalOn(clock.ordinal,clock))return 'hartal'
+  if(publicHoliday(clock))return 'holiday'
   if(fairOpens(clock.ordinal))return 'fair'
+  if(day===days[1]&&examWeeks(clock.ordinal))return 'exams'
   return null
 }
 
@@ -65,7 +68,7 @@ export function marchOn(clock,living,out={}){
   const day=cycleDay(clock.ordinal,living),on=days.includes(day)
   const start=opens(clock),t=(clock.minute-start)*2
   out.day=day;out.start=start;out.end=start+length;out.t=t
-  out.why=on?calledOff(clock):null
+  out.why=on?calledOff(clock,day):null
   out.today=on&&!out.why
   const off=living?.march?.off,stopped=out.today&&off?.day===clock.ordinal?(off.minute-start)*2:Infinity
   out.stopped=stopped
@@ -91,7 +94,7 @@ export function nextMarch(clock,living,horizon=60){
     const ordinal=clock.ordinal+k
     if(!days.includes(cycleDay(ordinal,living)))continue
     const f=clock.fixed,day=k?{...schedule(ordinal*86400000),ordinal,...f&&{fixed:f,ramadan:f==='Ramadan',eid:f==='Eid',adha:f==='Eid-ul-Adha',boishakh:f==='Boishakh',hartal:f==='Hartal'}}:clock
-    const why=calledOff(day)||(living?.march?.off?.day===ordinal?'stopped':null)
+    const why=calledOff(day,cycleDay(ordinal,living))||(living?.march?.off?.day===ordinal?'stopped':null)
     if(why){skipped.push({ordinal,why});continue}
     const start=opens(day)
     if(!k&&clock.minute>=start+times.ends/2)continue

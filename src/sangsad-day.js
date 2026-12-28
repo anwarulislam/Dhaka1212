@@ -3,6 +3,7 @@
 // and the visitors' table sends a small group over the lawn and the plaza as
 // far as the closed doors.
 import * as T from 'three'
+import {publicHoliday} from './dhaka-calendar.js'
 import {front,back,gates,plaza,bridge,terrace,ramp,strip,inner,rims,yard,lodge,inside as within,edgeDistance,toWorld,fromWorld,frame} from './sangsad-map.js'
 import {gateId,desk,benches,lakeBenches,spots,sites} from './landmark-sangsad.js'
 import {cards,lines,spoken} from './sangsad-text.js'
@@ -28,10 +29,11 @@ export const hours={from:600,to:720,end:1020}
 export const vendors=[
   {id:'badam',u:-20,from:930,to:1290,price:20,heal:4,bn:'গরম বাদাম',en:'Warm peanuts',who:'Peanut seller',look:[3,0x8d7f63,0]},
   {id:'muri',u:36,from:945,to:1275,price:30,heal:6,bn:'ঝালমুড়ি',en:'Spicy puffed rice',who:'Jhalmuri seller',look:[10,0x6f7d8a,0]}]
-// Friday and Saturday are the weekend of a government office.
+// Friday and Saturday are the weekend of a government office. It is shut on
+// national holidays as well.
 export function deskOpen(clock){
   const day=(clock.ordinal+4)%7
-  if(day===5||day===6||clock.eid||clock.hartal)return 'off'
+  if(day===5||day===6||clock.eid||clock.hartal||publicHoliday(clock))return 'off'
   return clock.minute>=hours.from&&clock.minute<hours.to?'open':'shut'
 }
 // How many people are out on the avenue, by hour, weather and picture quality.
@@ -144,7 +146,8 @@ export function createSangsadDay(g){
     }
     yield {go:[...route.flat()].reverse().map(([a,b])=>[a+du*.5,b]),speed:1.2}
   }
-  const sold=v=>g.clock.minute>=v.from&&g.clock.minute<v.to&&!g.clock.rain
+  // Nothing to eat is sold here before sunset while people fast.
+  const sold=v=>g.clock.minute>=(g.clock.ramadan?Math.max(v.from,(g.clock.sunset||1080)+8):v.from)&&g.clock.minute<v.to&&!g.clock.rain
   const want=()=>{const w=strollers(g.clock,g.settings.quality);return {...w,sells:selling().length,desk:deskOpen(g.clock)==='open'}}
   const selling=()=>vendors.filter((v,i)=>sold(v)&&(!i||g.settings.quality!=='Performance'))
   function people(dt){

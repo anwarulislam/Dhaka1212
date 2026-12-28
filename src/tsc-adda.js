@@ -65,7 +65,7 @@ export function createAdda(g,scene,site,{voice,cam}){
   const plot=new T.Group(),bodies={},line=[],guests=[],sound=createStreetSound(g,{channels:3})
   plot.name='TSC adda'
   let stalls=null,crowd=null,noises=null,awake=false,build=0,plan=null,serve=0,served=0,n=0,paid=0
-  let settled=false,order=null,plate=null,cup=null,talk=null,talkAt=0,idle=6,called=0,hailed=8,join=0,started=0,coming=0,nudged=20,floorPose=null,floorOf=null
+  let settled=false,order=null,plate=null,cup=null,talk=null,talkAt=0,idle=6,called=0,hailed=8,join=0,started=0,coming=0,nudged=20,voted=false,floorPose=null,floorOf=null
   const local=()=>site.local(g.pos.x,g.pos.z)
   const reachOf=([u,v])=>{const [a,b]=local();return hypot(a-u,b-v)}
   const at=([u,v],reach=15)=>{const p=site.world([u,v]);return {x:p.x,z:p.z,reach}}
@@ -209,11 +209,18 @@ export function createAdda(g,scene,site,{voice,cam}){
     say(first.length?first:teaMan.serve,tong.vendor)
     g.alert('−৳'+teaPrice+'  ·  দুধ চা  ·  Stay as long as you like',3)
   }
+  // Once for every glass: when it is empty, or when somebody gets up earlier.
+  function finishCup(){
+    if(!cup||cup.done)return
+    cup.done=true;g.health=min(100,(g.health??100)+teaHeal);g.energyUntil=max(g.energyUntil||0,g.time+teaSprint)
+    if(g.ledger?.living)g.ledger.living.treats++
+    g.saveWallet?.();g.alert('+'+teaHeal+' health  ·  Sprint '+teaSprint+' s')
+  }
   function rise(){
     if(!seated())return
     g.seat=null;g.eatAt=null;g.clearKeys?.()
     if(plate?.eating)plate.eating=false
-    cup=null
+    finishCup();cup=null
   }
 
   const front=(plan,z)=>[plan.u+Math.sin(plan.yaw)*z,plan.v+Math.cos(plan.yaw)*z]
@@ -286,7 +293,9 @@ export function createAdda(g,scene,site,{voice,cam}){
     const tips=lines.nudge
     if(tips&&near[1].floor&&near[0]<6&&(nudged-=dt)<0&&idle>5){
       const {slot,next}=now||{},soon=next&&(next.start-g.clock.minute)<14,food=bodies.food&&line.length<2&&!order&&!plate
-      const tip=slot&&slot.item.kind!=='changeover'||soon?'hall':food?'stall':canteenOpen(g.clock)?'madhu':null
+      // On the days of the campus election the friend has heard of that first.
+      const vote=lines.nudge[g.election?.state?.phase],told=vote?.length&&canteenOpen(g.clock)&&(voted=!voted)
+      const tip=told?g.election.state.phase:slot&&slot.item.kind!=='changeover'||soon?'hall':food?'stall':canteenOpen(g.clock)?'madhu':null
       nudged=90;if(tip)say(tips[tip],near[1].at)
     }
   }
@@ -377,12 +386,8 @@ export function createAdda(g,scene,site,{voice,cam}){
     if((build-=dt)<=0){build=.12;grow()}
     serveQueue(dt);eating(dt);overhear(dt)
     if(cup&&!cup.served&&seated()&&cup.t>=0){cup.served=true;say(teaMan.serve,tong.vendor)}
-    if(cup&&seated()&&(cup.t+=dt)>26&&!cup.done){
-      cup.done=true;g.health=min(100,(g.health??100)+teaHeal);g.energyUntil=max(g.energyUntil||0,g.time+teaSprint)
-      if(g.ledger?.living)g.ledger.living.treats++
-      g.alert('+'+teaHeal+' health  ·  Sprint '+teaSprint+' s')
-    }
-    if(!seated()&&cup)cup=null
+    if(cup&&seated()&&(cup.t+=dt)>26)finishCup()
+    if(!seated()&&cup){finishCup();cup=null}
     // He calls out now and then to people who pass.
     if(bodies.food&&(called-=dt)<0&&reachOf([cart.u,cart.v])<13&&!voice.busy&&!talk){called=38+n%5*4;say(plan.queue?mama.call:mama.rain||mama.call,cart.vendor)}
     if(bodies.tea&&(hailed-=dt)<0&&reachOf([tong.u,tong.v])<9&&!voice.busy&&!talk&&!cup){hailed=46+n%5*5;say(g.clock.rain&&teaMan.rain||teaMan.call,tong.vendor)}

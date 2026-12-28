@@ -64,4 +64,4 @@ Run `npm ci`, `npm test` and `npm run build`. Start `npm run preview -- --port 5
 
 For an editable landmark, run `node scripts/export-landmark.mjs --list`, then `node scripts/export-landmark.mjs jamuna tmp/jamuna.glb --verify`. Verification uses Blender. Units are metres. Geometry, instances and sign metadata transfer. Interactive behaviours and custom shader effects stay in the runtime.
 
-[Animation sources and credits](../public/humans/CREDITS.txt) · [Map data credits](../public/dhaka/NOTICE.txt) · [Earlier free-roam guide](free-roam.md)
+[A tour of the campus, the metro and the districts](living-dhaka-tour.md) · [Animation sources and credits](../public/humans/CREDITS.txt) · [Map data credits](../public/dhaka/NOTICE.txt) · [Earlier free-roam guide](free-roam.md)

@@ -47,7 +47,7 @@ Each entry describes the current playable scope. Several ideas have a first impl
 | 19 | Babu’s business | Trade six goods across five markets with hourly, weather and festival prices. Buy a stall and hire an assistant for recurring earnings. |
 | 20 | Passenger trips | Drive a bike, CNG or rickshaw. Counter a fare, listen for Bangla turn directions and drive smoothly for a tip. |
 | 21 | Local bus | Serve four stops. Reach passengers before a competing service or lose a fare. Conductor calls change with the district and boarding. |
-| 22 | Metro | Walk to the queue lines, wait for a train, choose your ticket, ride and change platforms at five stations between Shewrapara and Pallabi. The line is compressed. Express boarding remains available. |
+| 22 | Metro | Walk to the queue lines, wait for a train, choose your ticket, ride and change platforms at any of the 16 stations from Uttara North to Motijheel. Express boarding remains available. |
 | 23 | Traffic | Look for motorcycle filtering, bus pickups, vehicles yielding to ambulances and changes around office hours, Friday mornings and iftar. |
 | 24 | Flooding | Rain fills low streets and drains away. Deep pools stall engines and close sections of road to small vehicles. Navigation avoids closures. Some pedestrians seek cover. Elevations are synthetic. |
 | 25 | Calendar | A 48-minute day includes shop hours, Friday breaks and outages. Calendar events include Boishakh and approximate lunar dates for Ramadan and Eid. Festival overrides are available. |

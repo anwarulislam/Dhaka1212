@@ -99,7 +99,7 @@ function kit(){
       // In a seat of the TSC auditorium with a programme on. New builds only.
       hall:{frames:900,async setup(){
         const {seatById}=await import('/src/du-plan.js')
-        world({hour:17});g.clock=g.calendar.update(g,0);g.toFoot();g.tsc.sit(seatById.get('r7-10'))
+        await g.living.all();world({hour:17});g.clock=g.calendar.update(g,0);g.toFoot();g.tsc.sit(seatById.get('r7-10'))
       },step(i){if(i%300===299)key('KeyC',true)}},
       // Through the crowd of Tatibazar in the late morning.
       oldtown:{frames:900,setup(){world({hour:11});g.toFoot();place(0);plan();route=route.slice(0,40)},

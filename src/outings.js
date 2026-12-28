@@ -369,6 +369,7 @@ export function createOutings(g,scene,cam,panel){
       const tags=Object.keys(state.friends)
       if(here()?.remote&&!state.exhibits.includes(here().id))rows.unshift(option('exhibit','Visit the upper gallery',here().subject+' · Use the stairs above the library.','+৳85'))
       rows.push(option('memory','Local ties',tags.length+' people know you by name · '+g.contacts+' connections · '+state.exhibits.length+' gallery finds','',true))
+      rows.push(option('fiction','Campus election and student march','Invented cycles with invented people. What happened in 2024 is told with dates and sources at pier 541 and in the July museum.','',true))
       for(const [key,n] of Object.entries(state.wins))rows.push(option('stat',tours.find(a=>a.id===key)?.name||fun[key]?.[0]||key,'Completed visits and games','× '+n,true))
       for(const s of [...g.landmarks.campuses].sort((a,b)=>a.name.localeCompare(b.name))){
         rows.push(option('visit-'+s.id,s.name,(s.landscape==='gallery'?'Archive exhibit':s.region||'Dhaka')+' · '+(state.stamps.includes(s.id)?'Signed by the campus guide.':'Meet the guide for a stamp and ৳75.'),state.stamps.includes(s.id)?'✓':'Visit',blocked()))

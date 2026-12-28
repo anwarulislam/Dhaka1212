@@ -91,7 +91,7 @@ test('Nikunja by either spelling, Sector 7 and Rajlaxmi are found, not Kuril or 
 test('every place of the living city is found in the spellings people type',()=>{
   const said={tsc:['TSC','টিএসসি','TSC auditorium','Raju','রাজু ভাস্কর্য'],ducsu:['DUCSU','ডাকসু ভবন','ducsu building'],modhu:['Modhur Canteen','Madhur canteen','মধুর ক্যান্টিন'],
     arts:['Kala Bhaban','Kola Bhobon','কলা ভবন','Arts building','Aparajeyo Bangla','অপরাজেয় বাংলা','Bottola','বটতলা'],library:['Central Library','কেন্দ্রীয় গ্রন্থাগার'],
-    charukala:['Charukala','চারুকলা','Fine Arts'],hakim:['Hakim Chattar','হাকিম চত্বর'],curzon:['Curzon Hall','কার্জন হল'],doyel:['Doyel Chattar','Doel Chattar','দোয়েল চত্বর'],minar:['Shahid Minar','শহীদ মিনার'],
+    ruqayyah:['Rokeya Hall','রোকেয়া হল'],charukala:['Charukola','Charukala','চারুকলা','Fine Arts'],hakim:['Hakim Chattar','হাকিম চত্বর'],curzon:['Curzon Hall','কার্জন হল'],doyel:['Doyel Chattar','Doel Chattar','দোয়েল চত্বর'],minar:['Shahid Minar','শহীদ মিনার'],
     smhall:['SM Hall','Salimullah Muslim Hall'],jagannath:['Jagannath Hall','জগন্নাথ হল'],dhakagate:['Dhaka Gate','Mir Jumla gate'],
     sangsad:['Parliament','সংসদ ভবন'],'july-museum':['July museum','জুলাই জাদুঘর','July Mass Uprising Memorial Museum'],ganabhaban:['Ganabhaban','গণভবন'],
     novotheatre:['Novotheatre','planetarium','নভোথিয়েটার'],'military-museum':['Military Museum','সামরিক জাদুঘর'],
