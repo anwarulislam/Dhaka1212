@@ -6,6 +6,11 @@ import {games} from '../arcade/games.mjs'
 const root = resolve('arcade')
 const out = join(root, 'build')
 const shots = [
+  ['tsc-hall', 'TSC auditorium', 'A poetry reading under the vaulted roof of the TSC auditorium'],
+  ['shankhari', 'শাঁখারী বাজার · Shankhari Bazar', 'Pedestrians passing the shopfronts along Shankhari Bazar'],
+  ['station-bijoy-sarani', 'Bijoy Sarani', 'A metro train above the tree-lined footpath at Bijoy Sarani'],
+  ['march', 'মিছিল · Student march', 'Students carrying a banner on the road from TSC to Shahbag'],
+  ['airport-arrivals', 'Airport arrivals', 'A taxi outside the arrivals hall at Shahjalal International Airport'],
   ['faces', 'ধানমন্ডি · Dhanmondi', 'Jalil, Oishi and Rowshan on a tree-lined street in Dhanmondi'],
   ['krishnachura', 'কৃষ্ণচূড়া · Bashundhara', 'Flowering krishnachura trees along a shopping street in Bashundhara'],
   ['regulars', 'ঐশী · New Market', 'Rafi taking Oishi to DU Library in a painted cycle rickshaw outside New Market'],
@@ -65,6 +70,7 @@ await cp('node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2', jo
 await cp('node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2', join(out, 'dm.woff2'))
 const [featured] = games
 const values = {
+  version: JSON.parse(await readFile('package.json','utf8')).version.split('.').slice(0,2).join('.'),
   slug: featured.slug,
   cover: featured.slug + '/' + escape(featured.cover),
   list: games.map(g => `<a href="/${g.slug}/">

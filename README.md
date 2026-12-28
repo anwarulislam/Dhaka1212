@@ -6,6 +6,14 @@
 
 An original crime game with an open map of Dhaka and a separate fictional story district. A three-way robbery has gone wrong. Rafi has a passenger’s phone, Nila has a lead, and Babu has disappeared.
 
+## Living Dhaka · 0.21
+
+In **Explore Dhaka**, open the map with **M** and search for **TSC**. Read the board at the gate, find a seat in the auditorium and press **E** to listen. The programme keeps running while you step out for ফুচকা. Look for election dates at DUCSU Bhaban or follow a student march to Shahbag.
+
+Search **DU metro** for the station entrance. You can ride all 16 stations on Line 6, change to a bus or stop at Bijoy Sarani for the planetarium. Try the workshops in Shankhari Bazar, the night market in Gulshan, the lakeside in Banani, the parks in Uttara, the tea stalls in Nikunja and the pickup lane at the airport.
+
+See the [tour and opening hours](docs/living-dhaka-tour.md) and [what was reconstructed](docs/living-dhaka-progress.md#known-gaps). The new synthetic voices are [temporary recordings for noncommercial use](docs/living-dhaka/voices.md).
+
 ## Faces and street trees · 0.20
 
 Take a rickshaw through Dhanmondi and look for the spreading rain trees, tall debdaru and red krishnachura flowers. Step off with **F** and talk to a neighbour with **E**. The three playable characters, regular passengers, shopkeepers and people you meet on the street have new [Blender models](docs/portraits.md). Their hair, clothing and expressions share the existing movement and speech rigs.

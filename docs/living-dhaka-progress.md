@@ -1,5 +1,15 @@
 # Living Dhaka · progress log
 
+## 0.21 release review, 28 December 2026
+
+The release includes the completed development branch and the follow-up fixes for metro fares, active routes, packed iftar, map searches, march playback and landmark loading. The earlier notes below describe the state at the end of development.
+
+All 1,541 tests passed with no skips. Chrome checked driving, Bangla search, travel to NSU and TSC, and 22 trips across 21 destinations in the release build. Six trips also passed with touch controls at 390 × 844 in Chrome. The compiled offline game ran in Electron on macOS and reached TSC, Dhaka University metro and Nikunja 1.
+
+The phone check used emulation. The [known gaps](#known-gaps) still apply to physical phones, other browsers, the modelled sites and the synthetic voices. See the [player tour](living-dhaka-tour.md) for routes and in-game hours.
+
+## Development record
+
 Working log for the full A–E programme in [dhaka-neighbourhood-plan.md](dhaka-neighbourhood-plan.md). Kept so work can resume after any interruption. Facts and open gaps only.
 
 - Branch `feature/living-dhaka-ultracode`, starting commit `6fb9423` (contains `97c63e6`). All commits stay local.

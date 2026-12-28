@@ -982,4 +982,3 @@ export const special=async({check,pass,press,open,put,at,wait,walkTo,prompt})=>{
   if(open())open().querySelector('[data-shut],.close,button')?.click();g.alap?.close?.();await wait(300);await pass(2)
   check('Afterwards all is as before',!open()&&(g.tsc.seat?!!g.seat:!g.seat),g.tsc.seat?'still seated':'standing')
 }
-

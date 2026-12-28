@@ -168,4 +168,3 @@ export function createStalls(w){
 // The supershop and the rice house.
 const shutter=(h,x,z,wide,high)=>{const [u,v]=from(h,x,z);return [u,v,wide,high,turn(h.yaw)]}
 export const createLaneShutters=w=>createRoller(w,[shutter(houses.shop,0,-.2,houses.shop.w-1,3.05),shutter(houses.rice,(rice.room[0]+rice.room[1])/2,-.08,rice.room[1]-rice.room[0],2.76)],(t,i)=>i?t.rice:t.shop,'Shutters of the lane')
-

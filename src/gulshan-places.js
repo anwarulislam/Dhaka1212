@@ -161,4 +161,3 @@ const lakePlace={
 
 export const places=[gulshan2,schoolPlace,roadEleven,lakePlace]
 export const titles={'gulshan-2':['Gulshan 2 · Offices and night food','গুলশান ২'],'gulshan-school':['Gulshan · School gate','রোদেলা বিদ্যানিকেতন'],'banani-11':['Banani Road 11','বনানী ১১'],'banani-lake':['Banani Lakeside','বনানী লেকপাড়']}
-
