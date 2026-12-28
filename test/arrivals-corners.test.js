@@ -133,7 +133,10 @@ test('3 · a car that is sold, towed away or left for good ends the errand, with
 })
 test('3 · no fast travel with a guest on board, and always a way to call it off',()=>{
   // The game itself needs a screen, so its own function runs here on its own.
-  const text=source('game.js'),from=text.indexOf('g.fastTravel=point=>{'),body=text.slice(text.indexOf('=>{',from)+3,text.indexOf('\n  }\n',from))
+  const text=source('game.js').replace(/\r\n/g,'\n'),start='g.fastTravel=point=>{'
+  const from=text.indexOf(start),end=text.indexOf('\n  }\n',from)
+  assert.ok(from>=0&&end>from,'find the fast travel function in game.js')
+  const body=text.slice(from+start.length,end)
   const travel=g=>{let left=false;const start=()=>{left=true;throw Error('off')};try{new Function('g','metro','clear','point',body)(g,true,start,{})}catch(e){if(e.message!=='off')throw e}return left}
   const w=world(),{g,a,run,car,park,out,alerts,fetch}=w;Object.assign(g,{takeover:{busy:false},recover(){}});run(3)
   assert.equal(travel(g),true)

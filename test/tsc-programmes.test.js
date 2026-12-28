@@ -123,7 +123,10 @@ const at=path=>new URL('../'+path,import.meta.url),json=url=>existsSync(url)?JSO
 test('the voices read the words that the districts show',async()=>{
   // The words live in the modules of the game. What was exported for the voices
   // has to follow, otherwise a caption changes and the recording does not.
-  for(const name of Object.keys(parts))assert.ok(readFileSync(fileOf(name),'utf8')===await textOf(name),name+' has changed: node scripts/voices/lines.mjs '+name+', then speak it again, art/voices/README.md tells how')
+  for(const name of Object.keys(parts)){
+    const exported=readFileSync(fileOf(name),'utf8').replace(/\r\n/g,'\n')
+    assert.ok(exported===await textOf(name),name+' has changed: node scripts/voices/lines.mjs '+name+', then speak it again, art/voices/README.md tells how')
+  }
 })
 test('nobody in the districts shares a voice with somebody next to them',async()=>{
   const all=readCast(),main=['parul','nabila','rakib','emon','labonno','election-host','election-tithi','election-wasif','election-umeching','election-ratul','election-kashfia','election-toukir']

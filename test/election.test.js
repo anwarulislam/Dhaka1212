@@ -214,7 +214,8 @@ test('every line is Bangla and English, short enough for a caption and spoken by
 })
 
 test('the file for the voices is written from the same lines',()=>{
-  assert.equal(readFileSync(new URL('../art/voices/lines/election.json',import.meta.url),'utf8'),linesFile(),'run node art/ducsu/lines.mjs')
+  const exported=readFileSync(new URL('../art/voices/lines/election.json',import.meta.url),'utf8')
+  assert.equal(exported.replace(/\r\n/g,'\n'),linesFile(),'run node art/ducsu/lines.mjs')
   const index=JSON.parse(readFileSync(new URL('../public/audio/election/index.json',import.meta.url),'utf8')),ids=new Set(everyLine().map(l=>l.id))
   for(const id of Object.keys(index))assert.ok(ids.has(id),id+' has a recording and no line')
 })
