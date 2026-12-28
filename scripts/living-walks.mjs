@@ -247,7 +247,7 @@ export const march=[async({check,pass,press,open,walkTo,at,shut,alerts,prompt})=
   await pass(45,()=>{
     const c=document.querySelector('.living-cue:not([hidden])');if(c)captions.add(c.textContent)
     for(const d of g.traffic.drivers)if(d.active){
-      const s=-Math.sin(d.yaw),k=-Math.cos(d.yaw),l=(d.body?.l||4.2)/2,w=(d.body?.w||1.8)/2
+      const s=-Math.sin(d.yaw),k=-Math.cos(d.yaw),l=d.l/2,w=d.w/2
       for(const p of all()){const x=p.position.x-d.pos.x,z=p.position.z-d.pos.z,a=Math.abs(x*s+z*k)-l,b=Math.abs(x*k-z*s)-w;if(a<3&&b<3)cars.push(Math.max(a,b))}
     }
     return false
