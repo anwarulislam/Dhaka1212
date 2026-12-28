@@ -30,4 +30,4 @@ What is real, what is our reading and what is invented is written down per place
 
 ## Voices
 
-The hall, the stalls, the march and the election are spoken by voices made on a computer. They are placeholders under a non-commercial licence and have to be recorded by people before the game is sold. Nobody who speaks Bangla has judged them by ear yet. See [voices.md](living-dhaka/voices.md).
+Whoever talks near you is heard: in the hall, at the stalls, on the march, at the election, and in every place in the table above. The voices are made on a computer. They are placeholders under a non-commercial licence and have to be recorded by people before the game is sold. Nobody who speaks Bangla has judged them by ear yet. See [voices.md](living-dhaka/voices.md).

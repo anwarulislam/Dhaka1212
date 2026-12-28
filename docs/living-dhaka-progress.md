@@ -8,7 +8,7 @@ Working log for the full A–E programme in [dhaka-neighbourhood-plan.md](dhaka-
 
 ## Status
 
-| Phase | State on 28 December 2026, 04:50 | Local commits |
+| Phase | State on 28 December 2026, 09:35 | Local commits |
 | --- | --- | --- |
 | A · Drawing, overlays, inventory, baseline | Done. Baseline, sources, overlay compiler, one dimensioned sheet of TSC and the metro line (`scripts/draw-du-sheet.mjs`), campus overlay with ground, lanes, walls and 475 buildings, inventory in `docs/du-campus-inventory.md`, Suhrawardy Udyan beside it | `d8f4529`, `0ee8111`, `21c4a24` |
 | B · TSC auditorium, programme, stall | Done: hall model from Blender, calendar, seats, audience, board, microphone, eight programmes, all 754 lines spoken (placeholder voices), saved cursor, fuchka queue, tea circle, lawn, usher | `60e35d6`, `0c9b057`, `7533ad5`, `e8b1e3d`, `bd806c7`, `ba5a1d2`, `f276354`, `e1dcaed` |
@@ -16,23 +16,27 @@ Working log for the full A–E programme in [dhaka-neighbourhood-plan.md](dhaka-
 | C2 · Campus clusters, DUCSU, election, full march | March, DUCSU Bhaban, Modhur Canteen and election done. Campus ground, lanes and students done. Raju, Aparajeyo Bangla and the birds of Doyel Chattar are modelled. Curzon Hall, Doyel Chattar and Shaheed Minar live by the hour. Kala Bhaban, Library, Charukala and Hakim Chattar live by the hour, with lessons, books and tea | `b2c371a`, `e54746f`, `54df658`, `3b1e4c1`, `9086cd7`, `21c4a24`, `1fd9b86` |
 | D1 · 16 metro stations, Bijoy Sarani, pier art | Done, with changes between metro and buses at every station. All nine findings of the independent reader corrected. Planetarium with a real evening sky and Military Museum beside the crossing | `0ee8111`, `a20c65c`, `175a43d`, `4285d4b`, `cf4c96a`, `04214e3` |
 | D2 · Parliament precinct, July museum | Done | `e566108`, `fd3ca29` |
-| E · Old Dhaka, Gulshan, Banani, Uttara, Nikunja, airport | Houses, kerbs, street furniture and sound per district, Uttara, Nikunja 1 and 2, airport arrivals, Gulshan with Banani, and the lanes of Tatibazar, Chawk and Shankhari Bazar done. House backs, avenue medians and park trees added after the second review. Spoken lines for these places are being made | `87b89af`, `02fa422`, `4d1301d`, `6f840ef`, `b6326fc`, `5b83b52`, `832257a`, `0c05602`, `f5050f7`, `47b4387` |
+| E · Old Dhaka, Gulshan, Banani, Uttara, Nikunja, airport | Houses, kerbs, street furniture and sound per district, Uttara, Nikunja 1 and 2, airport arrivals, Gulshan with Banani, and the lanes of Tatibazar, Chawk and Shankhari Bazar done. House backs, avenue medians and park trees added after the second review. All 798 lines of the districts, the airport, the campus and the civic places are spoken (placeholder voices) | `87b89af`, `02fa422`, `4d1301d`, `6f840ef`, `b6326fc`, `5b83b52`, `832257a`, `0c05602`, `f5050f7`, `47b4387`, `e17ace6` |
+| Last review and its corrections | Five readers and a second reader for each finding. Everything confirmed is corrected with a test | `ee041c8`, `ebedae5`, `7865303`, `15c0426`, `55d02c7`, `ac98243`, `9e411f7`, `16f815a`, `fe2f47a`, `0a211e8` |
 
-### Who owns what while the workers run
+### Who owned what
 
-One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, landmark-gardens.js, audio.js, para-life.js, story-clock.js, city-systems.js, hud.js, outings.js, living*.js, du-plan.js, tsc*.js, hall-*.js, programme-*.js, locomotion.js, streetlife-people.js, actor-presence.js, street-*.js`. Every worker writes only its own modules and hands back a list of changes for shared files. Task texts are in `tmp/living-dhaka/tasks/` (not in git), shared rules in `tmp/living-dhaka/brief.md`, their notes in `tmp/living-dhaka/notes/`.
+All workers are finished and every file belongs to the integration owner again. While they ran, one integration owner held `game.js, main.js, landmarks.js, landmark-du.js, landmark-gardens.js, audio.js, para-life.js, story-clock.js, city-systems.js, hud.js, outings.js, living*.js, du-plan.js, tsc*.js, hall-*.js, programme-*.js, locomotion.js, streetlife-people.js, actor-presence.js, street-*.js`. Every worker wrote only its own modules and handed back a list of changes for shared files. Task texts are in `tmp/living-dhaka/tasks/` (not in git), shared rules in `tmp/living-dhaka/brief.md`, their notes in `tmp/living-dhaka/notes/`.
 
 | Worker | Files |
 | --- | --- |
 | metro, roads, kits, election, hall-art, uttara-nikunja, campus, campus-west, civic, arrivals, sculptures, gulshan-banani, bijoy-landmarks, campus-south, old-lanes | Finished, their files belong to the integration owner now |
-| voices | `public/audio/{arrivals,campus-west,campus-south,gulshan-banani,uttara-nikunja,old-lanes,bijoy,civic}`, `art/voices`, `scripts/voices`, `living-voice.js`, `test/line-voices.test.js`, `docs/living-dhaka/voices.md` |
+| voices | Finished in `e17ace6`: `public/audio/{arrivals,bijoy,campus-south,campus-west,civic,gulshan-banani,old-lanes,uttara-nikunja}`, `art/voices`, `scripts/voices`, `living-voice.js`, `test/line-voices.test.js` |
 | airport, district, civic and fabric corrections | Finished, committed, owner is the integration owner again |
 
 ### Next actions
 
-1. The voices worker finishes the 800 lines of districts, airport, campus and civic places (old lanes and Uttara/Nikunja done at 04:30). Then: tests, one commit, `dispose()` of `src/living-voice.js` disconnects its graph and removes `src` (Safari).
-2. Speed: starting commit against the current state on High and Performance, soak run, ten minutes on the phone when nobody uses it.
-3. The 57 pictures after once more, all walks once more, production build, report.
+Nothing of the programme is being built any more. What is left needs a person:
+
+1. Somebody who speaks Bangla, at best a student of the University of Dhaka, listens to the voices and checks places, wording and routes. The doubtful lines are listed in [voices.md](living-dhaka/voices.md).
+2. Ten minutes on a real Android phone: unlock it, then `node scripts/living-phone.mjs build` and `node scripts/living-phone.mjs run <serial> 10`.
+3. Recordings by people before the game is sold, because the voice model may not be used commercially. How to drop a recording in: [art/voices](../art/voices/README.md).
+4. Listen to the street sounds of the districts, and try Safari and the desktop app once.
 
 ## Where things are
 
@@ -44,8 +48,16 @@ One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, lan
 
 ## Checks so far
 
+The first rows are the state of `e17ace6`, the last commit that changed the game. The rest is the history, newest first in parts.
+
 | Check | Result |
 | --- | --- |
+| **Clean copy of `e17ace6`, whole suite** | 1,532 tests, all pass |
+| **All 19 walks on High, 1280 × 720, with every voice** | All good, 08:44 to 08:55: `tsc`, `march`, `election`, `west`, `campus`, `south`, `stars`, `bijoy`, `metro`, `change`, `stairs`, `museum`, `parliament`, `lanes`, `gulshan`, `uttara`, `airport`, `approach`, `special` |
+| **All 19 walks on a phone-sized touch screen, 390 × 844, Performance** | All good, 09:08 to 09:15, on `e17ace6` |
+| **Production build of `e17ace6`** | Succeeds, starts in Chrome from a plain file server without an error or a missing file. 123 MB with all sounds and models |
+| **Fetched until 25 s after "Explore Dhaka"** | Code 2.01 MB in the starting build, 2.47 MB now (gzip, with the lane at Tatibazar that lies beside the start). Everything together 27.0 and 27.6 MB |
+| **Heard in the running game** | One whole show in the planetarium: all recorded lines to their end, in time with the sky. A landing announced at the airport. At least one line in every district |
 | Clean copy of `47b4387` | 1,500 tests, all pass |
 | Shaders used for the first time without preparation, dearest frame (`ee041c8`) | Crowd, shutters, car glass, rickshaw and listeners took 20 to 43 ms each, all are linked in the background now. The dearest frame that links anything is 24 ms, in the first five frames of the game |
 | Last independent review, five readers and a second reader for each finding (loading, districts, campus, plan, earlier game) | Every finding that a second reader confirmed is corrected in `ebedae5`, `7865303`, `15c0426`, `ac98243`, `9e411f7`, `16f815a` and the commit after it, each with a test. One of them is older than this branch and froze the game: coming back to NSU while a flash mob is due. An old save with homes, rides, garage and jobs loads unchanged, all 543 map destinations and 270 shops can be reached, and 128 arrests, knock-outs and quality changes in the new places leave the player free. The readers' own browser scripts, run again on the corrected game: a restored save keeps its money with food in the hand, the lobby of the planetarium is free on the first visit, the stair at Rajlaxmi and the academy yard are free of houses, nothing stands on kept ground at Bijoy Sarani, ten gate flaps on every visit |
@@ -89,14 +101,12 @@ One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, lan
 | Clean copy of `85dd7de` (metro and bus transfers, names test) | 1,106 tests, all pass |
 | Three full days in the auditorium replayed by a script | No two people on one chair in 48 programmes, before the fix there were several |
 | Texts checked against their sources by an independent reader | 2,362 different Bangla words read, no spelling mistake. Dates of four pier pages and three history panels corrected |
-| Walk of the auditorium after that | The rule for the clock is corrected in the script, second run due |
 | Walk `museum` in the browser, High | 21 of 21: ticket, gate, garden, both floors, panel, bench, visitors' book, closing time |
 | Walk `parliament` in the browser, High | 13 of 14, the last one looked at the wrong card in the script. Second run due |
 | Walks on a phone-sized touch screen (390 × 844, Performance) | `tsc`, `march`, `metro`, `museum`, `parliament` pass. Prompts covered captions, corrected in `180652f`. `election` had two checks that the script itself had spoilt, passes on High after the correction |
 | Walk `uttara` in the browser, High | 13 of 13: over the highway and back, rickshaw to Uttara North with and without the fare, feeding the fish, tea, carrom |
 | The 14 findings on march and election | Each one reproduced in a test that fails without its correction (`test/march-corners.test.js`, `test/election-corners.test.js`), `b2c371a` |
 | Clean copy of `02fa422` | 14 test files did not load: seven shared pieces of the running workers were not in the commit. Added in `4d1301d`, whose clean copy passes |
-| Production build of the working files, 23:00 | Succeeds, 97 MB with all sounds and models |
 | Walks on Performance | `bijoy`, `march` and `metro` pass, `election` had one check that is only right on High, corrected |
 | Three rides over the whole metro line, shader programs linked | 39 before `e12ea48`, 16 after it |
 | Twelve visits to TSC, audio elements that stay behind | 26 before `ba5a1d2`, none after it |
@@ -109,14 +119,11 @@ One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, lan
 | Forty people in the shared crowd | About 0.02 ms a frame for the crowd and 0.02 ms for walking in a 2.6 m lane, worst overlap 0.14 m |
 | Ordinary seat, food queue, tea, exit, save and reload in the browser | Work. Food is paid once |
 | Lawn, circles, handbill table, readers, rain shelter and usher in the browser, High and Performance | 14 pictures without page errors. Nobody has listened to the sounds, and the frame cost of the lawn is not measured yet |
-| Trial production build of `60e35d6` | Succeeds |
 | Clean copy of `a81c01b` (one list of lamps) | 1,098 tests, all pass |
-| Whole suite on the working files with all unfinished parts, 21:19 | 1,221 tests, all pass |
 | Walk `march` in the browser, High and Performance | 25 of 26 checks each. The captions of the calls were missing outside the TSC block, corrected in `63d587d`, second run due |
 | Walk `election` in the browser, High | Notice board, leaflet, chair in the forum, officer, ballot, booth, box, vote kept after reopening, no second paper, result. Three checks of the script itself are corrected, second run due |
 | Walk `metro` in the browser, High | Entrance, hall, shut gate, platform at night. The script looked for the ticket machine in the wrong place, second run due |
 | Travelling on while the hall of a station is being built | Ended the game. Found by a picture run, reproduced in a test and corrected in `175a43d` |
-| Rehearsal of all finished parts together in a copy, 20:20 | 1,197 tests: 1,187 pass, 5 skipped, 5 fail. Three were repaired (bus stop, pier spacing, counter height), two belong to parts still being built |
 | Traffic with one-way streets, five minutes of simulated driving | Farmgate 4.5 to 5.8 m/s, standing share 22 to 3 %. Along the march 43.9 to 7.5 % standing (roads worker) |
 | Bijoy Sarani with real drivers | About 20 cross a minute, longest wait 57 to 97 s, nobody over the line on red, no overlap |
 | March: corners of the banner in the drawn hands on the bend, at the address, with an ambulance, after a jump, on High and Performance | 9 tests pass. All 36 in the picture on Performance |
@@ -138,7 +145,18 @@ Main-thread work per frame in ms, headless Chrome on an M1 Pro Mac, 1280 × 720,
 | campus | Performance | 3.1 | 4.2 | 5.8 | 170 | 0.71 M |
 | shahbag | Performance | 3.2 | 4.1 | 4.6 | 184 | 0.84 M |
 
-### Speed now against the starting commit
+### Speed of the last commit against the starting commit
+
+`6fb9423` against `e17ace6`, 28 December 2026, 09:17 to 09:33, three interleaved rounds per route, machine otherwise idle, same method as below. Median of the rounds in ms, start → now. No frame on any of these runs came later than 33 ms. Series in `tmp/performance/runs/final3-high-High.json` and `final3-perf-Performance.json`.
+
+| Route | High p50 | High p95 | High p99 | Performance p50 | Performance p95 | Performance p99 |
+| --- | --- | --- | --- | --- | --- | --- |
+| ride (unchanged) | 4.7 → 4.9 | 7.8 → 8.0 | 9.5 → 9.9 | 3.2 → 3.4 | 5.4 → 5.5 | 8.0 → 8.6 |
+| shahbag (unchanged) | 3.8 → 4.3 | 4.9 → 5.2 | 5.8 → 6.6 | 3.5 → 3.2 | 4.6 → 4.0 | 5.3 → 4.7 |
+| tsc | 4.1 → 5.5 | 6.0 → 8.1 | 7.1 → 10.1 | 3.3 → 3.8 | 5.1 → 6.0 | 6.4 → 8.1 |
+| march | 4.0 → 5.1 | 6.1 → 7.7 | 7.2 → 9.3 | 3.3 → 3.3 | 4.6 → 5.2 | 5.7 → 6.5 |
+
+### All routes, a few commits earlier
 
 `6fb9423` against `ee041c8`, 28 December 2026, 05:57 to 06:32, three interleaved rounds per route, machine otherwise idle. Main-thread work per frame in ms, median of the rounds, start → now. Series in `tmp/performance/runs/final2-high-High.json` and `final2-perf-Performance.json`. `ride`, `shahbag`, `mirpur` and `oldtown` on High were measured with `47b4387`.
 
@@ -166,7 +184,24 @@ Main-thread work per frame in ms, headless Chrome on an M1 Pro Mac, 1280 × 720,
 
 ## Known gaps
 
-- Street sounds are checked by numbers and in the browser. Nobody has judged them by ear yet.
-- The cached map tiles hold five separate metro entrance points (four at Mirpur 10, one near Shahbag), not eighteen as counted at first: the others were the same points repeated at tile edges.
-- No Bangla-speaking University of Dhaka reviewer and no recorded performers.
-- The ten-minute run on a real phone is not done. Two phones answer over the network, a Pixel 10 and a Xiaomi Mi A3 (the better low-end reference), both locked, and nobody has said yet which one may be used. `node scripts/living-phone.mjs build` and `node scripts/living-phone.mjs run <serial> 10` do it.
+**Needs a person**
+
+- Nobody who speaks Bangla has listened to the voices or checked the places. The plan asks for a student of the University of Dhaka or a local reviewer before anything is called authentic. Whisper doubts a word in 166 of 1,562 lines, listed in [voices.md](living-dhaka/voices.md). Children sound older than they are.
+- All voices are placeholders. The weights of the voice model are CC BY-NC 4.0, so people have to record the lines before the game is sold.
+- The ten-minute run on a real phone is not done. Two phones answer over the network, a Pixel 10 and a Xiaomi Mi A3 (the better low-end reference), both locked, and nobody has said yet which one may be used. All phone results here come from Chrome on the Mac with a phone-sized touch screen.
+- Safari, Firefox and the desktop app were not tried. Street sounds were checked by numbers, nobody has judged them by ear.
+
+**By place**
+
+- **Auditorium.** No measured plan was found. The real hall is about 51.8 × 25.9 m with 800 to 1,000 removable seats, ours has a 40 m vault, 384 fixed seats and a stage 1.0 m high. Vault, foyer and wings are our reading. The daylight in the side bays is painted. Eleven of 28 calls of the march are hard to understand in street noise.
+- **Campus.** 475 buildings are mapped (184 with a name), 466 stand. 63 reviewed, 15 modelled in detail, 404 plain volumes with fronts, 12 only located, 4 not located (Bangladesh-Kuwait Maitree Hall, Fazilatunnesa Mujib Hall, Amar Ekushey Hall, the leather institute). The number of storeys is guessed for 138. Dhaka Gate has only its western part, the memorial of 25 March stands within 15 m of its real place. Faces and hands of the sculptures are simplified, the size of Raju and Doyel is estimated.
+- **Shaheed Minar and Doyel Chattar.** Nobody walks barefoot on the steps. The garden gate at Doyel is open in the game and closed in reality.
+- **Metro.** The cached map tiles hold five separate entrance points (four at Mirpur 10, one near Shahbag), not eighteen as counted at first: the others were the same points repeated at tile edges. Most stairs, heights and the architecture of the stations are our reading. 151 mapped plots under the line lose their house. Announcements are text only. Long buses pass columns 430, 431, 432 and 445 with 7 to 11 cm too little room. Kamalapur is not open.
+- **Pier 541.** An original drawing after dated descriptions, with the face left under paint. No photograph was used.
+- **Planetarium and Military Museum.** Hours, seating, lobby and gates are ours, the galleries stay closed.
+- **Parliament and July museum.** Inner walls, objects and hours are ours. The UN report was not opened directly, the site of the Parliament could not be read. Tickets for children and the limit of 300 visitors are not simulated.
+- **Old Dhaka.** Fronts, names and the courtyard are invented. Dates of the pujas from 2027 on are forecasts. Tatibazar with its full crowd draws about 2.0 to 2.2 million triangles on High and 1.6 on Performance.
+- **Gulshan and Banani.** Names, school, hours and prices are invented. Nobody walks across the avenue at Gulshan 2.
+- **Uttara and Nikunja.** Clubs and anglers are our reading. The footbridge stands about 18 m south of its real place and is 61 instead of 39 m long.
+- **Airport.** The inside of Terminal 3, its flights and airlines are invented. Somebody blocked for more than seven seconds walks through whoever stands there.
+- **City.** The ground is empty behind the national mosque and beyond about 440 m from the metro line. 137 of 2,304 house gates stand behind a pole or a tree.
