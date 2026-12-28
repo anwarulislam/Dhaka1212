@@ -73,7 +73,10 @@ export function createTable(g,scene,site,{voice,used=()=>false,helper=()=>null,t
     if(!seat)return
     if(g.seat===seat){g.seat=null;g.eatAt=null;g.clearKeys?.()}
     if(order){order=null;tray(false);g.alert('Harun mama takes it back  ·  Nothing paid')}
+    // What is paid for counts, also when the last bites are taken on the way.
+    const last=plate||(cup&&!cup.done?cup:null)
     seat=plate=cup=null;clear()
+    if(last)reward(last)
   }
   function page(){
     const open=canteenOpen(g.clock),list=offers(better)

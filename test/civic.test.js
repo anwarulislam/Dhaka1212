@@ -17,7 +17,7 @@ import {cards,lines as words,spoken as tour} from '../src/sangsad-text.js'
 // The pages are drawn by the browser, a test needs no style sheet.
 registerHooks({load(url,context,next){return url.endsWith('.css')?{format:'module',source:'',shortCircuit:true}:next(url,context)}})
 const visit=await import('../src/july-day.js'),outside=await import('../src/sangsad-day.js')
-const {grove,nearest,paved:avenue,planting:wood}=await import('../src/sangsad-grounds.js'),{paved:street,planting:garden,kerbs:edge}=await import('../src/july-grounds.js'),{toShore,beyond}=await import('../src/sangsad-visit.js')
+const {grove,nearest,paved:avenue,planting:wood}=await import('../src/sangsad-grounds.js'),{paved:street,planting:garden,kerbs:edge}=await import('../src/july-grounds.js'),{toShore}=await import('../src/sangsad-visit.js'),{beyond}=await import('../src/sangsad-map.js')
 
 const city=readCity(JSON.parse(readFileSync('public/dhaka/streets.json')))
 const everything=sitesFor(city),mine=[...parliament,...museum].map(({id})=>everything.find(s=>s.id===id))

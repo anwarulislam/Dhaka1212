@@ -14,6 +14,7 @@ import {sitesFor} from '../src/landmarks.js'
 import {createFooting} from '../src/make-room.js'
 import {lanes} from '../src/old-lane-plan.js'
 import {createOldLanes} from '../src/old-lanes.js'
+import {pack,unpack} from '../src/iftar-bag.js'
 import {pedestrianSpace} from '../src/pedestrian-space.js'
 import {rideSurface} from '../src/ride-footpaths.js'
 import {createUttaraNikunja} from '../src/uttara-nikunja.js'
@@ -57,7 +58,7 @@ function world(plot,at,{quality='High',minute,cash=900,...clock}={}){
     run(seconds,each,{still=true,dt=.05}={}){
       for(let i=0;i<seconds/dt;i++){
         g.time+=dt;if(!still&&(g.clock.minute+=dt/2)>=1440){g.clock.minute-=1440;g.clock.ordinal++}
-        cam.position.set(g.pos.x+3,2,g.pos.z+3);cam.lookAt(g.pos.x,1,g.pos.z);cam.updateMatrixWorld();part.update(dt);feet.update(dt,!!part.holding);if(each?.(i)===false)break
+        cam.position.set(g.pos.x+3,2,g.pos.z+3);cam.lookAt(g.pos.x,1,g.pos.z);cam.updateMatrixWorld();part.update(dt);unpack(g);feet.update(dt,!!part.holding);if(each?.(i)===false)break
       }
       return w
     },
@@ -153,6 +154,16 @@ for(const [plot,re] of [['gulshan-lane',/haleem/],['banani-11',/at the caf/]])te
   p.x=x;w.run(10);assert.equal(w.g.health,health)
   // The same over a change of quality.
   w=buy();w.g.settings.quality='Performance';w.run(4);assert.equal(w.g.health,20);w.clock({minute:1040}).run(20);w.press();w.run(30);assert.equal(w.g.health,health)
+})
+
+test('an iftar bag opens wherever one is, and never by day while others fast',()=>{
+  const g={time:0,health:20,ledger:{living:{treats:0}},clock:{ordinal:50,minute:1000,sunset:1085,ramadan:true},said:[],alert(t){g.said.push(t)},saveWallet(){}}
+  pack(g,{heal:20,sprint:30});assert.equal(unpack(g),false)
+  Object.assign(g.clock,{ordinal:52,minute:620});assert.equal(unpack(g),false,'an old bag, at ten in the morning')
+  g.clock.minute=1086;assert.ok(unpack(g));assert.equal(g.health,40);assert.match(g.said[0],/^Sunset/);assert.equal(unpack(g),false,'twice')
+  pack(g,{heal:20,sprint:30});Object.assign(g.clock,{ordinal:90,minute:620,ramadan:false});assert.ok(unpack(g));assert.doesNotMatch(g.said[1],/Sunset/)
+  // The hub asks, not a place that may be far away.
+  const hub=readFileSync('src/living.js','utf8');assert.match(hub,/from '\.\/iftar-bag\.js'/);assert.match(hub,/unpack\(g\)/)
 })
 
 // ---- 3. tea on the bench ----------------------------------------------------------------
@@ -405,4 +416,23 @@ test('who arrives by map or phone in a district looks at the place, not away fro
     const k=(-sin(yaw)*(c.x-e.x)-cos(yaw)*(c.z-e.z))/hypot(c.x-e.x,c.z-e.z)
     assert.ok(k>.3,id+' looks '+k.toFixed(2))
   }
+})
+
+// ---- what the last review saw ----------------------------------------------------------
+test('the cooks of the evening come up the lane one behind another',()=>{
+  // Somebody watches the lane, so they walk in and do not simply stand there.
+  const roles=['grill','fuchka','pot','luchi','sweet','boot'];let seen=0,close=0,least=9
+  for(const quality of ['High','Performance']){
+    const w=world('gulshan-lane',null,{minute:1195,quality}).run(6)
+    w.run(90,()=>{
+      const list=w.people.filter(p=>roles.includes(p.role)&&p.path?.length&&!(p.wait>0));if(list.length>1)seen++
+      for(let i=0;i<list.length;i++)for(let k=0;k<i;k++){const d=hypot(list[i].x-list[k].x,list[i].z-list[k].z);least=min(least,d);if(d<.25)close++}
+    },{still:false})
+  }
+  assert.ok(seen>40,'nobody was seen on the way');assert.ok(close<4,close+' frames inside one another, '+least.toFixed(2)+' m')
+})
+test('the women at the vegetable van go through the gate and not through the wall',()=>{
+  const w=world('uttara-park',null,{minute:600}),went=new Set();let inside=0
+  w.run(400,()=>{for(const p of w.people)if(['help','help2'].includes(p.role)&&p.path?.length){went.add(p.role);const q=w.place.site.world([p.x,p.z]);if(height(q.x,q.z,(p.y||0)+.05,.06)===null)inside++}},{still:false})
+  assert.equal(went.size,2,'they never came');assert.ok(inside<3,inside+' frames in the wall')
 })

@@ -13,7 +13,7 @@ import {createCrowd} from './street-crowd.js'
 import {complete,underway} from './build-ahead.js'
 import {unveil} from './wake-steps.js'
 import {bodyIn,createWheelRoom} from './make-room.js'
-import {createFlow,createParty,createWay,walkRound} from './street-flow.js'
+import {createFlow,createParked,createParty,createWay,parkedAt,walkRound} from './street-flow.js'
 import {rng} from './human-geometry.js'
 import {caps,clipOf,holdsFor,shawls} from './uttara-craft.js'
 import {dayOf} from './uttara-hours.js'
@@ -219,6 +219,8 @@ export function* placeSteps(g,scene,cam,def,site,{sound,voice,heard=new Map()}={
       for(const s of strangers)if(s.f===f)s.who=close[i++]?.[1]||null
     }
   }
+  const parked=[],mind=flow=>{parked.push(createParked(flow))}
+  for(const f of flows)mind(f.flow)
   function follow(){
     for(const q of strangers){
       if(q.who){const [u,v]=local(q.who.position.x,q.who.position.z);q.to(u,v);q.gone=false}
@@ -235,7 +237,8 @@ export function* placeSteps(g,scene,cam,def,site,{sound,voice,heard=new Map()}={
     if(!p)return null
     Object.assign(p,{role:q.role,spot:q,usual:q.rest||'idle',mood:4+8*dice(),settled:!walkIn})
     if(q.beat!==undefined)p.at=q.beat
-    if(walkIn){const [a,...way]=d.from;p.x=a[0]+(i%3-1)*.5;p.z=a[1]+(i%2)*.5;p.px=p.x;p.pz=p.z;p.y=ground(p.x,p.z);p.path=[...way.map(([u,v])=>[u+(i%3-1)*.4,v]),...(q.via||[]),[q.at[0],q.at[1]]];p.face=q.yaw||0;p.wait=i*.9}
+    // Several groups may come up the same way at the same minute.
+    if(walkIn){i=groups.reduce((n,o)=>n+(o.from===d.from?o.folk.filter(q=>!q.settled&&!q.leaving).length:0),0);const [a,...way]=d.from;p.x=a[0]+(i%3-1)*.5;p.z=a[1]+(i%2)*.5;p.px=p.x;p.pz=p.z;p.y=ground(p.x,p.z);p.path=[...way.map(([u,v])=>[u+(i%3-1)*.4,v]),...(q.via||[]),[q.at[0],q.at[1]]];p.face=q.yaw||0;p.wait=i*.9}
     d.folk.push(p)
     return p
   }
@@ -357,7 +360,7 @@ export function* placeSteps(g,scene,cam,def,site,{sound,voice,heard=new Map()}={
     lights.count=n;lights.visible=n>0;lights.instanceMatrix.needsUpdate=true;if(lights.instanceColor)lights.instanceColor.needsUpdate=true
   }
 
-  const w={g,id,def,site,root,crowd,cam,flows,flowOf,few,you,dice,pick,voice,sound,heard,ground,world,local,tell,ring,hum,off,hidden,folk,person,stranger,limit,groups,walk:step,
+  const w={g,id,def,site,root,crowd,cam,flows,flowOf,few,you,dice,pick,voice,sound,heard,ground,world,local,tell,ring,hum,off,hidden,folk,person,stranger,mind,limit,groups,walk:step,
     get today(){return today},get state(){return state},get near(){return near},get fresh(){return fresh},get time(){return time},get ready(){return crowd.ready}}
   const scenes=[];for(const make of def.scenes||[]){const s=make(w);if(s)scenes.push(s);yield}
 
@@ -383,7 +386,7 @@ export function* placeSteps(g,scene,cam,def,site,{sound,voice,heard=new Map()}={
     for(const c of calls)c.left-=dt
     if((tick-=dt)<=0&&!rest){
       tick=.5;aim();today=dayOf(g.clock);state=def.state(g.clock,today)
-      if(crowd.ready){stage();people();notice();moods(.5)}
+      if(crowd.ready){stage();people();notice();moods(.5);const cars=parkedAt(g,site,240);for(const look of parked)look(cars)}
       for(const {q,spot} of hums)if(spot)spot.on=!!q.when(state,g.clock,today)
       shining()
     }

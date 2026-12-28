@@ -55,6 +55,7 @@ export const walkersOf=f=>f?f.units.flatMap(u=>u.list.map(m=>m.p)):[]
 export function createGroups(w,{points,on,half=1.5,size=3,speed=1.12,count,look,level,gait,seed=31}){
   // `on`: the name of a way of the place, which moves everybody on it.
   const {crowd}=w,shared=on&&w.flowOf(on),way=shared?.way||createWay(points,half),flow=shared?.flow||createFlow(way,{seed,polite:true}),units=[]
+  if(!shared)w.mind?.(flow)
   let tick=1,n=floor(w.dice()*30)
   const y=(p,dt)=>{const to=level?level(p.x,p.z):w.ground(p.x,p.z,p.y);p.y+=(to-p.y)*min(1,dt*9)}
   const drop=u=>{flow.remove(u.m);for(const p of u.list)crowd.remove(p);units.splice(units.indexOf(u),1)}

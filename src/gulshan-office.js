@@ -30,6 +30,7 @@ export function createOffice(w){
   const kerbside=createWay(office.west,1.15),circle=createWay(office.east,1.05)
   const stops=office.waiting.slice(0,few?4:7).map((at,i)=>{const n=kerbside.near(...at);return {s:n.s,o:n.o,yaw:PI+(i%3-1)*.35,rest:rests[i],time:[34,80],odds:.92,who:m=>m.dir<0}})
   const flows=[createFlow(kerbside,{stops,seed:5,polite:true}),createFlow(circle,{seed:9,polite:true})]
+  for(const flow of flows)w.mind?.(flow)
   const front=w.flowOf('front'),mix=mingle(w,[...flows.map((flow,i)=>({flow,people:()=>folks.filter(f=>f.m&&f.way===i).map(f=>f.p)})),...(front?[{flow:front.flow,people:()=>walkersOf(front)}]:[])])
   const lanes=readers.lanes.map((u,i)=>({u,shut:i===readers.shut,list:[],open:0,want:0,busy:null,light:0})),working=lanes.filter(l=>!l.shut)
   // ---- things

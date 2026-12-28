@@ -89,7 +89,7 @@ export function windows(){
 const lampsAt=[...tables.map(t=>[t.u,3.96,-2.4]),[0,3.96,2.4],[0,4.4,8.4],[-11,4.4,8.8],[11,4.4,8.8]]
 
 export function createLibrary(g,scene,site,lamps){
-  let mesh=null,on=false
+  let mesh=null,on=false,hours=false
   function light(yes){
     if(yes===on)return
     on=yes
@@ -102,9 +102,11 @@ export function createLibrary(g,scene,site,lamps){
     lamps.set('library',yes?lampsAt.map(([u,y,v])=>{const w=site.world([u,v]);return [w.x,y,w.z]}):null)
   }
   return {
-    // `open` says that the vote went that way. A power cut still wins.
-    update(open,clock){light(open&&late(clock)&&clock.dark>.25&&!g.blackout)},
+    // `open` says that the vote went that way. A power cut still wins, and by
+    // daylight nobody needs the lamps.
+    update(open,clock){hours=open&&late(clock)&&!g.blackout;light(hours&&clock.dark>.25)},
     get lit(){return on},
-    release(){light(false);if(mesh){mesh.removeFromParent();mesh.geometry.dispose();mesh=null}}
+    get open(){return hours},
+    release(){hours=false;light(false);if(mesh){mesh.removeFromParent();mesh.geometry.dispose();mesh=null}}
   }
 }

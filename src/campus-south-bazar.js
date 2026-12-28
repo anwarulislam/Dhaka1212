@@ -17,9 +17,6 @@ const {hypot,max,min}=Math
 const {academy,gate}=bazar
 const trees=[[52,3527,0,1.0],[63,3519,4,.95],[80,3529,2,.85],[96,3522,0,.92],[112,3514,3,1],[128,3524,2,.8],[143,3529,0,.95],[158,3518,4,1],[172,3527,0,1],[181,3512,3,.9],[70,3500,0,1],[104,3496,4,.9],[135,3500,0,.95],[165,3496,2,.9],
   [14,3541,2,.8],[3,3531,4,.9],[24,3528,0,.85],[36,3521,4,.9]]
-// Nothing that the city makes up itself may stand here.
-const clear=[[-12,3452,193,3543]]
-export const inYard=(x,z,r=0)=>clear.some(([a,b,c,d])=>x>a-r&&x<c+r&&z>b-r&&z<min(d,rear(x)+.4)+r)
 
 export function createBazar(g,scene,lamps){
   const node=new T.Group(),paint=plainPaint()

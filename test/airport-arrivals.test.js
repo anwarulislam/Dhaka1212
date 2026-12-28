@@ -342,6 +342,13 @@ test('the desk answers, tea costs what it costs, and the shuttle keeps its place
   }
   assert.ok(g.health>60)
 })
+test('a glass of tea at the kerb helps once, also when it is cut short',()=>{
+  for(const how of ['KeyE','police','quality',null]){
+    const {g,a,run,go}=world(),c=canopies[0];run(3);go(c.u+c.tea.x,17.7);run(.3);const {health,cash}=g;a.interact();assert.equal(g.cash,cash-20);run(1.5)
+    if(how==='police')g.heat=1;else if(how==='quality')g.settings.quality='Performance';else if(how)a.input(how)
+    run(20);g.heat=0;run(1);assert.equal(a.holding,false,how);assert.equal(g.health,health+15,how+'');assert.equal(g.ledger.living.treats,1,how+'')
+  }
+})
 test('somebody asks for a hand, and the trolley ends at the right bay',()=>{
   for(const quality of ['High','Performance'])for(const c of canopies.slice(quality==='High'?0:1)){
     const {g,a,run,walk,go,alerts}=world({quality,place:[c.u+c.taxi.x-1.9*c.out,21.6]}),s=()=>a.stages[c.id-1]

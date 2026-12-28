@@ -9,7 +9,7 @@ import {clips,facesFor,holdsFor,speaking} from '../src/campus-south-moves.js'
 import {allTalks,seedling,talks,wares} from '../src/campus-south-lines.js'
 import {topics,wayOut} from '../src/campus-south-people.js'
 import {createCampusSouth} from '../src/campus-south.js'
-import {inYard} from '../src/campus-south-bazar.js'
+import {inYard} from '../src/campus-south-plan.js'
 import {benchPlan} from '../src/freedom-seats.js'
 
 const paint=new Proxy({},{get:(o,k)=>k==='measureText'?()=>({width:50}):/Gradient/.test(k)?()=>({addColorStop(){}}):o[k]??(()=>paint),set:(o,k,v)=>{o[k]=v;return true}})

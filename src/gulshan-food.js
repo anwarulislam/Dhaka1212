@@ -10,6 +10,7 @@
 // `w` from uttara-life.js. Prices are the game's; the kinds of food are from
 // the articles in the notes of this task.
 import {aside,free,pose} from './gulshan-groups.js'
+import {pack} from './iftar-bag.js'
 import {taka,treat} from './uttara-scenes.js'
 
 const {abs,cos,floor,hypot,max,min,sin}=Math
@@ -23,21 +24,6 @@ export function sitOn(w,tag,{at:[u,v],yaw=0,y,height=.4,back=.62,look}){
 }
 export const seatedAt=(g,tag)=>!!g.seat?.gb&&(!tag||g.seat.gb===tag)
 export function riseFrom(g){g.seat=null;g.eatAt=null;g.clearKeys?.()}
-// Food packed before sunset and carried off waits in the player's bag. It is
-// kept with the days of the visits, so a closed game does not lose it either,
-// and it helps once, at sunset, wherever that is.
-const shelf=g=>g.ledger?.living?(g.ledger.living.visits??={}):(g.iftarBag??={})
-export function pack(g,{heal,sprint}){
-  const bag=shelf(g);let n=1,key
-  do key='iftar-'+n+++'-'+heal+'-'+sprint;while(key in bag)
-  bag[key]=g.clock.ordinal;g.saveWallet?.()
-}
-export function unpack(g){
-  const {ordinal,minute,sunset=1080}=g.clock,bag=shelf(g);let heal=0,sprint=0
-  for(const key in bag)if(key.startsWith('iftar-')&&(ordinal!==bag[key]||minute>=sunset)){const q=key.split('-');heal+=+q[2]||0;sprint=max(sprint,+q[3]||0);delete bag[key]}
-  if(!heal&&!sprint)return false
-  treat(g,{price:0,heal,sprint});g.eatAt=null;g.alert?.('Sunset  ·  You open your iftar bag  ·  +'+heal+' health',3);return true
-}
 
 export function createFood(w,{id,stalls,spots,routes,want,cast,name}){
   const {g,crowd,few}=w,guests=[],open=new Map(),places=spots.map(q=>({...q,by:null}))

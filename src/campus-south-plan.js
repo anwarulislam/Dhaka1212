@@ -67,3 +67,7 @@ export const shoes={u:8.4,v:3.25,gap:.34,most:10}
 // Two more benches on the path in front of Curzon Hall. The other four are
 // for the player, see freedom-seats.js.
 export const benches=[[31,6.3],[-31,6.3]]
+
+// The yard of the academy behind the stalls. Nothing that the city makes up
+// itself may stand here.
+export const inYard=(x,z,r=0)=>x>-12-r&&x<193+r&&z>3452-r&&z<Math.min(3543,rear(x)+.4)+r

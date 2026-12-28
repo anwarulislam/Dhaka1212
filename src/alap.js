@@ -278,7 +278,7 @@ export function createAlap(g,scene){
       page='saves';detail=''
       saves.act(key,id,(info,choice)=>{
         if(!sheet||page!=='saves')return
-        if(choice){close();g.reset(false,choice);g.alert('World restored');return}
+        if(choice){g.restored=true;close();g.reset(false,choice);g.alert('World restored');return}
         toast=info;draw()
       })
       return draw()

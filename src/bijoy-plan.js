@@ -9,7 +9,7 @@
 // See docs/living-dhaka-sources.md.
 import tags from './one-way.json' with {type:'json'}
 
-const {hypot,min,max,abs}=Math
+const {hypot,min,max,abs,sin,cos}=Math
 export const centre=[-1118.3,-490]
 // The part of the street that has this paint instead of the ordinary one.
 export const area=[-1262,-664,-1012,-282]
@@ -110,3 +110,22 @@ export const into=id=>order.filter(a=>arms[a].turns.includes(id))
 // May people start to cross? The lanes that come in are free while their light
 // is red, the ones that go out while nobody has green who may turn into them.
 export const free=(id,half,lights)=>half==='entry'?lights[id]==='red':into(id).every(a=>lights[a]==='red')
+
+// Direction boards some way before the line: a post at the left kerb, clear of
+// the shops behind the pavement, and the plate on two arms over the lane, so
+// high that every bus passes below. `x` and `z` are the middle of the plate. A
+// small sign leads people on foot to the metro.
+export const boards=[
+  {tile:'n',x:-1108.1,z:-579.79,post:[-1106.14,-579.91],yaw:facing('n')},{tile:'s',x:-1125.65,z:-392.3,post:[-1127.62,-392.13],yaw:facing('s')},
+  {tile:'w',x:-1215.93,z:-518.43,post:[-1215.97,-520.4],yaw:facing('w')},{tile:'e',x:-1050.56,z:-482.08,post:[-1050.24,-480.14],yaw:facing('e')}]
+export const metroSigns=[{x:-1176,z:-468.4,yaw:2.75,tile:'metroR'},{x:-1158.6,z:-521.9,yaw:0,tile:'metroL'}]
+// The footbridge over the road to Farmgate, see bijoy-street.js.
+export const bridge={z:-359.4,w:2.2,deck:5.95,from:-1126.9,to:-1093.1,stair:1.8,run:13.6,pier:-1109.9}
+// Trees, poles and carts of the ordinary street keep clear of what stands
+// here, and out of the drivers' view of a board. Whole houses never move for
+// a sign, so the wide circles that houses ask about are not answered.
+const clear=[...masts,...posts,...metroSigns,flood].map(m=>[m.x,m.z,.1]).concat(boxes.map(b=>[b.x,b.z,.9]),
+  boards.flatMap(({post:[x,z],yaw})=>[0,4,8,12].map(d=>[x+sin(yaw)*d,z+cos(yaw)*d,d?.2:1.3])),
+  [bridge.from+bridge.stair/2,bridge.to-bridge.stair/2].flatMap(x=>[-1,1].flatMap(s=>[1,5,9,13].map(d=>[x,bridge.z+s*d,.6]))),
+  order.flatMap(id=>[arms[id].entry[0],arms[id].exit[0]].map(([x,z])=>[x,z,.6])))
+export const crossingGround=(x,z,r=0)=>r<2.6&&inArea(x,z,6)&&clear.some(([u,v,w])=>(x-u)**2+(z-v)**2<(r+w)**2)

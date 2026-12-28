@@ -125,14 +125,15 @@ export function createElection(g,scene,cam){
     if(eye&&awake.get(id).troupe)awake.get(id).troupe.camera=eye
     if(!crowd){crowd=createCrowd(g,scene,eye);detail=g.settings.quality}
   }
-  function sleep(id){
+  // `keep`: only the crowd is changed, and the visitor stays in the chair.
+  function sleep(id,keep){
     const a=awake.get(id)
     awake.delete(id);open.splice(open.indexOf(a),1);delete near[id];delete states[id]
     a.troupe?.dispose();a.queue?.clear();a.root.removeFromParent()
     for(const name of groupsOf[id])crowd?.hide(name)
-    if(id==='modhu')table.release()
+    if(id==='modhu'&&!keep)table.release()
     if(id==='tsc')bus.release()
-    if(id==='ducsu'&&seat)rise()
+    if(id==='ducsu'&&seat&&!keep)rise()
   }
   const groupsOf={ducsu:['rows','behind','square','screen','hall','print','list','court'],modhu:['diners'],arts:[],library:['readers','steps'],tsc:['bus']}
 
@@ -202,6 +203,9 @@ export function createElection(g,scene,cam){
     const scene=k===0&&!!visitAt(s.n,m)
     put('modhu','diners',dinersOf(clock.ordinal,scene),s.canteen?clock.ramadan?few?6:18:eaters(m,few):0,{posture:'dines',ways:canteenWay})
     crowd.shut('diners',!!clock.rain,onTerrace)
+    // Nobody takes the chair the visitor sits on.
+    if(seated())crowd.without('rows',seat.forum)
+    if(table.seated())crowd.without('diners',table.chair)
     const night=s.effect==='library'&&late(clock)
     put('library','readers',readers,night&&!clock.blackout?(m<120?1-.7*ramp(m,30,118):ramp(m,1070,1140))*(few?14:42):0,{posture:'reads',ways:()=>[[1.2,16],[.6,6.8],[0,2.6]]})
     put('library','steps',outside,night?few?2:6:0)
@@ -419,7 +423,7 @@ export function createElection(g,scene,cam){
       look=.24;read()
       if(jump&&awake.size){speech.reset();clearSlip()}
       // Another quality in the settings: everybody leaves and others come.
-      if(crowd&&detail!==g.settings.quality){for(const id of [...awake.keys()])sleep(id);crowd.dispose();crowd=null}
+      if(crowd&&detail!==g.settings.quality){for(const id of [...awake.keys()])sleep(id,true);crowd.dispose();crowd=null}
       scan()
       if(awake.size)refresh(jump)
     }

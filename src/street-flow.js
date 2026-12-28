@@ -167,7 +167,12 @@ export function createFlow(way,{stops=[],seed=7,look=3,polite=false}={}){
         if(q.aside)continue
         const opposite=q.dir!==m.dir,theirs=q.v*(opposite?-1:1)
         const next=mind(m,aim,ds,q.o,q.wide,q.long,theirs,opposite,look*(opposite?1:.62))
-        if(next!==aim){aim=next;break}
+        if(next!==aim){
+          aim=next
+          // A parked vehicle does not move on. No way past it: back again.
+          if(q.parked&&m.dead>4&&!m.solid){m.dir=-m.dir;m.side=m.dead=0}
+          break
+        }
       }
       if(you&&you.d<Infinity){
         const ds=apart(m,you)*m.dir
@@ -279,8 +284,8 @@ export function createFlow(way,{stops=[],seed=7,look=3,polite=false}={}){
 
   return {way,list,stops,add,remove,update,
     blocks(x,z,pad=.28){
-      for(const {solid,p,wide,long} of list){
-        if(!solid)continue
+      for(const {solid,parked,p,wide,long} of list){
+        if(!solid||parked)continue
         const dx=x-p.x,dz=z-p.z,s=sin(p.yaw),c=cos(p.yaw)
         if(abs(dx*c-dz*s)<wide+pad&&abs(-dx*s-dz*c)<long+pad)return true
       }
@@ -288,6 +293,32 @@ export function createFlow(way,{stops=[],seed=7,look=3,polite=false}={}){
     },
     clear(){for(const s of stops)s.by=null;list.length=0},
     get size(){return list.length}}
+}
+
+// Vehicles the player has left on a way. People go round them like round
+// anything else that stands there. Tell the function now and then where they
+// are: `look([{x,z,yaw,w,l}])`, in metres of the way, the width first.
+export function createParked(flow,more){
+  const held=[],at={}
+  return cars=>{
+    let n=0
+    for(const {x,z,yaw,w,l} of cars){
+      const q=flow.way.near(x,z),a=yaw-flow.way.at(q.s,0,at).yaw,c=abs(cos(a)),s=abs(sin(a)),wide=(w*c+l*s)/2,long=(w*s+l*c)/2
+      if(q.d>flow.way.half(q.s)+wide)continue
+      const m=held[n]??=flow.add({x,z,yaw},{solid:true,parked:true,wait:Infinity,...more});n++
+      m.s=q.s;m.o=q.o;m.wide=wide;m.long=long;m.p.x=x;m.p.z=z
+    }
+    while(held.length>n)flow.remove(held.pop())
+  }
+}
+// Those that stand near a place, in its own metres. `reach` as far as it goes.
+export function parkedAt(g,site,reach){
+  const list=[]
+  for(const c of g.traffic?.parked||[]){
+    if(!c.pos||abs(c.pos.x-site.x)>reach||abs(c.pos.z-site.z)>reach)continue
+    const [x,z]=site.local(c.pos.x,c.pos.z);list.push({x,z,yaw:(c.yaw||0)-site.yaw,w:c.w||1,l:c.l||2.2})
+  }
+  return list
 }
 
 // One person with a path of points, for scenes that are not a stream of

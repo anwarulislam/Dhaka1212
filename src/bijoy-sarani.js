@@ -37,16 +37,6 @@ export function createBijoySarani(g,scene,cam){
     lines,state:signal
   }
 
-  // Trees, poles and carts of the ordinary street keep clear of what stands
-  // here, and out of the drivers' view of a board. Whole houses never move for
-  // a sign, so the wide circles that houses ask about are not answered.
-  const clear=[...masts,...posts,...metroSigns,flood].map(m=>[m.x,m.z,.1]).concat(boxes.map(b=>[b.x,b.z,.9]),
-    boards.flatMap(({post:[x,z],yaw})=>[0,4,8,12].map(d=>[x+sin(yaw)*d,z+cos(yaw)*d,d?.2:1.3])),
-    [bridge.from+bridge.stair/2,bridge.to-bridge.stair/2].flatMap(x=>[-1,1].flatMap(s=>[1,5,9,13].map(d=>[x,bridge.z+s*d,.6]))),
-    order.flatMap(id=>[arms[id].entry[0],arms[id].exit[0]].map(([x,z])=>[x,z,.6])))
-  const others=city.reserved
-  city.reserved=(x,z,r=0)=>others?.(x,z,r)||r<2.6&&inArea(x,z,6)&&clear.some(([u,v,w])=>(x-u)**2+(z-v)**2<(r+w)**2)
-
   // Who waits, who got through, and which arm an ambulance is coming from.
   const before=new Map()
   function count(){

@@ -152,3 +152,12 @@ export function terrace(v){
   return 0
 }
 export const ramp=v=>plaza.top*Math.max(0,Math.min(1,(231-v)/(231-146)))
+
+// Does a circle of the generated city touch the west or the east of the grounds,
+// which no plot covers? Houses are also kept off the narrow bank between Lake
+// Road and the crescent lake. Posts, trees and the railing there may stay.
+export function beyond(u,v,r=0){
+  if(r>4&&v<-270&&v>-300&&u>-372&&u<356)return true
+  if(u>-380&&u<330||u<-570-r||u>490+r||v<-250-r||v>425+r)return false
+  return inside(yard,u,v)||rims.some(line=>line.some((p,i)=>i&&edgeDistance([line[i-1],p],u,v)<r*.85))
+}

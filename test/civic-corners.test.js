@@ -235,7 +235,7 @@ test('at closing time everybody gets out of the library, and the night library s
   const t=reading(monday,1312,[.2,3]);t.put(-4.9,-.9);t.run(12);assert.match(t.said.join('|'),/closing/)
   for(const p of [[-4.9,-1.6],[.2,-1.6],[.2,8]])assert.equal(t.walk(...p),0,'locked in');t.run(5);assert.ok(t.walk(.2,3)>1.5,'back in after closing')
   const u=reading(monday,1316,[.2,3]);u.put(-4.9,-.9);u.run(100);assert.ok(u.where()[1]>8.5,'stays all night')
-  const w=reading(monday,1350);w.g.election={troupe:()=>null,library:{lit:true}};w.run(4);assert.equal(w.walk(.2,3),0,'the election won longer hours');w.said.length=0;w.run(90);assert.ok(w.where()[1]<4&&!w.said.length)
+  const w=reading(monday,1350);w.g.election={troupe:()=>null,library:{open:true}};w.run(4);assert.equal(w.walk(.2,3),0,'the election won longer hours');w.said.length=0;w.run(90);assert.ok(w.where()[1]<4&&!w.said.length)
 })
 test('the students in the line wait outside the grille and walk in through open doors',()=>{
   const t=reading(monday,470,[8,16]),inside=[];let waited=0

@@ -12,7 +12,7 @@ import {complete} from './build-ahead.js'
 import {unveil} from './wake-steps.js'
 import {createCrowd,moves} from './street-crowd.js'
 import {bodyIn,createWheelRoom} from './make-room.js'
-import {createFlow,createWay} from './street-flow.js'
+import {createFlow,createParked,createWay,parkedAt} from './street-flow.js'
 import {createLamps} from './living-lamps.js'
 import {rng} from './human-geometry.js'
 import {Batch} from './streetlife-geometry.js'
@@ -571,6 +571,7 @@ export function* laneSteps(g,scene,cam,site,{sound,voice,heard=new Map()}={}){
       for(const s of strangers)if(s.f===f)s.who=close[i++]?.[1]||null
     }
   }
+  const parked=flows.filter(f=>!f.yard).map(f=>createParked(f.flow,{wheels:.05}))
   function follow(){
     const c=cos(site.yaw),s=sin(site.yaw)
     for(const q of strangers){
@@ -704,7 +705,7 @@ export function* laneSteps(g,scene,cam,site,{sound,voice,heard=new Map()}={}){
     inside=distance<=0
     if((tick-=dt)<=0){
       tick=.5;aim();today=dayOf(g.clock);trade(false)
-      if(crowd.ready){if(corners)gather();for(const f of flows)if(!f.yard)turnBack(f);people();notice();relieve()}
+      if(crowd.ready){if(corners)gather();for(const f of flows)if(!f.yard)turnBack(f);people();notice();relieve();const cars=parkedAt(g,site,140);for(const look of parked)look(cars)}
       candles(g.clock.blackout&&g.clock.dark>.5);glowing()
       const list=[];for(const s of shops)for(const p of s.staff)if(clips[p.post.clip]?.tape||p.post.clip==='press'){const d=off(p.x,p.z);if(d<17)list.push([d,p])}
       loud=list.sort((a,b)=>a[0]-b[0]).slice(0,few?2:3).map(q=>q[1])

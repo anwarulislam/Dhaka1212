@@ -2,7 +2,7 @@
 // small steps, and let go again when the player has left the area.
 import * as T from 'three'
 import {ahead,linked,rush,underway} from './build-ahead.js'
-import {frame,toWorld,fromWorld,lake,yard,rims,inside,edgeDistance} from './sangsad-map.js'
+import {frame,toWorld,fromWorld,lake,inside,edgeDistance} from './sangsad-map.js'
 import {assembly} from './sangsad-building.js'
 import {ground,grove,nearest,fence,pickets,bays,lamps,lampPosts,haze} from './sangsad-grounds.js'
 import {mortar} from './sangsad-mason.js'
@@ -14,18 +14,8 @@ const near=640,gone=790,key='sangsad-precinct'
 // How far (u,v) is from the lake, 0 for somebody above it.
 export const toShore=(u,v)=>inside(lake,u,v)?0:edgeDistance(lake,u,v)
 
-// Does a circle of the generated city touch the west or the east of the grounds,
-// which no plot covers? Houses are also kept off the narrow bank between Lake
-// Road and the crescent lake. Posts, trees and the railing there may stay.
-export function beyond(u,v,r=0){
-  if(r>4&&v<-270&&v>-300&&u>-372&&u<356)return true
-  if(u>-380&&u<330||u<-570-r||u>490+r||v<-250-r||v>425+r)return false
-  return inside(yard,u,v)||rims.some(line=>line.some((p,i)=>i&&edgeDistance([line[i-1],p],u,v)<r*.85))
-}
-
 export function createSangsad(g,scene,cam){
-  const {city}=g,taken=city?.reserved
-  if(taken)city.reserved=(x,z,r=0)=>taken(x,z,r)||beyond(...fromWorld(x,z),r)
+  const {city}=g
   let node,water,groves,rails,quality,base,low=[],ready=false,seen=-1,shore=0
   const day=createSangsadDay(g),list=bays(),ob=new T.Object3D(),last=new T.Vector3(1e9,0,0)
   const mesh=(geometry,material=mortar(haze))=>{const m=new T.Mesh(geometry,material);m.receiveShadow=true;return m}

@@ -5,7 +5,6 @@
 // uttara-life.js. Nothing is saved but the day of the last visit.
 import {createStreetSound} from './living-sound.js'
 import {createLineVoice} from './living-voice.js'
-import {bridgeGround} from './uttara-bridge.js'
 import {statusOf} from './uttara-hours.js'
 import {away,placeSteps} from './uttara-life.js'
 import {places,titles} from './uttara-places.js'
@@ -28,10 +27,6 @@ export function createUttaraNikunja(g,scene,cam){
     place??=waking.stop();place?.dispose();place=null
     voice?.dispose();sound?.dispose();voice=sound=null
   }
-  // The overbridge at Rajlaxmi lies outside the plot of the market. Nothing of
-  // the city may stand where it comes down and in the middle of the highway.
-  const {city}=g,market=site({plot:'rajlaxmi'}),others=city?.reserved
-  if(market&&others)city.reserved=(x,z,r=0)=>others(x,z,r)||abs(x-market.x)<130&&abs(z-market.z)<90&&bridgeGround(...market.local(x,z),r)
   return {
     update(dt){
       if((look-=dt)<=0){

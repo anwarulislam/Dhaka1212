@@ -68,9 +68,9 @@ export const sector={
   street:[[-52,51.1],[26,51.15],[70,51.05]],half:.85,
   guard:home(...houses.chair),driver:home(...houses.driver),
   // Where the vegetable van stops and for how many seconds. At the houses two
-  // women come down through the gate and wait beside it.
+  // women come down straight through the gate and wait beside it.
   van:{line:[[-46,50.35],[-4,50.35],[8,50.35],...[-12,-7,-3.4,4.6,8.4,13.6,20].map(u=>home(u,19.05))],
-    stops:[{at:home(8.2,19.05),door:[home(.7,12.5),home(1.1,17.6)],wait:[home(6.6,18.15),home(7.9,18.2)],time:48},{at:[9.5,50.35],time:24}]}
+    stops:[{at:home(8.2,19.05),door:[home(.7,12.5),home(1.1,17.6),home(1.1,18.35)],wait:[home(6.6,18.15),home(7.9,18.2)],time:48},{at:[9.5,50.35],time:24}]}
 }
 
 // ---- Rajlaxmi ----------------------------------------------------------------
@@ -140,3 +140,11 @@ export const corner={
   tree:[-8.4,.2,8.4],notice:[8.1,8.4],pitha:[-3.2,8.55],
   street:[[-25,10.5],[-8.5,10.5],[-5,11.05],[-1.8,11.05],[1.7,10.5],[25,10.5]],half:.95,store:[-14.6,8],guard:[13.2,8.3]
 }
+
+// ---- The footbridge at Rajlaxmi, see uttara-bridge.js -----------------------
+// Ground no house, pole or tree of the city may take: the island between the
+// carriageways, and the place where the eastern stair comes down. Houses ask
+// with their size, footprints of whole blocks with a larger one, and those stay
+// where the map has them.
+const kept=[[-34,43.4,45,51.6],[26.4,74.9,42,78.4]]
+export const bridgeGround=(u,v,r=0)=>{r=Math.min(r,8.5);return kept.some(([a,b,c,d])=>u>a-r&&u<c+r&&v>b-r&&v<d+r)}

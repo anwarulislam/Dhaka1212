@@ -15,7 +15,7 @@ import {createLamps} from './living-lamps.js'
 import {createLineVoice} from './living-voice.js'
 import {createStreetSound} from './living-sound.js'
 import {capacity,goods} from './neighbourhood.js'
-import {createBazar,inYard,nearRow} from './campus-south-bazar.js'
+import {createBazar,nearRow} from './campus-south-bazar.js'
 import {createDoyel} from './campus-south-doyel.js'
 import {createMinar} from './campus-south-minar.js'
 import {createPeople} from './campus-south-people.js'
@@ -31,9 +31,6 @@ const kerb=[-10.3,court.plinth.from-.02]
 export function createCampusSouth(g,scene,cam){
   const site=id=>g.landmarks?.byId?.get(id)
   if(!g.city||!site('minar')||!site('doyel')||!site('curzon'))return {}
-  const taken=g.city.reserved
-  // Houses and street sellers of the generated city keep off the academy.
-  g.city.reserved=(x,z,r=0)=>taken?.(x,z,r)||z>3440&&z<3552&&x>-24&&x<206&&inYard(x,z,r*.7)
   const lamps=createLamps(scene),voice=createLineVoice(g,'audio/campus-south/'),sound=createStreetSound(g,{channels:2})
   const people=createPeople(g,scene,cam,{site,voice}),bazar=createBazar(g,scene,lamps),shrine=createMinar(g,scene,site('minar')),birds=createDoyel(g,scene,site('doyel'),{lamps})
   let look=0,gap=Infinity,row=Infinity,dMinar=Infinity,dDoyel=Infinity,day=null,noise=null,torch=null,playing=false,turn=0,warned=-1,last=0

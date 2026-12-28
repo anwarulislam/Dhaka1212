@@ -59,7 +59,7 @@ export function createCampusWest(g,scene,cam){
   if(!g.city||!places.every(site))return {}
   const lamps=createLamps(scene),voice=createLineVoice(g,'audio/campus-west/'),sound=createStreetSound(g,{channels:3})
   // The visitors, voters and readers of the election come first.
-  const absent=id=>(g.election?.troupe?.(id)?.people?.size||0)>0||id==='library'&&!!g.election?.library?.lit
+  const absent=id=>(g.election?.troupe?.(id)?.people?.size||0)>0||id==='library'&&!!g.election?.library?.open
   const people=createPeople(g,scene,cam,{site,voice,away:absent}),things=createThings(g,scene,{site,lamps}),door=createDoor(g,{site:()=>site('library'),kit:()=>things.kits.get('library')})
   const gaps=Object.fromEntries(places.map(id=>[id,Infinity]))
   let look=0,gap=Infinity,at='arts',here=[0,0],kettle=null,music=null,rung=null,greeted='',turn=0,sat=0,cup=0
@@ -132,7 +132,7 @@ export function createCampusWest(g,scene,cam){
     const {clock}=g
     if(cup>0&&(cup-=dt)<=0){cup=0;finish()}
     people.update(dt,clock,gap)
-    things.update(clock,gaps,!!g.election?.library?.lit);door.update(dt,gaps.library)
+    things.update(clock,gaps,!!g.election?.library?.open);door.update(dt,gaps.library)
     if(gap<70){
       hear();voice.update(dt);sound.update(dt)
       if(sat>0&&(sat-=dt)<=0)welcome()

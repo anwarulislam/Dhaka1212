@@ -202,7 +202,8 @@ export function createMetro(scene,texture){
     // Somebody may travel on while the hall is being built, and the station
     // around it is gone by the time it is ready.
     if(!group||h.group!==group){strip(hall);return}
-    h.flaps=flaps(h);hall.add(h.flaps)
+    // New flaps lie in a heap until they are put to their gates.
+    h.flaps=flaps(h);h.lane=undefined;hall.add(h.flaps)
     h.hall=hall;h.group.add(hall)
   }
   function strip(group){group?.traverse(o=>{if(o.isMesh&&!o.userData.shared)o.geometry.dispose();if(o.isInstancedMesh)o.dispose()})}
@@ -210,6 +211,7 @@ export function createMetro(scene,texture){
     strip(h.group);scene.remove(h.group);h.release?.()
     h.sheet.map.dispose();h.sheet.dispose()
     h.group=h.hall=h.sheet=h.leaves=h.flaps=h.release=null
+    h.dim=h.lane=undefined;h.open=h.moved=0
   }
   function empty(h){h.group.remove(h.hall);strip(h.hall);h.hall=h.flaps=null}
 

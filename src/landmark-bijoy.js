@@ -2,13 +2,16 @@
 // This file holds what one can walk on and bump into, and the letters on walls
 // and boards. The houses themselves are drawn by novotheatre.js and
 // military-museum.js, because they are seen from further off than a site is.
-// Until those two run, a plain massing of boxes stands in for them.
+// Where those two never run, as in most tests, a plain massing of boxes stands
+// in for them. In the game they may arrive a moment after the site, and would
+// then find the boxes in their own rooms.
 import {plot,axis,onSite,fromSite,turn,deck,dome,roof,steps,wing,wingAt,wingYaw,columns,body,drum,truss,door,hall,lobby,balcony,desk,rows,projector,seating,
   pond,beds,rounds,palms,planting,lampposts,lectern,pole,gate,gateAt,gateFrom,guardAt,front,parking,booth,railing,tubes,eastWall,westWall,yardEnds,between,price} from './novotheatre-plan.js'
 import {land,lot,spawn as arrive,guardAt as museumGuard} from './military-museum-plan.js'
 import {along,path,museum} from './military-museum-walls.js'
 
-export const drawn={novotheatre:false,museum:false}
+const game=typeof document!=='undefined'
+export const drawn={novotheatre:game,museum:game}
 const {PI,abs,atan2,cos,hypot,max,min,sin,sqrt}=Math,sides=[-1,1]
 
 // ----- the planetarium -----

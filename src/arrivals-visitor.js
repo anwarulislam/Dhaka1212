@@ -170,14 +170,13 @@ export function createVisitor(w){
     const p=world({x:s.c.u+s.c.tea.x,z:16.6});sound.ring('clink',p.x,p.z,{reach:9,level:.5})
     say(lines.tea.serve,s.staff.tea,{now:true});g.alert('−৳'+teaPrice+'  ·  '+teaBn,2.4)
   }
+  // The glass is paid for, so it helps whenever and however it ends.
   function finish(){
     if(mode!=='tea')return
-    if(since>4){
-      g.health=min(100,(g.health??100)+teaHeal);g.energyUntil=max(g.energyUntil||0,g.time+teaSprint)
-      if(g.ledger?.living)g.ledger.living.treats=(g.ledger.living.treats||0)+1
-      g.alert('+'+teaHeal+' health  ·  Sprint '+teaSprint+' s')
-    }
     leave()
+    g.health=min(100,(g.health??100)+teaHeal);g.energyUntil=max(g.energyUntil||0,g.time+teaSprint)
+    if(g.ledger?.living)g.ledger.living.treats=(g.ledger.living.treats||0)+1
+    g.saveWallet?.();g.alert('+'+teaHeal+' health  ·  Sprint '+teaSprint+' s')
   }
 
   // ---- Somebody's trolley --------------------------------------------------
@@ -377,8 +376,8 @@ export function createVisitor(w){
       if(you.on&&!mode&&blocks.height(x,z,0,.3)===0){const p=site.world([x,z]);g.pos.x=p.x;g.pos.z=p.z;you.x=x;you.z=z}
       if((back.t-=dt)<=0)back=null
     }
-    if((mode==='rail'||mode==='name'||mode==='tea')&&!free())leave()
-    if(mode==='tea'&&since>sipping)finish()
+    if((mode==='rail'||mode==='name')&&!free())leave()
+    if(mode==='tea'&&(since>sipping||!free()))finish()
     for(const s of stages)for(const o of s.parties)if(o.wants>0&&!o.helper)o.wants=max(0,o.wants-dt)
     if(!mode)ask(canopy())
     hosting(dt)
@@ -454,6 +453,6 @@ export function createVisitor(w){
     },
     // The hour has changed, or nobody is there any more.
     reset(){if(push)letGo(true);if(mode==='name')leave();if(guest?.p)field.remove(guest.p);guest=null},
-    release(){this.reset();if(mode)leave();dropCard()}
+    release(){this.reset();finish();if(mode)leave();dropCard()}
   }
 }

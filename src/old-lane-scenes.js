@@ -32,8 +32,10 @@ export function obstacle(flow,wide,long,more){
   }
 }
 // Drivers go no faster than a stroll while people who cannot step aside at once
-// are in front of them. In metres a second.
+// are in front of them, and stop for a vehicle that stands there. In metres a
+// second.
 const careful=flow=>(body,dir)=>{
+  for(const m of flow.list)if(m.parked&&inFront(body,dir,m.p.x,m.p.z,.7+m.long,m.wide))return 0
   for(const m of flow.list)if((m.role&&!(m.stop&&m.aside)||m.stranger)&&inFront(body,dir,m.p.x,m.p.z,.7,.05))return .42
   return Infinity
 }

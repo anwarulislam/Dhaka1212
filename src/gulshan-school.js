@@ -20,6 +20,7 @@ export function createSchool(w){
   const shaws=school.rickshaws.slice(0,few?1:2).map(([u,v,yaw],i)=>{const m=thing('rickshaw',{shadow:!few});m.position.set(u,0,v);m.rotation.y=yaw+(i?.12:-.08);m.visible=false;root.add(m);return m})
   // Pairs go home along the pavement and keep out of the way of others there.
   const shared=w.flowOf('pavement'),way=shared?.way||createWay(school.pavement,.95),flow=shared?.flow||createFlow(way,{seed:21,polite:true})
+  if(!shared)w.mind?.(flow)
   let wave=null,next=3,n=floor(w.dice()*40),shown=false,whistle=0
   const outside=()=>w.you[1]>3.7
   const unseen=(u,v)=>w.hidden(u,v)||outside()&&abs(u)>5&&v<2.6              // the wall is higher than a child

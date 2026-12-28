@@ -9,6 +9,7 @@
 // of the bridge lies outside that plot, so the running place tells the game how
 // high one stands (`bridgeHeight`) and where the railings are (`bridgeSolid`).
 import {land,noise,shade} from './uttara-houses.js'
+export {bridgeGround} from './uttara-plan.js'
 
 const {PI,abs,atan,floor,hypot,max,min,round,sign}=Math,sides=[-1,1]
 export const bridge={
@@ -27,11 +28,6 @@ export const bridge={
 // fence. (In reality the lanes of the bus corridor that was given up in October
 // 2026 run there; without buses they would only look like another empty road.)
 export const island={from:-48.5,to:50.6,west:u=>43.56-.0088*u,east:u=>51.24+.0125*u}
-// Ground no house, pole or tree of the city may take: this island, and the place
-// where the eastern stair comes down. Houses ask with their size, footprints of
-// whole blocks with a larger one, and those stay where the map has them.
-const kept=[[-34,43.4,45,51.6],[26.4,74.9,42,78.4]]
-export const bridgeGround=(u,v,r=0)=>{r=min(r,8.5);return kept.some(([a,b,c,d])=>u>a-r&&u<c+r&&v>b-r&&v<d+r)}
 const flights=[bridge.west,bridge.east],{at,w,deck}=bridge
 const edge=q=>at+sign(q.foot-at)*w/2,rising=(q,u)=>(u-q.foot)/(edge(q)-q.foot)
 const over=(u,v,r=0)=>abs(u-at)<=w/2+r&&v>=bridge.from-r&&v<=bridge.to+r

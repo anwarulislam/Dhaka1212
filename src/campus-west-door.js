@@ -57,7 +57,7 @@ export function createDoor(g,{site,kit}){
   let fold=-1,note=-9,late=0,warned=false
   const at=()=>site().local(g.pos.x,g.pos.z)
   const within=([u,v])=>abs(u)<35&&v<grille.v-.25&&v>-12.3&&(g.pos.y||0)<1.5
-  const open=()=>libraryOpen(g.clock)||!!g.election?.library?.lit
+  const open=()=>libraryOpen(g.clock)||!!g.election?.library?.open
   const tell=(pair,s)=>g.alert?.(g.settings.subtitle==='বাংলা'?pair[0]:pair[1],s)
   const why=()=>{note=g.time;tell(shut.why(g.clock,opensIn(g.clock)),4)}
   function out(){

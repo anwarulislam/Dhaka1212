@@ -142,9 +142,9 @@ test('few enough people for every setting, at every place',()=>{
 test('where the election has its own people ours stay away, and the reading room is left to it',()=>{
   const {g,part,run}=world({at:'library',local:[4,16],minute:700});run(8)
   assert.ok([...part.people.active.keys()].some(k=>k.startsWith('library-')));assert.equal(part.things.kits.get('library').parts.chairs.visible,true)
-  g.election={troupe:id=>id==='library'?{people:new Map([[1,1]])}:null,library:{lit:false}};run(60)
+  g.election={troupe:id=>id==='library'?{people:new Map([[1,1]])}:null,library:{open:false}};run(60)
   assert.ok(![...part.people.active.keys()].some(k=>k.startsWith('library-')));assert.ok(part.people.leaving.every(m=>m.place!=='library'))
-  g.election={troupe:()=>null,library:{lit:true}};run(2)
+  g.election={troupe:()=>null,library:{open:true}};run(2)
   assert.equal(part.things.kits.get('library').parts.chairs.visible,false)
   assert.ok(![...part.people.active.keys()].some(k=>k.startsWith('library-')))
 })

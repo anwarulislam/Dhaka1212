@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createFlow,createWay,walk} from '../src/street-flow.js'
+import {createFlow,createParked,createWay,parkedAt,walk} from '../src/street-flow.js'
 
 const {abs,hypot,PI}=Math
 const person=()=>({x:0,z:0,yaw:0,rest:'idle'})
@@ -88,4 +88,20 @@ test('one person follows a path of points and turns to face the friend',()=>{
   assert.ok(abs(t-5/1.24)<.1);assert.deepEqual([p.x,p.z],[2,-3])
   for(let i=0;i<90;i++)walk(p,1/60)
   assert.ok(abs(p.yaw-PI/2)<.02)
+})
+
+test('people go round a bike that was left in the lane, and back where it shuts the whole of it',()=>{
+  const deep=(m,c)=>{const dx=m.p.x-c.x,dz=m.p.z-c.z,s=Math.sin(c.yaw),k=Math.cos(c.yaw);return Math.min(c.w/2-abs(dx*k-dz*s),c.l/2-abs(dx*s+dz*k))}
+  for(const [half,car,passes] of [[1.6,{x:.3,z:-20,yaw:.3,w:.8,l:2.1},true],[1.3,{x:0,z:-20,yaw:PI/2,w:1.9,l:4.6},false]]){
+    const way=createWay([[0,0],[0,-40]],half),flow=createFlow(way,{seed:3}),look=createParked(flow),crossed=new Set()
+    const all=Array.from({length:12},(_,i)=>flow.add(person(),{s:i<6?i*2.5:40-(i-6)*2.5,dir:i<6?1:-1})),side=m=>m.p.z<car.z-3?1:m.p.z>car.z+3?-1:0,from=all.map(side)
+    look([car]);let worst=0,time=0
+    run(flow,90,i=>{for(const [k,m] of all.entries()){if(i>60&&deep(m,car)>.02)time+=1/60;worst=Math.max(worst,deep(m,car));if(side(m)===-from[k])crossed.add(k);assert.ok(m.dead<9,'stands there for ever')}})
+    assert.ok(time<1,'inside it for '+time.toFixed(1)+' s, '+worst.toFixed(2)+' m deep')
+    if(passes)assert.ok(crossed.size>9,'only '+crossed.size+' got past');else assert.equal(crossed.size,0,'through a car that fills the lane')
+    // Driven away: nothing is left of it.
+    look([]);assert.equal(flow.size,12)
+  }
+  const site={x:100,z:0,yaw:0,local:(x,z)=>[x-100,z]},g={traffic:{parked:[{pos:{x:103,z:2},yaw:1,w:.8,l:2.1},{pos:{x:900,z:0},yaw:0,w:2,l:4}]}}
+  assert.deepEqual(parkedAt(g,site,50),[{x:3,z:2,yaw:1,w:.8,l:2.1}]);assert.deepEqual(parkedAt({},site,50),[])
 })

@@ -22,7 +22,9 @@
 import {createSheet} from './living-sheet.js'
 import {createLamps} from './living-lamps.js'
 import {createFooting} from './make-room.js'
+import {unpack} from './iftar-bag.js'
 import {createCampus} from './campus-ground.js'
+import {keepGround} from './living-ground.js'
 // What a part needs is fetched when the player is this close to it, in metres.
 // That is half a minute in a fast car, and a player elsewhere never loads it.
 // The list of activities asks for all parts, since each may have a card there.
@@ -52,6 +54,7 @@ export function createLiving(g,scene,cam,panel=()=>{},walkable){
   const parts=[],sheet=createSheet(g,panel),lamps=createLamps(scene),feet=createFooting(g,parts,walkable)
   const waiting=Object.entries(makers).map(([name,[load,...at]],order)=>({name,load,at,order,asked:null,retry:0}))
   g.living={sheet}
+  keepGround(g)
   for(const [name,make] of Object.entries(always)){
     const part=make(g,scene,cam)||{}
     part.name=name;part.order=-1;parts.push(part);g[name]=part
@@ -62,7 +65,7 @@ export function createLiving(g,scene,cam,panel=()=>{},walkable){
     part.name=w.name;part.order=w.order;g[w.name]=part
     parts.push(part);parts.sort((a,b)=>a.order-b.order);waiting.splice(waiting.indexOf(w),1)
   }).catch(error=>{console.warn('Could not load '+w.name,error);w.asked=null;w.retry=performance.now()+8000})
-  let looked=0
+  let looked=0,bag=0
   function look(){
     if(!waiting.length||performance.now()<looked)return
     looked=performance.now()+400
@@ -86,6 +89,7 @@ export function createLiving(g,scene,cam,panel=()=>{},walkable){
       // The campus cycle starts on the first day this save sees it.
       const book=g.ledger?.living
       if(book&&!book.base&&g.clock)book.base=g.clock.ordinal
+      if((bag-=dt)<=0){bag=.5;if(g.clock)unpack(g)}
       if(g.mixer)g.mixer.lightRoom=g.settings.quality==='Performance'
       look()
       for(const p of parts)p.update?.(dt)

@@ -61,6 +61,8 @@ export function createShops(g,scene,actors,renderer,cam){
       renderer.domElement.animate([{opacity:.15},{opacity:1}],{duration:260,easing:'ease-out'})
   }
   function save(){
+    // The saved world has just been written back, and this one is on its way out.
+    if(g.restored)return
     if(!g.perks)return
     if(g.ledger&&g.clock){
       g.ledger.lastDay=g.clock.ordinal

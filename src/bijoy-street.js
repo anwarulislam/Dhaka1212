@@ -5,7 +5,8 @@
 import * as T from 'three'
 import {Batch} from './streetlife-geometry.js'
 import {set as withdrawn} from './bijoy-plots.js'
-import {arms,area,boxes,clearance,facing,flood,islands,kerb,masts,medians,order,podium,posts,zebra} from './bijoy-plan.js'
+import {arms,area,boards,boxes,bridge,clearance,facing,flood,islands,kerb,masts,medians,metroSigns,order,podium,posts,zebra} from './bijoy-plan.js'
+export {boards,bridge,metroSigns}
 
 const {atan2,cos,hypot,max,min,PI,sin}=Math
 const white=0xe9e7dc,yellow=0xe9b43c,black=0x23262a,steel=0x9ea7aa,dark=0x2b3135,concrete=0xaaa69b,turf=[0x627b3d,0x5d7439,0x687f42,0x5f773b,0x667a44],blue=0x1d4f8c,green=0x17614a
@@ -297,15 +298,8 @@ function stand(b){
 }
 
 // ---- Boards ----------------------------------------------------------------
-// Direction boards some way before the line: a post at the left kerb, clear of
-// the shops behind the pavement, and the plate on two arms over the lane, so
-// high that every bus passes below. `x` and `z` are the middle of the plate. A
-// small sign leads people on foot to the metro.
-export const boards=[
-  {tile:'n',x:-1108.1,z:-579.79,post:[-1106.14,-579.91],yaw:facing('n')},{tile:'s',x:-1125.65,z:-392.3,post:[-1127.62,-392.13],yaw:facing('s')},
-  {tile:'w',x:-1215.93,z:-518.43,post:[-1215.97,-520.4],yaw:facing('w')},{tile:'e',x:-1050.56,z:-482.08,post:[-1050.24,-480.14],yaw:facing('e')}]
+// Where they stand is in bijoy-plan.js.
 export const plate={w:3.04,h:1.9,y:clearance+1}
-export const metroSigns=[{x:-1176,z:-468.4,yaw:2.75,tile:'metroR'},{x:-1158.6,z:-521.9,yaw:0,tile:'metroL'}]
 const tiles={n:[0,0,512,320],s:[512,0,512,320],w:[0,320,512,320],e:[512,320,512,320],police:[0,640,512,98],metroL:[512,640,512,150],metroR:[512,800,512,150],noright:[0,740,150,150],camera:[160,740,340,150]}
 function signs(b){
   for(const s of boards){
@@ -384,7 +378,6 @@ function plateMesh(map){
 // ---- Footbridge ------------------------------------------------------------
 // Mapped as a deck with stairs both ways on either pavement. The roads of the
 // game are wider than the real ones, so the deck is longer: 33.8 instead of 24 m.
-export const bridge={z:-359.4,w:2.2,deck:5.95,from:-1126.9,to:-1093.1,stair:1.8,run:13.6,pier:-1109.9}
 export function bridgeHeight(x,z,before=0){
   const {deck,from,to,stair,run,w}=bridge,dz=Math.abs(z-bridge.z)
   if(x<from-.05||x>to+.05||dz>run+w/2+.4)return undefined

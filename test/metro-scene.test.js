@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Scene} from 'three'
+import {Matrix4,Scene} from 'three'
 import {freshCity,paper} from './metro-stage.js'
 import {alongTrack,metroStations,pierNumber,piers,railHeight,trackLength} from '../src/metro-corridor.js'
 import {interval,trains} from '../src/metro-timetable.js'
@@ -83,6 +83,10 @@ test('somebody who travels on while a hall is being built leaves nothing behind 
   // Back again, everything is made anew.
   Object.assign(g.pos,home);for(let i=0;i<30;i++){slow(1/30,g);work(1e3,1e3)}
   assert.ok(station().children.some(c=>c.isGroup),'hall')
+  // The red flaps stand at their gates on every visit, not in a heap at 0, 0.
+  const red=()=>{let m=null;station().traverse(o=>{if(o.isInstancedMesh&&o.count===10&&o.userData.shared)m=o});return m}
+  const spread=()=>{const at=[];for(let i=0;i<10;i++){red().getMatrixAt(i,flapAt);at.push([flapAt.elements[12],flapAt.elements[13]])}return at}
+  const flapAt=new Matrix4();assert.equal(new Set(spread().map(String)).size,10);assert.ok(spread().every(([,y])=>y>3),'on the floor of the hall')
   Object.assign(g.pos,{x:9000,z:9000});slow(1/30,g)
 })
 
