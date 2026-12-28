@@ -113,7 +113,9 @@ test('3 · the fare is for the drive: not on foot, not in another car, and the g
   const w=world(),{g,a,run,car,park,sit,out,alerts,fetch}=w;run(3)
   const c=park(car(-28.6,30.35)),home=fetch(c),to={x:a.fare.x,z:a.fare.z},cash=g.cash
   // Out of the car on the way, a few steps, and back.
-  c.pos.set(to.x+190,0,to.z);g.pos.copy(c.pos);run(1);out();run(30);assert.ok(a.fare,'the guest stays in the car');sit(c);run(1);assert.ok(a.fare);assert.ok(g.waypoint)
+  c.pos.set(to.x+190,0,to.z);g.pos.copy(c.pos);run(1);out();run(30);assert.ok(a.fare,'the guest stays in the car');sit(c);run(1);assert.ok(a.fare);assert.ok(a.aboard);assert.ok(g.waypoint)
+  // Another pin on the way. When it is taken off, the way home is shown again.
+  g.waypoint=g.target={x:0,z:0,name:'Tea'};run(1);assert.equal(g.waypoint.name,'Tea');g.waypoint=g.target=null;run(1);assert.match(g.waypoint?.name||'',/guest/)
   // On foot at the door, with the car round the corner, and in somebody else's car.
   c.pos.set(to.x+90,0,to.z);g.pos.copy(c.pos);out();g.pos.set(to.x+4,0,to.z);run(1);assert.equal(g.cash,cash,'paid on foot');assert.ok(a.fare)
   const other=car(0,0,0,{owned:false});other.pos.set(to.x+5,0,to.z);sit(other);run(1);assert.equal(g.cash,cash,'paid in another car');assert.ok(a.fare)

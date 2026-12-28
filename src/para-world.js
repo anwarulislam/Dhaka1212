@@ -223,6 +223,7 @@ export function createPara(g,scene){
     if(id==='pickup'){
       if(!['sedan','cng'].includes(g.type))return 'Bring a sedan or CNG first'
       if(g.friend?.lift?.offered||g.friend?.riding)return 'End the shared lift or withdraw the invitation first'
+      if(g.arrivals?.aboard)return 'Take your guest home first'
       const terminal=g.landmarks.byId.get('terminal-3')
       const drop=g.landmarks.byId.get(g.ledger.fares%2?'gulshan':'banani')
       const stops=[{...terminal.road,name:'Terminal 3 · pickup road'},{...drop.road,name:drop.name}]

@@ -65,6 +65,7 @@ test('pickup reserves the guest seat and cleanup works for cancellation, reset a
   const {api,g,marks,passenger}=pickup('sedan')
   g.friend={lift:{offered:true}}
   assert.match(api.shift('pickup'),/lift/)
+  const lift=g.friend;g.friend=null;g.arrivals={aboard:true};assert.match(api.shift('pickup'),/guest home/);g.arrivals=null;g.friend=lift
   assert.equal(api.busy,false)
   g.friend.lift.offered=false
   for(const stop of [api.stopRide,api.reset,()=>{g.heat=1;api.update(.1)}]){

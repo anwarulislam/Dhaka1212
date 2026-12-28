@@ -346,7 +346,9 @@ export function createArrivals(g,scene,cam){
   function ride(dt){
     const {car,home}=fare;ridden=g.time
     if(g.body===car){
-      if(fare.out){fare.out=fare.gone=0;if(!g.waypoint)mark()}
+      if(fare.out)fare.out=fare.gone=0
+      // Another pin may be set on the way. When it is done, home is next.
+      if(!g.waypoint&&!g.target)mark()
       if(hypot(g.pos.x-fare.x,g.pos.z-fare.z)>26||abs(g.speed)>1.6)return
       g.cash+=home[3];g.saveWallet?.()
       return end('+৳'+home[3]+'  ·  '+home[2]+'  ·  Your guest thanks you')
