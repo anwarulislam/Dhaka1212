@@ -26,3 +26,15 @@ Want to go to Modhur? While the shingaras are still hot.
 stall-1 tonni
 লাইনটা ছোট এখন। ফুচকা খাইলে এখনই।
 The line’s short. If it’s fuchka, it’s now.
+
+campaign-1 tonni
+মধুতে প্রার্থীরা টেবিলে টেবিলে ঘুরতেছে। চলো, শুনি কে কী বলে।
+The candidates are going from table to table at Modhur. Come on, let’s hear what they say.
+
+campaign-2 tonni
+ডাকসুর সামনে আজকে খোলা বিতর্ক, সাড়ে তিনটায়। যাবা?
+There’s an open debate in front of DUCSU today, at half past three. Coming?
+
+forum-1 tonni
+ডাকসুর সামনে বিতর্ক শুরু হইছে। প্রার্থীরা প্রশ্নের জবাব দিতেছে।
+The debate in front of DUCSU has begun. The candidates are taking questions.

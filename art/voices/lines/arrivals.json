@@ -1,0 +1,643 @@
+{
+ "about": "Families, drivers and staff at the arrivals canopies of Shahjalal airport, quiet and close. The ten announcements are meant for a loudspeaker. Everybody here is invented. Made by scripts/voices/lines.mjs from the modules of the game.",
+ "sound": "public/audio/arrivals/<id>.mp3",
+ "cast": [
+  {
+   "id": "amma",
+   "bn": "মা",
+   "en": "Mother",
+   "gender": "female",
+   "age": 56,
+   "note": "Close to tears and happy",
+   "voice": "rehana"
+  },
+  {
+   "id": "baba",
+   "bn": "বাবা",
+   "en": "Father",
+   "gender": "male",
+   "age": 61,
+   "note": "Few words, holds himself together",
+   "voice": "election-chief"
+  },
+  {
+   "id": "son",
+   "bn": "ছেলে",
+   "en": "Son",
+   "gender": "male",
+   "age": 27,
+   "note": "Back after three years on a building site",
+   "voice": "imran"
+  },
+  {
+   "id": "young-mother",
+   "bn": "মা",
+   "en": "Mother",
+   "gender": "female",
+   "age": 29,
+   "note": "Speaks to a girl of four",
+   "voice": "shiuli"
+  },
+  {
+   "id": "abbu",
+   "bn": "বাবা",
+   "en": "Father",
+   "gender": "male",
+   "age": 34,
+   "note": "Careful, he does not want to frighten her",
+   "voice": "election-clerk"
+  },
+  {
+   "id": "wife",
+   "bn": "স্ত্রী",
+   "en": "Wife",
+   "gender": "female",
+   "age": 26,
+   "note": "Has waited behind the rail for two hours",
+   "voice": "orpa"
+  },
+  {
+   "id": "husband",
+   "bn": "স্বামী",
+   "en": "Husband",
+   "gender": "male",
+   "age": 31,
+   "note": "Tired and glad",
+   "voice": "election-nipun"
+  },
+  {
+   "id": "friend",
+   "bn": "বন্ধু",
+   "en": "Friend",
+   "gender": "male",
+   "age": 24,
+   "note": "Loud for a moment",
+   "voice": "election-joyonto"
+  },
+  {
+   "id": "naim",
+   "bn": "নাঈম",
+   "en": "Naim",
+   "gender": "male",
+   "age": 25,
+   "note": "Did not expect all of them",
+   "voice": "tanvir"
+  },
+  {
+   "id": "daughter",
+   "bn": "মেয়ে",
+   "en": "Daughter",
+   "gender": "female",
+   "age": 38,
+   "note": "Takes care of everybody",
+   "voice": "city-apa"
+  },
+  {
+   "id": "grandson",
+   "bn": "নাতি",
+   "en": "Grandson",
+   "gender": "male",
+   "age": 17,
+   "note": "Shy",
+   "voice": "tutul"
+  },
+  {
+   "id": "nana",
+   "bn": "নানা",
+   "en": "Grandfather",
+   "gender": "male",
+   "age": 73,
+   "note": "Slow, warm",
+   "voice": "city-old1"
+  },
+  {
+   "id": "helper",
+   "bn": "সহকারী",
+   "en": "Helper",
+   "gender": "male",
+   "age": 35,
+   "note": "Pushes the wheelchair",
+   "voice": "election-babul"
+  },
+  {
+   "id": "driver",
+   "bn": "ড্রাইভার",
+   "en": "Driver",
+   "gender": "male",
+   "age": 42,
+   "note": "Polite with guests",
+   "voice": "mansur"
+  },
+  {
+   "id": "passenger",
+   "bn": "যাত্রী",
+   "en": "Passenger",
+   "gender": "male",
+   "age": 45,
+   "note": "A business traveller",
+   "voice": "election-mama"
+  },
+  {
+   "id": "worker",
+   "bn": "যাত্রী",
+   "en": "Passenger",
+   "gender": "male",
+   "age": 36,
+   "note": "With more luggage than he can push",
+   "voice": "zahid"
+  },
+  {
+   "id": "uncle",
+   "bn": "চাচা",
+   "en": "Uncle",
+   "gender": "male",
+   "age": 55,
+   "note": "Knows everything better",
+   "voice": "bashir"
+  },
+  {
+   "id": "marshal",
+   "bn": "মার্শাল",
+   "en": "Marshal",
+   "gender": "male",
+   "age": 40,
+   "note": "Hoarse, not unfriendly",
+   "voice": "touhid"
+  },
+  {
+   "id": "cng",
+   "bn": "সিএনজি চালক",
+   "en": "CNG driver",
+   "gender": "male",
+   "age": 47,
+   "note": "Dry",
+   "voice": "election-keeper"
+  },
+  {
+   "id": "porter",
+   "bn": "ট্রলি কর্মী",
+   "en": "Trolley boy",
+   "gender": "male",
+   "age": 19,
+   "note": "In passing",
+   "voice": "tuhin"
+  },
+  {
+   "id": "taxi",
+   "bn": "ট্যাক্সি কাউন্টার",
+   "en": "Taxi counter",
+   "gender": "male",
+   "age": 33,
+   "note": "Routine",
+   "voice": "election-polash"
+  },
+  {
+   "id": "guard",
+   "bn": "নিরাপত্তাকর্মী",
+   "en": "Guard",
+   "gender": "male",
+   "age": 38,
+   "note": "Firm and correct",
+   "voice": "election-guard"
+  },
+  {
+   "id": "clerk",
+   "bn": "তথ্যকেন্দ্র",
+   "en": "Information",
+   "gender": "female",
+   "age": 28,
+   "note": "Patient",
+   "voice": "election-nodi"
+  },
+  {
+   "id": "tea",
+   "bn": "চায়ের দোকান",
+   "en": "Tea kiosk",
+   "gender": "male",
+   "age": 50,
+   "note": "Hands over a hot cup",
+   "voice": "nuru"
+  },
+  {
+   "id": "announcer",
+   "bn": "ঘোষণা",
+   "en": "Announcement",
+   "gender": "female",
+   "age": 33,
+   "note": "The loudspeaker, calm and even",
+   "voice": "city-announcer"
+  }
+ ],
+ "lines": [
+  {
+   "id": "arr-mother-see",
+   "who": "amma",
+   "bn": "ওই যে, আমার বাবা!",
+   "en": "There he is, my boy!"
+  },
+  {
+   "id": "arr-mother-hold",
+   "who": "amma",
+   "bn": "এত শুকিয়ে গেছিস কেন?",
+   "en": "Why have you grown so thin?"
+  },
+  {
+   "id": "arr-mother-son",
+   "who": "son",
+   "bn": "আর কেঁদো না, মা। এই তো আমি।",
+   "en": "Don’t cry any more, Ma. I am here."
+  },
+  {
+   "id": "arr-mother-father",
+   "who": "baba",
+   "bn": "থাক বাবা, থাক। বেঁচে থাকো।",
+   "en": "That will do, son. Live long."
+  },
+  {
+   "id": "arr-mother-go",
+   "who": "baba",
+   "bn": "চলো, তোমার চাচা গাড়ি নিয়ে আসছে।",
+   "en": "Come, your uncle is bringing the car."
+  },
+  {
+   "id": "arr-child-see",
+   "who": "young-mother",
+   "bn": "দেখো তো, কে এসেছে?",
+   "en": "Look, who is that?"
+  },
+  {
+   "id": "arr-child-shy",
+   "who": "young-mother",
+   "bn": "যাও মা, আব্বু এসেছে।",
+   "en": "Go on, love. It is Abbu."
+  },
+  {
+   "id": "arr-child-father",
+   "who": "abbu",
+   "bn": "আমাকে চিনতে পারছ না?",
+   "en": "Don’t you know me?"
+  },
+  {
+   "id": "arr-child-up",
+   "who": "abbu",
+   "bn": "কত বড় হয়ে গেছ তুমি!",
+   "en": "How big you have grown!"
+  },
+  {
+   "id": "arr-child-wife",
+   "who": "young-mother",
+   "bn": "রোজ রাতে তোমার ছবি দেখে ঘুমায়।",
+   "en": "Every night she looks at your picture before she sleeps."
+  },
+  {
+   "id": "arr-couple-see",
+   "who": "wife",
+   "bn": "এদিকে! এই যে!",
+   "en": "Over here!",
+   "call": true
+  },
+  {
+   "id": "arr-couple-ask",
+   "who": "wife",
+   "bn": "পথে কষ্ট হয়নি তো?",
+   "en": "Was the journey hard?"
+  },
+  {
+   "id": "arr-couple-answer",
+   "who": "husband",
+   "bn": "এখন আর মনে নেই।",
+   "en": "I have forgotten it already."
+  },
+  {
+   "id": "arr-couple-go",
+   "who": "wife",
+   "bn": "চলো, বাসায় সবাই বসে আছে।",
+   "en": "Come, everybody is waiting at home."
+  },
+  {
+   "id": "arr-friends-see",
+   "who": "friend",
+   "bn": "ওই যে নাঈম! নাঈম!",
+   "en": "There he is! Naim!",
+   "call": true
+  },
+  {
+   "id": "arr-friends-hug",
+   "who": "naim",
+   "bn": "কিরে, তোরা সবাই এসেছিস?",
+   "en": "You all came?"
+  },
+  {
+   "id": "arr-friends-photo",
+   "who": "friend",
+   "bn": "দাঁড়া, আগে একটা ছবি তুলি।",
+   "en": "Wait, a picture first."
+  },
+  {
+   "id": "arr-friends-go",
+   "who": "friend",
+   "bn": "এখন সোজা টং দোকানে।",
+   "en": "And now straight to the tea stall."
+  },
+  {
+   "id": "arr-elder-see",
+   "who": "daughter",
+   "bn": "আম্মা! আব্বা! এই যে আমরা।",
+   "en": "Amma! Abba! Here we are."
+  },
+  {
+   "id": "arr-elder-boy",
+   "who": "grandson",
+   "bn": "নানা, কেমন আছ?",
+   "en": "Nana, how are you?"
+  },
+  {
+   "id": "arr-elder-nana",
+   "who": "nana",
+   "bn": "আলহামদুলিল্লাহ। কত লম্বা হয়ে গেছিস!",
+   "en": "Well, thank God. How tall you are!"
+  },
+  {
+   "id": "arr-elder-hand",
+   "who": "daughter",
+   "bn": "হাতটা দাও, আম্মা।",
+   "en": "Give me your hand, Amma."
+  },
+  {
+   "id": "arr-elder-helper",
+   "who": "helper",
+   "bn": "আস্তে আস্তে, কোনো তাড়া নেই।",
+   "en": "Slowly, there is no hurry."
+  },
+  {
+   "id": "arr-board-see",
+   "who": "driver",
+   "bn": "এদিকে আসুন, এই যে।",
+   "en": "This way, please."
+  },
+  {
+   "id": "arr-board-ask",
+   "who": "passenger",
+   "bn": "অনেকক্ষণ দাঁড়িয়ে আছেন?",
+   "en": "Have you been waiting long?"
+  },
+  {
+   "id": "arr-board-answer",
+   "who": "driver",
+   "bn": "না না, এই তো এলাম।",
+   "en": "No, no, I have only just come."
+  },
+  {
+   "id": "arr-wait-1",
+   "who": "baba",
+   "bn": "বোর্ডে তো লেখা, নেমে গেছে।",
+   "en": "The board says it has landed."
+  },
+  {
+   "id": "arr-wait-2",
+   "who": "amma",
+   "bn": "লাগেজ পেতে এত দেরি হয়!",
+   "en": "It takes so long to get the luggage!"
+  },
+  {
+   "id": "arr-wait-3",
+   "who": "daughter",
+   "bn": "ভাইয়া ফোন ধরছে না, বেল্টের সামনে মনে হয়।",
+   "en": "He isn’t picking up. He must be at the belt."
+  },
+  {
+   "id": "arr-wait-4",
+   "who": "uncle",
+   "bn": "এই দরজা, নাকি দুই নম্বরটা?",
+   "en": "This door, or the other one?"
+  },
+  {
+   "id": "arr-fog-1",
+   "who": "uncle",
+   "bn": "কুয়াশা না কাটলে নামতে পারবে না।",
+   "en": "They cannot land until the fog lifts."
+  },
+  {
+   "id": "arr-fog-2",
+   "who": "daughter",
+   "bn": "সেই ভোর থেকে দাঁড়িয়ে আছি।",
+   "en": "We have been standing here since dawn."
+  },
+  {
+   "id": "arr-fog-3",
+   "who": "baba",
+   "bn": "একটা চট্টগ্রামে নেমেছে, শুনলাম।",
+   "en": "I hear one of them landed at Chattogram."
+  },
+  {
+   "id": "arr-eid-1",
+   "who": "amma",
+   "bn": "তিন বছর পর একসঙ্গে ঈদ।",
+   "en": "Our first Eid together in three years."
+  },
+  {
+   "id": "arr-eid-2",
+   "who": "uncle",
+   "bn": "ঈদের আগে পুরো দেশ যেন এখানে।",
+   "en": "Before Eid the whole country seems to be here."
+  },
+  {
+   "id": "arr-hajj-1",
+   "who": "son",
+   "bn": "হাজি সাহেবদের জন্য একটু জায়গা দিন।",
+   "en": "Please make some room for the pilgrims."
+  },
+  {
+   "id": "arr-night-1",
+   "who": "driver",
+   "bn": "ভোরের ফ্লাইট। ততক্ষণ একটু চোখ বুজি।",
+   "en": "The dawn flight. I’ll close my eyes until then."
+  },
+  {
+   "id": "arr-marshal-1",
+   "who": "marshal",
+   "bn": "সামনে আগান, দুই মিনিটের বেশি না।",
+   "en": "Move up. Two minutes, no more."
+  },
+  {
+   "id": "arr-marshal-2",
+   "who": "marshal",
+   "bn": "একটু দাঁড়ান, লোক পার হোক।",
+   "en": "Wait, let the people cross."
+  },
+  {
+   "id": "arr-marshal-3",
+   "who": "marshal",
+   "bn": "গাড়িটা আপনার? বেশিক্ষণ রাখবেন না কিন্তু।",
+   "en": "Is that your car? Don’t leave it here for long, please."
+  },
+  {
+   "id": "arr-cng-1",
+   "who": "cng",
+   "bn": "কই যাবেন? উত্তরা, মিরপুর?",
+   "en": "Where to? Uttara, Mirpur?"
+  },
+  {
+   "id": "arr-cng-2",
+   "who": "cng",
+   "bn": "ভেতরে দাঁড়াতে দেয় না, তাই এখানেই থাকি।",
+   "en": "They don’t let us stand inside, so we wait here."
+  },
+  {
+   "id": "arr-cng-3",
+   "who": "cng",
+   "bn": "রাতের ফ্লাইটটা নামুক, তারপর যাই।",
+   "en": "Let the night flight land, then I’ll go."
+  },
+  {
+   "id": "arr-porter-1",
+   "who": "porter",
+   "bn": "একটু সাইড দেন, ট্রলি।",
+   "en": "Mind your back, trolleys."
+  },
+  {
+   "id": "arr-taxi-1",
+   "who": "taxi",
+   "bn": "কোথায় যাবেন? ভাড়াটা এখানেই দিয়ে দিন।",
+   "en": "Where to? You pay the fare here."
+  },
+  {
+   "id": "arr-taxi-2",
+   "who": "taxi",
+   "bn": "এই নিন রসিদ। গাড়ি লাগানো আছে।",
+   "en": "Here is your receipt. The car is waiting."
+  },
+  {
+   "id": "arr-bye-mother",
+   "who": "amma",
+   "bn": "পৌঁছেই একটা ফোন দিস।",
+   "en": "Call me as soon as you get there."
+  },
+  {
+   "id": "arr-bye-son",
+   "who": "son",
+   "bn": "দোয়া করো, মা।",
+   "en": "Pray for me, Ma."
+  },
+  {
+   "id": "arr-bye-father",
+   "who": "baba",
+   "bn": "কাগজপত্র সব হাতে আছে তো?",
+   "en": "You have all your papers in your hand?"
+  },
+  {
+   "id": "arr-bye-wife",
+   "who": "wife",
+   "bn": "এবার কিন্তু তাড়াতাড়ি এসো।",
+   "en": "Come back sooner this time."
+  },
+  {
+   "id": "arr-bye-guard",
+   "who": "guard",
+   "bn": "টিকিট আর পাসপোর্ট দেখান। যাত্রী ছাড়া কেউ ভেতরে না।",
+   "en": "Ticket and passport, please. Only passengers go in."
+  },
+  {
+   "id": "arr-info-hello",
+   "who": "clerk",
+   "bn": "বলুন, কোন ফ্লাইট?",
+   "en": "Yes, which flight?"
+  },
+  {
+   "id": "arr-info-thanks",
+   "who": "clerk",
+   "bn": "বোর্ডে লেখা থাকবে, খেয়াল রাখুন।",
+   "en": "Keep an eye on the board."
+  },
+  {
+   "id": "arr-tea-serve",
+   "who": "tea",
+   "bn": "এই নিন, গরম আছে।",
+   "en": "Here you are, it is hot."
+  },
+  {
+   "id": "arr-help-ask",
+   "who": "worker",
+   "bn": "একটু ধরবেন? অনেক ভারী।",
+   "en": "Could you give me a hand? It is so heavy."
+  },
+  {
+   "id": "arr-help-thanks",
+   "who": "worker",
+   "bn": "অনেক উপকার করলেন। ভালো থাকবেন।",
+   "en": "That was a great help. Take care."
+  },
+  {
+   "id": "arr-guest-see",
+   "who": "passenger",
+   "bn": "এই যে, আমার নামই তো!",
+   "en": "Ah, that is my name!"
+  },
+  {
+   "id": "arr-guest-thanks",
+   "who": "passenger",
+   "bn": "ধন্যবাদ। একা হলে খুঁজেই পেতাম না।",
+   "en": "Thank you. I would never have found it on my own."
+  },
+  {
+   "id": "arr-landed-dubai",
+   "who": "announcer",
+   "bn": "দুবাই থেকে আসা ফ্লাইট নেমেছে।",
+   "en": "The flight from Dubai has landed."
+  },
+  {
+   "id": "arr-landed-riyadh",
+   "who": "announcer",
+   "bn": "রিয়াদ থেকে আসা ফ্লাইট নেমেছে।",
+   "en": "The flight from Riyadh has landed."
+  },
+  {
+   "id": "arr-landed-doha",
+   "who": "announcer",
+   "bn": "দোহা থেকে আসা ফ্লাইট নেমেছে।",
+   "en": "The flight from Doha has landed."
+  },
+  {
+   "id": "arr-landed-kl",
+   "who": "announcer",
+   "bn": "কুয়ালালামপুর থেকে আসা ফ্লাইট নেমেছে।",
+   "en": "The flight from Kuala Lumpur has landed."
+  },
+  {
+   "id": "arr-landed-rome",
+   "who": "announcer",
+   "bn": "রোম থেকে আসা ফ্লাইট নেমেছে।",
+   "en": "The flight from Rome has landed."
+  },
+  {
+   "id": "arr-landed-kolkata",
+   "who": "announcer",
+   "bn": "কলকাতা থেকে আসা ফ্লাইট নেমেছে।",
+   "en": "The flight from Kolkata has landed."
+  },
+  {
+   "id": "arr-landed-ctg",
+   "who": "announcer",
+   "bn": "চট্টগ্রাম থেকে আসা ফ্লাইট নেমেছে।",
+   "en": "The flight from Chattogram has landed."
+  },
+  {
+   "id": "arr-landed-bangkok",
+   "who": "announcer",
+   "bn": "ব্যাংকক থেকে আসা ফ্লাইট নেমেছে।",
+   "en": "The flight from Bangkok has landed."
+  },
+  {
+   "id": "arr-landed-singapore",
+   "who": "announcer",
+   "bn": "সিঙ্গাপুর থেকে আসা ফ্লাইট নেমেছে।",
+   "en": "The flight from Singapore has landed."
+  },
+  {
+   "id": "arr-landed-jeddah",
+   "who": "announcer",
+   "bn": "জেদ্দা থেকে আসা ফ্লাইট নেমেছে।",
+   "en": "The flight from Jeddah has landed."
+  }
+ ]
+}

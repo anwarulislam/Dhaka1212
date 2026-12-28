@@ -1,8 +1,8 @@
-# Voices of TSC and the march
+# Voices of the living city
 
 What people say in the TSC hall, at the ফুচকা van, at the tea stall, on the
-student march and in the campus election: who says it, how the sound was made,
-what was checked, what was not. The words are in [`art/voices`](../../art/voices/README.md), with a guide
+student march, in the campus election and in the districts: who says it, how the
+sound was made, what was checked, what was not. The words are in [`art/voices`](../../art/voices/README.md), with a guide
 for recording a line with a real person.
 
 ## Licence: placeholders only
@@ -53,16 +53,55 @@ needs recordings of real speakers first.
 | Friends at the tea stall: Where is the umbrella?, conversation | 16 | 0:40 |
 | Friends at the tea stall: The play tonight, conversation | 19 | 0:39 |
 | Friends at the tea stall: The results are out, conversation | 19 | 0:37 |
-| Hall door, usher, and a neighbour who moves over | 10 | 0:29 |
-| A friend, nudges towards the hall and the canteen | 6 | 0:18 |
+| Hall door, usher, and a neighbour who moves over | 14 | 0:42 |
+| A friend, nudges towards the hall, the canteen and the election | 9 | 0:28 |
 | March: Beds by the rules | 6 calls and answers, one speech of 11 lines | 0:16 and 0:47 |
 | March: A fair plate | 6 calls and answers, one speech of 11 lines | 0:17 and 0:51 |
 | March: A last bus home | 6 calls and answers, one speech of 10 lines | 0:16 and 0:46 |
 
-Mono MP3, 64 kbit/s, 44.1 kHz. Programmes 11.2 MB, short lines 2.5 MB, march 1.5 MB.
+Mono MP3, 64 kbit/s, 44.1 kHz. Programmes 11.2 MB, short lines 2.7 MB, march 1.5 MB.
 
 The election brings 248 lines of its own (`art/voices/lines/election.json`). All are spoken, by 27 more voices, 11 women and 16 men: 13:50 in `public/audio/election/`, 6.4 MB.
+
+| In the city | Lines | Spoken | Voices | Sound | Size |
+| --- | --- | --- | --- | --- | --- |
+| `arrivals` | 68 | 68 | 25 | 2:09 | 1.0 MB |
+| `bijoy` | 67 | 67 | 13 | 4:33 | 2.1 MB |
+| `campus-south` | 53 | 53 | 19 | 2:07 | 1.0 MB |
+| `campus-west` | 152 | 152 | 42 | 5:30 | 2.6 MB |
+| `civic` | 21 | 21 | 3 | 1:50 | 0.8 MB |
+| `gulshan-banani` | 156 | 156 | 37 | 6:00 | 2.8 MB |
+| `old-lanes` | 129 | 129 | 26 | 6:16 | 2.9 MB |
+| `uttara-nikunja` | 152 | 152 | 37 | 6:03 | 2.8 MB |
+| together | 798 | 798 | 63 | 34:27 | 15.9 MB |
+
+53 of these voices are borrowed from the hall, the stalls and the election, 10 were made for the districts.
 <!-- end of numbers -->
+
+## The districts
+
+The people of the old lanes, Uttara and Nikunja, Gulshan and Banani, the airport,
+the campus outside the hall, the July memorial museum, the Parliament and Bijoy
+Sarani are passers-by with two or three sentences each. They did not get 160 new
+voices. `scripts/voices/lines.mjs` lists every one of them with a voice from the
+cast that fits their sex, age and temper. Two people of one place never have
+voices that sound alike, by the measure of `audition.py`, and nobody borrows the
+voice of Parul, a host or a candidate.
+
+Ten voices were made for them, `city-…` in `cast.json`: three boys and a girl,
+two men over seventy, a cook, a neighbour, the loudspeaker of the airport and
+the presenter of the planetarium. OmniVoice is worst at children. The boys sound
+young rather than ten years old, and the girl was the hardest to understand.
+
+Each part has one voice at a time, as before. A line that is being spoken lets
+the next one wait, so a slow speaker is never cut off by an answer. In the open
+street a voice fades more slowly with the distance than in the hall, because
+beside the road at the airport the quieter half of a talk was lost in the traffic.
+
+What stays a caption: the date over the dome of the planetarium, because it is
+put together while the game runs. The rest is recorded in all its variants: ten
+cities for the loudspeaker of the airport, which leaves the minute of the landing
+to the board, and the forty-odd sentences that the sky of a year can ask for.
 
 ## How a line is made and checked
 
@@ -113,7 +152,7 @@ important open point, before any more lines are made.
 <!-- doubts, written by scripts/voices/report.mjs -->
 ## Lines Whisper could not confirm
 
-754 lines were cut back out of the finished files and transcribed. 671 passed. The mean difference between script and transcript, by sound, is 0.05 (0 is the same, 1 is nothing in common). For these 83 the ears doubt a word. Some are Whisper’s own trouble with everyday spellings, some may be slurred. A listener should start here.
+1562 lines were cut back out of the finished files and transcribed. 1396 passed. The mean difference between script and transcript, by sound, is 0.06 (0 is the same, 1 is nothing in common). For these 166 the ears doubt a word. Some are Whisper’s own trouble with everyday spellings, some may be slurred. A listener should start here.
 
 | Line | Script | In doubt | Whisper wrote |
 | --- | --- | --- | --- |
@@ -165,6 +204,45 @@ important open point, before any more lines are made.
 | `march-canteen-answer-6` | সবার হক, সবার হক! | হক | সবায় মুনক, সবায় হ্লক। |
 | `march-buses-say-2` | ল্যাব শেষ হয় রাতে। টিউশনি শেষ হয় রাতে। কিন্তু বাস শেষ হয় সন্ধ্যায়। | ল্যাব | লেপ শেশ হয় রাতে, টিউশনি শেশ হয় রাতে, কিন্তু বাস শেশ হয় সন্ধাই। |
 | `march-buses-say-8` | বাস দেবে পরিবহন অফিস, বাতি দেবে প্রকৌশল দপ্তর। চিঠি দুই জায়গাতেই যাচ্ছে। | প্রকৌশল | বাস দেবে পরিবহন অফিস, বাতি দেবে প্রকোশল দপ্তোর, ছিঠি দুই জাইগাতে ইজাচ্ছে। |
+| `arrivals-arr-mother-son` | আর কেঁদো না, মা। এই তো আমি। | তো | আর কেদো নামা এইটো আমি। |
+| `arrivals-arr-friends-go` | এখন সোজা টং দোকানে। | টং | এখন সোজাতাঁ দোকানে, |
+| `arrivals-arr-fog-1` | কুয়াশা না কাটলে নামতে পারবে না। | না, কুয়াশা | ক্যোসনা কাটলি নমতে পারবিনা। |
+| `arrivals-arr-fog-2` | সেই ভোর থেকে দাঁড়িয়ে আছি। | ভোর | সেই ভোড থেকে নারি আছি। |
+| `arrivals-arr-eid-1` | তিন বছর পর একসঙ্গে ঈদ। | ঈদ | তিন বছোর পর একসংগে ইদ। |
+| `arrivals-arr-marshal-2` | একটু দাঁড়ান, লোক পার হোক। | হোক | এক্টু দাডান লোক পার হো। |
+| `bijoy-novo-hello` | আসুন। টিকিট বাইরের কাউন্টারে, হলের দরজাতেও পাবেন। | দরজাতেও | আসুন, টিকিট বাইরের কাউন্টারে হলের দর্যাতে ও পাবেন। |
+| `bijoy-novo-class-3` | উত্তর দিকে, স্যার! | স্যার | উত্তর দিকে সেন। |
+| `bijoy-novo-sky-north` | উত্তরে তাকান। এটি ধ্রুবতারা। খুব উজ্জ্বল নয়, তবু পথ দেখায়। | উত্তরে | এটি ধ্রুবতারা খুব উজ্যল নয়, তোবু পথ দেখায়। |
+| `bijoy-novo-sky-pole` | ধ্রুবতারা প্রায় নড়ে না। ঢাকায় সে ২৩.৮ ডিগ্রি উঁচুতে, ঠিক ঢাকার অক্ষাংশের সমান। | ঢাকায় | ধুবতারা প্রায় নডেনা, ধাকাইশে তেইশ দসমিক আট ডিগ্রি উচুতে, থিক ধাকার অখাংশের সমান। |
+| `campus-south-south-steps2-1` | আব্বু প্রথমবার ঢাকায় এসে আমাকে এখানেই এনেছিল। | এখানেই | আব্ব প্রথম্বার ধাকা এশে, আমাকে এখানে এনে ছিলো। |
+| `campus-south-south-ground2-2` | আনিস। বইয়ে পড়া আর সামনে এসে দেখা এক না। | আর, এক | আনিষ বয়ে পড়ার সামনে এসে দখাযকনা। |
+| `campus-south-south-circle1-3` | হুবহু লিখলেও স্যার বুঝবেন না। | না | হুবহু লিকলে ও সের বুঝবেন্ন। |
+| `campus-south-south-circle3-1` | চা খেতে কোথায় যাবি? | চা | জা খেতে কোথায় জাবি? |
+| `campus-south-south-bench2-1` | বাস কয়টায়? | কয়টায় | বাস্কোইতেয় ? |
+| `campus-south-south-gowns1-2` | চার বছর পর একদিনের জন্য, একটু বাঁকা থাকুক। | থাকুক | চার বছোর পর এক দিনের জন্য একটু বাকা থাকু। |
+| `campus-south-south-bargain3-1` | রং উঠবে না তো? | রং | রাং উটেবে নাত। |
+| `campus-south-south-green1-1` | বারান্দায় রোদ কম আসে, কোনটা বাঁচবে? | রোদ | বারান্দেয় রোথ কম আশি, কোন্তা বাজবি? |
+| `campus-west-west-lesson1-3` | আমির ওপর। | ওপর | আমির বাল, |
+| `campus-west-west-notice3-2` | ছাতা এতদিনে অন্য কারো হয়ে গেছে। | কারো | ছাতা যত দিনে অন্ন কার হয়ে গাছে। |
+| `campus-west-west-bottola4-1` | নাটকের রিহার্সালে আসবি আজ? | রিহার্সালে | নাটকে রিহার্সনে আজবি আজ। |
+| `campus-west-west-corridor2-1` | তিন তলার ওই রুমে ফ্যান একটাও ঘোরে না। | তিন | তল্য় এই রুমে ফেন একটাও ঘরে না। |
+| `campus-west-west-corridor2-2` | জানালার পাশের সিট ধর। আমি তাই করি। | সিট | জানালার পাসে সিধ্ধর, আমি তাই করি। |
+| `campus-west-west-counter1-3` | পারবেন, খালি ব্যাগটা না। | ব্যাগটা | পারবেন খালি ব্যক্তনা, |
+| `campus-west-west-line1-1` | কয়টা থেকে দাঁড়ায়ে আছ? | থেকে | কইটা ফিকে নারায় আছো? |
+| `campus-west-west-night1-2` | চারটা। আর চা দুই কাপ। | কাপ | চার টা, আর ছা দুই খাব। |
+| `campus-west-west-rain1-1` | ছাতা আনছিস? | ছাতা | ছাপতা হানছিস? |
+| `campus-west-west-masks1-1` | চোখটা আরেকটু বড় কর, দূর থেকে দেখা যাবে না। | বড়, কর | চোকটা আরেক্টু বডোকার দুর থেকে দেখা জাবে না। |
+| `campus-west-west-garden1-2` | দেয়াল কম, তাই গরমও কম। | গরমও | দেযাল কম তাই গরু মুকম। |
+| `campus-west-west-tea1-3` | অর্ধেক। | the line as a whole | আর থিক, |
+| `campus-west-west-table1-2` | বানাব। ক্যামেরা, টাকা আর গল্প ছাড়া সবই আছে। | ক্যামেরা, টাকা, আর, গল্প, ছাড়া, সবই, আছে | বানব বানব বানব বানব বানব |
+| `campus-west-west-table2-1` | একটা চা খেয়েই উঠব। | খেয়েই | একটা চাখেয় উঠবো। |
+| `campus-west-west-adda1-1` | আচ্ছা, ঢাকা শহরের সবচেয়ে ভালো জায়গা কোনটা? | ভালো | আছ্ছা, ধাকা সহরের সব্ছী ভানো জায়গা কুন্তা? |
+| `campus-west-west-adda5-1` | কাপটা কার হাতে সবচেয়ে বেশি সময় ছিল? সে বিল দিবে। | সবচেয়ে | কাপটা কার হাতে সবচে বেশি সময় ছিলো, সে বিন দিবে। |
+| `campus-west-west-greet-adda2` | চা লাগবে? মামাকে বললেই দিবে। | লাগবে | চালাকবে মামাকে বল্লেই দিবে। |
+| `civic-museum-call` | মেঝের কাচের নিচে ভাঙা ইট। আসল জাদুঘরেও ভাঙচুরের চিহ্ন এভাবে রাখা হয়েছে। | চিহ্ন | মেঝের কাছের নিছে ভাঁাইট। আসল যাদুঘরে ও ভাংচুরের চিন্ন এ ভাবে রাখা হোয়েছে। |
+| `civic-museum-office` | সাদা মডেলটি মানচিত্রের মাপ ধরে বানানো। দেয়ালে বাড়িটির তারিখগুলো। | বাড়িটির, তারিখগুলো | সাদা মডেলটি মান্ছিত্রের মাপ ধরে বানানো, দেযালে বাডিটি তারিক গুলো। |
+| `civic-museum-fifth` | দেয়ালের দাগগুলো ক্রমে ঘন হয়। কোনো মুখ নেই, শুধু মানুষের ঢলের আভাস। | দেয়ালের | দিযালে দাগ্গুলো করমে ঘন হয়, কোনো মুক নেই সুধু মানুষের ধলের আভাশ। |
+| `civic-parliament-plaza-p1` | দক্ষিণ প্লাজা লাল ইটের, আয়তন ২ লাখ ২৩ হাজার বর্গফুট। | ইটের | দোখিন প্লাজা লালিটের আযতন দুই লাক তেশ হাজার বর্গ ফুট। |
 | `election-q-night-4` | ঠিক ধরেছেন। গেটের কথাটা আমার তালিকায় ছিল না। এখন লিখে নিলাম। | ঠিক, ধরেছেন, গেটের, কথাটা, আমার, তালিকায়, না | এখন লিখে নিলাম। |
 | `election-q-bus-2` | টিএসসি থেকে দুইটা বাস, সাড়ে নয়টা আর সাড়ে দশটায়। বাস আছে, চালক আছে। বদলাবে শুধু সময়সূচি। | টিএসসি, সময়সূচি | টিএস্ছে থেকে দুইটা বাশ, সারে নয়টা আর সারে দস্টায়। বাশ আছে, চালোক আছে। বদলাবে সুদু সময় শুচি। |
 | `election-q-dal-2` | ডাল নিয়ে আমি একদম সিরিয়াস। দামের বোর্ড থাকবে, পরিমাণ লেখা থাকবে, সপ্তাহে দুই দিন ডিম। | বোর্ড | ডাল নিয় আমি একদম সিরিযাস। দামের বোট থাকে পরিমান লেখা থাকে সপ্তাহে দুই দিন ডিম। |
@@ -200,6 +278,50 @@ important open point, before any more lines are made.
 | `election-m-exam-1` | কাল মিডটার্ম, আর আমি এখনো স্লাইড খুলিনি। | মিডটার্ম | কাল মিট্টম, আর আমি এখন সলাইড খুলে নি। |
 | `election-m-job-3` | বলি, চা খাচ্ছি। মিথ্যা তো না। | খাচ্ছি | বলি চাখাচ্ছি, মিঠ্থাতো না? |
 | `election-m-play-1` | শুক্রবার আমাদের নাটক। আসবি তো? | আসবি | শুক্রবার আমাদের নাটক, আজ্বিতো? |
+| `gulshan-banani-gb-nine-1` | মহাখালী থেকে এইটুকু আসতে এক ঘণ্টা। | এইটুকু | মহাখালি থেকে 8 প্বাস্তে এক ঘন্টা। |
+| `gulshan-banani-gb-diet-2` | গত রবিবারও “কাল” ছিল। | ছিল | গতো রবী বারো কাল ছিন |
+| `gulshan-banani-gb-smoke-1` | মামা, ধোঁয়া সব আমার দিকে কেন? | ধোঁয়া, সব | মামা, ধোযাশা বামার দিকে কেনো? |
+| `gulshan-banani-gb-mosque-2` | ফোন দাও। | ফোন | সন্দাও |
+| `gulshan-banani-gb-study-1` | তোমার না কাল পরীক্ষা? | না | তুমান্ন কাল পরিক্খা। |
+| `gulshan-banani-gb-wider-3` | দুইটার জন্যই লোকে দায়ী। | দায়ী | দুইটার জন্যই লকে দাই। |
+| `gulshan-banani-gb-ma1` | এই যে, এদিকে! এদিকে! | যে | এইজ্রে এদিকে, এদিকে, এদিকে, এদিকে, এদিকে, এদ |
+| `gulshan-banani-gb-ma2` | আজ টিফিন শেষ করেছ? | আজ | আত টিফিন শেষ করেছো? |
+| `gulshan-banani-gb-pot-ask1` | হালিম না খিচুড়ি? | না | হালিম্ন কিচুরি |
+| `gulshan-banani-gb-boot-ask1` | হাই! চাট না বার্গার? | হাই, চাট, না | সুত্রান্ন বর্গ্র ? |
+| `gulshan-banani-gb-sweet-ask1` | মটকা চা না কুলফি? | না | মট্কা চানা কুল্ফি, |
+| `gulshan-banani-gb-sweet-wait1` | মাটির কাপ একটু গরম করে নিই। | কাপ | মাতীর খাব একটু গরম করেনি। |
+| `gulshan-banani-gb-win-ask1` | হ্যালো, কী নেবেন? | হ্যালো | হলো, কিনেবেন? |
+| `gulshan-banani-gb-win-poor1` | একটু কম পড়ছে, পরে আসেন। | the line as a whole | একটু কম পরছে পরে আসেন। এক্টু কম পরছে পরে আসেন। এক্ |
+| `gulshan-banani-gb-cafe-ask1` | হ্যালো! কফি, না ঠান্ডা কিছু? | হ্যালো | হেলো, কফি না ঠাণ্ডা কিছু? |
+| `gulshan-banani-gb-tea-ask1` | রং চা না দুধ চা? | চা | রঙ্চানা দুছা, |
+| `old-lanes-lane-bakarkhani-4` | তাইলে দোষ বাকরখানির না। | বাকরখানির | তাইলে দোষ বাকর খানিন না। |
+| `old-lanes-lane-roof-3` | বড় চাচা কয়, গাছ কাটলে দেয়াল পইড়া যাইব। | বড় | বডো চাচা কয় গাছ খাটলে দেযাল পরীরা জাইবো। |
+| `old-lanes-lane-sugar-2` | কমই তো। তিন চামচের জায়গায় আড়াই। | কমই | কমিতো তিন ছাম্ছের জাইগায় আরাই। |
+| `old-lanes-lane-boxes-1` | ভিতরে যা-ই থাকুক, বাক্সটা সুন্দর হইতে হইব। | হইব | ভিতরে জাই থাকুক, বাক্ষটা সুন্দর হয়েতে হয়ো। |
+| `old-lanes-lane-shakha-1` | নতুন বউয়ের শাঁখা আলাদা তাকে। হাতটা দেন, মাপ দেখি। | বউয়ের | নতুন বোয়ের শাখা আলাদা তাকে, হাত্টা দেন, মাপ দেখি। |
+| `old-lanes-lane-smell-1` | ধূপ আর শাঁখের গুঁড়া। চোখ বান্ধা থাকলেও কমু, এইটা শাঁখারী বাজার। | চোখ | ধুপ আর শাখের গুরা, চোগ বাংধা থাকলে ও কোমু, এটা শাখারি বাজার। |
+| `old-lanes-lane-smell-2` | এই ঘষাঘষির আওয়াজটা শাঁখের। প্রথম দিন মাথা ধরে, পরে না শুনলে ধরে। | আওয়াজটা | এই ঘাশাগোশীর আ঵াচ্ছা শাখের, প্রতম দিন মাথা ধরে, পরে না সুন্লে ধরে। |
+| `uttara-nikunja-un-gourd-2` | নখ দিয়ে দেখেন। না হলে টাকা ফেরত। | ফেরত | নক দিয়ে দেখিন, না হলে টাকা ফেরো। |
+| `uttara-nikunja-un-doctor-3` | সব কথা কি আর ডাক্তারকে বলা যায়? | বলা | সব কথাকি আ ডাক্তার কে বনা যাই। |
+| `uttara-nikunja-un-bag-3` | ব্যাগটাও তো ক্লাস ফোরে উঠেছে। ভারী হয়ে গেছে। | হয়ে | বেক্টাও তো কলাস ফরে উঠে ছে, ভারি হোয় গাছে। |
+| `uttara-nikunja-un-forty-2` | এখন স্টেশনে নামাই, চল্লিশ মিনিটে মতিঝিল। আমাদের দশ মিনিটটাই বেশি আরামের। | মতিঝিল, আমাদের, দশ | এখন স্টেশনে নামাই চল্লিষ মিনিটে মতি জিলো। আমাদে দাস মিনিটাই বেশি আরামের। |
+| `uttara-nikunja-un-iftar-1` | আজান দিতে আর কয় মিনিট? | আজান | আজাম দিতে আর কঈ মিনিট, |
+| `uttara-nikunja-un-hilsa-1` | ইলিশ কত? | ইলিশ | ইনিষ কোতু, |
+| `uttara-nikunja-un-pieces-2` | মাথা আস্তই থাকবে। আমারটা গরম হয়ে গেছে। | হয়ে | মাথা আস্তায় থাগবে, আমারটা গরম হোয় গেছে। |
+| `uttara-nikunja-un-let-go-1` | সকাল থেকে কয়টা ধরলেন? | ধরলেন | সকাল থেকে কঈটা ধর্মেন? |
+| `uttara-nikunja-un-outside-2` | লেকের ওপারেই হাইওয়ে। চোখ বন্ধ করিস না। | হাইওয়ে | লেকের উপারে হাই঵ে, চোক বন্ধ করিশ না। |
+| `uttara-nikunja-un-bachelor-1` | টু-লেট দেখে ফোন দিলাম। প্রথম প্রশ্ন, ব্যাচেলর? | লেট | টুলেট দেখে ফন দিলাম। প্রথম প্রশ্ন বাচেলোর। |
+| `uttara-nikunja-un-bachelor-2` | বলিসনি, এমবিএ পাস, ভদ্র ছেলে? | এমবিএ | বোলিশ নি, MBA পাস ভদ্র ছে নে? |
+| `uttara-nikunja-un-trucks-1` | মামা, হাইওয়ের আওয়াজে ঘুম হয়? | হাইওয়ের | মমা, হাই঵ের আওয়াজি ঘুম হয়? |
+| `uttara-nikunja-un-trucks-2` | রাত বারোটার পর ট্রাক ছাড়ে। তখন গ্লাসগুলোও গল্প করে। | গ্লাসগুলোও | রাদ বারোটার পর ট্রাক ছাডে, তখন গলাজ গুলো গল্প করে। |
+| `uttara-nikunja-un-two-2` | বলবি, নিকুঞ্জ দুই। একে লেক, দুইয়ে লোক। | লেক | বল্বি, নিকুঞ্ছ দুই, একেলে দুই লক। |
+| `uttara-nikunja-un-cold-2` | হাত গরম করতেও দশ টাকা। | হাত | হাদ ঘরম কোত্তে ও দস টাকা, |
+| `uttara-nikunja-un-van-s1` | এই সবজি! পটল, ঢেঁড়স, বেগুন, কাঁচা মরিচ! টাটকা সবজি! | ঢেঁড়স | এই সব্জি পটল ধেনস বেগুন কাচা মরিচ তাটকা সব্জি। |
+| `uttara-nikunja-un-feed-1` | একমুঠ করে দেন। বেশি দিলে ওরা অলস হয়ে যায়। | অলস, হয়ে | একমূট করে দেন, বেশি দিলে ওরা অন্স হয় জাই। |
+| `uttara-nikunja-un-feed-3` | মুড়ি শেষ। কাল আবার আনব। | শেষ, আবার | মুরিষের কালাবার আনপ, |
+| `uttara-nikunja-un-tea-2` | এই নেন, ধোঁয়া ওঠা চা। | ধোঁয়া | ইনেনো ধুযা উঠাচা। |
+| `uttara-nikunja-un-car-4` | রেড! মামা, ওনার চা আমার হিসাবে। | আমার | রেড মমা উনার চামার হিষবে, |
+| `uttara-nikunja-un-car-6` | কাছাকাছি ছিল। চোখ বন্ধ করলে ভালো দেখায়। | চোখ | কাছাগাছে ছিলো, চোগ বন্ধ করলে ভালো দেখাই। |
 <!-- end of doubts -->
 
 ## What is true in the lecture

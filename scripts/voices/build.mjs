@@ -13,6 +13,7 @@ import {existsSync,readFileSync,readdirSync,rmSync,statSync,writeFileSync} from 
 import {fileURLToPath} from 'node:url'
 import {complaints,readCast,readGuests,readScripts} from './script.mjs'
 import {arrange,cuts,frame,groupOf} from './edit.mjs'
+import {lengths} from './lines.mjs'
 import {db,finish,lay,limit,loudness,rate,read,truePeak,writeMp3} from './sound.mjs'
 
 const root=new URL('../../',import.meta.url),path=p=>fileURLToPath(new URL(p,root))
@@ -144,13 +145,25 @@ function march(script){
 // Lines of another part of the game: one file each, in the folder it asked for.
 function guests(set){
   let made=0,seconds=0
-  for(const l of set.lines){
-    const m=master(set,l)
-    if(book[l.id]&&book[l.id].text!==said(l))console.log(l.id+' was spoken with other words')
-    if(!m)continue
-    const {sound}=cut(l,m);writeMp3(path(set.folder+l.label+'.mp3'),sound);made++;seconds+=sound.length/rate
+  const files=new Map()
+  for(const l of set.lines)files.set(l.label,[...files.get(l.label)||[],l])
+  for(const [label,lines] of files){
+    const takes=lines.map(l=>master(set,l))
+    for(const l of lines)if(book[l.id]&&book[l.id].text!==said(l))console.log(l.id+' was spoken with other words')
+    if(takes.some(m=>!m))continue
+    // The pieces of a long line follow each other after a breath. The book
+    // keeps where each of them lies, for review.py.
+    const parts=lines.map((l,i)=>cut(l,takes[i]).sound),rest=Math.round(.38*rate),all=new Float32Array(parts.reduce((n,p)=>n+p.length+rest,-rest));let o=0
+    for(const [i,p] of parts.entries()){
+      all.set(p,o)
+      if(parts.length>1){const at=[r2(o/rate),r2((o+p.length)/rate)],b=book[lines[i].id];if(b&&String(b.at)!==String(at)){b.at=at;noted=true}}
+      o+=p.length+rest
+    }
+    writeMp3(path(set.folder+label+'.mp3'),all);made++;seconds+=all.length/rate
   }
-  console.log(set.id+': '+made+' of '+set.lines.length+' lines, '+seconds.toFixed(0)+' s in '+set.folder)
+  console.log(set.id+': '+made+' of '+files.size+' lines, '+seconds.toFixed(0)+' s in '+set.folder)
+  // The election has its own script for this, art/ducsu/lines.mjs --index.
+  if(set.borrowed){const {odd}=lengths(set.folder,set.lines.map(l=>l.label));if(odd.length)console.log('No line has the name '+odd.join(', '))}
 }
 
 // Plain JavaScript in the style of the house, so a diff can be read.

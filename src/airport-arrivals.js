@@ -18,7 +18,7 @@ import {createRank} from './arrivals-rank.js'
 import {ahead,bayZ,canopies,cngs,doors,kerb,slipSign,third} from './arrivals-plan.js'
 import {fleetAhead} from './arrivals-fleet.js'
 import {forecourt} from './gateway-paths.js'
-import {absolute,cities,clockTime,dayOf,nextWave,saidTime} from './arrivals-timetable.js'
+import {absolute,cities,clockTime,dayOf,nextWave} from './arrivals-timetable.js'
 import {mayWalk,onWalk,road,walks} from './gateway-traffic.js'
 import {rng} from './human-geometry.js'
 
@@ -303,7 +303,8 @@ export function createArrivals(g,scene,cam){
     if(best){const w=world(best);rolling.x=w.x;rolling.z=w.z}
     for(const [i,s] of stages.entries())if(kettles[i])kettles[i].on=!!s.staff.tea
   }
-  // A chime, and a voice that nobody can place.
+  // A chime, and a voice that nobody can place. The city is recorded, the time
+  // stands on the board.
   function announce(){
     if((heard-=1)>0)return
     heard=40
@@ -315,7 +316,7 @@ export function createArrivals(g,scene,cam){
     if(now<f.land||now>f.land+6||!you.on||far>26)return
     const [en,bn]=cities[f.city],w=world({x:canopyNear().u,z:16})
     sound.ring('chime',w.x,w.z,{reach:40,level:.4})
-    voice.say({id:'arr-landed',who:'ঘোষণা',name:'Announcement',bn:bn+' থেকে আসা ফ্লাইট '+saidTime(f.land)+' নেমেছে।',en:'The flight from '+en+' has landed at '+clockTime(f.land)+'.'},{...w,reach:32})
+    voice.say({id:'arr-landed-'+f.city,who:'ঘোষণা',name:'Announcement',bn:bn+' থেকে আসা ফ্লাইট নেমেছে।',en:'The flight from '+en+' has landed.'},{...w,reach:32})
   }
   const canopyNear=()=>place.canopies[you.x<0?0:1]||place.canopies[0]
   // The days on which everybody comes home, and Eid itself.

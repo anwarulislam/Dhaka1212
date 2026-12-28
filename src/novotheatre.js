@@ -29,7 +29,7 @@ export function createNovotheatre(g,scene,cam){
   const site=g.landmarks?.byId?.get('novotheatre')
   if(!site)return {}
   drawn.novotheatre=true
-  const show=createShow(g,scene,cam),voice=createLineVoice(g,'audio/bijoy/'),lamps=createLamps(scene),people=createPeople(g,scene,cam,{voice,lines:{school,family,seller,outside}})
+  const voice=createLineVoice(g,'audio/bijoy/'),show=createShow(g,scene,cam,voice),lamps=createLamps(scene),people=createPeople(g,scene,cam,{voice,lines:{school,family,seller,outside}})
   const air={owner:g,quiet:1,hush:1,mix(){}}
   let root=null,farBody=null,fine=null,lobby=null,boardArt=null,chartArt=null,grove=null,buses=[],hallDoors=[],glass=[],gates=[]
   let quality='',made='',slide=0,roll=0,wheels=null,way=0,swing=0,lit='',from=[1e9,0],state=novoState(g.clock||{ordinal:0,minute:720}),read=0,stamp=[0,0],note=-9,warned=false,late=0,greeted=false,told=false,looked=-1,kind='',found=null,held=null,step=1/60,watched=null,final=false

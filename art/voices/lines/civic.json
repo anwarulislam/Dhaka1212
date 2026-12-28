@@ -1,0 +1,168 @@
+{
+ "about": "One quiet line in each room of the July memorial museum, and what the Visitor Branch tells in front of the Parliament. Calm, factual, no emotion laid on top. Everybody here is invented. Made by scripts/voices/lines.mjs from the modules of the game.",
+ "sound": "public/audio/civic/<id>.mp3",
+ "cast": [
+  {
+   "id": "attendant",
+   "bn": "কর্মী",
+   "en": "Attendant",
+   "gender": "female",
+   "age": 28,
+   "note": "Welcomes people softly",
+   "voice": "election-nodi"
+  },
+  {
+   "id": "guide",
+   "bn": "লিখিত গাইড",
+   "en": "Written guide",
+   "gender": "female",
+   "age": 33,
+   "note": "The written guide, read quietly",
+   "voice": "city-announcer"
+  },
+  {
+   "id": "branch",
+   "bn": "দর্শনার্থী শাখা",
+   "en": "Visitor Branch",
+   "gender": "male",
+   "age": 42,
+   "note": "Shows groups round the Parliament",
+   "voice": "election-clerk"
+  }
+ ],
+ "lines": [
+  {
+   "id": "museum-hello",
+   "who": "attendant",
+   "bn": "স্বাগতম। মেঝের পিতলের দাগ ধরে এগোলে পুরোটা দেখা হয়ে যাবে।",
+   "en": "Welcome. Follow the brass line in the floor and you will see all of it."
+  },
+  {
+   "id": "museum-hall",
+   "who": "guide",
+   "bn": "আলোজ্বলা গ্লোব আর লাল টেলিফোনের কথা খবরে এসেছে। কোথায় কোনটা রাখা, সেটা আমাদের সাজানো।",
+   "en": "The lit globe and the red telephone are known from press reports. Where they stand is our arrangement."
+  },
+  {
+   "id": "museum-east",
+   "who": "guide",
+   "bn": "এই ঘরটি আমাদের সাজানো। একেকটি ঘনক মানে একেকটি সরকারি পদ, মোট একশোটি।",
+   "en": "This room is our own. Each cube stands for one government post, a hundred in all."
+  },
+  {
+   "id": "museum-call",
+   "who": "guide",
+   "bn": "মেঝের কাচের নিচে ভাঙা ইট। আসল জাদুঘরেও ভাঙচুরের চিহ্ন এভাবে রাখা হয়েছে।",
+   "en": "Broken bricks lie under the glass floor. The real museum keeps traces of the damage in this way too."
+  },
+  {
+   "id": "museum-office",
+   "who": "guide",
+   "bn": "সাদা মডেলটি মানচিত্রের মাপ ধরে বানানো। দেয়ালে বাড়িটির তারিখগুলো।",
+   "en": "The white model follows the outline on the map. The wall gives the dates of the house."
+  },
+  {
+   "id": "museum-atrium",
+   "who": "guide",
+   "bn": "সিঁড়ি দিয়ে উপরে জুলাইয়ের দিনগুলো। গোল ঘরটি মনসুন থিয়েটার, দক্ষিণের দরজা দিয়ে বাগান।",
+   "en": "The stairs lead up to the days of July. The round room is the Monsoon Theatre, the south door opens to the garden."
+  },
+  {
+   "id": "museum-theatre",
+   "who": "guide",
+   "bn": "মনসুন থিয়েটার। এখানে শুধু আলোর বৃষ্টি, কোনো ছবি নেই।",
+   "en": "The Monsoon Theatre. Here there is only falling light, and no pictures."
+  },
+  {
+   "id": "museum-landing",
+   "who": "guide",
+   "bn": "দেয়ালে ১ জুলাই থেকে ৫ আগস্ট। রঙিন দিনগুলোর ফলক সামনের ঘরগুলোতে।",
+   "en": "The wall runs from 1 July to 5 August. The coloured days have panels in the rooms ahead.",
+   "say": "দেয়ালে পয়লা জুলাই থেকে পাঁচই আগস্ট। রঙিন দিনগুলোর ফলক সামনের ঘরগুলোতে।"
+  },
+  {
+   "id": "museum-first",
+   "who": "guide",
+   "bn": "১৬ জুলাই রাতে সব শিক্ষাপ্রতিষ্ঠান বন্ধ ঘোষণা করা হয়। খালি চেয়ারগুলো তার প্রতীক।",
+   "en": "On the night of 16 July all schools and universities were ordered to close. The empty chairs stand for that.",
+   "say": "ষোলোই জুলাই রাতে সব শিক্ষাপ্রতিষ্ঠান বন্ধ ঘোষণা করা হয়। খালি চেয়ারগুলো তার প্রতীক।"
+  },
+  {
+   "id": "museum-second",
+   "who": "guide",
+   "bn": "টেবিলে একটি আলো মানে একজন মানুষ। হল ছাড়ার বাক্সগুলো আমাদের সাজানো।",
+   "en": "On the table one light is one person. The trunks of the emptied halls are our own image."
+  },
+  {
+   "id": "museum-dark",
+   "who": "guide",
+   "bn": "১৮ জুলাই রাতে ইন্টারনেট পুরোপুরি বন্ধ হয়ে যায়। নিভে থাকা পর্দাগুলো তার প্রতীক।",
+   "en": "On the night of 18 July the internet went off completely. The dead screens stand for that.",
+   "say": "আঠারোই জুলাই রাতে ইন্টারনেট পুরোপুরি বন্ধ হয়ে যায়। নিভে থাকা পর্দাগুলো তার প্রতীক।"
+  },
+  {
+   "id": "museum-third",
+   "who": "guide",
+   "bn": "চাকতিতে ২৪ ঘণ্টা। উজ্জ্বল অংশটুকু কারফিউর প্রথম দিনের দুই ঘণ্টার বিরতি।",
+   "en": "The dial holds 24 hours. The bright part is the two hour break on the first day of the curfew.",
+   "say": "চাকতিতে চব্বিশ ঘণ্টা। উজ্জ্বল অংশটুকু কারফিউর প্রথম দিনের দুই ঘণ্টার বিরতি।"
+  },
+  {
+   "id": "museum-corridor",
+   "who": "guide",
+   "bn": "৩০ জুলাই অনেকে প্রোফাইল ছবি লাল করেছিলেন। লাল চৌকো আর কাপড় সেই দিনের প্রতীক।",
+   "en": "On 30 July many people turned their profile pictures red. The red squares and the cloth recall that day.",
+   "say": "ত্রিশে জুলাই অনেকে প্রোফাইল ছবি লাল করেছিলেন। লাল চৌকো আর কাপড় সেই দিনের প্রতীক।"
+  },
+  {
+   "id": "museum-august",
+   "who": "guide",
+   "bn": "বন্ধ শাটারগুলো অসহযোগের দিনের প্রতীক। সাজানো আমাদের।",
+   "en": "The closed shutters stand for the days of non-cooperation. The arrangement is ours."
+  },
+  {
+   "id": "museum-fifth",
+   "who": "guide",
+   "bn": "দেয়ালের দাগগুলো ক্রমে ঘন হয়। কোনো মুখ নেই, শুধু মানুষের ঢলের আভাস।",
+   "en": "The strokes on the wall stand closer and closer. There are no faces, only the idea of a great crowd."
+  },
+  {
+   "id": "museum-memory",
+   "who": "guide",
+   "bn": "ছাতা, পানির বোতল, খাতা। এগুলো সাধারণ আকার, কারও ব্যক্তিগত জিনিস নয়।",
+   "en": "An umbrella, a water bottle, a notebook. They are plain shapes, not anybody’s belongings."
+  },
+  {
+   "id": "museum-counted",
+   "who": "guide",
+   "bn": "নিহতের সংখ্যা সব সূত্রে এক নয়। টেবিলে দুই হিসাবই আছে।",
+   "en": "The sources do not agree on the number of the dead. The table shows both counts."
+  },
+  {
+   "id": "museum-after",
+   "who": "guide",
+   "bn": "শেষ ঘরে একটি ছোট গাছ। পাশের দরজা দিয়ে নামার সিঁড়ি।",
+   "en": "The last room holds a young tree. The door beside it leads to the stairs down."
+  },
+  {
+   "id": "parliament-building",
+   "who": "branch",
+   "bn": "নয়টি ব্লক মিলে একটি দালান। বাইরের আটটি প্রায় ৩৩.৫ মিটার উঁচু, মাঝেরটি প্রায় ৪৭ মিটার। অধিবেশন কক্ষ আছে মাঝের ব্লকে, আর চারদিকের দেয়াল নেমে গেছে সোজা লেকের পানিতে।",
+   "en": "Nine blocks make one building. The eight outer ones are about 33.5 m high, the middle one about 47 m. The chamber is in the middle block, and the walls around it stand straight in the lake.",
+   "say": "নয়টি ব্লক মিলে একটি দালান। বাইরের আটটি প্রায় তেত্রিশ দশমিক পাঁচ মিটার উঁচু, মাঝেরটি প্রায় সাতচল্লিশ মিটার। অধিবেশন কক্ষ আছে মাঝের ব্লকে, আর চারদিকের দেয়াল নেমে গেছে সোজা লেকের পানিতে।"
+  },
+  {
+   "id": "parliament-lines",
+   "who": "branch",
+   "bn": "কংক্রিট ঢালা হয়েছে পাঁচ ফুট করে। প্রতি ধাপের জোড়ায় বসানো হয়েছে ছয় ইঞ্চির সাদা মার্বেলের পট্টি। দাগ গুনে দালানের উচ্চতা মাপা যায়।",
+   "en": "The concrete was poured five feet at a time. A six inch strip of white marble covers every joint. Count the lines and you can measure the building."
+  },
+  {
+   "id": "parliament-plaza",
+   "who": "branch",
+   "bn": "দক্ষিণ প্লাজা লাল ইটের, আয়তন ২ লাখ ২৩ হাজার বর্গফুট। চওড়া সিঁড়ি লন থেকে ২০ ফুট ৬ ইঞ্চি ওপরে উঠে মূল দরজায় পৌঁছায়।",
+   "en": "South Plaza is laid in red brick and covers 223,000 square feet. Its broad steps climb 20 feet 6 inches from the lawn to the main entrance.",
+   "say": "দক্ষিণ প্লাজা লাল ইটের, আয়তন দুই লাখ তেইশ হাজার বর্গফুট। চওড়া সিঁড়ি লন থেকে বিশ ফুট ছয় ইঞ্চি ওপরে উঠে মূল দরজায় পৌঁছায়।"
+  }
+ ]
+}

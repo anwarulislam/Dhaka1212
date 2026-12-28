@@ -1,6 +1,7 @@
 // One person near the player who says one thing. Food stalls, the usher and
 // overheard adda all use this single voice, so nobody talks over anybody.
 // The caption stays for a reading time when the sound is off or missing.
+// How the recordings are made: art/voices/README.md.
 import {assetUrl} from './assets.js'
 import {captionLine} from './cinematic.js'
 
@@ -38,15 +39,33 @@ export const nameOf=(g,p)=>g.settings?.subtitle==='বাংলা'?p.who:p.name
 // An older system may be showing somebody's words at the same spot.
 export const captionBusy=()=>typeof document!=='undefined'&&!!document.querySelector('.voice-cue:not(.living-cue):not([hidden])')
 
+// How long the recordings of a folder are, by the id of the line. The list is
+// read when somebody first comes near, and kept: every visit and every game in
+// this page shares it. Without it, or without a line in it, the caption stands
+// alone. The hall and the election carry the lengths in their own data.
+const lists=new Map(),own=new Set(['audio/tsc/','audio/election/'])
+function listOf(folder){
+  if(lists.has(folder))return lists.get(folder)
+  const list={seconds:{},ready:true}
+  lists.set(folder,list)
+  if(own.has(folder)||typeof Audio==='undefined'||typeof fetch==='undefined')return list
+  list.ready=false
+  fetch(assetUrl(folder+'index.json')).then(r=>r.ok?r.json():{})
+    .then(all=>{for(const [id,t] of Object.entries(all||{}))if(t>0)list.seconds[id]=t})
+    .catch(()=>{}).finally(()=>{list.ready=true})
+  return list
+}
+
 export function createLineVoice(g,folder){
   const {mixer}=g
-  let media,graph,line=null,at=null,since=0,length=0,sound=false,waiting=[],clear=false,late=0
+  let media,graph,list,line=null,at=null,since=0,length=0,sound=false,waiting=[],clear=false,late=0,held=0
   const heardBy=()=>{const o=g.settings||{};return !!mixer?.ctx&&!o.mute&&o.voices>0&&o.volume>0}
   function build(){
     const ctx=mixer?.ctx
     if(graph||!ctx||typeof Audio==='undefined')return
     media=new Audio();media.preload='auto'
-    media.addEventListener('error',()=>{sound=false})
+    // A file that is gone leaves its caption, long enough to read it.
+    media.addEventListener('error',()=>{sound=false;if(line)length=max(length,reading(line))})
     const tone=ctx.createBiquadFilter(),pan=ctx.createStereoPanner(),gain=ctx.createGain()
     tone.type='lowpass';tone.frequency.value=16000;gain.gain.value=0
     ctx.createMediaElementSource(media).connect(tone).connect(pan).connect(gain).connect(mixer.bus)
@@ -64,7 +83,9 @@ export function createLineVoice(g,folder){
     mix(opts,enabled){
       fade()
       if(!graph)return
-      const v=line&&sound&&enabled&&!opts.mute&&!document.hidden?level()*opts.voices/100:0
+      // In the open street a voice is easily lost, so it fades more slowly there
+      // than in the hall. Whoever is near enough for a caption can hear it.
+      const v=line&&sound&&enabled&&!opts.mute&&!document.hidden?level()**(own.has(folder)?1:.6)*opts.voices/100:0
       graph.gain.gain.setTargetAtTime(v,graph.ctx.currentTime,.06)
       if(line&&sound&&enabled&&!document.hidden){if(media.paused&&!media.ended)media.play().catch(()=>{})}
       else if(!media.paused)media.pause()
@@ -72,9 +93,14 @@ export function createLineVoice(g,folder){
   }
   mixer?.shows?.add(show)
   function begin(next){
-    line=next.line;at=next.at;since=0;late=0;clear=false;length=max(line.seconds||0,line.seconds&&heardBy()?0:reading(line))
+    line=next.line;at=next.at;since=0;late=0;clear=false
+    // `silent` was written before anybody had spoken the line. The list of the
+    // folder knows what has been recorded since.
+    const seconds=!line.silent&&line.seconds||list?.seconds[line.id]||0,loud=heardBy()
+    length=max(seconds,seconds&&loud?0:reading(line))
     build()
-    sound=!!graph&&!!line.seconds&&!line.silent
+    // Nobody fetches a sound that nobody will hear.
+    sound=!!graph&&seconds>0&&loud
     if(sound)media.src=assetUrl(folder+line.id+'.mp3')
   }
   return {
@@ -86,12 +112,16 @@ export function createLineVoice(g,folder){
       if(waiting.length>12)waiting.shift()
     },
     update(dt){
+      list??=listOf(folder)
       if(!line){
-        if(waiting.length)begin(waiting.shift())
+        // The first words of a visit wait for the list, a second at most.
+        if(waiting.length&&(list.ready||!heardBy()||(held+=dt)>1))begin(waiting.shift())
         return
       }
-      // A file that is still loading does not eat up the line, for two seconds at most.
-      if(!(sound&&media.readyState<3&&!media.error&&(late+=dt)<2))since+=dt
+      // A file that is still loading, or that began late, does not lose its
+      // last word: the line waits for it, for two seconds at most.
+      const behind=sound&&!media.error&&(media.readyState<3||!media.paused&&!media.ended&&media.currentTime>0&&media.currentTime<since-.25)
+      if(!(behind&&(late+=dt)<2))since+=dt
       const near=level()
       // Off when nobody could hear it, or when it has been said.
       if(since>length+.25||near<=0&&since>.4){
@@ -106,6 +136,9 @@ export function createLineVoice(g,folder){
     stop(){waiting=[];if(line)caption('','','','line');line=at=null},
     // `heard` is true while the words are near enough to be shown.
     get speaking(){return line},get heard(){return !!line&&clear},get busy(){return !!line||waiting.length>0},
-    dispose(){this.stop();media?.pause();mixer?.shows?.delete(show)}
+    dispose(){
+      this.stop();mixer?.shows?.delete(show)
+      if(graph){media.pause();media.removeAttribute?.('src');graph.gain.disconnect();graph=media=null}
+    }
   }
 }

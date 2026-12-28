@@ -20,7 +20,7 @@ def sound(file):
     return np.frombuffer(raw,np.float32)
 def shipped(guests=True):
     """Every spoken line with a function that returns its sound."""
-    d=data();sets=scripts();says={l['id']:l.get('say') for s in sets for l in s['lines']};order={s['id']:[l['id'] for l in s['lines']] for s in sets}
+    book=json.loads((ART/'takes.json').read_text('utf8'));d=data();sets=scripts();says={l['id']:l.get('say') for s in sets for l in s['lines']};order={s['id']:[l['id'] for l in s['lines']] for s in sets}
     tsc=ROOT/'public/audio/tsc';march=ROOT/'public/audio/march';tapes={}
     def tape(files):
         key=tuple(files)
@@ -48,7 +48,8 @@ def shipped(guests=True):
     for s in sets if guests else []:
         for l in s['lines'] if s['kind']=='guest' else []:
             file=ROOT/s['folder']/(l['label']+'.mp3')
-            if file.exists(): yield s['id'],l['id'],l,None,part([file],0,99)
+            # A long line was spoken in pieces, the builder noted where they lie.
+            if file.exists(): yield s['id'],l['id'],l,l.get('say'),part([file],*book.get(l['id'],{}).get('at',(0,99)))
 
 NEAR=dict(zip('কখগঘচছজঝটঠডঢতথদধপফবভরলনমশস','খকঘগছচঝজঠটঢডথতধদফপভবলরমনসশ'))
 def calibrate(ear,known,size=70):
@@ -88,8 +89,9 @@ if __name__=='__main__':
     while done<len(todo) and time.time()-t0<o.minutes*60:
         part=todo[done:done+24];done+=len(part)
         for (_,name,l,say,_),(own,words,heard) in zip(part,ear.hear([k[4]() for k in part],[[k[2]['bn'],k[3] or k[2]['bn']] for k in part],OUT)):
-            text=l['bn'];heard=min(loops(heard),key=lambda h:error(text,h))
-            book[name]={'of':stamp(name,l),'bn':text,'heard':heard,'own':round(own,2),'err':round(error(text,heard),2),
+            # Figures are compared as they are spoken.
+            text=say if say and re.search('[০-৯]',l['bn']) else l['bn'];heard=min(loops(heard),key=lambda h:error(text,h))
+            book[name]={'of':stamp(name,l),'bn':l['bn'],'heard':heard,'own':round(own,2),'err':round(error(text,heard),2),
                 'weak':[w for w,x in words if x<WEAK],'gone':[w for w,x in missed(text,heard) if x>GONE]}
     save_json(BOOK,{k:book[k] for k in [n for _,n,*_ in known] if k in book})
     shown=[(n,book[n]) for part,n,*_ in known if n in book and (not o.names or part in o.names or n in o.names)]

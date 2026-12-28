@@ -666,12 +666,11 @@ export function* laneSteps(g,scene,cam,site,{sound,voice,heard=new Map()}={}){
     // while there is something to smell and to hear.
     const first=heard.get(id)
     if(first?.day!==clock.ordinal&&shops.some(s=>s.k>.9&&telling[id].includes(s.trade))){
-      const m=flows[0].flow.list.find(m=>(m.role==='shopper'||m.role==='passer')&&off(m.p.x,m.p.z)<9)
-      if(m){
-        const list=street[id];let n=(first?.n??-1)+1
-        if(list[n%list.length].sun&&(wet()||clock.dark>.2))n++
-        heard.set(id,{day:clock.ordinal,n});quiet=13;tell(list[n%list.length],[m.p.x,m.p.z],13);return
-      }
+      const list=street[id];let n=(first?.n??-1)+1
+      if(list[n%list.length].sun&&(wet()||clock.dark>.2))n++
+      // It waits for somebody who looks like the voice.
+      const line=list[n%list.length],m=flows[0].flow.list.find(m=>m.role===line.role&&actors.woman.includes(m.p.shape)===line.female&&off(m.p.x,m.p.z)<9)
+      if(m){heard.set(id,{day:clock.ordinal,n});quiet=13;tell(line,[m.p.x,m.p.z],13);return}
     }
     // One remark from whoever you stop in front of.
     let best=null,d=3.1

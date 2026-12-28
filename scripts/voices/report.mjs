@@ -26,7 +26,7 @@ function numbers(){
   }
   const acts=programmes.filter(isAct),rests=programmes.filter(p=>p.kind==='changeover')
   const sets=[['ফুচকা van','the seller',flat(talk.stall)],['In the queue','two students',flat(talk.queue)],['Tea stall','the tea seller',flat(talk.tea)],
-    ...talk.adda.map(a=>['Friends at the tea stall: '+a.en,'conversation',a.lines]),['Hall door','usher, and a neighbour who moves over',flat(talk.door)],['A friend','nudges towards the hall and the canteen',flat(talk.nudge)]]
+    ...talk.adda.map(a=>['Friends at the tea stall: '+a.en,'conversation',a.lines]),['Hall door','usher, and a neighbour who moves over',flat(talk.door)],['A friend','nudges towards the hall, the canteen and the election',flat(talk.nudge)]]
   const lines=['| Outside | Lines | Sound |','| --- | --- | --- |']
   for(const [name,what,list] of sets){
     for(const l of list)if(l.name&&!l.silent)hears(l.name,l.female)
@@ -46,15 +46,21 @@ function numbers(){
     'Mono MP3, 64 kbit/s, 44.1 kHz. Programmes '+mb(sum(tsc))+', short lines '+mb(sum(out2))+', march '+mb(sum(march))+'.',...guests()].join('\n')
 }
 // Lines of other parts of the game that were spoken here, with the lengths
-// that part of the game reads.
+// that part of the game reads. The election has voices of its own. In the
+// districts most people borrow one, so they are counted together.
 function guests(){
-  const voices=readCast()
-  return readGuests().flatMap(s=>{
-    const folder=s.folder.replace(/^public\/audio\/|\/$/g,''),file=new URL(s.folder+'index.json',root),index=existsSync(file)?JSON.parse(readFileSync(file,'utf8')):{}
-    const done=s.lines.filter(l=>size(folder,l.label)),who=[...new Set(done.map(l=>l.who))],women=who.filter(k=>voices[k]?.female).length
-    if(!done.length)return []
-    return ['','The '+s.id+' brings '+s.lines.length+' lines of its own (`art/voices/lines/'+s.file+'`). '+(done.length<s.lines.length?done.length+' of them are':'All are')+' spoken, by '+who.length+' more voices, '+women+' women and '+(who.length-women)+' men: '+clock(sum(done,l=>index[l.label]||0))+' in `'+s.folder+'`, '+mb(sum(done,l=>size(folder,l.label)))+'.']
-  })
+  const voices=readCast(),lengthOf=s=>{const file=new URL(s.folder+'index.json',root);return existsSync(file)?JSON.parse(readFileSync(file,'utf8')):{}}
+  const parts=readGuests().map(s=>{
+    const folder=s.folder.replace(/^public\/audio\/|\/$/g,''),index=lengthOf(s),lines=[...new Map(s.lines.map(l=>[l.label,l])).values()],done=lines.filter(l=>size(folder,l.label)),who=[...new Set(done.map(l=>l.who))]
+    return {...s,lines,done,who,women:who.filter(k=>voices[k]?.female).length,time:sum(done,l=>index[l.label]||0),bytes:sum(done,l=>size(folder,l.label))}
+  }).filter(s=>s.done.length)
+  const out=parts.filter(s=>!s.borrowed).flatMap(s=>['','The '+s.id+' brings '+s.lines.length+' lines of its own (`art/voices/lines/'+s.file+'`). '+(s.done.length<s.lines.length?s.done.length+' of them are':'All are')+' spoken, by '+s.who.length+' more voices, '+s.women+' women and '+(s.who.length-s.women)+' men: '+clock(s.time)+' in `'+s.folder+'`, '+mb(s.bytes)+'.'])
+  const city=parts.filter(s=>s.borrowed),all=new Set(city.flatMap(s=>s.who)),fresh=[...all].filter(k=>k.startsWith('city-')).length,total=(k)=>sum(city,s=>s[k])
+  if(city.length)out.push('','| In the city | Lines | Spoken | Voices | Sound | Size |','| --- | --- | --- | --- | --- | --- |',
+    ...city.map(s=>'| '+['`'+s.id+'`',s.lines.length,s.done.length,s.who.length,clock(s.time),mb(s.bytes)].join(' | ')+' |'),
+    '| together | '+sum(city,s=>s.lines.length)+' | '+sum(city,s=>s.done.length)+' | '+all.size+' | '+clock(total('time'))+' | '+mb(total('bytes'))+' |','',
+    (all.size-fresh)+' of these voices are borrowed from the hall, the stalls and the election, '+fresh+' were made for the districts.')
+  return out
 }
 function doubts(){
   const list=Object.entries(review).filter(([,b])=>b.weak.length||b.gone?.length||b.err>.34),n=Object.keys(review).length

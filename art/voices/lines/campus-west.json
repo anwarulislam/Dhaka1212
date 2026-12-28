@@ -1,0 +1,1313 @@
+{
+ "about": "Students, a teacher and the mamas of Kala Bhaban, the Central Library, Charukala and Hakim Chattar, overheard in passing. Everybody here is invented. Made by scripts/voices/lines.mjs from the modules of the game.",
+ "sound": "public/audio/campus-west/<id>.mp3",
+ "cast": [
+  {
+   "id": "teacher",
+   "bn": "শিক্ষক",
+   "en": "Teacher",
+   "gender": "male",
+   "age": 50,
+   "note": "Teaches Bangla grammar with patience",
+   "voice": "mansur"
+  },
+  {
+   "id": "counter",
+   "bn": "ব্যাগ কাউন্টারের মামা",
+   "en": "Bag counter",
+   "gender": "male",
+   "age": 56,
+   "note": "The bag counter of the library",
+   "voice": "kashem"
+  },
+  {
+   "id": "tea",
+   "bn": "চায়ের মামা",
+   "en": "Tea seller",
+   "gender": "male",
+   "age": 55,
+   "note": "Lemon tea at Hakim Chattar",
+   "voice": "election-keeper"
+  },
+  {
+   "id": "books",
+   "bn": "বইয়ের মামা",
+   "en": "Bookseller",
+   "gender": "male",
+   "age": 62,
+   "note": "Old books on a mat",
+   "voice": "nuru"
+  },
+  {
+   "id": "printer",
+   "bn": "ছাপাখানার ছাত্র",
+   "en": "Printmaker",
+   "gender": "male",
+   "age": 24,
+   "note": "Printmaker",
+   "voice": "zahid"
+  },
+  {
+   "id": "guitar",
+   "bn": "গিটারওয়ালা ছাত্র",
+   "en": "Student with guitar",
+   "gender": "male",
+   "age": 22,
+   "note": "Has a guitar with him",
+   "voice": "roni"
+  },
+  {
+   "id": "f-lesson",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "tonni"
+  },
+  {
+   "id": "m-lesson",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "tanvir"
+  },
+  {
+   "id": "f-notice",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "rimi"
+  },
+  {
+   "id": "m-notice",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "arif"
+  },
+  {
+   "id": "f-bottola",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "mouri"
+  },
+  {
+   "id": "m-bottola",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "saad"
+  },
+  {
+   "id": "f-corridor",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "ila"
+  },
+  {
+   "id": "m-corridor",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "election-tomal"
+  },
+  {
+   "id": "f-rain",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "election-sadia"
+  },
+  {
+   "id": "m-rain",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "dipto"
+  },
+  {
+   "id": "m-counter",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "roni"
+  },
+  {
+   "id": "f-line",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "shapla"
+  },
+  {
+   "id": "m-line",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "sohel"
+  },
+  {
+   "id": "f-steps",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "orpa"
+  },
+  {
+   "id": "m-steps",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "election-imtiaz"
+  },
+  {
+   "id": "f-night",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "meghla"
+  },
+  {
+   "id": "m-night",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "election-polash"
+  },
+  {
+   "id": "f-draw",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "ridi"
+  },
+  {
+   "id": "m-draw",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "election-joyonto"
+  },
+  {
+   "id": "f-press",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "joya"
+  },
+  {
+   "id": "f-clay",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "election-lamia"
+  },
+  {
+   "id": "f-masks",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "jui"
+  },
+  {
+   "id": "m-masks",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "election-rafsan"
+  },
+  {
+   "id": "f-garden",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "nusrat"
+  },
+  {
+   "id": "m-garden",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "election-nipun"
+  },
+  {
+   "id": "f-tea",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "election-shanta"
+  },
+  {
+   "id": "m-tea",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "bappi"
+  },
+  {
+   "id": "f-table",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "mitu"
+  },
+  {
+   "id": "m-table",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "tushar"
+  },
+  {
+   "id": "f-books",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "election-mouri"
+  },
+  {
+   "id": "m-books",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "fahim"
+  },
+  {
+   "id": "m-carrom",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "tuhin"
+  },
+  {
+   "id": "m2-carrom",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "touhid"
+  },
+  {
+   "id": "f-iftar",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "election-ripa"
+  },
+  {
+   "id": "m-iftar",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "election-tahmid"
+  },
+  {
+   "id": "f-adda",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "sharmi"
+  },
+  {
+   "id": "m-adda",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "imran"
+  }
+ ],
+ "lines": [
+  {
+   "id": "west-lesson1-1",
+   "who": "teacher",
+   "bn": "বাংলায় সাধারণত আগে কর্তা, তারপর কর্ম, শেষে ক্রিয়া।",
+   "en": "In Bangla the subject usually comes first, then the object, and the verb last."
+  },
+  {
+   "id": "west-lesson1-2",
+   "who": "teacher",
+   "bn": "‘আমি বই পড়ি’। এবার জায়গা বদলে বলো, ‘বই পড়ি আমি’। মানে এক, কিন্তু জোরটা কোথায় গেল?",
+   "en": "“I books read.” Now switch it: “Books read I.” Same meaning, but where did the stress go?",
+   "say": "আমি বই পড়ি। এবার জায়গা বদলে বলো, বই পড়ি আমি। মানে এক, কিন্তু জোরটা কোথায় গেল?"
+  },
+  {
+   "id": "west-lesson1-3",
+   "who": "f-lesson",
+   "bn": "আমির ওপর।",
+   "en": "On the I."
+  },
+  {
+   "id": "west-lesson2-1",
+   "who": "teacher",
+   "bn": "‘ও আমার বন্ধু’। এই বাক্যে ক্রিয়াটা কোথায়?",
+   "en": "“She my friend.” Where is the verb in this sentence?",
+   "say": "ও আমার বন্ধু। এই বাক্যে ক্রিয়াটা কোথায়?"
+  },
+  {
+   "id": "west-lesson2-2",
+   "who": "m-lesson",
+   "bn": "ক্রিয়া তো নাই!",
+   "en": "There is no verb!"
+  },
+  {
+   "id": "west-lesson2-3",
+   "who": "teacher",
+   "bn": "ঠিক। বর্তমানে আমরা ওটা না বলেই বুঝি। অতীতে নিলেই ফিরে আসে, ‘ও আমার বন্ধু ছিল’।",
+   "en": "Right. In the present we understand it unsaid. Put it in the past and it comes back: “She was my friend.”",
+   "say": "ঠিক। বর্তমানে আমরা ওটা না বলেই বুঝি। অতীতে নিলেই ফিরে আসে, ও আমার বন্ধু ছিল।"
+  },
+  {
+   "id": "west-lesson3-1",
+   "who": "teacher",
+   "bn": "পেছনের বেঞ্চ, শোনা যাচ্ছে?",
+   "en": "Back bench, can you hear me?"
+  },
+  {
+   "id": "west-lesson3-2",
+   "who": "m-lesson",
+   "bn": "জি, শোনা যাচ্ছে।",
+   "en": "Yes, we can."
+  },
+  {
+   "id": "west-lesson3-3",
+   "who": "teacher",
+   "bn": "তাহলে একটা উদাহরণ দাও। নিজের কথা থেকে, বই থেকে না।",
+   "en": "Then give me an example. From your own talk, not from the book."
+  },
+  {
+   "id": "west-notice1-1",
+   "who": "f-notice",
+   "bn": "রুটিনটা আবার বদলাইছে!",
+   "en": "They changed the timetable again!"
+  },
+  {
+   "id": "west-notice1-2",
+   "who": "m-notice",
+   "bn": "কোনটা? দাঁড়া, ছবি তুলে গ্রুপে দিই।",
+   "en": "Which one? Wait, I’ll take a picture for the group."
+  },
+  {
+   "id": "west-notice2-1",
+   "who": "m-notice",
+   "bn": "টিউশনির বিজ্ঞাপনটা দেখছিস? মোহাম্মদপুর, সপ্তাহে তিন দিন।",
+   "en": "Did you see the tutoring ad? Mohammadpur, three days a week."
+  },
+  {
+   "id": "west-notice2-2",
+   "who": "f-notice",
+   "bn": "যাইতে-আইতেই তো দুই ঘণ্টা।",
+   "en": "You’d lose two hours just getting there and back."
+  },
+  {
+   "id": "west-notice3-1",
+   "who": "f-notice",
+   "bn": "নীল ছাতাটা কে হারাইছে, এক মাস ধরে নোটিশ ঝুলতেছে।",
+   "en": "Whoever lost that blue umbrella, the notice has been hanging for a month."
+  },
+  {
+   "id": "west-notice3-2",
+   "who": "m-notice",
+   "bn": "ছাতা এতদিনে অন্য কারো হয়ে গেছে।",
+   "en": "That umbrella belongs to somebody else by now."
+  },
+  {
+   "id": "west-bottola1-1",
+   "who": "f-bottola",
+   "bn": "এই গাছটা কিন্তু প্রথমটা না। একাত্তরে পাকিস্তানি সেনারা আগেরটা উপড়ে ফেলছিল।",
+   "en": "This isn’t the first tree, you know. In seventy-one the Pakistani army tore out the old one."
+  },
+  {
+   "id": "west-bottola1-2",
+   "who": "m-bottola",
+   "bn": "তাহলে এটা পরে লাগানো?",
+   "en": "So this one was planted later?"
+  },
+  {
+   "id": "west-bottola1-3",
+   "who": "f-bottola",
+   "bn": "হ্যাঁ, বাহাত্তরের ফেব্রুয়ারিতে।",
+   "en": "Yes, in February of seventy-two."
+  },
+  {
+   "id": "west-bottola2-1",
+   "who": "m-bottola",
+   "bn": "ক্লাস ছিল এগারোটায়, স্যার আসেন নাই।",
+   "en": "Class was at eleven, but Sir didn’t come."
+  },
+  {
+   "id": "west-bottola2-2",
+   "who": "f-bottola",
+   "bn": "তাই তো সবাই এখানে।",
+   "en": "That’s why everybody is here."
+  },
+  {
+   "id": "west-bottola2-3",
+   "who": "m-bottola",
+   "bn": "বটতলা মানেই ছুটির ঘণ্টা।",
+   "en": "Bottola means the holiday bell has rung."
+  },
+  {
+   "id": "west-bottola3-1",
+   "who": "f-bottola",
+   "bn": "গরম যতই হোক, এই গাছের নিচে বাতাস থাকে।",
+   "en": "However hot it gets, there’s a breeze under this tree."
+  },
+  {
+   "id": "west-bottola3-2",
+   "who": "m-bottola",
+   "bn": "বাতাস থাকে, আর থাকে তোর গল্প।",
+   "en": "There’s a breeze, and there are your stories."
+  },
+  {
+   "id": "west-bottola4-1",
+   "who": "m-bottola",
+   "bn": "নাটকের রিহার্সালে আসবি আজ?",
+   "en": "Coming to the play rehearsal today?"
+  },
+  {
+   "id": "west-bottola4-2",
+   "who": "f-bottola",
+   "bn": "আসব, কিন্তু গাছের পার্ট আর করব না।",
+   "en": "I’ll come, but I’m not playing a tree again."
+  },
+  {
+   "id": "west-corridor1-1",
+   "who": "m-corridor",
+   "bn": "অ্যাসাইনমেন্ট জমা দেওয়ার শেষ দিন কবে?",
+   "en": "When is the assignment due?"
+  },
+  {
+   "id": "west-corridor1-2",
+   "who": "f-corridor",
+   "bn": "গতকাল ছিল।",
+   "en": "It was yesterday."
+  },
+  {
+   "id": "west-corridor1-3",
+   "who": "m-corridor",
+   "bn": "মজা করিস না।",
+   "en": "Don’t joke."
+  },
+  {
+   "id": "west-corridor2-1",
+   "who": "f-corridor",
+   "bn": "তিন তলার ওই রুমে ফ্যান একটাও ঘোরে না।",
+   "en": "Not one fan turns in that room on the third floor."
+  },
+  {
+   "id": "west-corridor2-2",
+   "who": "m-corridor",
+   "bn": "জানালার পাশের সিট ধর। আমি তাই করি।",
+   "en": "Take a seat by the window. That’s what I do."
+  },
+  {
+   "id": "west-corridor3-1",
+   "who": "m-corridor",
+   "bn": "দুপুরে কোথায় খাবি?",
+   "en": "Where will you have lunch?"
+  },
+  {
+   "id": "west-corridor3-2",
+   "who": "f-corridor",
+   "bn": "মধুর ওখানে ভিড়। চল হাকিমে খিচুড়ি খাই।",
+   "en": "Modhu’s is packed. Let’s have khichuri at Hakim."
+  },
+  {
+   "id": "west-counter1-1",
+   "who": "counter",
+   "bn": "ব্যাগ এখানে। মোবাইল আর মানিব্যাগ সাথে রাখেন।",
+   "en": "Bag stays here. Keep your phone and wallet with you."
+  },
+  {
+   "id": "west-counter1-2",
+   "who": "m-counter",
+   "bn": "ল্যাপটপটা নিয়ে যেতে পারব?",
+   "en": "Can I take my laptop in?"
+  },
+  {
+   "id": "west-counter1-3",
+   "who": "counter",
+   "bn": "পারবেন, খালি ব্যাগটা না।",
+   "en": "You can. Just not the bag."
+  },
+  {
+   "id": "west-counter2-1",
+   "who": "m-counter",
+   "bn": "মামা, টোকেনটা হারায়ে ফেলছি।",
+   "en": "Mama, I’ve lost my token."
+  },
+  {
+   "id": "west-counter2-2",
+   "who": "counter",
+   "bn": "ব্যাগের ভিতরে কী আছে বলেন, মিললে দিয়া দিমু।",
+   "en": "Tell me what’s in the bag. If it matches, you get it."
+  },
+  {
+   "id": "west-counter2-3",
+   "who": "m-counter",
+   "bn": "দুইটা খাতা, একটা ছাতা আর… আধা প্যাকেট বিস্কুট।",
+   "en": "Two notebooks, an umbrella and… half a packet of biscuits."
+  },
+  {
+   "id": "west-line1-1",
+   "who": "f-line",
+   "bn": "কয়টা থেকে দাঁড়ায়ে আছ?",
+   "en": "How long have you been standing here?"
+  },
+  {
+   "id": "west-line1-2",
+   "who": "m-line",
+   "bn": "সাতটার আগে আসছি। তবু সামনে তিনটা ব্যাগ।",
+   "en": "I came before seven. Still three bags ahead of me."
+  },
+  {
+   "id": "west-line1-3",
+   "who": "f-line",
+   "bn": "ব্যাগেরও লাইন হয়!",
+   "en": "Even bags stand in line!"
+  },
+  {
+   "id": "west-line2-1",
+   "who": "m-line",
+   "bn": "সিট না পেলে আজকে পড়াই হবে না।",
+   "en": "If I don’t get a seat, I won’t study at all today."
+  },
+  {
+   "id": "west-line2-2",
+   "who": "f-line",
+   "bn": "জানালার পাশেরটা কিন্তু আমার।",
+   "en": "The one by the window is mine, though."
+  },
+  {
+   "id": "west-line3-1",
+   "who": "f-line",
+   "bn": "আর কয় মিনিট?",
+   "en": "How many more minutes?"
+  },
+  {
+   "id": "west-line3-2",
+   "who": "m-line",
+   "bn": "আটটা বাজলেই খুলবে।",
+   "en": "They open at eight."
+  },
+  {
+   "id": "west-line3-3",
+   "who": "f-line",
+   "bn": "আটটা বাজতে বাজতে আমার আর পড়ার ইচ্ছা থাকবে না।",
+   "en": "By eight I won’t feel like studying any more."
+  },
+  {
+   "id": "west-steps1-1",
+   "who": "f-steps",
+   "bn": "তোর পাশে যে বসছিল, পুরা সময় ঘুমাইছে।",
+   "en": "The one next to you slept the whole time."
+  },
+  {
+   "id": "west-steps1-2",
+   "who": "m-steps",
+   "bn": "ফ্যানের নিচের সিট, ঘুম তো আসবেই।",
+   "en": "A seat under the fan. Of course he slept."
+  },
+  {
+   "id": "west-steps2-1",
+   "who": "m-steps",
+   "bn": "দশ মিনিটের ব্রেক বলছিলা।",
+   "en": "You said a ten-minute break."
+  },
+  {
+   "id": "west-steps2-2",
+   "who": "f-steps",
+   "bn": "বলছিলাম। চল্লিশ মিনিট আগে।",
+   "en": "I did. Forty minutes ago."
+  },
+  {
+   "id": "west-steps3-1",
+   "who": "f-steps",
+   "bn": "বইটা পাইছ?",
+   "en": "Did you find the book?"
+  },
+  {
+   "id": "west-steps3-2",
+   "who": "m-steps",
+   "bn": "ক্যাটালগে আছে, তাকে নাই।",
+   "en": "It’s in the catalogue, but not on the shelf."
+  },
+  {
+   "id": "west-steps3-3",
+   "who": "f-steps",
+   "bn": "তার মানে কেউ অন্য তাকে লুকায়ে রাখছে।",
+   "en": "Then somebody has hidden it on another shelf."
+  },
+  {
+   "id": "west-night1-1",
+   "who": "m-night",
+   "bn": "কয় চ্যাপ্টার বাকি?",
+   "en": "How many chapters left?"
+  },
+  {
+   "id": "west-night1-2",
+   "who": "f-night",
+   "bn": "চারটা। আর চা দুই কাপ।",
+   "en": "Four. And two cups of tea."
+  },
+  {
+   "id": "west-night1-3",
+   "who": "m-night",
+   "bn": "তাহলে সকাল হয়ে যাবে।",
+   "en": "Then it’ll be morning."
+  },
+  {
+   "id": "west-night2-1",
+   "who": "f-night",
+   "bn": "এই প্রশ্নটা আসবেই, লিখে রাখ।",
+   "en": "This question will come up. Write it down."
+  },
+  {
+   "id": "west-night2-2",
+   "who": "m-night",
+   "bn": "গতবারও তুই এই কথা বলছিলি।",
+   "en": "You said that last time too."
+  },
+  {
+   "id": "west-night2-3",
+   "who": "f-night",
+   "bn": "গতবার আসে নাই, তাই এবার আসবে।",
+   "en": "It didn’t come last time, so this time it will."
+  },
+  {
+   "id": "west-night3-1",
+   "who": "m-night",
+   "bn": "রুমে গেলে ঘুমায়ে পড়ব, এখানেই ভালো।",
+   "en": "I’d fall asleep in my room. It’s better here."
+  },
+  {
+   "id": "west-night3-2",
+   "who": "f-night",
+   "bn": "মশা কিন্তু তোকে জাগায়েই রাখবে।",
+   "en": "The mosquitoes will keep you awake, at least."
+  },
+  {
+   "id": "west-rain1-1",
+   "who": "m-rain",
+   "bn": "ছাতা আনছিস?",
+   "en": "Did you bring an umbrella?"
+  },
+  {
+   "id": "west-rain1-2",
+   "who": "f-rain",
+   "bn": "আনছি। রুমে রাখা আছে।",
+   "en": "I did. It’s in my room."
+  },
+  {
+   "id": "west-rain2-1",
+   "who": "f-rain",
+   "bn": "থামবে মনে হয়?",
+   "en": "Do you think it will stop?"
+  },
+  {
+   "id": "west-rain2-2",
+   "who": "m-rain",
+   "bn": "যখন ক্লাস শুরু হবে, ঠিক তখন।",
+   "en": "Exactly when class begins."
+  },
+  {
+   "id": "west-rain3-1",
+   "who": "m-rain",
+   "bn": "দৌড় দিব?",
+   "en": "Shall we run for it?"
+  },
+  {
+   "id": "west-rain3-2",
+   "who": "f-rain",
+   "bn": "খাতা ভিজলে তুই লিখে দিবি?",
+   "en": "Will you rewrite my notes if they get wet?"
+  },
+  {
+   "id": "west-rain3-3",
+   "who": "m-rain",
+   "bn": "…আর পাঁচ মিনিট দাঁড়াই।",
+   "en": "…Let’s wait five more minutes.",
+   "say": "আর পাঁচ মিনিট দাঁড়াই।"
+  },
+  {
+   "id": "west-draw1-1",
+   "who": "f-draw",
+   "bn": "পানিটা আঁকিস না, পানির ওপর আলোটা আঁক।",
+   "en": "Don’t draw the water. Draw the light on it."
+  },
+  {
+   "id": "west-draw1-2",
+   "who": "m-draw",
+   "bn": "আলো তো প্রতি মিনিটে সরে যায়।",
+   "en": "The light moves every minute."
+  },
+  {
+   "id": "west-draw1-3",
+   "who": "f-draw",
+   "bn": "তাহলে তাড়াতাড়ি কর।",
+   "en": "Then be quick."
+  },
+  {
+   "id": "west-draw2-1",
+   "who": "m-draw",
+   "bn": "আজ বিশটা স্কেচ জমা দিতে হবে।",
+   "en": "I have to hand in twenty sketches today."
+  },
+  {
+   "id": "west-draw2-2",
+   "who": "f-draw",
+   "bn": "কয়টা হলো?",
+   "en": "How many so far?"
+  },
+  {
+   "id": "west-draw2-3",
+   "who": "m-draw",
+   "bn": "এটা ধরলে চারটা।",
+   "en": "Four, if you count this one."
+  },
+  {
+   "id": "west-draw3-1",
+   "who": "f-draw",
+   "bn": "রবার দে তো।",
+   "en": "Give me the eraser."
+  },
+  {
+   "id": "west-draw3-2",
+   "who": "m-draw",
+   "bn": "মুছবি কেন? ভুল দাগটাই তো ভালো হইছে।",
+   "en": "Why rub it out? The wrong line is the best one."
+  },
+  {
+   "id": "west-press1-1",
+   "who": "f-press",
+   "bn": "কালি বেশি হয়ে গেছে, সূক্ষ্ম দাগগুলো ভরে যাচ্ছে।",
+   "en": "Too much ink. The fine lines are filling up."
+  },
+  {
+   "id": "west-press1-2",
+   "who": "printer",
+   "bn": "ন্যাকড়া দিয়ে একবার মুছে আবার রোল কর।",
+   "en": "Wipe it once with the rag and roll again."
+  },
+  {
+   "id": "west-press2-1",
+   "who": "printer",
+   "bn": "কাগজটা আগে একটু ভেজাতে হয়, নইলে রং ধরে না।",
+   "en": "You have to damp the paper first, or it won’t take the ink."
+  },
+  {
+   "id": "west-press2-2",
+   "who": "f-press",
+   "bn": "ভেজা কতটা?",
+   "en": "How damp?"
+  },
+  {
+   "id": "west-press2-3",
+   "who": "printer",
+   "bn": "ভেজা কাপড়ের মতো না, সকালের ঘাসের মতো।",
+   "en": "Not like wet cloth. Like grass in the morning."
+  },
+  {
+   "id": "west-press3-1",
+   "who": "f-press",
+   "bn": "উল্টা ছাপা আসছে! লেখাটা তো আয়নার মতো খোদাই করার কথা।",
+   "en": "It printed backwards! The letters should have been cut like in a mirror."
+  },
+  {
+   "id": "west-press3-2",
+   "who": "printer",
+   "bn": "প্রথমবার সবাই এটা করে।",
+   "en": "Everybody does that the first time."
+  },
+  {
+   "id": "west-clay1-1",
+   "who": "f-clay",
+   "bn": "মাঝখানে না বসালে পুরাটা দুলতে থাকে।",
+   "en": "If it isn’t in the middle, the whole thing wobbles."
+  },
+  {
+   "id": "west-clay2-1",
+   "who": "f-clay",
+   "bn": "এটা কলসি হওয়ার কথা ছিল। এখন বাটি।",
+   "en": "This was going to be a pitcher. Now it’s a bowl."
+  },
+  {
+   "id": "west-clay3-1",
+   "who": "f-clay",
+   "bn": "শুকাতে দুই দিন, তারপর ভাটা। এর আগে হাত দিলেই শেষ।",
+   "en": "Two days to dry, then the kiln. Touch it before that and it’s over."
+  },
+  {
+   "id": "west-masks1-1",
+   "who": "f-masks",
+   "bn": "চোখটা আরেকটু বড় কর, দূর থেকে দেখা যাবে না।",
+   "en": "Make the eye bigger, nobody will see it from afar."
+  },
+  {
+   "id": "west-masks1-2",
+   "who": "m-masks",
+   "bn": "আর বড় করলে প্যাঁচা না, ভূত হবে।",
+   "en": "Any bigger and it’s a ghost, not an owl."
+  },
+  {
+   "id": "west-masks2-1",
+   "who": "m-masks",
+   "bn": "লাল রং শেষ!",
+   "en": "We’re out of red!"
+  },
+  {
+   "id": "west-masks2-2",
+   "who": "f-masks",
+   "bn": "পাশের টেবিলে দেখ। না থাকলে কমলা দে, উৎসব তো।",
+   "en": "Try the other table. If not, use orange. It’s a festival."
+  },
+  {
+   "id": "west-masks3-1",
+   "who": "f-masks",
+   "bn": "রাতে কয়টা পর্যন্ত থাকবি?",
+   "en": "How late are you staying tonight?"
+  },
+  {
+   "id": "west-masks3-2",
+   "who": "m-masks",
+   "bn": "পাখিটার ডানা শেষ না হওয়া পর্যন্ত।",
+   "en": "Until the wings of that bird are done."
+  },
+  {
+   "id": "west-masks4-1",
+   "who": "m-masks",
+   "bn": "আঠা না শুকালে রং করিস না।",
+   "en": "Don’t paint until the glue is dry."
+  },
+  {
+   "id": "west-masks4-2",
+   "who": "f-masks",
+   "bn": "আর কয়দিন বাকি, জানিস? শুকানোর সময় নাই!",
+   "en": "Do you know how few days are left? There’s no time to dry!"
+  },
+  {
+   "id": "west-garden1-1",
+   "who": "m-garden",
+   "bn": "এই বিল্ডিংয়ের ভিতর দিয়ে বাগান দেখা যায়, খেয়াল করছ?",
+   "en": "Have you noticed that one sees the garden right through this building?"
+  },
+  {
+   "id": "west-garden1-2",
+   "who": "f-garden",
+   "bn": "দেয়াল কম, তাই গরমও কম।",
+   "en": "Fewer walls, less heat."
+  },
+  {
+   "id": "west-garden2-1",
+   "who": "f-garden",
+   "bn": "আমার ছবিটা গ্যালারিতে উঠছে।",
+   "en": "My picture is up in the gallery."
+  },
+  {
+   "id": "west-garden2-2",
+   "who": "m-garden",
+   "bn": "কোন দিকে?",
+   "en": "Which side?"
+  },
+  {
+   "id": "west-garden2-3",
+   "who": "f-garden",
+   "bn": "দরজা দিয়ে ঢুকেই বামে। উল্টা ঝুলাইছে।",
+   "en": "Left of the door. They hung it upside down."
+  },
+  {
+   "id": "west-garden3-1",
+   "who": "m-garden",
+   "bn": "সিরামিকের ক্লাসে যাবি না?",
+   "en": "Aren’t you going to the ceramics class?"
+  },
+  {
+   "id": "west-garden3-2",
+   "who": "f-garden",
+   "bn": "যাব। আগে বাগানে দশ মিনিট।",
+   "en": "I am. Ten minutes in the garden first."
+  },
+  {
+   "id": "west-tea1-1",
+   "who": "m-tea",
+   "bn": "মামা, দুইটা লেবু চা। একটায় চিনি কম।",
+   "en": "Mama, two lemon teas. Less sugar in one."
+  },
+  {
+   "id": "west-tea1-2",
+   "who": "tea",
+   "bn": "কম মানে কত কম? সবাই খালি কম কয়।",
+   "en": "How much less? Everybody just says less."
+  },
+  {
+   "id": "west-tea1-3",
+   "who": "m-tea",
+   "bn": "অর্ধেক।",
+   "en": "Half."
+  },
+  {
+   "id": "west-tea2-1",
+   "who": "m-tea",
+   "bn": "মামা, আজকেরটা লিখে রাখেন।",
+   "en": "Mama, put today’s on my account."
+  },
+  {
+   "id": "west-tea2-2",
+   "who": "tea",
+   "bn": "গত সপ্তাহেরটাও লেখা আছে, বাবা।",
+   "en": "Last week’s is on it too, son."
+  },
+  {
+   "id": "west-tea3-1",
+   "who": "f-tea",
+   "bn": "শিঙাড়া গরম আছে?",
+   "en": "Are the shingaras hot?"
+  },
+  {
+   "id": "west-tea3-2",
+   "who": "tea",
+   "bn": "এই মাত্র নামাইছি। হাত পুড়লে আমার দোষ নাই।",
+   "en": "Just out of the pan. Don’t blame me if you burn your hand."
+  },
+  {
+   "id": "west-table1-1",
+   "who": "f-table",
+   "bn": "তুই নাকি সিনেমা বানাবি?",
+   "en": "I hear you’re making a film?"
+  },
+  {
+   "id": "west-table1-2",
+   "who": "m-table",
+   "bn": "বানাব। ক্যামেরা, টাকা আর গল্প ছাড়া সবই আছে।",
+   "en": "I am. I have everything but a camera, money and a story."
+  },
+  {
+   "id": "west-table2-1",
+   "who": "m-table",
+   "bn": "একটা চা খেয়েই উঠব।",
+   "en": "One tea and I’m off."
+  },
+  {
+   "id": "west-table2-2",
+   "who": "f-table",
+   "bn": "এটা তোর তিন নম্বর ‘একটা চা’।",
+   "en": "This is your third “one tea”.",
+   "say": "এটা তোর তিন নম্বর একটা চা।"
+  },
+  {
+   "id": "west-books1-1",
+   "who": "f-books",
+   "bn": "মামা, এই উপন্যাসটার দ্বিতীয় খণ্ড আছে?",
+   "en": "Mama, do you have part two of this novel?"
+  },
+  {
+   "id": "west-books1-2",
+   "who": "books",
+   "bn": "প্রথম খণ্ড যে নিছে, দ্বিতীয়টাও সে-ই নিয়া গেছে।",
+   "en": "Whoever took part one took part two as well.",
+   "say": "প্রথম খণ্ড যে নিছে, দ্বিতীয়টাও সেই নিয়া গেছে।"
+  },
+  {
+   "id": "west-books2-1",
+   "who": "m-books",
+   "bn": "এটার দাম কত?",
+   "en": "How much is this?"
+  },
+  {
+   "id": "west-books2-2",
+   "who": "books",
+   "bn": "আশি। ভিতরে একজনের নাম লেখা আছে, ওইটা ফ্রি।",
+   "en": "Eighty. Somebody’s name is written inside. That’s free."
+  },
+  {
+   "id": "west-books3-1",
+   "who": "m-books",
+   "bn": "পাতাগুলো কেমন হলুদ হয়ে গেছে।",
+   "en": "The pages have gone all yellow."
+  },
+  {
+   "id": "west-books3-2",
+   "who": "books",
+   "bn": "গন্ধটা নেন। নতুন বইয়ে এই গন্ধ পাইবেন না।",
+   "en": "Smell it. You won’t get that from a new book."
+  },
+  {
+   "id": "west-carrom1-1",
+   "who": "m-carrom",
+   "bn": "লালটা কিন্তু আমি ধরব।",
+   "en": "The red one is mine."
+  },
+  {
+   "id": "west-carrom1-2",
+   "who": "m2-carrom",
+   "bn": "আগে তোর সাদা শেষ কর।",
+   "en": "Finish your whites first."
+  },
+  {
+   "id": "west-carrom2-1",
+   "who": "m2-carrom",
+   "bn": "পাউডার বেশি দিছিস, সব গুটি উড়ে যাচ্ছে।",
+   "en": "Too much powder. The pieces are flying."
+  },
+  {
+   "id": "west-carrom2-2",
+   "who": "m-carrom",
+   "bn": "হারলেই পাউডারের দোষ।",
+   "en": "When you lose, it’s always the powder."
+  },
+  {
+   "id": "west-carrom3-1",
+   "who": "m-carrom",
+   "bn": "এটা লাস্ট বোর্ড।",
+   "en": "This is the last board."
+  },
+  {
+   "id": "west-carrom3-2",
+   "who": "m2-carrom",
+   "bn": "এক ঘণ্টা আগেও লাস্ট বোর্ড ছিল।",
+   "en": "It was the last board an hour ago, too."
+  },
+  {
+   "id": "west-iftar1-1",
+   "who": "f-iftar",
+   "bn": "সবার প্লেটে খেজুর গেছে?",
+   "en": "Has everybody got a date on the plate?"
+  },
+  {
+   "id": "west-iftar1-2",
+   "who": "m-iftar",
+   "bn": "একটা কম। আমারটা ভাগ করে নিচ্ছি।",
+   "en": "One short. I’ll share mine."
+  },
+  {
+   "id": "west-iftar2-1",
+   "who": "m-iftar",
+   "bn": "বাড়ির বাইরে এটা আমার প্রথম রোজা।",
+   "en": "It’s my first Ramadan away from home."
+  },
+  {
+   "id": "west-iftar2-2",
+   "who": "f-iftar",
+   "bn": "তাহলে বেগুনিটা তুমি নাও।",
+   "en": "Then you take the beguni."
+  },
+  {
+   "id": "west-adda1-1",
+   "who": "m-adda",
+   "bn": "আচ্ছা, ঢাকা শহরের সবচেয়ে ভালো জায়গা কোনটা?",
+   "en": "So, what’s the best place in Dhaka?"
+  },
+  {
+   "id": "west-adda1-2",
+   "who": "f-adda",
+   "bn": "যেখানে বসে এই প্রশ্নটা করছিস।",
+   "en": "The one where you’re sitting and asking that."
+  },
+  {
+   "id": "west-adda2-1",
+   "who": "f-adda",
+   "bn": "কাল মেট্রোতে একজন পুরা রাস্তা কবিতা শোনাইছে।",
+   "en": "Yesterday somebody on the metro recited poems the whole way."
+  },
+  {
+   "id": "west-adda2-2",
+   "who": "m-adda",
+   "bn": "নিজের লেখা?",
+   "en": "His own?"
+  },
+  {
+   "id": "west-adda2-3",
+   "who": "f-adda",
+   "bn": "সেটাই তো সমস্যা ছিল।",
+   "en": "That was the problem."
+  },
+  {
+   "id": "west-adda3-1",
+   "who": "m-adda",
+   "bn": "বাড়ি যাব না এই ছুটিতে।",
+   "en": "I’m not going home this holiday."
+  },
+  {
+   "id": "west-adda3-2",
+   "who": "f-adda",
+   "bn": "তোর মা জানে?",
+   "en": "Does your mother know?"
+  },
+  {
+   "id": "west-adda3-3",
+   "who": "m-adda",
+   "bn": "মা টিকিট কেটে ফেলছে।",
+   "en": "Mother has already bought the ticket."
+  },
+  {
+   "id": "west-adda4-1",
+   "who": "f-adda",
+   "bn": "চাকরির পরীক্ষা, নাকি মাস্টার্স?",
+   "en": "Job exams, or a master’s?"
+  },
+  {
+   "id": "west-adda4-2",
+   "who": "m-adda",
+   "bn": "আগে চা, তারপর ভবিষ্যৎ।",
+   "en": "Tea first, then the future."
+  },
+  {
+   "id": "west-adda5-1",
+   "who": "m-adda",
+   "bn": "কাপটা কার হাতে সবচেয়ে বেশি সময় ছিল? সে বিল দিবে।",
+   "en": "Who held on to the cup longest? They pay."
+  },
+  {
+   "id": "west-adda5-2",
+   "who": "f-adda",
+   "bn": "আমার হাতে তো কাপই ছিল না!",
+   "en": "I never even had a cup!"
+  },
+  {
+   "id": "west-greet-adda1",
+   "who": "f-adda",
+   "bn": "আসেন, বসেন। জায়গা আছে।",
+   "en": "Come, sit down. There’s room."
+  },
+  {
+   "id": "west-greet-adda2",
+   "who": "m-adda",
+   "bn": "চা লাগবে? মামাকে বললেই দিবে।",
+   "en": "Want tea? Just tell Mama."
+  },
+  {
+   "id": "west-greet-adda3",
+   "who": "f-adda",
+   "bn": "আপনি কোন পক্ষে? না, আগে শোনেন।",
+   "en": "Whose side are you on? No, listen first."
+  },
+  {
+   "id": "west-greet-bottola1",
+   "who": "f-bottola",
+   "bn": "বসেন, এখানে সবার জায়গা হয়।",
+   "en": "Sit down. Everybody fits here."
+  },
+  {
+   "id": "west-greet-bottola2",
+   "who": "m-bottola",
+   "bn": "ছায়া ভাগ করলে কমে না।",
+   "en": "Shade doesn’t get less when you share it."
+  },
+  {
+   "id": "west-greet-class1",
+   "who": "teacher",
+   "bn": "দেরি হলেও ক্লাসে আসছ, ভালো। বসো।",
+   "en": "Late, but you came. Good. Sit down."
+  },
+  {
+   "id": "west-greet-class2",
+   "who": "teacher",
+   "bn": "নতুন মুখ দেখছি। প্রশ্ন থাকলে হাত তুলবে।",
+   "en": "A new face, I see. Raise your hand if you have a question."
+  },
+  {
+   "id": "west-greet-guitar1",
+   "who": "guitar",
+   "bn": "গলা থাকলে ধরেন, না থাকলে তালি দেন।",
+   "en": "Sing if you have a voice. If not, clap."
+  },
+  {
+   "id": "west-tea-sold1",
+   "who": "tea",
+   "bn": "নেন মামা, লেবু চা। গরম, সাবধানে ধরেন।",
+   "en": "Here, Mama, lemon tea. It’s hot, hold it carefully."
+  },
+  {
+   "id": "west-tea-sold2",
+   "who": "tea",
+   "bn": "আদা দিছি একটু। গলায় আরাম পাইবেন।",
+   "en": "I put in a little ginger. Good for the throat."
+  },
+  {
+   "id": "west-tea-sold3",
+   "who": "tea",
+   "bn": "গ্লাসটা কিন্তু ফেরত দিয়া যাইয়েন।",
+   "en": "Do bring the glass back."
+  },
+  {
+   "id": "west-tea-poor",
+   "who": "tea",
+   "bn": "আজকে না হয় থাক, কাইলকা দিয়েন।",
+   "en": "Never mind today. Pay me tomorrow."
+  }
+ ]
+}

@@ -1,6 +1,5 @@
 // What people say at the arrivals canopy: short, quiet, overheard. Nobody
 // here is a real person. `who` and `name` stand before the line.
-import {seconds} from './arrivals-voices.js'
 
 const say=(who,name,bn,en,id)=>({id,who,name,bn,en})
 export const lines={
@@ -96,7 +95,6 @@ export const lines={
     thanks:say('যাত্রী','Passenger','ধন্যবাদ। একা হলে খুঁজেই পেতাম না।','Thank you. I would never have found it on my own.')
   }
 }
-// Every line gets an id. A recording belongs to it, see art/arrivals/lines.mjs.
+// Every line gets an id. Its recording has the same name, see art/voices/README.md.
 for(const [key,set] of Object.entries(lines))for(const [k,l] of Object.entries(set))l.id??='arr-'+key+'-'+(Array.isArray(set)?+k+1:k)
 export const allLines=()=>Object.values(lines).flatMap(set=>Object.values(set))
-for(const l of allLines())if(seconds[l.id])l.seconds=seconds[l.id]

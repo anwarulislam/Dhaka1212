@@ -1,16 +1,8 @@
-// Hands the spoken lines of the arrivals canopy to whoever records voices, and
-// takes the recordings back. The words live in src/arrivals-lines.js, change
-// them there. The announcement of a landing carries a time and a city, is put
-// together while the game runs, and stays a caption.
-//   node art/arrivals/lines.mjs          write art/voices/lines/arrivals.json
-//   node art/arrivals/lines.mjs --check  only say what would be written
-//   node art/arrivals/lines.mjs --index  read the lengths of the recorded files
-// A recording goes to public/audio/arrivals/<id>.mp3.
-import {existsSync,readdirSync,writeFileSync} from 'node:fs'
-import {spawnSync} from 'node:child_process'
+// Who says which line at the arrivals canopy. The words live in
+// src/arrivals-lines.js, change them there. scripts/voices/lines.mjs reads this
+// list, see art/voices/README.md.
 import {allLines} from '../../src/arrivals-lines.js'
 
-const root=new URL('../../',import.meta.url),audio=new URL('public/audio/arrivals/',root)
 // Who says it. Everybody is invented, and everybody speaks quietly: these are
 // things one overhears while standing next to a family.
 const people=[
@@ -44,29 +36,8 @@ export function sheet(){
   const lines=allLines().map(({id,bn,en})=>({id,who:say.get(id),bn,en})),lost=lines.filter(l=>!l.who).map(l=>l.id)
   if(lost.length)throw Error('Nobody says '+lost.join(', '))
   return {
-    about:'Families, drivers and staff at the arrivals canopies of Shahjalal airport. Everybody here is invented. One line at a time, quiet and close, never as in an advertisement. Made by art/arrivals/lines.mjs from src/arrivals-lines.js.',
+    about:'Families, drivers and staff at the arrivals canopies of Shahjalal airport. Everybody here is invented. One line at a time, quiet and close, never as in an advertisement.',
     sound:'public/audio/arrivals/<id>.mp3',
     cast:people.map(([id,bn,en,gender,age,note])=>({id,bn,en,gender,age,note})),lines
-  }
-}
-if(process.argv[1]&&import.meta.url===new URL('file://'+process.argv[1]).href){
-  if(process.argv.includes('--index')){
-    const known=new Set(allLines().map(l=>l.id)),found={}
-    for(const name of existsSync(audio)?readdirSync(audio).filter(n=>n.endsWith('.mp3')).sort():[]){
-      const id=name.slice(0,-4)
-      if(!known.has(id)){console.log('No line has the name '+id);continue}
-      const t=+spawnSync('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',new URL(name,audio).pathname],{encoding:'utf8'}).stdout
-      if(t>0)found[id]=+t.toFixed(2)
-    }
-    writeFileSync(new URL('src/arrivals-voices.js',root),`// How long the recordings in public/audio/arrivals are, by the id of the line.
-// Written by art/arrivals/lines.mjs --index. Whatever is not listed here is
-// shown as a caption only.
-export const seconds=${JSON.stringify(found,null,2).replaceAll('"',"'")}
-`)
-    console.log(Object.keys(found).length+' recordings of '+known.size+' lines')
-  }else{
-    const s=sheet()
-    if(!process.argv.includes('--check'))writeFileSync(new URL('art/voices/lines/arrivals.json',root),JSON.stringify(s,null,1)+'\n')
-    console.log(s.lines.length+' lines, '+s.cast.length+' people')
   }
 }

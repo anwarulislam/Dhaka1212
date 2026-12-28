@@ -23,7 +23,8 @@ export const cards=[
     source:'BSS, 25 June 2026; Wikipedia, “Jatiya Sangsad Bhaban”'}]
 // The guide of the group says some of them aloud. Recordings can be added by
 // id, see `spoken` in july-text.js.
-export const spoken=Object.fromEntries(cards.map(c=>[c.id,{id:'parliament-'+c.id,who:'দর্শনার্থী শাখা',name:'Visitor Branch',bn:c.text[0],en:c.text[1],silent:true}]))
+// The guide tells three of them on the way. The others are read at the table.
+export const spoken=Object.fromEntries(cards.filter(c=>/^(lines|plaza|building)$/.test(c.id)).map(c=>[c.id,{id:'parliament-'+c.id,who:'দর্শনার্থী শাখা',name:'Visitor Branch',bn:c.text[0],en:c.text[1],silent:true}]))
 export const lines={
   door:['ভেতরে ঢুকতে সংসদ সচিবালয়ের পাস লাগে','The inside needs a pass from the Parliament Secretariat'],
   gate:['দর্শনার্থী টেবিলে নাম লেখান','Put your name down at the visitors’ table'],

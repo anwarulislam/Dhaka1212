@@ -135,11 +135,6 @@ export const firstOut=12,lastOut=50                    // minutes after landing
 const time=m=>{m=((round(m)%day)+day)%day;return String(floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
 export {time as clockTime}
 export const digits=text=>String(text).replace(/\d/g,c=>'০১২৩৪৫৬৭৮৯'[c])
-// The same moment as somebody says it: 20:42 is রাত ৮টা ৪২ মিনিটে.
-export function saidTime(t){
-  const m=((round(t)%day)+day)%day,h=floor(m/60),n=m%60
-  return (h<4?'রাত':h<6?'ভোর':h<12?'সকাল':h<15?'দুপুর':h<18?'বিকেল':h<20?'সন্ধ্যা':'রাত')+' '+digits(h%12||12)+(n?'টা '+digits(n)+' মিনিটে':'টায়')
-}
 
 // What the board says about a flight at this moment.
 export function status(f,now){

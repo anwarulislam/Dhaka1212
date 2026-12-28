@@ -7,8 +7,7 @@ import {hallRoom,glimmer,seat as seatShape,seats} from './novotheatre-rooms.js'
 import {createGuests} from './novotheatre-guests.js'
 import {createDome} from './novotheatre-dome.js'
 import {axis,house,hall,inHall,time} from './novotheatre-plan.js'
-import {script,nightAt,moment,starLight,houseLight,length,dusk,dawn,skyMatrix,star} from './novotheatre-sky.js'
-import {caption,reading} from './living-voice.js'
+import {script,skyId,nightAt,moment,starLight,houseLight,length,dusk,dawn,skyMatrix,star} from './novotheatre-sky.js'
 import {presenter} from './novotheatre-lines.js'
 import {rng} from './human-geometry.js'
 
@@ -16,7 +15,7 @@ const {PI,abs,asin,atan2,cos,exp,hypot,max,min,sin,floor,sign}=Math
 const swing=v=>atan2(sin(v),cos(v)),clamp=(v,a,b)=>min(b,max(a,v))
 const north=axis.yaw+PI                                      // where the seats look
 
-export function createShow(g,scene,cam){
+export function createShow(g,scene,cam,voice){
   let node=null,dome=null,dim=[],guests=null,made='',taken=new Set(),filled=-1
   let seat=null,mine=null,t=0,beat=1/60,shown=false,state='open',welcome=true,lines=[],spoken=-1,light=1,arrow=0,idle=9,quiet=0
   const gaze={yaw:0,pitch:.42,toYaw:0,toPitch:.42},hand={yaw:0,tilt:0},eye=new T.Vector3(),dir=new T.Vector3(),sky=new T.Matrix3()
@@ -94,7 +93,7 @@ export function createShow(g,scene,cam){
   }
   function rise(){
     if(!seated()){seat=null;return}
-    g.seat=null;seat=null;mine=null;g.yaw=g.camYaw=gaze.yaw;g.speed=0;g.clearKeys?.();caption('','','','novotheatre')
+    g.seat=null;seat=null;mine=null;g.yaw=g.camYaw=gaze.yaw;g.speed=0;g.clearKeys?.();voice.stop()
     // Whoever leaves in the dark finds the lights coming up behind them.
     state='open';dome?.node.traverse(o=>{if(o.isMesh)o.visible=true})
   }
@@ -128,15 +127,15 @@ export function createShow(g,scene,cam){
     update(dt,visible,open=true){
       if(!node)return
       beat=dt;welcome=open
-      if(seat&&!seated()){seat=null;state='open';mine=null;caption('','','','novotheatre')}
+      if(seat&&!seated()){seat=null;state='open';mine=null;voice.stop()}
       const on=seated()
       if(on&&state==='show'){
         t+=dt
         const i=lines.findLastIndex(l=>t>=l.at)
-        if(i!==spoken)spoken=i
-        const l=lines[i],end=l&&min(l.at+max(reading(l)+1.4,5.2),lines[i+1]?.at-.3||length)
-        if(l&&t<end)caption(g.settings.subtitle==='বাংলা'?presenter[0]:presenter[1],l.bn,l.en,'novotheatre');else caption('','','','novotheatre')
-        if(t>=length){state='over';caption('','','','novotheatre')}
+        // The presenter is heard all over the hall. The first line names the
+        // date and has no recording. The others wait for each other.
+        if(i!==spoken){spoken=i;const l=lines[i];voice.say({who:presenter[0],name:presenter[1],bn:l.bn,en:l.en,id:i?skyId(l.en):'novo-sky-date'},{x:g.pos.x,z:g.pos.z,reach:60},{now:!i})}
+        if(t>=length){state='over';voice.stop()}
       }
       const want=on&&state==='show'?houseLight(t):1
       light+=(want-light)*(1-exp(-dt*(want>light?1.6:5)));if(abs(want-light)<.002)light=want

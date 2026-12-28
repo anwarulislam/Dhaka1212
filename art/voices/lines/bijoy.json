@@ -1,0 +1,594 @@
+{
+ "about": "Guards, a school class, families and a balloon seller at the planetarium and the Military Museum on Bijoy Sarani, and the presenter under the dome. Everybody here is invented. Made by scripts/voices/lines.mjs from the modules of the game.",
+ "sound": "public/audio/bijoy/<id>.mp3",
+ "cast": [
+  {
+   "id": "presenter",
+   "bn": "উপস্থাপক",
+   "en": "Presenter",
+   "gender": "male",
+   "age": 46,
+   "note": "Speaks into the dark, in no hurry",
+   "voice": "city-narrator"
+  },
+  {
+   "id": "guard",
+   "bn": "নিরাপত্তাকর্মী",
+   "en": "Guard",
+   "gender": "male",
+   "age": 45,
+   "note": "At the door, helpful",
+   "voice": "election-babul"
+  },
+  {
+   "id": "checker",
+   "bn": "টিকিট চেকার",
+   "en": "Ticket checker",
+   "gender": "male",
+   "age": 29,
+   "note": "Tears tickets in the dark",
+   "voice": "imran"
+  },
+  {
+   "id": "teacher",
+   "bn": "শিক্ষক",
+   "en": "Teacher",
+   "gender": "male",
+   "age": 47,
+   "note": "Counts his class all day",
+   "voice": "mansur"
+  },
+  {
+   "id": "pupil",
+   "bn": "ছাত্র",
+   "en": "Pupil",
+   "gender": "male",
+   "age": 11,
+   "note": "Knows where the Pole Star is",
+   "voice": "city-boy2"
+  },
+  {
+   "id": "girl",
+   "bn": "মেয়ে",
+   "en": "Girl",
+   "gender": "female",
+   "age": 7,
+   "note": "Asks about everything",
+   "voice": "city-girl"
+  },
+  {
+   "id": "boy",
+   "bn": "ছেলে",
+   "en": "Boy",
+   "gender": "male",
+   "age": 9,
+   "note": "Wants to turn the sky himself",
+   "voice": "city-boy3"
+  },
+  {
+   "id": "dad",
+   "bn": "বাবা",
+   "en": "Father",
+   "gender": "male",
+   "age": 37,
+   "note": "Answers patiently",
+   "voice": "election-guard"
+  },
+  {
+   "id": "mum",
+   "bn": "মা",
+   "en": "Mother",
+   "gender": "female",
+   "age": 35,
+   "note": "Thinks of the wet sleeves",
+   "voice": "shiuli"
+  },
+  {
+   "id": "seller",
+   "bn": "বেলুনওয়ালা",
+   "en": "Balloon seller",
+   "gender": "male",
+   "age": 50,
+   "note": "Balloons",
+   "voice": "bashir"
+  },
+  {
+   "id": "museum-guard",
+   "bn": "নিরাপত্তাকর্মী",
+   "en": "Guard",
+   "gender": "male",
+   "age": 49,
+   "note": "Keeps children off the tanks",
+   "voice": "election-mama"
+  },
+  {
+   "id": "museum-girl",
+   "bn": "মেয়ে",
+   "en": "Girl",
+   "gender": "female",
+   "age": 7,
+   "note": "Asks about everything",
+   "voice": "city-girl"
+  },
+  {
+   "id": "museum-boy",
+   "bn": "ছেলে",
+   "en": "Boy",
+   "gender": "male",
+   "age": 9,
+   "note": "Has seen a ship",
+   "voice": "city-boy3"
+  },
+  {
+   "id": "museum-dad",
+   "bn": "বাবা",
+   "en": "Father",
+   "gender": "male",
+   "age": 39,
+   "note": "Was here as a boy",
+   "voice": "election-clerk"
+  },
+  {
+   "id": "museum-mum",
+   "bn": "মা",
+   "en": "Mother",
+   "gender": "female",
+   "age": 37,
+   "note": "Has an eye on the water",
+   "voice": "city-apa"
+  }
+ ],
+ "lines": [
+  {
+   "id": "novo-hello",
+   "who": "guard",
+   "bn": "আসুন। টিকিট বাইরের কাউন্টারে, হলের দরজাতেও পাবেন।",
+   "en": "Come in. Tickets at the counter outside, or at the door of the hall."
+  },
+  {
+   "id": "novo-door",
+   "who": "checker",
+   "bn": "সামনের দিকের সিটেও আকাশ একই দেখায়। যেখানে খুশি বসুন।",
+   "en": "The sky looks the same from every row. Sit wherever you like."
+  },
+  {
+   "id": "novo-class-1",
+   "who": "teacher",
+   "bn": "দুজন দুজন করে দাঁড়াও। সিঁড়িতে দৌড়াবে না।",
+   "en": "Stand in pairs. No running on the steps."
+  },
+  {
+   "id": "novo-class-2",
+   "who": "teacher",
+   "bn": "ধ্রুবতারা কোন দিকে, কে বলবে?",
+   "en": "Who can tell me where the Pole Star is?"
+  },
+  {
+   "id": "novo-class-3",
+   "who": "pupil",
+   "bn": "উত্তর দিকে, স্যার!",
+   "en": "In the north, sir!"
+  },
+  {
+   "id": "novo-class-4",
+   "who": "pupil",
+   "bn": "স্যার, ভেতরে কি সত্যি রাত নামে?",
+   "en": "Sir, does it really turn to night in there?"
+  },
+  {
+   "id": "novo-class-5",
+   "who": "teacher",
+   "bn": "নামে। তবে চুপ করে বসতে হবে।",
+   "en": "It does. But you have to sit quietly."
+  },
+  {
+   "id": "novo-class-6",
+   "who": "teacher",
+   "bn": "এক, দুই, তিন, চার। আরেকজন কোথায়?",
+   "en": "One, two, three, four. Where is the other one?"
+  },
+  {
+   "id": "novo-class-7",
+   "who": "pupil",
+   "bn": "এই যে, স্যার, পানির কাছে!",
+   "en": "Over here, sir, by the water!"
+  },
+  {
+   "id": "novo-kid-1",
+   "who": "girl",
+   "bn": "বাবা, ওই গোলটার ভেতরে কী?",
+   "en": "Dad, what is inside that ball?"
+  },
+  {
+   "id": "novo-dad-1",
+   "who": "dad",
+   "bn": "রাতের আকাশ। দুপুরবেলাতেও।",
+   "en": "The night sky. Even at noon."
+  },
+  {
+   "id": "novo-mum-1",
+   "who": "mum",
+   "bn": "পানিতে হাত দিও না, জামা ভিজবে।",
+   "en": "Hands out of the water, you will soak your sleeves."
+  },
+  {
+   "id": "novo-kid-2",
+   "who": "boy",
+   "bn": "আম্মু, আমি নিজেই আকাশ ঘোরাতে পারব?",
+   "en": "Mum, can I turn the sky myself?"
+  },
+  {
+   "id": "novo-mum-2",
+   "who": "mum",
+   "bn": "আগে জুতার ফিতা বাঁধো।",
+   "en": "Tie your laces first."
+  },
+  {
+   "id": "museum-kid-1",
+   "who": "museum-girl",
+   "bn": "বাবা, এই ট্যাংক কি এখনো চলে?",
+   "en": "Dad, does this tank still run?"
+  },
+  {
+   "id": "museum-dad-1",
+   "who": "museum-dad",
+   "bn": "না মা, এখন শুধু দাঁড়িয়ে থাকে।",
+   "en": "No, dear. These days it only stands here."
+  },
+  {
+   "id": "museum-mum-1",
+   "who": "museum-mum",
+   "bn": "পানির ধারে দৌড়াবে না।",
+   "en": "No running beside the water."
+  },
+  {
+   "id": "museum-kid-2",
+   "who": "museum-boy",
+   "bn": "জাহাজটা কি সত্যি ভাসছে?",
+   "en": "Is that ship really floating?"
+  },
+  {
+   "id": "museum-dad-2",
+   "who": "museum-dad",
+   "bn": "চলো, নিচে নেমে দেখি।",
+   "en": "Come on, let us go down and see."
+  },
+  {
+   "id": "novo-balloon-1",
+   "who": "seller",
+   "bn": "বেলুন! লাল বেলুন, নীল বেলুন!",
+   "en": "Balloons! Red ones, blue ones!",
+   "call": true
+  },
+  {
+   "id": "novo-balloon-2",
+   "who": "seller",
+   "bn": "নিয়ে যান, বাচ্চা খুশি হবে।",
+   "en": "Take one home. It makes a child happy."
+  },
+  {
+   "id": "novo-balloon-3",
+   "who": "seller",
+   "bn": "শক্ত করে ধরবেন। আকাশে গেলে আর ফেরত আসে না।",
+   "en": "Hold it tight. Once it is in the sky it does not come back."
+  },
+  {
+   "id": "museum-hello",
+   "who": "museum-guard",
+   "bn": "আসুন। ট্যাংকের ওপর কেউ উঠবেন না।",
+   "en": "Come in. No climbing on the tanks, please."
+  },
+  {
+   "id": "novo-sky-arcturus-east-capella-north-west",
+   "who": "presenter",
+   "bn": "পূর্ব আকাশে স্বাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পশ্চিমে ব্রহ্মহৃদয়।",
+   "en": "Arcturus in the east is the brightest star now. Capella is in the north-west.",
+   "say": "পূর্ব আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পশ্চিমে ব্রম্মহৃদয়।",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-arcturus-east-spica-south-east",
+   "who": "presenter",
+   "bn": "পূর্ব আকাশে স্বাতী, এখনকার উজ্জ্বলতম তারা। দক্ষিণ-পূর্বে চিত্রা।",
+   "en": "Arcturus in the east is the brightest star now. Spica is in the south-east.",
+   "say": "পূর্ব আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। দক্ষিণ-পূর্বে চিত্রা।",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-arcturus-east-vega-north-east",
+   "who": "presenter",
+   "bn": "পূর্ব আকাশে স্বাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে অভিজিৎ।",
+   "en": "Arcturus in the east is the brightest star now. Vega is in the north-east.",
+   "say": "পূর্ব আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে অভিজিৎ।",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-arcturus-south-east-vega-north-east",
+   "who": "presenter",
+   "bn": "দক্ষিণ-পূর্ব আকাশে স্বাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে অভিজিৎ।",
+   "en": "Arcturus in the south-east is the brightest star now. Vega is in the north-east.",
+   "say": "দক্ষিণ-পূর্ব আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে অভিজিৎ।",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-arcturus-south-vega-north-east",
+   "who": "presenter",
+   "bn": "দক্ষিণ আকাশে স্বাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে অভিজিৎ।",
+   "en": "Arcturus in the south is the brightest star now. Vega is in the north-east.",
+   "say": "দক্ষিণ আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে অভিজিৎ।",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-arcturus-south-west-vega-north-east",
+   "who": "presenter",
+   "bn": "দক্ষিণ-পশ্চিম আকাশে স্বাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে অভিজিৎ।",
+   "en": "Arcturus in the south-west is the brightest star now. Vega is in the north-east.",
+   "say": "দক্ষিণ-পশ্চিম আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে অভিজিৎ।",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-arcturus-west-altair-south",
+   "who": "presenter",
+   "bn": "পশ্চিম আকাশে স্বাতী, এখনকার উজ্জ্বলতম তারা। দক্ষিণে শ্রবণা।",
+   "en": "Arcturus in the west is the brightest star now. Altair is in the south.",
+   "say": "পশ্চিম আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। দক্ষিণে শ্রবণা।",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-arcturus-west-vega-north",
+   "who": "presenter",
+   "bn": "পশ্চিম আকাশে স্বাতী, এখনকার উজ্জ্বলতম তারা। উত্তরে অভিজিৎ।",
+   "en": "Arcturus in the west is the brightest star now. Vega is in the north.",
+   "say": "পশ্চিম আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। উত্তরে অভিজিৎ।",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-arcturus-west-vega-north-east",
+   "who": "presenter",
+   "bn": "পশ্চিম আকাশে স্বাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে অভিজিৎ।",
+   "en": "Arcturus in the west is the brightest star now. Vega is in the north-east.",
+   "say": "পশ্চিম আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে অভিজিৎ।",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-arcturus-west-vega-north-west",
+   "who": "presenter",
+   "bn": "পশ্চিম আকাশে স্বাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পশ্চিমে অভিজিৎ।",
+   "en": "Arcturus in the west is the brightest star now. Vega is in the north-west.",
+   "say": "পশ্চিম আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পশ্চিমে অভিজিৎ।",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-below",
+   "who": "presenter",
+   "bn": "সপ্তর্ষি এখন দিগন্তের নিচে। এদিকে ক্যাসিওপিয়া, পাঁচ তারার আঁকাবাঁকা রেখা।",
+   "en": "The Seven Sages are below the horizon now. Here is Cassiopeia, a zigzag of five stars."
+  },
+  {
+   "id": "novo-sky-capella-north-east-rigel-east",
+   "who": "presenter",
+   "bn": "উত্তর-পূর্ব আকাশে ব্রহ্মহৃদয়, এখনকার উজ্জ্বলতম তারা। পূর্বে বাণরাজা।",
+   "en": "Capella in the north-east is the brightest star now. Rigel is in the east.",
+   "say": "উত্তর-পূর্ব আকাশে ব্রম্মহৃদয়, এখনকার উজ্জ্বলতম তারা। পূর্বে বাণরাজা।",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-capella-north-east-rigel-south-east",
+   "who": "presenter",
+   "bn": "উত্তর-পূর্ব আকাশে ব্রহ্মহৃদয়, এখনকার উজ্জ্বলতম তারা। দক্ষিণ-পূর্বে বাণরাজা।",
+   "en": "Capella in the north-east is the brightest star now. Rigel is in the south-east.",
+   "say": "উত্তর-পূর্ব আকাশে ব্রম্মহৃদয়, এখনকার উজ্জ্বলতম তারা। দক্ষিণ-পূর্বে বাণরাজা।",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-columns",
+   "who": "presenter",
+   "bn": "বাইরে দুই পাশে সাতটি করে স্তম্ভ, এই সাত তারার জন্যই।",
+   "en": "The seven columns on either side of this house stand for these seven stars."
+  },
+  {
+   "id": "novo-sky-dawn-altair-south-west",
+   "who": "presenter",
+   "bn": "ভোরের আগে দক্ষিণ-পশ্চিম আকাশে শ্রবণা।",
+   "en": "Before dawn, Altair in the south-west."
+  },
+  {
+   "id": "novo-sky-dawn-altair-west",
+   "who": "presenter",
+   "bn": "ভোরের আগে পশ্চিম আকাশে শ্রবণা।",
+   "en": "Before dawn, Altair in the west."
+  },
+  {
+   "id": "novo-sky-dawn-arcturus-east",
+   "who": "presenter",
+   "bn": "ভোরের আগে পূর্ব আকাশে স্বাতী।",
+   "en": "Before dawn, Arcturus in the east.",
+   "say": "ভোরের আগে পূর্ব আকাশে শাতী।"
+  },
+  {
+   "id": "novo-sky-dawn-arcturus-south",
+   "who": "presenter",
+   "bn": "ভোরের আগে দক্ষিণ আকাশে স্বাতী।",
+   "en": "Before dawn, Arcturus in the south.",
+   "say": "ভোরের আগে দক্ষিণ আকাশে শাতী।"
+  },
+  {
+   "id": "novo-sky-dawn-arcturus-south-east",
+   "who": "presenter",
+   "bn": "ভোরের আগে দক্ষিণ-পূর্ব আকাশে স্বাতী।",
+   "en": "Before dawn, Arcturus in the south-east.",
+   "say": "ভোরের আগে দক্ষিণ-পূর্ব আকাশে শাতী।"
+  },
+  {
+   "id": "novo-sky-dawn-arcturus-south-west",
+   "who": "presenter",
+   "bn": "ভোরের আগে দক্ষিণ-পশ্চিম আকাশে স্বাতী।",
+   "en": "Before dawn, Arcturus in the south-west.",
+   "say": "ভোরের আগে দক্ষিণ-পশ্চিম আকাশে শাতী।"
+  },
+  {
+   "id": "novo-sky-dawn-arcturus-west",
+   "who": "presenter",
+   "bn": "ভোরের আগে পশ্চিম আকাশে স্বাতী।",
+   "en": "Before dawn, Arcturus in the west.",
+   "say": "ভোরের আগে পশ্চিম আকাশে শাতী।"
+  },
+  {
+   "id": "novo-sky-dawn-capella-north-east",
+   "who": "presenter",
+   "bn": "ভোরের আগে উত্তর-পূর্ব আকাশে ব্রহ্মহৃদয়।",
+   "en": "Before dawn, Capella in the north-east.",
+   "say": "ভোরের আগে উত্তর-পূর্ব আকাশে ব্রম্মহৃদয়।"
+  },
+  {
+   "id": "novo-sky-dawn-sirius-south",
+   "who": "presenter",
+   "bn": "ভোরের আগে দক্ষিণ আকাশে লুব্ধক।",
+   "en": "Before dawn, Sirius in the south."
+  },
+  {
+   "id": "novo-sky-dawn-sirius-south-east",
+   "who": "presenter",
+   "bn": "ভোরের আগে দক্ষিণ-পূর্ব আকাশে লুব্ধক।",
+   "en": "Before dawn, Sirius in the south-east."
+  },
+  {
+   "id": "novo-sky-dawn-sirius-south-west",
+   "who": "presenter",
+   "bn": "ভোরের আগে দক্ষিণ-পশ্চিম আকাশে লুব্ধক।",
+   "en": "Before dawn, Sirius in the south-west."
+  },
+  {
+   "id": "novo-sky-dawn-vega-north",
+   "who": "presenter",
+   "bn": "ভোরের আগে উত্তর আকাশে অভিজিৎ।",
+   "en": "Before dawn, Vega in the north."
+  },
+  {
+   "id": "novo-sky-dawn-vega-north-east",
+   "who": "presenter",
+   "bn": "ভোরের আগে উত্তর-পূর্ব আকাশে অভিজিৎ।",
+   "en": "Before dawn, Vega in the north-east."
+  },
+  {
+   "id": "novo-sky-dawn-vega-north-west",
+   "who": "presenter",
+   "bn": "ভোরের আগে উত্তর-পশ্চিম আকাশে অভিজিৎ।",
+   "en": "Before dawn, Vega in the north-west."
+  },
+  {
+   "id": "novo-sky-end",
+   "who": "presenter",
+   "bn": "ভোর হয়ে এল। আলো জ্বললে ধীরে উঠুন।",
+   "en": "It is almost dawn. Get up slowly when the lights come on."
+  },
+  {
+   "id": "novo-sky-north",
+   "who": "presenter",
+   "bn": "উত্তরে তাকান। এটি ধ্রুবতারা। খুব উজ্জ্বল নয়, তবু পথ দেখায়।",
+   "en": "Look north. This is the Pole Star. It is not very bright, yet it shows the way."
+  },
+  {
+   "id": "novo-sky-pole",
+   "who": "presenter",
+   "bn": "ধ্রুবতারা প্রায় নড়ে না। ঢাকায় সে ২৩.৮ ডিগ্রি উঁচুতে, ঠিক ঢাকার অক্ষাংশের সমান।",
+   "en": "The Pole Star hardly moves. In Dhaka it stands 23.8 degrees high, the same as the city’s latitude.",
+   "say": "ধ্রুবতারা প্রায় নড়ে না। ঢাকায় সে তেইশ দশমিক আট ডিগ্রি উঁচুতে, ঠিক ঢাকার অক্ষাংশের সমান।"
+  },
+  {
+   "id": "novo-sky-sages",
+   "who": "presenter",
+   "bn": "এই সাতটি তারা সপ্তর্ষি। পুলহ থেকে ক্রতু, সেই রেখা ধরে এগোলেই ধ্রুবতারা।",
+   "en": "These seven are the Seven Sages. From Merak to Dubhe and straight on, there is the Pole Star."
+  },
+  {
+   "id": "novo-sky-seven",
+   "who": "presenter",
+   "bn": "ক্রতু, পুলহ, পুলস্ত্য, অত্রি, অঙ্গিরা, বশিষ্ঠ, মরীচি। সাত ঋষির নামে সাত তারা।",
+   "en": "Seven stars named after seven sages: Kratu, Pulaha, Pulastya, Atri, Angira, Vashishtha, Marichi."
+  },
+  {
+   "id": "novo-sky-sirius-south-capella-north",
+   "who": "presenter",
+   "bn": "দক্ষিণ আকাশে লুব্ধক, এখনকার উজ্জ্বলতম তারা। উত্তরে ব্রহ্মহৃদয়।",
+   "en": "Sirius in the south is the brightest star now. Capella is in the north.",
+   "say": "দক্ষিণ আকাশে লুব্ধক, এখনকার উজ্জ্বলতম তারা। উত্তরে ব্রম্মহৃদয়।",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-sirius-south-capella-north-west",
+   "who": "presenter",
+   "bn": "দক্ষিণ আকাশে লুব্ধক, এখনকার উজ্জ্বলতম তারা। উত্তর-পশ্চিমে ব্রহ্মহৃদয়।",
+   "en": "Sirius in the south is the brightest star now. Capella is in the north-west.",
+   "say": "দক্ষিণ আকাশে লুব্ধক, এখনকার উজ্জ্বলতম তারা। উত্তর-পশ্চিমে ব্রম্মহৃদয়।",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-sirius-south-east-capella-north",
+   "who": "presenter",
+   "bn": "দক্ষিণ-পূর্ব আকাশে লুব্ধক, এখনকার উজ্জ্বলতম তারা। উত্তরে ব্রহ্মহৃদয়।",
+   "en": "Sirius in the south-east is the brightest star now. Capella is in the north.",
+   "say": "দক্ষিণ-পূর্ব আকাশে লুব্ধক, এখনকার উজ্জ্বলতম তারা। উত্তরে ব্রম্মহৃদয়।",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-sirius-south-east-capella-north-east",
+   "who": "presenter",
+   "bn": "দক্ষিণ-পূর্ব আকাশে লুব্ধক, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে ব্রহ্মহৃদয়।",
+   "en": "Sirius in the south-east is the brightest star now. Capella is in the north-east.",
+   "say": "দক্ষিণ-পূর্ব আকাশে লুব্ধক, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে ব্রম্মহৃদয়।",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-sirius-south-west-arcturus-east",
+   "who": "presenter",
+   "bn": "দক্ষিণ-পশ্চিম আকাশে লুব্ধক, এখনকার উজ্জ্বলতম তারা। পূর্বে স্বাতী।",
+   "en": "Sirius in the south-west is the brightest star now. Arcturus is in the east.",
+   "say": "দক্ষিণ-পশ্চিম আকাশে লুব্ধক, এখনকার উজ্জ্বলতম তারা। পূর্বে শাতী।",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-sirius-south-west-capella-north-west",
+   "who": "presenter",
+   "bn": "দক্ষিণ-পশ্চিম আকাশে লুব্ধক, এখনকার উজ্জ্বলতম তারা। উত্তর-পশ্চিমে ব্রহ্মহৃদয়।",
+   "en": "Sirius in the south-west is the brightest star now. Capella is in the north-west.",
+   "say": "দক্ষিণ-পশ্চিম আকাশে লুব্ধক, এখনকার উজ্জ্বলতম তারা। উত্তর-পশ্চিমে ব্রম্মহৃদয়।",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-turning",
+   "who": "presenter",
+   "bn": "এবার রাতটা এগিয়ে যাক। আকাশ ঘুরছে, আসলে ঘুরছি আমরা।",
+   "en": "Now let the night run on. The sky turns, though in truth we do."
+  },
+  {
+   "id": "novo-sky-vega-north-west-altair-south",
+   "who": "presenter",
+   "bn": "উত্তর-পশ্চিম আকাশে অভিজিৎ, এখনকার উজ্জ্বলতম তারা। দক্ষিণে শ্রবণা।",
+   "en": "Vega in the north-west is the brightest star now. Altair is in the south.",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-vega-north-west-altair-south-west",
+   "who": "presenter",
+   "bn": "উত্তর-পশ্চিম আকাশে অভিজিৎ, এখনকার উজ্জ্বলতম তারা। দক্ষিণ-পশ্চিমে শ্রবণা।",
+   "en": "Vega in the north-west is the brightest star now. Altair is in the south-west.",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-vega-north-west-altair-west",
+   "who": "presenter",
+   "bn": "উত্তর-পশ্চিম আকাশে অভিজিৎ, এখনকার উজ্জ্বলতম তারা। পশ্চিমে শ্রবণা।",
+   "en": "Vega in the north-west is the brightest star now. Altair is in the west.",
+   "pace": 1.15
+  },
+  {
+   "id": "novo-sky-vega-north-west-capella-north-east",
+   "who": "presenter",
+   "bn": "উত্তর-পশ্চিম আকাশে অভিজিৎ, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে ব্রহ্মহৃদয়।",
+   "en": "Vega in the north-west is the brightest star now. Capella is in the north-east.",
+   "say": "উত্তর-পশ্চিম আকাশে অভিজিৎ, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে ব্রম্মহৃদয়।",
+   "pace": 1.15
+  }
+ ]
+}

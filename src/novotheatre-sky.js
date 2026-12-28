@@ -121,6 +121,14 @@ export function script(ordinal,id='sky'){
   return out
 }
 
+// A sentence of the presenter: the stars in it and where they stand, or what
+// it is about. The recordings in public/audio/bijoy/ have these names.
+export function skyId(en){
+  const stars=[...en.matchAll(/([A-Z][a-z]+)(?: is)? in the ([a-z-]+)/g)].map(m=>m[1]+'-'+m[2]),topic=[['sages','Seven Sages. From'],['below','below the horizon'],['pole','hardly moves'],['north','Look north'],['seven','Kratu'],['columns','columns'],['turning','night run on'],['end','almost dawn']].find(([,t])=>en.includes(t))
+  if(!topic&&!stars.length)throw Error('No name for: '+en)
+  return 'novo-sky-'+(topic?.[0]||(en.startsWith('Before dawn')?'dawn-':'')+stars.join('-').toLowerCase())
+}
+
 // ----- the faint ones -----
 const galaxy=[[-.0548755604,-.8734370902,-.4838350155],[.4941094279,-.44482963,.7469822445],[-.867666149,-.1980763734,.4559837762]]
 export function dust(count,seed=1212){

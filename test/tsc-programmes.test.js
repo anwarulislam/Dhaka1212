@@ -1,12 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {existsSync,readFileSync,statSync} from 'node:fs'
+import {existsSync,readFileSync,readdirSync,statSync} from 'node:fs'
 import {cast,programmes} from '../src/tsc-programmes.js'
 import * as talk from '../src/tsc-lines.js'
 import {dayPlan,isAct,lineAt} from '../src/programme-clock.js'
 import {arrange,cuts,frame} from '../scripts/voices/edit.mjs'
 import {begins,db,edges,limit,loudness,rate,truePeak} from '../scripts/voices/sound.mjs'
 import {complaints,longest,parse,places,reactions,readCast,readGuests,readScripts,wordsOf} from '../scripts/voices/script.mjs'
+import {clashes,fileOf,parts,textOf} from '../scripts/voices/lines.mjs'
 
 const tsc=id=>new URL('../public/audio/tsc/'+id+'.mp3',import.meta.url),onMarch=id=>new URL('../public/audio/march/'+id+'.mp3',import.meta.url)
 const sum=(list,f)=>list.reduce((n,v)=>n+f(v),0),near=(a,b,by,text)=>assert.ok(Math.abs(a-b)<=by,`${text}: ${a} is not ${b}`)
@@ -113,19 +114,53 @@ test('no recording says other words than its script',()=>{
   const takes=JSON.parse(readFileSync(new URL('../art/voices/takes.json',import.meta.url),'utf8')),old=[]
   for(const s of [...readScripts(),...readGuests()])for(const l of s.lines){
     if(s.kind==='guest'&&!existsSync(new URL('../'+s.folder+l.label+'.mp3',import.meta.url)))continue
+    if(s.kind==='guest'&&!takes[l.id])old.push(l.id+' says nobody knows what')
     if(takes[l.id]&&takes[l.id].text!==(l.say||l.bn))old.push(l.id+' says “'+takes[l.id].text+'”')
   }
   assert.deepEqual(old,[],'speak these again, art/voices/README.md tells how')
 })
-test('lines of other parts of the game last as long as the game was told',()=>{
-  for(const s of readGuests()){
-    const file=new URL('../'+s.folder+'index.json',import.meta.url),index=existsSync(file)?JSON.parse(readFileSync(file,'utf8')):{},has=new Set(s.lines.map(l=>l.label))
-    for(const [id,seconds] of Object.entries(index)){
-      assert.ok(has.has(id),s.id+' has no line '+id)
-      const m=mp3(new URL('../'+s.folder+id+'.mp3',import.meta.url))
-      near(m.seconds,seconds,.06,s.id+' '+id);assert.ok(m.mono);assert.equal(m.rate,rate);assert.deepEqual(m.kbps,[64])
+const at=path=>new URL('../'+path,import.meta.url),json=url=>existsSync(url)?JSON.parse(readFileSync(url,'utf8')):null
+test('the voices read the words that the districts show',async()=>{
+  // The words live in the modules of the game. What was exported for the voices
+  // has to follow, otherwise a caption changes and the recording does not.
+  for(const name of Object.keys(parts))assert.ok(readFileSync(fileOf(name),'utf8')===await textOf(name),name+' has changed: node scripts/voices/lines.mjs '+name+', then speak it again, art/voices/README.md tells how')
+})
+test('nobody in the districts shares a voice with somebody next to them',async()=>{
+  const all=readCast(),main=['parul','nabila','rakib','emon','labonno','election-host','election-tithi','election-wasif','election-umeching','election-ratul','election-kashfia','election-toukir']
+  for(const name of Object.keys(parts)){
+    assert.deepEqual(await clashes(name),[])
+    for(const l of await parts[name].lines())if(l.female!==undefined)assert.equal(!!all[parts[name].people[parts[name].who(l)][0]].female,!!l.female,name+' '+l.id+', '+l.name)
+    for(const [who,[voice,age]] of Object.entries(parts[name].people)){
+      assert.ok(all[voice]?.seed,name+' '+who+' has no voice called '+voice)
+      assert.ok(!main.includes(voice),who+' of '+name+' speaks like '+all[voice].en+' of the hall or the election')
+      assert.ok(age<13===all[voice].age<13,who+' of '+name+' is '+age+' and sounds like '+all[voice].age)
     }
   }
+})
+test('lines of other parts of the game last as long as the game was told',()=>{
+  for(const s of readGuests()){
+    const index=json(at(s.folder+'index.json'))||{},line=new Map()
+    // A long line is spoken in pieces that share a file.
+    for(const l of s.lines)line.set(l.label,(line.get(l.label)||'')+' '+(l.say||l.bn))
+    // Neither a file that the game does not know nor a length without a file.
+    const files=existsSync(at(s.folder))?readdirSync(at(s.folder)).filter(f=>f.endsWith('.mp3')).map(f=>f.slice(0,-4)).sort():[]
+    assert.deepEqual(Object.keys(index).sort(),files,s.id+': the list and the files differ')
+    for(const [id,seconds] of Object.entries(index)){
+      const text=line.get(id)?.trim();assert.ok(text,s.id+' has no line '+id)
+      const m=mp3(at(s.folder+id+'.mp3')),n=wordsOf(text),pace=n/m.seconds
+      near(m.seconds,seconds,.06,s.id+' '+id);assert.ok(m.mono);assert.equal(m.rate,rate);assert.deepEqual(m.kbps,[64])
+      assert.ok(m.seconds>.3&&m.seconds<24,s.id+' '+id+' lasts '+m.seconds)
+      if(n>3)assert.ok(pace>.8&&pace<4.2,`${s.id} ${id} runs at ${pace.toFixed(1)} words a second`)
+    }
+  }
+})
+test('at the airport nobody is asked twice, because every question is over before its answer',()=>{
+  // The families act by the clock, and a line that comes while somebody is
+  // still speaking is dropped. These are the seconds between two of their lines
+  // in arrivals-scenes.js, arrivals-stage.js and arrivals-upstairs.js.
+  const next={'mother-hold':3.4,'mother-father':5.7,'child-shy':3.2,'child-up':6.2,'couple-ask':3,'couple-answer':3.6,'friends-hug':6,'friends-photo':3.4,'elder-boy':2.8,'elder-nana':4.4,'elder-hand':4,'board-ask':2.8,'taxi-1':3.4,'bye-mother':3.6}
+  const index=json(at('public/audio/arrivals/index.json'))||{}
+  for(const [id,gap] of Object.entries(next))if(index['arr-'+id])assert.ok(index['arr-'+id]+.5<gap,id+' lasts '+index['arr-'+id]+' s, the answer comes after '+gap)
 })
 test('the caption of a moment is the line that is being said',()=>{
   for(const p of programmes)for(const l of p.lines)assert.equal(lineAt(p,(l.at+l.to)/2),l,p.id+' at '+l.at)
@@ -144,6 +179,8 @@ test('every line of the street has words, a speaker and a sound of the right len
     if(stall)for(const l of talk[name][g])assert.equal(l.stall,stall,l.id)
   }
   assert.ok(talk.usher.length&&talk.scoot.length&&talk.nudge.hall.length&&talk.nudge.madhu.length)
+  // On the days of the election the friend on the lawn has heard of it.
+  assert.deepEqual([talk.nudge.campaign?.length,talk.nudge.forum?.length],[2,1])
   for(const l of singles){
     words(l)
     if(l.silent)continue

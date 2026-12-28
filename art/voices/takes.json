@@ -12,7 +12,7 @@
   "take": "59dfd9b1f4.1",
   "tries": 2,
   "own": -0.62,
-  "seconds": 1.0,
+  "seconds": 1,
   "hz": 171
  },
  "adda-drama-03": {
@@ -434,6 +434,2787 @@
   "seconds": 4.84,
   "hz": 122
  },
+ "arrivals-arr-board-answer": {
+  "text": "না না, এই তো এলাম।",
+  "take": "71c8c1192b.2",
+  "tries": 5,
+  "own": -0.52,
+  "seconds": 1.45,
+  "hz": 118,
+  "doubt": [
+   "words"
+  ]
+ },
+ "arrivals-arr-board-ask": {
+  "text": "অনেকক্ষণ দাঁড়িয়ে আছেন?",
+  "take": "11054d6a6c.3",
+  "tries": 4,
+  "own": -0.59,
+  "seconds": 1.81,
+  "hz": 175
+ },
+ "arrivals-arr-board-see": {
+  "text": "এদিকে আসুন, এই যে।",
+  "take": "f186239207.0",
+  "tries": 1,
+  "own": -0.51,
+  "seconds": 1.77,
+  "hz": 133
+ },
+ "arrivals-arr-bye-father": {
+  "text": "কাগজপত্র সব হাতে আছে তো?",
+  "take": "70137ab9a7.0",
+  "tries": 1,
+  "own": -0.39,
+  "seconds": 2.45,
+  "hz": 131
+ },
+ "arrivals-arr-bye-guard": {
+  "text": "টিকিট আর পাসপোর্ট দেখান। যাত্রী ছাড়া কেউ ভেতরে না।",
+  "take": "e7a9637a92.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 3.05,
+  "hz": 133
+ },
+ "arrivals-arr-bye-mother": {
+  "text": "পৌঁছেই একটা ফোন দিস।",
+  "take": "5688125396.3",
+  "tries": 5,
+  "own": -0.64,
+  "seconds": 2.16,
+  "hz": 173,
+  "doubt": [
+   "words"
+  ]
+ },
+ "arrivals-arr-bye-son": {
+  "text": "দোয়া করো, মা।",
+  "take": "4961ebcc92.4",
+  "tries": 5,
+  "own": -0.56,
+  "seconds": 1.5,
+  "hz": 111
+ },
+ "arrivals-arr-bye-wife": {
+  "text": "এবার কিন্তু তাড়াতাড়ি এসো।",
+  "take": "094a4ecbd6.0",
+  "tries": 1,
+  "own": -0.26,
+  "seconds": 1.85,
+  "hz": 198
+ },
+ "arrivals-arr-child-father": {
+  "text": "আমাকে চিনতে পারছ না?",
+  "take": "1ffaf1cf1d.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 1.3,
+  "hz": 140
+ },
+ "arrivals-arr-child-see": {
+  "text": "দেখো তো, কে এসেছে?",
+  "take": "155bcf54dd.0",
+  "tries": 1,
+  "own": -0.37,
+  "seconds": 1.68,
+  "hz": 258
+ },
+ "arrivals-arr-child-shy": {
+  "text": "যাও মা, আব্বু এসেছে।",
+  "take": "88be9962a3.0",
+  "tries": 1,
+  "own": -0.49,
+  "seconds": 1.79,
+  "hz": 166
+ },
+ "arrivals-arr-child-up": {
+  "text": "কত বড় হয়ে গেছ তুমি!",
+  "take": "4e9b2e83a7.2",
+  "tries": 5,
+  "own": -0.34,
+  "seconds": 1.41,
+  "hz": 105,
+  "doubt": [
+   "pitch 105"
+  ]
+ },
+ "arrivals-arr-child-wife": {
+  "text": "রোজ রাতে তোমার ছবি দেখে ঘুমায়।",
+  "take": "9bf6165fa7.0",
+  "tries": 1,
+  "own": -0.07,
+  "seconds": 2.16,
+  "hz": 188
+ },
+ "arrivals-arr-cng-1": {
+  "text": "কই যাবেন? উত্তরা, মিরপুর?",
+  "take": "66d27dd6ae.0",
+  "tries": 1,
+  "own": -0.5,
+  "seconds": 2.26,
+  "hz": 158
+ },
+ "arrivals-arr-cng-2": {
+  "text": "ভেতরে দাঁড়াতে দেয় না, তাই এখানেই থাকি।",
+  "take": "7bf3906b8c.0",
+  "tries": 1,
+  "own": -0.23,
+  "seconds": 2.86,
+  "hz": 124
+ },
+ "arrivals-arr-cng-3": {
+  "text": "রাতের ফ্লাইটটা নামুক, তারপর যাই।",
+  "take": "a1e6693d87.1",
+  "tries": 2,
+  "own": -0.18,
+  "seconds": 2.81,
+  "hz": 103
+ },
+ "arrivals-arr-couple-answer": {
+  "text": "এখন আর মনে নেই।",
+  "take": "cfe501ff08.2",
+  "tries": 3,
+  "own": -0.28,
+  "seconds": 1.47,
+  "hz": 114
+ },
+ "arrivals-arr-couple-ask": {
+  "text": "পথে কষ্ট হয়নি তো?",
+  "take": "1601e85cb3.0",
+  "tries": 1,
+  "own": -0.28,
+  "seconds": 1.69,
+  "hz": 247
+ },
+ "arrivals-arr-couple-go": {
+  "text": "চলো, বাসায় সবাই বসে আছে।",
+  "take": "932247037a.1",
+  "tries": 2,
+  "own": -0.21,
+  "seconds": 2.07,
+  "hz": 214
+ },
+ "arrivals-arr-couple-see": {
+  "text": "এদিকে! এই যে!",
+  "take": "d3d807ac59.3",
+  "tries": 4,
+  "own": -0.55,
+  "seconds": 1.62,
+  "hz": 308
+ },
+ "arrivals-arr-eid-1": {
+  "text": "তিন বছর পর একসঙ্গে ঈদ।",
+  "take": "15067d1fd0.3",
+  "tries": 6,
+  "own": -0.26,
+  "seconds": 2.6,
+  "hz": 183
+ },
+ "arrivals-arr-eid-2": {
+  "text": "ঈদের আগে পুরো দেশ যেন এখানে।",
+  "take": "732b8ebbed.1",
+  "tries": 2,
+  "own": -0.23,
+  "seconds": 1.84,
+  "hz": 133
+ },
+ "arrivals-arr-elder-boy": {
+  "text": "নানা, কেমন আছ?",
+  "take": "83812ed4ed.1",
+  "tries": 2,
+  "own": -0.49,
+  "seconds": 1.23,
+  "hz": 207
+ },
+ "arrivals-arr-elder-hand": {
+  "text": "হাতটা দাও, আম্মা।",
+  "take": "f9ec1ec242.0",
+  "tries": 1,
+  "own": -0.55,
+  "seconds": 1.76,
+  "hz": 235
+ },
+ "arrivals-arr-elder-helper": {
+  "text": "আস্তে আস্তে, কোনো তাড়া নেই।",
+  "take": "e26d348d8e.0",
+  "tries": 1,
+  "own": -0.19,
+  "seconds": 1.86,
+  "hz": 122
+ },
+ "arrivals-arr-elder-nana": {
+  "text": "আলহামদুলিল্লাহ। কত লম্বা হয়ে গেছিস!",
+  "take": "48295e495a.2",
+  "tries": 5,
+  "own": -0.37,
+  "seconds": 3.1,
+  "hz": 102,
+  "doubt": [
+   "slow 1.6"
+  ]
+ },
+ "arrivals-arr-elder-see": {
+  "text": "আম্মা! আব্বা! এই যে আমরা।",
+  "take": "a2018dd232.0",
+  "tries": 1,
+  "own": -0.43,
+  "seconds": 1.9,
+  "hz": 264
+ },
+ "arrivals-arr-fog-1": {
+  "text": "কুয়াশা না কাটলে নামতে পারবে না।",
+  "take": "b8eaf3378c.3",
+  "tries": 6,
+  "own": -0.27,
+  "seconds": 1.8,
+  "hz": 132
+ },
+ "arrivals-arr-fog-2": {
+  "text": "সেই ভোর থেকে দাঁড়িয়ে আছি।",
+  "take": "f82dfc4aca.0",
+  "tries": 3,
+  "own": -0.34,
+  "seconds": 1.95,
+  "hz": 255
+ },
+ "arrivals-arr-fog-3": {
+  "text": "একটা চট্টগ্রামে নেমেছে, শুনলাম।",
+  "take": "531edbd57d.2",
+  "tries": 5,
+  "own": -0.13,
+  "seconds": 2.85,
+  "hz": 104,
+  "doubt": [
+   "slow 1.4"
+  ]
+ },
+ "arrivals-arr-friends-go": {
+  "text": "এখন সোজা টং দোকানে।",
+  "take": "2744663f91.0",
+  "tries": 3,
+  "own": -0.3,
+  "seconds": 1.71,
+  "hz": 158
+ },
+ "arrivals-arr-friends-hug": {
+  "text": "কিরে, তোরা সবাই এসেছিস?",
+  "take": "c117a3e12a.0",
+  "tries": 1,
+  "own": -0.31,
+  "seconds": 1.34,
+  "hz": 178
+ },
+ "arrivals-arr-friends-photo": {
+  "text": "দাঁড়া, আগে একটা ছবি তুলি।",
+  "take": "00895b55dc.0",
+  "tries": 1,
+  "own": -0.31,
+  "seconds": 1.87,
+  "hz": 145
+ },
+ "arrivals-arr-friends-see": {
+  "text": "ওই যে নাঈম! নাঈম!",
+  "take": "77b7c39a0d.0",
+  "tries": 1,
+  "own": -0.5,
+  "seconds": 1.55,
+  "hz": 217
+ },
+ "arrivals-arr-guest-see": {
+  "text": "এই যে, আমার নামই তো!",
+  "take": "8037cf8c5a.0",
+  "tries": 1,
+  "own": -0.43,
+  "seconds": 1.58,
+  "hz": 169
+ },
+ "arrivals-arr-guest-thanks": {
+  "text": "ধন্যবাদ। একা হলে খুঁজেই পেতাম না।",
+  "take": "e3fd5b623e.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 2.5,
+  "hz": 129
+ },
+ "arrivals-arr-hajj-1": {
+  "text": "হাজি সাহেবদের জন্য একটু জায়গা দিন।",
+  "take": "43f442c325.0",
+  "tries": 1,
+  "own": -0.12,
+  "seconds": 2.28,
+  "hz": 136
+ },
+ "arrivals-arr-help-ask": {
+  "text": "একটু ধরবেন? অনেক ভারী।",
+  "take": "a3949170aa.0",
+  "tries": 1,
+  "own": -0.39,
+  "seconds": 1.81,
+  "hz": 145
+ },
+ "arrivals-arr-help-thanks": {
+  "text": "অনেক উপকার করলেন। ভালো থাকবেন।",
+  "take": "e52691191b.0",
+  "tries": 1,
+  "own": -0.12,
+  "seconds": 2.44,
+  "hz": 137
+ },
+ "arrivals-arr-info-hello": {
+  "text": "বলুন, কোন ফ্লাইট?",
+  "take": "2c8c142167.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 1.78,
+  "hz": 233
+ },
+ "arrivals-arr-info-thanks": {
+  "text": "বোর্ডে লেখা থাকবে, খেয়াল রাখুন।",
+  "take": "540458ade6.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 2.15,
+  "hz": 224
+ },
+ "arrivals-arr-landed-bangkok": {
+  "text": "ব্যাংকক থেকে আসা ফ্লাইট নেমেছে।",
+  "take": "aa02984a6c.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 1.96,
+  "hz": 192
+ },
+ "arrivals-arr-landed-ctg": {
+  "text": "চট্টগ্রাম থেকে আসা ফ্লাইট নেমেছে।",
+  "take": "dc45fe0b58.1",
+  "tries": 2,
+  "own": -0.12,
+  "seconds": 2.12,
+  "hz": 239
+ },
+ "arrivals-arr-landed-doha": {
+  "text": "দোহা থেকে আসা ফ্লাইট নেমেছে।",
+  "take": "623700880c.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 1.88,
+  "hz": 226
+ },
+ "arrivals-arr-landed-dubai": {
+  "text": "দুবাই থেকে আসা ফ্লাইট নেমেছে।",
+  "take": "d5560ef1ae.0",
+  "tries": 1,
+  "own": -0.1,
+  "seconds": 1.92,
+  "hz": 226
+ },
+ "arrivals-arr-landed-jeddah": {
+  "text": "জেদ্দা থেকে আসা ফ্লাইট নেমেছে।",
+  "take": "942b2f5c54.0",
+  "tries": 1,
+  "own": -0.09,
+  "seconds": 1.91,
+  "hz": 218
+ },
+ "arrivals-arr-landed-kl": {
+  "text": "কুয়ালালামপুর থেকে আসা ফ্লাইট নেমেছে।",
+  "take": "78613519ae.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 2.11,
+  "hz": 247
+ },
+ "arrivals-arr-landed-kolkata": {
+  "text": "কলকাতা থেকে আসা ফ্লাইট নেমেছে।",
+  "take": "e1ccc62ffd.0",
+  "tries": 1,
+  "own": -0.1,
+  "seconds": 1.95,
+  "hz": 242
+ },
+ "arrivals-arr-landed-riyadh": {
+  "text": "রিয়াদ থেকে আসা ফ্লাইট নেমেছে।",
+  "take": "7e50650f0c.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 1.91,
+  "hz": 217
+ },
+ "arrivals-arr-landed-rome": {
+  "text": "রোম থেকে আসা ফ্লাইট নেমেছে।",
+  "take": "c62ffb8e15.0",
+  "tries": 1,
+  "own": -0.11,
+  "seconds": 1.88,
+  "hz": 224
+ },
+ "arrivals-arr-landed-singapore": {
+  "text": "সিঙ্গাপুর থেকে আসা ফ্লাইট নেমেছে।",
+  "take": "9e523b5d94.0",
+  "tries": 1,
+  "own": -0.13,
+  "seconds": 2,
+  "hz": 250
+ },
+ "arrivals-arr-marshal-1": {
+  "text": "সামনে আগান, দুই মিনিটের বেশি না।",
+  "take": "c2d5c101d0.0",
+  "tries": 1,
+  "own": -0.11,
+  "seconds": 2.87,
+  "hz": 123
+ },
+ "arrivals-arr-marshal-2": {
+  "text": "একটু দাঁড়ান, লোক পার হোক।",
+  "take": "39da45f3a6.1",
+  "tries": 4,
+  "own": -0.36,
+  "seconds": 2.55,
+  "hz": 99
+ },
+ "arrivals-arr-marshal-3": {
+  "text": "গাড়িটা আপনার? বেশিক্ষণ রাখবেন না কিন্তু।",
+  "take": "8a223d6979.2",
+  "tries": 3,
+  "own": -0.37,
+  "seconds": 3.16,
+  "hz": 100
+ },
+ "arrivals-arr-mother-father": {
+  "text": "থাক বাবা, থাক। বেঁচে থাকো।",
+  "take": "571783c08c.1",
+  "tries": 2,
+  "own": -0.47,
+  "seconds": 2.07,
+  "hz": 113
+ },
+ "arrivals-arr-mother-go": {
+  "text": "চলো, তোমার চাচা গাড়ি নিয়ে আসছে।",
+  "take": "6d276f6f29.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 2.66,
+  "hz": 108
+ },
+ "arrivals-arr-mother-hold": {
+  "text": "এত শুকিয়ে গেছিস কেন?",
+  "take": "e8bc9f24db.0",
+  "tries": 1,
+  "own": -0.58,
+  "seconds": 1.88,
+  "hz": 185
+ },
+ "arrivals-arr-mother-see": {
+  "text": "ওই যে, আমার বাবা!",
+  "take": "15c9b357fb.0",
+  "tries": 1,
+  "own": -0.45,
+  "seconds": 1.76,
+  "hz": 158
+ },
+ "arrivals-arr-mother-son": {
+  "text": "আর কেঁদো না, মা। এই তো আমি।",
+  "take": "dc0bc1ee72.3",
+  "tries": 7,
+  "own": -0.56,
+  "seconds": 2.19,
+  "hz": 147,
+  "doubt": [
+   "words"
+  ]
+ },
+ "arrivals-arr-night-1": {
+  "text": "ভোরের ফ্লাইট। ততক্ষণ একটু চোখ বুজি।",
+  "take": "7e0486f35a.0",
+  "tries": 1,
+  "own": -0.29,
+  "seconds": 2.84,
+  "hz": 118
+ },
+ "arrivals-arr-porter-1": {
+  "text": "একটু সাইড দেন, ট্রলি।",
+  "take": "41cf25bbb7.0",
+  "tries": 1,
+  "own": -0.39,
+  "seconds": 1.78,
+  "hz": 187
+ },
+ "arrivals-arr-taxi-1": {
+  "text": "কোথায় যাবেন? ভাড়াটা এখানেই দিয়ে দিন।",
+  "take": "7a841e56da.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 2.26,
+  "hz": 160
+ },
+ "arrivals-arr-taxi-2": {
+  "text": "এই নিন রসিদ। গাড়ি লাগানো আছে।",
+  "take": "93dbc12c80.1",
+  "tries": 2,
+  "own": -0.31,
+  "seconds": 1.97,
+  "hz": 145
+ },
+ "arrivals-arr-tea-serve": {
+  "text": "এই নিন, গরম আছে।",
+  "take": "c793490efb.0",
+  "tries": 1,
+  "own": -0.44,
+  "seconds": 1.8,
+  "hz": 136
+ },
+ "arrivals-arr-wait-1": {
+  "text": "বোর্ডে তো লেখা, নেমে গেছে।",
+  "take": "59e44f0124.1",
+  "tries": 2,
+  "own": -0.33,
+  "seconds": 2.09,
+  "hz": 109
+ },
+ "arrivals-arr-wait-2": {
+  "text": "লাগেজ পেতে এত দেরি হয়!",
+  "take": "e0a51911d1.0",
+  "tries": 1,
+  "own": -0.32,
+  "seconds": 1.96,
+  "hz": 170
+ },
+ "arrivals-arr-wait-3": {
+  "text": "ভাইয়া ফোন ধরছে না, বেল্টের সামনে মনে হয়।",
+  "take": "f04106a662.0",
+  "tries": 1,
+  "own": -0.1,
+  "seconds": 3.35,
+  "hz": 289
+ },
+ "arrivals-arr-wait-4": {
+  "text": "এই দরজা, নাকি দুই নম্বরটা?",
+  "take": "77552b9ff2.2",
+  "tries": 3,
+  "own": -0.44,
+  "seconds": 1.88,
+  "hz": 128
+ },
+ "bijoy-museum-dad-1": {
+  "text": "না মা, এখন শুধু দাঁড়িয়ে থাকে।",
+  "take": "5c73818c35.0",
+  "tries": 1,
+  "own": -0.31,
+  "seconds": 1.71,
+  "hz": 114
+ },
+ "bijoy-museum-dad-2": {
+  "text": "চলো, নিচে নেমে দেখি।",
+  "take": "313eeaae01.0",
+  "tries": 1,
+  "own": -0.09,
+  "seconds": 1.57,
+  "hz": 125
+ },
+ "bijoy-museum-hello": {
+  "text": "আসুন। ট্যাংকের ওপর কেউ উঠবেন না।",
+  "take": "3b0dec1e2e.1",
+  "tries": 2,
+  "own": -0.25,
+  "seconds": 2.48,
+  "hz": 151
+ },
+ "bijoy-museum-kid-1": {
+  "text": "বাবা, এই ট্যাংক কি এখনো চলে?",
+  "take": "c43e0373a6.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 2.27,
+  "hz": 286
+ },
+ "bijoy-museum-kid-2": {
+  "text": "জাহাজটা কি সত্যি ভাসছে?",
+  "take": "b55775b2ea.0",
+  "tries": 1,
+  "own": -0.33,
+  "seconds": 1.82,
+  "hz": 320
+ },
+ "bijoy-museum-mum-1": {
+  "text": "পানির ধারে দৌড়াবে না।",
+  "take": "7b6b8242fa.0",
+  "tries": 1,
+  "own": -0.33,
+  "seconds": 1.84,
+  "hz": 270
+ },
+ "bijoy-novo-balloon-1": {
+  "text": "বেলুন! লাল বেলুন, নীল বেলুন!",
+  "take": "cdc9bce5e9.0",
+  "tries": 1,
+  "own": -0.27,
+  "seconds": 1.82,
+  "hz": 166
+ },
+ "bijoy-novo-balloon-2": {
+  "text": "নিয়ে যান, বাচ্চা খুশি হবে।",
+  "take": "bc25a050ed.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 1.78,
+  "hz": 157
+ },
+ "bijoy-novo-balloon-3": {
+  "text": "শক্ত করে ধরবেন। আকাশে গেলে আর ফেরত আসে না।",
+  "take": "97c7feecd0.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 3.39,
+  "hz": 158
+ },
+ "bijoy-novo-class-1": {
+  "text": "দুজন দুজন করে দাঁড়াও। সিঁড়িতে দৌড়াবে না।",
+  "take": "8e04dc59dd.3",
+  "tries": 4,
+  "own": -0.48,
+  "seconds": 2.92,
+  "hz": 128
+ },
+ "bijoy-novo-class-2": {
+  "text": "ধ্রুবতারা কোন দিকে, কে বলবে?",
+  "take": "854151d32f.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 1.69,
+  "hz": 149
+ },
+ "bijoy-novo-class-3": {
+  "text": "উত্তর দিকে, স্যার!",
+  "take": "0576a6bdd0.0",
+  "tries": 3,
+  "own": -0.55,
+  "seconds": 1,
+  "hz": 320
+ },
+ "bijoy-novo-class-4": {
+  "text": "স্যার, ভেতরে কি সত্যি রাত নামে?",
+  "take": "d946d312e5.0",
+  "tries": 1,
+  "own": -0.28,
+  "seconds": 1.81,
+  "hz": 289
+ },
+ "bijoy-novo-class-5": {
+  "text": "নামে। তবে চুপ করে বসতে হবে।",
+  "take": "303d9d626d.0",
+  "tries": 1,
+  "own": -0.21,
+  "seconds": 2.21,
+  "hz": 109
+ },
+ "bijoy-novo-class-6": {
+  "text": "এক, দুই, তিন, চার। আরেকজন কোথায়?",
+  "take": "68db2b4b7b.0",
+  "tries": 1,
+  "own": -0.21,
+  "seconds": 2.63,
+  "hz": 130
+ },
+ "bijoy-novo-class-7": {
+  "text": "এই যে, স্যার, পানির কাছে!",
+  "take": "395283d755.0",
+  "tries": 1,
+  "own": -0.34,
+  "seconds": 1.42,
+  "hz": 296
+ },
+ "bijoy-novo-dad-1": {
+  "text": "রাতের আকাশ। দুপুরবেলাতেও।",
+  "take": "65e4d2e9e9.1",
+  "tries": 2,
+  "own": -0.32,
+  "seconds": 1.61,
+  "hz": 139
+ },
+ "bijoy-novo-door": {
+  "text": "সামনের দিকের সিটেও আকাশ একই দেখায়। যেখানে খুশি বসুন।",
+  "take": "49e14ae147.0",
+  "tries": 1,
+  "own": -0.1,
+  "seconds": 4.03,
+  "hz": 153
+ },
+ "bijoy-novo-hello": {
+  "text": "আসুন। টিকিট বাইরের কাউন্টারে, হলের দরজাতেও পাবেন।",
+  "take": "9b94271fcf.0",
+  "tries": 3,
+  "own": -0.15,
+  "seconds": 3.98,
+  "hz": 126
+ },
+ "bijoy-novo-kid-1": {
+  "text": "বাবা, ওই গোলটার ভেতরে কী?",
+  "take": "fb81c1e2fc.1",
+  "tries": 2,
+  "own": -0.17,
+  "seconds": 1.96,
+  "hz": 302
+ },
+ "bijoy-novo-kid-2": {
+  "text": "আম্মু, আমি নিজেই আকাশ ঘোরাতে পারব?",
+  "take": "fb1ec86116.3",
+  "tries": 4,
+  "own": -0.33,
+  "seconds": 2.95,
+  "hz": 308,
+  "doubt": [
+   "weak ঘোরাতে"
+  ]
+ },
+ "bijoy-novo-mum-1": {
+  "text": "পানিতে হাত দিও না, জামা ভিজবে।",
+  "take": "c5be3eb414.2",
+  "tries": 3,
+  "own": -0.23,
+  "seconds": 1.88,
+  "hz": 179
+ },
+ "bijoy-novo-mum-2": {
+  "text": "আগে জুতার ফিতা বাঁধো।",
+  "take": "cdd4524efe.0",
+  "tries": 1,
+  "own": -0.26,
+  "seconds": 1.8,
+  "hz": 171
+ },
+ "bijoy-novo-sky-arcturus-east-capella-north-west": {
+  "text": "পূর্ব আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পশ্চিমে ব্রম্মহৃদয়।",
+  "take": "cf1b3ffae4.0",
+  "tries": 1,
+  "own": -0.34,
+  "seconds": 6.51,
+  "hz": 133
+ },
+ "bijoy-novo-sky-arcturus-east-spica-south-east": {
+  "text": "পূর্ব আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। দক্ষিণ-পূর্বে চিত্রা।",
+  "take": "99a628f606.0",
+  "tries": 1,
+  "own": -0.33,
+  "seconds": 5.71,
+  "hz": 132
+ },
+ "bijoy-novo-sky-arcturus-east-vega-north-east": {
+  "text": "পূর্ব আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে অভিজিৎ।",
+  "take": "d283ab3cb0.0",
+  "tries": 1,
+  "own": -0.35,
+  "seconds": 5.86,
+  "hz": 133
+ },
+ "bijoy-novo-sky-arcturus-south-east-vega-north-east": {
+  "text": "দক্ষিণ-পূর্ব আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে অভিজিৎ।",
+  "take": "eb00a7a153.0",
+  "tries": 1,
+  "own": -0.35,
+  "seconds": 6.58,
+  "hz": 124
+ },
+ "bijoy-novo-sky-arcturus-south-vega-north-east": {
+  "text": "দক্ষিণ আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে অভিজিৎ।",
+  "take": "0994ea38a8.0",
+  "tries": 1,
+  "own": -0.44,
+  "seconds": 6.03,
+  "hz": 133
+ },
+ "bijoy-novo-sky-arcturus-south-west-vega-north-east": {
+  "text": "দক্ষিণ-পশ্চিম আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে অভিজিৎ।",
+  "take": "33978f9f2c.0",
+  "tries": 1,
+  "own": -0.4,
+  "seconds": 6.71,
+  "hz": 124
+ },
+ "bijoy-novo-sky-arcturus-west-altair-south": {
+  "text": "পশ্চিম আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। দক্ষিণে শ্রবণা।",
+  "take": "185ef1b231.0",
+  "tries": 1,
+  "own": -0.38,
+  "seconds": 5.5,
+  "hz": 139
+ },
+ "bijoy-novo-sky-arcturus-west-vega-north": {
+  "text": "পশ্চিম আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। উত্তরে অভিজিৎ।",
+  "take": "277fe8669e.0",
+  "tries": 1,
+  "own": -0.4,
+  "seconds": 5.5,
+  "hz": 120
+ },
+ "bijoy-novo-sky-arcturus-west-vega-north-east": {
+  "text": "পশ্চিম আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে অভিজিৎ।",
+  "take": "47829156ad.1",
+  "tries": 2,
+  "own": -0.37,
+  "seconds": 6.5,
+  "hz": 133
+ },
+ "bijoy-novo-sky-arcturus-west-vega-north-west": {
+  "text": "পশ্চিম আকাশে শাতী, এখনকার উজ্জ্বলতম তারা। উত্তর-পশ্চিমে অভিজিৎ।",
+  "take": "1e1982f607.0",
+  "tries": 1,
+  "own": -0.33,
+  "seconds": 6.24,
+  "hz": 138
+ },
+ "bijoy-novo-sky-below": {
+  "text": "সপ্তর্ষি এখন দিগন্তের নিচে। এদিকে ক্যাসিওপিয়া, পাঁচ তারার আঁকাবাঁকা রেখা।",
+  "take": "df973297c4.0",
+  "tries": 2,
+  "own": -0.25,
+  "seconds": 7.05,
+  "hz": 105
+ },
+ "bijoy-novo-sky-capella-north-east-rigel-east": {
+  "text": "উত্তর-পূর্ব আকাশে ব্রম্মহৃদয়, এখনকার উজ্জ্বলতম তারা। পূর্বে বাণরাজা।",
+  "take": "be3cf5758e.0",
+  "tries": 1,
+  "own": -0.29,
+  "seconds": 6.69,
+  "hz": 125
+ },
+ "bijoy-novo-sky-capella-north-east-rigel-south-east": {
+  "text": "উত্তর-পূর্ব আকাশে ব্রম্মহৃদয়, এখনকার উজ্জ্বলতম তারা। দক্ষিণ-পূর্বে বাণরাজা।",
+  "take": "2ceda3088c.0",
+  "tries": 1,
+  "own": -0.32,
+  "seconds": 7.42,
+  "hz": 122
+ },
+ "bijoy-novo-sky-columns": {
+  "text": "বাইরে দুই পাশে সাতটি করে স্তম্ভ, এই সাত তারার জন্যই।",
+  "take": "ffd0e79762.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 5.56,
+  "hz": 122
+ },
+ "bijoy-novo-sky-dawn-altair-south-west": {
+  "text": "ভোরের আগে দক্ষিণ-পশ্চিম আকাশে শ্রবণা।",
+  "take": "57e21a85a4.2",
+  "tries": 3,
+  "own": -0.27,
+  "seconds": 3.8,
+  "hz": 117
+ },
+ "bijoy-novo-sky-dawn-altair-west": {
+  "text": "ভোরের আগে পশ্চিম আকাশে শ্রবণা।",
+  "take": "387c870ca7.2",
+  "tries": 3,
+  "own": -0.27,
+  "seconds": 3,
+  "hz": 107
+ },
+ "bijoy-novo-sky-dawn-arcturus-east": {
+  "text": "ভোরের আগে পূর্ব আকাশে শাতী।",
+  "take": "d23f26fe78.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 2.66,
+  "hz": 113
+ },
+ "bijoy-novo-sky-dawn-arcturus-south": {
+  "text": "ভোরের আগে দক্ষিণ আকাশে শাতী।",
+  "take": "f6992e118e.1",
+  "tries": 2,
+  "own": -0.2,
+  "seconds": 3.04,
+  "hz": 123
+ },
+ "bijoy-novo-sky-dawn-arcturus-south-east": {
+  "text": "ভোরের আগে দক্ষিণ-পূর্ব আকাশে শাতী।",
+  "take": "1a58382a01.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 3.52,
+  "hz": 137
+ },
+ "bijoy-novo-sky-dawn-arcturus-south-west": {
+  "text": "ভোরের আগে দক্ষিণ-পশ্চিম আকাশে শাতী।",
+  "take": "d6b3117598.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 3.65,
+  "hz": 118
+ },
+ "bijoy-novo-sky-dawn-arcturus-west": {
+  "text": "ভোরের আগে পশ্চিম আকাশে শাতী।",
+  "take": "451457361f.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 2.88,
+  "hz": 116
+ },
+ "bijoy-novo-sky-dawn-capella-north-east": {
+  "text": "ভোরের আগে উত্তর-পূর্ব আকাশে ব্রম্মহৃদয়।",
+  "take": "36b8f4d271.2",
+  "tries": 3,
+  "own": -0.27,
+  "seconds": 4.16,
+  "hz": 118
+ },
+ "bijoy-novo-sky-dawn-sirius-south": {
+  "text": "ভোরের আগে দক্ষিণ আকাশে লুব্ধক।",
+  "take": "98dc34aea2.2",
+  "tries": 3,
+  "own": -0.18,
+  "seconds": 3.03,
+  "hz": 103
+ },
+ "bijoy-novo-sky-dawn-sirius-south-east": {
+  "text": "ভোরের আগে দক্ষিণ-পূর্ব আকাশে লুব্ধক।",
+  "take": "147e916b25.2",
+  "tries": 3,
+  "own": -0.21,
+  "seconds": 3.62,
+  "hz": 118
+ },
+ "bijoy-novo-sky-dawn-sirius-south-west": {
+  "text": "ভোরের আগে দক্ষিণ-পশ্চিম আকাশে লুব্ধক।",
+  "take": "f05231716d.2",
+  "tries": 3,
+  "own": -0.21,
+  "seconds": 3.84,
+  "hz": 134
+ },
+ "bijoy-novo-sky-dawn-vega-north": {
+  "text": "ভোরের আগে উত্তর আকাশে অভিজিৎ।",
+  "take": "30165920f5.0",
+  "tries": 1,
+  "own": -0.25,
+  "seconds": 3.05,
+  "hz": 121
+ },
+ "bijoy-novo-sky-dawn-vega-north-east": {
+  "text": "ভোরের আগে উত্তর-পূর্ব আকাশে অভিজিৎ।",
+  "take": "307d9f387b.0",
+  "tries": 1,
+  "own": -0.29,
+  "seconds": 3.68,
+  "hz": 135
+ },
+ "bijoy-novo-sky-dawn-vega-north-west": {
+  "text": "ভোরের আগে উত্তর-পশ্চিম আকাশে অভিজিৎ।",
+  "take": "8964bd6809.2",
+  "tries": 3,
+  "own": -0.28,
+  "seconds": 3.82,
+  "hz": 127,
+  "doubt": [
+   "slow 1.6"
+  ]
+ },
+ "bijoy-novo-sky-end": {
+  "text": "ভোর হয়ে এল। আলো জ্বললে ধীরে উঠুন।",
+  "take": "c76e45eb1f.0",
+  "tries": 1,
+  "own": -0.41,
+  "seconds": 3.55,
+  "hz": 126
+ },
+ "bijoy-novo-sky-north": {
+  "text": "উত্তরে তাকান। এটি ধ্রুবতারা। খুব উজ্জ্বল নয়, তবু পথ দেখায়।",
+  "take": "19935ab5c1.0",
+  "tries": 3,
+  "own": -0.24,
+  "seconds": 6.21,
+  "hz": 111
+ },
+ "bijoy-novo-sky-pole": {
+  "text": "ধ্রুবতারা প্রায় নড়ে না। ঢাকায় সে তেইশ দশমিক আট ডিগ্রি উঁচুতে, ঠিক ঢাকার অক্ষাংশের সমান।",
+  "take": "01c132a1d0.0",
+  "tries": 3,
+  "own": -0.25,
+  "seconds": 8.73,
+  "hz": 121
+ },
+ "bijoy-novo-sky-sages": {
+  "text": "এই সাতটি তারা সপ্তর্ষি। পুলহ থেকে ক্রতু, সেই রেখা ধরে এগোলেই ধ্রুবতারা।",
+  "take": "c53d209899.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 6.97,
+  "hz": 125
+ },
+ "bijoy-novo-sky-seven": {
+  "text": "ক্রতু, পুলহ, পুলস্ত্য, অত্রি, অঙ্গিরা, বশিষ্ঠ, মরীচি। সাত ঋষির নামে সাত তারা।",
+  "take": "4e1faf1709.2",
+  "tries": 3,
+  "own": -0.26,
+  "seconds": 7.2,
+  "hz": 103
+ },
+ "bijoy-novo-sky-sirius-south-capella-north": {
+  "text": "দক্ষিণ আকাশে লুব্ধক, এখনকার উজ্জ্বলতম তারা। উত্তরে ব্রম্মহৃদয়।",
+  "take": "f5160281f9.0",
+  "tries": 1,
+  "own": -0.32,
+  "seconds": 6.25,
+  "hz": 133
+ },
+ "bijoy-novo-sky-sirius-south-capella-north-west": {
+  "text": "দক্ষিণ আকাশে লুব্ধক, এখনকার উজ্জ্বলতম তারা। উত্তর-পশ্চিমে ব্রম্মহৃদয়।",
+  "take": "50d221d037.0",
+  "tries": 1,
+  "own": -0.33,
+  "seconds": 7.07,
+  "hz": 123
+ },
+ "bijoy-novo-sky-sirius-south-east-capella-north": {
+  "text": "দক্ষিণ-পূর্ব আকাশে লুব্ধক, এখনকার উজ্জ্বলতম তারা। উত্তরে ব্রম্মহৃদয়।",
+  "take": "c800bcc3ae.0",
+  "tries": 1,
+  "own": -0.38,
+  "seconds": 6.88,
+  "hz": 116
+ },
+ "bijoy-novo-sky-sirius-south-east-capella-north-east": {
+  "text": "দক্ষিণ-পূর্ব আকাশে লুব্ধক, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে ব্রম্মহৃদয়।",
+  "take": "4f9193814b.0",
+  "tries": 1,
+  "own": -0.3,
+  "seconds": 7.41,
+  "hz": 136
+ },
+ "bijoy-novo-sky-sirius-south-west-arcturus-east": {
+  "text": "দক্ষিণ-পশ্চিম আকাশে লুব্ধক, এখনকার উজ্জ্বলতম তারা। পূর্বে শাতী।",
+  "take": "a1adca2cd0.0",
+  "tries": 1,
+  "own": -0.37,
+  "seconds": 6.03,
+  "hz": 112
+ },
+ "bijoy-novo-sky-sirius-south-west-capella-north-west": {
+  "text": "দক্ষিণ-পশ্চিম আকাশে লুব্ধক, এখনকার উজ্জ্বলতম তারা। উত্তর-পশ্চিমে ব্রম্মহৃদয়।",
+  "take": "409556f9a1.0",
+  "tries": 1,
+  "own": -0.34,
+  "seconds": 7.8,
+  "hz": 107
+ },
+ "bijoy-novo-sky-turning": {
+  "text": "এবার রাতটা এগিয়ে যাক। আকাশ ঘুরছে, আসলে ঘুরছি আমরা।",
+  "take": "70317cc60f.2",
+  "tries": 3,
+  "own": -0.19,
+  "seconds": 5.03,
+  "hz": 108
+ },
+ "bijoy-novo-sky-vega-north-west-altair-south": {
+  "text": "উত্তর-পশ্চিম আকাশে অভিজিৎ, এখনকার উজ্জ্বলতম তারা। দক্ষিণে শ্রবণা।",
+  "take": "0d9fd798fd.0",
+  "tries": 1,
+  "own": -0.31,
+  "seconds": 6.5,
+  "hz": 129
+ },
+ "bijoy-novo-sky-vega-north-west-altair-south-west": {
+  "text": "উত্তর-পশ্চিম আকাশে অভিজিৎ, এখনকার উজ্জ্বলতম তারা। দক্ষিণ-পশ্চিমে শ্রবণা।",
+  "take": "db225ee025.0",
+  "tries": 1,
+  "own": -0.36,
+  "seconds": 7.27,
+  "hz": 113
+ },
+ "bijoy-novo-sky-vega-north-west-altair-west": {
+  "text": "উত্তর-পশ্চিম আকাশে অভিজিৎ, এখনকার উজ্জ্বলতম তারা। পশ্চিমে শ্রবণা।",
+  "take": "4768745aad.0",
+  "tries": 1,
+  "own": -0.34,
+  "seconds": 6.52,
+  "hz": 126
+ },
+ "bijoy-novo-sky-vega-north-west-capella-north-east": {
+  "text": "উত্তর-পশ্চিম আকাশে অভিজিৎ, এখনকার উজ্জ্বলতম তারা। উত্তর-পূর্বে ব্রম্মহৃদয়।",
+  "take": "8dd8a9c0af.0",
+  "tries": 1,
+  "own": -0.32,
+  "seconds": 7.6,
+  "hz": 125
+ },
+ "campus-south-south-bargain1-1": {
+  "text": "এই ঘোড়াটা কত?",
+  "take": "9eccf5c609.3",
+  "tries": 4,
+  "own": -0.48,
+  "seconds": 1.96,
+  "hz": 239
+ },
+ "campus-south-south-bargain1-2": {
+  "text": "দেড়শো টাকা, আপা। হাতে রং করা।",
+  "take": "97560260b5.3",
+  "tries": 4,
+  "own": -0.39,
+  "seconds": 2.28,
+  "hz": 157
+ },
+ "campus-south-south-bargain1-3": {
+  "text": "একশো রাখেন, দুইটা নিব।",
+  "take": "99f29fd335.0",
+  "tries": 1,
+  "own": -0.25,
+  "seconds": 1.96,
+  "hz": 261
+ },
+ "campus-south-south-bargain1-4": {
+  "text": "দুইটা আড়াইশো দেন। ভাঙলে বদলায়ে দিব।",
+  "take": "2f94b1983b.0",
+  "tries": 1,
+  "own": -0.47,
+  "seconds": 2.59,
+  "hz": 149
+ },
+ "campus-south-south-bargain2-1": {
+  "text": "এই পাতিলে গাছ লাগানো যাবে?",
+  "take": "92a8987559.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 1.8,
+  "hz": 240
+ },
+ "campus-south-south-bargain2-2": {
+  "text": "যাবে, নিচে একটা ফুটা করে দিচ্ছি।",
+  "take": "35a573420e.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 2.1,
+  "hz": 123
+ },
+ "campus-south-south-bargain3-1": {
+  "text": "রং উঠবে না তো?",
+  "take": "f3f44e85b1.2",
+  "tries": 3,
+  "own": -0.53,
+  "seconds": 1.39,
+  "hz": 284
+ },
+ "campus-south-south-bargain3-2": {
+  "text": "পানিতে না ভিজালে দশ বছর থাকবে।",
+  "take": "917118fb02.1",
+  "tries": 2,
+  "own": -0.09,
+  "seconds": 2.38,
+  "hz": 140
+ },
+ "campus-south-south-bench1-1": {
+  "text": "এই বিল্ডিংয়ে ক্লাস করতে করতে আর তাকিয়েই দেখি না।",
+  "take": "74c055bdfd.0",
+  "tries": 1,
+  "own": -0.08,
+  "seconds": 3.33,
+  "hz": 176
+ },
+ "campus-south-south-bench1-2": {
+  "text": "আজকে দেখ। একশো বছরের বেশি পুরোনো।",
+  "take": "8c7b4be787.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 2.52,
+  "hz": 221
+ },
+ "campus-south-south-bench2-1": {
+  "text": "বাস কয়টায়?",
+  "take": "879e315b17.1",
+  "tries": 4,
+  "own": -0.62,
+  "seconds": 1.64,
+  "hz": 224
+ },
+ "campus-south-south-bench2-2": {
+  "text": "পরেরটা আসতে আরো বিশ মিনিট। বসো।",
+  "take": "cfa7dfcf36.0",
+  "tries": 1,
+  "own": -0.41,
+  "seconds": 2.01,
+  "hz": 179
+ },
+ "campus-south-south-circle1-1": {
+  "text": "মাইক্রো ল্যাবের রিপোর্ট আমার এখনো অর্ধেক।",
+  "take": "d52530b65e.0",
+  "tries": 1,
+  "own": -0.12,
+  "seconds": 2.37,
+  "hz": 148
+ },
+ "campus-south-south-circle1-2": {
+  "text": "আমারটা দেখে নিও, কিন্তু হুবহু লিখো না।",
+  "take": "5bca625f2e.0",
+  "tries": 1,
+  "own": -0.08,
+  "seconds": 2.14,
+  "hz": 267
+ },
+ "campus-south-south-circle1-3": {
+  "text": "হুবহু লিখলেও স্যার বুঝবেন না।",
+  "take": "ef8789f6b5.2",
+  "tries": 4,
+  "own": -0.25,
+  "seconds": 2.02,
+  "hz": 158
+ },
+ "campus-south-south-circle1-4": {
+  "text": "গতবার বুঝেছিলেন।",
+  "take": "047adb3c2e.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 1.64,
+  "hz": 219
+ },
+ "campus-south-south-circle2-1": {
+  "text": "ক্লাসের ফাঁকে এই ঘাসে বসার মতো শান্তি আর নাই।",
+  "take": "4803b014aa.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 2.8,
+  "hz": 254
+ },
+ "campus-south-south-circle2-2": {
+  "text": "আর পাঁচ মিনিট পর তুমিই বলবা পিঁপড়া কামড়ায়।",
+  "take": "f0986b63bb.0",
+  "tries": 1,
+  "own": -0.38,
+  "seconds": 2.88,
+  "hz": 160
+ },
+ "campus-south-south-circle3-1": {
+  "text": "চা খেতে কোথায় যাবি?",
+  "take": "1baf01d4d9.3",
+  "tries": 4,
+  "own": -0.22,
+  "seconds": 1.12,
+  "hz": 176
+ },
+ "campus-south-south-circle3-2": {
+  "text": "চল কার্জনের পেছনে। শিঙাড়া থাকলে শিঙাড়াও।",
+  "take": "d8866bff13.1",
+  "tries": 2,
+  "own": -0.16,
+  "seconds": 2.68,
+  "hz": 304
+ },
+ "campus-south-south-clay-again-1": {
+  "text": "আজকে তো নিলেন। কাল আসেন, অন্যটা দেখাব।",
+  "take": "f2ca3e9d02.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 3.27,
+  "hz": 143
+ },
+ "campus-south-south-clay-poor-1": {
+  "text": "সমস্যা নাই, পরে নিয়েন।",
+  "take": "52a84514ba.0",
+  "tries": 1,
+  "own": -0.09,
+  "seconds": 1.76,
+  "hz": 140
+ },
+ "campus-south-south-clay-sold1-1": {
+  "text": "কাগজে মুড়ে দিলাম, সাবধানে নিয়েন।",
+  "take": "90cc30bea0.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 2.29,
+  "hz": 125
+ },
+ "campus-south-south-clay-sold2-1": {
+  "text": "আবার আইসেন, সামনের সপ্তাহে নতুন মাল আসবে।",
+  "take": "05c77f3e1a.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 3.61,
+  "hz": 143
+ },
+ "campus-south-south-gowns1-1": {
+  "text": "টুপিটা সোজা করো, ছবি নষ্ট হবে!",
+  "take": "e700f973bf.0",
+  "tries": 1,
+  "own": -0.29,
+  "seconds": 1.86,
+  "hz": 264
+ },
+ "campus-south-south-gowns1-2": {
+  "text": "চার বছর পর একদিনের জন্য, একটু বাঁকা থাকুক।",
+  "take": "b5d8b76ff0.2",
+  "tries": 3,
+  "own": -0.2,
+  "seconds": 2.9,
+  "hz": 183
+ },
+ "campus-south-south-gowns2-1": {
+  "text": "আম্মুকে ভিডিও কল দাও, দেখুক।",
+  "take": "439addfa0c.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 1.65,
+  "hz": 164
+ },
+ "campus-south-south-gowns2-2": {
+  "text": "আম্মু কান্না শুরু করলে আমিও শেষ।",
+  "take": "604700d2ad.0",
+  "tries": 1,
+  "own": -0.13,
+  "seconds": 1.99,
+  "hz": 302
+ },
+ "campus-south-south-green1-1": {
+  "text": "বারান্দায় রোদ কম আসে, কোনটা বাঁচবে?",
+  "take": "435ab8a27d.0",
+  "tries": 3,
+  "own": -0.35,
+  "seconds": 2.78,
+  "hz": 286
+ },
+ "campus-south-south-green1-2": {
+  "text": "মানিপ্ল্যান্ট নেন, আপা। সপ্তাহে দুইদিন পানি দিলেই হবে।",
+  "take": "fa85d095d8.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 4.42,
+  "hz": 154
+ },
+ "campus-south-south-green2-1": {
+  "text": "আগেরটা তো মরে গেছে, মামা।",
+  "take": "b0ad1ff1cc.0",
+  "tries": 1,
+  "own": -0.43,
+  "seconds": 1.93,
+  "hz": 245
+ },
+ "campus-south-south-green2-2": {
+  "text": "পানি বেশি দিছেন। গাছ মরে আদরে।",
+  "take": "914ee9e402.0",
+  "tries": 1,
+  "own": -0.21,
+  "seconds": 2.47,
+  "hz": 131
+ },
+ "campus-south-south-ground1-1": {
+  "text": "এই আলপনাটা প্রতি বছর নতুন করে আঁকে, জানিস?",
+  "take": "d089d41a08.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 3.13,
+  "hz": 253
+ },
+ "campus-south-south-ground1-2": {
+  "text": "জানি। গতবার আমিও রঙের বালতি টেনেছি।",
+  "take": "31c8b6d34b.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 2.42,
+  "hz": 152
+ },
+ "campus-south-south-ground2-1": {
+  "text": "ছোট ভাইকে এবার নিয়ে আসব ভাবছি।",
+  "take": "4b7b90a17c.0",
+  "tries": 1,
+  "own": -0.35,
+  "seconds": 2.3,
+  "hz": 176
+ },
+ "campus-south-south-ground2-2": {
+  "text": "আনিস। বইয়ে পড়া আর সামনে এসে দেখা এক না।",
+  "take": "6630bf0247.4",
+  "tries": 5,
+  "own": -0.49,
+  "seconds": 2.78,
+  "hz": 222,
+  "doubt": [
+   "words",
+   "weak আর"
+  ]
+ },
+ "campus-south-south-guard1-1": {
+  "text": "মূল বেদিতে উঠলে জুতাটা খুলে উঠবেন।",
+  "take": "d19287f7b2.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 2.7,
+  "hz": 127
+ },
+ "campus-south-south-kerb1-1": {
+  "text": "মাঝখানেরটা যে মাথা নোয়ানো, খেয়াল করেছ?",
+  "take": "db522a5461.0",
+  "tries": 1,
+  "own": -0.45,
+  "seconds": 2.58,
+  "hz": 152
+ },
+ "campus-south-south-kerb1-2": {
+  "text": "মা আর তার সন্তানেরা। ছোটবেলায় এভাবেই শুনেছি।",
+  "take": "42357042af.0",
+  "tries": 3,
+  "own": -0.19,
+  "seconds": 3.78,
+  "hz": 220,
+  "doubt": [
+   "weak ছোটবেলায়"
+  ]
+ },
+ "campus-south-south-kerb2-1": {
+  "text": "রাতে আলো জ্বললে জায়গাটা একদম অন্যরকম লাগে।",
+  "take": "2b91737341.0",
+  "tries": 1,
+  "own": -0.27,
+  "seconds": 3.89,
+  "hz": 212
+ },
+ "campus-south-south-kerb2-2": {
+  "text": "হ্যাঁ, তখন একেবারে চুপচাপ হয়ে যায়।",
+  "take": "311502f008.0",
+  "tries": 1,
+  "own": -0.19,
+  "seconds": 2.24,
+  "hz": 156
+ },
+ "campus-south-south-lamps1-1": {
+  "text": "হলের রুমে এই লাল ল্যাম্পটা কেমন লাগবে?",
+  "take": "81e4d7368f.0",
+  "tries": 1,
+  "own": -0.1,
+  "seconds": 2.49,
+  "hz": 276
+ },
+ "campus-south-south-lamps1-2": {
+  "text": "রুমমেট বলবে রেস্টুরেন্ট বানায়ে ফেলছ।",
+  "take": "593453f13a.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 2.49,
+  "hz": 153
+ },
+ "campus-south-south-plants-again-1": {
+  "text": "আগে আজকেরটা বাঁচান, তারপর আরেকটা।",
+  "take": "bbb6be0a84.2",
+  "tries": 3,
+  "own": -0.26,
+  "seconds": 2.66,
+  "hz": 150
+ },
+ "campus-south-south-plants-poor-1": {
+  "text": "টাকা লাগবে না এখন, দেখে যান।",
+  "take": "15f72d88bf.0",
+  "tries": 1,
+  "own": -0.09,
+  "seconds": 2.22,
+  "hz": 143
+ },
+ "campus-south-south-plants-sold1-1": {
+  "text": "দুইদিন ছায়ায় রাখবেন, তারপর রোদে।",
+  "take": "6eb3848cc2.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 2.94,
+  "hz": 125
+ },
+ "campus-south-south-plants-sold2-1": {
+  "text": "মাটি শুকালে তবেই পানি।",
+  "take": "c4a2e025f9.1",
+  "tries": 2,
+  "own": -0.07,
+  "seconds": 2.04,
+  "hz": 148
+ },
+ "campus-south-south-steps1-1": {
+  "text": "ক্লাস শেষ, আর একটু বসি?",
+  "take": "784498fccc.1",
+  "tries": 2,
+  "own": -0.35,
+  "seconds": 1.96,
+  "hz": 185
+ },
+ "campus-south-south-steps1-2": {
+  "text": "বসি। এখানে বসলে মাথাটা ঠান্ডা হয়।",
+  "take": "eb168317cb.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 2.77,
+  "hz": 192
+ },
+ "campus-south-south-steps2-1": {
+  "text": "আব্বু প্রথমবার ঢাকায় এসে আমাকে এখানেই এনেছিল।",
+  "take": "de0d4cdf8d.4",
+  "tries": 5,
+  "own": -0.34,
+  "seconds": 4.14,
+  "hz": 222,
+  "doubt": [
+   "weak এখানেই"
+  ]
+ },
+ "campus-south-south-steps2-2": {
+  "text": "আমার তো স্কুলের বইয়ের ছবি থেকেই চেনা।",
+  "take": "77a62cda27.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 2.59,
+  "hz": 156
+ },
+ "campus-south-south-steps3-1": {
+  "text": "সিঁড়িটা এত চওড়া, পুরো ব্যাচ বসে গেলেও জায়গা থাকবে।",
+  "take": "241afa2e12.0",
+  "tries": 1,
+  "own": -0.32,
+  "seconds": 4.01,
+  "hz": 207
+ },
+ "campus-south-south-steps3-2": {
+  "text": "তাহলে একদিন সবাইকে বলি, একসাথে আসি।",
+  "take": "c775776fcc.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 2.52,
+  "hz": 156
+ },
+ "campus-west-west-adda1-1": {
+  "text": "আচ্ছা, ঢাকা শহরের সবচেয়ে ভালো জায়গা কোনটা?",
+  "take": "9548be98ab.1",
+  "tries": 4,
+  "own": -0.4,
+  "seconds": 3.03,
+  "hz": 162
+ },
+ "campus-west-west-adda1-2": {
+  "text": "যেখানে বসে এই প্রশ্নটা করছিস।",
+  "take": "c670307e80.2",
+  "tries": 3,
+  "own": -0.12,
+  "seconds": 2.04,
+  "hz": 217
+ },
+ "campus-west-west-adda2-1": {
+  "text": "কাল মেট্রোতে একজন পুরা রাস্তা কবিতা শোনাইছে।",
+  "take": "1ae9b52290.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 2.96,
+  "hz": 253
+ },
+ "campus-west-west-adda2-2": {
+  "text": "নিজের লেখা?",
+  "take": "40d5b13de2.0",
+  "tries": 1,
+  "own": -0.23,
+  "seconds": 1.39,
+  "hz": 123
+ },
+ "campus-west-west-adda2-3": {
+  "text": "সেটাই তো সমস্যা ছিল।",
+  "take": "01e12c5bf7.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 1.73,
+  "hz": 271
+ },
+ "campus-west-west-adda3-1": {
+  "text": "বাড়ি যাব না এই ছুটিতে।",
+  "take": "e257d20576.2",
+  "tries": 3,
+  "own": -0.26,
+  "seconds": 1.46,
+  "hz": 175
+ },
+ "campus-west-west-adda3-2": {
+  "text": "তোর মা জানে?",
+  "take": "f5399b6846.0",
+  "tries": 1,
+  "own": -0.27,
+  "seconds": 1.41,
+  "hz": 224
+ },
+ "campus-west-west-adda3-3": {
+  "text": "মা টিকিট কেটে ফেলছে।",
+  "take": "3cf15119ce.0",
+  "tries": 1,
+  "own": -0.08,
+  "seconds": 1.62,
+  "hz": 147
+ },
+ "campus-west-west-adda4-1": {
+  "text": "চাকরির পরীক্ষা, নাকি মাস্টার্স?",
+  "take": "a2b34037f0.0",
+  "tries": 1,
+  "own": -0.28,
+  "seconds": 2,
+  "hz": 218
+ },
+ "campus-west-west-adda4-2": {
+  "text": "আগে চা, তারপর ভবিষ্যৎ।",
+  "take": "050bfc8d77.0",
+  "tries": 1,
+  "own": -0.32,
+  "seconds": 1.79,
+  "hz": 145
+ },
+ "campus-west-west-adda5-1": {
+  "text": "কাপটা কার হাতে সবচেয়ে বেশি সময় ছিল? সে বিল দিবে।",
+  "take": "8b804895e9.0",
+  "tries": 5,
+  "own": -0.23,
+  "seconds": 3.24,
+  "hz": 138,
+  "doubt": [
+   "weak সবচেয়ে"
+  ]
+ },
+ "campus-west-west-adda5-2": {
+  "text": "আমার হাতে তো কাপই ছিল না!",
+  "take": "84694afcf2.0",
+  "tries": 1,
+  "own": -0.3,
+  "seconds": 1.85,
+  "hz": 213
+ },
+ "campus-west-west-books1-1": {
+  "text": "মামা, এই উপন্যাসটার দ্বিতীয় খণ্ড আছে?",
+  "take": "79a2a91a9f.0",
+  "tries": 1,
+  "own": -0.34,
+  "seconds": 2.85,
+  "hz": 308
+ },
+ "campus-west-west-books1-2": {
+  "text": "প্রথম খণ্ড যে নিছে, দ্বিতীয়টাও সেই নিয়া গেছে।",
+  "take": "6db6075d05.0",
+  "tries": 1,
+  "own": -0.28,
+  "seconds": 3.85,
+  "hz": 158
+ },
+ "campus-west-west-books2-1": {
+  "text": "এটার দাম কত?",
+  "take": "3f8e713303.5",
+  "tries": 6,
+  "own": -1.26,
+  "seconds": 1.41,
+  "hz": 141,
+  "doubt": [
+   "words"
+  ]
+ },
+ "campus-west-west-books2-2": {
+  "text": "আশি। ভিতরে একজনের নাম লেখা আছে, ওইটা ফ্রি।",
+  "take": "eb5ba7288d.2",
+  "tries": 3,
+  "own": -0.11,
+  "seconds": 3.49,
+  "hz": 135
+ },
+ "campus-west-west-books3-1": {
+  "text": "পাতাগুলো কেমন হলুদ হয়ে গেছে।",
+  "take": "39fac8e49b.0",
+  "tries": 1,
+  "own": -0.08,
+  "seconds": 1.89,
+  "hz": 138
+ },
+ "campus-west-west-books3-2": {
+  "text": "গন্ধটা নেন। নতুন বইয়ে এই গন্ধ পাইবেন না।",
+  "take": "09d6e450a9.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 3.55,
+  "hz": 133
+ },
+ "campus-west-west-bottola1-1": {
+  "text": "এই গাছটা কিন্তু প্রথমটা না। একাত্তরে পাকিস্তানি সেনারা আগেরটা উপড়ে ফেলছিল।",
+  "take": "6a2d7248e6.0",
+  "tries": 1,
+  "own": -0.12,
+  "seconds": 5.02,
+  "hz": 239
+ },
+ "campus-west-west-bottola1-2": {
+  "text": "তাহলে এটা পরে লাগানো?",
+  "take": "676f18c6b3.3",
+  "tries": 4,
+  "own": -0.45,
+  "seconds": 2.08,
+  "hz": 182
+ },
+ "campus-west-west-bottola1-3": {
+  "text": "হ্যাঁ, বাহাত্তরের ফেব্রুয়ারিতে।",
+  "take": "6608346976.0",
+  "tries": 1,
+  "own": -0.3,
+  "seconds": 1.98,
+  "hz": 186
+ },
+ "campus-west-west-bottola2-1": {
+  "text": "ক্লাস ছিল এগারোটায়, স্যার আসেন নাই।",
+  "take": "546dabfb64.0",
+  "tries": 1,
+  "own": -0.27,
+  "seconds": 2.24,
+  "hz": 155
+ },
+ "campus-west-west-bottola2-2": {
+  "text": "তাই তো সবাই এখানে।",
+  "take": "a36849faab.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 1.6,
+  "hz": 233
+ },
+ "campus-west-west-bottola2-3": {
+  "text": "বটতলা মানেই ছুটির ঘণ্টা।",
+  "take": "8aab50bb2b.0",
+  "tries": 1,
+  "own": -0.26,
+  "seconds": 1.82,
+  "hz": 155
+ },
+ "campus-west-west-bottola3-1": {
+  "text": "গরম যতই হোক, এই গাছের নিচে বাতাস থাকে।",
+  "take": "a81edcb66e.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 2.8,
+  "hz": 203
+ },
+ "campus-west-west-bottola3-2": {
+  "text": "বাতাস থাকে, আর থাকে তোর গল্প।",
+  "take": "cb14a9cf6a.0",
+  "tries": 1,
+  "own": -0.27,
+  "seconds": 1.86,
+  "hz": 171
+ },
+ "campus-west-west-bottola4-1": {
+  "text": "নাটকের রিহার্সালে আসবি আজ?",
+  "take": "7c99be0c6e.4",
+  "tries": 5,
+  "own": -0.28,
+  "seconds": 1.66,
+  "hz": 149,
+  "doubt": [
+   "weak নাটকের"
+  ]
+ },
+ "campus-west-west-bottola4-2": {
+  "text": "আসব, কিন্তু গাছের পার্ট আর করব না।",
+  "take": "72282d439f.0",
+  "tries": 1,
+  "own": -0.21,
+  "seconds": 2.41,
+  "hz": 214
+ },
+ "campus-west-west-carrom1-1": {
+  "text": "লালটা কিন্তু আমি ধরব।",
+  "take": "c0b9b9a49e.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 1.78,
+  "hz": 168
+ },
+ "campus-west-west-carrom1-2": {
+  "text": "আগে তোর সাদা শেষ কর।",
+  "take": "e4676fe067.0",
+  "tries": 1,
+  "own": -0.27,
+  "seconds": 1.94,
+  "hz": 119
+ },
+ "campus-west-west-carrom2-1": {
+  "text": "পাউডার বেশি দিছিস, সব গুটি উড়ে যাচ্ছে।",
+  "take": "e4c78851bf.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 3.35,
+  "hz": 109
+ },
+ "campus-west-west-carrom2-2": {
+  "text": "হারলেই পাউডারের দোষ।",
+  "take": "a4764db25c.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 1.66,
+  "hz": 184
+ },
+ "campus-west-west-carrom3-1": {
+  "text": "এটা লাস্ট বোর্ড।",
+  "take": "d4470ac9ac.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 1.51,
+  "hz": 145
+ },
+ "campus-west-west-carrom3-2": {
+  "text": "এক ঘণ্টা আগেও লাস্ট বোর্ড ছিল।",
+  "take": "3887b716de.1",
+  "tries": 2,
+  "own": -0.2,
+  "seconds": 3.15,
+  "hz": 100
+ },
+ "campus-west-west-clay1-1": {
+  "text": "মাঝখানে না বসালে পুরাটা দুলতে থাকে।",
+  "take": "abe46013d8.0",
+  "tries": 1,
+  "own": -0.09,
+  "seconds": 2.44,
+  "hz": 209
+ },
+ "campus-west-west-clay2-1": {
+  "text": "এটা কলসি হওয়ার কথা ছিল। এখন বাটি।",
+  "take": "62892217b2.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 2.69,
+  "hz": 212
+ },
+ "campus-west-west-clay3-1": {
+  "text": "শুকাতে দুই দিন, তারপর ভাটা। এর আগে হাত দিলেই শেষ।",
+  "take": "c3d81ff455.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 3.7,
+  "hz": 233
+ },
+ "campus-west-west-corridor1-1": {
+  "text": "অ্যাসাইনমেন্ট জমা দেওয়ার শেষ দিন কবে?",
+  "take": "b96436371b.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 2.17,
+  "hz": 180
+ },
+ "campus-west-west-corridor1-2": {
+  "text": "গতকাল ছিল।",
+  "take": "07279fb57a.0",
+  "tries": 1,
+  "own": -0.31,
+  "seconds": 1.59,
+  "hz": 200
+ },
+ "campus-west-west-corridor1-3": {
+  "text": "মজা করিস না।",
+  "take": "b815bdafb9.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 1.43,
+  "hz": 109
+ },
+ "campus-west-west-corridor2-1": {
+  "text": "তিন তলার ওই রুমে ফ্যান একটাও ঘোরে না।",
+  "take": "e55f86f0ac.0",
+  "tries": 3,
+  "own": -0.14,
+  "seconds": 3.22,
+  "hz": 233
+ },
+ "campus-west-west-corridor2-2": {
+  "text": "জানালার পাশের সিট ধর। আমি তাই করি।",
+  "take": "2d597de101.2",
+  "tries": 5,
+  "own": -0.27,
+  "seconds": 2.41,
+  "hz": 133
+ },
+ "campus-west-west-corridor3-1": {
+  "text": "দুপুরে কোথায় খাবি?",
+  "take": "e2e634f521.0",
+  "tries": 1,
+  "own": -0.19,
+  "seconds": 1.26,
+  "hz": 173
+ },
+ "campus-west-west-corridor3-2": {
+  "text": "মধুর ওখানে ভিড়। চল হাকিমে খিচুড়ি খাই।",
+  "take": "8b9e57d544.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 3.11,
+  "hz": 253
+ },
+ "campus-west-west-counter1-1": {
+  "text": "ব্যাগ এখানে। মোবাইল আর মানিব্যাগ সাথে রাখেন।",
+  "take": "00f6d06367.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 3.61,
+  "hz": 116
+ },
+ "campus-west-west-counter1-2": {
+  "text": "ল্যাপটপটা নিয়ে যেতে পারব?",
+  "take": "a912503e25.0",
+  "tries": 1,
+  "own": -0.41,
+  "seconds": 1.69,
+  "hz": 168
+ },
+ "campus-west-west-counter1-3": {
+  "text": "পারবেন, খালি ব্যাগটা না।",
+  "take": "ca94c8e790.3",
+  "tries": 4,
+  "own": -0.36,
+  "seconds": 2.27,
+  "hz": 122
+ },
+ "campus-west-west-counter2-1": {
+  "text": "মামা, টোকেনটা হারায়ে ফেলছি।",
+  "take": "e9498c3377.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 1.73,
+  "hz": 124
+ },
+ "campus-west-west-counter2-2": {
+  "text": "ব্যাগের ভিতরে কী আছে বলেন, মিললে দিয়া দিমু।",
+  "take": "5c841d831f.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 3.47,
+  "hz": 128
+ },
+ "campus-west-west-counter2-3": {
+  "text": "দুইটা খাতা, একটা ছাতা আর… আধা প্যাকেট বিস্কুট।",
+  "take": "606246cb90.0",
+  "tries": 1,
+  "own": -0.31,
+  "seconds": 3.27,
+  "hz": 145
+ },
+ "campus-west-west-draw1-1": {
+  "text": "পানিটা আঁকিস না, পানির ওপর আলোটা আঁক।",
+  "take": "9ad039c973.2",
+  "tries": 3,
+  "own": -0.45,
+  "seconds": 2.47,
+  "hz": 250
+ },
+ "campus-west-west-draw1-2": {
+  "text": "আলো তো প্রতি মিনিটে সরে যায়।",
+  "take": "046cc06068.0",
+  "tries": 1,
+  "own": -0.09,
+  "seconds": 1.83,
+  "hz": 180
+ },
+ "campus-west-west-draw1-3": {
+  "text": "তাহলে তাড়াতাড়ি কর।",
+  "take": "35cce0a370.0",
+  "tries": 1,
+  "own": -0.37,
+  "seconds": 1.61,
+  "hz": 261
+ },
+ "campus-west-west-draw2-1": {
+  "text": "আজ বিশটা স্কেচ জমা দিতে হবে।",
+  "take": "b2baa475e5.1",
+  "tries": 2,
+  "own": -0.33,
+  "seconds": 1.9,
+  "hz": 157
+ },
+ "campus-west-west-draw2-2": {
+  "text": "কয়টা হলো?",
+  "take": "fac22b3491.0",
+  "tries": 1,
+  "own": -0.21,
+  "seconds": 1.37,
+  "hz": 279
+ },
+ "campus-west-west-draw2-3": {
+  "text": "এটা ধরলে চারটা।",
+  "take": "f8bf1c7d7e.2",
+  "tries": 3,
+  "own": -0.37,
+  "seconds": 1.53,
+  "hz": 150
+ },
+ "campus-west-west-draw3-1": {
+  "text": "রবার দে তো।",
+  "take": "c76e9e772f.0",
+  "tries": 1,
+  "own": -0.5,
+  "seconds": 1.42,
+  "hz": 245
+ },
+ "campus-west-west-draw3-2": {
+  "text": "মুছবি কেন? ভুল দাগটাই তো ভালো হইছে।",
+  "take": "8ad9febc3e.0",
+  "tries": 1,
+  "own": -0.35,
+  "seconds": 2.43,
+  "hz": 186
+ },
+ "campus-west-west-garden1-1": {
+  "text": "এই বিল্ডিংয়ের ভিতর দিয়ে বাগান দেখা যায়, খেয়াল করছ?",
+  "take": "475e158518.0",
+  "tries": 1,
+  "own": -0.28,
+  "seconds": 3.29,
+  "hz": 123
+ },
+ "campus-west-west-garden1-2": {
+  "text": "দেয়াল কম, তাই গরমও কম।",
+  "take": "190eacea3b.4",
+  "tries": 5,
+  "own": -0.54,
+  "seconds": 1.78,
+  "hz": 218,
+  "doubt": [
+   "words"
+  ]
+ },
+ "campus-west-west-garden2-1": {
+  "text": "আমার ছবিটা গ্যালারিতে উঠছে।",
+  "take": "20c7759c53.0",
+  "tries": 1,
+  "own": -0.1,
+  "seconds": 1.87,
+  "hz": 214
+ },
+ "campus-west-west-garden2-2": {
+  "text": "কোন দিকে?",
+  "take": "67d876b111.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 1.36,
+  "hz": 130
+ },
+ "campus-west-west-garden2-3": {
+  "text": "দরজা দিয়ে ঢুকেই বামে। উল্টা ঝুলাইছে।",
+  "take": "f419a52f75.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 2.55,
+  "hz": 231
+ },
+ "campus-west-west-garden3-1": {
+  "text": "সিরামিকের ক্লাসে যাবি না?",
+  "take": "2e16b2612a.0",
+  "tries": 1,
+  "own": -0.23,
+  "seconds": 1.67,
+  "hz": 134
+ },
+ "campus-west-west-garden3-2": {
+  "text": "যাব। আগে বাগানে দশ মিনিট।",
+  "take": "b73283040c.1",
+  "tries": 2,
+  "own": -0.41,
+  "seconds": 2.04,
+  "hz": 214
+ },
+ "campus-west-west-greet-adda1": {
+  "text": "আসেন, বসেন। জায়গা আছে।",
+  "take": "0da3bee23e.0",
+  "tries": 1,
+  "own": -0.49,
+  "seconds": 1.81,
+  "hz": 186
+ },
+ "campus-west-west-greet-adda2": {
+  "text": "চা লাগবে? মামাকে বললেই দিবে।",
+  "take": "823ad36910.0",
+  "tries": 5,
+  "own": -0.37,
+  "seconds": 1.82,
+  "hz": 149,
+  "doubt": [
+   "weak লাগবে"
+  ]
+ },
+ "campus-west-west-greet-adda3": {
+  "text": "আপনি কোন পক্ষে? না, আগে শোনেন।",
+  "take": "6c20606601.1",
+  "tries": 2,
+  "own": -0.23,
+  "seconds": 2.08,
+  "hz": 211
+ },
+ "campus-west-west-greet-bottola1": {
+  "text": "বসেন, এখানে সবার জায়গা হয়।",
+  "take": "a666618b85.0",
+  "tries": 1,
+  "own": -0.13,
+  "seconds": 1.88,
+  "hz": 180
+ },
+ "campus-west-west-greet-bottola2": {
+  "text": "ছায়া ভাগ করলে কমে না।",
+  "take": "68e83de2e2.1",
+  "tries": 2,
+  "own": -0.25,
+  "seconds": 1.79,
+  "hz": 140
+ },
+ "campus-west-west-greet-class1": {
+  "text": "দেরি হলেও ক্লাসে আসছ, ভালো। বসো।",
+  "take": "3cd9bfb150.0",
+  "tries": 1,
+  "own": -0.45,
+  "seconds": 2.04,
+  "hz": 133
+ },
+ "campus-west-west-greet-class2": {
+  "text": "নতুন মুখ দেখছি। প্রশ্ন থাকলে হাত তুলবে।",
+  "take": "5c62f862ab.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 3.19,
+  "hz": 126
+ },
+ "campus-west-west-greet-guitar1": {
+  "text": "গলা থাকলে ধরেন, না থাকলে তালি দেন।",
+  "take": "9f9769f6db.0",
+  "tries": 1,
+  "own": -0.03,
+  "seconds": 2.27,
+  "hz": 130
+ },
+ "campus-west-west-iftar1-1": {
+  "text": "সবার প্লেটে খেজুর গেছে?",
+  "take": "9c00d1f676.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 1.72,
+  "hz": 308
+ },
+ "campus-west-west-iftar1-2": {
+  "text": "একটা কম। আমারটা ভাগ করে নিচ্ছি।",
+  "take": "6de6eda29d.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 2.23,
+  "hz": 171
+ },
+ "campus-west-west-iftar2-1": {
+  "text": "বাড়ির বাইরে এটা আমার প্রথম রোজা।",
+  "take": "a79e3e17f2.0",
+  "tries": 1,
+  "own": -0.07,
+  "seconds": 2.28,
+  "hz": 209
+ },
+ "campus-west-west-iftar2-2": {
+  "text": "তাহলে বেগুনিটা তুমি নাও।",
+  "take": "3638fc673b.0",
+  "tries": 1,
+  "own": -0.07,
+  "seconds": 1.77,
+  "hz": 304
+ },
+ "campus-west-west-lesson1-1": {
+  "text": "বাংলায় সাধারণত আগে কর্তা, তারপর কর্ম, শেষে ক্রিয়া।",
+  "take": "bc9650e924.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 3.99,
+  "hz": 117
+ },
+ "campus-west-west-lesson1-2": {
+  "text": "আমি বই পড়ি। এবার জায়গা বদলে বলো, বই পড়ি আমি। মানে এক, কিন্তু জোরটা কোথায় গেল?",
+  "take": "3418502c9b.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 6.28,
+  "hz": 112
+ },
+ "campus-west-west-lesson1-3": {
+  "text": "আমির ওপর।",
+  "take": "4ecb1430fe.0",
+  "tries": 3,
+  "own": -0.39,
+  "seconds": 1.44,
+  "hz": 199
+ },
+ "campus-west-west-lesson2-1": {
+  "text": "ও আমার বন্ধু। এই বাক্যে ক্রিয়াটা কোথায়?",
+  "take": "59e23d002a.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 2.91,
+  "hz": 124
+ },
+ "campus-west-west-lesson2-2": {
+  "text": "ক্রিয়া তো নাই!",
+  "take": "74514b5ac1.2",
+  "tries": 3,
+  "own": -0.35,
+  "seconds": 1.43,
+  "hz": 157
+ },
+ "campus-west-west-lesson2-3": {
+  "text": "ঠিক। বর্তমানে আমরা ওটা না বলেই বুঝি। অতীতে নিলেই ফিরে আসে, ও আমার বন্ধু ছিল।",
+  "take": "80912d0417.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 6.23,
+  "hz": 131
+ },
+ "campus-west-west-lesson3-1": {
+  "text": "পেছনের বেঞ্চ, শোনা যাচ্ছে?",
+  "take": "4c9131f272.0",
+  "tries": 1,
+  "own": -0.31,
+  "seconds": 1.88,
+  "hz": 147
+ },
+ "campus-west-west-lesson3-2": {
+  "text": "জি, শোনা যাচ্ছে।",
+  "take": "fc1d97ba00.0",
+  "tries": 1,
+  "own": -0.47,
+  "seconds": 1.52,
+  "hz": 164
+ },
+ "campus-west-west-lesson3-3": {
+  "text": "তাহলে একটা উদাহরণ দাও। নিজের কথা থেকে, বই থেকে না।",
+  "take": "5fe1834469.0",
+  "tries": 1,
+  "own": -0.23,
+  "seconds": 4.02,
+  "hz": 115
+ },
+ "campus-west-west-line1-1": {
+  "text": "কয়টা থেকে দাঁড়ায়ে আছ?",
+  "take": "2815d10b99.6",
+  "tries": 7,
+  "own": -0.67,
+  "seconds": 1.78,
+  "hz": 255,
+  "doubt": [
+   "words"
+  ]
+ },
+ "campus-west-west-line1-2": {
+  "text": "সাতটার আগে আসছি। তবু সামনে তিনটা ব্যাগ।",
+  "take": "469835cee6.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 3.27,
+  "hz": 170
+ },
+ "campus-west-west-line1-3": {
+  "text": "ব্যাগেরও লাইন হয়!",
+  "take": "b4c8232857.0",
+  "tries": 1,
+  "own": -0.41,
+  "seconds": 1.05,
+  "hz": 264
+ },
+ "campus-west-west-line2-1": {
+  "text": "সিট না পেলে আজকে পড়াই হবে না।",
+  "take": "3134677c4b.0",
+  "tries": 1,
+  "own": -0.11,
+  "seconds": 2.29,
+  "hz": 176
+ },
+ "campus-west-west-line2-2": {
+  "text": "জানালার পাশেরটা কিন্তু আমার।",
+  "take": "70bb3dc0b4.0",
+  "tries": 1,
+  "own": -0.09,
+  "seconds": 1.87,
+  "hz": 247
+ },
+ "campus-west-west-line3-1": {
+  "text": "আর কয় মিনিট?",
+  "take": "1c10355a75.0",
+  "tries": 1,
+  "own": -0.32,
+  "seconds": 1.32,
+  "hz": 279
+ },
+ "campus-west-west-line3-2": {
+  "text": "আটটা বাজলেই খুলবে।",
+  "take": "3da78d5de6.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 1.82,
+  "hz": 151
+ },
+ "campus-west-west-line3-3": {
+  "text": "আটটা বাজতে বাজতে আমার আর পড়ার ইচ্ছা থাকবে না।",
+  "take": "a79f78ff83.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 3.25,
+  "hz": 264
+ },
+ "campus-west-west-masks1-1": {
+  "text": "চোখটা আরেকটু বড় কর, দূর থেকে দেখা যাবে না।",
+  "take": "a994629039.0",
+  "tries": 3,
+  "own": -0.24,
+  "seconds": 2.96,
+  "hz": 270
+ },
+ "campus-west-west-masks1-2": {
+  "text": "আর বড় করলে প্যাঁচা না, ভূত হবে।",
+  "take": "aa67264556.0",
+  "tries": 1,
+  "own": -0.44,
+  "seconds": 2.22,
+  "hz": 153
+ },
+ "campus-west-west-masks2-1": {
+  "text": "লাল রং শেষ!",
+  "take": "6a75113f97.1",
+  "tries": 5,
+  "own": -0.76,
+  "seconds": 0.99,
+  "hz": 200,
+  "doubt": [
+   "words"
+  ]
+ },
+ "campus-west-west-masks2-2": {
+  "text": "পাশের টেবিলে দেখ। না থাকলে কমলা দে, উৎসব তো।",
+  "take": "0c5b15b23f.1",
+  "tries": 2,
+  "own": -0.24,
+  "seconds": 3.34,
+  "hz": 258
+ },
+ "campus-west-west-masks3-1": {
+  "text": "রাতে কয়টা পর্যন্ত থাকবি?",
+  "take": "21aa2e5829.0",
+  "tries": 1,
+  "own": -0.21,
+  "seconds": 1.68,
+  "hz": 348
+ },
+ "campus-west-west-masks3-2": {
+  "text": "পাখিটার ডানা শেষ না হওয়া পর্যন্ত।",
+  "take": "9daa4de230.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 2.24,
+  "hz": 153
+ },
+ "campus-west-west-masks4-1": {
+  "text": "আঠা না শুকালে রং করিস না।",
+  "take": "74ad7312ed.2",
+  "tries": 3,
+  "own": -0.32,
+  "seconds": 1.75,
+  "hz": 182
+ },
+ "campus-west-west-masks4-2": {
+  "text": "আর কয়দিন বাকি, জানিস? শুকানোর সময় নাই!",
+  "take": "0b227fe3b0.1",
+  "tries": 2,
+  "own": -0.22,
+  "seconds": 3.19,
+  "hz": 271
+ },
+ "campus-west-west-night1-1": {
+  "text": "কয় চ্যাপ্টার বাকি?",
+  "take": "4eed0d6088.0",
+  "tries": 1,
+  "own": -0.28,
+  "seconds": 1.47,
+  "hz": 196
+ },
+ "campus-west-west-night1-2": {
+  "text": "চারটা। আর চা দুই কাপ।",
+  "take": "b033b61aaa.3",
+  "tries": 6,
+  "own": -0.37,
+  "seconds": 2.01,
+  "hz": 205
+ },
+ "campus-west-west-night1-3": {
+  "text": "তাহলে সকাল হয়ে যাবে।",
+  "take": "5214f40b54.1",
+  "tries": 2,
+  "own": -0.15,
+  "seconds": 1.63,
+  "hz": 140
+ },
+ "campus-west-west-night2-1": {
+  "text": "এই প্রশ্নটা আসবেই, লিখে রাখ।",
+  "take": "1bdbe260ba.0",
+  "tries": 3,
+  "own": -0.42,
+  "seconds": 2.08,
+  "hz": 255
+ },
+ "campus-west-west-night2-2": {
+  "text": "গতবারও তুই এই কথা বলছিলি।",
+  "take": "79c80fe3b2.1",
+  "tries": 2,
+  "own": -0.2,
+  "seconds": 2.08,
+  "hz": 155
+ },
+ "campus-west-west-night2-3": {
+  "text": "গতবার আসে নাই, তাই এবার আসবে।",
+  "take": "4f7fdef0a6.1",
+  "tries": 2,
+  "own": -0.23,
+  "seconds": 2.38,
+  "hz": 213
+ },
+ "campus-west-west-night3-1": {
+  "text": "রুমে গেলে ঘুমায়ে পড়ব, এখানেই ভালো।",
+  "take": "7e49ebb00e.1",
+  "tries": 2,
+  "own": -0.18,
+  "seconds": 2.12,
+  "hz": 154
+ },
+ "campus-west-west-night3-2": {
+  "text": "মশা কিন্তু তোকে জাগায়েই রাখবে।",
+  "take": "e9182511a4.4",
+  "tries": 5,
+  "own": -0.3,
+  "seconds": 1.93,
+  "hz": 203
+ },
+ "campus-west-west-notice1-1": {
+  "text": "রুটিনটা আবার বদলাইছে!",
+  "take": "1506c01473.0",
+  "tries": 1,
+  "own": -0.21,
+  "seconds": 1.81,
+  "hz": 265
+ },
+ "campus-west-west-notice1-2": {
+  "text": "কোনটা? দাঁড়া, ছবি তুলে গ্রুপে দিই।",
+  "take": "9437da3dc9.2",
+  "tries": 3,
+  "own": -0.42,
+  "seconds": 1.89,
+  "hz": 167
+ },
+ "campus-west-west-notice2-1": {
+  "text": "টিউশনির বিজ্ঞাপনটা দেখছিস? মোহাম্মদপুর, সপ্তাহে তিন দিন।",
+  "take": "8b28f9a7f8.0",
+  "tries": 1,
+  "own": -0.21,
+  "seconds": 3.94,
+  "hz": 160
+ },
+ "campus-west-west-notice2-2": {
+  "text": "যাইতে-আইতেই তো দুই ঘণ্টা।",
+  "take": "6b05026f70.0",
+  "tries": 1,
+  "own": -0.26,
+  "seconds": 1.59,
+  "hz": 255
+ },
+ "campus-west-west-notice3-1": {
+  "text": "নীল ছাতাটা কে হারাইছে, এক মাস ধরে নোটিশ ঝুলতেছে।",
+  "take": "2b51efd634.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 3.07,
+  "hz": 255
+ },
+ "campus-west-west-notice3-2": {
+  "text": "ছাতা এতদিনে অন্য কারো হয়ে গেছে।",
+  "take": "32085cf462.0",
+  "tries": 3,
+  "own": -0.27,
+  "seconds": 1.73,
+  "hz": 171
+ },
+ "campus-west-west-press1-1": {
+  "text": "কালি বেশি হয়ে গেছে, সূক্ষ্ম দাগগুলো ভরে যাচ্ছে।",
+  "take": "e83483e182.0",
+  "tries": 1,
+  "own": -0.35,
+  "seconds": 3.77,
+  "hz": 197
+ },
+ "campus-west-west-press1-2": {
+  "text": "ন্যাকড়া দিয়ে একবার মুছে আবার রোল কর।",
+  "take": "68bb74fcbb.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 2.32,
+  "hz": 118
+ },
+ "campus-west-west-press2-1": {
+  "text": "কাগজটা আগে একটু ভেজাতে হয়, নইলে রং ধরে না।",
+  "take": "74de252dd2.1",
+  "tries": 2,
+  "own": -0.17,
+  "seconds": 3.22,
+  "hz": 122
+ },
+ "campus-west-west-press2-2": {
+  "text": "ভেজা কতটা?",
+  "take": "45051224f9.0",
+  "tries": 1,
+  "own": -0.43,
+  "seconds": 1.56,
+  "hz": 229
+ },
+ "campus-west-west-press2-3": {
+  "text": "ভেজা কাপড়ের মতো না, সকালের ঘাসের মতো।",
+  "take": "4e26c0128e.0",
+  "tries": 1,
+  "own": -0.11,
+  "seconds": 2.58,
+  "hz": 133
+ },
+ "campus-west-west-press3-1": {
+  "text": "উল্টা ছাপা আসছে! লেখাটা তো আয়নার মতো খোদাই করার কথা।",
+  "take": "41fdca87cc.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 4.68,
+  "hz": 197
+ },
+ "campus-west-west-press3-2": {
+  "text": "প্রথমবার সবাই এটা করে।",
+  "take": "13b284523f.0",
+  "tries": 1,
+  "own": -0.1,
+  "seconds": 1.76,
+  "hz": 146
+ },
+ "campus-west-west-rain1-1": {
+  "text": "ছাতা আনছিস?",
+  "take": "3e6b4f40df.2",
+  "tries": 5,
+  "own": -0.52,
+  "seconds": 1.42,
+  "hz": 198
+ },
+ "campus-west-west-rain1-2": {
+  "text": "আনছি। রুমে রাখা আছে।",
+  "take": "c9ba04909a.0",
+  "tries": 1,
+  "own": -0.26,
+  "seconds": 1.75,
+  "hz": 218
+ },
+ "campus-west-west-rain2-1": {
+  "text": "থামবে মনে হয়?",
+  "take": "da1b08103b.2",
+  "tries": 3,
+  "own": -0.25,
+  "seconds": 1.51,
+  "hz": 284
+ },
+ "campus-west-west-rain2-2": {
+  "text": "যখন ক্লাস শুরু হবে, ঠিক তখন।",
+  "take": "2d811e0f11.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 2.06,
+  "hz": 182
+ },
+ "campus-west-west-rain3-1": {
+  "text": "দৌড় দিব?",
+  "take": "ca8f01eaa1.3",
+  "tries": 5,
+  "own": -1.49,
+  "seconds": 1.47,
+  "hz": 175,
+  "doubt": [
+   "words"
+  ]
+ },
+ "campus-west-west-rain3-2": {
+  "text": "খাতা ভিজলে তুই লিখে দিবি?",
+  "take": "81f1d9f63e.0",
+  "tries": 1,
+  "own": -0.26,
+  "seconds": 1.92,
+  "hz": 251
+ },
+ "campus-west-west-rain3-3": {
+  "text": "আর পাঁচ মিনিট দাঁড়াই।",
+  "take": "a7e6348372.0",
+  "tries": 1,
+  "own": -0.41,
+  "seconds": 1.76,
+  "hz": 130
+ },
+ "campus-west-west-steps1-1": {
+  "text": "তোর পাশে যে বসছিল, পুরা সময় ঘুমাইছে।",
+  "take": "960bd4483c.2",
+  "tries": 3,
+  "own": -0.16,
+  "seconds": 2.48,
+  "hz": 231
+ },
+ "campus-west-west-steps1-2": {
+  "text": "ফ্যানের নিচের সিট, ঘুম তো আসবেই।",
+  "take": "7035118c6e.0",
+  "tries": 1,
+  "own": -0.27,
+  "seconds": 2.23,
+  "hz": 164
+ },
+ "campus-west-west-steps2-1": {
+  "text": "দশ মিনিটের ব্রেক বলছিলা।",
+  "take": "95f56275ff.0",
+  "tries": 1,
+  "own": -0.12,
+  "seconds": 1.46,
+  "hz": 153
+ },
+ "campus-west-west-steps2-2": {
+  "text": "বলছিলাম। চল্লিশ মিনিট আগে।",
+  "take": "68c44dc392.0",
+  "tries": 1,
+  "own": -0.26,
+  "seconds": 2.05,
+  "hz": 224
+ },
+ "campus-west-west-steps3-1": {
+  "text": "বইটা পাইছ?",
+  "take": "4d9023f317.0",
+  "tries": 1,
+  "own": -0.61,
+  "seconds": 1.51,
+  "hz": 348
+ },
+ "campus-west-west-steps3-2": {
+  "text": "ক্যাটালগে আছে, তাকে নাই।",
+  "take": "8db3a87ff9.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 1.48,
+  "hz": 150
+ },
+ "campus-west-west-steps3-3": {
+  "text": "তার মানে কেউ অন্য তাকে লুকায়ে রাখছে।",
+  "take": "290e4a1944.2",
+  "tries": 3,
+  "own": -0.17,
+  "seconds": 2.32,
+  "hz": 220
+ },
+ "campus-west-west-table1-1": {
+  "text": "তুই নাকি সিনেমা বানাবি?",
+  "take": "32b0bf0f05.0",
+  "tries": 1,
+  "own": -0.09,
+  "seconds": 1.74,
+  "hz": 255
+ },
+ "campus-west-west-table1-2": {
+  "text": "বানাব। ক্যামেরা, টাকা আর গল্প ছাড়া সবই আছে।",
+  "take": "9fed84be4e.0",
+  "tries": 3,
+  "own": -0.27,
+  "seconds": 3.03,
+  "hz": 151
+ },
+ "campus-west-west-table2-1": {
+  "text": "একটা চা খেয়েই উঠব।",
+  "take": "892e082859.4",
+  "tries": 6,
+  "own": -0.4,
+  "seconds": 1.79,
+  "hz": 175,
+  "doubt": [
+   "weak খেয়েই"
+  ]
+ },
+ "campus-west-west-table2-2": {
+  "text": "এটা তোর তিন নম্বর একটা চা।",
+  "take": "dffe770fd4.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 1.97,
+  "hz": 231
+ },
+ "campus-west-west-tea-poor": {
+  "text": "আজকে না হয় থাক, কাইলকা দিয়েন।",
+  "take": "c79c2370a3.0",
+  "tries": 1,
+  "own": -0.1,
+  "seconds": 2.73,
+  "hz": 109
+ },
+ "campus-west-west-tea-sold1": {
+  "text": "নেন মামা, লেবু চা। গরম, সাবধানে ধরেন।",
+  "take": "d1378eb885.0",
+  "tries": 1,
+  "own": -0.27,
+  "seconds": 3.19,
+  "hz": 102
+ },
+ "campus-west-west-tea-sold2": {
+  "text": "আদা দিছি একটু। গলায় আরাম পাইবেন।",
+  "take": "21538f8f4a.0",
+  "tries": 1,
+  "own": -0.19,
+  "seconds": 2.47,
+  "hz": 115
+ },
+ "campus-west-west-tea-sold3": {
+  "text": "গ্লাসটা কিন্তু ফেরত দিয়া যাইয়েন।",
+  "take": "cf9526d1b9.0",
+  "tries": 1,
+  "own": -0.23,
+  "seconds": 2.57,
+  "hz": 120
+ },
+ "campus-west-west-tea1-1": {
+  "text": "মামা, দুইটা লেবু চা। একটায় চিনি কম।",
+  "take": "573dda2a5b.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 2.73,
+  "hz": 150
+ },
+ "campus-west-west-tea1-2": {
+  "text": "কম মানে কত কম? সবাই খালি কম কয়।",
+  "take": "d3b5d876bd.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 3.07,
+  "hz": 137
+ },
+ "campus-west-west-tea1-3": {
+  "text": "অর্ধেক।",
+  "take": "9450f7fc29.0",
+  "tries": 3,
+  "own": -0.49,
+  "seconds": 1.43,
+  "hz": 395
+ },
+ "campus-west-west-tea2-1": {
+  "text": "মামা, আজকেরটা লিখে রাখেন।",
+  "take": "99a727f448.0",
+  "tries": 1,
+  "own": -0.21,
+  "seconds": 1.92,
+  "hz": 117
+ },
+ "campus-west-west-tea2-2": {
+  "text": "গত সপ্তাহেরটাও লেখা আছে, বাবা।",
+  "take": "d8c7adf2f4.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 2.78,
+  "hz": 122
+ },
+ "campus-west-west-tea3-1": {
+  "text": "শিঙাড়া গরম আছে?",
+  "take": "6854ce52b8.0",
+  "tries": 1,
+  "own": -0.36,
+  "seconds": 1.74,
+  "hz": 253
+ },
+ "campus-west-west-tea3-2": {
+  "text": "এই মাত্র নামাইছি। হাত পুড়লে আমার দোষ নাই।",
+  "take": "99fa6e4ea8.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 4,
+  "hz": 122
+ },
  "change-keys-01-labonno": {
   "text": "এক মিনিট। একটা চাবির গোছা পাওয়া গেছে, সাথে একটা ছোট কাপড়ের মাছ।",
   "take": "4ad1d8262d.0",
@@ -575,7 +3356,7 @@
   "take": "f084165f2c.0",
   "tries": 1,
   "own": -0.33,
-  "seconds": 3.0,
+  "seconds": 3,
   "hz": 261
  },
  "change-mic-09-kashem": {
@@ -655,7 +3436,7 @@
   "take": "a112410830.3",
   "tries": 4,
   "own": -0.38,
-  "seconds": 3.0,
+  "seconds": 3,
   "hz": 268
  },
  "change-switch-08-kashem": {
@@ -977,6 +3758,234 @@
   "own": -0.3,
   "seconds": 2.84,
   "hz": 168
+ },
+ "civic-museum-after": {
+  "text": "শেষ ঘরে একটি ছোট গাছ। পাশের দরজা দিয়ে নামার সিঁড়ি।",
+  "take": "cead20d001.2",
+  "tries": 3,
+  "own": -0.37,
+  "seconds": 2.79,
+  "hz": 203
+ },
+ "civic-museum-atrium": {
+  "text": "সিঁড়ি দিয়ে উপরে জুলাইয়ের দিনগুলো। গোল ঘরটি মনসুন থিয়েটার, দক্ষিণের দরজা দিয়ে বাগান।",
+  "take": "f9d02366f5.0",
+  "tries": 1,
+  "own": -0.33,
+  "seconds": 5.08,
+  "hz": 222
+ },
+ "civic-museum-august": {
+  "text": "বন্ধ শাটারগুলো অসহযোগের দিনের প্রতীক। সাজানো আমাদের।",
+  "take": "2a42265461.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 3.36,
+  "hz": 207
+ },
+ "civic-museum-call": {
+  "text": "মেঝের কাচের নিচে ভাঙা ইট। আসল জাদুঘরেও ভাঙচুরের চিহ্ন এভাবে রাখা হয়েছে।",
+  "take": "e2047296f1.1",
+  "tries": 5,
+  "own": -0.26,
+  "seconds": 4.68,
+  "hz": 224,
+  "doubt": [
+   "weak চিহ্ন"
+  ]
+ },
+ "civic-museum-corridor": {
+  "text": "ত্রিশে জুলাই অনেকে প্রোফাইল ছবি লাল করেছিলেন। লাল চৌকো আর কাপড় সেই দিনের প্রতীক।",
+  "take": "b8eaf02caf.3",
+  "tries": 4,
+  "own": -0.16,
+  "seconds": 5.68,
+  "hz": 231
+ },
+ "civic-museum-counted": {
+  "text": "নিহতের সংখ্যা সব সূত্রে এক নয়। টেবিলে দুই হিসাবই আছে।",
+  "take": "7eede0df6d.1",
+  "tries": 2,
+  "own": -0.23,
+  "seconds": 3.56,
+  "hz": 245
+ },
+ "civic-museum-dark": {
+  "text": "আঠারোই জুলাই রাতে ইন্টারনেট পুরোপুরি বন্ধ হয়ে যায়। নিভে থাকা পর্দাগুলো তার প্রতীক।",
+  "take": "609201d8a5.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 4.91,
+  "hz": 226
+ },
+ "civic-museum-east": {
+  "text": "এই ঘরটি আমাদের সাজানো। একেকটি ঘনক মানে একেকটি সরকারি পদ, মোট একশোটি।",
+  "take": "5784790eca.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 4.47,
+  "hz": 223
+ },
+ "civic-museum-fifth": {
+  "text": "দেয়ালের দাগগুলো ক্রমে ঘন হয়। কোনো মুখ নেই, শুধু মানুষের ঢলের আভাস।",
+  "take": "beb2c15ec6.2",
+  "tries": 3,
+  "own": -0.21,
+  "seconds": 3.8,
+  "hz": 194
+ },
+ "civic-museum-first": {
+  "text": "ষোলোই জুলাই রাতে সব শিক্ষাপ্রতিষ্ঠান বন্ধ ঘোষণা করা হয়। খালি চেয়ারগুলো তার প্রতীক।",
+  "take": "cb446fc872.0",
+  "tries": 1,
+  "own": -0.27,
+  "seconds": 5.03,
+  "hz": 235
+ },
+ "civic-museum-hall": {
+  "text": "আলোজ্বলা গ্লোব আর লাল টেলিফোনের কথা খবরে এসেছে। কোথায় কোনটা রাখা, সেটা আমাদের সাজানো।",
+  "take": "eeba3f22fe.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 5.02,
+  "hz": 218
+ },
+ "civic-museum-hello": {
+  "text": "স্বাগতম। মেঝের পিতলের দাগ ধরে এগোলে পুরোটা দেখা হয়ে যাবে।",
+  "take": "5f3eea980f.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 4.32,
+  "hz": 242
+ },
+ "civic-museum-landing": {
+  "text": "দেয়ালে পয়লা জুলাই থেকে পাঁচই আগস্ট। রঙিন দিনগুলোর ফলক সামনের ঘরগুলোতে।",
+  "take": "c272d06315.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 4.55,
+  "hz": 220
+ },
+ "civic-museum-memory": {
+  "text": "ছাতা, পানির বোতল, খাতা। এগুলো সাধারণ আকার, কারও ব্যক্তিগত জিনিস নয়।",
+  "take": "ecd72d400e.1",
+  "tries": 2,
+  "own": -0.36,
+  "seconds": 4.52,
+  "hz": 214
+ },
+ "civic-museum-office": {
+  "text": "সাদা মডেলটি মানচিত্রের মাপ ধরে বানানো। দেয়ালে বাড়িটির তারিখগুলো।",
+  "take": "5309dd1c73.3",
+  "tries": 5,
+  "own": -0.24,
+  "seconds": 4.21,
+  "hz": 202,
+  "doubt": [
+   "weak বাড়িটির তারিখগুলো"
+  ]
+ },
+ "civic-museum-second": {
+  "text": "টেবিলে একটি আলো মানে একজন মানুষ। হল ছাড়ার বাক্সগুলো আমাদের সাজানো।",
+  "take": "e245dd77fa.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 4.12,
+  "hz": 214
+ },
+ "civic-museum-theatre": {
+  "text": "মনসুন থিয়েটার। এখানে শুধু আলোর বৃষ্টি, কোনো ছবি নেই।",
+  "take": "0eafcce225.0",
+  "tries": 1,
+  "own": -0.21,
+  "seconds": 3.08,
+  "hz": 240
+ },
+ "civic-museum-third": {
+  "text": "চাকতিতে চব্বিশ ঘণ্টা। উজ্জ্বল অংশটুকু কারফিউর প্রথম দিনের দুই ঘণ্টার বিরতি।",
+  "take": "8f0b7f81e9.0",
+  "tries": 1,
+  "own": -0.21,
+  "seconds": 4.92,
+  "hz": 224
+ },
+ "civic-parliament-building-p1": {
+  "text": "নয়টি ব্লক মিলে একটি দালান। বাইরের আটটি প্রায় তেত্রিশ দশমিক পাঁচ মিটার উঁচু, মাঝেরটি প্রায় সাতচল্লিশ মিটার।",
+  "take": "5f63cc281e.2",
+  "tries": 3,
+  "own": -0.14,
+  "seconds": 7.84,
+  "hz": 124,
+  "at": [
+   0,
+   7.59
+  ]
+ },
+ "civic-parliament-building-p2": {
+  "text": "অধিবেশন কক্ষ আছে মাঝের ব্লকে, আর চারদিকের দেয়াল নেমে গেছে সোজা লেকের পানিতে।",
+  "take": "39ae292d20.1",
+  "tries": 2,
+  "own": -0.18,
+  "seconds": 6.25,
+  "hz": 129,
+  "at": [
+   7.97,
+   13.76
+  ]
+ },
+ "civic-parliament-lines-p1": {
+  "text": "কংক্রিট ঢালা হয়েছে পাঁচ ফুট করে। প্রতি ধাপের জোড়ায় বসানো হয়েছে ছয় ইঞ্চির সাদা মার্বেলের পট্টি।",
+  "take": "d0997a16d3.3",
+  "tries": 4,
+  "own": -0.19,
+  "seconds": 7.98,
+  "hz": 110,
+  "doubt": [
+   "pause 1.12"
+  ],
+  "at": [
+   0,
+   7.47
+  ]
+ },
+ "civic-parliament-lines-p2": {
+  "text": "দাগ গুনে দালানের উচ্চতা মাপা যায়।",
+  "take": "abd94ccd0c.0",
+  "tries": 1,
+  "own": -0.08,
+  "seconds": 2.32,
+  "hz": 122,
+  "at": [
+   7.85,
+   10.27
+  ]
+ },
+ "civic-parliament-plaza-p1": {
+  "text": "দক্ষিণ প্লাজা লাল ইটের, আয়তন দুই লাখ তেইশ হাজার বর্গফুট।",
+  "take": "67290576cb.1",
+  "tries": 5,
+  "own": -0.27,
+  "seconds": 4.53,
+  "hz": 131,
+  "doubt": [
+   "weak ইটের"
+  ],
+  "at": [
+   0,
+   4.6
+  ]
+ },
+ "civic-parliament-plaza-p2": {
+  "text": "চওড়া সিঁড়ি লন থেকে বিশ ফুট ছয় ইঞ্চি ওপরে উঠে মূল দরজায় পৌঁছায়।",
+  "take": "329dc3e834.1",
+  "tries": 2,
+  "own": -0.38,
+  "seconds": 4.7,
+  "hz": 147,
+  "at": [
+   4.98,
+   9.83
+  ]
  },
  "door-closed-1": {
   "text": "হল আজকের মতো বন্ধ। কাল সকাল দশটায় আসেন।",
@@ -1442,7 +4451,7 @@
   "take": "050977adfc.1",
   "tries": 2,
   "own": -0.28,
-  "seconds": 2.0,
+  "seconds": 2,
   "hz": 195
  },
  "election-a-buses-1": {
@@ -1586,7 +4595,7 @@
   "take": "b42f4c30b4.0",
   "tries": 4,
   "own": -0.14,
-  "seconds": 3.0,
+  "seconds": 3,
   "hz": 145
  },
  "election-c-read-3": {
@@ -2150,7 +5159,7 @@
   "take": "8195470a83.3",
   "tries": 4,
   "own": -0.8,
-  "seconds": 1.0,
+  "seconds": 1,
   "hz": 304,
   "doubt": [
    "words"
@@ -2552,7 +5561,7 @@
   "take": "6d47f0a81a.0",
   "tries": 1,
   "own": -0.14,
-  "seconds": 5.0,
+  "seconds": 5,
   "hz": 175
  },
  "election-q-complain-2": {
@@ -2978,7 +5987,7 @@
   "take": "20ac49cd78.0",
   "tries": 1,
   "own": -0.18,
-  "seconds": 3.0,
+  "seconds": 3,
   "hz": 153
  },
  "election-r-loser-2": {
@@ -2986,7 +5995,7 @@
   "take": "739d2d911a.2",
   "tries": 4,
   "own": -0.14,
-  "seconds": 3.0,
+  "seconds": 3,
   "hz": 226
  },
  "election-r-ratul": {
@@ -3512,6 +6521,30 @@
   "seconds": 3.38,
   "hz": 273
  },
+ "friend-campaign-1": {
+  "text": "মধুতে প্রার্থীরা টেবিলে টেবিলে ঘুরতেছে। চলো, শুনি কে কী বলে।",
+  "take": "1333e32457.0",
+  "tries": 1,
+  "own": -0.19,
+  "seconds": 3.27,
+  "hz": 226
+ },
+ "friend-campaign-2": {
+  "text": "ডাকসুর সামনে আজকে খোলা বিতর্ক, সাড়ে তিনটায়। যাবা?",
+  "take": "8fcf57e5ee.0",
+  "tries": 1,
+  "own": -0.29,
+  "seconds": 2.71,
+  "hz": 261
+ },
+ "friend-forum-1": {
+  "text": "ডাকসুর সামনে বিতর্ক শুরু হইছে। প্রার্থীরা প্রশ্নের জবাব দিতেছে।",
+  "take": "d6aad366f1.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 3.89,
+  "hz": 255
+ },
  "friend-hall-1": {
   "text": "মাইকের আওয়াজ শুনতেছ? হলে কিছু একটা শুরু হইছে। চলো, দেখি।",
   "take": "16b22626e7.0",
@@ -3559,6 +6592,1274 @@
   "own": -0.24,
   "seconds": 2.4,
   "hz": 267
+ },
+ "gulshan-banani-gb-anything-1": {
+  "text": "কী খাবি?",
+  "take": "e45326360f.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 1.14,
+  "hz": 387
+ },
+ "gulshan-banani-gb-anything-2": {
+  "text": "যেকোনো কিছু।",
+  "take": "d01fe3ba8e.0",
+  "tries": 1,
+  "own": -0.35,
+  "seconds": 1.51,
+  "hz": 191
+ },
+ "gulshan-banani-gb-anything-3": {
+  "text": "বার্গার?",
+  "take": "87d9927c0e.0",
+  "tries": 1,
+  "own": -0.74,
+  "seconds": 1.25,
+  "hz": 214
+ },
+ "gulshan-banani-gb-anything-4": {
+  "text": "না।",
+  "take": "1604e2d0a7.3",
+  "tries": 4,
+  "own": -0.72,
+  "seconds": 1.04,
+  "hz": 169
+ },
+ "gulshan-banani-gb-anything-5": {
+  "text": "তাহলে যেকোনো কিছু মানে কী?",
+  "take": "31f3b5a4d2.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 1.86,
+  "hz": 197
+ },
+ "gulshan-banani-gb-anything-6": {
+  "text": "মানে, ও কী খাবে জানে না, কিন্তু আমরা যে ভুল বলছি, সেটা জানে।",
+  "take": "6c1e020a6c.0",
+  "tries": 1,
+  "own": -0.09,
+  "seconds": 3.68,
+  "hz": 254
+ },
+ "gulshan-banani-gb-azan1": {
+  "text": "আজান দিয়েছে। পনেরো মিনিট পরে আবার চা।",
+  "take": "4f8eabe27b.0",
+  "tries": 1,
+  "own": -0.1,
+  "seconds": 2.91,
+  "hz": 157
+ },
+ "gulshan-banani-gb-bhorta-1": {
+  "text": "মামা, আজ কী কী ভর্তা?",
+  "take": "1a1238ff26.0",
+  "tries": 1,
+  "own": -0.21,
+  "seconds": 1.75,
+  "hz": 158
+ },
+ "gulshan-banani-gb-bhorta-2": {
+  "text": "আলু, বেগুন, টাকি মাছ, শুঁটকি। ডাল যত খুশি।",
+  "take": "44c8098f1f.0",
+  "tries": 1,
+  "own": -0.38,
+  "seconds": 3.26,
+  "hz": 119
+ },
+ "gulshan-banani-gb-bhorta-3": {
+  "text": "শুঁটকি দেন।",
+  "take": "1a29757a94.0",
+  "tries": 1,
+  "own": -0.68,
+  "seconds": 1.44,
+  "hz": 220
+ },
+ "gulshan-banani-gb-bhorta-4": {
+  "text": "তিনটায় কিন্তু আমরা একই রুমে মিটিংয়ে।",
+  "take": "3adc301018.0",
+  "tries": 1,
+  "own": -0.12,
+  "seconds": 2.34,
+  "hz": 270
+ },
+ "gulshan-banani-gb-bhorta-5": {
+  "text": "তাহলে আলু।",
+  "take": "e61f00e06b.0",
+  "tries": 1,
+  "own": -0.23,
+  "seconds": 0.7,
+  "hz": 151
+ },
+ "gulshan-banani-gb-bill-1": {
+  "text": "আজকের বিল কার?",
+  "take": "53a637cd92.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 1.73,
+  "hz": 164
+ },
+ "gulshan-banani-gb-bill-2": {
+  "text": "যার বেতন আগে ঢুকেছে।",
+  "take": "4f014eaa52.0",
+  "tries": 1,
+  "own": -0.25,
+  "seconds": 1.82,
+  "hz": 264
+ },
+ "gulshan-banani-gb-bill-3": {
+  "text": "সবার বেতন তো একই দিনে।",
+  "take": "591b89971e.0",
+  "tries": 1,
+  "own": -0.1,
+  "seconds": 1.52,
+  "hz": 145
+ },
+ "gulshan-banani-gb-bill-4": {
+  "text": "তাহলে যার বেতন এখনো আছে।",
+  "take": "6531eae87e.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 2.08,
+  "hz": 268
+ },
+ "gulshan-banani-gb-boom1": {
+  "text": "স্যার, কার্ডটা দেখি।",
+  "take": "0a5247e54a.3",
+  "tries": 4,
+  "own": -0.7,
+  "seconds": 1.29,
+  "hz": 137,
+  "doubt": [
+   "words",
+   "weak কার্ডটা"
+  ]
+ },
+ "gulshan-banani-gb-boom2": {
+  "text": "আসেন, আসেন। সোজা গিয়ে নামবেন।",
+  "take": "02bd4cb304.0",
+  "tries": 1,
+  "own": -0.32,
+  "seconds": 1.63,
+  "hz": 140
+ },
+ "gulshan-banani-gb-boom3": {
+  "text": "গাড়ি ভেতরে দাঁড়াবে না, শুধু নামিয়ে যাবেন।",
+  "take": "fa921397a8.0",
+  "tries": 1,
+  "own": -0.32,
+  "seconds": 2.18,
+  "hz": 130
+ },
+ "gulshan-banani-gb-boot-ask1": {
+  "text": "হাই! চাট না বার্গার?",
+  "take": "cbdcb7cfb0.0",
+  "tries": 3,
+  "own": -0.36,
+  "seconds": 1.65,
+  "hz": 197
+ },
+ "gulshan-banani-gb-boot-poor1": {
+  "text": "ইশ, একটু কম পড়ছে।",
+  "take": "fa07dee72b.0",
+  "tries": 1,
+  "own": -0.4,
+  "seconds": 1.78,
+  "hz": 180
+ },
+ "gulshan-banani-gb-boot-serve1": {
+  "text": "চিপস চাট, এক্সট্রা চানাচুর। এনজয়!",
+  "take": "fe58fec4ee.0",
+  "tries": 1,
+  "own": -0.3,
+  "seconds": 2.53,
+  "hz": 186
+ },
+ "gulshan-banani-gb-boot-wait1": {
+  "text": "গাড়িটা আব্বুর, রান্নাটা আমার।",
+  "take": "eea1c70595.0",
+  "tries": 1,
+  "own": -0.33,
+  "seconds": 1.85,
+  "hz": 132
+ },
+ "gulshan-banani-gb-bottles-1": {
+  "text": "এ মাসে তিনটা পানির বোতল হারাল।",
+  "take": "12e96c835b.0",
+  "tries": 1,
+  "own": -0.12,
+  "seconds": 2.71,
+  "hz": 96
+ },
+ "gulshan-banani-gb-bottles-2": {
+  "text": "হারায় না চাচা, অদলবদল হয়। আমাদের বাসায় এখন পাঁচটা।",
+  "take": "caf0807bb7.1",
+  "tries": 2,
+  "own": -0.2,
+  "seconds": 4.77,
+  "hz": 235
+ },
+ "gulshan-banani-gb-bottles-3": {
+  "text": "আপনাদের পাঁচটা?",
+  "take": "8e8e13303f.0",
+  "tries": 1,
+  "own": -0.37,
+  "seconds": 1.79,
+  "hz": 120
+ },
+ "gulshan-banani-gb-bottles-4": {
+  "text": "একটাও আমাদের না।",
+  "take": "b44ce7c65a.0",
+  "tries": 1,
+  "own": -0.48,
+  "seconds": 1.69,
+  "hz": 242
+ },
+ "gulshan-banani-gb-boxes-1": {
+  "text": "ছয় তলার স্যার কালকের বাটি ফেরত দেননি।",
+  "take": "d82a356c80.0",
+  "tries": 1,
+  "own": -0.23,
+  "seconds": 3.03,
+  "hz": 155
+ },
+ "gulshan-banani-gb-boxes-2": {
+  "text": "উনি বলেছেন, রান্না খুব ভালো হয়েছে।",
+  "take": "9a5caca001.0",
+  "tries": 1,
+  "own": -0.07,
+  "seconds": 2.75,
+  "hz": 136
+ },
+ "gulshan-banani-gb-boxes-3": {
+  "text": "প্রশংসায় করে তো আর কাল ভাত আনা যাবে না।",
+  "take": "08d746bc9a.1",
+  "tries": 2,
+  "own": -0.13,
+  "seconds": 3.33,
+  "hz": 153
+ },
+ "gulshan-banani-gb-cafe-ask1": {
+  "text": "হ্যালো! কফি, না ঠান্ডা কিছু?",
+  "take": "4195ca14c1.0",
+  "tries": 3,
+  "own": -0.3,
+  "seconds": 1.87,
+  "hz": 242
+ },
+ "gulshan-banani-gb-cafe-poor1": {
+  "text": "সমস্যা নেই, পানিটা ফ্রি।",
+  "take": "3112c97797.0",
+  "tries": 1,
+  "own": -0.4,
+  "seconds": 1.83,
+  "hz": 202
+ },
+ "gulshan-banani-gb-cafe-serve1": {
+  "text": "এই যে, সাবধানে, কাপটা গরম।",
+  "take": "388aa9001a.0",
+  "tries": 1,
+  "own": -0.34,
+  "seconds": 1.95,
+  "hz": 220
+ },
+ "gulshan-banani-gb-cafe-wait1": {
+  "text": "বসেন, নাম ধরে ডাকব। বানান ভুল হলে মাফ করবেন।",
+  "take": "00258e694f.2",
+  "tries": 3,
+  "own": -0.24,
+  "seconds": 3.18,
+  "hz": 202
+ },
+ "gulshan-banani-gb-card-1": {
+  "text": "আমার কার্ড আবার কাজ করছে না।",
+  "take": "8ec4638d08.0",
+  "tries": 1,
+  "own": -0.13,
+  "seconds": 1.88,
+  "hz": 159
+ },
+ "gulshan-banani-gb-card-2": {
+  "text": "ওটা তো তোমার বাসের কার্ড।",
+  "take": "917b8e5d15.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 1.81,
+  "hz": 249
+ },
+ "gulshan-banani-gb-card-3": {
+  "text": "তাই তো বলি, বাসে কেন অফিসের দরজা খোলে না।",
+  "take": "efc139a2b2.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 2.66,
+  "hz": 164
+ },
+ "gulshan-banani-gb-crisps-1": {
+  "text": "আম্মুকে বলিস না, আমি চিপস খেয়েছি।",
+  "take": "61b1f68552.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 2.22,
+  "hz": 304
+ },
+ "gulshan-banani-gb-crisps-2": {
+  "text": "তোর মুখে এখনো লেগে আছে।",
+  "take": "87beea17eb.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 2,
+  "hz": 296
+ },
+ "gulshan-banani-gb-dark1": {
+  "text": "কারেন্ট গেছে। স্টলের বাতি কিন্তু যায় নাই।",
+  "take": "5cc98db8d5.0",
+  "tries": 1,
+  "own": -0.11,
+  "seconds": 2.96,
+  "hz": 128
+ },
+ "gulshan-banani-gb-desk1": {
+  "text": "ভিজিটর হলে খাতায় নামটা লিখে যান।",
+  "take": "07dbd957b8.0",
+  "tries": 1,
+  "own": -0.1,
+  "seconds": 2.36,
+  "hz": 233
+ },
+ "gulshan-banani-gb-desk2": {
+  "text": "কার্ড না থাকলে ফোন নম্বর হলেও চলবে।",
+  "take": "3496ee665f.0",
+  "tries": 1,
+  "own": -0.12,
+  "seconds": 2.84,
+  "hz": 279
+ },
+ "gulshan-banani-gb-diet-1": {
+  "text": "কাল থেকে ডায়েট।",
+  "take": "787f328500.0",
+  "tries": 1,
+  "own": -0.36,
+  "seconds": 1.71,
+  "hz": 105
+ },
+ "gulshan-banani-gb-diet-2": {
+  "text": "গত রবিবারও কাল ছিল।",
+  "take": "30514fe1ca.0",
+  "tries": 3,
+  "own": -0.32,
+  "seconds": 1.8,
+  "hz": 222
+ },
+ "gulshan-banani-gb-diet-3": {
+  "text": "তাই তো আজ শেষবারের মতো খাচ্ছি। আবার।",
+  "take": "de30036e01.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 3.14,
+  "hz": 126
+ },
+ "gulshan-banani-gb-exam-1": {
+  "text": "কাল বাংলা পরীক্ষা, আর ও বলছে বই নাকি স্কুলে।",
+  "take": "ad1066ba14.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 3.52,
+  "hz": 276
+ },
+ "gulshan-banani-gb-exam-2": {
+  "text": "কাল পরীক্ষা? আমারটা তো কিছুই বলেনি!",
+  "take": "a14edb9e0d.0",
+  "tries": 1,
+  "own": -0.32,
+  "seconds": 2.59,
+  "hz": 224
+ },
+ "gulshan-banani-gb-f1": {
+  "text": "সবাই বলেছে পাঁচ মিনিট। মানে আমি একাই এসেছি।",
+  "take": "9b769f2239.0",
+  "tries": 1,
+  "own": -0.09,
+  "seconds": 2.88,
+  "hz": 264
+ },
+ "gulshan-banani-gb-f2": {
+  "text": "তুই বলছিস রাস্তায়, তাহলে শাওয়ারের শব্দ কেন?",
+  "take": "f1a24506ac.0",
+  "tries": 1,
+  "own": -0.12,
+  "seconds": 3.15,
+  "hz": 273
+ },
+ "gulshan-banani-gb-f3": {
+  "text": "আমি তো ওপাশে দাঁড়িয়ে ছিলাম! তোকে খুঁজছি বিশ মিনিট।",
+  "take": "bdc18ad2f6.0",
+  "tries": 1,
+  "own": -0.37,
+  "seconds": 3.14,
+  "hz": 161
+ },
+ "gulshan-banani-gb-f4": {
+  "text": "সরি সরি, রিকশা পাচ্ছিলাম না।",
+  "take": "c0a65ef9a4.1",
+  "tries": 2,
+  "own": -0.29,
+  "seconds": 2.43,
+  "hz": 203
+ },
+ "gulshan-banani-gb-f5": {
+  "text": "আমি আগেই এসেছিলাম। চা খেতে গিয়েছিলাম।",
+  "take": "7528f2c2ef.1",
+  "tries": 2,
+  "own": -0.13,
+  "seconds": 3.34,
+  "hz": 151
+ },
+ "gulshan-banani-gb-f6": {
+  "text": "ঝগড়া ভেতরে গিয়ে করি, এসির নিচে।",
+  "take": "26f37c306b.1",
+  "tries": 2,
+  "own": -0.27,
+  "seconds": 2.29,
+  "hz": 171
+ },
+ "gulshan-banani-gb-f7": {
+  "text": "যেখানে আগে টেবিল পাব, সেখানেই।",
+  "take": "96ef4ef26d.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 2.41,
+  "hz": 203
+ },
+ "gulshan-banani-gb-f8": {
+  "text": "কোথায় তোরা? আমি তো ক্যাফের সামনেই!",
+  "take": "179a2cd88a.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 1.91,
+  "hz": 180
+ },
+ "gulshan-banani-gb-f9": {
+  "text": "আরে, ওই যে! থ্যাংক ইউ, ভাই। এরা পনেরো মিটার দূরে লুকিয়ে ছিল।",
+  "take": "348015b313.0",
+  "tries": 1,
+  "own": -0.33,
+  "seconds": 3.95,
+  "hz": 179
+ },
+ "gulshan-banani-gb-fuchka-ask1": {
+  "text": "ঝাল কেমন দেব?",
+  "take": "5051c56286.0",
+  "tries": 1,
+  "own": -0.23,
+  "seconds": 1.42,
+  "hz": 169
+ },
+ "gulshan-banani-gb-fuchka-poor1": {
+  "text": "টাকা মিলছে না, ভাই।",
+  "take": "fc67929132.1",
+  "tries": 2,
+  "own": -0.19,
+  "seconds": 1.67,
+  "hz": 153
+ },
+ "gulshan-banani-gb-fuchka-serve1": {
+  "text": "নেন, টক আরেকটু নিয়েন।",
+  "take": "5f37a0bbe7.0",
+  "tries": 1,
+  "own": -0.35,
+  "seconds": 1.7,
+  "hz": 126
+ },
+ "gulshan-banani-gb-fuchka-wait1": {
+  "text": "আপনার আগে দুইজন, তারপর আপনি।",
+  "take": "5c5551ec34.0",
+  "tries": 1,
+  "own": -0.13,
+  "seconds": 2.24,
+  "hz": 133
+ },
+ "gulshan-banani-gb-grill-ask1": {
+  "text": "কী দেব? সব কয়লার আঁচে।",
+  "take": "2588329add.1",
+  "tries": 2,
+  "own": -0.47,
+  "seconds": 1.92,
+  "hz": 125
+ },
+ "gulshan-banani-gb-grill-poor1": {
+  "text": "টাকা কম আছে, ভাই। কাবাব কাল পর্যন্ত থাকবে।",
+  "take": "dbe7906a26.1",
+  "tries": 2,
+  "own": -0.22,
+  "seconds": 3.74,
+  "hz": 155
+ },
+ "gulshan-banani-gb-grill-serve1": {
+  "text": "ধরেন, গরম আছে। লুচি এখনই ভাজা।",
+  "take": "46801e3144.3",
+  "tries": 4,
+  "own": -0.2,
+  "seconds": 2.92,
+  "hz": 133
+ },
+ "gulshan-banani-gb-grill-wait1": {
+  "text": "একটু দাঁড়ান, কাঁচা তো আর দেওয়া যায় না।",
+  "take": "ab4e762c82.0",
+  "tries": 1,
+  "own": -0.46,
+  "seconds": 2.8,
+  "hz": 131
+ },
+ "gulshan-banani-gb-horn-1": {
+  "text": "ভাই, হর্ন দিলে ক্লাস তাড়াতাড়ি শেষ হয় না।",
+  "take": "9cc20f5ef2.0",
+  "tries": 1,
+  "own": -0.27,
+  "seconds": 2.63,
+  "hz": 132
+ },
+ "gulshan-banani-gb-horn-2": {
+  "text": "ঠিক কথা। আমি চল্লিশ বছর পড়িয়েছি, হয় না।",
+  "take": "de93dad691.0",
+  "tries": 1,
+  "own": -0.26,
+  "seconds": 3.71,
+  "hz": 106
+ },
+ "gulshan-banani-gb-lift-1": {
+  "text": "লিফটের লাইন কোথায় শেষ?",
+  "take": "26a82635b5.0",
+  "tries": 1,
+  "own": -0.3,
+  "seconds": 1.96,
+  "hz": 267
+ },
+ "gulshan-banani-gb-lift-2": {
+  "text": "যেখানে গত সপ্তাহের জিমের প্রতিজ্ঞা শেষ। সিঁড়ির সামনে।",
+  "take": "15503f67e9.0",
+  "tries": 1,
+  "own": -0.34,
+  "seconds": 4.54,
+  "hz": 127
+ },
+ "gulshan-banani-gb-look1": {
+  "text": "একে একে, কেউ দৌড়াবে না!",
+  "take": "2d774b8182.0",
+  "tries": 5,
+  "own": -0.49,
+  "seconds": 1.37,
+  "hz": 202,
+  "doubt": [
+   "words"
+  ]
+ },
+ "gulshan-banani-gb-look2": {
+  "text": "দাঁড়াও দাঁড়াও। এবার আসো।",
+  "take": "429f858977.3",
+  "tries": 4,
+  "own": -0.53,
+  "seconds": 1.69,
+  "hz": 140
+ },
+ "gulshan-banani-gb-look3": {
+  "text": "ব্যাগটা ঠিক করে নাও, বাবা।",
+  "take": "ac85f11b83.0",
+  "tries": 1,
+  "own": -0.12,
+  "seconds": 1.46,
+  "hz": 136
+ },
+ "gulshan-banani-gb-lost1": {
+  "text": "ভাই, একটু দেখবেন? কাস্টমার ফ্ল্যাট নম্বর দেয়নি, ফোনও ধরে না।",
+  "take": "605ed99573.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 4.46,
+  "hz": 161
+ },
+ "gulshan-banani-gb-lost2-2a": {
+  "text": "নাম লেখা নাসরিন আক্তার। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।",
+  "take": "083d4adfa0.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 5.65,
+  "hz": 145
+ },
+ "gulshan-banani-gb-lost2-2b": {
+  "text": "নাম লেখা তানভীর হাসান। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।",
+  "take": "b2db0a862e.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 5.3,
+  "hz": 158
+ },
+ "gulshan-banani-gb-lost2-3a": {
+  "text": "নাম লেখা তানভীর আহসান। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।",
+  "take": "36d6a9844c.2",
+  "tries": 3,
+  "own": -0.12,
+  "seconds": 5.48,
+  "hz": 158
+ },
+ "gulshan-banani-gb-lost2-3b": {
+  "text": "নাম লেখা রুবিনা ইয়াসমিন। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।",
+  "take": "c8818b0794.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 5.45,
+  "hz": 140
+ },
+ "gulshan-banani-gb-lost2-4a": {
+  "text": "নাম লেখা মিসেস রোজারিও। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।",
+  "take": "fa93bd7022.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 5.62,
+  "hz": 153
+ },
+ "gulshan-banani-gb-lost2-4b": {
+  "text": "নাম লেখা ফারিয়া ও সিয়াম। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।",
+  "take": "5d929d9c8a.0",
+  "tries": 1,
+  "own": -0.12,
+  "seconds": 5.73,
+  "hz": 142
+ },
+ "gulshan-banani-gb-lost2-5a": {
+  "text": "নাম লেখা শান্তা চাকমা। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।",
+  "take": "af7517932a.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 5.29,
+  "hz": 162
+ },
+ "gulshan-banani-gb-lost2-5b": {
+  "text": "নাম লেখা রুবিনা পারভীন। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।",
+  "take": "95e4d7fe26.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 5.31,
+  "hz": 146
+ },
+ "gulshan-banani-gb-lost3": {
+  "text": "ধরেছেন! আল্লাহ আপনার ভালো করুক।",
+  "take": "fc0e5956d7.0",
+  "tries": 1,
+  "own": -0.21,
+  "seconds": 2.34,
+  "hz": 134
+ },
+ "gulshan-banani-gb-lost4": {
+  "text": "উনি বললেন, তিনি কিছু অর্ডার করেননি। তবে খেতে রাজি।",
+  "take": "e594a80a30.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 3.43,
+  "hz": 153
+ },
+ "gulshan-banani-gb-lost5": {
+  "text": "আজকের প্রথম পাঁচ তারা আপনার।",
+  "take": "32d1907bcc.0",
+  "tries": 1,
+  "own": -0.1,
+  "seconds": 2.09,
+  "hz": 140
+ },
+ "gulshan-banani-gb-ma1": {
+  "text": "এই যে, এদিকে! এদিকে!",
+  "take": "2d124014f7.0",
+  "tries": 3,
+  "own": -0.26,
+  "seconds": 1.35,
+  "hz": 300
+ },
+ "gulshan-banani-gb-ma2": {
+  "text": "আজ টিফিন শেষ করেছ?",
+  "take": "66f9c5590b.2",
+  "tries": 3,
+  "own": -0.28,
+  "seconds": 1.77,
+  "hz": 249
+ },
+ "gulshan-banani-gb-ma3": {
+  "text": "জুতার ফিতা কই গেল?",
+  "take": "3a4bb3c141.0",
+  "tries": 1,
+  "own": -0.39,
+  "seconds": 1.74,
+  "hz": 245
+ },
+ "gulshan-banani-gb-mosque-1": {
+  "text": "ঠিকানায় লেখা মসজিদের পাশের বিল্ডিং।",
+  "take": "211e16eee4.1",
+  "tries": 2,
+  "own": -0.16,
+  "seconds": 2.42,
+  "hz": 154
+ },
+ "gulshan-banani-gb-mosque-2": {
+  "text": "ফোন দাও।",
+  "take": "214e917303.1",
+  "tries": 3,
+  "own": -0.6,
+  "seconds": 1.4,
+  "hz": 203
+ },
+ "gulshan-banani-gb-mosque-3": {
+  "text": "দিয়েছি। বলে, আমি বারান্দা থেকে হাত নাড়ছি।",
+  "take": "ac017b9f35.0",
+  "tries": 1,
+  "own": -0.19,
+  "seconds": 2.77,
+  "hz": 141
+ },
+ "gulshan-banani-gb-mosque-4": {
+  "text": "কোন বারান্দা?",
+  "take": "8f5609eea0.0",
+  "tries": 1,
+  "own": -0.27,
+  "seconds": 0.67,
+  "hz": 170
+ },
+ "gulshan-banani-gb-mosque-5": {
+  "text": "সেটাই তো ঠিকানা না!",
+  "take": "e58db3ba99.0",
+  "tries": 1,
+  "own": -0.42,
+  "seconds": 1.67,
+  "hz": 178
+ },
+ "gulshan-banani-gb-nine-1": {
+  "text": "মহাখালী থেকে এইটুকু আসতে এক ঘণ্টা।",
+  "take": "7250f15f90.1",
+  "tries": 3,
+  "own": -0.23,
+  "seconds": 2.62,
+  "hz": 171
+ },
+ "gulshan-banani-gb-nine-2": {
+  "text": "হেঁটে এলে চল্লিশ মিনিট।",
+  "take": "38e4d8032b.0",
+  "tries": 1,
+  "own": -0.3,
+  "seconds": 1.84,
+  "hz": 270
+ },
+ "gulshan-banani-gb-nine-3": {
+  "text": "হেঁটে এসে দেরি করলে তখন জ্যামের দোষ দেব কীভাবে?",
+  "take": "40da32fc3a.0",
+  "tries": 1,
+  "own": -0.21,
+  "seconds": 3.02,
+  "hz": 173
+ },
+ "gulshan-banani-gb-num1": {
+  "text": "সাতচল্লিশ নম্বর! সাতচল্লিশ!",
+  "take": "1b4e86cd12.0",
+  "tries": 1,
+  "own": -0.43,
+  "seconds": 1.96,
+  "hz": 231
+ },
+ "gulshan-banani-gb-num2": {
+  "text": "রাইডার ভাইয়েরা একটু দাঁড়ান, দুই মিনিট।",
+  "take": "0a78789e82.5",
+  "tries": 6,
+  "own": -0.44,
+  "seconds": 2.53,
+  "hz": 154
+ },
+ "gulshan-banani-gb-num3": {
+  "text": "বক্স রেডি, গরম গরম!",
+  "take": "ebdc3f3dee.0",
+  "tries": 1,
+  "own": -0.21,
+  "seconds": 1.5,
+  "hz": 226
+ },
+ "gulshan-banani-gb-onenight-1": {
+  "text": "রাত একটায় কাবাব খেলে ঘুম আসে?",
+  "take": "a68e5edefc.0",
+  "tries": 1,
+  "own": -0.21,
+  "seconds": 1.98,
+  "hz": 149
+ },
+ "gulshan-banani-gb-onenight-2": {
+  "text": "না খেলে আসে না।",
+  "take": "d28094cdef.0",
+  "tries": 1,
+  "own": -0.47,
+  "seconds": 1.44,
+  "hz": 229
+ },
+ "gulshan-banani-gb-onenight-3": {
+  "text": "বাসায় কী বলবি?",
+  "take": "647a177115.0",
+  "tries": 1,
+  "own": -0.37,
+  "seconds": 1.66,
+  "hz": 175
+ },
+ "gulshan-banani-gb-onenight-4": {
+  "text": "বলব, তুই খেয়েছিস, আমি শুধু সঙ্গে ছিলাম।",
+  "take": "94b5a19218.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 2.58,
+  "hz": 287
+ },
+ "gulshan-banani-gb-pot-ask1": {
+  "text": "হালিম না খিচুড়ি?",
+  "take": "c41f1596a1.0",
+  "tries": 3,
+  "own": -0.37,
+  "seconds": 1.74,
+  "hz": 153
+ },
+ "gulshan-banani-gb-pot-poor1": {
+  "text": "পরে আসেন বাবা, হাঁড়ি তো যাচ্ছে না।",
+  "take": "4f9d965796.0",
+  "tries": 1,
+  "own": -0.3,
+  "seconds": 2.62,
+  "hz": 110
+ },
+ "gulshan-banani-gb-pot-serve1": {
+  "text": "লেবুটা চিপে নেন। তারপর কথা।",
+  "take": "660f3b839f.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 2.48,
+  "hz": 106
+ },
+ "gulshan-banani-gb-pot-wait1": {
+  "text": "নিচ থেকে নেড়ে দিই, আসল জিনিস নিচে।",
+  "take": "810afa3946.0",
+  "tries": 1,
+  "own": -0.26,
+  "seconds": 3.09,
+  "hz": 121
+ },
+ "gulshan-banani-gb-rice-ask1": {
+  "text": "ভাত, তিন ভর্তা, ডাল। আর কিছু?",
+  "take": "ddcdb69168.0",
+  "tries": 1,
+  "own": -0.34,
+  "seconds": 2.43,
+  "hz": 140
+ },
+ "gulshan-banani-gb-rice-poor1": {
+  "text": "টাকা কম পড়ছে, ভাই।",
+  "take": "1226d6050e.0",
+  "tries": 1,
+  "own": -0.41,
+  "seconds": 1.86,
+  "hz": 138
+ },
+ "gulshan-banani-gb-rice-serve1": {
+  "text": "কাঁচামরিচ নিজে নেন। ডাল আরও আছে।",
+  "take": "c0523db860.0",
+  "tries": 1,
+  "own": -0.43,
+  "seconds": 2.73,
+  "hz": 108
+ },
+ "gulshan-banani-gb-rice-wait1": {
+  "text": "লাইনে থাকেন, দুই মিনিট।",
+  "take": "ea5b65dd8a.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 1.98,
+  "hz": 117
+ },
+ "gulshan-banani-gb-rose1": {
+  "text": "গোলাপ নেন, আপা। বিশ টাকা।",
+  "take": "cdecfdc629.0",
+  "tries": 1,
+  "own": -0.39,
+  "seconds": 1.92,
+  "hz": 238
+ },
+ "gulshan-banani-gb-rose2": {
+  "text": "বেলির মালা আছে, একদম টাটকা।",
+  "take": "51f46ba0d8.0",
+  "tries": 1,
+  "own": -0.1,
+  "seconds": 2.3,
+  "hz": 261
+ },
+ "gulshan-banani-gb-smoke-1": {
+  "text": "মামা, ধোঁয়া সব আমার দিকে কেন?",
+  "take": "356cf89cd5.1",
+  "tries": 3,
+  "own": -0.32,
+  "seconds": 2.07,
+  "hz": 171
+ },
+ "gulshan-banani-gb-smoke-2": {
+  "text": "ধোঁয়া চেনে, কার খিদে বেশি।",
+  "take": "89f172cc0f.0",
+  "tries": 1,
+  "own": -0.36,
+  "seconds": 1.59,
+  "hz": 142
+ },
+ "gulshan-banani-gb-smoke-3": {
+  "text": "তাহলে মাংসটাও আমার দিকেই দেন।",
+  "take": "b9cdb1f99b.0",
+  "tries": 1,
+  "own": -0.12,
+  "seconds": 1.83,
+  "hz": 155
+ },
+ "gulshan-banani-gb-steps-1": {
+  "text": "আজ দশ হাজার কদম হবেই।",
+  "take": "97144bf59b.0",
+  "tries": 1,
+  "own": -0.41,
+  "seconds": 2.16,
+  "hz": 250
+ },
+ "gulshan-banani-gb-steps-2": {
+  "text": "কাল তুমি ফোনটা মেয়ের হাতে দিয়ে দৌড়াতে পাঠিয়েছিলে।",
+  "take": "2f6c0d2da7.0",
+  "tries": 1,
+  "own": -0.26,
+  "seconds": 3.56,
+  "hz": 186
+ },
+ "gulshan-banani-gb-steps-3": {
+  "text": "পরিবার মানেই তো দলগত কাজ।",
+  "take": "03ee162b68.0",
+  "tries": 1,
+  "own": -0.09,
+  "seconds": 2.32,
+  "hz": 242
+ },
+ "gulshan-banani-gb-study-1": {
+  "text": "তোমার না কাল পরীক্ষা?",
+  "take": "1ab44b02bb.1",
+  "tries": 3,
+  "own": -0.35,
+  "seconds": 1.98,
+  "hz": 190
+ },
+ "gulshan-banani-gb-study-2": {
+  "text": "আর দুইটা অর্ডার, তারপর হলে ফিরে পড়ব।",
+  "take": "07b73c318e.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 2.84,
+  "hz": 148
+ },
+ "gulshan-banani-gb-study-3": {
+  "text": "আগে খেয়ে নিও। অন্যের খাবার টেনে নিজের পেট ভরে না।",
+  "take": "26fa65ad6c.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 3.07,
+  "hz": 161
+ },
+ "gulshan-banani-gb-sweet-ask1": {
+  "text": "মটকা চা না কুলফি?",
+  "take": "2ccb949f19.3",
+  "tries": 5,
+  "own": -0.38,
+  "seconds": 1.33,
+  "hz": 146,
+  "doubt": [
+   "weak না"
+  ]
+ },
+ "gulshan-banani-gb-sweet-poor1": {
+  "text": "ভাংতি না থাকলে কাল দিয়েন। এত রাতে আর হিসাব না।",
+  "take": "13a8a722ce.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 3.2,
+  "hz": 133
+ },
+ "gulshan-banani-gb-sweet-serve1": {
+  "text": "শেষ করে কাপটা ফেলবেন না, বাসায় নিয়ে যান।",
+  "take": "b49f8c86b6.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 2.79,
+  "hz": 117
+ },
+ "gulshan-banani-gb-sweet-wait1": {
+  "text": "মাটির কাপ একটু গরম করে নিই।",
+  "take": "e8e74a3548.1",
+  "tries": 4,
+  "own": -0.25,
+  "seconds": 1.76,
+  "hz": 123
+ },
+ "gulshan-banani-gb-tea-ask1": {
+  "text": "রং চা না দুধ চা?",
+  "take": "bc21934010.1",
+  "tries": 5,
+  "own": -0.64,
+  "seconds": 1.47,
+  "hz": 163,
+  "doubt": [
+   "words",
+   "weak চা"
+  ]
+ },
+ "gulshan-banani-gb-tea-poor1": {
+  "text": "পরে দিয়েন।",
+  "take": "04eccc1589.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 1.51,
+  "hz": 156
+ },
+ "gulshan-banani-gb-tea-serve1": {
+  "text": "বসে খান, লেক তো পালাবে না।",
+  "take": "0f4d3634e1.0",
+  "tries": 1,
+  "own": -0.19,
+  "seconds": 1.84,
+  "hz": 139
+ },
+ "gulshan-banani-gb-tea-wait1": {
+  "text": "ফ্লাস্কের চা, সকাল থেকে গরম।",
+  "take": "38dda29c4f.0",
+  "tries": 1,
+  "own": -0.09,
+  "seconds": 2.39,
+  "hz": 167
+ },
+ "gulshan-banani-gb-ten-1": {
+  "text": "ভাই, দশটার পর এখানে বসা যায় না। সোসাইটির নিয়ম।",
+  "take": "f2e59a81dc.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 3.82,
+  "hz": 132
+ },
+ "gulshan-banani-gb-ten-2": {
+  "text": "দাঁড়িয়ে লেক দেখা যায়?",
+  "take": "7dce65ee79.5",
+  "tries": 6,
+  "own": -0.33,
+  "seconds": 1.24,
+  "hz": 136
+ },
+ "gulshan-banani-gb-ten-3": {
+  "text": "দেখেন, দেখেন। শুধু আমাকে দেখিয়ে দেখেন না।",
+  "take": "1a0aef248d.0",
+  "tries": 1,
+  "own": -0.1,
+  "seconds": 2.82,
+  "hz": 122
+ },
+ "gulshan-banani-gb-ter1": {
+  "text": "ওপরে বসেন, হাওয়া আছে।",
+  "take": "edd6c41476.0",
+  "tries": 1,
+  "own": -0.45,
+  "seconds": 1.41,
+  "hz": 180
+ },
+ "gulshan-banani-gb-ter2": {
+  "text": "অর্ডার নিচে, দেখা ওপরে।",
+  "take": "99e372c762.0",
+  "tries": 1,
+  "own": -0.36,
+  "seconds": 1.53,
+  "hz": 170
+ },
+ "gulshan-banani-gb-tiny-1": {
+  "text": "পাঁচটা পঞ্চান্নতে মেইল এসেছে, ছোট্ট একটা কাজ।",
+  "take": "f24d77ec35.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 3.08,
+  "hz": 246
+ },
+ "gulshan-banani-gb-tiny-2": {
+  "text": "ছোট্ট কাজগুলোই রাত নয়টা পর্যন্ত চলে।",
+  "take": "4220c19683.0",
+  "tries": 1,
+  "own": -0.13,
+  "seconds": 2.64,
+  "hz": 135
+ },
+ "gulshan-banani-gb-tiny-3": {
+  "text": "কাল সকালে দেখব। আমার ফোনে তো চার্জ নেই, তাই না?",
+  "take": "2516297d1b.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 3.02,
+  "hz": 203
+ },
+ "gulshan-banani-gb-tiny-4": {
+  "text": "একদম নেই। আমিও ফোন দিয়ে পাইনি।",
+  "take": "2bee81e81d.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 2.54,
+  "hz": 130
+ },
+ "gulshan-banani-gb-twomin-1": {
+  "text": "অ্যাপে দেখাচ্ছে, গাড়ি দুই মিনিট দূরে।",
+  "take": "cdadbd1303.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 2.06,
+  "hz": 167
+ },
+ "gulshan-banani-gb-twomin-2": {
+  "text": "দশ মিনিট আগেও তো দুই মিনিটই ছিল।",
+  "take": "88a318b8ec.0",
+  "tries": 1,
+  "own": -0.27,
+  "seconds": 2.76,
+  "hz": 267
+ },
+ "gulshan-banani-gb-twomin-3": {
+  "text": "দূরত্ব ঠিকই আছে। সময়টাই নড়ে না।",
+  "take": "96bc7247db.0",
+  "tries": 1,
+  "own": -0.37,
+  "seconds": 2.28,
+  "hz": 162
+ },
+ "gulshan-banani-gb-waiting-1": {
+  "text": "কত নম্বর চলে?",
+  "take": "09e3db0f0d.0",
+  "tries": 1,
+  "own": -0.47,
+  "seconds": 1.42,
+  "hz": 167
+ },
+ "gulshan-banani-gb-waiting-2": {
+  "text": "সাতচল্লিশ। আমারটা একান্ন। বিশ মিনিট ধরে সাতচল্লিশ।",
+  "take": "fbd2bdae38.0",
+  "tries": 1,
+  "own": -0.34,
+  "seconds": 3.91,
+  "hz": 155
+ },
+ "gulshan-banani-gb-waiting-3": {
+  "text": "আর কাস্টমার রেটিং দেবে আমাদের।",
+  "take": "3685af8f9b.0",
+  "tries": 1,
+  "own": -0.05,
+  "seconds": 1.88,
+  "hz": 154
+ },
+ "gulshan-banani-gb-walk-1": {
+  "text": "বাসায় কী বলে এসেছ?",
+  "take": "d3dab64926.0",
+  "tries": 1,
+  "own": -0.36,
+  "seconds": 1.26,
+  "hz": 163
+ },
+ "gulshan-banani-gb-walk-2": {
+  "text": "বলেছি, হাঁটতে যাচ্ছি।",
+  "take": "acbad9dfb9.0",
+  "tries": 1,
+  "own": -0.35,
+  "seconds": 1.88,
+  "hz": 183
+ },
+ "gulshan-banani-gb-walk-3": {
+  "text": "আমরা তো বসে আছি।",
+  "take": "068cd6f8ee.0",
+  "tries": 1,
+  "own": -0.13,
+  "seconds": 1.18,
+  "hz": 140
+ },
+ "gulshan-banani-gb-walk-4": {
+  "text": "হেঁটেই তো এসেছি।",
+  "take": "aa07ad6e3e.0",
+  "tries": 1,
+  "own": -0.39,
+  "seconds": 1.6,
+  "hz": 226
+ },
+ "gulshan-banani-gb-wet1": {
+  "text": "বৃষ্টি থামলে আবার আগুন ধরাব। আজ আর আশা কম।",
+  "take": "554a6e9e83.0",
+  "tries": 1,
+  "own": -0.08,
+  "seconds": 3.68,
+  "hz": 126
+ },
+ "gulshan-banani-gb-wet2": {
+  "text": "ফুচকা আর বৃষ্টি, দুইজনে দুইজনকে সহ্য করে না।",
+  "take": "f47d69d02f.4",
+  "tries": 5,
+  "own": -0.24,
+  "seconds": 3.23,
+  "hz": 147
+ },
+ "gulshan-banani-gb-wider-1": {
+  "text": "এই লেক আগে আরও চওড়া ছিল।",
+  "take": "86da4c4801.0",
+  "tries": 1,
+  "own": -0.35,
+  "seconds": 2.65,
+  "hz": 101
+ },
+ "gulshan-banani-gb-wider-2": {
+  "text": "আমরাও তো আগে আরও চিকন ছিলাম।",
+  "take": "05391bbf51.0",
+  "tries": 1,
+  "own": -0.12,
+  "seconds": 3.01,
+  "hz": 168
+ },
+ "gulshan-banani-gb-wider-3": {
+  "text": "দুইটার জন্যই লোকে দায়ী।",
+  "take": "31a137716b.2",
+  "tries": 5,
+  "own": -0.33,
+  "seconds": 2.13,
+  "hz": 111,
+  "doubt": [
+   "weak দায়ী"
+  ]
+ },
+ "gulshan-banani-gb-win-ask1": {
+  "text": "হ্যালো, কী নেবেন?",
+  "take": "51499a5808.0",
+  "tries": 3,
+  "own": -0.28,
+  "seconds": 1.46,
+  "hz": 216
+ },
+ "gulshan-banani-gb-win-poor1": {
+  "text": "একটু কম পড়ছে, পরে আসেন।",
+  "take": "c9427ffb81.0",
+  "tries": 3,
+  "own": -0.27,
+  "seconds": 1.72,
+  "hz": 155
+ },
+ "gulshan-banani-gb-win-serve1": {
+  "text": "আপনার বক্স। সস ভেতরে।",
+  "take": "6160f16383.0",
+  "tries": 1,
+  "own": -0.49,
+  "seconds": 1.75,
+  "hz": 143
+ },
+ "gulshan-banani-gb-win-wait1": {
+  "text": "আপনার নম্বর ডাকব, পাশে দাঁড়ান।",
+  "take": "39aaf5029c.0",
+  "tries": 3,
+  "own": -0.54,
+  "seconds": 2.06,
+  "hz": 153,
+  "doubt": [
+   "words"
+  ]
  },
  "library-hours-01-nabila": {
   "text": "পেছনের সারি থেকে শুনতে পাচ্ছেন? একটু হাত তুলুন।",
@@ -3645,7 +7946,7 @@
   "take": "a656657abd.0",
   "tries": 1,
   "own": -0.24,
-  "seconds": 5.0,
+  "seconds": 5,
   "hz": 139
  },
  "library-hours-12-arif": {
@@ -3937,7 +8238,7 @@
   "take": "008559494e.0",
   "tries": 1,
   "own": -0.07,
-  "seconds": 3.0,
+  "seconds": 3,
   "hz": 217
  },
  "march-buses-say-10": {
@@ -4637,6 +8938,1060 @@
   "seconds": 1.42,
   "hz": 192
  },
+ "old-lanes-lane-almirah-1": {
+  "text": "চাচা, এই চিপা গলি দিয়া মানুষ আলমারি ঢুকায় কেমনে?",
+  "take": "1305d1f457.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 3.02,
+  "hz": 154
+ },
+ "old-lanes-lane-almirah-2": {
+  "text": "ঢুকায় না। আগে কাঠ ঢোকে, তারপর মিস্ত্রি। আলমারি হয় ভিতরে।",
+  "take": "efeed9110a.0",
+  "tries": 1,
+  "own": -0.27,
+  "seconds": 5.5,
+  "hz": 164
+ },
+ "old-lanes-lane-almirah-3": {
+  "text": "আর বাইর করে কেমনে?",
+  "take": "e85bbaeb66.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 1.66,
+  "hz": 197
+ },
+ "old-lanes-lane-almirah-4": {
+  "text": "বাইর করব কেন? এইখানে যা ঢোকে, থাকতেই ঢোকে।",
+  "take": "3cc78399d9.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 4.23,
+  "hz": 202
+ },
+ "old-lanes-lane-bakarkhani-1": {
+  "text": "বাকরখানি চায়ে ডুবাইলে কয় সেকেন্ড?",
+  "take": "589ef034e1.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 1.8,
+  "hz": 162
+ },
+ "old-lanes-lane-bakarkhani-2": {
+  "text": "তিন। চাইর হইলে গ্লাসের তলায় খুঁজবা।",
+  "take": "42b88a8486.0",
+  "tries": 1,
+  "own": -0.26,
+  "seconds": 3.45,
+  "hz": 169
+ },
+ "old-lanes-lane-bakarkhani-3": {
+  "text": "গুনতে গুনতে কথা শুরু হইয়া যায়, তখনই ডোবে।",
+  "take": "18265cdbb0.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 2.56,
+  "hz": 141
+ },
+ "old-lanes-lane-bakarkhani-4": {
+  "text": "তাইলে দোষ বাকরখানির না।",
+  "take": "81ecdd9f21.2",
+  "tries": 5,
+  "own": -0.23,
+  "seconds": 2.32,
+  "hz": 183,
+  "doubt": [
+   "weak বাকরখানির"
+  ]
+ },
+ "old-lanes-lane-bakery-1": {
+  "text": "এইমাত্র তন্দুর থেইকা নামছে। কান পাতেন, এখনো মচমচ করে।",
+  "take": "3d52ce2789.0",
+  "tries": 1,
+  "own": -0.13,
+  "seconds": 4.04,
+  "hz": 147
+ },
+ "old-lanes-lane-bangles-1": {
+  "text": "কাচের চুড়ি, ডজন চল্লিশ। ভাঙলে আপনার, বাজলেও আপনার।",
+  "take": "3834787d75.0",
+  "tries": 1,
+  "own": -0.23,
+  "seconds": 4.38,
+  "hz": 131
+ },
+ "old-lanes-lane-bench-1": {
+  "text": "এই বেঞ্চের বয়স কত হইল, হাশেম?",
+  "take": "d6b8b6ba5c.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 3.37,
+  "hz": 175
+ },
+ "old-lanes-lane-bench-2": {
+  "text": "পায়া বদলাইছি তিনবার, তক্তা দুইবার। বেঞ্চ একটাই।",
+  "take": "c5af28782b.0",
+  "tries": 1,
+  "own": -0.23,
+  "seconds": 3.59,
+  "hz": 136
+ },
+ "old-lanes-lane-bench-3": {
+  "text": "আমার হাঁটুর মতো।",
+  "take": "07b39ae93e.0",
+  "tries": 1,
+  "own": -0.51,
+  "seconds": 1.87,
+  "hz": 189
+ },
+ "old-lanes-lane-book-1": {
+  "text": "হাশেম চাচা, মোবাইলে টাকা দিলে হইব?",
+  "take": "9022fd3364.0",
+  "tries": 1,
+  "own": -0.29,
+  "seconds": 2.33,
+  "hz": 180
+ },
+ "old-lanes-lane-book-2": {
+  "text": "হইব। আগে গত মাসের বাকিটা দাও।",
+  "take": "57a85e208b.0",
+  "tries": 1,
+  "own": -0.25,
+  "seconds": 2.25,
+  "hz": 127
+ },
+ "old-lanes-lane-book-3": {
+  "text": "বাকির খাতা তো আপনে রাখেন না!",
+  "take": "0eb8758344.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 1.9,
+  "hz": 171
+ },
+ "old-lanes-lane-book-4": {
+  "text": "খাতা আমার মাথায়। চার্জও লাগে না।",
+  "take": "4affc09c43.0",
+  "tries": 1,
+  "own": -0.36,
+  "seconds": 1.82,
+  "hz": 137
+ },
+ "old-lanes-lane-boxes-1": {
+  "text": "ভিতরে যাই থাকুক, বাক্সটা সুন্দর হইতে হইব।",
+  "take": "306a90e745.0",
+  "tries": 3,
+  "own": -0.19,
+  "seconds": 3.76,
+  "hz": 128
+ },
+ "old-lanes-lane-brass-1": {
+  "text": "কাঁসার থালা একবার ফেইলা দেখেন, পুরা গলি জানব।",
+  "take": "4c447392f1.0",
+  "tries": 1,
+  "own": -0.21,
+  "seconds": 3.06,
+  "hz": 129
+ },
+ "old-lanes-lane-cart-1": {
+  "text": "গাড়ি আইতাছে, দেয়ালে চাপেন!",
+  "take": "e8294091b1.0",
+  "tries": 1,
+  "own": -0.28,
+  "seconds": 1.54,
+  "hz": 182
+ },
+ "old-lanes-lane-cart-2": {
+  "text": "ব্রেক নাই ভাই, আমিই ব্রেক।",
+  "take": "00c643e3aa.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 1.78,
+  "hz": 142
+ },
+ "old-lanes-lane-cartons-1": {
+  "text": "ডজন হিসাবে দেই। এক পিস চাইলে মন খারাপ করি।",
+  "take": "852014b1cc.0",
+  "tries": 1,
+  "own": -0.11,
+  "seconds": 3.61,
+  "hz": 142
+ },
+ "old-lanes-lane-close-1": {
+  "text": "আজকের মতো শেষ। তালাটা কই রাখলাম?",
+  "take": "0854627ba5.0",
+  "tries": 1,
+  "own": -0.28,
+  "seconds": 2.83,
+  "hz": 139
+ },
+ "old-lanes-lane-cloth-1": {
+  "text": "এই রঙটা রোদে নিয়া দেখেন। দোকানের লাইট সব সুন্দর দেখায়।",
+  "take": "9cfdc9b806.0",
+  "tries": 1,
+  "own": -0.11,
+  "seconds": 4.14,
+  "hz": 157
+ },
+ "old-lanes-lane-conch-1": {
+  "text": "শাঁখের করাত, আসতেও কাটে যেতেও কাটে। কথাটা আমাগো কাজ থেইকাই নেওয়া।",
+  "take": "6d4900e8aa.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 5.45,
+  "hz": 159
+ },
+ "old-lanes-lane-conch-2": {
+  "text": "একটা শঙ্খে কয়টা শাঁখা আছে, কাটার আগে কেউ কইতে পারে না।",
+  "take": "02c41b5d63.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 4.46,
+  "hz": 148
+ },
+ "old-lanes-lane-conch-3": {
+  "text": "ধুলাটা সাদা, তাই দাড়ি পাকছে কি না বোঝা যায় না।",
+  "take": "13cefc6b9e.1",
+  "tries": 2,
+  "own": -0.18,
+  "seconds": 3.46,
+  "hz": 136
+ },
+ "old-lanes-lane-dark-1": {
+  "text": "কারেন্ট গেলে গলিটা আগের মতো লাগে।",
+  "take": "5ab5dd947e.0",
+  "tries": 1,
+  "own": -0.08,
+  "seconds": 3.03,
+  "hz": 178
+ },
+ "old-lanes-lane-dark-2": {
+  "text": "আগে কেমন ছিল?",
+  "take": "c21911334c.0",
+  "tries": 1,
+  "own": -0.23,
+  "seconds": 1.41,
+  "hz": 174
+ },
+ "old-lanes-lane-dark-3": {
+  "text": "এই রকমই। শুধু মশা কম ছিল।",
+  "take": "4af884be10.0",
+  "tries": 1,
+  "own": -0.43,
+  "seconds": 2.95,
+  "hz": 176
+ },
+ "old-lanes-lane-die-1": {
+  "text": "ছাঁচে এক চাপ দিলে একশোটা দুল এক রকম। হাতেরটা একটাই হয়।",
+  "take": "ce299d8af1.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 3.93,
+  "hz": 138
+ },
+ "old-lanes-lane-early-1": {
+  "text": "আজকে চা পাতলা হইছে।",
+  "take": "33d41ae964.0",
+  "tries": 1,
+  "own": -0.29,
+  "seconds": 2.05,
+  "hz": 171
+ },
+ "old-lanes-lane-early-2": {
+  "text": "চা ঠিকই আছে চাচা, আপনের ঘুমটা কাটে নাই।",
+  "take": "887b521e2c.1",
+  "tries": 2,
+  "own": -0.13,
+  "seconds": 2.93,
+  "hz": 134
+ },
+ "old-lanes-lane-early-3": {
+  "text": "তাইলে আরেক গ্লাস দাও, কাটাই।",
+  "take": "d89e048ed1.0",
+  "tries": 1,
+  "own": -0.28,
+  "seconds": 2.54,
+  "hz": 171
+ },
+ "old-lanes-lane-early-4": {
+  "text": "এইটাই তো শুনতে চাইছিলাম।",
+  "take": "8d9f9a8632.1",
+  "tries": 2,
+  "own": -0.19,
+  "seconds": 1.96,
+  "hz": 158
+ },
+ "old-lanes-lane-garland-1": {
+  "text": "গাঁদা আজকের, শোলা সারা বছরের।",
+  "take": "e8fd13bf98.0",
+  "tries": 1,
+  "own": -0.48,
+  "seconds": 1.82,
+  "hz": 173
+ },
+ "old-lanes-lane-ghugni-1": {
+  "text": "ঘুগনি! গরম ঘুগনি, লেবু দিয়া!",
+  "take": "3fd58892d7.2",
+  "tries": 3,
+  "own": -0.37,
+  "seconds": 1.6,
+  "hz": 261
+ },
+ "old-lanes-lane-ghugni-2": {
+  "text": "আদা, কাঁচা মরিচ, একটু তেঁতুল। খায়া কথা কন।",
+  "take": "a003d4da35.0",
+  "tries": 1,
+  "own": -0.36,
+  "seconds": 2.73,
+  "hz": 179
+ },
+ "old-lanes-lane-ghugni-3": {
+  "text": "এই নেন। ঝালটা নিজে মিশায়া খাইয়েন।",
+  "take": "afeb955c3e.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 2.26,
+  "hz": 185
+ },
+ "old-lanes-lane-ghugni-4": {
+  "text": "টাকা পরে দিয়েন? না ভাই, আমার বাকির খাতা ভইরা গেছে।",
+  "take": "ff39f04e11.0",
+  "tries": 1,
+  "own": -0.12,
+  "seconds": 3.33,
+  "hz": 153
+ },
+ "old-lanes-lane-give-1": {
+  "text": "আইচ্ছা যাও, যাও। পরের বার আমি আগে।",
+  "take": "6430a023f6.0",
+  "tries": 1,
+  "own": -0.25,
+  "seconds": 3.17,
+  "hz": 97
+ },
+ "old-lanes-lane-give-2": {
+  "text": "খাড়ান, আমি পিছাইতাছি। আস্তে আসেন।",
+  "take": "0ff6167ca1.0",
+  "tries": 5,
+  "own": -0.24,
+  "seconds": 3.11,
+  "hz": 95,
+  "doubt": [
+   "slow 1.6"
+  ]
+ },
+ "old-lanes-lane-give-3": {
+  "text": "লন, আগে আপনে। আমার যাত্রী মোবাইল দেখতাছে।",
+  "take": "2ff5e5d3ca.0",
+  "tries": 1,
+  "own": -0.12,
+  "seconds": 3.12,
+  "hz": 112
+ },
+ "old-lanes-lane-give-4": {
+  "text": "পিছাইলাম। চাকাটা একটু দেইখা যাইয়েন।",
+  "take": "c29500b89b.2",
+  "tries": 3,
+  "own": -0.26,
+  "seconds": 2.56,
+  "hz": 110
+ },
+ "old-lanes-lane-grocer-1": {
+  "text": "ভাংতি নাই, দুইটা লজেন্স দেই?",
+  "take": "08b379d08d.0",
+  "tries": 1,
+  "own": -0.13,
+  "seconds": 2.22,
+  "hz": 127
+ },
+ "old-lanes-lane-guard-1": {
+  "text": "কে যায়? ও, আপনে। সাবধানে যান, সামনে অন্ধকার।",
+  "take": "f5a1b3c0fc.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 3.78,
+  "hz": 124
+ },
+ "old-lanes-lane-hammer-1": {
+  "text": "চোখ বন্ধ কইরা শোনো। এই যে টুং টুং, এইটা রুপা।",
+  "take": "8fb61069ae.0",
+  "tries": 1,
+  "own": -0.32,
+  "seconds": 3.85,
+  "hz": 121
+ },
+ "old-lanes-lane-hammer-2": {
+  "text": "আর সোনা?",
+  "take": "089671e366.1",
+  "tries": 2,
+  "own": -0.29,
+  "seconds": 1.45,
+  "hz": 200
+ },
+ "old-lanes-lane-hammer-3": {
+  "text": "সোনা চুপচাপ মানুষ। নরম তো, আওয়াজ কম।",
+  "take": "4d5a30a081.0",
+  "tries": 1,
+  "own": -0.38,
+  "seconds": 3.61,
+  "hz": 111
+ },
+ "old-lanes-lane-hammer-4": {
+  "text": "তাইলে আমার দোকানের ফ্যানটা লোহা।",
+  "take": "53de07eb47.1",
+  "tries": 2,
+  "own": -0.16,
+  "seconds": 1.7,
+  "hz": 133
+ },
+ "old-lanes-lane-hammer-5": {
+  "text": "ওইটা লোহা না, মরিচা।",
+  "take": "6fa6d89998.0",
+  "tries": 1,
+  "own": -0.38,
+  "seconds": 1.74,
+  "hz": 102
+ },
+ "old-lanes-lane-hoist-1": {
+  "text": "টান! টান! আস্তে… ছাড়!",
+  "take": "039c6a7a28.4",
+  "tries": 5,
+  "own": -0.52,
+  "seconds": 1.58,
+  "hz": 276
+ },
+ "old-lanes-lane-hoist-2": {
+  "text": "উপরে ধর! দড়ি ছাড়িস না!",
+  "take": "bf3dd9b3f7.1",
+  "tries": 2,
+  "own": -0.45,
+  "seconds": 1.85,
+  "hz": 238
+ },
+ "old-lanes-lane-jam-1": {
+  "text": "দুইটা রিকশা মুখামুখি, কেউ পিছায় না।",
+  "take": "e5b18965df.0",
+  "tries": 1,
+  "own": -0.37,
+  "seconds": 2.45,
+  "hz": 168
+ },
+ "old-lanes-lane-jam-1a": {
+  "text": "ওই, পিছা! আমি আগে ঢুকছি।",
+  "take": "86f0e2b60a.1",
+  "tries": 2,
+  "own": -0.42,
+  "seconds": 1.89,
+  "hz": 141
+ },
+ "old-lanes-lane-jam-1b": {
+  "text": "আগে ঢুকলে কী, গলিটা কি তোর একার?",
+  "take": "90622fe56f.0",
+  "tries": 1,
+  "own": -0.31,
+  "seconds": 2.39,
+  "hz": 145
+ },
+ "old-lanes-lane-jam-1c": {
+  "text": "একজন পিছান ভাই, মানুষ যাইব না?",
+  "take": "69ca22c938.1",
+  "tries": 2,
+  "own": -0.26,
+  "seconds": 2.44,
+  "hz": 156
+ },
+ "old-lanes-lane-jam-2": {
+  "text": "পিছাইব। যার যাত্রীর তাড়া বেশি, সে আগে পিছায়।",
+  "take": "d3fb3cabeb.1",
+  "tries": 2,
+  "own": -0.28,
+  "seconds": 4.41,
+  "hz": 164
+ },
+ "old-lanes-lane-jam-2a": {
+  "text": "ডাইনে চাপেন, ডাইনে! দেয়াল বাঁচায়া।",
+  "take": "9c375876e7.0",
+  "tries": 1,
+  "own": -0.34,
+  "seconds": 2.28,
+  "hz": 129
+ },
+ "old-lanes-lane-jam-2b": {
+  "text": "ডাইনে তো দেয়ালই, আর কই চাপুম?",
+  "take": "619f8b41c8.0",
+  "tries": 1,
+  "own": -0.35,
+  "seconds": 2.79,
+  "hz": 108
+ },
+ "old-lanes-lane-jam-3": {
+  "text": "আমি একবার এই মোড়ে রিকশায় বইসাই এক গ্লাস চা শেষ করছি।",
+  "take": "3b5b48cb21.1",
+  "tries": 2,
+  "own": -0.24,
+  "seconds": 5.84,
+  "hz": 118
+ },
+ "old-lanes-lane-jam-3a": {
+  "text": "ক্রিং ক্রিং কইরা লাভ নাই, আমিও এইখানেই আছি।",
+  "take": "276ccfa4d6.0",
+  "tries": 4,
+  "own": -0.13,
+  "seconds": 3.99,
+  "hz": 130
+ },
+ "old-lanes-lane-jam-3b": {
+  "text": "আপনে গেলে আমি যামু, আমি গেলে আপনে।",
+  "take": "de9df8a43c.0",
+  "tries": 1,
+  "own": -0.11,
+  "seconds": 2.14,
+  "hz": 128
+ },
+ "old-lanes-lane-jam-3c": {
+  "text": "দুইজনই নামেন, এক কাপ চা খায়া আসেন।",
+  "take": "ee47072a5e.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 2.36,
+  "hz": 149
+ },
+ "old-lanes-lane-jam-4": {
+  "text": "গ্লাসটা ফেরত দিছিলেন?",
+  "take": "e1521fb7a4.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 1.59,
+  "hz": 158
+ },
+ "old-lanes-lane-jam-5": {
+  "text": "ওই তো, হাশেমের হাতে।",
+  "take": "51e5ad1a48.0",
+  "tries": 1,
+  "own": -0.32,
+  "seconds": 1.86,
+  "hz": 110
+ },
+ "old-lanes-lane-jewel-1": {
+  "text": "দেখেন, দেখতে টাকা লাগে না। পরলে লাগে।",
+  "take": "1abd18c5a3.1",
+  "tries": 2,
+  "own": -0.13,
+  "seconds": 2.61,
+  "hz": 126
+ },
+ "old-lanes-lane-kite-1": {
+  "text": "পাঁচ টাকার ঘুড়িও আকাশে গেলে লাখ টাকার।",
+  "take": "65a790735c.0",
+  "tries": 1,
+  "own": -0.19,
+  "seconds": 2.68,
+  "hz": 152
+ },
+ "old-lanes-lane-kites-1": {
+  "text": "জানুয়ারির চোদ্দ তারিখ ছুটি লাগব, কাকা।",
+  "take": "82151c57a1.0",
+  "tries": 1,
+  "own": -0.25,
+  "seconds": 2.76,
+  "hz": 144
+ },
+ "old-lanes-lane-kites-2": {
+  "text": "সাকরাইন? ছাদে উঠবা, না কাজ করবা?",
+  "take": "368e4cb262.0",
+  "tries": 1,
+  "own": -0.47,
+  "seconds": 2.79,
+  "hz": 145
+ },
+ "old-lanes-lane-kites-3": {
+  "text": "ছাদে। গত বছর আমার ঘুড়ি কাটছে পাশের গলির পোলাপান।",
+  "take": "1f8c9fa9d9.1",
+  "tries": 2,
+  "own": -0.21,
+  "seconds": 4.4,
+  "hz": 138
+ },
+ "old-lanes-lane-kites-4": {
+  "text": "তাইলে ছুটি মঞ্জুর। এইটা মান-ইজ্জতের ব্যাপার।",
+  "take": "99d7050883.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 3.65,
+  "hz": 122
+ },
+ "old-lanes-lane-melt-1": {
+  "text": "আগুনের রঙ দেইখা বুঝি, কখন ঢালতে হইব। ঘড়ি লাগে না।",
+  "take": "4ba6866407.0",
+  "tries": 1,
+  "own": -0.26,
+  "seconds": 4.71,
+  "hz": 118
+ },
+ "old-lanes-lane-music-1": {
+  "text": "তবলার গাবটা শুকাইতে দেন, তারপর বাজাইয়েন।",
+  "take": "3a333f4dc2.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 2.63,
+  "hz": 114
+ },
+ "old-lanes-lane-open-1": {
+  "text": "শাটারটা একটু ধরেন তো ভাই, জং ধরছে।",
+  "take": "3102034390.0",
+  "tries": 1,
+  "own": -0.37,
+  "seconds": 2.81,
+  "hz": 147
+ },
+ "old-lanes-lane-perfume-1": {
+  "text": "বেলি, গোলাপ, কস্তুরী। কবজিতে এক ফোঁটা দেন, সন্ধ্যা পর্যন্ত থাকব।",
+  "take": "64dbf4148a.0",
+  "tries": 1,
+  "own": -0.3,
+  "seconds": 5.66,
+  "hz": 133
+ },
+ "old-lanes-lane-pigeons-1": {
+  "text": "পাশের বাড়ির কবুতর আবার আমাগো ছাদে আইসা বসছে।",
+  "take": "22094b7c31.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 3.39,
+  "hz": 159
+ },
+ "old-lanes-lane-pigeons-2": {
+  "text": "খাইতে দিছিলা?",
+  "take": "462f3fa035.0",
+  "tries": 1,
+  "own": -0.52,
+  "seconds": 1.65,
+  "hz": 212
+ },
+ "old-lanes-lane-pigeons-3": {
+  "text": "একদিন। একমুঠ চাউল।",
+  "take": "b70625bfa9.1",
+  "tries": 2,
+  "own": -0.57,
+  "seconds": 1.94,
+  "hz": 141
+ },
+ "old-lanes-lane-pigeons-4": {
+  "text": "তাইলে ওইগুলা এখন তোমার। পাশের বাড়িরে খবরটা দিয়া দিও।",
+  "take": "520d16ba13.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 5.3,
+  "hz": 168
+ },
+ "old-lanes-lane-plastic-1": {
+  "text": "বালতির ভিতর বালতি, তার ভিতর আরেকটা। দোকান ছোট তো।",
+  "take": "3b07c4728d.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 4.23,
+  "hz": 134
+ },
+ "old-lanes-lane-polish-1": {
+  "text": "ঝকঝকানিটা চাকার কাজ। চোখে যা ঢোকে, ওইটাও চাকার।",
+  "take": "44ed1e92b7.0",
+  "tries": 1,
+  "own": -0.25,
+  "seconds": 3.82,
+  "hz": 141
+ },
+ "old-lanes-lane-power-1": {
+  "text": "গেল! কারেন্ট গেল। চার্জারটা জ্বালা।",
+  "take": "dce65e0fba.0",
+  "tries": 5,
+  "own": -0.5,
+  "seconds": 2.41,
+  "hz": 112,
+  "doubt": [
+   "words"
+  ]
+ },
+ "old-lanes-lane-power-2": {
+  "text": "আইছে! আইছে!",
+  "take": "0d801ecaf4.0",
+  "tries": 1,
+  "own": -0.45,
+  "seconds": 1.55,
+  "hz": 135
+ },
+ "old-lanes-lane-puja-1": {
+  "text": "ধূপের গন্ধ ফ্রি। নাক ভইরা নেন।",
+  "take": "aa5b007333.0",
+  "tries": 1,
+  "own": -0.34,
+  "seconds": 2.58,
+  "hz": 122
+ },
+ "old-lanes-lane-rain-1": {
+  "text": "ভিজতাছেন কেন? শেডের নিচে আসেন, জায়গা আছে।",
+  "take": "b68746190e.0",
+  "tries": 1,
+  "own": -0.3,
+  "seconds": 3.16,
+  "hz": 156
+ },
+ "old-lanes-lane-roof-1": {
+  "text": "বাড়ির কার্নিশে আবার বটগাছ উঠছে।",
+  "take": "9d54ba844a.0",
+  "tries": 1,
+  "own": -0.26,
+  "seconds": 1.75,
+  "hz": 141
+ },
+ "old-lanes-lane-roof-2": {
+  "text": "কাটো না কেন?",
+  "take": "4adfef91a3.0",
+  "tries": 1,
+  "own": -0.48,
+  "seconds": 1.57,
+  "hz": 122
+ },
+ "old-lanes-lane-roof-3": {
+  "text": "বড় চাচা কয়, গাছ কাটলে দেয়াল পইড়া যাইব।",
+  "take": "bd2e204da7.2",
+  "tries": 3,
+  "own": -0.32,
+  "seconds": 2.37,
+  "hz": 115
+ },
+ "old-lanes-lane-roof-4": {
+  "text": "কথা ভুল না। কে কারে ধইরা রাখছে, এখন আর বোঝা যায় না।",
+  "take": "788d252041.0",
+  "tries": 1,
+  "own": -0.31,
+  "seconds": 4.61,
+  "hz": 110
+ },
+ "old-lanes-lane-roof-5": {
+  "text": "আমাগো মহল্লাও এই রকম।",
+  "take": "7f0b5cbf57.2",
+  "tries": 5,
+  "own": -0.4,
+  "seconds": 2.43,
+  "hz": 182,
+  "doubt": [
+   "pause 0.83"
+  ]
+ },
+ "old-lanes-lane-rush-1": {
+  "text": "পূজার আগে ভিড় সামলাইতে ভাইরেও বসাইছি।",
+  "take": "cc373b26b8.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 2.97,
+  "hz": 231
+ },
+ "old-lanes-lane-rush-2": {
+  "text": "পূজার অর্ডার। এই কয়দিন ঘুম শাঁখের ভিতরেই।",
+  "take": "ac9648030c.0",
+  "tries": 1,
+  "own": -0.34,
+  "seconds": 3.8,
+  "hz": 144
+ },
+ "old-lanes-lane-rush-3": {
+  "text": "সাকরাইনের আগে সুতা শেষ হইয়া যায়। আগে নেন।",
+  "take": "3cc30ef177.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 3.5,
+  "hz": 130
+ },
+ "old-lanes-lane-rush-4": {
+  "text": "সরস্বতীপূজার গাঁদা, স্কুলের পোলাপান সব নিয়া গেল।",
+  "take": "5acff54d6c.0",
+  "tries": 1,
+  "own": -0.33,
+  "seconds": 3.63,
+  "hz": 205
+ },
+ "old-lanes-lane-sacks-1": {
+  "text": "এক বস্তা নিলে দাম এক। এক ট্রাক নিলে চা আমি খাওয়ামু।",
+  "take": "c425c81bb5.0",
+  "tries": 1,
+  "own": -0.19,
+  "seconds": 3.36,
+  "hz": 157
+ },
+ "old-lanes-lane-scales-1": {
+  "text": "এক ভরি মানে এগারো গ্রামের একটু বেশি। নিক্তি মিছা কয় না, মানুষ কয়।",
+  "take": "a5cbe4c2b7.0",
+  "tries": 1,
+  "own": -0.11,
+  "seconds": 4.69,
+  "hz": 147
+ },
+ "old-lanes-lane-school-1": {
+  "text": "দৌড়া! ঘণ্টা পড়ছে!",
+  "take": "c0a65cee48.1",
+  "tries": 5,
+  "own": -0.63,
+  "seconds": 1.72,
+  "hz": 324,
+  "doubt": [
+   "words"
+  ]
+ },
+ "old-lanes-lane-school-2": {
+  "text": "যে আগে বাসায় যাইব, আগে ব্যাট তার!",
+  "take": "07287a0d2a.2",
+  "tries": 3,
+  "own": -0.39,
+  "seconds": 2.17,
+  "hz": 282
+ },
+ "old-lanes-lane-shakha-1": {
+  "text": "নতুন বউয়ের শাঁখা আলাদা তাকে। হাতটা দেন, মাপ দেখি।",
+  "take": "2d60e439b5.2",
+  "tries": 5,
+  "own": -0.28,
+  "seconds": 3.32,
+  "hz": 193,
+  "doubt": [
+   "weak বউয়ের"
+  ]
+ },
+ "old-lanes-lane-shakha-2": {
+  "text": "টাইট মনে হইলে একটু সাবান লাগে। আর একটু সাহস।",
+  "take": "8ef3835fa2.0",
+  "tries": 1,
+  "own": -0.12,
+  "seconds": 3.64,
+  "hz": 174
+ },
+ "old-lanes-lane-side-1": {
+  "text": "একটু সাইড দেন ভাই, রিকশাটা বাইর করি।",
+  "take": "56b4a19a22.0",
+  "tries": 1,
+  "own": -0.1,
+  "seconds": 3.43,
+  "hz": 104
+ },
+ "old-lanes-lane-side-2": {
+  "text": "সাইড! সাইড! মাল আইতাছে!",
+  "take": "33c6799d91.0",
+  "tries": 1,
+  "own": -0.45,
+  "seconds": 1.58,
+  "hz": 211
+ },
+ "old-lanes-lane-side-3": {
+  "text": "দেইখা ভাই, মাথায় মাল!",
+  "take": "8458148fb9.0",
+  "tries": 1,
+  "own": -0.32,
+  "seconds": 1.5,
+  "hz": 211
+ },
+ "old-lanes-lane-side-4": {
+  "text": "একটু জায়গা দেন, খাড়াইলে ভার বেশি লাগে।",
+  "take": "cd8a43f93a.2",
+  "tries": 3,
+  "own": -0.14,
+  "seconds": 2.34,
+  "hz": 135
+ },
+ "old-lanes-lane-smell-1": {
+  "text": "ধূপ আর শাঁখের গুঁড়া। চোখ বান্ধা থাকলেও কমু, এইটা শাঁখারী বাজার।",
+  "take": "daa312cf6e.1",
+  "tries": 4,
+  "own": -0.38,
+  "seconds": 4.75,
+  "hz": 211
+ },
+ "old-lanes-lane-smell-2": {
+  "text": "এই ঘষাঘষির আওয়াজটা শাঁখের। প্রথম দিন মাথা ধরে, পরে না শুনলে ধরে।",
+  "take": "ac1005578a.0",
+  "tries": 2,
+  "own": -0.36,
+  "seconds": 4.61,
+  "hz": 170
+ },
+ "old-lanes-lane-smell-3": {
+  "text": "শাঁখার দোকান কোনটা ভালো? সবাই কয় তারটা। তাই তিন চক্কর দিছি।",
+  "take": "4adae033e3.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 4.31,
+  "hz": 216
+ },
+ "old-lanes-lane-smith-1": {
+  "text": "গালার ওপর বসাইয়া নকশা তুলি। হাত কাঁপলে সারা দিনের কাজ শেষ।",
+  "take": "c57232d478.1",
+  "tries": 2,
+  "own": -0.3,
+  "seconds": 4.83,
+  "hz": 124
+ },
+ "old-lanes-lane-smith-2": {
+  "text": "হাতুড়িটা দাদার। হাতলটা বাবার আমলের। আমি খালি পিটাই।",
+  "take": "1361841f4d.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 4.25,
+  "hz": 115
+ },
+ "old-lanes-lane-sugar-1": {
+  "text": "হাশেম ভাই, চিনি কম কইছিলাম।",
+  "take": "bd9ea94787.0",
+  "tries": 1,
+  "own": -0.25,
+  "seconds": 1.7,
+  "hz": 138
+ },
+ "old-lanes-lane-sugar-2": {
+  "text": "কমই তো। তিন চামচের জায়গায় আড়াই।",
+  "take": "29c810a571.1",
+  "tries": 5,
+  "own": -0.49,
+  "seconds": 2.26,
+  "hz": 136,
+  "doubt": [
+   "words",
+   "weak কমই"
+  ]
+ },
+ "old-lanes-lane-sugar-3": {
+  "text": "ডাক্তার কইছে একদম বন্ধ।",
+  "take": "da6f4a2f71.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 1.67,
+  "hz": 139
+ },
+ "old-lanes-lane-sugar-4": {
+  "text": "ডাক্তার কাল এইখানেই বসছিল। আড়াই চামচই খাইছে।",
+  "take": "8319a82ce1.0",
+  "tries": 1,
+  "own": -0.23,
+  "seconds": 3.73,
+  "hz": 160
+ },
+ "old-lanes-lane-tea-1": {
+  "text": "বসেন, বসেন। চা দিতাছি। সাবধানে, গরম।",
+  "take": "0d20712819.0",
+  "tries": 1,
+  "own": -0.34,
+  "seconds": 2.46,
+  "hz": 141
+ },
+ "old-lanes-lane-tea-2": {
+  "text": "একটু চাইপা বসেন সবাই, জায়গা হইয়া যাইব।",
+  "take": "ac6c73f477.0",
+  "tries": 1,
+  "own": -0.39,
+  "seconds": 2.59,
+  "hz": 123
+ },
+ "old-lanes-lane-tea-3": {
+  "text": "টাকা নাই? বসেন তবু। বসতে টাকা লাগে না।",
+  "take": "6ebd9b2d22.1",
+  "tries": 2,
+  "own": -0.28,
+  "seconds": 2.84,
+  "hz": 145
+ },
+ "old-lanes-lane-tea-4": {
+  "text": "আবার আইসেন। বেঞ্চ এইখানেই থাকব।",
+  "take": "f166a5bfb7.0",
+  "tries": 1,
+  "own": -0.28,
+  "seconds": 2.73,
+  "hz": 129
+ },
+ "old-lanes-lane-tea-5": {
+  "text": "গ্লাসটা রাইখা যান, ওইটা নিতাই কাকার স্মৃতি।",
+  "take": "c344361b7b.0",
+  "tries": 1,
+  "own": -0.27,
+  "seconds": 3.18,
+  "hz": 122
+ },
+ "old-lanes-lane-thread-1": {
+  "text": "পুঁতি গুনতে বইসেন না, সন্ধ্যা হইয়া যাইব।",
+  "take": "92e9a6f2dd.0",
+  "tries": 1,
+  "own": -0.44,
+  "seconds": 3.46,
+  "hz": 123
+ },
+ "old-lanes-lane-toys-1": {
+  "text": "বাঁশিটা বাজায়া দেখেন। না, আমার কানের কাছে না।",
+  "take": "5baf1cc382.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 3.31,
+  "hz": 115
+ },
+ "old-lanes-lane-walk-1": {
+  "text": "হাতুড়ির তালে হাঁটেন, পা আপনেই ঠিক থাকে।",
+  "take": "02f014529b.0",
+  "tries": 1,
+  "own": -0.36,
+  "seconds": 2.73,
+  "hz": 176
+ },
+ "old-lanes-lane-walk-2": {
+  "text": "চকে দাঁড়াইলে মানুষ ভাবে আপনে দাম জিগাইতাছেন।",
+  "take": "2e7e5da69f.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 2.68,
+  "hz": 142
+ },
+ "old-lanes-lane-walk-3": {
+  "text": "বড় রাস্তায় রোদ, দুই কদম ভিতরে আইলেই ঠান্ডা। চিপা গলির এই একটা সুবিধা।",
+  "take": "f542a55a32.2",
+  "tries": 3,
+  "own": -0.1,
+  "seconds": 5.09,
+  "hz": 166
+ },
+ "old-lanes-lane-walk-4": {
+  "text": "একটা নাকফুল ঠিক করাইতে আইছি। সেই ছুতায় দশটা দেখা হইয়া গেল।",
+  "take": "a3a4cb6c49.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 4.64,
+  "hz": 197
+ },
+ "old-lanes-lane-walk-5": {
+  "text": "একটা চিরুনি কিনতে আইছিলাম। বারোটা লইয়া যাইতাছি।",
+  "take": "79654a5e83.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 3.58,
+  "hz": 220
+ },
+ "old-lanes-lane-walk-6": {
+  "text": "এইখানে হাত খালি রাইখেন না, কেউ একটা বস্তা ধরায়া দিব।",
+  "take": "c7cbd0e41a.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 3.58,
+  "hz": 142
+ },
+ "old-lanes-lane-wave-1": {
+  "text": "আইচ্ছা, আপনে আগে যান। আমি একটু পিছাই।",
+  "take": "2d9ddead7c.0",
+  "tries": 1,
+  "own": -0.13,
+  "seconds": 3.71,
+  "hz": 88
+ },
+ "old-lanes-lane-wave-2": {
+  "text": "যান যান, পাশ দিয়া যান। আমার তাড়া নাই।",
+  "take": "fcbef0fbc5.2",
+  "tries": 3,
+  "own": -0.23,
+  "seconds": 2.39,
+  "hz": 119
+ },
  "poetry-01-emon": {
   "text": "আচ্ছা, বসেন সবাই। কবিতার আসর। টিকিট নাই, শর্তও নাই।",
   "take": "334b420197.0",
@@ -4853,7 +10208,7 @@
   "take": "18942694a7.0",
   "tries": 4,
   "own": -0.2,
-  "seconds": 2.0,
+  "seconds": 2,
   "hz": 105
  },
  "poetry-28-emon": {
@@ -5013,7 +10368,7 @@
   "take": "73056c3b3d.0",
   "tries": 1,
   "own": -0.26,
-  "seconds": 2.0,
+  "seconds": 2,
   "hz": 145
  },
  "queue-order-1": {
@@ -5835,7 +11190,7 @@
   "take": "a3301d2f4f.0",
   "tries": 1,
   "own": -0.38,
-  "seconds": 2.0,
+  "seconds": 2,
   "hz": 197
  },
  "short-film-30-orpa": {
@@ -6027,7 +11382,7 @@
   "take": "69caba338d.2",
   "tries": 3,
   "own": -0.34,
-  "seconds": 4.0,
+  "seconds": 4,
   "hz": 129
  },
  "tea-ask-1": {
@@ -6109,6 +11464,1274 @@
   "own": -0.21,
   "seconds": 3.58,
   "hz": 143
+ },
+ "uttara-nikunja-un-bachelor-1": {
+  "text": "টু-লেট দেখে ফোন দিলাম। প্রথম প্রশ্ন, ব্যাচেলর?",
+  "take": "ef0b6350a9.0",
+  "tries": 3,
+  "own": -0.34,
+  "seconds": 2.75,
+  "hz": 183
+ },
+ "uttara-nikunja-un-bachelor-2": {
+  "text": "বলিসনি, এমবিএ পাস, ভদ্র ছেলে?",
+  "take": "e5e7f41aa6.0",
+  "tries": 3,
+  "own": -0.32,
+  "seconds": 2.11,
+  "hz": 157
+ },
+ "uttara-nikunja-un-bachelor-3": {
+  "text": "বলেছি। বলল, তাহলে বিয়ে করে আসেন।",
+  "take": "f395880939.1",
+  "tries": 2,
+  "own": -0.19,
+  "seconds": 2.38,
+  "hz": 137
+ },
+ "uttara-nikunja-un-bag-1": {
+  "text": "আম্মু, আজকে ব্যাগটা তুমি নাও।",
+  "take": "a3b7404006.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 1.98,
+  "hz": 276
+ },
+ "uttara-nikunja-un-bag-2": {
+  "text": "ক্লাস ফোরে উঠেছ, এখনও ব্যাগ আমি নেব?",
+  "take": "d32e5078d9.0",
+  "tries": 1,
+  "own": -0.37,
+  "seconds": 2.92,
+  "hz": 245
+ },
+ "uttara-nikunja-un-bag-3": {
+  "text": "ব্যাগটাও তো ক্লাস ফোরে উঠেছে। ভারী হয়ে গেছে।",
+  "take": "63cc9a6abb.0",
+  "tries": 3,
+  "own": -0.21,
+  "seconds": 2.83,
+  "hz": 270
+ },
+ "uttara-nikunja-un-ball-1": {
+  "text": "ভাইয়া, বলটা একটু দেবেন?",
+  "take": "9b747875f6.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 1.87,
+  "hz": 273
+ },
+ "uttara-nikunja-un-ball-2": {
+  "text": "থ্যাংক ইউ! দারুণ থ্রো!",
+  "take": "07ac63d9ac.2",
+  "tries": 3,
+  "own": -0.54,
+  "seconds": 1.65,
+  "hz": 276
+ },
+ "uttara-nikunja-un-ball-3": {
+  "text": "আমাদের টিমে খেলবেন? একজন কম আছে।",
+  "take": "8cae8ec7ba.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 2.07,
+  "hz": 308
+ },
+ "uttara-nikunja-un-boom-1": {
+  "text": "রাতে গাড়ির নম্বর লিখে রাখি। হেঁটে এলে নাম।",
+  "take": "1e20bf7020.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 2.85,
+  "hz": 117
+ },
+ "uttara-nikunja-un-bus-1": {
+  "text": "টঙ্গী, স্টেশন রোড, চৌরাস্তা! ওঠেন, ওঠেন!",
+  "take": "a7182eb2d4.4",
+  "tries": 5,
+  "own": -0.26,
+  "seconds": 3.13,
+  "hz": 218
+ },
+ "uttara-nikunja-un-bus-2": {
+  "text": "খিলক্ষেত, মহাখালী, ফার্মগেট, গুলিস্তান! সিট খালি!",
+  "take": "36de1682f9.2",
+  "tries": 3,
+  "own": -0.33,
+  "seconds": 3.45,
+  "hz": 174
+ },
+ "uttara-nikunja-un-bus-3": {
+  "text": "আস্তে, মহিলা নামবেন!",
+  "take": "d7e8e6ef0b.0",
+  "tries": 1,
+  "own": -0.33,
+  "seconds": 1.39,
+  "hz": 167
+ },
+ "uttara-nikunja-un-call-1": {
+  "text": "দেখে নেন, বেছে নেন! একদাম দেড়শ!",
+  "take": "118ef2b79a.2",
+  "tries": 3,
+  "own": -0.46,
+  "seconds": 1.71,
+  "hz": 171
+ },
+ "uttara-nikunja-un-call-2": {
+  "text": "শার্ট, টি-শার্ট, ট্রাউজার! যেটা নেন দুইশ!",
+  "take": "e064efc2c1.0",
+  "tries": 1,
+  "own": -0.36,
+  "seconds": 2.87,
+  "hz": 190
+ },
+ "uttara-nikunja-un-call-3": {
+  "text": "চুড়ি একশ, দুল পঞ্চাশ! আয়না আছে, দেখে নেন!",
+  "take": "d30e1a98bf.0",
+  "tries": 1,
+  "own": -0.48,
+  "seconds": 2.68,
+  "hz": 179
+ },
+ "uttara-nikunja-un-call-4": {
+  "text": "সোয়েটার, মাফলার, কানটুপি! শীত এসে গেছে!",
+  "take": "fa12d26a63.0",
+  "tries": 1,
+  "own": -0.36,
+  "seconds": 2.73,
+  "hz": 220
+ },
+ "uttara-nikunja-un-car-1": {
+  "text": "একটা শট মারবেন? স্ট্রাইকার নেন।",
+  "take": "8460d1fc99.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 2.22,
+  "hz": 158
+ },
+ "uttara-nikunja-un-car-2": {
+  "text": "বাহ! পাড়ার লোক নাকি?",
+  "take": "1ae599492d.0",
+  "tries": 1,
+  "own": -0.32,
+  "seconds": 1.6,
+  "hz": 150
+ },
+ "uttara-nikunja-un-car-3": {
+  "text": "এই হাত নিয়ে এতদিন কোথায় ছিলেন?",
+  "take": "82c22d5f30.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 2.2,
+  "hz": 190
+ },
+ "uttara-nikunja-un-car-4": {
+  "text": "রেড! মামা, ওনার চা আমার হিসাবে।",
+  "take": "400add616b.3",
+  "tries": 5,
+  "own": -0.58,
+  "seconds": 2.29,
+  "hz": 209,
+  "doubt": [
+   "words",
+   "weak আমার"
+  ]
+ },
+ "uttara-nikunja-un-car-5": {
+  "text": "ব্যাপার না। বোর্ডে পাউডার কম।",
+  "take": "70ac655d95.4",
+  "tries": 5,
+  "own": -0.36,
+  "seconds": 2.01,
+  "hz": 159
+ },
+ "uttara-nikunja-un-car-6": {
+  "text": "কাছাকাছি ছিল। চোখ বন্ধ করলে ভালো দেখায়।",
+  "take": "7226efa853.0",
+  "tries": 3,
+  "own": -0.25,
+  "seconds": 2.63,
+  "hz": 176
+ },
+ "uttara-nikunja-un-car-7": {
+  "text": "স্ট্রাইকার গেল! একটা গুটি ফেরত।",
+  "take": "224861600a.0",
+  "tries": 1,
+  "own": -0.33,
+  "seconds": 2.37,
+  "hz": 172
+ },
+ "uttara-nikunja-un-club-1": {
+  "text": "হাত উপরে… হো হো, হা হা হা!",
+  "take": "05e2fc74b8.0",
+  "tries": 5,
+  "own": -0.54,
+  "seconds": 1.74,
+  "hz": 174,
+  "doubt": [
+   "words",
+   "fast 4.0"
+  ]
+ },
+ "uttara-nikunja-un-club-2": {
+  "text": "আরেকবার! আজ কেউ অফিসের কথা ভাববেন না!",
+  "take": "d9873b837b.0",
+  "tries": 1,
+  "own": -0.27,
+  "seconds": 2.9,
+  "hz": 144
+ },
+ "uttara-nikunja-un-club-3": {
+  "text": "কবির সাহেব, এটা হাসি না, কাশি!",
+  "take": "36bec339ae.0",
+  "tries": 1,
+  "own": -0.38,
+  "seconds": 1.97,
+  "hz": 156
+ },
+ "uttara-nikunja-un-cold-1": {
+  "text": "গ্লাসটা একটু ধরে রাখি মামা, চা পরে খাব।",
+  "take": "08891061da.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 2.46,
+  "hz": 158
+ },
+ "uttara-nikunja-un-cold-2": {
+  "text": "হাত গরম করতেও দশ টাকা।",
+  "take": "01313a37b8.0",
+  "tries": 3,
+  "own": -0.41,
+  "seconds": 2,
+  "hz": 134
+ },
+ "uttara-nikunja-un-dark-1": {
+  "text": "কারেন্ট গেলেই সবাই নিচে নামে।",
+  "take": "a1a75b27f9.0",
+  "tries": 1,
+  "own": -0.12,
+  "seconds": 2.03,
+  "hz": 151
+ },
+ "uttara-nikunja-un-dark-2": {
+  "text": "ওয়াইফাই নেই, তাই মানুষের কথা মনে পড়ে।",
+  "take": "b3bd860d80.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 2.55,
+  "hz": 149
+ },
+ "uttara-nikunja-un-doctor-1": {
+  "text": "ডাক্তার বলেছে, রোজ তিন কিলোমিটার হাঁটতে হবে।",
+  "take": "6d4999c728.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 3.35,
+  "hz": 130
+ },
+ "uttara-nikunja-un-doctor-2": {
+  "text": "আর হাঁটা শেষে যে পরোটা খান, সেটা বলেছেন?",
+  "take": "d074f1e948.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 2.96,
+  "hz": 259
+ },
+ "uttara-nikunja-un-doctor-3": {
+  "text": "সব কথা কি আর ডাক্তারকে বলা যায়?",
+  "take": "9a2fce009b.1",
+  "tries": 4,
+  "own": -0.34,
+  "seconds": 2.07,
+  "hz": 128
+ },
+ "uttara-nikunja-un-exam-1": {
+  "text": "পরীক্ষা শেষ? তাহলে আজ খাতা না, চিপস।",
+  "take": "01cf331ec0.0",
+  "tries": 1,
+  "own": -0.48,
+  "seconds": 2.38,
+  "hz": 143
+ },
+ "uttara-nikunja-un-exam-2": {
+  "text": "খাতাও দেন, মামা। আরেকটা বাকি আছে।",
+  "take": "88617b17ec.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 2.1,
+  "hz": 250
+ },
+ "uttara-nikunja-un-fares-1": {
+  "text": "মেট্রো হওয়ার পর লম্বা খ্যাপ আর নেই।",
+  "take": "594eca790e.0",
+  "tries": 1,
+  "own": -0.23,
+  "seconds": 2.94,
+  "hz": 145
+ },
+ "uttara-nikunja-un-fares-2": {
+  "text": "কিন্তু স্টেশনের খ্যাপ বেড়েছে। বিকেলে বসে থাকতে হয় না।",
+  "take": "3f11cd6fed.0",
+  "tries": 1,
+  "own": -0.13,
+  "seconds": 4.62,
+  "hz": 119
+ },
+ "uttara-nikunja-un-fares-3": {
+  "text": "ব্যাটারিতে পা বাঁচে, চার্জে টাকা যায়।",
+  "take": "260f92ea0f.0",
+  "tries": 1,
+  "own": -0.3,
+  "seconds": 2.09,
+  "hz": 128
+ },
+ "uttara-nikunja-un-feed-1": {
+  "text": "একমুঠ করে দেন। বেশি দিলে ওরা অলস হয়ে যায়।",
+  "take": "fe1f023f5f.0",
+  "tries": 3,
+  "own": -0.18,
+  "seconds": 3.85,
+  "hz": 110
+ },
+ "uttara-nikunja-un-feed-2": {
+  "text": "ওই বড়টাকে আমি চিনি। নাম দিয়েছি চেয়ারম্যান।",
+  "take": "7fe1e092b2.1",
+  "tries": 2,
+  "own": -0.35,
+  "seconds": 4.11,
+  "hz": 110
+ },
+ "uttara-nikunja-un-feed-3": {
+  "text": "মুড়ি শেষ। কাল আবার আনব।",
+  "take": "6ed23ec594.1",
+  "tries": 5,
+  "own": -0.6,
+  "seconds": 2.19,
+  "hz": 110,
+  "doubt": [
+   "words",
+   "weak আবার"
+  ]
+ },
+ "uttara-nikunja-un-field-1": {
+  "text": "এখানে নাকি আমাদের খেলার মাঠ হবে।",
+  "take": "8ca97d3092.0",
+  "tries": 1,
+  "own": -0.11,
+  "seconds": 1.83,
+  "hz": 293
+ },
+ "uttara-nikunja-un-field-2": {
+  "text": "ততদিন এই ইটগুলোই স্টাম্প।",
+  "take": "1ecccda153.0",
+  "tries": 1,
+  "own": -0.13,
+  "seconds": 2.18,
+  "hz": 289
+ },
+ "uttara-nikunja-un-five-1": {
+  "text": "গাড়ি বের করবেন কখন?",
+  "take": "87a9592db8.0",
+  "tries": 1,
+  "own": -0.13,
+  "seconds": 1.53,
+  "hz": 162
+ },
+ "uttara-nikunja-un-five-2": {
+  "text": "ম্যাডাম বলেছেন পাঁচ মিনিট। মানে চল্লিশ মিনিট।",
+  "take": "141e30c7fa.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 2.54,
+  "hz": 154
+ },
+ "uttara-nikunja-un-five-3": {
+  "text": "তাহলে চা খেয়ে আসেন, আমি আছি।",
+  "take": "ce69a06c37.0",
+  "tries": 3,
+  "own": -0.3,
+  "seconds": 2.17,
+  "hz": 123,
+  "doubt": [
+   "weak খেয়ে"
+  ]
+ },
+ "uttara-nikunja-un-forty-1": {
+  "text": "আগে মতিঝিলের যাত্রী বাসে দুই ঘণ্টা বসে থাকত।",
+  "take": "ebdb064a36.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 4.2,
+  "hz": 117
+ },
+ "uttara-nikunja-un-forty-2": {
+  "text": "এখন স্টেশনে নামাই, চল্লিশ মিনিটে মতিঝিল। আমাদের দশ মিনিটটাই বেশি আরামের।",
+  "take": "40e5970665.5",
+  "tries": 7,
+  "own": -0.18,
+  "seconds": 6.2,
+  "hz": 129
+ },
+ "uttara-nikunja-un-friday-1": {
+  "text": "শুক্রবারে রাস্তাটা এত চুপ যে পাখির ডাকও জোরে লাগে।",
+  "take": "51e88520ab.1",
+  "tries": 2,
+  "own": -0.11,
+  "seconds": 4.27,
+  "hz": 144
+ },
+ "uttara-nikunja-un-gate-1": {
+  "text": "কোন বাসায় যাবেন?",
+  "take": "37976892fe.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 1.54,
+  "hz": 154
+ },
+ "uttara-nikunja-un-gate-2": {
+  "text": "লেকের পাড়ে? যান, হাঁটেন। শুধু পানিতে কিছু ফেলবেন না।",
+  "take": "cbf4f7b0ac.0",
+  "tries": 1,
+  "own": -0.31,
+  "seconds": 3.5,
+  "hz": 149
+ },
+ "uttara-nikunja-un-gourd-1": {
+  "text": "লাউটা কচি তো?",
+  "take": "31248caf7f.0",
+  "tries": 1,
+  "own": -0.41,
+  "seconds": 1.43,
+  "hz": 261
+ },
+ "uttara-nikunja-un-gourd-2": {
+  "text": "নখ দিয়ে দেখেন। না হলে টাকা ফেরত।",
+  "take": "3e1aea8c56.1",
+  "tries": 3,
+  "own": -0.22,
+  "seconds": 2.41,
+  "hz": 125
+ },
+ "uttara-nikunja-un-gourd-3": {
+  "text": "আপা কিন্তু রান্নার পরে বলবেন।",
+  "take": "81a22e4c7a.0",
+  "tries": 1,
+  "own": -0.07,
+  "seconds": 2.15,
+  "hz": 279
+ },
+ "uttara-nikunja-un-hilsa-1": {
+  "text": "ইলিশ কত?",
+  "take": "e0dcb619f1.3",
+  "tries": 5,
+  "own": -0.93,
+  "seconds": 1.62,
+  "hz": 183,
+  "doubt": [
+   "words",
+   "weak ইলিশ"
+  ]
+ },
+ "uttara-nikunja-un-hilsa-2": {
+  "text": "দুই হাজার কেজি, স্যার। পদ্মার।",
+  "take": "947ddd6b91.3",
+  "tries": 5,
+  "own": -0.43,
+  "seconds": 2.21,
+  "hz": 134,
+  "doubt": [
+   "weak স্যার"
+  ]
+ },
+ "uttara-nikunja-un-hilsa-3": {
+  "text": "তাহলে একটা ছবি তুলি। কেনা তো আর হবে না।",
+  "take": "08c42e681e.3",
+  "tries": 4,
+  "own": -0.12,
+  "seconds": 2.62,
+  "hz": 140
+ },
+ "uttara-nikunja-un-hoodie-1": {
+  "text": "একটা হুডি কিনব। বাজেট তিনশ।",
+  "take": "d7ccd9eef9.1",
+  "tries": 3,
+  "own": -0.3,
+  "seconds": 2.32,
+  "hz": 124
+ },
+ "uttara-nikunja-un-hoodie-2": {
+  "text": "এই বাজেটে শুধু হুডির টুপিটা পাবি।",
+  "take": "228470da0b.0",
+  "tries": 1,
+  "own": -0.21,
+  "seconds": 2.08,
+  "hz": 154
+ },
+ "uttara-nikunja-un-iftar-1": {
+  "text": "আজান দিতে আর কয় মিনিট?",
+  "take": "29fbfdea11.1",
+  "tries": 4,
+  "own": -0.25,
+  "seconds": 1.4,
+  "hz": 170
+ },
+ "uttara-nikunja-un-iftar-2": {
+  "text": "ছোলার গন্ধ বলছে, দশ মিনিট।",
+  "take": "21681deefe.0",
+  "tries": 1,
+  "own": -0.23,
+  "seconds": 1.74,
+  "hz": 161
+ },
+ "uttara-nikunja-un-jam-1": {
+  "text": "মহাখালী থেকে উত্তরা, দুই ঘণ্টা দশ মিনিট।",
+  "take": "e63b059876.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 2.41,
+  "hz": 140
+ },
+ "uttara-nikunja-un-jam-2": {
+  "text": "আমি এই চেয়ারে বসে থেকে আপনার আগে পৌঁছেছি।",
+  "take": "37da8070f4.0",
+  "tries": 1,
+  "own": -0.19,
+  "seconds": 3.15,
+  "hz": 128
+ },
+ "uttara-nikunja-un-ledger-1": {
+  "text": "ভেতরে দোকান ছিল। এখন এই চৌকিটাই দোকান।",
+  "take": "d8bbf20df0.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 3.74,
+  "hz": 121
+ },
+ "uttara-nikunja-un-ledger-2": {
+  "text": "বাকির খাতাটা বাঁচিয়েছ তো?",
+  "take": "c6ed314fe9.1",
+  "tries": 2,
+  "own": -0.27,
+  "seconds": 1.86,
+  "hz": 160
+ },
+ "uttara-nikunja-un-ledger-3": {
+  "text": "খাতা আছে। যারা বাকি রেখেছে, তাদের দেখছি না।",
+  "take": "3e131d1942.0",
+  "tries": 1,
+  "own": -0.11,
+  "seconds": 3.37,
+  "hz": 117
+ },
+ "uttara-nikunja-un-let-go-1": {
+  "text": "সকাল থেকে কয়টা ধরলেন?",
+  "take": "dc008649e5.0",
+  "tries": 3,
+  "own": -0.17,
+  "seconds": 2.25,
+  "hz": 114
+ },
+ "uttara-nikunja-un-let-go-2": {
+  "text": "একটা। সেটাও ছেড়ে দিয়েছি।",
+  "take": "1b7564206b.0",
+  "tries": 1,
+  "own": -0.29,
+  "seconds": 1.33,
+  "hz": 181
+ },
+ "uttara-nikunja-un-let-go-3": {
+  "text": "কেন?",
+  "take": "a9ded8ec30.3",
+  "tries": 4,
+  "own": -0.54,
+  "seconds": 1.33,
+  "hz": 93
+ },
+ "uttara-nikunja-un-let-go-4": {
+  "text": "কেমন করে যেন তাকিয়ে ছিল।",
+  "take": "cc45f4231d.1",
+  "tries": 2,
+  "own": -0.25,
+  "seconds": 1.75,
+  "hz": 148
+ },
+ "uttara-nikunja-un-mkt-1": {
+  "text": "লাউ, শিম, ফুলকপি! সন্ধ্যার আগে সস্তা!",
+  "take": "457f71ba90.2",
+  "tries": 3,
+  "own": -0.43,
+  "seconds": 2.66,
+  "hz": 176
+ },
+ "uttara-nikunja-un-mkt-2": {
+  "text": "জ্যান্ত মাছ! নড়ে দেখেন!",
+  "take": "3ead2ba9ac.0",
+  "tries": 1,
+  "own": -0.54,
+  "seconds": 1.59,
+  "hz": 150
+ },
+ "uttara-nikunja-un-mkt-3": {
+  "text": "সাইড, সাইড! মাথায় ঝুড়ি!",
+  "take": "b6ee260aab.0",
+  "tries": 1,
+  "own": -0.41,
+  "seconds": 1.8,
+  "hz": 188
+ },
+ "uttara-nikunja-un-muri-1": {
+  "text": "ঝাল বেশি, না কম?",
+  "take": "569e4d87f1.0",
+  "tries": 1,
+  "own": -0.39,
+  "seconds": 1.62,
+  "hz": 129
+ },
+ "uttara-nikunja-un-muri-2": {
+  "text": "সরিষার তেলটা খাঁটি, খেলেই বুঝবেন।",
+  "take": "626eb93c33.0",
+  "tries": 1,
+  "own": -0.14,
+  "seconds": 2.86,
+  "hz": 161
+ },
+ "uttara-nikunja-un-muri-3": {
+  "text": "খুচরা না থাকলে পরে দিয়েন।",
+  "take": "f916b276ff.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 1.87,
+  "hz": 138
+ },
+ "uttara-nikunja-un-night-1": {
+  "text": "এত রাতে? কাউকে খুঁজছেন?",
+  "take": "0c5da4073b.0",
+  "tries": 1,
+  "own": -0.51,
+  "seconds": 1.73,
+  "hz": 159
+ },
+ "uttara-nikunja-un-night-2": {
+  "text": "আস্তে হাঁটেন, পাড়া ঘুমায়।",
+  "take": "12ba12112a.0",
+  "tries": 1,
+  "own": -0.23,
+  "seconds": 1.8,
+  "hz": 126
+ },
+ "uttara-nikunja-un-noball-1": {
+  "text": "আউট! আউট!",
+  "take": "dc69bc0cc7.0",
+  "tries": 1,
+  "own": -0.41,
+  "seconds": 1.45,
+  "hz": 302
+ },
+ "uttara-nikunja-un-noball-2": {
+  "text": "নো বল ছিল! পা দেখেছিস?",
+  "take": "4caced5bb5.0",
+  "tries": 1,
+  "own": -0.45,
+  "seconds": 1.77,
+  "hz": 300
+ },
+ "uttara-nikunja-un-noball-3": {
+  "text": "ব্যাট যার, আম্পায়ারও সে।",
+  "take": "d70793f9b0.3",
+  "tries": 5,
+  "own": -0.63,
+  "seconds": 2.1,
+  "hz": 306,
+  "doubt": [
+   "words"
+  ]
+ },
+ "uttara-nikunja-un-off-1": {
+  "text": "কারেন্ট গেল। জেনারেটর এখনই ছাড়বে।",
+  "take": "23d98b25ae.0",
+  "tries": 1,
+  "own": -0.27,
+  "seconds": 2.66,
+  "hz": 128
+ },
+ "uttara-nikunja-un-outside-1": {
+  "text": "এদিকে এলে মনে হয় ঢাকার বাইরে আছি।",
+  "take": "98f29f0d93.0",
+  "tries": 1,
+  "own": -0.09,
+  "seconds": 2.88,
+  "hz": 240
+ },
+ "uttara-nikunja-un-outside-2": {
+  "text": "লেকের ওপারেই হাইওয়ে। চোখ বন্ধ করিস না।",
+  "take": "0d275fafd9.1",
+  "tries": 5,
+  "own": -0.3,
+  "seconds": 2.93,
+  "hz": 222,
+  "doubt": [
+   "weak হাইওয়ে"
+  ]
+ },
+ "uttara-nikunja-un-pieces-1": {
+  "text": "রুইটা কেটে দেন। মাথাটা আস্ত রাখবেন।",
+  "take": "a898b851c2.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 2.43,
+  "hz": 133
+ },
+ "uttara-nikunja-un-pieces-2": {
+  "text": "মাথা আস্তই থাকবে। আমারটা গরম হয়ে গেছে।",
+  "take": "3751e05651.0",
+  "tries": 3,
+  "own": -0.18,
+  "seconds": 2.61,
+  "hz": 131
+ },
+ "uttara-nikunja-un-pit-1": {
+  "text": "ভাপা না চিতই? সর্ষে ভর্তা আছে।",
+  "take": "d5a2e65b36.1",
+  "tries": 2,
+  "own": -0.45,
+  "seconds": 2.47,
+  "hz": 189
+ },
+ "uttara-nikunja-un-pit-2": {
+  "text": "গরম গরম খান, ঠান্ডা হলে শুধু চালের গুঁড়া।",
+  "take": "c9e4c3d7fd.0",
+  "tries": 1,
+  "own": -0.28,
+  "seconds": 3.27,
+  "hz": 188
+ },
+ "uttara-nikunja-un-pit-3": {
+  "text": "দশ টাকাও নেই? আচ্ছা, কাল দিয়েন।",
+  "take": "1518f5d960.3",
+  "tries": 4,
+  "own": -0.34,
+  "seconds": 2.88,
+  "hz": 168
+ },
+ "uttara-nikunja-un-planes-1": {
+  "text": "একটা করে প্লেন যায়, আর কথা থেমে যায়।",
+  "take": "4139d23a1b.0",
+  "tries": 1,
+  "own": -0.3,
+  "seconds": 3.45,
+  "hz": 103
+ },
+ "uttara-nikunja-un-planes-2": {
+  "text": "আমার সংসার এভাবেই টিকে আছে।",
+  "take": "825521580c.0",
+  "tries": 1,
+  "own": -0.13,
+  "seconds": 1.94,
+  "hz": 120
+ },
+ "uttara-nikunja-un-rain-1": {
+  "text": "পলিথিন টান! কাপড় ভিজে যাচ্ছে!",
+  "take": "f8adb126fb.1",
+  "tries": 2,
+  "own": -0.37,
+  "seconds": 2.11,
+  "hz": 194
+ },
+ "uttara-nikunja-un-ramadan-1": {
+  "text": "সারা দিনের চা এখন দুই ঘণ্টায় বেচি।",
+  "take": "4bc368d236.0",
+  "tries": 1,
+  "own": -0.16,
+  "seconds": 2.69,
+  "hz": 137
+ },
+ "uttara-nikunja-un-ramadan-2": {
+  "text": "আমি সারা দিনের চা এখন এক ঘণ্টায় খাই।",
+  "take": "11f1b1cd02.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 2.47,
+  "hz": 159
+ },
+ "uttara-nikunja-un-red-1": {
+  "text": "রেড কভার দে আগে!",
+  "take": "39bbe8a23f.0",
+  "tries": 1,
+  "own": -0.34,
+  "seconds": 1.4,
+  "hz": 156
+ },
+ "uttara-nikunja-un-red-2": {
+  "text": "চাপ দিস না, হাত কাঁপে।",
+  "take": "a91cdccba7.5",
+  "tries": 6,
+  "own": -0.39,
+  "seconds": 1.8,
+  "hz": 183
+ },
+ "uttara-nikunja-un-red-3": {
+  "text": "হাত কাঁপে, নাকি চায়ের বিলের ভয়?",
+  "take": "3b6c144a54.0",
+  "tries": 1,
+  "own": -0.35,
+  "seconds": 1.85,
+  "hz": 167
+ },
+ "uttara-nikunja-un-rent-1": {
+  "text": "জানুয়ারি থেকে ভাড়া এক হাজার বাড়বে।",
+  "take": "a73eba832d.1",
+  "tries": 2,
+  "own": -0.34,
+  "seconds": 2.05,
+  "hz": 137
+ },
+ "uttara-nikunja-un-rent-2": {
+  "text": "লিফট তো তিন মাস ধরে নষ্ট!",
+  "take": "0b8d6bf3a8.1",
+  "tries": 2,
+  "own": -0.26,
+  "seconds": 2.04,
+  "hz": 316
+ },
+ "uttara-nikunja-un-rent-3": {
+  "text": "ওটা ঠিক করতেই তো এক হাজার।",
+  "take": "5a3017c762.0",
+  "tries": 1,
+  "own": -0.18,
+  "seconds": 1.77,
+  "hz": 158
+ },
+ "uttara-nikunja-un-ride-1": {
+  "text": "মেট্রো স্টেশন? ওঠেন, শক্ত করে বসেন।",
+  "take": "2c3771220a.0",
+  "tries": 1,
+  "own": -0.23,
+  "seconds": 2.8,
+  "hz": 167
+ },
+ "uttara-nikunja-un-ride-2": {
+  "text": "সকালে অফিসের লোক, রাতে ক্লান্ত লোক। রাস্তা একই।",
+  "take": "a60222c160.0",
+  "tries": 1,
+  "own": -0.13,
+  "seconds": 3.62,
+  "hz": 130
+ },
+ "uttara-nikunja-un-ride-3": {
+  "text": "ব্রেকটা নতুন। আগেরটার কথা না বলাই ভালো।",
+  "take": "bada10662b.1",
+  "tries": 2,
+  "own": -0.14,
+  "seconds": 3.18,
+  "hz": 123
+ },
+ "uttara-nikunja-un-ride-4": {
+  "text": "এই রাস্তা আগে ফাঁকা ছিল। এখন সবাই স্টেশনে যায়।",
+  "take": "beb2f67e6d.0",
+  "tries": 1,
+  "own": -0.19,
+  "seconds": 3.9,
+  "hz": 152
+ },
+ "uttara-nikunja-un-ride-5": {
+  "text": "ভাড়াটা একটু বেশি হয়ে গেল? হেঁটে গেলে কিন্তু এক ঘণ্টা।",
+  "take": "4851d1f787.0",
+  "tries": 1,
+  "own": -0.31,
+  "seconds": 3.56,
+  "hz": 143
+ },
+ "uttara-nikunja-un-sehri-1": {
+  "text": "সেহরির পর সবাই ঘুমায়। তখন রাস্তাটা শুধু আমার আর বিড়ালটার।",
+  "take": "4dcb1472e3.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 5.11,
+  "hz": 127
+ },
+ "uttara-nikunja-un-selfie-1": {
+  "text": "তুই তো বললি পাঁচ মিনিট লাগবে।",
+  "take": "40ddb17440.0",
+  "tries": 1,
+  "own": -0.1,
+  "seconds": 1.97,
+  "hz": 158
+ },
+ "uttara-nikunja-un-selfie-2": {
+  "text": "পাঁচ মিনিটই তো। দোকান দশটা।",
+  "take": "74577d04b3.2",
+  "tries": 5,
+  "own": -0.53,
+  "seconds": 1.85,
+  "hz": 141,
+  "doubt": [
+   "words"
+  ]
+ },
+ "uttara-nikunja-un-shirt-1": {
+  "text": "এই শার্টটা কত?",
+  "take": "7ec8386633.4",
+  "tries": 5,
+  "own": -0.45,
+  "seconds": 1.59,
+  "hz": 282
+ },
+ "uttara-nikunja-un-shirt-2": {
+  "text": "সাড়ে তিনশ, আপা। এক্সপোর্টের মাল।",
+  "take": "0a8ca1b688.0",
+  "tries": 1,
+  "own": -0.46,
+  "seconds": 2.21,
+  "hz": 147
+ },
+ "uttara-nikunja-un-shirt-3": {
+  "text": "দুইশ দেব।",
+  "take": "8cd6d531dc.0",
+  "tries": 1,
+  "own": -0.27,
+  "seconds": 1.38,
+  "hz": 192
+ },
+ "uttara-nikunja-un-shirt-4": {
+  "text": "কেনা দামই দুইশ ষাট! আচ্ছা, তিনশ দেন।",
+  "take": "6b4ddc6f2e.2",
+  "tries": 5,
+  "own": -0.59,
+  "seconds": 2.42,
+  "hz": 128,
+  "doubt": [
+   "words"
+  ]
+ },
+ "uttara-nikunja-un-shirt-5": {
+  "text": "আড়াইশ। না হলে যাই।",
+  "take": "203f3eabcc.0",
+  "tries": 1,
+  "own": -0.5,
+  "seconds": 1.61,
+  "hz": 200
+ },
+ "uttara-nikunja-un-shirt-6": {
+  "text": "আরে শোনেন, শোনেন… নেন, নিয়ে যান।",
+  "take": "05e6510d2a.0",
+  "tries": 1,
+  "own": -0.41,
+  "seconds": 2.06,
+  "hz": 133
+ },
+ "uttara-nikunja-un-sons-1": {
+  "text": "ছেলে বলল, এবার ঈদে আসতে পারবে না।",
+  "take": "b303a8236c.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 3.12,
+  "hz": 103
+ },
+ "uttara-nikunja-un-sons-2": {
+  "text": "আমারটা রোজ ভিডিও কল দেয়। তাতে কি আর ঘর ভরে?",
+  "take": "c5c23afb64.2",
+  "tries": 3,
+  "own": -0.13,
+  "seconds": 4.18,
+  "hz": 173
+ },
+ "uttara-nikunja-un-sons-3": {
+  "text": "চলেন, আরেক চক্কর দিই।",
+  "take": "4c534f0e5b.0",
+  "tries": 1,
+  "own": -0.19,
+  "seconds": 2.11,
+  "hz": 101
+ },
+ "uttara-nikunja-un-steps-1": {
+  "text": "আজ আট হাজার কদম হলো।",
+  "take": "bf5c1dca5a.0",
+  "tries": 1,
+  "own": -0.28,
+  "seconds": 1.79,
+  "hz": 198
+ },
+ "uttara-nikunja-un-steps-2": {
+  "text": "ফোনটা দে তো। হাত নেড়ে নেড়ে হয়নি তো?",
+  "take": "cfbb78be18.1",
+  "tries": 2,
+  "own": -0.32,
+  "seconds": 2.85,
+  "hz": 253
+ },
+ "uttara-nikunja-un-tea-1": {
+  "text": "বসেন মামা। চিনি কম, না ঠিকঠাক?",
+  "take": "930202ba45.3",
+  "tries": 4,
+  "own": -0.31,
+  "seconds": 2.47,
+  "hz": 159
+ },
+ "uttara-nikunja-un-tea-2": {
+  "text": "এই নেন, ধোঁয়া ওঠা চা।",
+  "take": "15987789a2.4",
+  "tries": 7,
+  "own": -0.52,
+  "seconds": 1.59,
+  "hz": 156,
+  "doubt": [
+   "words"
+  ]
+ },
+ "uttara-nikunja-un-tea-3": {
+  "text": "টাকা পরে দিয়েন। বসেন।",
+  "take": "9f70269778.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 1.61,
+  "hz": 108
+ },
+ "uttara-nikunja-un-tea-4": {
+  "text": "আবার আসবেন।",
+  "take": "149cc02d7d.0",
+  "tries": 1,
+  "own": -0.52,
+  "seconds": 0.66,
+  "hz": 129
+ },
+ "uttara-nikunja-un-tomato-1": {
+  "text": "টমেটো কত করে?",
+  "take": "cc8ff52dc9.0",
+  "tries": 1,
+  "own": -0.36,
+  "seconds": 1.67,
+  "hz": 204
+ },
+ "uttara-nikunja-un-tomato-2": {
+  "text": "ষাট টাকা কেজি, খালা। একদম টাটকা।",
+  "take": "57b84a86d4.0",
+  "tries": 1,
+  "own": -0.41,
+  "seconds": 2.5,
+  "hz": 136
+ },
+ "uttara-nikunja-un-tomato-3": {
+  "text": "কালকে তো পঞ্চাশ ছিল!",
+  "take": "cb09969b0b.0",
+  "tries": 1,
+  "own": -0.43,
+  "seconds": 1.85,
+  "hz": 183
+ },
+ "uttara-nikunja-un-tomato-4": {
+  "text": "কালকের টমেটো তো কালকেই শেষ।",
+  "take": "d1950b3bd7.1",
+  "tries": 2,
+  "own": -0.17,
+  "seconds": 2.31,
+  "hz": 145
+ },
+ "uttara-nikunja-un-tomorrow-1": {
+  "text": "কালকেও এখানে বসবেন তো?",
+  "take": "13ebd496de.0",
+  "tries": 1,
+  "own": -0.23,
+  "seconds": 2,
+  "hz": 250
+ },
+ "uttara-nikunja-un-tomorrow-2": {
+  "text": "ইনশাল্লাহ। না পেলে ফোন দিয়েন, লাউ বাসায় দিয়ে আসব।",
+  "take": "34fbdc9e5f.0",
+  "tries": 1,
+  "own": -0.34,
+  "seconds": 4.18,
+  "hz": 122
+ },
+ "uttara-nikunja-un-trucks-1": {
+  "text": "মামা, হাইওয়ের আওয়াজে ঘুম হয়?",
+  "take": "71943632b4.2",
+  "tries": 5,
+  "own": -0.29,
+  "seconds": 1.87,
+  "hz": 166,
+  "doubt": [
+   "weak হাইওয়ের"
+  ]
+ },
+ "uttara-nikunja-un-trucks-2": {
+  "text": "রাত বারোটার পর ট্রাক ছাড়ে। তখন গ্লাসগুলোও গল্প করে।",
+  "take": "41f0544c86.3",
+  "tries": 5,
+  "own": -0.28,
+  "seconds": 4.34,
+  "hz": 130,
+  "doubt": [
+   "weak গ্লাসগুলোও"
+  ]
+ },
+ "uttara-nikunja-un-two-1": {
+  "text": "লোকে জিজ্ঞেস করে, নিকুঞ্জে থাকো? তাহলে তো বড়লোক।",
+  "take": "cafa29e272.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 2.77,
+  "hz": 146
+ },
+ "uttara-nikunja-un-two-2": {
+  "text": "বলবি, নিকুঞ্জ দুই। একে লেক, দুইয়ে লোক।",
+  "take": "fd6357c00f.1",
+  "tries": 3,
+  "own": -0.38,
+  "seconds": 2.85,
+  "hz": 162
+ },
+ "uttara-nikunja-un-van-s1": {
+  "text": "এই সবজি! পটল, ঢেঁড়স, বেগুন, কাঁচা মরিচ! টাটকা সবজি!",
+  "take": "489508435c.0",
+  "tries": 7,
+  "own": -0.55,
+  "seconds": 3.67,
+  "hz": 183,
+  "doubt": [
+   "words"
+  ]
+ },
+ "uttara-nikunja-un-van-s2": {
+  "text": "কাঁচা পেঁপে, করলা, পুঁই শাক! এই সবজি!",
+  "take": "25efe620df.3",
+  "tries": 5,
+  "own": -0.64,
+  "seconds": 2.63,
+  "hz": 217,
+  "doubt": [
+   "words"
+  ]
+ },
+ "uttara-nikunja-un-van-w1": {
+  "text": "এই সবজি! ফুলকপি, শিম, টমেটো, লাউ! টাটকা সবজি!",
+  "take": "7c1daf5b96.0",
+  "tries": 1,
+  "own": -0.38,
+  "seconds": 3.23,
+  "hz": 182
+ },
+ "uttara-nikunja-un-van-w2": {
+  "text": "নতুন আলু, ধনেপাতা, পালং শাক! এই সবজি!",
+  "take": "e90c7018ca.0",
+  "tries": 1,
+  "own": -0.27,
+  "seconds": 2.53,
+  "hz": 178
+ },
+ "uttara-nikunja-un-village-1": {
+  "text": "পঁচাশি সালে এখানে ধানক্ষেত ছিল। সন্ধ্যায় শেয়াল ডাকত।",
+  "take": "fdf9e8a52d.1",
+  "tries": 5,
+  "own": -0.35,
+  "seconds": 5.64,
+  "hz": 157,
+  "doubt": [
+   "slow 1.5"
+  ]
+ },
+ "uttara-nikunja-un-village-2": {
+  "text": "এখন ডাকে গাড়ির অ্যালার্ম।",
+  "take": "53dcb19f8a.0",
+  "tries": 1,
+  "own": -0.3,
+  "seconds": 2.31,
+  "hz": 121
+ },
+ "uttara-nikunja-un-viva-1": {
+  "text": "ভাইভা কেমন হলো?",
+  "take": "76c5153dd4.0",
+  "tries": 1,
+  "own": -0.07,
+  "seconds": 1.35,
+  "hz": 194
+ },
+ "uttara-nikunja-un-viva-2": {
+  "text": "বলল, নিজের সম্পর্কে বলেন। ওখানেই আটকে গেলাম।",
+  "take": "ded43ab4c6.0",
+  "tries": 1,
+  "own": -0.22,
+  "seconds": 3.26,
+  "hz": 151
+ },
+ "uttara-nikunja-un-viva-3": {
+  "text": "চা খান। নিজেকে নিয়ে কেউ একদিনে বলতে পারে না।",
+  "take": "3deb724e0a.0",
+  "tries": 1,
+  "own": -0.17,
+  "seconds": 3.13,
+  "hz": 145
+ },
+ "uttara-nikunja-un-wednesday-1": {
+  "text": "ভেতরের দোকান সব বন্ধ কেন?",
+  "take": "2c9f0a4781.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 2,
+  "hz": 216
+ },
+ "uttara-nikunja-un-wednesday-2": {
+  "text": "আজ বুধবার, আপা। আজ মার্কেট আমাদের।",
+  "take": "a0be3c89f6.0",
+  "tries": 1,
+  "own": -0.31,
+  "seconds": 2.48,
+  "hz": 129
+ },
+ "uttara-nikunja-un-whistle-1": {
+  "text": "আজগর ভাই, আপনার বাঁশির জন্য রাতে ঘুমাতে পারিনি।",
+  "take": "5077cdbeb3.1",
+  "tries": 2,
+  "own": -0.17,
+  "seconds": 2.84,
+  "hz": 128
+ },
+ "uttara-nikunja-un-whistle-2": {
+  "text": "বাঁশি না দিলে স্যার ভাবেন, আমিই ঘুমাচ্ছি।",
+  "take": "b61367a4f7.0",
+  "tries": 1,
+  "own": -0.31,
+  "seconds": 3.07,
+  "hz": 132
+ },
+ "uttara-nikunja-un-whistle-3": {
+  "text": "স্যার তো নিজেই নাক ডাকেন। গ্যারেজ থেকে শোনা যায়।",
+  "take": "def87cb9dd.3",
+  "tries": 4,
+  "own": -0.22,
+  "seconds": 2.78,
+  "hz": 133
+ },
+ "uttara-nikunja-un-window-1": {
+  "text": "আস্তে মার। গতবার তিনতলার জানালা ভেঙেছিস।",
+  "take": "75a7f80499.0",
+  "tries": 1,
+  "own": -0.2,
+  "seconds": 2.87,
+  "hz": 289
+ },
+ "uttara-nikunja-un-window-2": {
+  "text": "ওই আন্টি এখনও বলটা ফেরত দেয়নি।",
+  "take": "588fc780b4.0",
+  "tries": 1,
+  "own": -0.24,
+  "seconds": 2.68,
+  "hz": 312
+ },
+ "uttara-nikunja-un-winter-1": {
+  "text": "এই ঠান্ডায় মোজা পরেননি?",
+  "take": "4435d23489.0",
+  "tries": 1,
+  "own": -0.19,
+  "seconds": 1.7,
+  "hz": 163
+ },
+ "uttara-nikunja-un-winter-2": {
+  "text": "মোজা মেয়েকে দিয়েছি। ওর স্কুল সকালে।",
+  "take": "9656474cb6.0",
+  "tries": 1,
+  "own": -0.15,
+  "seconds": 2.74,
+  "hz": 119
  },
  "welcome-01-labonno": {
   "text": "শুভেচ্ছা সবাইকে। টি এস সি মিলনায়তনে স্বাগতম।",

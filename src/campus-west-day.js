@@ -59,7 +59,7 @@ function atArts(clock,day,few){
     // Everybody faces the board on the west wall.
     const pupil=(row,aisle,side,who,rest,extra)=>({who,at:[rows[row]+.24,aisles[aisle]+side*.72],yaw:left,rest,y:.63,...extra}),n=pick(clock.ordinal*24+hour,1)%3
     const list=[pupil(1,0,-1,'f1','notes',{hold:'pencil'}),pupil(2,0,.9,'m1','hears'),pupil(1,1,.4,'f2','notes',{hold:'pencil'}),pupil(3,1,-.5,'m2','hears'),pupil(2,1,1,'m3','notes',{hold:'pencil'}),pupil(3,0,-.2,'f3','hears')]
-    put('class',[18,-9.5],[{who:hour%2?'big':'aunt',name:'teacher',dye:hour%2?0x3c5a78:0x7a3350,walk:round([{at:teacher[0],hold:'chalk'},{stay:21,rest:'explain',yaw:right},{to:teacher[1],speed:.8},{stay:10.8,rest:'write',yaw:left},{to:teacher[0],speed:.8},{stay:13,rest:'explain',yaw:right}])},...list.slice(n>1&&!few?1:0,few?2:6)],{prio:2,reach:34})
+    put('class',[18,-9.5],[{who:'big',name:'teacher',dye:hour%2?0x3c5a78:0x6b4a3a,walk:round([{at:teacher[0],hold:'chalk'},{stay:21,rest:'explain',yaw:right},{to:teacher[1],speed:.8},{stay:10.8,rest:'write',yaw:left},{to:teacher[0],speed:.8},{stay:13,rest:'explain',yaw:right}])},...list.slice(n>1&&!few?1:0,few?2:6)],{prio:2,reach:34})
   }
   if(out0!==null){
     const hold=i=>clock.rain?'brolly':['bagRed','bagBlue','bagGreen','bagBlue',null,'bagRed'][i],gait=clock.rain?'umbrella':undefined

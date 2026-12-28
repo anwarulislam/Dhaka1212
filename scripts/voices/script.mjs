@@ -44,13 +44,27 @@ export function parse(text,file=''){
 export function readScripts(folder=new URL('scripts/',art)){
   return readdirSync(folder).filter(f=>f.endsWith('.txt')).sort().map(f=>parse(readFileSync(new URL(f,folder),'utf8'),f))
 }
+// The ears lose the thread after half a minute, and the voice after two long
+// sentences. Whatever is longer is spoken in pieces, which build.mjs joins.
+const breath=110
+function pieces(l){
+  if((l.say||l.bn).length<=breath)return [l]
+  const cut=t=>t.split(/(?<=[।?!])\s+/),bn=cut(l.bn),out=[]
+  for(const [i,t] of cut(l.say||l.bn).entries()){
+    const p=out.at(-1)
+    if(p&&(p.say+' '+t).length<=breath){p.say+=' '+t;p.bn+=' '+bn[i]}else out.push({say:t,bn:bn[i]})
+  }
+  return out.map((p,i)=>({...l,bn:p.bn,say:l.say&&p.say,piece:'-p'+(i+1)}))
+}
 // Lines that belong to another part of the game and are only spoken here, one
-// list per file in lines/. Their people are in cast.json as <file>-<person>,
-// and the sound goes where the file says.
+// list per file in lines/. A person there names a voice of cast.json, or has
+// one of their own as <file>-<person>. The sound goes where the file says.
+// `label` is the name in the game, all pieces of a long line share it.
 export function readGuests(folder=new URL('lines/',art)){
   return !existsSync(folder)?[]:readdirSync(folder).filter(f=>f.endsWith('.json')).sort().map(f=>{
-    const {sound,lines}=JSON.parse(readFileSync(new URL(f,folder),'utf8')),id=f.slice(0,-5)
-    return {id,file:f,kind:'guest',folder:sound.replace(/<id>.*/,''),lines:lines.map(l=>({id:id+'-'+l.id,label:l.id,who:id+'-'+l.who,bn:l.bn,en:l.en}))}
+    const {sound,lines,cast}=JSON.parse(readFileSync(new URL(f,folder),'utf8')),id=f.slice(0,-5),voice=new Map(cast.map(c=>[c.id,c.voice||id+'-'+c.id]))
+    return {id,file:f,kind:'guest',borrowed:cast.some(c=>c.voice),folder:sound.replace(/<id>.*/,''),
+      lines:lines.flatMap(pieces).map(l=>({id:id+'-'+l.id+(l.piece||''),label:l.id,who:voice.get(l.who),bn:l.bn,en:l.en,...l.say&&{say:l.say},...l.call&&{mood:'call'},...l.pace&&{pace:l.pace}}))}
   })
 }
 

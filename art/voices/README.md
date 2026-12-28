@@ -1,7 +1,8 @@
-# Voices of TSC and the march
+# Voices of the living city
 
-Everything people say in the TSC hall, at the two stalls outside and on the
-student march starts in this folder. The words are ours, the characters are
+Everything people say in the TSC hall, at the two stalls outside, on the student
+march, in the campus election and in the districts of the living city goes
+through this folder. The words are ours, the characters are
 invented, and the voices are **placeholders made by a computer**. The model
 behind them (OmniVoice) may only be used for non-commercial work, so before the
 game is sold, every line needs a person at a microphone. This folder is built
@@ -10,14 +11,15 @@ so that this can happen one line at a time.
 | File | What it is |
 | --- | --- |
 | `scripts/*.txt` | The words. One file is one programme, or one set of short lines. The only place to change a sentence. |
-| `lines/*.json` | Lines of other parts of the game that are spoken here, too, see the end of this page. |
+| `lines/*.json` | Lines of the election and the districts, exported from the game, see the end of this page. |
 | `cast.json` | The characters: name, age, what they are like, and how their placeholder voice was made. |
 | `takes.json` | What the checking script thought of each line: length, pitch, how sure Whisper was of the words, doubts. |
 | `review.json` | What Whisper wrote down when it heard the finished files, line by line. |
 
 Made from it, never edited by hand: `src/tsc-programmes.js`, `src/tsc-lines.js`,
-`public/audio/tsc/`, `public/audio/march/` and the MP3 files in
-`public/audio/election/`.
+`public/audio/tsc/`, `public/audio/march/`, the MP3 files in
+`public/audio/election/`, and the folders of the districts with their
+`index.json`.
 
 ## Replace one line with a real voice
 
@@ -112,20 +114,68 @@ mixes the finished ones anew.
 
 ## Lines of other parts of the game
 
-`lines/election.json` is written by `node art/ducsu/lines.mjs` from
-`src/election-lines.js`. Change the words there. Its people are in `cast.json`
-with the name of the file in front, `election-host`, and its lines are called
-`election-<id>`, also in `.sound/living/recorded`.
+These words are not written here but in the modules of the game. A script copies
+them into `lines/`, so a sentence is always changed in the game first.
+
+| Name | Words in | Sound in |
+| --- | --- | --- |
+| `election` | `src/election-lines.js` | `public/audio/election/` |
+| `old-lanes` | `src/old-lane-lines.js` | `public/audio/old-lanes/` |
+| `uttara-nikunja` | `src/uttara-lines.js` | `public/audio/uttara-nikunja/` |
+| `gulshan-banani` | `src/gulshan-lines.js`, names from `src/banani-scenes.js` | `public/audio/gulshan-banani/` |
+| `arrivals` | `src/arrivals-lines.js`, cities from `src/arrivals-timetable.js` | `public/audio/arrivals/` |
+| `campus-west` | `src/campus-west-lines.js` | `public/audio/campus-west/` |
+| `campus-south` | `src/campus-south-lines.js` | `public/audio/campus-south/` |
+| `civic` | `src/july-text.js`, `src/sangsad-text.js` | `public/audio/civic/` |
+| `bijoy` | `src/novotheatre-lines.js`, `src/novotheatre-sky.js` | `public/audio/bijoy/` |
+
+After a sentence of a district has changed:
+
+```
+node scripts/voices/lines.mjs old-lanes                       # copy the words
+"$PY" scripts/voices/speak.py old-lanes --minutes 4           # speaks what is new
+node scripts/voices/build.mjs old-lanes                       # MP3 files and index.json
+"$PY" scripts/voices/review.py old-lanes                      # listen to the result
+node scripts/voices/report.mjs
+```
+
+A line keeps its id from the game, with the name of the part in front:
+`lane-jam-1a` is `old-lanes-lane-jam-1a`, also in `.sound/living/recorded`.
+Without the models, record it, or delete its MP3 and run
+`node scripts/voices/lines.mjs --index old-lanes`. Then the caption stands alone
+until somebody speaks it.
+
+The guide of the Parliament says a lot at once. Anything over 110 characters is
+spoken and checked in pieces, `civic-parliament-plaza-p1`, `-p2` and so on,
+because Whisper cannot follow a longer text. The builder joins them into one
+MP3, and leaves the whole line out while a piece is missing.
+
+`index.json` holds the length of every recording in seconds. The game reads it
+when the player first comes near (`src/living-voice.js`), and only what is in it
+has a voice. That is why `silent:true` in those modules no longer matters, and
+why a line without a recording asks for no file.
+
+**Who speaks.** `scripts/voices/lines.mjs` gives every person of the districts a
+voice, their age and a word about their temper. Most borrow one of the voices of
+the hall, the stalls and the election, so a stranger in Uttara may sound like
+somebody at TSC. Two rules hold, and the test checks both: people who stand in
+the same place never sound alike, and nobody borrows from Parul, the hosts of the
+hall and the forum, or the candidates. The voices called `city-…` were made for
+the districts, because there was no child, nobody over seventy, no loudspeaker
+and no presenter of the planetarium. `--check` prints who clashes with whom.
+
+**What stays a caption.** Whatever the game puts together while it runs: the
+minute at which a flight landed, the date over the dome of the planetarium. The
+variants recorded for both are named `arr-landed-<city>` and `novo-sky-…`.
+
+The election has its own script, `node art/ducsu/lines.mjs`, and its own voices
+with the name of the file in front, `election-host`:
 
 ```
 "$PY" scripts/voices/speak.py election --minutes 4
 node scripts/voices/build.mjs election       # one MP3 per line, where the file asks for it
 node art/ducsu/lines.mjs --index             # tells the game how long they are
 ```
-
-When one sentence changes, the same commands do it, the first one with the name
-of the line. Without the models, delete its MP3 and run the last command. Then
-the caption stands alone until somebody records it.
 
 How the voices are made and checked, the licence and the list of doubtful lines
 are in [`docs/living-dhaka/voices.md`](../../docs/living-dhaka/voices.md).

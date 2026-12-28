@@ -1,0 +1,1361 @@
+{
+ "about": "Guards, joggers, hawkers, stall keepers and neighbours in Uttara Sector 7, at Rajlaxmi, in the Azampur kitchen market and in both Nikunjas. Everyday speech, as in a drawing room or at a tea stall. Everybody here is invented. Made by scripts/voices/lines.mjs from the modules of the game.",
+ "sound": "public/audio/uttara-nikunja/<id>.mp3",
+ "cast": [
+  {
+   "id": "guard",
+   "bn": "আজগর",
+   "en": "Azgar",
+   "gender": "male",
+   "age": 47,
+   "note": "Night and day at the same gate",
+   "voice": "election-babul"
+  },
+  {
+   "id": "driver",
+   "bn": "শফিক",
+   "en": "Shafiq",
+   "gender": "male",
+   "age": 38,
+   "note": "Waits more than he drives",
+   "voice": "election-guard"
+  },
+  {
+   "id": "seller",
+   "bn": "সবজিওয়ালা",
+   "en": "Vegetable seller",
+   "gender": "male",
+   "age": 51,
+   "note": "Vegetables on a van",
+   "voice": "bashir"
+  },
+  {
+   "id": "help",
+   "bn": "রহিমা খালা",
+   "en": "Rahima khala",
+   "gender": "female",
+   "age": 57,
+   "note": "Knows yesterday’s prices",
+   "voice": "city-khala"
+  },
+  {
+   "id": "help2",
+   "bn": "শিউলি",
+   "en": "Shiuli",
+   "gender": "female",
+   "age": 22,
+   "note": "Buys for somebody else",
+   "voice": "rupa"
+  },
+  {
+   "id": "uncle",
+   "bn": "কবির সাহেব",
+   "en": "Mr. Kabir",
+   "gender": "male",
+   "age": 55,
+   "note": "Walks because the doctor says so",
+   "voice": "mansur"
+  },
+  {
+   "id": "aunt",
+   "bn": "নাজমা আপা",
+   "en": "Nazma apa",
+   "gender": "female",
+   "age": 46,
+   "note": "Walks faster and knows about the parathas",
+   "voice": "city-apa"
+  },
+  {
+   "id": "elder",
+   "bn": "হালিম সাহেব",
+   "en": "Mr. Halim",
+   "gender": "male",
+   "age": 72,
+   "note": "His son is abroad",
+   "voice": "city-old1"
+  },
+  {
+   "id": "elder2",
+   "bn": "মোর্শেদ সাহেব",
+   "en": "Mr. Morshed",
+   "gender": "male",
+   "age": 74,
+   "note": "Remembers rice fields",
+   "voice": "city-old2"
+  },
+  {
+   "id": "leader",
+   "bn": "ক্লাবের লিডার",
+   "en": "Club leader",
+   "gender": "male",
+   "age": 58,
+   "note": "Leads the laughing club",
+   "voice": "election-mama"
+  },
+  {
+   "id": "mother",
+   "bn": "আম্মু",
+   "en": "Ammu",
+   "gender": "female",
+   "age": 36,
+   "note": "On the way home from school",
+   "voice": "shiuli"
+  },
+  {
+   "id": "pupil",
+   "bn": "তাহমিদ",
+   "en": "Tahmid",
+   "gender": "male",
+   "age": 10,
+   "note": "Class four, tired",
+   "voice": "city-boy1"
+  },
+  {
+   "id": "bowler",
+   "bn": "রাইয়ান",
+   "en": "Rayan",
+   "gender": "male",
+   "age": 12,
+   "note": "Bowls",
+   "voice": "city-boy2"
+  },
+  {
+   "id": "batter",
+   "bn": "আদিব",
+   "en": "Adib",
+   "gender": "male",
+   "age": 10,
+   "note": "Owns the bat",
+   "voice": "city-boy3"
+  },
+  {
+   "id": "keeper",
+   "bn": "সামি",
+   "en": "Sami",
+   "gender": "male",
+   "age": 11,
+   "note": "Keeps the wicket and the peace",
+   "voice": "city-boy1"
+  },
+  {
+   "id": "hawker",
+   "bn": "হকার জাহাঙ্গীর",
+   "en": "Jahangir, hawker",
+   "gender": "male",
+   "age": 34,
+   "note": "Shirts from a van",
+   "voice": "zahid"
+  },
+  {
+   "id": "hawker2",
+   "bn": "হকার লিটন",
+   "en": "Liton, hawker",
+   "gender": "male",
+   "age": 27,
+   "note": "Louder than his neighbour",
+   "voice": "roni"
+  },
+  {
+   "id": "shopper",
+   "bn": "ক্রেতা",
+   "en": "Shopper",
+   "gender": "female",
+   "age": 29,
+   "note": "Knows how to bargain",
+   "voice": "sharmi"
+  },
+  {
+   "id": "student",
+   "bn": "ইমন",
+   "en": "Emon",
+   "gender": "male",
+   "age": 21,
+   "note": "Shops for hours",
+   "voice": "arif"
+  },
+  {
+   "id": "student2",
+   "bn": "ফাহিম",
+   "en": "Fahim",
+   "gender": "male",
+   "age": 21,
+   "note": "Carries the bags",
+   "voice": "dipto"
+  },
+  {
+   "id": "conductor",
+   "bn": "কন্ডাক্টর",
+   "en": "Conductor",
+   "gender": "male",
+   "age": 28,
+   "note": "Hangs out of the bus door",
+   "voice": "bappi"
+  },
+  {
+   "id": "puller",
+   "bn": "কুদ্দুস",
+   "en": "Quddus",
+   "gender": "male",
+   "age": 50,
+   "note": "Rickshaw with a battery",
+   "voice": "election-mama"
+  },
+  {
+   "id": "puller2",
+   "bn": "মজনু",
+   "en": "Mojnu",
+   "gender": "male",
+   "age": 33,
+   "note": "Waits at the station",
+   "voice": "touhid"
+  },
+  {
+   "id": "jeweller",
+   "bn": "চুড়িওয়ালা",
+   "en": "Bangle seller",
+   "gender": "male",
+   "age": 40,
+   "note": "Bangles and a mirror",
+   "voice": "election-clerk"
+  },
+  {
+   "id": "muri",
+   "bn": "ঝালমুড়িওয়ালা",
+   "en": "Jhalmuri seller",
+   "gender": "male",
+   "age": 61,
+   "note": "Jhalmuri with pure mustard oil",
+   "voice": "nuru"
+  },
+  {
+   "id": "greens",
+   "bn": "সোবহান",
+   "en": "Sobhan",
+   "gender": "male",
+   "age": 56,
+   "note": "Lost his shop, kept the ledger",
+   "voice": "election-keeper"
+  },
+  {
+   "id": "fish",
+   "bn": "মন্টু",
+   "en": "Montu",
+   "gender": "male",
+   "age": 37,
+   "note": "Sells fish, has a headache",
+   "voice": "election-polash"
+  },
+  {
+   "id": "buyer",
+   "bn": "ক্রেতা",
+   "en": "Customer",
+   "gender": "male",
+   "age": 42,
+   "note": "Takes a photo of the hilsa",
+   "voice": "election-imtiaz"
+  },
+  {
+   "id": "buyer2",
+   "bn": "ক্রেতা",
+   "en": "Customer",
+   "gender": "female",
+   "age": 52,
+   "note": "A regular",
+   "voice": "rehana"
+  },
+  {
+   "id": "porter",
+   "bn": "কুলি",
+   "en": "Porter",
+   "gender": "male",
+   "age": 26,
+   "note": "A basket on his head",
+   "voice": "fahim"
+  },
+  {
+   "id": "kid",
+   "bn": "নাহিদ",
+   "en": "Nahid",
+   "gender": "male",
+   "age": 12,
+   "note": "Waits for a playground",
+   "voice": "city-boy2"
+  },
+  {
+   "id": "kid2",
+   "bn": "সজীব",
+   "en": "Sajib",
+   "gender": "male",
+   "age": 10,
+   "note": "Has found bricks",
+   "voice": "city-boy3"
+  },
+  {
+   "id": "gate",
+   "bn": "হারুন",
+   "en": "Harun, guard",
+   "gender": "male",
+   "age": 41,
+   "note": "Writes down the numbers at Nikunja 1",
+   "voice": "election-clerk"
+  },
+  {
+   "id": "angler",
+   "bn": "জহির",
+   "en": "Zahir",
+   "gender": "male",
+   "age": 39,
+   "note": "Lets them go again",
+   "voice": "election-guard"
+  },
+  {
+   "id": "old",
+   "bn": "মতিন সাহেব",
+   "en": "Mr. Matin",
+   "gender": "male",
+   "age": 68,
+   "note": "Feeds the fish, a dry widower",
+   "voice": "election-chief"
+  },
+  {
+   "id": "lubna",
+   "bn": "লুবনা",
+   "en": "Lubna",
+   "gender": "female",
+   "age": 24,
+   "note": "Walks by the lake",
+   "voice": "ila"
+  },
+  {
+   "id": "sharmin",
+   "bn": "শারমিন",
+   "en": "Sharmin",
+   "gender": "female",
+   "age": 25,
+   "note": "Counts her steps",
+   "voice": "mouri"
+  },
+  {
+   "id": "tea",
+   "bn": "চা মামা",
+   "en": "Cha mama",
+   "gender": "male",
+   "age": 52,
+   "note": "The tea stall of Nikunja 2",
+   "voice": "bashir"
+  },
+  {
+   "id": "rashed",
+   "bn": "রাশেদ",
+   "en": "Rashed",
+   "gender": "male",
+   "age": 26,
+   "note": "Looks for a flat and a job",
+   "voice": "tanvir"
+  },
+  {
+   "id": "tuhin",
+   "bn": "তুহিন",
+   "en": "Tuhin",
+   "gender": "male",
+   "age": 26,
+   "note": "His friend",
+   "voice": "election-joyonto"
+  },
+  {
+   "id": "caretaker",
+   "bn": "লোকমান",
+   "en": "Lokman, caretaker",
+   "gender": "male",
+   "age": 44,
+   "note": "Announces the rent",
+   "voice": "election-guard"
+  },
+  {
+   "id": "mitu",
+   "bn": "মিতু",
+   "en": "Mitu",
+   "gender": "female",
+   "age": 27,
+   "note": "Third floor, no lift",
+   "voice": "tonni"
+  },
+  {
+   "id": "striker",
+   "bn": "বাপ্পি",
+   "en": "Bappi",
+   "gender": "male",
+   "age": 20,
+   "note": "Holds the striker",
+   "voice": "election-rafsan"
+  },
+  {
+   "id": "cover",
+   "bn": "সুমন",
+   "en": "Sumon",
+   "gender": "male",
+   "age": 23,
+   "note": "Holds the opinions",
+   "voice": "imran"
+  },
+  {
+   "id": "store",
+   "bn": "মুদি দোকানদার",
+   "en": "Shopkeeper",
+   "gender": "male",
+   "age": 50,
+   "note": "Grocery on the corner",
+   "voice": "election-mama"
+  },
+  {
+   "id": "nowshin",
+   "bn": "নওশীন",
+   "en": "Nowshin",
+   "gender": "female",
+   "age": 16,
+   "note": "One exam to go",
+   "voice": "jui"
+  },
+  {
+   "id": "pitha",
+   "bn": "পিঠাওয়ালি খালা",
+   "en": "Pitha khala",
+   "gender": "female",
+   "age": 58,
+   "note": "Steams rice cakes",
+   "voice": "city-khala"
+  }
+ ],
+ "lines": [
+  {
+   "id": "un-whistle-1",
+   "who": "driver",
+   "bn": "আজগর ভাই, আপনার বাঁশির জন্য রাতে ঘুমাতে পারিনি।",
+   "en": "Azgar bhai, your whistle kept me awake all night."
+  },
+  {
+   "id": "un-whistle-2",
+   "who": "guard",
+   "bn": "বাঁশি না দিলে স্যার ভাবেন, আমিই ঘুমাচ্ছি।",
+   "en": "If I don’t blow it, the boss thinks I’m the one asleep."
+  },
+  {
+   "id": "un-whistle-3",
+   "who": "driver",
+   "bn": "স্যার তো নিজেই নাক ডাকেন। গ্যারেজ থেকে শোনা যায়।",
+   "en": "The boss snores himself. You can hear it from the garage."
+  },
+  {
+   "id": "un-five-1",
+   "who": "guard",
+   "bn": "গাড়ি বের করবেন কখন?",
+   "en": "When are you taking the car out?"
+  },
+  {
+   "id": "un-five-2",
+   "who": "driver",
+   "bn": "ম্যাডাম বলেছেন পাঁচ মিনিট। মানে চল্লিশ মিনিট।",
+   "en": "Madam said five minutes. So, forty."
+  },
+  {
+   "id": "un-five-3",
+   "who": "guard",
+   "bn": "তাহলে চা খেয়ে আসেন, আমি আছি।",
+   "en": "Then go and have your tea. I’m here."
+  },
+  {
+   "id": "un-jam-1",
+   "who": "driver",
+   "bn": "মহাখালী থেকে উত্তরা, দুই ঘণ্টা দশ মিনিট।",
+   "en": "Mohakhali to Uttara, two hours and ten minutes."
+  },
+  {
+   "id": "un-jam-2",
+   "who": "guard",
+   "bn": "আমি এই চেয়ারে বসে থেকে আপনার আগে পৌঁছেছি।",
+   "en": "I sat on this chair and still got here before you."
+  },
+  {
+   "id": "un-tomato-1",
+   "who": "help",
+   "bn": "টমেটো কত করে?",
+   "en": "How much are the tomatoes?"
+  },
+  {
+   "id": "un-tomato-2",
+   "who": "seller",
+   "bn": "ষাট টাকা কেজি, খালা। একদম টাটকা।",
+   "en": "Sixty a kilo, khala. Perfectly fresh."
+  },
+  {
+   "id": "un-tomato-3",
+   "who": "help",
+   "bn": "কালকে তো পঞ্চাশ ছিল!",
+   "en": "Yesterday it was fifty!"
+  },
+  {
+   "id": "un-tomato-4",
+   "who": "seller",
+   "bn": "কালকের টমেটো তো কালকেই শেষ।",
+   "en": "Yesterday’s tomatoes were finished yesterday."
+  },
+  {
+   "id": "un-gourd-1",
+   "who": "help2",
+   "bn": "লাউটা কচি তো?",
+   "en": "Is this gourd tender?"
+  },
+  {
+   "id": "un-gourd-2",
+   "who": "seller",
+   "bn": "নখ দিয়ে দেখেন। না হলে টাকা ফেরত।",
+   "en": "Try it with your nail. If not, you get your money back."
+  },
+  {
+   "id": "un-gourd-3",
+   "who": "help2",
+   "bn": "আপা কিন্তু রান্নার পরে বলবেন।",
+   "en": "Apa will tell you after she’s cooked it."
+  },
+  {
+   "id": "un-doctor-1",
+   "who": "uncle",
+   "bn": "ডাক্তার বলেছে, রোজ তিন কিলোমিটার হাঁটতে হবে।",
+   "en": "The doctor says three kilometres every day."
+  },
+  {
+   "id": "un-doctor-2",
+   "who": "aunt",
+   "bn": "আর হাঁটা শেষে যে পরোটা খান, সেটা বলেছেন?",
+   "en": "And did you tell him about the parathas afterwards?"
+  },
+  {
+   "id": "un-doctor-3",
+   "who": "uncle",
+   "bn": "সব কথা কি আর ডাক্তারকে বলা যায়?",
+   "en": "One can’t tell a doctor everything."
+  },
+  {
+   "id": "un-sons-1",
+   "who": "elder",
+   "bn": "ছেলে বলল, এবার ঈদে আসতে পারবে না।",
+   "en": "My son says he can’t come home for Eid this year."
+  },
+  {
+   "id": "un-sons-2",
+   "who": "elder2",
+   "bn": "আমারটা রোজ ভিডিও কল দেয়। তাতে কি আর ঘর ভরে?",
+   "en": "Mine calls on video every day. Does that fill a house?"
+  },
+  {
+   "id": "un-sons-3",
+   "who": "elder",
+   "bn": "চলেন, আরেক চক্কর দিই।",
+   "en": "Come, let’s walk one more round."
+  },
+  {
+   "id": "un-village-1",
+   "who": "elder2",
+   "bn": "পঁচাশি সালে এখানে ধানক্ষেত ছিল। সন্ধ্যায় শেয়াল ডাকত।",
+   "en": "In eighty-five these were rice fields. Jackals called at dusk."
+  },
+  {
+   "id": "un-village-2",
+   "who": "elder",
+   "bn": "এখন ডাকে গাড়ির অ্যালার্ম।",
+   "en": "Now it’s the car alarms."
+  },
+  {
+   "id": "un-noball-1",
+   "who": "bowler",
+   "bn": "আউট! আউট!",
+   "en": "Out! Out!"
+  },
+  {
+   "id": "un-noball-2",
+   "who": "batter",
+   "bn": "নো বল ছিল! পা দেখেছিস?",
+   "en": "That was a no-ball! Did you see your foot?"
+  },
+  {
+   "id": "un-noball-3",
+   "who": "keeper",
+   "bn": "ব্যাট যার, আম্পায়ারও সে।",
+   "en": "Whoever owns the bat is the umpire too."
+  },
+  {
+   "id": "un-window-1",
+   "who": "keeper",
+   "bn": "আস্তে মার। গতবার তিনতলার জানালা ভেঙেছিস।",
+   "en": "Easy. Last time you broke a window on the second floor."
+  },
+  {
+   "id": "un-window-2",
+   "who": "batter",
+   "bn": "ওই আন্টি এখনও বলটা ফেরত দেয়নি।",
+   "en": "That aunty still has our ball."
+  },
+  {
+   "id": "un-bag-1",
+   "who": "pupil",
+   "bn": "আম্মু, আজকে ব্যাগটা তুমি নাও।",
+   "en": "Ammu, you carry the bag today."
+  },
+  {
+   "id": "un-bag-2",
+   "who": "mother",
+   "bn": "ক্লাস ফোরে উঠেছ, এখনও ব্যাগ আমি নেব?",
+   "en": "You’re in class four now, and I should still carry it?"
+  },
+  {
+   "id": "un-bag-3",
+   "who": "pupil",
+   "bn": "ব্যাগটাও তো ক্লাস ফোরে উঠেছে। ভারী হয়ে গেছে।",
+   "en": "The bag is in class four too. It got heavier."
+  },
+  {
+   "id": "un-friday-1",
+   "who": "guard",
+   "bn": "শুক্রবারে রাস্তাটা এত চুপ যে পাখির ডাকও জোরে লাগে।",
+   "en": "On Fridays the street is so quiet that even the birds sound loud."
+  },
+  {
+   "id": "un-sehri-1",
+   "who": "guard",
+   "bn": "সেহরির পর সবাই ঘুমায়। তখন রাস্তাটা শুধু আমার আর বিড়ালটার।",
+   "en": "After sehri everyone sleeps. Then the street belongs to me and the cat."
+  },
+  {
+   "id": "un-winter-1",
+   "who": "driver",
+   "bn": "এই ঠান্ডায় মোজা পরেননি?",
+   "en": "No socks in this cold?"
+  },
+  {
+   "id": "un-winter-2",
+   "who": "guard",
+   "bn": "মোজা মেয়েকে দিয়েছি। ওর স্কুল সকালে।",
+   "en": "I gave them to my daughter. Her school starts early."
+  },
+  {
+   "id": "un-shirt-1",
+   "who": "shopper",
+   "bn": "এই শার্টটা কত?",
+   "en": "How much is this shirt?"
+  },
+  {
+   "id": "un-shirt-2",
+   "who": "hawker",
+   "bn": "সাড়ে তিনশ, আপা। এক্সপোর্টের মাল।",
+   "en": "Three-fifty, apa. Export quality."
+  },
+  {
+   "id": "un-shirt-3",
+   "who": "shopper",
+   "bn": "দুইশ দেব।",
+   "en": "I’ll give you two hundred."
+  },
+  {
+   "id": "un-shirt-4",
+   "who": "hawker",
+   "bn": "কেনা দামই দুইশ ষাট! আচ্ছা, তিনশ দেন।",
+   "en": "I paid two-sixty myself! All right, make it three hundred."
+  },
+  {
+   "id": "un-shirt-5",
+   "who": "shopper",
+   "bn": "আড়াইশ। না হলে যাই।",
+   "en": "Two-fifty, or I’m going."
+  },
+  {
+   "id": "un-shirt-6",
+   "who": "hawker",
+   "bn": "আরে শোনেন, শোনেন… নেন, নিয়ে যান।",
+   "en": "Wait, wait… fine, take it."
+  },
+  {
+   "id": "un-hoodie-1",
+   "who": "student",
+   "bn": "একটা হুডি কিনব। বাজেট তিনশ।",
+   "en": "I want a hoodie. My budget is three hundred."
+  },
+  {
+   "id": "un-hoodie-2",
+   "who": "student2",
+   "bn": "এই বাজেটে শুধু হুডির টুপিটা পাবি।",
+   "en": "For that you’ll get just the hood."
+  },
+  {
+   "id": "un-selfie-1",
+   "who": "student2",
+   "bn": "তুই তো বললি পাঁচ মিনিট লাগবে।",
+   "en": "You said this would take five minutes."
+  },
+  {
+   "id": "un-selfie-2",
+   "who": "student",
+   "bn": "পাঁচ মিনিটই তো। দোকান দশটা।",
+   "en": "It does. Five minutes a shop. Ten shops."
+  },
+  {
+   "id": "un-fares-1",
+   "who": "puller",
+   "bn": "মেট্রো হওয়ার পর লম্বা খ্যাপ আর নেই।",
+   "en": "Since the metro came, the long fares are gone."
+  },
+  {
+   "id": "un-fares-2",
+   "who": "puller2",
+   "bn": "কিন্তু স্টেশনের খ্যাপ বেড়েছে। বিকেলে বসে থাকতে হয় না।",
+   "en": "But the station runs have grown. In the evening I never wait."
+  },
+  {
+   "id": "un-fares-3",
+   "who": "puller",
+   "bn": "ব্যাটারিতে পা বাঁচে, চার্জে টাকা যায়।",
+   "en": "The battery saves your legs, and charging it eats the money."
+  },
+  {
+   "id": "un-forty-1",
+   "who": "puller2",
+   "bn": "আগে মতিঝিলের যাত্রী বাসে দুই ঘণ্টা বসে থাকত।",
+   "en": "People for Motijheel used to sit two hours on a bus."
+  },
+  {
+   "id": "un-forty-2",
+   "who": "puller",
+   "bn": "এখন স্টেশনে নামাই, চল্লিশ মিনিটে মতিঝিল। আমাদের দশ মিনিটটাই বেশি আরামের।",
+   "en": "Now I drop them at the station and it’s forty minutes. Our ten are still the nicest part."
+  },
+  {
+   "id": "un-wednesday-1",
+   "who": "shopper",
+   "bn": "ভেতরের দোকান সব বন্ধ কেন?",
+   "en": "Why are all the shops inside shut?"
+  },
+  {
+   "id": "un-wednesday-2",
+   "who": "hawker",
+   "bn": "আজ বুধবার, আপা। আজ মার্কেট আমাদের।",
+   "en": "It’s Wednesday, apa. Today the market is ours."
+  },
+  {
+   "id": "un-iftar-1",
+   "who": "student",
+   "bn": "আজান দিতে আর কয় মিনিট?",
+   "en": "How long until the azan?"
+  },
+  {
+   "id": "un-iftar-2",
+   "who": "hawker",
+   "bn": "ছোলার গন্ধ বলছে, দশ মিনিট।",
+   "en": "Ten minutes, by the smell of the chickpeas."
+  },
+  {
+   "id": "un-ledger-1",
+   "who": "greens",
+   "bn": "ভেতরে দোকান ছিল। এখন এই চৌকিটাই দোকান।",
+   "en": "I had a shop inside. Now this platform is my shop."
+  },
+  {
+   "id": "un-ledger-2",
+   "who": "fish",
+   "bn": "বাকির খাতাটা বাঁচিয়েছ তো?",
+   "en": "Did you at least save the credit ledger?"
+  },
+  {
+   "id": "un-ledger-3",
+   "who": "greens",
+   "bn": "খাতা আছে। যারা বাকি রেখেছে, তাদের দেখছি না।",
+   "en": "The ledger’s here. It’s the ones who owe me I can’t see."
+  },
+  {
+   "id": "un-tomorrow-1",
+   "who": "buyer2",
+   "bn": "কালকেও এখানে বসবেন তো?",
+   "en": "Will you still be here tomorrow?"
+  },
+  {
+   "id": "un-tomorrow-2",
+   "who": "greens",
+   "bn": "ইনশাআল্লাহ। না পেলে ফোন দিয়েন, লাউ বাসায় দিয়ে আসব।",
+   "en": "Inshallah. If not, ring me, and I’ll bring the gourd to your door.",
+   "say": "ইনশাল্লাহ। না পেলে ফোন দিয়েন, লাউ বাসায় দিয়ে আসব।"
+  },
+  {
+   "id": "un-hilsa-1",
+   "who": "buyer",
+   "bn": "ইলিশ কত?",
+   "en": "How much is the hilsa?"
+  },
+  {
+   "id": "un-hilsa-2",
+   "who": "fish",
+   "bn": "দুই হাজার কেজি, স্যার। পদ্মার।",
+   "en": "Two thousand a kilo, sir. From the Padma."
+  },
+  {
+   "id": "un-hilsa-3",
+   "who": "buyer",
+   "bn": "তাহলে একটা ছবি তুলি। কেনা তো আর হবে না।",
+   "en": "Then let me take a photo. Buying it is out of the question."
+  },
+  {
+   "id": "un-pieces-1",
+   "who": "buyer",
+   "bn": "রুইটা কেটে দেন। মাথাটা আস্ত রাখবেন।",
+   "en": "Cut the rui for me. Leave the head whole."
+  },
+  {
+   "id": "un-pieces-2",
+   "who": "fish",
+   "bn": "মাথা আস্তই থাকবে। আমারটা গরম হয়ে গেছে।",
+   "en": "The head stays whole. It’s mine that’s splitting."
+  },
+  {
+   "id": "un-field-1",
+   "who": "kid",
+   "bn": "এখানে নাকি আমাদের খেলার মাঠ হবে।",
+   "en": "They say this will be a playground for us."
+  },
+  {
+   "id": "un-field-2",
+   "who": "kid2",
+   "bn": "ততদিন এই ইটগুলোই স্টাম্প।",
+   "en": "Until then these bricks are the stumps."
+  },
+  {
+   "id": "un-let-go-1",
+   "who": "old",
+   "bn": "সকাল থেকে কয়টা ধরলেন?",
+   "en": "How many since this morning?"
+  },
+  {
+   "id": "un-let-go-2",
+   "who": "angler",
+   "bn": "একটা। সেটাও ছেড়ে দিয়েছি।",
+   "en": "One. And I let that go."
+  },
+  {
+   "id": "un-let-go-3",
+   "who": "old",
+   "bn": "কেন?",
+   "en": "Why?"
+  },
+  {
+   "id": "un-let-go-4",
+   "who": "angler",
+   "bn": "কেমন করে যেন তাকিয়ে ছিল।",
+   "en": "It was giving me a certain look."
+  },
+  {
+   "id": "un-planes-1",
+   "who": "old",
+   "bn": "একটা করে প্লেন যায়, আর কথা থেমে যায়।",
+   "en": "Each time a plane goes over, the talk stops."
+  },
+  {
+   "id": "un-planes-2",
+   "who": "angler",
+   "bn": "আমার সংসার এভাবেই টিকে আছে।",
+   "en": "That’s what keeps my marriage together."
+  },
+  {
+   "id": "un-outside-1",
+   "who": "lubna",
+   "bn": "এদিকে এলে মনে হয় ঢাকার বাইরে আছি।",
+   "en": "Here it feels as if we’d left Dhaka."
+  },
+  {
+   "id": "un-outside-2",
+   "who": "sharmin",
+   "bn": "লেকের ওপারেই হাইওয়ে। চোখ বন্ধ করিস না।",
+   "en": "The highway is right across the lake. Just don’t open your eyes."
+  },
+  {
+   "id": "un-steps-1",
+   "who": "sharmin",
+   "bn": "আজ আট হাজার কদম হলো।",
+   "en": "That’s eight thousand steps today."
+  },
+  {
+   "id": "un-steps-2",
+   "who": "lubna",
+   "bn": "ফোনটা দে তো। হাত নেড়ে নেড়ে হয়নি তো?",
+   "en": "Give me that phone. You weren’t just waving it about?"
+  },
+  {
+   "id": "un-boom-1",
+   "who": "gate",
+   "bn": "রাতে গাড়ির নম্বর লিখে রাখি। হেঁটে এলে নাম।",
+   "en": "At night I write down the number plates. On foot, your name."
+  },
+  {
+   "id": "un-bachelor-1",
+   "who": "rashed",
+   "bn": "টু-লেট দেখে ফোন দিলাম। প্রথম প্রশ্ন, ব্যাচেলর?",
+   "en": "I rang about a to-let sign. First question: bachelor?"
+  },
+  {
+   "id": "un-bachelor-2",
+   "who": "tuhin",
+   "bn": "বলিসনি, এমবিএ পাস, ভদ্র ছেলে?",
+   "en": "Didn’t you say MBA, quiet, well-behaved?"
+  },
+  {
+   "id": "un-bachelor-3",
+   "who": "rashed",
+   "bn": "বলেছি। বলল, তাহলে বিয়ে করে আসেন।",
+   "en": "I did. He said: then come back married."
+  },
+  {
+   "id": "un-rent-1",
+   "who": "caretaker",
+   "bn": "জানুয়ারি থেকে ভাড়া এক হাজার বাড়বে।",
+   "en": "From January the rent goes up by a thousand."
+  },
+  {
+   "id": "un-rent-2",
+   "who": "mitu",
+   "bn": "লিফট তো তিন মাস ধরে নষ্ট!",
+   "en": "The lift has been broken for three months!"
+  },
+  {
+   "id": "un-rent-3",
+   "who": "caretaker",
+   "bn": "ওটা ঠিক করতেই তো এক হাজার।",
+   "en": "That’s what the thousand is for."
+  },
+  {
+   "id": "un-viva-1",
+   "who": "tuhin",
+   "bn": "ভাইভা কেমন হলো?",
+   "en": "How was the interview?"
+  },
+  {
+   "id": "un-viva-2",
+   "who": "rashed",
+   "bn": "বলল, নিজের সম্পর্কে বলেন। ওখানেই আটকে গেলাম।",
+   "en": "They said, tell us about yourself. That’s where I got stuck."
+  },
+  {
+   "id": "un-viva-3",
+   "who": "tea",
+   "bn": "চা খান। নিজেকে নিয়ে কেউ একদিনে বলতে পারে না।",
+   "en": "Have some tea. Nobody can explain himself in one day."
+  },
+  {
+   "id": "un-trucks-1",
+   "who": "tuhin",
+   "bn": "মামা, হাইওয়ের আওয়াজে ঘুম হয়?",
+   "en": "Mama, can you sleep with that highway?"
+  },
+  {
+   "id": "un-trucks-2",
+   "who": "tea",
+   "bn": "রাত বারোটার পর ট্রাক ছাড়ে। তখন গ্লাসগুলোও গল্প করে।",
+   "en": "After midnight the trucks start. Then even the glasses begin to talk."
+  },
+  {
+   "id": "un-two-1",
+   "who": "rashed",
+   "bn": "লোকে জিজ্ঞেস করে, নিকুঞ্জে থাকো? তাহলে তো বড়লোক।",
+   "en": "People say: you live in Nikunja? You must be rich."
+  },
+  {
+   "id": "un-two-2",
+   "who": "tuhin",
+   "bn": "বলবি, নিকুঞ্জ দুই। একে লেক, দুইয়ে লোক।",
+   "en": "Tell them Nikunja 2. One has the lake, Two has the people."
+  },
+  {
+   "id": "un-red-1",
+   "who": "cover",
+   "bn": "রেড কভার দে আগে!",
+   "en": "Cover the red first!"
+  },
+  {
+   "id": "un-red-2",
+   "who": "striker",
+   "bn": "চাপ দিস না, হাত কাঁপে।",
+   "en": "Don’t rush me, my hand shakes."
+  },
+  {
+   "id": "un-red-3",
+   "who": "cover",
+   "bn": "হাত কাঁপে, নাকি চায়ের বিলের ভয়?",
+   "en": "Your hand, or the tea bill you’ll have to pay?"
+  },
+  {
+   "id": "un-exam-1",
+   "who": "store",
+   "bn": "পরীক্ষা শেষ? তাহলে আজ খাতা না, চিপস।",
+   "en": "Exams over? Then it’s crisps today, not notebooks."
+  },
+  {
+   "id": "un-exam-2",
+   "who": "nowshin",
+   "bn": "খাতাও দেন, মামা। আরেকটা বাকি আছে।",
+   "en": "The notebook too, mama. There’s one more to go."
+  },
+  {
+   "id": "un-dark-1",
+   "who": "tea",
+   "bn": "কারেন্ট গেলেই সবাই নিচে নামে।",
+   "en": "As soon as the power goes, everybody comes downstairs."
+  },
+  {
+   "id": "un-dark-2",
+   "who": "tuhin",
+   "bn": "ওয়াইফাই নেই, তাই মানুষের কথা মনে পড়ে।",
+   "en": "No wifi, so one remembers people."
+  },
+  {
+   "id": "un-ramadan-1",
+   "who": "tea",
+   "bn": "সারা দিনের চা এখন দুই ঘণ্টায় বেচি।",
+   "en": "I sell a whole day’s tea in two hours now."
+  },
+  {
+   "id": "un-ramadan-2",
+   "who": "rashed",
+   "bn": "আমি সারা দিনের চা এখন এক ঘণ্টায় খাই।",
+   "en": "And I drink a whole day’s tea in one."
+  },
+  {
+   "id": "un-cold-1",
+   "who": "rashed",
+   "bn": "গ্লাসটা একটু ধরে রাখি মামা, চা পরে খাব।",
+   "en": "Let me just hold the glass, mama. I’ll drink it later."
+  },
+  {
+   "id": "un-cold-2",
+   "who": "tea",
+   "bn": "হাত গরম করতেও দশ টাকা।",
+   "en": "Ten taka for warming your hands as well."
+  },
+  {
+   "id": "un-van-w1",
+   "who": "seller",
+   "bn": "এই সবজি! ফুলকপি, শিম, টমেটো, লাউ! টাটকা সবজি!",
+   "en": "Vegetables! Cauliflower, beans, tomatoes, gourd! All fresh!",
+   "call": true
+  },
+  {
+   "id": "un-van-w2",
+   "who": "seller",
+   "bn": "নতুন আলু, ধনেপাতা, পালং শাক! এই সবজি!",
+   "en": "New potatoes, coriander, spinach! Vegetables!",
+   "call": true
+  },
+  {
+   "id": "un-van-s1",
+   "who": "seller",
+   "bn": "এই সবজি! পটল, ঢেঁড়স, বেগুন, কাঁচা মরিচ! টাটকা সবজি!",
+   "en": "Vegetables! Pointed gourd, okra, aubergine, green chillies! All fresh!",
+   "call": true
+  },
+  {
+   "id": "un-van-s2",
+   "who": "seller",
+   "bn": "কাঁচা পেঁপে, করলা, পুঁই শাক! এই সবজি!",
+   "en": "Green papaya, bitter gourd, pui greens! Vegetables!",
+   "call": true
+  },
+  {
+   "id": "un-club-1",
+   "who": "leader",
+   "bn": "হাত উপরে… হো হো, হা হা হা!",
+   "en": "Arms up… ho ho, ha ha ha!",
+   "call": true
+  },
+  {
+   "id": "un-club-2",
+   "who": "leader",
+   "bn": "আরেকবার! আজ কেউ অফিসের কথা ভাববেন না!",
+   "en": "Once more! Nobody thinks of the office now!"
+  },
+  {
+   "id": "un-club-3",
+   "who": "leader",
+   "bn": "কবির সাহেব, এটা হাসি না, কাশি!",
+   "en": "Mr. Kabir, that’s not a laugh, that’s a cough!"
+  },
+  {
+   "id": "un-ball-1",
+   "who": "keeper",
+   "bn": "ভাইয়া, বলটা একটু দেবেন?",
+   "en": "Could you throw us the ball, please?"
+  },
+  {
+   "id": "un-ball-2",
+   "who": "keeper",
+   "bn": "থ্যাংক ইউ! দারুণ থ্রো!",
+   "en": "Thank you! What a throw!"
+  },
+  {
+   "id": "un-ball-3",
+   "who": "bowler",
+   "bn": "আমাদের টিমে খেলবেন? একজন কম আছে।",
+   "en": "Want to join us? We’re one short."
+  },
+  {
+   "id": "un-night-1",
+   "who": "guard",
+   "bn": "এত রাতে? কাউকে খুঁজছেন?",
+   "en": "This late? Are you looking for somebody?"
+  },
+  {
+   "id": "un-night-2",
+   "who": "guard",
+   "bn": "আস্তে হাঁটেন, পাড়া ঘুমায়।",
+   "en": "Walk softly, the neighbourhood is asleep."
+  },
+  {
+   "id": "un-off-1",
+   "who": "guard",
+   "bn": "কারেন্ট গেল। জেনারেটর এখনই ছাড়বে।",
+   "en": "The power’s gone. The generator will start any moment."
+  },
+  {
+   "id": "un-call-1",
+   "who": "hawker",
+   "bn": "দেখে নেন, বেছে নেন! একদাম দেড়শ!",
+   "en": "Look and choose! One price, a hundred and fifty!",
+   "call": true
+  },
+  {
+   "id": "un-call-2",
+   "who": "hawker2",
+   "bn": "শার্ট, টি-শার্ট, ট্রাউজার! যেটা নেন দুইশ!",
+   "en": "Shirts, T-shirts, trousers! Take any for two hundred!",
+   "call": true
+  },
+  {
+   "id": "un-call-3",
+   "who": "jeweller",
+   "bn": "চুড়ি একশ, দুল পঞ্চাশ! আয়না আছে, দেখে নেন!",
+   "en": "Bangles a hundred, earrings fifty! Here’s a mirror, have a look!",
+   "call": true
+  },
+  {
+   "id": "un-call-4",
+   "who": "hawker2",
+   "bn": "সোয়েটার, মাফলার, কানটুপি! শীত এসে গেছে!",
+   "en": "Sweaters, mufflers, woolly hats! Winter is here!",
+   "call": true
+  },
+  {
+   "id": "un-bus-1",
+   "who": "conductor",
+   "bn": "টঙ্গী, স্টেশন রোড, চৌরাস্তা! ওঠেন, ওঠেন!",
+   "en": "Tongi, Station Road, Chowrasta! Get in, get in!",
+   "call": true
+  },
+  {
+   "id": "un-bus-2",
+   "who": "conductor",
+   "bn": "খিলক্ষেত, মহাখালী, ফার্মগেট, গুলিস্তান! সিট খালি!",
+   "en": "Khilkhet, Mohakhali, Farmgate, Gulistan! Seats free!",
+   "call": true
+  },
+  {
+   "id": "un-bus-3",
+   "who": "conductor",
+   "bn": "আস্তে, মহিলা নামবেন!",
+   "en": "Slow down, a lady is getting off!",
+   "call": true
+  },
+  {
+   "id": "un-rain-1",
+   "who": "hawker2",
+   "bn": "পলিথিন টান! কাপড় ভিজে যাচ্ছে!",
+   "en": "Pull the plastic over! The clothes are getting wet!",
+   "call": true
+  },
+  {
+   "id": "un-muri-1",
+   "who": "muri",
+   "bn": "ঝাল বেশি, না কম?",
+   "en": "Extra hot, or mild?"
+  },
+  {
+   "id": "un-muri-2",
+   "who": "muri",
+   "bn": "সরিষার তেলটা খাঁটি, খেলেই বুঝবেন।",
+   "en": "The mustard oil is pure. One bite and you’ll know."
+  },
+  {
+   "id": "un-muri-3",
+   "who": "muri",
+   "bn": "খুচরা না থাকলে পরে দিয়েন।",
+   "en": "No change? Come back later, then."
+  },
+  {
+   "id": "un-ride-1",
+   "who": "puller",
+   "bn": "মেট্রো স্টেশন? ওঠেন, শক্ত করে বসেন।",
+   "en": "The metro station? Get on, and hold tight."
+  },
+  {
+   "id": "un-ride-2",
+   "who": "puller",
+   "bn": "সকালে অফিসের লোক, রাতে ক্লান্ত লোক। রাস্তা একই।",
+   "en": "Office people in the morning, tired people at night. The road is the same."
+  },
+  {
+   "id": "un-ride-3",
+   "who": "puller",
+   "bn": "ব্রেকটা নতুন। আগেরটার কথা না বলাই ভালো।",
+   "en": "The brakes are new. Let’s not talk about the old ones."
+  },
+  {
+   "id": "un-ride-4",
+   "who": "puller",
+   "bn": "এই রাস্তা আগে ফাঁকা ছিল। এখন সবাই স্টেশনে যায়।",
+   "en": "This road used to be empty. Now everybody goes to the station."
+  },
+  {
+   "id": "un-ride-5",
+   "who": "puller",
+   "bn": "ভাড়াটা একটু বেশি হয়ে গেল? হেঁটে গেলে কিন্তু এক ঘণ্টা।",
+   "en": "Is the fare too much? On foot it’s an hour."
+  },
+  {
+   "id": "un-mkt-1",
+   "who": "greens",
+   "bn": "লাউ, শিম, ফুলকপি! সন্ধ্যার আগে সস্তা!",
+   "en": "Gourd, beans, cauliflower! Cheap before evening!",
+   "call": true
+  },
+  {
+   "id": "un-mkt-2",
+   "who": "fish",
+   "bn": "জ্যান্ত মাছ! নড়ে দেখেন!",
+   "en": "Live fish! Look how it moves!",
+   "call": true
+  },
+  {
+   "id": "un-mkt-3",
+   "who": "porter",
+   "bn": "সাইড, সাইড! মাথায় ঝুড়ি!",
+   "en": "Mind your backs! Basket coming!",
+   "call": true
+  },
+  {
+   "id": "un-gate-1",
+   "who": "gate",
+   "bn": "কোন বাসায় যাবেন?",
+   "en": "Which house are you going to?"
+  },
+  {
+   "id": "un-gate-2",
+   "who": "gate",
+   "bn": "লেকের পাড়ে? যান, হাঁটেন। শুধু পানিতে কিছু ফেলবেন না।",
+   "en": "To the lake? Go ahead. Just don’t throw anything into the water."
+  },
+  {
+   "id": "un-feed-1",
+   "who": "old",
+   "bn": "একমুঠ করে দেন। বেশি দিলে ওরা অলস হয়ে যায়।",
+   "en": "A handful at a time. Too much makes them lazy."
+  },
+  {
+   "id": "un-feed-2",
+   "who": "old",
+   "bn": "ওই বড়টাকে আমি চিনি। নাম দিয়েছি চেয়ারম্যান।",
+   "en": "I know that big one. I call him the Chairman."
+  },
+  {
+   "id": "un-feed-3",
+   "who": "old",
+   "bn": "মুড়ি শেষ। কাল আবার আনব।",
+   "en": "That was the last of the puffed rice. I’ll bring more tomorrow."
+  },
+  {
+   "id": "un-tea-1",
+   "who": "tea",
+   "bn": "বসেন মামা। চিনি কম, না ঠিকঠাক?",
+   "en": "Sit down, mama. Less sugar, or as it should be?"
+  },
+  {
+   "id": "un-tea-2",
+   "who": "tea",
+   "bn": "এই নেন, ধোঁয়া ওঠা চা।",
+   "en": "Here you are, steaming hot."
+  },
+  {
+   "id": "un-tea-3",
+   "who": "tea",
+   "bn": "টাকা পরে দিয়েন। বসেন।",
+   "en": "Pay me later. Sit down."
+  },
+  {
+   "id": "un-tea-4",
+   "who": "tea",
+   "bn": "আবার আসবেন।",
+   "en": "Come again."
+  },
+  {
+   "id": "un-car-1",
+   "who": "cover",
+   "bn": "একটা শট মারবেন? স্ট্রাইকার নেন।",
+   "en": "Fancy a shot? Here, take the striker."
+  },
+  {
+   "id": "un-car-2",
+   "who": "cover",
+   "bn": "বাহ্‌! পাড়ার লোক নাকি?",
+   "en": "Nice! Are you from round here?",
+   "say": "বাহ! পাড়ার লোক নাকি?"
+  },
+  {
+   "id": "un-car-3",
+   "who": "striker",
+   "bn": "এই হাত নিয়ে এতদিন কোথায় ছিলেন?",
+   "en": "Where have you been hiding with a hand like that?"
+  },
+  {
+   "id": "un-car-4",
+   "who": "striker",
+   "bn": "রেড! মামা, ওনার চা আমার হিসাবে।",
+   "en": "The red! Mama, their tea is on me."
+  },
+  {
+   "id": "un-car-5",
+   "who": "cover",
+   "bn": "ব্যাপার না। বোর্ডে পাউডার কম।",
+   "en": "Never mind. The board needs powder."
+  },
+  {
+   "id": "un-car-6",
+   "who": "striker",
+   "bn": "কাছাকাছি ছিল। চোখ বন্ধ করলে ভালো দেখায়।",
+   "en": "Close. It looks better with your eyes shut."
+  },
+  {
+   "id": "un-car-7",
+   "who": "cover",
+   "bn": "স্ট্রাইকার গেল! একটা গুটি ফেরত।",
+   "en": "There goes the striker! One coin comes back."
+  },
+  {
+   "id": "un-pit-1",
+   "who": "pitha",
+   "bn": "ভাপা না চিতই? সর্ষে ভর্তা আছে।",
+   "en": "Bhapa or chitoi? There’s mustard mash with it."
+  },
+  {
+   "id": "un-pit-2",
+   "who": "pitha",
+   "bn": "গরম গরম খান, ঠান্ডা হলে শুধু চালের গুঁড়া।",
+   "en": "Eat it hot. Cold, it’s only rice flour."
+  },
+  {
+   "id": "un-pit-3",
+   "who": "pitha",
+   "bn": "দশ টাকাও নেই? আচ্ছা, কাল দিয়েন।",
+   "en": "Not even ten taka? All right, tomorrow then."
+  }
+ ]
+}

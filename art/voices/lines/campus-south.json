@@ -1,0 +1,497 @@
+{
+ "about": "Students at Curzon Hall and on the steps of the Shaheed Minar, and the stalls of Doyel Chattar. Quiet at the Minar. Everybody here is invented. Made by scripts/voices/lines.mjs from the modules of the game.",
+ "sound": "public/audio/campus-south/<id>.mp3",
+ "cast": [
+  {
+   "id": "clay",
+   "bn": "মাটির জিনিসের দোকানদার",
+   "en": "Potter",
+   "gender": "male",
+   "age": 52,
+   "note": "Sells painted clay",
+   "voice": "election-mama"
+  },
+  {
+   "id": "plants",
+   "bn": "নার্সারির মামা",
+   "en": "Nurseryman",
+   "gender": "male",
+   "age": 60,
+   "note": "Plants die of love, he says",
+   "voice": "nuru"
+  },
+  {
+   "id": "buyer",
+   "bn": "ক্রেতা",
+   "en": "Customer",
+   "gender": "female",
+   "age": 37,
+   "note": "Bargains for two horses",
+   "voice": "city-apa"
+  },
+  {
+   "id": "guard",
+   "bn": "প্রহরী",
+   "en": "Guard",
+   "gender": "male",
+   "age": 45,
+   "note": "Watches over the altar, polite",
+   "voice": "election-babul"
+  },
+  {
+   "id": "f-steps",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "election-shanta"
+  },
+  {
+   "id": "m-steps",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "election-polash"
+  },
+  {
+   "id": "f-ground",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "mouri"
+  },
+  {
+   "id": "m-ground",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "imran"
+  },
+  {
+   "id": "f-kerb",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "ila"
+  },
+  {
+   "id": "m-kerb",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "saad"
+  },
+  {
+   "id": "f-circle",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "tonni"
+  },
+  {
+   "id": "m-circle",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "election-tomal"
+  },
+  {
+   "id": "f-bench",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "orpa"
+  },
+  {
+   "id": "m-bench",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "election-joyonto"
+  },
+  {
+   "id": "f-gowns",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "election-ripa"
+  },
+  {
+   "id": "m-gowns",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "election-rafsan"
+  },
+  {
+   "id": "f-lamps",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "rimi"
+  },
+  {
+   "id": "m-lamps",
+   "bn": "ছাত্র",
+   "en": "Student",
+   "gender": "male",
+   "age": 22,
+   "note": "A student",
+   "voice": "dipto"
+  },
+  {
+   "id": "f-green",
+   "bn": "ছাত্রী",
+   "en": "Student",
+   "gender": "female",
+   "age": 21,
+   "note": "A student",
+   "voice": "election-sadia"
+  }
+ ],
+ "lines": [
+  {
+   "id": "south-steps1-1",
+   "who": "m-steps",
+   "bn": "ক্লাস শেষ, আর একটু বসি?",
+   "en": "Class is over. Shall we sit a little longer?"
+  },
+  {
+   "id": "south-steps1-2",
+   "who": "f-steps",
+   "bn": "বসি। এখানে বসলে মাথাটা ঠান্ডা হয়।",
+   "en": "Let’s. My head gets quiet here."
+  },
+  {
+   "id": "south-steps2-1",
+   "who": "f-steps",
+   "bn": "আব্বু প্রথমবার ঢাকায় এসে আমাকে এখানেই এনেছিল।",
+   "en": "The first time my father came to Dhaka with me, he brought me here."
+  },
+  {
+   "id": "south-steps2-2",
+   "who": "m-steps",
+   "bn": "আমার তো স্কুলের বইয়ের ছবি থেকেই চেনা।",
+   "en": "I knew it from the picture in my school book."
+  },
+  {
+   "id": "south-steps3-1",
+   "who": "f-steps",
+   "bn": "সিঁড়িটা এত চওড়া, পুরো ব্যাচ বসে গেলেও জায়গা থাকবে।",
+   "en": "These steps are so wide, our whole batch would fit."
+  },
+  {
+   "id": "south-steps3-2",
+   "who": "m-steps",
+   "bn": "তাহলে একদিন সবাইকে বলি, একসাথে আসি।",
+   "en": "Then let’s ask everybody and come together one day."
+  },
+  {
+   "id": "south-ground1-1",
+   "who": "f-ground",
+   "bn": "এই আলপনাটা প্রতি বছর নতুন করে আঁকে, জানিস?",
+   "en": "They paint this alpana anew every year, did you know?"
+  },
+  {
+   "id": "south-ground1-2",
+   "who": "m-ground",
+   "bn": "জানি। গতবার আমিও রঙের বালতি টেনেছি।",
+   "en": "I know. Last year I carried the paint buckets."
+  },
+  {
+   "id": "south-ground2-1",
+   "who": "m-ground",
+   "bn": "ছোট ভাইকে এবার নিয়ে আসব ভাবছি।",
+   "en": "I’m thinking of bringing my little brother this time."
+  },
+  {
+   "id": "south-ground2-2",
+   "who": "f-ground",
+   "bn": "আনিস। বইয়ে পড়া আর সামনে এসে দেখা এক না।",
+   "en": "Do. Reading about it isn’t the same as standing here."
+  },
+  {
+   "id": "south-kerb1-1",
+   "who": "m-kerb",
+   "bn": "মাঝখানেরটা যে মাথা নোয়ানো, খেয়াল করেছ?",
+   "en": "Have you noticed how the middle one bows its head?"
+  },
+  {
+   "id": "south-kerb1-2",
+   "who": "f-kerb",
+   "bn": "মা আর তার সন্তানেরা। ছোটবেলায় এভাবেই শুনেছি।",
+   "en": "A mother and her children. That’s how I was told as a child."
+  },
+  {
+   "id": "south-kerb2-1",
+   "who": "f-kerb",
+   "bn": "রাতে আলো জ্বললে জায়গাটা একদম অন্যরকম লাগে।",
+   "en": "When the lights come on, this place feels different."
+  },
+  {
+   "id": "south-kerb2-2",
+   "who": "m-kerb",
+   "bn": "হ্যাঁ, তখন একেবারে চুপচাপ হয়ে যায়।",
+   "en": "Yes, it goes completely quiet then."
+  },
+  {
+   "id": "south-circle1-1",
+   "who": "m-circle",
+   "bn": "মাইক্রো ল্যাবের রিপোর্ট আমার এখনো অর্ধেক।",
+   "en": "My micro lab report is still half done."
+  },
+  {
+   "id": "south-circle1-2",
+   "who": "f-circle",
+   "bn": "আমারটা দেখে নিও, কিন্তু হুবহু লিখো না।",
+   "en": "Look at mine, but don’t copy it word for word."
+  },
+  {
+   "id": "south-circle1-3",
+   "who": "m-circle",
+   "bn": "হুবহু লিখলেও স্যার বুঝবেন না।",
+   "en": "Sir wouldn’t notice if I did."
+  },
+  {
+   "id": "south-circle1-4",
+   "who": "f-circle",
+   "bn": "গতবার বুঝেছিলেন।",
+   "en": "He noticed last time."
+  },
+  {
+   "id": "south-circle2-1",
+   "who": "f-circle",
+   "bn": "ক্লাসের ফাঁকে এই ঘাসে বসার মতো শান্তি আর নাই।",
+   "en": "Nothing beats sitting on this grass between two classes."
+  },
+  {
+   "id": "south-circle2-2",
+   "who": "m-circle",
+   "bn": "আর পাঁচ মিনিট পর তুমিই বলবা পিঁপড়া কামড়ায়।",
+   "en": "In five minutes you’ll say the ants are biting."
+  },
+  {
+   "id": "south-circle3-1",
+   "who": "m-circle",
+   "bn": "চা খেতে কোথায় যাবি?",
+   "en": "Where shall we go for tea?"
+  },
+  {
+   "id": "south-circle3-2",
+   "who": "f-circle",
+   "bn": "চল কার্জনের পেছনে। শিঙাড়া থাকলে শিঙাড়াও।",
+   "en": "Behind Curzon. And a singara, if there are any left."
+  },
+  {
+   "id": "south-bench1-1",
+   "who": "m-bench",
+   "bn": "এই বিল্ডিংয়ে ক্লাস করতে করতে আর তাকিয়েই দেখি না।",
+   "en": "I’ve had so many classes in this building that I don’t even look at it."
+  },
+  {
+   "id": "south-bench1-2",
+   "who": "f-bench",
+   "bn": "আজকে দেখ। একশো বছরের বেশি পুরোনো।",
+   "en": "Look today. It’s more than a hundred years old."
+  },
+  {
+   "id": "south-bench2-1",
+   "who": "f-bench",
+   "bn": "বাস কয়টায়?",
+   "en": "What time is the bus?"
+  },
+  {
+   "id": "south-bench2-2",
+   "who": "m-bench",
+   "bn": "পরেরটা আসতে আরো বিশ মিনিট। বসো।",
+   "en": "Twenty more minutes until the next one. Sit."
+  },
+  {
+   "id": "south-gowns1-1",
+   "who": "f-gowns",
+   "bn": "টুপিটা সোজা করো, ছবি নষ্ট হবে!",
+   "en": "Straighten your cap, you’ll spoil the picture!"
+  },
+  {
+   "id": "south-gowns1-2",
+   "who": "m-gowns",
+   "bn": "চার বছর পর একদিনের জন্য, একটু বাঁকা থাকুক।",
+   "en": "Four years for one day. Let it be crooked."
+  },
+  {
+   "id": "south-gowns2-1",
+   "who": "m-gowns",
+   "bn": "আম্মুকে ভিডিও কল দাও, দেখুক।",
+   "en": "Video call Ammu, let her see."
+  },
+  {
+   "id": "south-gowns2-2",
+   "who": "f-gowns",
+   "bn": "আম্মু কান্না শুরু করলে আমিও শেষ।",
+   "en": "If Ammu starts crying, I’m finished too."
+  },
+  {
+   "id": "south-bargain1-1",
+   "who": "buyer",
+   "bn": "এই ঘোড়াটা কত?",
+   "en": "How much is this horse?"
+  },
+  {
+   "id": "south-bargain1-2",
+   "who": "clay",
+   "bn": "দেড়শো টাকা, আপা। হাতে রং করা।",
+   "en": "A hundred and fifty, Apa. Painted by hand."
+  },
+  {
+   "id": "south-bargain1-3",
+   "who": "buyer",
+   "bn": "একশো রাখেন, দুইটা নিব।",
+   "en": "Make it a hundred and I’ll take two."
+  },
+  {
+   "id": "south-bargain1-4",
+   "who": "clay",
+   "bn": "দুইটা আড়াইশো দেন। ভাঙলে বদলায়ে দিব।",
+   "en": "Two for two fifty. If one breaks I’ll change it."
+  },
+  {
+   "id": "south-bargain2-1",
+   "who": "buyer",
+   "bn": "এই পাতিলে গাছ লাগানো যাবে?",
+   "en": "Can I put a plant in this pot?"
+  },
+  {
+   "id": "south-bargain2-2",
+   "who": "clay",
+   "bn": "যাবে, নিচে একটা ফুটা করে দিচ্ছি।",
+   "en": "You can. I’ll make a hole in the bottom."
+  },
+  {
+   "id": "south-bargain3-1",
+   "who": "buyer",
+   "bn": "রং উঠবে না তো?",
+   "en": "The colour won’t come off, will it?"
+  },
+  {
+   "id": "south-bargain3-2",
+   "who": "clay",
+   "bn": "পানিতে না ভিজালে দশ বছর থাকবে।",
+   "en": "Keep it dry and it lasts ten years."
+  },
+  {
+   "id": "south-lamps1-1",
+   "who": "f-lamps",
+   "bn": "হলের রুমে এই লাল ল্যাম্পটা কেমন লাগবে?",
+   "en": "How would this red lamp look in my hall room?"
+  },
+  {
+   "id": "south-lamps1-2",
+   "who": "m-lamps",
+   "bn": "রুমমেট বলবে রেস্টুরেন্ট বানায়ে ফেলছ।",
+   "en": "Your roommate will say you’ve opened a restaurant."
+  },
+  {
+   "id": "south-green1-1",
+   "who": "f-green",
+   "bn": "বারান্দায় রোদ কম আসে, কোনটা বাঁচবে?",
+   "en": "My balcony gets little sun. Which one will survive?"
+  },
+  {
+   "id": "south-green1-2",
+   "who": "plants",
+   "bn": "মানিপ্ল্যান্ট নেন, আপা। সপ্তাহে দুইদিন পানি দিলেই হবে।",
+   "en": "Take a money plant, Apa. Water it twice a week."
+  },
+  {
+   "id": "south-green2-1",
+   "who": "f-green",
+   "bn": "আগেরটা তো মরে গেছে, মামা।",
+   "en": "The last one died, Mama."
+  },
+  {
+   "id": "south-green2-2",
+   "who": "plants",
+   "bn": "পানি বেশি দিছেন। গাছ মরে আদরে।",
+   "en": "You watered it too much. Plants die of love."
+  },
+  {
+   "id": "south-clay-sold1-1",
+   "who": "clay",
+   "bn": "কাগজে মুড়ে দিলাম, সাবধানে নিয়েন।",
+   "en": "I’ve wrapped it in paper. Carry it carefully."
+  },
+  {
+   "id": "south-clay-sold2-1",
+   "who": "clay",
+   "bn": "আবার আইসেন, সামনের সপ্তাহে নতুন মাল আসবে।",
+   "en": "Come again. New things arrive next week."
+  },
+  {
+   "id": "south-clay-again-1",
+   "who": "clay",
+   "bn": "আজকে তো নিলেন। কাল আসেন, অন্যটা দেখাব।",
+   "en": "You bought one today. Come tomorrow, I’ll show you another."
+  },
+  {
+   "id": "south-clay-poor-1",
+   "who": "clay",
+   "bn": "সমস্যা নাই, পরে নিয়েন।",
+   "en": "No problem, take it another time."
+  },
+  {
+   "id": "south-plants-sold1-1",
+   "who": "plants",
+   "bn": "দুইদিন ছায়ায় রাখবেন, তারপর রোদে।",
+   "en": "Two days in the shade, then in the sun."
+  },
+  {
+   "id": "south-plants-sold2-1",
+   "who": "plants",
+   "bn": "মাটি শুকালে তবেই পানি।",
+   "en": "Water it only when the soil is dry."
+  },
+  {
+   "id": "south-plants-again-1",
+   "who": "plants",
+   "bn": "আগে আজকেরটা বাঁচান, তারপর আরেকটা।",
+   "en": "Keep today’s alive first, then another one."
+  },
+  {
+   "id": "south-plants-poor-1",
+   "who": "plants",
+   "bn": "টাকা লাগবে না এখন, দেখে যান।",
+   "en": "No need to pay, just have a look."
+  },
+  {
+   "id": "south-guard1-1",
+   "who": "guard",
+   "bn": "মূল বেদিতে উঠলে জুতাটা খুলে উঠবেন।",
+   "en": "Please take off your shoes before you step up to the altar."
+  }
+ ]
+}

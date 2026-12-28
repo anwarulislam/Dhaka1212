@@ -223,6 +223,13 @@ export const nudge={
   ],
   stall:[
     {id:'friend-stall-1',who:'তন্বী',name:'Tonni',female:true,bn:'লাইনটা ছোট এখন। ফুচকা খাইলে এখনই।',en:'The line’s short. If it’s fuchka, it’s now.',seconds:2.23}
+  ],
+  campaign:[
+    {id:'friend-campaign-1',who:'তন্বী',name:'Tonni',female:true,bn:'মধুতে প্রার্থীরা টেবিলে টেবিলে ঘুরতেছে। চলো, শুনি কে কী বলে।',en:'The candidates are going from table to table at Modhur. Come on, let’s hear what they say.',seconds:3.23},
+    {id:'friend-campaign-2',who:'তন্বী',name:'Tonni',female:true,bn:'ডাকসুর সামনে আজকে খোলা বিতর্ক, সাড়ে তিনটায়। যাবা?',en:'There’s an open debate in front of DUCSU today, at half past three. Coming?',seconds:2.88}
+  ],
+  forum:[
+    {id:'friend-forum-1',who:'তন্বী',name:'Tonni',female:true,bn:'ডাকসুর সামনে বিতর্ক শুরু হইছে। প্রার্থীরা প্রশ্নের জবাব দিতেছে।',en:'The debate in front of DUCSU has begun. The candidates are taking questions.',seconds:3.87}
   ]
 }
 export const march=[

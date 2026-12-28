@@ -42,7 +42,8 @@ def faults(l,m,usual):
     if m['weak']: out.append(('weak '+' '.join(m['weak']),.8*len(m['weak'])))
     pace=n/max(.2,m['seconds']-.6*max(0,m['pause']-.3))
     if n>3 and pace>(3 if slow else 3.7): out.append((f'fast {pace:.1f}',pace-(2.8 if slow else 3.4)))
-    if n>3 and pace<(1.0 if slow else 1.65): out.append((f'slow {pace:.1f}',1.2*((1.2 if slow else 1.9)-pace)))
+    # Long words take longer, so a line of them is slow only by its letters.
+    if n>3 and pace<(1.0 if slow else 1.65) and len(t)*pace/n<9.5: out.append((f'slow {pace:.1f}',1.2*((1.2 if slow else 1.9)-pace)))
     stops=sum(t.count(x) for x in '।?!,…')
     if m['pause']>(1.5 if slow else 1.05 if stops>1 else .7): out.append((f'pause {m["pause"]}',m['pause']-.5))
     # Speech that is still loud at the very end was cut off by the clock.

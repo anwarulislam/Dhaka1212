@@ -1,0 +1,1321 @@
+{
+ "about": "Office people, guards, cooks, parents, riders and friends at Gulshan 2, on Road 45, on Banani Road 11 and by the lake. Everybody here is invented. Made by scripts/voices/lines.mjs from the modules of the game.",
+ "sound": "public/audio/gulshan-banani/<id>.mp3",
+ "cast": [
+  {
+   "id": "nabil",
+   "bn": "নাবিল",
+   "en": "Nabil",
+   "gender": "male",
+   "age": 27,
+   "note": "His card never works",
+   "voice": "tanvir"
+  },
+  {
+   "id": "tania",
+   "bn": "তানিয়া",
+   "en": "Tania",
+   "gender": "female",
+   "age": 27,
+   "note": "Notices everything",
+   "voice": "election-sadia"
+  },
+  {
+   "id": "arif",
+   "bn": "আরিফ",
+   "en": "Arif",
+   "gender": "male",
+   "age": 30,
+   "note": "Starts his diet tomorrow",
+   "voice": "bappi"
+  },
+  {
+   "id": "rumana",
+   "bn": "রুমানা",
+   "en": "Rumana",
+   "gender": "female",
+   "age": 31,
+   "note": "Answers mails in the morning",
+   "voice": "sharmi"
+  },
+  {
+   "id": "shuvo",
+   "bn": "শুভ",
+   "en": "Shuvo",
+   "gender": "male",
+   "age": 28,
+   "note": "Late with a reason",
+   "voice": "election-joyonto"
+  },
+  {
+   "id": "boom",
+   "bn": "হানিফ",
+   "en": "Hanif, guard",
+   "gender": "male",
+   "age": 42,
+   "note": "Guard at the barrier",
+   "voice": "election-guard"
+  },
+  {
+   "id": "desk",
+   "bn": "সেলিনা",
+   "en": "Selina, front desk",
+   "gender": "female",
+   "age": 28,
+   "note": "Front desk",
+   "voice": "election-nodi"
+  },
+  {
+   "id": "lane",
+   "bn": "বাবুল",
+   "en": "Babul, guard",
+   "gender": "male",
+   "age": 45,
+   "note": "Guard of the lane",
+   "voice": "election-babul"
+  },
+  {
+   "id": "tiffin",
+   "bn": "বারেক",
+   "en": "Barek, tiffin carrier",
+   "gender": "male",
+   "age": 60,
+   "note": "Carries lunch boxes",
+   "voice": "nuru"
+  },
+  {
+   "id": "cook",
+   "bn": "রাজু মামা",
+   "en": "Raju mama",
+   "gender": "male",
+   "age": 54,
+   "note": "Rice and bhorta",
+   "voice": "kashem"
+  },
+  {
+   "id": "grill",
+   "bn": "কাবাব মামা",
+   "en": "Kebab mama",
+   "gender": "male",
+   "age": 52,
+   "note": "Kebab, and an answer to everything",
+   "voice": "election-mama"
+  },
+  {
+   "id": "fuchka",
+   "bn": "ফুচকা মামা",
+   "en": "Fuchka mama",
+   "gender": "male",
+   "age": 41,
+   "note": "Fuchka",
+   "voice": "zahid"
+  },
+  {
+   "id": "pot",
+   "bn": "খালেক চাচা",
+   "en": "Khalek chacha",
+   "gender": "male",
+   "age": 61,
+   "note": "Haleem from the bottom of the pot",
+   "voice": "election-keeper"
+  },
+  {
+   "id": "boot",
+   "bn": "ইশতি",
+   "en": "Ishti",
+   "gender": "male",
+   "age": 24,
+   "note": "Cooks in his father’s car",
+   "voice": "dipto"
+  },
+  {
+   "id": "sweet",
+   "bn": "কুলফি মামা",
+   "en": "Kulfi mama",
+   "gender": "male",
+   "age": 46,
+   "note": "Kulfi and tea in clay cups",
+   "voice": "election-clerk"
+  },
+  {
+   "id": "mother",
+   "bn": "সাবিহা",
+   "en": "Sabiha",
+   "gender": "female",
+   "age": 38,
+   "note": "Waits at the gate of the school",
+   "voice": "city-apa"
+  },
+  {
+   "id": "mother2",
+   "bn": "ফারজানা",
+   "en": "Farzana",
+   "gender": "female",
+   "age": 36,
+   "note": "Has just heard about the exam",
+   "voice": "shiuli"
+  },
+  {
+   "id": "grandpa",
+   "bn": "ওয়াহেদ সাহেব",
+   "en": "Mr. Wahed",
+   "gender": "male",
+   "age": 71,
+   "note": "Taught for forty years",
+   "voice": "city-old1"
+  },
+  {
+   "id": "crossing",
+   "bn": "জলিল মামা",
+   "en": "Jalil mama",
+   "gender": "male",
+   "age": 53,
+   "note": "Stops the cars for the children",
+   "voice": "bashir"
+  },
+  {
+   "id": "pupil",
+   "bn": "অর্ক",
+   "en": "Orko",
+   "gender": "male",
+   "age": 9,
+   "note": "Has had crisps",
+   "voice": "city-boy1"
+  },
+  {
+   "id": "pupil2",
+   "bn": "নিহা",
+   "en": "Niha",
+   "gender": "female",
+   "age": 8,
+   "note": "Has seen it",
+   "voice": "city-girl"
+  },
+  {
+   "id": "rider",
+   "bn": "সাকিব",
+   "en": "Sakib, rider",
+   "gender": "male",
+   "age": 22,
+   "note": "Has an exam tomorrow",
+   "voice": "saad"
+  },
+  {
+   "id": "rider2",
+   "bn": "মামুন",
+   "en": "Mamun, rider",
+   "gender": "male",
+   "age": 27,
+   "note": "An older rider, looks after him",
+   "voice": "imran"
+  },
+  {
+   "id": "lost",
+   "bn": "রিপন",
+   "en": "Ripon, rider",
+   "gender": "male",
+   "age": 24,
+   "note": "Half an address",
+   "voice": "election-tomal"
+  },
+  {
+   "id": "barista",
+   "bn": "নাফিসা",
+   "en": "Nafisa, barista",
+   "gender": "female",
+   "age": 25,
+   "note": "Cannot spell names",
+   "voice": "orpa"
+  },
+  {
+   "id": "window",
+   "bn": "কাউন্টার",
+   "en": "Counter",
+   "gender": "male",
+   "age": 27,
+   "note": "Calls the numbers",
+   "voice": "election-polash"
+  },
+  {
+   "id": "waiter",
+   "bn": "জনি",
+   "en": "Joni, waiter",
+   "gender": "male",
+   "age": 20,
+   "note": "Sends people upstairs",
+   "voice": "tuhin"
+  },
+  {
+   "id": "mim",
+   "bn": "মিম",
+   "en": "Mim",
+   "gender": "female",
+   "age": 23,
+   "note": "Always first",
+   "voice": "rimi"
+  },
+  {
+   "id": "rafid",
+   "bn": "রাফিদ",
+   "en": "Rafid",
+   "gender": "male",
+   "age": 23,
+   "note": "Stood on the other side",
+   "voice": "election-rafsan"
+  },
+  {
+   "id": "ony",
+   "bn": "অনি",
+   "en": "Ony",
+   "gender": "female",
+   "age": 22,
+   "note": "Anything, but not that",
+   "voice": "election-shanta"
+  },
+  {
+   "id": "turjo",
+   "bn": "তূর্য",
+   "en": "Turjo",
+   "gender": "male",
+   "age": 23,
+   "note": "Went for tea",
+   "voice": "fahim"
+  },
+  {
+   "id": "flowers",
+   "bn": "ফুলওয়ালি",
+   "en": "Flower seller",
+   "gender": "female",
+   "age": 17,
+   "note": "Roses, twenty taka",
+   "voice": "rupa"
+  },
+  {
+   "id": "teaman",
+   "bn": "ফ্লাস্ক মামা",
+   "en": "Flask mama",
+   "gender": "male",
+   "age": 58,
+   "note": "Tea from a flask",
+   "voice": "nuru"
+  },
+  {
+   "id": "couple",
+   "bn": "ইরা",
+   "en": "Ira",
+   "gender": "female",
+   "age": 24,
+   "note": "Went for a walk",
+   "voice": "ila"
+  },
+  {
+   "id": "couple2",
+   "bn": "সাদ",
+   "en": "Saad",
+   "gender": "male",
+   "age": 26,
+   "note": "Sits down",
+   "voice": "election-imtiaz"
+  },
+  {
+   "id": "old",
+   "bn": "মাহবুব সাহেব",
+   "en": "Mr. Mahbub",
+   "gender": "male",
+   "age": 70,
+   "note": "Remembers a wider lake",
+   "voice": "election-chief"
+  },
+  {
+   "id": "old2",
+   "bn": "রেজা সাহেব",
+   "en": "Mr. Reza",
+   "gender": "male",
+   "age": 72,
+   "note": "Remembers being thinner",
+   "voice": "city-old2"
+  },
+  {
+   "id": "guard",
+   "bn": "লেকের গার্ড",
+   "en": "Lake guard",
+   "gender": "male",
+   "age": 44,
+   "note": "Sends people home, kindly",
+   "voice": "election-clerk"
+  },
+  {
+   "id": "parvin",
+   "bn": "পারভীন আপা",
+   "en": "Parvin apa",
+   "gender": "female",
+   "age": 47,
+   "note": "Ten thousand steps",
+   "voice": "city-apa"
+  },
+  {
+   "id": "shirin",
+   "bn": "শিরিন আপা",
+   "en": "Shirin apa",
+   "gender": "female",
+   "age": 50,
+   "note": "Her friend, no illusions",
+   "voice": "rehana"
+  }
+ ],
+ "lines": [
+  {
+   "id": "gb-card-1",
+   "who": "nabil",
+   "bn": "আমার কার্ড আবার কাজ করছে না।",
+   "en": "My card isn’t working again."
+  },
+  {
+   "id": "gb-card-2",
+   "who": "tania",
+   "bn": "ওটা তো তোমার বাসের কার্ড।",
+   "en": "That’s your bus card."
+  },
+  {
+   "id": "gb-card-3",
+   "who": "nabil",
+   "bn": "তাই তো বলি, বাসে কেন অফিসের দরজা খোলে না।",
+   "en": "So that’s why the bus never lets me into the office."
+  },
+  {
+   "id": "gb-nine-1",
+   "who": "shuvo",
+   "bn": "মহাখালী থেকে এইটুকু আসতে এক ঘণ্টা।",
+   "en": "An hour, just from Mohakhali to here."
+  },
+  {
+   "id": "gb-nine-2",
+   "who": "rumana",
+   "bn": "হেঁটে এলে চল্লিশ মিনিট।",
+   "en": "On foot it’s forty minutes."
+  },
+  {
+   "id": "gb-nine-3",
+   "who": "shuvo",
+   "bn": "হেঁটে এসে দেরি করলে তখন জ্যামের দোষ দেব কীভাবে?",
+   "en": "And if I walk and I’m late, how do I blame the traffic?"
+  },
+  {
+   "id": "gb-lift-1",
+   "who": "tania",
+   "bn": "লিফটের লাইন কোথায় শেষ?",
+   "en": "Where does the queue for the lift end?"
+  },
+  {
+   "id": "gb-lift-2",
+   "who": "arif",
+   "bn": "যেখানে গত সপ্তাহের জিমের প্রতিজ্ঞা শেষ। সিঁড়ির সামনে।",
+   "en": "Where last week’s gym promise ended. In front of the stairs."
+  },
+  {
+   "id": "gb-tiny-1",
+   "who": "rumana",
+   "bn": "পাঁচটা পঞ্চান্নতে মেইল এসেছে, “ছোট্ট একটা কাজ”।",
+   "en": "At five fifty-five I got an email: “just a tiny thing”.",
+   "say": "পাঁচটা পঞ্চান্নতে মেইল এসেছে, ছোট্ট একটা কাজ।"
+  },
+  {
+   "id": "gb-tiny-2",
+   "who": "arif",
+   "bn": "ছোট্ট কাজগুলোই রাত নয়টা পর্যন্ত চলে।",
+   "en": "It’s the tiny things that go on until nine."
+  },
+  {
+   "id": "gb-tiny-3",
+   "who": "rumana",
+   "bn": "কাল সকালে দেখব। আমার ফোনে তো চার্জ নেই, তাই না?",
+   "en": "I’ll see it in the morning. My phone is out of charge, isn’t it?"
+  },
+  {
+   "id": "gb-tiny-4",
+   "who": "arif",
+   "bn": "একদম নেই। আমিও ফোন দিয়ে পাইনি।",
+   "en": "Completely. I couldn’t reach you either."
+  },
+  {
+   "id": "gb-twomin-1",
+   "who": "nabil",
+   "bn": "অ্যাপে দেখাচ্ছে, গাড়ি দুই মিনিট দূরে।",
+   "en": "The app says my ride is two minutes away."
+  },
+  {
+   "id": "gb-twomin-2",
+   "who": "tania",
+   "bn": "দশ মিনিট আগেও তো দুই মিনিটই ছিল।",
+   "en": "It said two minutes ten minutes ago."
+  },
+  {
+   "id": "gb-twomin-3",
+   "who": "nabil",
+   "bn": "দূরত্ব ঠিকই আছে। সময়টাই নড়ে না।",
+   "en": "The distance is right. It’s the time that won’t move."
+  },
+  {
+   "id": "gb-bhorta-1",
+   "who": "shuvo",
+   "bn": "মামা, আজ কী কী ভর্তা?",
+   "en": "Mama, which bhortas today?"
+  },
+  {
+   "id": "gb-bhorta-2",
+   "who": "cook",
+   "bn": "আলু, বেগুন, টাকি মাছ, শুঁটকি। ডাল যত খুশি।",
+   "en": "Potato, aubergine, taki fish, dried fish. As much dal as you like."
+  },
+  {
+   "id": "gb-bhorta-3",
+   "who": "shuvo",
+   "bn": "শুঁটকি দেন।",
+   "en": "Dried fish, please."
+  },
+  {
+   "id": "gb-bhorta-4",
+   "who": "rumana",
+   "bn": "তিনটায় কিন্তু আমরা একই রুমে মিটিংয়ে।",
+   "en": "At three we’re in the same meeting room, remember."
+  },
+  {
+   "id": "gb-bhorta-5",
+   "who": "shuvo",
+   "bn": "তাহলে আলু।",
+   "en": "Potato, then."
+  },
+  {
+   "id": "gb-bill-1",
+   "who": "arif",
+   "bn": "আজকের বিল কার?",
+   "en": "Whose turn is the bill today?"
+  },
+  {
+   "id": "gb-bill-2",
+   "who": "tania",
+   "bn": "যার বেতন আগে ঢুকেছে।",
+   "en": "Whoever got paid first."
+  },
+  {
+   "id": "gb-bill-3",
+   "who": "arif",
+   "bn": "সবার বেতন তো একই দিনে।",
+   "en": "We all get paid on the same day."
+  },
+  {
+   "id": "gb-bill-4",
+   "who": "tania",
+   "bn": "তাহলে যার বেতন এখনো আছে।",
+   "en": "Then whoever still has some left."
+  },
+  {
+   "id": "gb-boxes-1",
+   "who": "tiffin",
+   "bn": "ছয় তলার স্যার কালকের বাটি ফেরত দেননি।",
+   "en": "The sir on the sixth floor didn’t give back yesterday’s box."
+  },
+  {
+   "id": "gb-boxes-2",
+   "who": "lane",
+   "bn": "উনি বলেছেন, রান্না খুব ভালো হয়েছে।",
+   "en": "He said the food was excellent."
+  },
+  {
+   "id": "gb-boxes-3",
+   "who": "tiffin",
+   "bn": "প্রশংসায় করে তো আর কাল ভাত আনা যাবে না।",
+   "en": "I can’t carry tomorrow’s rice in a compliment."
+  },
+  {
+   "id": "gb-diet-1",
+   "who": "arif",
+   "bn": "কাল থেকে ডায়েট।",
+   "en": "My diet starts tomorrow."
+  },
+  {
+   "id": "gb-diet-2",
+   "who": "rumana",
+   "bn": "গত রবিবারও “কাল” ছিল।",
+   "en": "Last Sunday it was “tomorrow” too.",
+   "say": "গত রবিবারও কাল ছিল।"
+  },
+  {
+   "id": "gb-diet-3",
+   "who": "arif",
+   "bn": "তাই তো আজ শেষবারের মতো খাচ্ছি। আবার।",
+   "en": "That’s why I’m eating for the last time. Again."
+  },
+  {
+   "id": "gb-smoke-1",
+   "who": "nabil",
+   "bn": "মামা, ধোঁয়া সব আমার দিকে কেন?",
+   "en": "Mama, why does all the smoke come to me?"
+  },
+  {
+   "id": "gb-smoke-2",
+   "who": "grill",
+   "bn": "ধোঁয়া চেনে, কার খিদে বেশি।",
+   "en": "Smoke knows who is hungriest."
+  },
+  {
+   "id": "gb-smoke-3",
+   "who": "nabil",
+   "bn": "তাহলে মাংসটাও আমার দিকেই দেন।",
+   "en": "Then send the meat my way as well."
+  },
+  {
+   "id": "gb-onenight-1",
+   "who": "turjo",
+   "bn": "রাত একটায় কাবাব খেলে ঘুম আসে?",
+   "en": "Can you sleep after a kebab this late?"
+  },
+  {
+   "id": "gb-onenight-2",
+   "who": "mim",
+   "bn": "না খেলে আসে না।",
+   "en": "I can’t without one."
+  },
+  {
+   "id": "gb-onenight-3",
+   "who": "turjo",
+   "bn": "বাসায় কী বলবি?",
+   "en": "What will you tell them at home?"
+  },
+  {
+   "id": "gb-onenight-4",
+   "who": "mim",
+   "bn": "বলব, তুই খেয়েছিস, আমি শুধু সঙ্গে ছিলাম।",
+   "en": "That you ate and I only kept you company."
+  },
+  {
+   "id": "gb-exam-1",
+   "who": "mother",
+   "bn": "কাল বাংলা পরীক্ষা, আর ও বলছে বই নাকি স্কুলে।",
+   "en": "Bangla exam tomorrow, and he says the book is at school."
+  },
+  {
+   "id": "gb-exam-2",
+   "who": "mother2",
+   "bn": "কাল পরীক্ষা? আমারটা তো কিছুই বলেনি!",
+   "en": "Exam tomorrow? Mine never said a word!"
+  },
+  {
+   "id": "gb-bottles-1",
+   "who": "grandpa",
+   "bn": "এ মাসে তিনটা পানির বোতল হারাল।",
+   "en": "That’s three water bottles lost this month."
+  },
+  {
+   "id": "gb-bottles-2",
+   "who": "mother",
+   "bn": "হারায় না চাচা, অদলবদল হয়। আমাদের বাসায় এখন পাঁচটা।",
+   "en": "They don’t get lost, chacha, they get swapped. We have five at home now."
+  },
+  {
+   "id": "gb-bottles-3",
+   "who": "grandpa",
+   "bn": "আপনাদের পাঁচটা?",
+   "en": "Five of your own?"
+  },
+  {
+   "id": "gb-bottles-4",
+   "who": "mother",
+   "bn": "একটাও আমাদের না।",
+   "en": "Not one of them is ours."
+  },
+  {
+   "id": "gb-crisps-1",
+   "who": "pupil",
+   "bn": "আম্মুকে বলিস না, আমি চিপস খেয়েছি।",
+   "en": "Don’t tell Ammu I had crisps."
+  },
+  {
+   "id": "gb-crisps-2",
+   "who": "pupil2",
+   "bn": "তোর মুখে এখনো লেগে আছে।",
+   "en": "They’re still all over your face."
+  },
+  {
+   "id": "gb-horn-1",
+   "who": "crossing",
+   "bn": "ভাই, হর্ন দিলে ক্লাস তাড়াতাড়ি শেষ হয় না।",
+   "en": "Brother, the lesson won’t end sooner because you honk."
+  },
+  {
+   "id": "gb-horn-2",
+   "who": "grandpa",
+   "bn": "ঠিক কথা। আমি চল্লিশ বছর পড়িয়েছি, হয় না।",
+   "en": "Quite right. I taught for forty years. It doesn’t."
+  },
+  {
+   "id": "gb-anything-1",
+   "who": "mim",
+   "bn": "কী খাবি?",
+   "en": "What do you want to eat?"
+  },
+  {
+   "id": "gb-anything-2",
+   "who": "ony",
+   "bn": "যেকোনো কিছু।",
+   "en": "Anything."
+  },
+  {
+   "id": "gb-anything-3",
+   "who": "mim",
+   "bn": "বার্গার?",
+   "en": "Burgers?"
+  },
+  {
+   "id": "gb-anything-4",
+   "who": "ony",
+   "bn": "না।",
+   "en": "No."
+  },
+  {
+   "id": "gb-anything-5",
+   "who": "rafid",
+   "bn": "তাহলে “যেকোনো কিছু” মানে কী?",
+   "en": "Then what does “anything” mean?",
+   "say": "তাহলে যেকোনো কিছু মানে কী?"
+  },
+  {
+   "id": "gb-anything-6",
+   "who": "mim",
+   "bn": "মানে, ও কী খাবে জানে না, কিন্তু আমরা যে ভুল বলছি, সেটা জানে।",
+   "en": "It means she doesn’t know what she wants, but she knows we’re wrong."
+  },
+  {
+   "id": "gb-mosque-1",
+   "who": "rider",
+   "bn": "ঠিকানায় লেখা “মসজিদের পাশের বিল্ডিং”।",
+   "en": "The address says “the building beside the mosque”.",
+   "say": "ঠিকানায় লেখা মসজিদের পাশের বিল্ডিং।"
+  },
+  {
+   "id": "gb-mosque-2",
+   "who": "rider2",
+   "bn": "ফোন দাও।",
+   "en": "Call them."
+  },
+  {
+   "id": "gb-mosque-3",
+   "who": "rider",
+   "bn": "দিয়েছি। বলে, “আমি বারান্দা থেকে হাত নাড়ছি।”",
+   "en": "I did. He says, “I’m waving from the balcony.”",
+   "say": "দিয়েছি। বলে, আমি বারান্দা থেকে হাত নাড়ছি।"
+  },
+  {
+   "id": "gb-mosque-4",
+   "who": "rider2",
+   "bn": "কোন বারান্দা?",
+   "en": "Which balcony?"
+  },
+  {
+   "id": "gb-mosque-5",
+   "who": "rider",
+   "bn": "সেটাই তো ঠিকানা না!",
+   "en": "Exactly. That is not an address!"
+  },
+  {
+   "id": "gb-study-1",
+   "who": "rider2",
+   "bn": "তোমার না কাল পরীক্ষা?",
+   "en": "Don’t you have an exam tomorrow?"
+  },
+  {
+   "id": "gb-study-2",
+   "who": "rider",
+   "bn": "আর দুইটা অর্ডার, তারপর হলে ফিরে পড়ব।",
+   "en": "Two more orders, then I go back to the hall and study."
+  },
+  {
+   "id": "gb-study-3",
+   "who": "rider2",
+   "bn": "আগে খেয়ে নিও। অন্যের খাবার টেনে নিজের পেট ভরে না।",
+   "en": "Eat first. Carrying other people’s dinner doesn’t fill you up."
+  },
+  {
+   "id": "gb-waiting-1",
+   "who": "rider2",
+   "bn": "কত নম্বর চলে?",
+   "en": "Which number are they on?"
+  },
+  {
+   "id": "gb-waiting-2",
+   "who": "rider",
+   "bn": "সাতচল্লিশ। আমারটা একান্ন। বিশ মিনিট ধরে সাতচল্লিশ।",
+   "en": "Forty-seven. Mine is fifty-one. It’s been forty-seven for twenty minutes."
+  },
+  {
+   "id": "gb-waiting-3",
+   "who": "rider2",
+   "bn": "আর কাস্টমার রেটিং দেবে আমাদের।",
+   "en": "And the customer will rate us for it."
+  },
+  {
+   "id": "gb-walk-1",
+   "who": "couple2",
+   "bn": "বাসায় কী বলে এসেছ?",
+   "en": "What did you tell them at home?"
+  },
+  {
+   "id": "gb-walk-2",
+   "who": "couple",
+   "bn": "বলেছি, হাঁটতে যাচ্ছি।",
+   "en": "That I was going for a walk."
+  },
+  {
+   "id": "gb-walk-3",
+   "who": "couple2",
+   "bn": "আমরা তো বসে আছি।",
+   "en": "But we’re sitting down."
+  },
+  {
+   "id": "gb-walk-4",
+   "who": "couple",
+   "bn": "হেঁটেই তো এসেছি।",
+   "en": "I walked here, didn’t I?"
+  },
+  {
+   "id": "gb-wider-1",
+   "who": "old",
+   "bn": "এই লেক আগে আরও চওড়া ছিল।",
+   "en": "This lake used to be wider."
+  },
+  {
+   "id": "gb-wider-2",
+   "who": "old2",
+   "bn": "আমরাও তো আগে আরও চিকন ছিলাম।",
+   "en": "And we used to be thinner."
+  },
+  {
+   "id": "gb-wider-3",
+   "who": "old",
+   "bn": "দুইটার জন্যই লোকে দায়ী।",
+   "en": "People are to blame for both."
+  },
+  {
+   "id": "gb-steps-1",
+   "who": "parvin",
+   "bn": "আজ দশ হাজার কদম হবেই।",
+   "en": "Ten thousand steps today, no excuses."
+  },
+  {
+   "id": "gb-steps-2",
+   "who": "shirin",
+   "bn": "কাল তুমি ফোনটা মেয়ের হাতে দিয়ে দৌড়াতে পাঠিয়েছিলে।",
+   "en": "Yesterday you gave your phone to your daughter and sent her running."
+  },
+  {
+   "id": "gb-steps-3",
+   "who": "parvin",
+   "bn": "পরিবার মানেই তো দলগত কাজ।",
+   "en": "A family is teamwork."
+  },
+  {
+   "id": "gb-ten-1",
+   "who": "guard",
+   "bn": "ভাই, দশটার পর এখানে বসা যায় না। সোসাইটির নিয়ম।",
+   "en": "Brother, no sitting here after ten. Rule of the society."
+  },
+  {
+   "id": "gb-ten-2",
+   "who": "couple2",
+   "bn": "দাঁড়িয়ে লেক দেখা যায়?",
+   "en": "May we look at the lake standing up?"
+  },
+  {
+   "id": "gb-ten-3",
+   "who": "guard",
+   "bn": "দেখেন, দেখেন। শুধু আমাকে দেখিয়ে দেখেন না।",
+   "en": "Look, look. Just don’t let me see you look."
+  },
+  {
+   "id": "gb-boom1",
+   "who": "boom",
+   "bn": "স্যার, কার্ডটা দেখি।",
+   "en": "Your pass, please, sir."
+  },
+  {
+   "id": "gb-boom2",
+   "who": "boom",
+   "bn": "আসেন, আসেন। সোজা গিয়ে নামবেন।",
+   "en": "Come in. Straight on, you get out over there."
+  },
+  {
+   "id": "gb-boom3",
+   "who": "boom",
+   "bn": "গাড়ি ভেতরে দাঁড়াবে না, শুধু নামিয়ে যাবেন।",
+   "en": "No waiting inside, please, only drop off."
+  },
+  {
+   "id": "gb-desk1",
+   "who": "desk",
+   "bn": "ভিজিটর হলে খাতায় নামটা লিখে যান।",
+   "en": "Visitors, please write your name in the book."
+  },
+  {
+   "id": "gb-desk2",
+   "who": "desk",
+   "bn": "কার্ড না থাকলে ফোন নম্বর হলেও চলবে।",
+   "en": "No card? A phone number will do."
+  },
+  {
+   "id": "gb-dark1",
+   "who": "lane",
+   "bn": "কারেন্ট গেছে। স্টলের বাতি কিন্তু যায় নাই।",
+   "en": "The power is out. The stalls still have their lights."
+  },
+  {
+   "id": "gb-wet1",
+   "who": "grill",
+   "bn": "বৃষ্টি থামলে আবার আগুন ধরাব। আজ আর আশা কম।",
+   "en": "If the rain stops I’ll light it again. Not much hope tonight."
+  },
+  {
+   "id": "gb-wet2",
+   "who": "fuchka",
+   "bn": "ফুচকা আর বৃষ্টি, দুইজনে দুইজনকে সহ্য করে না।",
+   "en": "Fuchka and rain can’t stand each other."
+  },
+  {
+   "id": "gb-look1",
+   "who": "crossing",
+   "bn": "একে একে, কেউ দৌড়াবে না!",
+   "en": "One after the other, no running!",
+   "call": true
+  },
+  {
+   "id": "gb-look2",
+   "who": "crossing",
+   "bn": "দাঁড়াও দাঁড়াও। এবার আসো।",
+   "en": "Wait, wait. Now come."
+  },
+  {
+   "id": "gb-look3",
+   "who": "crossing",
+   "bn": "ব্যাগটা ঠিক করে নাও, বাবা।",
+   "en": "Put your bag on properly, son."
+  },
+  {
+   "id": "gb-ma1",
+   "who": "mother",
+   "bn": "এই যে, এদিকে! এদিকে!",
+   "en": "Here! Over here!",
+   "call": true
+  },
+  {
+   "id": "gb-ma2",
+   "who": "mother",
+   "bn": "আজ টিফিন শেষ করেছ?",
+   "en": "Did you finish your tiffin today?"
+  },
+  {
+   "id": "gb-ma3",
+   "who": "mother",
+   "bn": "জুতার ফিতা কই গেল?",
+   "en": "Where did your shoelace go?"
+  },
+  {
+   "id": "gb-rose1",
+   "who": "flowers",
+   "bn": "গোলাপ নেন, আপা। বিশ টাকা।",
+   "en": "Take a rose, apa. Twenty taka."
+  },
+  {
+   "id": "gb-rose2",
+   "who": "flowers",
+   "bn": "বেলির মালা আছে, একদম টাটকা।",
+   "en": "Jasmine garlands, quite fresh."
+  },
+  {
+   "id": "gb-num1",
+   "who": "window",
+   "bn": "সাতচল্লিশ নম্বর! সাতচল্লিশ!",
+   "en": "Number forty-seven! Forty-seven!",
+   "call": true
+  },
+  {
+   "id": "gb-num2",
+   "who": "window",
+   "bn": "রাইডার ভাইয়েরা একটু দাঁড়ান, দুই মিনিট।",
+   "en": "Rider brothers, a moment, two minutes."
+  },
+  {
+   "id": "gb-num3",
+   "who": "window",
+   "bn": "বক্স রেডি, গরম গরম!",
+   "en": "Box ready, piping hot!",
+   "call": true
+  },
+  {
+   "id": "gb-azan1",
+   "who": "teaman",
+   "bn": "আজান দিয়েছে। পনেরো মিনিট পরে আবার চা।",
+   "en": "That’s the call to prayer. Tea again in fifteen minutes."
+  },
+  {
+   "id": "gb-f1",
+   "who": "mim",
+   "bn": "সবাই বলেছে পাঁচ মিনিট। মানে আমি একাই এসেছি।",
+   "en": "They all said five minutes. So I’m the only one here."
+  },
+  {
+   "id": "gb-f2",
+   "who": "mim",
+   "bn": "তুই বলছিস রাস্তায়, তাহলে শাওয়ারের শব্দ কেন?",
+   "en": "You say you’re on the road. Then why can I hear a shower?"
+  },
+  {
+   "id": "gb-f3",
+   "who": "rafid",
+   "bn": "আমি তো ওপাশে দাঁড়িয়ে ছিলাম! তোকে খুঁজছি বিশ মিনিট।",
+   "en": "I was standing over there! I’ve been looking for you for twenty minutes."
+  },
+  {
+   "id": "gb-f4",
+   "who": "ony",
+   "bn": "সরি সরি, রিকশা পাচ্ছিলাম না।",
+   "en": "Sorry, sorry, I couldn’t find a rickshaw."
+  },
+  {
+   "id": "gb-f5",
+   "who": "turjo",
+   "bn": "আমি আগেই এসেছিলাম। চা খেতে গিয়েছিলাম।",
+   "en": "I was here first. I only went for tea."
+  },
+  {
+   "id": "gb-f8",
+   "who": "rafid",
+   "bn": "কোথায় তোরা? আমি তো ক্যাফের সামনেই!",
+   "en": "Where are you all? I’m right in front of the café!"
+  },
+  {
+   "id": "gb-f9",
+   "who": "rafid",
+   "bn": "আরে, ওই যে! থ্যাংক ইউ, ভাই। এরা পনেরো মিটার দূরে লুকিয়ে ছিল।",
+   "en": "Oh, there! Thank you, bro. They were hiding fifteen metres away."
+  },
+  {
+   "id": "gb-f6",
+   "who": "rafid",
+   "bn": "ঝগড়া ভেতরে গিয়ে করি, এসির নিচে।",
+   "en": "Let’s fight inside, under the air conditioning."
+  },
+  {
+   "id": "gb-f7",
+   "who": "ony",
+   "bn": "যেখানে আগে টেবিল পাব, সেখানেই।",
+   "en": "Wherever we get a table first."
+  },
+  {
+   "id": "gb-grill-ask1",
+   "who": "grill",
+   "bn": "কী দেব? সব কয়লার আঁচে।",
+   "en": "What will it be? All of it over charcoal."
+  },
+  {
+   "id": "gb-grill-wait1",
+   "who": "grill",
+   "bn": "একটু দাঁড়ান, কাঁচা তো আর দেওয়া যায় না।",
+   "en": "One moment, I can’t give it to you raw."
+  },
+  {
+   "id": "gb-grill-serve1",
+   "who": "grill",
+   "bn": "ধরেন, গরম আছে। লুচি এখনই ভাজা।",
+   "en": "Here, careful, it’s hot. The luchi is just out of the oil."
+  },
+  {
+   "id": "gb-grill-poor1",
+   "who": "grill",
+   "bn": "টাকা কম আছে, ভাই। কাবাব কাল পর্যন্ত থাকবে।",
+   "en": "You’re a little short, brother. The kebab will be here tomorrow."
+  },
+  {
+   "id": "gb-fuchka-ask1",
+   "who": "fuchka",
+   "bn": "ঝাল কেমন দেব?",
+   "en": "How hot do you want it?"
+  },
+  {
+   "id": "gb-fuchka-wait1",
+   "who": "fuchka",
+   "bn": "আপনার আগে দুইজন, তারপর আপনি।",
+   "en": "Two before you, then it’s you."
+  },
+  {
+   "id": "gb-fuchka-serve1",
+   "who": "fuchka",
+   "bn": "নেন, টক আরেকটু নিয়েন।",
+   "en": "Here. Take some more of the tamarind."
+  },
+  {
+   "id": "gb-fuchka-poor1",
+   "who": "fuchka",
+   "bn": "টাকা মিলছে না, ভাই।",
+   "en": "That isn’t enough, brother."
+  },
+  {
+   "id": "gb-pot-ask1",
+   "who": "pot",
+   "bn": "হালিম না খিচুড়ি?",
+   "en": "Haleem or khichuri?"
+  },
+  {
+   "id": "gb-pot-wait1",
+   "who": "pot",
+   "bn": "নিচ থেকে নেড়ে দিই, আসল জিনিস নিচে।",
+   "en": "Let me stir from the bottom, the good part is down there."
+  },
+  {
+   "id": "gb-pot-serve1",
+   "who": "pot",
+   "bn": "লেবুটা চিপে নেন। তারপর কথা।",
+   "en": "Squeeze the lemon first. Then talk."
+  },
+  {
+   "id": "gb-pot-poor1",
+   "who": "pot",
+   "bn": "পরে আসেন বাবা, হাঁড়ি তো যাচ্ছে না।",
+   "en": "Come later, son, the pot isn’t going anywhere."
+  },
+  {
+   "id": "gb-boot-ask1",
+   "who": "boot",
+   "bn": "হাই! চাট না বার্গার?",
+   "en": "Hi! Chaat or a burger?"
+  },
+  {
+   "id": "gb-boot-wait1",
+   "who": "boot",
+   "bn": "গাড়িটা আব্বুর, রান্নাটা আমার।",
+   "en": "The car is my father’s, the cooking is mine."
+  },
+  {
+   "id": "gb-boot-serve1",
+   "who": "boot",
+   "bn": "চিপস চাট, এক্সট্রা চানাচুর। এনজয়!",
+   "en": "Chips chaat, extra chanachur. Enjoy!"
+  },
+  {
+   "id": "gb-boot-poor1",
+   "who": "boot",
+   "bn": "ইশ, একটু কম পড়ছে।",
+   "en": "Oh no, that’s a bit short."
+  },
+  {
+   "id": "gb-sweet-ask1",
+   "who": "sweet",
+   "bn": "মটকা চা না কুলফি?",
+   "en": "Tea in a clay cup or kulfi?"
+  },
+  {
+   "id": "gb-sweet-wait1",
+   "who": "sweet",
+   "bn": "মাটির কাপ একটু গরম করে নিই।",
+   "en": "Let me warm the clay first."
+  },
+  {
+   "id": "gb-sweet-serve1",
+   "who": "sweet",
+   "bn": "শেষ করে কাপটা ফেলবেন না, বাসায় নিয়ে যান।",
+   "en": "Don’t throw the cup away after, take it home."
+  },
+  {
+   "id": "gb-sweet-poor1",
+   "who": "sweet",
+   "bn": "ভাংতি না থাকলে কাল দিয়েন। এত রাতে আর হিসাব না।",
+   "en": "No change? Bring it tomorrow. It’s too late for sums."
+  },
+  {
+   "id": "gb-rice-ask1",
+   "who": "cook",
+   "bn": "ভাত, তিন ভর্তা, ডাল। আর কিছু?",
+   "en": "Rice, three bhortas, dal. Anything else?"
+  },
+  {
+   "id": "gb-rice-wait1",
+   "who": "cook",
+   "bn": "লাইনে থাকেন, দুই মিনিট।",
+   "en": "Stay in the queue, two minutes."
+  },
+  {
+   "id": "gb-rice-serve1",
+   "who": "cook",
+   "bn": "কাঁচামরিচ নিজে নেন। ডাল আরও আছে।",
+   "en": "Help yourself to chillies. There’s more dal."
+  },
+  {
+   "id": "gb-rice-poor1",
+   "who": "cook",
+   "bn": "টাকা কম পড়ছে, ভাই।",
+   "en": "That’s a little short, brother."
+  },
+  {
+   "id": "gb-win-ask1",
+   "who": "window",
+   "bn": "হ্যালো, কী নেবেন?",
+   "en": "Hello, what would you like?"
+  },
+  {
+   "id": "gb-win-wait1",
+   "who": "window",
+   "bn": "আপনার নম্বর ডাকব, পাশে দাঁড়ান।",
+   "en": "We’ll call your number, please wait at the side."
+  },
+  {
+   "id": "gb-win-serve1",
+   "who": "window",
+   "bn": "আপনার বক্স। সস ভেতরে।",
+   "en": "Your box. The sauce is inside."
+  },
+  {
+   "id": "gb-win-poor1",
+   "who": "window",
+   "bn": "একটু কম পড়ছে, পরে আসেন।",
+   "en": "That’s a little short. Come back later."
+  },
+  {
+   "id": "gb-cafe-ask1",
+   "who": "barista",
+   "bn": "হ্যালো! কফি, না ঠান্ডা কিছু?",
+   "en": "Hello! Coffee, or something cold?"
+  },
+  {
+   "id": "gb-cafe-wait1",
+   "who": "barista",
+   "bn": "বসেন, নাম ধরে ডাকব। বানান ভুল হলে মাফ করবেন।",
+   "en": "Have a seat, I’ll call your name. Forgive me if I spell it wrong."
+  },
+  {
+   "id": "gb-cafe-serve1",
+   "who": "barista",
+   "bn": "এই যে, সাবধানে, কাপটা গরম।",
+   "en": "Here you are. Careful, the cup is hot."
+  },
+  {
+   "id": "gb-cafe-poor1",
+   "who": "barista",
+   "bn": "সমস্যা নেই, পানিটা ফ্রি।",
+   "en": "No problem. The water is free."
+  },
+  {
+   "id": "gb-tea-ask1",
+   "who": "teaman",
+   "bn": "রং চা না দুধ চা?",
+   "en": "Black tea or milk tea?"
+  },
+  {
+   "id": "gb-tea-wait1",
+   "who": "teaman",
+   "bn": "ফ্লাস্কের চা, সকাল থেকে গরম।",
+   "en": "From the flask. Hot since the morning."
+  },
+  {
+   "id": "gb-tea-serve1",
+   "who": "teaman",
+   "bn": "বসে খান, লেক তো পালাবে না।",
+   "en": "Sit and drink. The lake won’t run away."
+  },
+  {
+   "id": "gb-tea-poor1",
+   "who": "teaman",
+   "bn": "পরে দিয়েন।",
+   "en": "Pay me another time."
+  },
+  {
+   "id": "gb-lost1",
+   "who": "lost",
+   "bn": "ভাই, একটু দেখবেন? কাস্টমার ফ্ল্যাট নম্বর দেয়নি, ফোনও ধরে না।",
+   "en": "Could you help me? The customer left out the flat number and doesn’t pick up."
+  },
+  {
+   "id": "gb-lost3",
+   "who": "lost",
+   "bn": "ধরেছেন! আল্লাহ আপনার ভালো করুক।",
+   "en": "That’s the one! God bless you."
+  },
+  {
+   "id": "gb-lost4",
+   "who": "lost",
+   "bn": "উনি বললেন, তিনি কিছু অর্ডার করেননি। তবে খেতে রাজি।",
+   "en": "They say they didn’t order anything. But they’re willing to eat it."
+  },
+  {
+   "id": "gb-lost5",
+   "who": "lost",
+   "bn": "আজকের প্রথম পাঁচ তারা আপনার।",
+   "en": "The first five stars of the day are yours."
+  },
+  {
+   "id": "gb-ter1",
+   "who": "waiter",
+   "bn": "ওপরে বসেন, হাওয়া আছে।",
+   "en": "Sit upstairs, there’s a breeze."
+  },
+  {
+   "id": "gb-ter2",
+   "who": "waiter",
+   "bn": "অর্ডার নিচে, দেখা ওপরে।",
+   "en": "You order downstairs and look from upstairs."
+  },
+  {
+   "id": "gb-lost2-2a",
+   "who": "lost",
+   "bn": "নাম লেখা “নাসরিন আক্তার”। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।",
+   "en": "It says “Nasrin Akter”. The names are on the bell board, but I can’t leave the bike.",
+   "say": "নাম লেখা নাসরিন আক্তার। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।"
+  },
+  {
+   "id": "gb-lost2-2b",
+   "who": "lost",
+   "bn": "নাম লেখা “তানভীর হাসান”। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।",
+   "en": "It says “Tanvir Hasan”. The names are on the bell board, but I can’t leave the bike.",
+   "say": "নাম লেখা তানভীর হাসান। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।"
+  },
+  {
+   "id": "gb-lost2-3a",
+   "who": "lost",
+   "bn": "নাম লেখা “তানভীর আহসান”। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।",
+   "en": "It says “Tanvir Ahsan”. The names are on the bell board, but I can’t leave the bike.",
+   "say": "নাম লেখা তানভীর আহসান। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।"
+  },
+  {
+   "id": "gb-lost2-3b",
+   "who": "lost",
+   "bn": "নাম লেখা “রুবিনা ইয়াসমিন”। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।",
+   "en": "It says “Rubina Yasmin”. The names are on the bell board, but I can’t leave the bike.",
+   "say": "নাম লেখা রুবিনা ইয়াসমিন। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।"
+  },
+  {
+   "id": "gb-lost2-4a",
+   "who": "lost",
+   "bn": "নাম লেখা “মিসেস রোজারিও”। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।",
+   "en": "It says “Mrs. Rozario”. The names are on the bell board, but I can’t leave the bike.",
+   "say": "নাম লেখা মিসেস রোজারিও। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।"
+  },
+  {
+   "id": "gb-lost2-4b",
+   "who": "lost",
+   "bn": "নাম লেখা “ফারিয়া ও সিয়াম”। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।",
+   "en": "It says “Faria & Siam”. The names are on the bell board, but I can’t leave the bike.",
+   "say": "নাম লেখা ফারিয়া ও সিয়াম। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।"
+  },
+  {
+   "id": "gb-lost2-5a",
+   "who": "lost",
+   "bn": "নাম লেখা “শান্তা চাকমা”। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।",
+   "en": "It says “Shanta Chakma”. The names are on the bell board, but I can’t leave the bike.",
+   "say": "নাম লেখা শান্তা চাকমা। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।"
+  },
+  {
+   "id": "gb-lost2-5b",
+   "who": "lost",
+   "bn": "নাম লেখা “রুবিনা পারভীন”। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।",
+   "en": "It says “Rubina Parvin”. The names are on the bell board, but I can’t leave the bike.",
+   "say": "নাম লেখা রুবিনা পারভীন। বোর্ডে সবার নাম আছে, কিন্তু আমি বাইক ছেড়ে যেতে পারছি না।"
+  }
+ ]
+}
