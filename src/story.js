@@ -67,6 +67,8 @@ export function addStory(g){
   }
   g.fail=msg=>{
     g.heist?.reset();g.alert(msg+'  ·  Recovered',4)
+    // Nobody wakes up in the chair they were hit in.
+    if(g.seat)g.outings?.stand?.()
     g.cash=Math.max(0,g.cash-150);g.heat=0;g.arrest=0;g.speed=0
     if(g.story){
       g.pos.set(g.checkpoint.x,0,g.checkpoint.z);g.yaw=g.checkpoint.yaw;g.camYaw=g.yaw

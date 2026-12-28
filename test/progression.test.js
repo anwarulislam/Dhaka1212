@@ -155,8 +155,12 @@ test('a timed mission failure resets the same objective without losing saved pro
   assert.equal(saved().cash, start.cash - 150)
   assert.equal(saved().step, step)
   g.cash = 12
+  // Whoever sat on a bench is not still in it afterwards.
+  g.seat = {bench: true}
+  g.outings = {...g.outings, stand() { g.seat = null }}
   g.fail('Busted')
   assert.equal(saved().cash, 0)
+  assert.equal(g.seat, null)
 })
 
 test('the wedding photo requires Nila, on foot, looking toward the tower', t => {
