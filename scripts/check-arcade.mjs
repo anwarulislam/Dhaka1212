@@ -72,25 +72,31 @@ try {
     await page.keyboard.press('f')
     await page.locator('#speed span').filter({hasText: /On foot/i}).waitFor()
     await shot('on-foot')
-    await page.keyboard.press('m')
-    await page.fill('#placeSearch', 'নর্থ সাউথ বিশ্ববিদ্যালয়')
-    await page.click('[data-destination="visit-nsu"]')
-    assert.equal(await page.inputValue('#destination'), 'visit-nsu')
-    await page.click('#travel')
-    await page.locator('#hud:not([hidden])').waitFor()
-    await page.waitForFunction(() => {
-      const loaded = performance.getEntriesByType('resource')
-      return ['campus.glb', 'campus-sky.bin'].every(name => loaded.some(entry => entry.name.endsWith('/nsu/' + name)))
-    })
-    await page.waitForTimeout(1200)
-    await shot('nsu')
+    // The hall and campus are streamed independently, only near their own gates.
+    async function visit(query, id, resources) {
+      await page.keyboard.press('m')
+      await page.fill('#placeSearch', query)
+      await page.click(`[data-destination="visit-${id}"]`)
+      assert.equal(await page.inputValue('#destination'), 'visit-' + id)
+      await page.click('#travel')
+      await page.locator('#hud:not([hidden])').waitFor()
+      await page.waitForFunction(paths => {
+        const loaded = performance.getEntriesByType('resource')
+        return paths.every(path => loaded.some(entry => entry.name.endsWith('/' + path)))
+      }, resources)
+      for (const path of resources) assert.ok(files.has(path), `No successful response for ${game.pathname}${path}`)
+      await page.waitForTimeout(1200)
+      await shot(id)
+    }
+    await visit('নর্থ সাউথ বিশ্ববিদ্যালয়', 'nsu', ['dhaka/nsu/campus.glb', 'dhaka/nsu/campus-sky.bin'])
+    await visit('টিএসসি', 'tsc', ['dhaka/du/hall.glb', 'dhaka/overlay/campus.json'])
     await checkPortraits(page.request,game)
     for (const file of ['art/dhaka.png', 'audio/theme.mp3', 'dhaka/streets.json',
-      'dhaka/context.json', 'dhaka/buildings.bin', 'dhaka/nsu/campus.glb', 'dhaka/nsu/campus-sky.bin', 'dhaka/du/hall.glb', 'texture/sky.hdr', 'texture/road_diff.jpg']) {
+      'dhaka/context.json', 'dhaka/buildings.bin', 'texture/sky.hdr', 'texture/road_diff.jpg']) {
       assert.ok(files.has(file), `No successful response for ${game.pathname}${file}`)
     }
     assert.deepEqual([...errors], [])
-    console.log(`Passed ${game.href} — ${files.size} resources, WebGL2, driving, dismount, Bangla search and NSU travel`)
+    console.log(`Passed ${game.href} — ${files.size} resources, WebGL2, driving, dismount, Bangla search and travel to NSU and TSC`)
   } catch (error) {
     await shot('failure').catch(() => {})
     for (const message of errors) console.error(message)

@@ -6,11 +6,33 @@ import {shopSites} from '../src/shop-stock.js'
 import {sitesFor} from '../src/landmarks.js'
 import {createPlaceSearch,mapDestinations} from '../src/place-search.js'
 import {districtName,streetNames} from '../src/navigation-search-names.js'
+import {metroRows} from '../src/metro-map.js'
 
 const city=readCity(JSON.parse(readFileSync(new URL('../public/dhaka/streets.json',import.meta.url))))
 const shops=shopSites(city),landmarks=sitesFor(city),start=city.spawn(0)
 const destinations=mapDestinations(city,shops,landmarks)
 const search=createPlaceSearch(city,destinations)
+
+test('the full map distinguishes station names from shops, districts and the TSC gate',()=>{
+  const catalog=new Map(destinations)
+  const stations=metroRows({city,pos:start,type:'foot'})
+  for(const row of stations)catalog.set(row.id,row)
+  const find=createPlaceSearch(city,catalog)
+  for(const row of stations)for(const name of [row.name,row.bn])assert.equal(find(name,start)[0]?.id,row.id,name)
+  for(const query of ['metro','Metro Rail','মেট্রো রেল','মেট্রোরেল']){
+    const hits=find(query,start)
+    assert.equal(hits.length,8)
+    assert.ok(hits.every(r=>r.kind==='metro'),query)
+  }
+  for(const [id,terms] of Object.entries({
+    'metro-dhaka-university':['DU metro','TSC metro','ঢাবি মেট্রো','টিএসসি স্টেশন'],
+    'metro-shahbag':['Shahbagh metro','Shahbagh station'],
+    'metro-karwan-bazar':['Kawran Bazar metro'],
+    'metro-uttara-center':['Uttara Centre metro'],
+    'visit-tsc':['TSC','টিএসসি']
+  }))for(const term of terms)assert.equal(find(term,start)[0]?.id,id,term)
+  for(const term of ['সংসদ ভবন','জুলাই স্মৃতি জাদুঘর'])assert.ok(find(term,start)[0]?.rank<=1,term)
+})
 
 test('English, Bengali, compact initials and mixed whitespace reach the same NSU gate',()=>{
   for(const query of ['NSU','  nSu ','n. s. u.','north    SOUTH university','নর্থ সাউথ বিশ্ববিদ্যালয়','নর্থ সাউথ বিশ্ববিদ্যালয়','এন এস ইউ','নর্থ সাউথ ইউনিভার্সিটি','Bashundhara nsu']){

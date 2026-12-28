@@ -57,9 +57,20 @@ export function metroTarget(g,station,gate){
   return {x:p.x,z:p.z,yaw:g.type==='foot'?Math.atan2(-nx,-nz):Math.atan2(nz,-nx),name:station.name+' metro',bn:station.bn+' মেট্রো'}
 }
 // Rows for the list of destinations and for the search.
+// Use station-specific spellings ahead of fuzzy district matches. Both DU
+// and Shahbag are in the same district, so distance alone picks the wrong one.
+const otherNames={
+  'uttara-center':['Uttara Centre'],
+  'karwan-bazar':['Kawran Bazar','Karwan Bazaar'],
+  shahbag:['Shahbagh'],
+  'dhaka-university':['DU','TSC','University of Dhaka','ঢাবি','টিএসসি']
+}
 export function metroRows(g){
   return metroStations.map(s=>({id:'metro-'+s.id,kind:'metro',point:metroTarget(g,s),name:s.name+' metro',bn:s.bn+' মেট্রো',
-    aliases:[s.name,s.bn,'MRT '+s.name,s.name+' station',s.bn+' স্টেশন'],district:g.city.district(s)}))
+    aliases:[s.name,s.bn,'MRT '+s.name,s.name+' station',s.bn+' স্টেশন',
+      'Metro','Metro Rail','মেট্রো','মেট্রো রেল','মেট্রোরেল',
+      ...(otherNames[s.id]||[]).flatMap(name=>/\p{Script=Bengali}/u.test(name)
+        ?[name+' মেট্রো',name+' স্টেশন']:[name+' metro',name+' station'])],district:g.city.district(s)}))
 }
 
 // Names next to their stations without touching each other or anything in
