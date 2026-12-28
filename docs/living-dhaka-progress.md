@@ -48,6 +48,9 @@ One integration owner holds `game.js, main.js, landmarks.js, landmark-du.js, lan
 | --- | --- |
 | Clean copy of `47b4387` | 1,500 tests, all pass |
 | Shaders used for the first time without preparation, dearest frame (`ee041c8`) | Crowd, shutters, car glass, rickshaw and listeners took 20 to 43 ms each, all are linked in the background now. The dearest frame that links anything is 24 ms, in the first five frames of the game |
+| Last independent review, five readers and a second reader for each finding (loading, districts, campus, plan, earlier game) | Every finding that a second reader confirmed is corrected in `ebedae5`, `7865303` and `15c0426`, each with a test. The readers' own browser scripts, run again on the corrected game: a restored save keeps its money with food in the hand, the lobby of the planetarium is free on the first visit, the stair at Rajlaxmi and the academy yard are free of houses, nothing stands on kept ground at Bijoy Sarani, ten gate flaps on every visit |
+| Soak run on `ee041c8`, ten rounds of ten places, 13.3 minutes | No leak: heap 94 to 97 MB from round 3 on, 192 textures, 443 to 447 geometries, 182 shader programs in every round |
+| Seated in the auditorium during a debate, High | Main-thread work p50 4.2 to 4.6 ms, p95 5.3 to 5.9, p99 8.7 to 9.0, no gap over 50 ms, 217 draws, 1.25 M triangles |
 | Second independent review, six readers (airport, districts, facts and Bangla, look, civic places, running cost) | All findings corrected: `5d4fb17`, `64fc9c3`, `46c2f52`, `ffcbd47`, `53e5e9e`, `832257a`, `0c05602`, `f5050f7`, `47b4387` |
 | Dearest frame on the first approach, Node bench on High, before and after `47b4387` | Gulshan lane 85 to 20 ms, Banani 11 73 to 19, Tatibazar 42 to 23, Chawk 47 to 20, Terminal 3 73 to 36 (starting build 63), Rajlaxmi 38 to 22, TSC 49 to 30 (starting build 39), Kala Bhaban 43 to 18 (starting build 67) |
 | First frame after fast travel in the browser, High | 37 to 168 ms, once per game, mostly shaders. Starting build 25 to 157 ms. What is further than 58 m is complete 40 to 60 frames later |
@@ -163,4 +166,4 @@ Main-thread work per frame in ms, headless Chrome on an M1 Pro Mac, 1280 × 720,
 - Street sounds are checked by numbers and in the browser. Nobody has judged them by ear yet.
 - The cached map tiles hold five separate metro entrance points (four at Mirpur 10, one near Shahbag), not eighteen as counted at first: the others were the same points repeated at tile edges.
 - No Bangla-speaking University of Dhaka reviewer and no recorded performers.
-- The attached phone is a Pixel 10, which is not a low-end reference phone.
+- The ten-minute run on a real phone is not done. Two phones answer over the network, a Pixel 10 and a Xiaomi Mi A3 (the better low-end reference), both locked, and nobody has said yet which one may be used. `node scripts/living-phone.mjs build` and `node scripts/living-phone.mjs run <serial> 10` do it.
