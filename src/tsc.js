@@ -239,6 +239,8 @@ export function createTsc(g,scene,cam){
   }
   function wait(minute){
     const now=g.clock.minute,to=minute-(boardNear()?.hall?4:16)
+    // Nobody sits and waits with the police behind them, or in the middle of an errand.
+    if(g.heat>0||g.outings?.busy)return g.alert('Finish what you are doing first')
     g.living.sheet.close()
     if(to>now){g.calendar.skip(g.time,to/60);g.clock=g.calendar.update(g,0)}
     g.alert('You wait for the next programme  ·  '+g.clock.stamp)

@@ -93,3 +93,11 @@ test('a plate in the hand is offered after everything else',()=>{
   const said=[],march={prompt:()=>['E','Join the march'],interact:()=>said.push('march')},plate={prompt:()=>['E','Eat standing up'],interact:()=>said.push('plate')}
   const order=promptOrder([march,plate]);assert.equal(order.prompt()[1],'Join the march')
 })
+
+test('nobody waits for a programme with the police behind them',()=>{
+  const me=visitor(),{g}=me;me.until(g.clock.ordinal+1,700);me.put(5.6,31.6);me.pass(1);me.press()
+  const page=me.sheets.at(-1)
+  const id=page.rows.find(r=>/^wait:/.test(r.id)).id,minute=g.clock.minute
+  g.heat=1;page.act(id);assert.ok(Math.abs(g.clock.minute-minute)<1,'the clock stays');g.heat=0
+  page.act(id);assert.ok(g.clock.minute>minute+1,'and moves when all is quiet')
+})
